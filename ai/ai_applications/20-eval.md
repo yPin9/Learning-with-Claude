@@ -181,6 +181,8 @@ def judge_helpfulness(query, answer):
 
 LLM-as-judge 用 tool call 強制 JSON schema(Ch 8 的技巧)。
 
+> **2026-12 註**：現在可以直接用 structured outputs（`output_config.format` 給 JSON schema）約束 judge 的輸出，`claude-sonnet-4-6` 也支援。另外 Opus 5.5、Sonnet 5.5、Fable 5.1／5.2 對強制 `tool_choice`（`any`／`tool`）會回 400；在這些模型上要用 tool 拿 JSON，改成 `tool_choice` 用 `auto`、工具加 `strict: true`，並在 prompt 裡說明何時呼叫。Sonnet 4.6 等較早的模型仍可用強制 `tool_choice`。（依據：platform.claude.com/docs/en/build-with-claude/structured-outputs；platform.claude.com/docs/en/models/opus-5-5/migration-guide、platform.claude.com/docs/en/models/sonnet-5-5/migration-guide 的 forced tool use 段落）
+
 **3. 避免 leakage**
 
 Judge prompt 不要含「正確答案」的暗示,否則 judge 趨向 match 那暗示。

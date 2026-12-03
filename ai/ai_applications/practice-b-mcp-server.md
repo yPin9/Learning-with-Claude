@@ -236,7 +236,7 @@ echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | mcp-task-tracker
 
 ### Step 6:在 Claude Code 接上
 
-`~/.claude/settings.json`:
+專案根目錄的 `.mcp.json`(或用 `claude mcp add` 加):
 
 ```json
 {

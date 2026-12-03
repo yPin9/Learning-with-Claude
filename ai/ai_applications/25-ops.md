@@ -246,7 +246,7 @@ Anthropic 發新模型 → 你該 migrate 嗎?
 
 ### 建議流程
 
-1. **Pin 到具體 version**(不要用 `claude-sonnet-latest`)
+1. **Pin 到具體 version**(不要用 `claude-haiku-4-5` 這類會指向最新 snapshot 的 alias)
 2. 新 model 出 → **跑 eval** 比較
 3. 明顯變好 → 1% traffic 測試
 4. Prod metrics 無 regression → 漸進 rollout
@@ -255,10 +255,12 @@ Anthropic 發新模型 → 你該 migrate 嗎?
 ### Claude 的模型 ID
 
 ```python
-model = "claude-sonnet-4-6"        # 追隨 minor update
+model = "claude-haiku-4-5"            # alias,指向 Haiku 4.5 最新的日期 snapshot
 # vs
-model = "claude-sonnet-4-6-20250319"   # pin 到具體 snapshot
+model = "claude-haiku-4-5-20251001"   # pin 到具體 snapshot
 ```
+
+4.6 世代起的模型 ID 不帶日期(例如 `claude-sonnet-4-6`),這個 ID 本身就是固定的 snapshot,沒有另外的日期版;Anthropic 不會更新既有 ID 的權重,新版會用新的 ID 發布。
 
 生產建議:**pin 到 snapshot**,自己控更新時機。
 

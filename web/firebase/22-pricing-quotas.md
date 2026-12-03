@@ -26,17 +26,17 @@ Firebase 前期幾乎免費，佛心到讓人忘記它會收費。但它的計�
 - **Spark**：完全免費，但額度用完**服務就擋住**（例如 Firestore 讀取超過當日額度，之後的讀取被拒）。適合學習和小專案。**不會讓你負債**。
 - **Blaze**：**包含 Spark 的免費額度**，只有**超過**才收費。所以升 Blaze 不代表立刻要付錢——小專案在 Blaze 上一樣可能是 $0。但它需要綁信用卡，理論上額度無上限，所以要設預算警報（下面講）。
 
-> **為什麼有些功能一定要 Blaze？** Cloud Functions、以及某些外部網路存取需要 Blaze。如果你只用本課的 Auth/Firestore/Storage/Hosting，Spark 就能跑很久。要上線且怕被 Spark 的硬額度擋住服務，才升 Blaze。
+> **為什麼有些功能一定要 Blaze？** Cloud Functions、Cloud Storage（2026-02-03 起一律要 Blaze，包含既有專案的預設 bucket）、以及某些外部網路存取需要 Blaze。如果你只用本課的 Auth/Firestore/Hosting，Spark 就能跑很久；要用 Storage（Ch 19）就得升 Blaze，Blaze 上的 Storage 仍有免費額度。要上線且怕被 Spark 的硬額度擋住服務，才升 Blaze。
 
 ## 免費額度：各服務給多少
 
-以下為官方 pricing 頁的免費額度（Spark 方案 = Blaze 的免費門檻，**2026-08 擷取，會變動**）：
+以下為官方 pricing 頁的免費額度（Spark 方案 = Blaze 的免費門檻，Cloud Storage 除外；**2026-08 擷取，會變動**）：
 
 | 服務 | 免費額度 |
 |---|---|
 | **Firestore** | 儲存 1 GiB；**讀取 50,000 次/天**、**寫入 20,000 次/天**、刪除 20,000 次/天 |
 | **Authentication** | 50,000 MAU（月活躍使用者）※ 這個上限屬 Identity Platform 級別；傳統 Firebase Auth 的 email/Google 登入歷來實質上不按 MAU 計費，實際依方案/供應商而定 |
-| **Cloud Storage** | 儲存 5 GB；下載 1 GB/天；上傳操作 20,000/天；下載操作 50,000/天 |
+| **Cloud Storage**（僅 Blaze，Spark 不能用） | 舊的 `*.appspot.com` bucket：儲存 5 GB；下載 1 GB/天；上傳操作 20,000/天；下載操作 50,000/天。新的 `*.firebasestorage.app` bucket（只有 us-central1／us-west1／us-east1 有免費額度）：儲存 5 GB-月；下載 100 GB/月；上傳操作 5,000/月；下載操作 50,000/月 |
 | **Hosting** | 儲存 10 GB；傳輸 360 MB/天 |
 
 對個人專案、學習、小型 App，這些額度**非常夠用**——你大概率長期都在免費範圍。但注意 Firestore 的**讀寫是按「次數」算、每天重置**——這是最容易失控的地方，下面重點講。
@@ -118,7 +118,7 @@ Console 的 Usage 分頁能看各服務的即時用量，Blaze 的話 Google Clo
 ## 本章重點整理
 
 - 兩個方案：**Spark**（免費，超額**擋服務不扣錢**）、**Blaze**（含免費額度，**超過才收費**，需信用卡）。小專案在兩者上都可能 $0。
-- 免費額度對個人專案很夠（Firestore 讀 5 萬/寫 2 萬/天、Auth 5 萬 MAU、Storage 5 GB…），**但數字會變，以官方 pricing 頁為準**。
+- 免費額度對個人專案很夠（Firestore 讀 5 萬/寫 2 萬/天、Auth 5 萬 MAU、Storage 5 GB（需 Blaze）…），**但數字會變，以官方 pricing 頁為準**。
 - Firestore 按**操作次數**計費，**查詢回傳 N 份 = N 次讀取**——燒錢的設計（不加 limit、監聽不關、讀取時算聚合、N+1）正是前面教你別做的事。**寫得好的 App 天生便宜。**
 - 防護：升 Blaze **必設預算警報**（但它只通知不硬停）、用模擬器開發（零成本）、好的資料設計、安全規則防濫用。
 - 成本是**建模時**決定的，不是上線後才想的事。

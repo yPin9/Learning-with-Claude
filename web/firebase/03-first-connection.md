@@ -33,7 +33,7 @@
 > 這步在 Console 網頁操作，由你自己點。
 
 1. 進 [Firebase Console](https://console.firebase.google.com/)，選你在 Ch 0 建的專案。
-2. 左側選 **Build → Firestore Database**，按 **「建立資料庫 / Create database」**。
+2. 左側選 **Databases & Storage → Firestore**，按 **「建立資料庫 / Create database」**。
 3. 選**地區（location）**：選離你近的（如 `asia-east1` 台灣、`asia-northeast1` 東京）。**地區選了不能改**，但練習用隨便選近的即可。
 4. 選啟動模式：會問「Production mode」還是「Test mode」。**這次選 Test mode**——它會套用一條「30 天內允許任何人讀寫」的寬鬆規則，方便我們先跑起來。
 

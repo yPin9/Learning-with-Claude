@@ -46,6 +46,8 @@
 - 不准用**字串拼接**當「彙整」——synthesis 是一次 LLM 呼叫，要它調和衝突、點出缺口。
 - 不准在多個 thread 間**共用同一個可變 messages list**——每個 subagent 自己一份（Ch 31 並行安全）。
 
+> **2026-12 註**：本練習用到強制 `tool_choice` 的兩處（`make_plan` 強制 `submit_plan`、subagent 最後一回合強制 `submit_finding`），參考解答釘的 `claude-opus-4-8` 與 `claude-haiku-4-5-20251001` 仍接受；換成 Claude Opus 5.5、Sonnet 5.5、Fable 5.1／5.2 或 Mythos 5.1／5.2 會回 400，改法見 [Ch 32](./32-structured-output.md) 第二節的 2026-12 註（`{"type": "auto"}` 加工具上的 `"strict": true` 並在 prompt 裡點名工具，或改用 structured outputs）。改成 `auto` 後模型不一定會呼叫，`make_plan` 的 `tu is None` 檢查與 subagent 迴圈結尾的 `confidence=low` 佔位都要留著；這樣交回的仍是結構化結果，沒有違反上面「禁止」第三條的用意。本練習其他「強制 `tool_choice`」的說法同此。（依據：<https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools>〈Forcing tool use〉）
+
 **可選加分**
 - subagent 用**便宜模型**（如 `claude-haiku-4-5-20251001`）、orchestrator 用**強模型**——抽取型工作交便宜模型，是 Ch 26/37 的成本分層。
 - 給 orchestrator 加**進度追蹤**（Ch 28 todo 風格）：哪些子問題完成、哪個信心低。

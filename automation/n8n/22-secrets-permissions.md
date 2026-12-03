@@ -103,8 +103,8 @@ n8n 1.0 之後有完整的多使用者管理，不再只有 Basic Auth 的單帳
 | 角色 | 能做什麼 |
 |---|---|
 | **Owner** | 全部。管理使用者、設定、所有 workflow |
-| **Admin** | 管理使用者（除了刪除 Owner）、所有 workflow |
-| **Member** | 只能看到/編輯分享給他的 workflow |
+| **Admin** | 管理使用者（除了刪除 Owner）、所有 workflow（Cloud 限 Pro／Enterprise 方案，自架限 Business／Enterprise 授權；自架社群版沒有這個角色） |
+| **Member** | 只能看到/編輯自己建立或分享給他的 workflow |
 
 ### 邀請新使用者
 
@@ -125,13 +125,13 @@ N8N_SMTP_SENDER=no-reply@yourdomain.com
 
 ### Workflow 分享
 
-每個 workflow 可以設定分享給特定成員（Settings → Share），未分享的 workflow 其他 Member 看不到。
+每個 workflow 可以設定分享給特定成員（Settings → Share），未分享的 workflow 其他 Member 看不到。分享功能在 n8n Cloud 各方案都有，自架要 Business／Enterprise 授權；自架社群版沒有分享，workflow 只有建立者和 Owner 能存取。
 
 ---
 
 ## Credential 存取控制
 
-同樣，Credential 預設只有建立者能用。在 Credential 的 Settings → Share，可以分享給其他使用者。
+同樣，Credential 預設只有建立者能用。在 Credential 的 Settings → Share，可以分享給其他使用者（方案限制和 workflow 分享相同，自架社群版沒有這個功能）。
 
 **最佳實踐**：建一個 `Service Accounts` 類的使用者，專門用來建共用 Credential（如 Postgres、Telegram Bot），然後分享給需要的成員。個人的 OAuth Credential 不要共用。
 

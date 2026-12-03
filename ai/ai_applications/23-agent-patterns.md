@@ -117,6 +117,8 @@ def answer_with_vote(query):
 
 用於:需要 robustness 時,或有明確「對錯」的 task(數學、分類)。
 
+> **2026-12 註**：`llm()` 如果接的是 Claude API，`temperature=0.7` 在 Opus 4.7 以後的 Opus 與 Fable 系列、以及 API 版本 2026-10-21 下都會回 400（Sonnet 5、Sonnet 5.5、Haiku 5.5 則拒收非預設值）。在這些情況下拿掉 `temperature`，用預設取樣（temperature 1.0）跑三次，輸出本來就會不同，照樣可以投票。（依據：platform.claude.com/docs/en/api/versioning 的 2026-10-21 條目；claude-api skill shared/api-version-migration.md「1. Sampling parameters are removed」、shared/model-migration.md「Sampling parameters」）
+
 ### 4. Orchestrator-Workers
 
 一個 orchestrator LLM 分派工作給多個 workers。**跟 Multi-Agent 很像,但 orchestrator 不「自主」**,是 workflow 中的一步。

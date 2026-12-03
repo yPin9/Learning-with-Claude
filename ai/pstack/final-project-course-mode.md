@@ -214,6 +214,8 @@ Write a chapter 的第 1 步把「跑範例」放在「寫文字」**之前**，
 
 Register a course 第 2 步的「with a blank line after each heading」來自這個 repo 的 git 歷史：commit `0a9aafe` 就是在修根目錄 README 的標題後少了空行（MD022/MD032，Ch 30）。依 `/correct`，這一條應該最終變成 markdownlint 的設定；在那之前，它是 playbook 裡的一個具體步驟。
 
+> **2026-12 註**：commit f83b213（2026-10-28）在根目錄加入了 `.markdownlint.yaml`（只關閉 MD013，MD022、MD032 維持預設啟用）與 `.github/workflows/check.yml`，CI 在 push 與 PR 時會對根目錄 README.md 跑 markdownlint，這一條已經變成 markdownlint 的設定，也就是 Ch 30 說的第 2 層；`.githooks/pre-commit` 只跑 `tools/check_repo.py`，不跑 markdownlint。（依據：`git show --stat f83b213`、`.markdownlint.yaml`、`.github/workflows/check.yml`、`.githooks/pre-commit`、markdownlint README「All rules are enabled by default」）
+
 ### check-chapter.mjs
 
 ```js

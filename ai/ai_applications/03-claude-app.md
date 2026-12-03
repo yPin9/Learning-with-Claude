@@ -60,9 +60,9 @@ Style:
 
 ### Project Knowledge 的限制
 
-- 總大小有限(現在是 10MB 左右)
-- 不是 RAG——整個 knowledge 會直接灌入 context,多了會擠掉對話空間
-- 超過會開始截斷,Claude 可能「忘了」某份文件的細節
+- 總量以 context window 計,不是固定的 MB 數(單檔上限 30MB)
+- 量還小時,整個 knowledge 會直接灌入 context,多了會擠掉對話空間
+- 付費方案在快滿時會自動切到 RAG 模式(容量最多約 10 倍),Claude 改用搜尋工具只取相關片段;免費方案沒有 RAG,總量要放得進 context window
 
 **建議**:
 
@@ -106,6 +106,8 @@ Claude 可以在 artifact 裡直接寫 React + Tailwind + shadcn/ui,馬上跑。
 - 不能用 npm 裝套件——只有預載的 lib
 
 所以 artifact 適合**視覺化 / 互動**,不適合「連真實後端」。
+
+> **2026-12 註**：artifact 現在可以直接呼叫 Claude，做成可分享的小 app（使用的人各自用自己方案的額度）；Pro 以上方案在 web 與 Desktop 上還能接你已連線的 app 和自訂 connector（例如讀寫 Asana、Google Calendar、Slack），也能跨 session 存資料（個人或共用儲存）。所以要連的服務如果有 connector，就能在 artifact 裡讀寫。（依據：support.claude.com/en/articles/9487310 的「Artifacts that use Claude」「Connect your apps to an artifact」「Store data in an artifact」段落）
 
 ---
 
@@ -161,7 +163,7 @@ claude.ai 支援上傳:
 - **你要讓 Claude 讀本地檔案**(尤其整個 repo)
 - **要 Claude 執行 bash / 改你 local 檔案**
 - **要 automation**(排程、CI、hook)
-- **要 MCP 接外部系統**(資料庫、內部工具)
+- **要 MCP 接本機或沒對外開放的系統**(本機資料庫、內部工具;claude.ai 的 custom connector 只能接公開網路連得到的遠端 MCP server)
 - **要多 agent / subagent**
 
 這些 claude.ai 都做不到。跳去 Ch 5。
@@ -217,7 +219,7 @@ claude.ai 支援上傳:
 
 - [ ] Project custom instructions 和 custom style 的區別?
 - [ ] Artifact 適合做 React UI,但有什麼場景它做不到?
-- [ ] Project knowledge 的 10MB 限制,為什麼不是給你一個 RAG 系統?
+- [ ] Project knowledge 什麼時候整份放進 context、什麼時候自動改走 RAG?
 - [ ] 你什麼時候該從 claude.ai 跳到 Claude Code?給三個訊號。
 - [ ] 你會在什麼 project 裡開一個 style?
 

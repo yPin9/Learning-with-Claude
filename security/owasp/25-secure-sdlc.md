@@ -31,7 +31,7 @@ production 才發現 = 改 + 重 deploy + 處理後果（bad PR / 賠償）。
 ### 1. Plan / Requirement
 
 - **安全需求**：什麼資料敏感？compliance？(GDPR / PCI-DSS / HIPAA)
-- **abuser stories**（Ch 9 講過）
+- **abuser stories**（Ch 11 講過）
 
 ### 2. Design
 
@@ -231,7 +231,7 @@ production 級 RASP 通常含 IAST。
 
 ## SCA (Software Composition Analysis)
 
-「**dependency 掃 known CVE**」。Ch 11 講過：
+「**dependency 掃 known CVE**」。Ch 6 講過：
 
 - npm audit / pip-audit / cargo audit
 - Snyk

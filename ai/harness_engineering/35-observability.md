@@ -131,7 +131,7 @@ def log_event(run_id: str, event: str, **attrs):
 # 定價表（每百萬 token 美元；數字會變，以官方價目為準——這裡示意算法）
 # 每個模型四種費率：未快取輸入 / 寫入快取 / 讀取快取命中 / 輸出
 PRICE = {  # (input, cache_write, cache_read, output)
-    "claude-opus-4-8":           (15.0, 18.75, 1.5, 75.0),
+    "claude-opus-4-8":           (5.0, 6.25, 0.5, 25.0),
     "claude-haiku-4-5-20251001": (1.0, 1.25, 0.1, 5.0),
 }
 

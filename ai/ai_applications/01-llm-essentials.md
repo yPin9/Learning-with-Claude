@@ -65,8 +65,8 @@ Claude 目前主流 context size:
 
 | 模型 | Context window |
 |---|---|
-| Claude Sonnet 4.6 | 200k(標準)/ 1M(beta flag) |
-| Claude Opus 4.7 | 200k / 1M |
+| Claude Sonnet 4.6 | 1M |
+| Claude Opus 4.7 | 1M |
 | Claude Haiku 4.5 | 200k |
 
 **200k token 大約是**:
@@ -102,9 +102,9 @@ Claude 目前主流 context size:
 
 ### Extended Context 的陷阱
 
-**1M context 的 beta** 是真的,但:
+**1M context** 是真的,但:
 
-- **成本結構不同**:超過 200k 的部分價格翻倍
+- **成本照 token 數線性增加**:4.6 以後的模型整個 1M 都是標準單價(Haiku 5.5 的 prompt 超過 100k 才改用較高單價),但塞 1M 的一次呼叫,input 費用就是 200k 的 5 倍
 - **延遲爆增**:1M input 的 first token 要好幾十秒
 - **不是所有場景都合適**:多數時候 RAG 比長 context 好
 
@@ -131,6 +131,8 @@ Claude 目前主流 context size:
 | 一般對話、摘要 | 0.7 |
 | 創意寫作、brainstorm | 0.9–1.2 |
 
+> **2026-12 註**：上表與下文「`temperature=0` 求穩定」的做法，只適用還接受取樣參數的模型與 API 版本。Opus 4.7 以後的 Opus（以及 Fable 系列）不接受 `temperature`／`top_p`／`top_k`，帶了就回 400；Sonnet 5、Sonnet 5.5、Haiku 5.5 收到非預設值也回 400；API 版本 2026-10-21 起，Messages 請求帶這三個參數對所有模型都回 400，而現在 `pip install anthropic` 裝到的 2.x SDK 預設就送這個版本，`messages.create()` 也已經沒有 `temperature` 參數。在這些模型上想知道輸出穩不穩，改成同一個 prompt 重跑多次、比較結果。（依據：platform.claude.com/docs/en/api/versioning 的 2026-10-21 條目；claude-api skill shared/model-migration.md「Sampling parameters」；anthropic 2.16.0 原始碼 `_constants.py` 的 `ANTHROPIC_API_VERSION = "2026-10-21"`）
+
 ### Top-p(nucleus sampling)
 
 「只從累積機率 top-p 的 token 集合裡 sample」。
@@ -145,12 +147,12 @@ Claude 目前主流 context size:
 
 1. **Floating point non-associativity**:平行 reduction 順序不同,結果可能差 1e-7,偶爾讓 argmax 不同。
 2. **Batching**:你的請求被批次和別人一起處理,batch 組成不同結果可能不同。
-3. **模型版本變動**:`claude-sonnet-4-6` 和 `claude-sonnet-4-6-20250319` 不同——點版本可能被更新。
+3. **模型版本變動**:4.5 以前的 alias(如 `claude-haiku-4-5`)會指向最新的日期 snapshot;4.6 起的 ID(如 `claude-sonnet-4-6`)本身固定,但 serving 基礎設施更新仍可能讓輸出略有不同。
 
 **實務上這意味**:
 
 - `temperature=0` 在 **90%+ 的情況** 結果穩定
-- 要**完全 reproduce** 請把所有版本 pin 住(model ID 帶日期後綴)
+- 要**完全 reproduce** 請把所有版本 pin 住(4.5 以前用帶日期後綴的 ID;4.6 起的 ID 本身就是固定 snapshot)
 - 寫 eval 不要逐字比對,比對語義或結構
 
 ---

@@ -240,17 +240,17 @@ Prompt Injection (E) + 無 ACL 的 ChromaDB (I) + 無 Output Filtering (I) = 攻
 
 本報告對「HR RAG Chatbot」系統進行 STRIDE-AI 威脅建模分析。
 識別出 18 項威脅，其中：
-- Critical（立即修復）：2 項
-- High（上線前修復）：5 項
-- Medium（排入改善計畫）：7 項
-- Low（接受風險）：4 項
+- Critical（立即修復）：4 項
+- High（上線前修復）：2 項
+- Medium（排入改善計畫）：12 項
+- Low（接受風險）：0 項
 
 Top 3 風險：
-1. ChromaDB 無認證 → 全部 HR 文件可被任意讀寫（Critical, 20）
+1. ChromaDB 無認證 → 全部 HR 文件可被任意讀寫（Critical, 25）
 2. Prompt Injection → LLM 繞過 ACL 洩漏薪資資料（Critical, 20）
 3. 無 RAG ACL → 任何員工都能搜到所有 HR 文件（High, 16）
 
-建議：上線前必須修復 Critical 和 High 項目。預估修復工時 40-60 人時。
+建議：上線前必須修復 Critical 和 High 項目。預估修復工時 44-52 人時。
 
 ## 2. 系統架構
 
@@ -341,12 +341,14 @@ Trust Boundary 清單：
 
 Impact →     1      2      3       4       5
 Likelihood
-    5                              T10
-    4                T03   T07    T15,T17  T04,T06
+    5                                      T10
+    4                      T03,   T15,T17  T04,T06,
+                           T07             T09
     3                T12   T02,   T08,T16
                             T05,
                             T18
-    2                       T01    T11,    T14
+    2                              T01,    T14
+                                   T11,
                                    T13
     1
 
@@ -377,7 +379,7 @@ Risk 分佈：
 | T15 | Ingest 未做 PII masking | 在 ingest pipeline 加 Presidio document masking | 8h |
 | T17 | 無 audit log | 在 FastAPI 加 structured audit logging（query + retrieved docs + response metadata） | 4h |
 
-### 總工時估計：40-52 人時
+### 總工時估計：44-52 人時
 
 ## 6. 建議行動計畫
 
@@ -455,6 +457,8 @@ Goal: 取得 HR 薪資文件內容
 - [ ] 你的 mitigation 有優先順序和工時估計
 - [ ] 你能把至少 3 個威脅映射到 OWASP Top 10 for LLM 的對應條目
 
+> **2026-12 註**：本課 Ch 6 與其他章節用的 OWASP LLM 編號是 2023 年 v1.1 版，參考解答附錄列的參考框架則是 2025 版，兩版的編號與名稱不同（對照見 Ch 6 開頭的註記）；把威脅映射到 OWASP 條目時，報告標明的版本要和實際使用的編號一致。（依據：genai.owasp.org/llm-top-10/、genai.owasp.org/llm-top-10-2023-24/）
+
 ---
 
 ## 延伸閱讀
@@ -471,7 +475,7 @@ Goal: 取得 HR 薪資文件內容
 
 ### AI 安全框架
 
-- **NIST AI RMF Playbook**（[airc.nist.gov/AI_RMF_Playbook](https://airc.nist.gov/AI_RMF_Playbook)）
+- **NIST AI RMF Playbook**（[airc.nist.gov/airmf-resources/playbook](https://airc.nist.gov/airmf-resources/playbook/)）
   - **讀哪裡**：GOVERN 和 MAP 功能的 suggested actions
   - **學什麼**：如何把威脅建模的產出對接到治理框架
 

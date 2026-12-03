@@ -196,7 +196,7 @@ AI Agent 是貴的。幾個省錢策略：
 
 **工具描述精準**：描述不清會讓 LLM 多猜幾次，多耗 tokens。
 
-**用 Anthropic 的 Claude Haiku 而不是 Opus**：Haiku 便宜 20 倍，對大多數 agent 任務夠用。
+**用 Anthropic 的 Claude Haiku 而不是 Opus**：本章範例用的 Haiku 4.5（每百萬 token $1／$5）約是 Opus 單價的 1/4～1/5，對大多數 agent 任務夠用。
 
 ---
 

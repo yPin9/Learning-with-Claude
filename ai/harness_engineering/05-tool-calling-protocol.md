@@ -128,6 +128,8 @@ resp = client.messages.create(
 
 一個要記住的限制：**強制式的 `any` / `tool` 跟 extended thinking 不相容**。原因很具體：`any` / `tool` 的作法是在 assistant 訊息開頭「預填」(prefill) 一個 tool use，逼模型直接進入工具呼叫，因此模型**不會在 `tool_use` 之前產生自然語言或思考內容**——這跟 thinking「先產生一段推理再回應」直接衝突。所以 extended thinking 只相容 `auto` 與 `none`。需要 thinking 的場景就用 `auto`。
 
+> **2026-12 註**：上面說的不相容，現在指的是 manual extended thinking（`thinking: {type: "enabled"}`）：這個模式下送 `any`／`tool` 會報錯，但 Claude 4.7 以後的模型都已不支援這個模式，Sonnet 4.6、Opus 4.6、Haiku 4.5 等模型才還能用。本章範例用的 `claude-opus-4-8` 只有 adaptive thinking（送 `"enabled"` 本身就回 400），adaptive thinking 本身不擋強制 `tool_choice`，但強制呼叫會跳過 thinking，回應直接從 `tool_use` 開始、沒有 `thinking` 區塊，所以「需要 thinking 就用 `auto`」照樣成立。另外，Claude Opus 5.5、Sonnet 5.5、Fable 5.1／5.2 與 Mythos 5.1／5.2 不論 thinking 怎麼設都拒收強制 `tool_choice`（回 400）；上面的 `extract_contact` 範例換到這些模型，要改用 `{"type": "auto"}` 加工具上的 `"strict": true` 並在 prompt 裡點名工具，或改用 structured outputs（`output_config.format`），細節見 [Ch 32](./32-structured-output.md) 第二節的 2026-12 註；`claude-opus-4-8` 仍接受強制 `tool_choice`。本章其他「強制式跟 thinking 不相容」的說法，以及動手練習 4 等其他用到強制 `tool_choice` 的地方，同此。（依據：<https://platform.claude.com/docs/en/build-with-claude/thinking>〈Thinking with tool use〉〈Response prefill and forced tool use〉、<https://platform.claude.com/docs/en/build-with-claude/extended-thinking>、<https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools>〈Forcing tool use〉）
+
 ## 三、平行工具：一輪多個 tool_use
 
 Ch 4 我們已經處理過「一輪多工具」，這裡把協議講清楚。當模型判斷「這幾件事彼此獨立、可以一起做」時，它會在**同一個回應**裡放多個 `tool_use` 區塊：
@@ -287,7 +289,7 @@ def dispatch(name, raw_input) -> tuple[str, bool]:
 2. **能用 enum 卻寫在 description 裡**：「units 請填 celsius 或 fahrenheit」寫在自然語言裡，模型可能傳 `C`、`攝氏`、`Celsius`。用 `enum: ["celsius", "fahrenheit"]` 把它變成硬約束。
 3. **平行工具只回一個 tool_result**：模型一次要了三個工具，你只回一個結果，API 報錯「缺少對應的 tool_result」。規則是**每個 tool_use 都要有對應 tool_result，且全部裝在同一則訊息**。
 4. **schema 和函式簽名不同步**：手寫 schema 最常見的 bug——函式加了個參數，schema 忘了改，模型永遠不知道有這個參數。自動生成（或至少寫測試檢查兩者一致）能根除這類問題。
-5. **把 `tool_choice` 設成 `any`/`tool` 又開 thinking**：兩者不相容，API 會報錯。要 thinking 就用 `auto`。
+5. **把 `tool_choice` 設成 `any`/`tool` 又開 thinking**：兩者不相容。manual extended thinking（`thinking: {type: "enabled"}`）下 API 會報錯；adaptive thinking 本身不擋，但強制呼叫會跳過 thinking，回應裡不會有 `thinking` 區塊。要 thinking 就用 `auto`。
 6. **以為 `tool_result` 只能放字串**：能放 block 陣列（含 image）。需要回圖給模型時別卡在這。
 
 ## 進階：再往深一層

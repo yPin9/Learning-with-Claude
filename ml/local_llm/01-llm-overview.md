@@ -107,11 +107,11 @@ print(enc.encode("Hello, world!"))
 # [15496, 11, 995, 0]  ← 4 個 token
 
 print(enc.encode("你好世界"))
-# [19526, 254, 22755, 238, 19526, 231, 30236, 233]  ← 8 個 token
+# [19526, 254, 25001, 121, 10310, 244, 45911, 234]  ← 8 個 token
 # 中文比英文「貴」— 同樣的資訊量消耗更多 token
 ```
 
-英文單字通常 1–2 個 token，中文一個字約 2 個 token（因為 BPE 原本針對英文語料設計）。這個不對稱是 Ch 19 自製 tokenizer 的動機之一。
+在 GPT-2 的 tokenizer 裡，英文單字通常 1–2 個 token，中文一個字約 2 個 token（因為 BPE 原本針對英文語料設計）。這個不對稱是 Ch 19 自製 tokenizer 的動機之一。
 
 ## 「訓練」vs「推論」vs「fine-tuning」
 

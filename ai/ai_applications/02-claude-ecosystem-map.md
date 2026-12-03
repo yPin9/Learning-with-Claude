@@ -28,7 +28,7 @@
 - 付費方案:Pro / Max / Team / Enterprise
 
 **適用**:寫文件、分析資料(用 Artifacts)、有限的 project 分享。
-**限制**:沒 tool extensibility(除了 Desktop 能配 MCP),沒 hooks,不能 script。
+**限制**:tool extensibility 只有 connector(custom connector 可接遠端 MCP server;本機 MCP server 要 Desktop 才能配),沒 hooks,不能 script。
 
 ### B. 你要把 Claude 用到工程場景(terminal、IDE、agent 腳本)
 
@@ -75,7 +75,7 @@
 - **Subagents**:有特定任務、獨立 context 的 agent
 - **Hooks**:在生命週期事件(tool use 前/後、session 開始/結束)插入自訂邏輯
 
-這些是 Claude Code 和 Agent SDK 特有,不是 API 層級的東西。
+其中 Commands、Subagents、Hooks 是 Claude Code 和 Agent SDK 特有,不是 API 層級的東西;Skills 則在 claude.ai 和 Claude API(Skills API)也能用。
 
 ---
 
@@ -160,8 +160,9 @@
 
 ### 搞混 3:「我用 claude.ai 可不可以裝 MCP?」
 
-**不能直接**。claude.ai(web)沒 MCP 支援。MCP 客戶端目前是:
+**只能接遠端的**。claude.ai(web)可以用 custom connector 接遠端 MCP server(Free 方案限一個),但不能跑本機的 MCP server。MCP 客戶端目前是:
 
+- claude.ai(custom connector,只接遠端 MCP server)
 - Claude Desktop(可裝 MCP server)
 - Claude Code CLI(可裝 MCP server)
 - 你自己寫的 Agent SDK 程式(可接 MCP server)
@@ -171,9 +172,9 @@
 
 ### 搞混 4:「Skills 是 Claude Code 才有的嗎?」
 
-**目前對**。Skills 是 Claude Code / Agent SDK 的機制,不是 API 層。
+**不是**。Skills 在 Claude Code / Agent SDK、claude.ai(在 Customize > Skills 上傳自訂 skill)和 Claude API(Skills API `/v1/skills`,搭配 code execution tool)都能用。
 
-**但概念在 API 層可以模擬**:把 skill 內容變成 system prompt 的一部分。這也是 Skills 本質——**結構化的 prompt reuse 機制**。
+**不用 Skills API 也可以模擬**:把 skill 內容變成 system prompt 的一部分。這也是 Skills 本質——**結構化的 prompt reuse 機制**。
 
 ### 搞混 5:「Plugin 是什麼?」
 

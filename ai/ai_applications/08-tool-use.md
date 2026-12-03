@@ -207,6 +207,8 @@ tool_choice={"type": "auto"}
 - **強制輸出結構化資料**:定義一個 `record_answer` 工具,強制 call 它 → Claude 的答案會是工具參數 JSON,而不是自由文字。
 - **分階段**:第一次強制 `search`,取得結果後再 auto。
 
+> **2026-12 註**：強制 `tool_choice`（`any`／`tool`）在本章用的 `claude-sonnet-4-6` 上可用；換成 Opus 5.5、Sonnet 5.5、Fable 5.1／5.2 會回 400，`none` 與 `auto` 不受影響。在這些模型上要改用 `auto`，在 prompt 裡說明何時該呼叫哪個工具，並在工具定義加 `strict: true`（schema 要符合 strict 的限制，見下一節）；只是為了拿 JSON 的話，直接用 structured outputs（`output_config.format` 給 JSON schema）。（依據：platform.claude.com/docs/en/models/opus-5-5/migration-guide、platform.claude.com/docs/en/models/sonnet-5-5/migration-guide 的 forced tool use 段落；claude-api skill shared/models.md 的 Fable 5.1、Fable 5.2 條目）
+
 ---
 
 ## 結構化輸出技巧
@@ -239,10 +241,10 @@ resp = client.messages.create(
 # 取結果
 for block in resp.content:
     if block.type == "tool_use":
-        print(block.input)   # 保證符合 schema 的 dict
+        print(block.input)   # 照 schema 產生的 dict(沒開 strict 不保證符合)
 ```
 
-**這比「請回 JSON」的 prompt 可靠 10 倍**。型別有保證、enum 有保證、required 有保證。
+**這比「請回 JSON」的 prompt 可靠 10 倍**。但沒開 strict 時,型別、enum、required 只是大多會遵守,不是保證,下游仍要照下面 Failure 2 驗證。要保證符合 schema,工具定義得加 `strict: true`;strict 的 schema 每個 object 都要設 `additionalProperties: false`,也不支援 `minimum`、`maximum` 這類數值限制,所以上例要先拿掉 `confidence` 的範圍、改在程式裡檢查。
 
 ---
 

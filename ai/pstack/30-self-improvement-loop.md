@@ -134,6 +134,8 @@ ls .github/workflows .markdownlint* CLAUDE.md AGENTS.md
 
 （全部不存在。）
 
+> **2026-12 註**：commit f83b213（2026-10-28）在根目錄加入了 `.markdownlint.yaml` 與 `.github/workflows/check.yml`，CI 會對 README.md 跑 markdownlint，也就是下一段說的第 2 層檢查；現在執行上面的 `ls` 會列出這兩項，`CLAUDE.md`、`AGENTS.md` 仍不存在。（依據：`git show --stat f83b213`、`.github/workflows/check.yml`）
+
 依 `/correct` 的標準，這還不算一個「類別」（只發生過一次被記錄下來的修正）。但它有一個典型的特徵：**修正是手動的，而防止它再發生的結構不存在**。下一個寫 README 的 agent（包括本課在 Ch 31 之後要更新根目錄 README 的時候）可能會再犯一次。依修正層級，這一類的最高可行層級是第 2 層：一個 markdownlint 設定加上 CI 或 pre-commit 檢查，錯誤訊息直接說出 MD022。
 
 ### 另一個類別：輕描淡寫詞

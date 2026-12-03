@@ -53,11 +53,11 @@ enc = tiktoken.get_encoding("gpt2")
 # 英文單字
 print(enc.encode("hello"))      # [31373]        ← 1 token
 print(enc.encode("running"))    # [20270]         ← 1 token
-print(enc.encode("unbelievable"))  # [403, 2197, 18222]  ← 3 tokens
+print(enc.encode("unbelievable"))  # [403, 6667, 11203, 540]  ← 4 tokens
 
 # 中文
-print(enc.encode("你好"))       # [19526, 254, 22755, 238]  ← 4 tokens
-print(enc.encode("台灣"))       # [32573, 243, 37955]       ← 3 tokens
+print(enc.encode("你好"))       # [19526, 254, 25001, 121]  ← 4 tokens
+print(enc.encode("台灣"))       # [20998, 108, 163, 223, 96]  ← 5 tokens
 ```
 
 Vocab size（字典大小）決定了 softmax 輸出的維度。GPT-2 是 50257，Llama 3 是 128000。

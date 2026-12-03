@@ -103,13 +103,13 @@
 
 ## Console 導覽：你會在哪裡設定這些
 
-Console（[console.firebase.google.com](https://console.firebase.google.com/)）是你設定這些服務的地方。左側選單的排列大致對應上面的分群。這門課你最常去的四個位置：
+Console（[console.firebase.google.com](https://console.firebase.google.com/)）是你設定這些服務的地方。左側選單的分類名稱和上面的分群不同（Authentication 在 Security 底下，Firestore 和 Storage 在 Databases & Storage 底下）。這門課你最常去的四個位置：
 
 | Console 位置 | 你在這裡做什麼 |
 |---|---|
-| **Build → Authentication** | 開啟登入方式（Email、Google…）、看已註冊的使用者清單 |
-| **Build → Firestore Database** | 建立資料庫、**用眼睛看資料**、寫安全規則、建索引 |
-| **Build → Storage** | 建立儲存桶、看上傳的檔案、寫 Storage 安全規則 |
+| **Security → Authentication** | 開啟登入方式（Email、Google…）、看已註冊的使用者清單 |
+| **Databases & Storage → Firestore** | 建立資料庫、**用眼睛看資料**、寫安全規則、建索引 |
+| **Databases & Storage → Storage** | 建立儲存桶、看上傳的檔案、寫 Storage 安全規則 |
 | **專案設定（齒輪）→ 一般** | 拿到你的 **Firebase config**（Ch 3 程式碼要用的那串金鑰） |
 
 > **踩雷預告**：很多服務**第一次用要先在 Console 手動「啟用」**。例如 Firestore 你得先按「建立資料庫」選地區，才能開始用；Authentication 你得先開啟某個登入方式，程式碼呼叫才不會報錯。不是裝了 SDK 就自動好——Console 這一側的「開關」要先打開。這是新手最常見的卡點之一。

@@ -6,7 +6,7 @@
 
 ## 為什麼需要這個？
 
-> 如果你還沒讀過 Ch 10 的 hillclimb 實驗，先回看 [Ch 10 — Perf、Hillclimb 與 forensics](./10-perf-hillclimb-forensics.md) 的 H2 與 H3：非交錯量測高估了 50%，memo 讓中位數變成 0。
+> 如果你還沒讀過 Ch 10 的 hillclimb 實驗，先回看 [Ch 10 — Perf、Hillclimb 與 forensics](./10-perf-hillclimb-forensics.md) 的 H2 與 H3：非交錯量測高估了約 45%，memo 讓中位數變成 0。
 
 官方指南：
 
@@ -158,7 +158,7 @@ new: 47.4 ms, errors 50000/50000
 
 > Run each side at least 5 times, alternating (A, B, A, B, and so on) so warmup, lazy initialization, caches, and drift favor neither. Report the median and range. A gap smaller than the run-to-run variation is no measurable difference.
 
-Ch 10 的 H2 是這一題的完整實驗：先後量時，H1 是 0.69ms；交錯量 5 輪時，H1 是 0.46–0.50ms。非交錯的量測把 H1 高估了約 40%，如果拿它當基準，H2 的改善會被誇大。
+Ch 10 的 H2 是這一題的完整實驗：先後量時，H1 是 0.69ms；交錯量 5 輪時，H1 是 0.46–0.50ms。非交錯的量測把 H1 高估了約 45%，如果拿它當基準，H2 的改善會被誇大。
 
 ### Q6：重要嗎？
 

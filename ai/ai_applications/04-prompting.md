@@ -183,6 +183,8 @@ Claude 看到 `{` 就會續 JSON,幾乎保證輸出是 JSON 開頭。
 
 claude.ai 沒這個,是 API 專屬。
 
+> **2026-12 註**：Opus 4.6、Sonnet 4.6 以後的模型（含 Opus 4.7／4.8、Opus 5.5、Sonnet 5.5、Haiku 5.5）不接受以 assistant 預填結尾的 `messages`，會回 400，本課預設的 `claude-sonnet-4-6` 也一樣；Haiku 4.5、Opus 4.5 等較早的模型仍可預填。在新模型上要固定 JSON 格式，改用 structured outputs（`output_config.format` 給 JSON schema）；要省掉開場白，就在 system prompt 裡直接要求。放在對話中間當 few-shot 的 assistant 訊息不受影響。（依據：platform.claude.com/docs/en/models/opus-5-5/migration-guide、platform.claude.com/docs/en/models/sonnet-5-5/migration-guide；claude-api skill shared/model-migration.md「Migrating to the 4.6 family」第 3 點）
+
 ---
 
 ## 避免常見 anti-pattern

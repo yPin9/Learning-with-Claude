@@ -94,9 +94,9 @@ description: Conduct web research using the browser MCP server. Use for fact-che
 ---
 
 Steps:
-1. Start with a search using `mcp__brave-search__web_search`
+1. Start with a search using `mcp__brave-search__brave_web_search`
 2. Pick top 3-5 results that look authoritative
-3. For each, use `mcp__playwright__browse` to read full content
+3. For each, use `mcp__playwright__browser_navigate` to open it and `mcp__playwright__browser_snapshot` to read full content
 4. Cite sources in your final summary with URL
 
 Don't just use one source — cross-check at least two.
@@ -395,8 +395,8 @@ Team 想共享 skill 怎麼辦?
 
 ```
 .claude/skills/
-├── our-conventions.md
-├── pr-review.md
+├── our-conventions/SKILL.md
+├── pr-review/SKILL.md
 └── ...
 ```
 
@@ -408,10 +408,11 @@ Plugin 是 Claude Code 的 bundle 機制,可以一次 bundle skills + commands +
 
 ```
 my-plugin/
-├── plugin.json
+├── .claude-plugin/
+│   └── plugin.json
 ├── skills/
 ├── agents/
-└── mcp-servers.json
+└── .mcp.json
 ```
 
 發布 plugin(plugin marketplace 或自己提供 URL),用戶一個指令裝好所有東西。適合:
@@ -437,12 +438,12 @@ my-plugin/
 
 假設一個 FastAPI 後端專案的 `.claude/skills/`:
 
-- `testing.md` — 測試怎麼跑、怎麼寫
-- `migrations.md` — alembic 使用規範
-- `api-design.md` — endpoint 風格、response schema
-- `commit-format.md` — conventional commits
-- `pr-review.md` — review 該看什麼
-- `security-check.md` — 提交前檢查(secrets、injection)
+- `testing/SKILL.md` — 測試怎麼跑、怎麼寫
+- `migrations/SKILL.md` — alembic 使用規範
+- `api-design/SKILL.md` — endpoint 風格、response schema
+- `commit-format/SKILL.md` — conventional commits
+- `pr-review/SKILL.md` — review 該看什麼
+- `security-check/SKILL.md` — 提交前檢查(secrets、injection)
 
 + `CLAUDE.md` 放最 top-level 的東西(技術棧、run 指令)
 + Agents 放 subagent(例如 security-reviewer)

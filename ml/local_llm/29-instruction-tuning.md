@@ -173,6 +173,8 @@ topics = ["梯度下降", "Transformer", "LoRA", "量化"]
 samples = [generate_training_sample(t) for t in topics]
 ```
 
+> **2026-12 註**：範例的 `claude-opus-4-7` 仍是有效 ID，程式照原樣可跑。若改成現行預設的 `claude-opus-5-5`，沒設 `thinking` 也會自動思考，回應開頭可能是 `thinking` 區塊，`message.content[0].text` 要改成取 `type == "text"` 的區塊；思考也算進 `max_tokens`，1024 可能不夠用（依據：claude-api 參考 SKILL.md〈Thinking & Effort〉表、shared/model-migration.md〈Migrating to Claude Opus 5.5〉Breaking change 1，快取 2026-11-03）
+
 ### 4. Loss masking
 
 ```python

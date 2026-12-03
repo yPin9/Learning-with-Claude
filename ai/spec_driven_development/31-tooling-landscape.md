@@ -200,7 +200,7 @@ Shift+Tab 切換。在此模式 agent 只能執行：`Read`、`Glob`、`Grep`、
 
 | 機制 | 路徑 | 作用 |
 |---|---|---|
-| Skills | `.claude/skills/SKILL.md` | 可重用的 mini-prompt；名稱 + 描述先載入，invoke 時才讀全文 |
+| Skills | `.claude/skills/<skill 名稱>/SKILL.md` | 可重用的 mini-prompt；名稱 + 描述先載入，invoke 時才讀全文 |
 | Subagents | `.claude/agents/` | 獨立 context 的子 agent，用於隔離執行 |
 | Slash commands | `.claude/commands/` | 自訂指令（類似 Spec Kit 的 /speckit.*）|
 | Rules | `.claude/rules/` | 可路徑範圍限定的規則 |

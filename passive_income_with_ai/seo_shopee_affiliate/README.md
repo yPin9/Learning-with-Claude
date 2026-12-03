@@ -131,6 +131,8 @@ python scripts/tracker.py report
 - **站台成本**：靜態站 + Cloudflare Pages 幾乎零成本；WordPress 需主機（每月數美元起）。
 - **最大的成本其實是時間**：選品、補實測、發佈、維護。AI 砍掉的是「從零打字」與「整理資訊」的時間，砍不掉「提供真實價值」這件事。
 
+> **2026-12 註**：現行 Opus 是 Claude Opus 5.5（`claude-opus-5-5`），每百萬 token 輸入／輸出 $4／$20，比 Opus 4.8 的 $5／$25 便宜；Haiku 也有新版 Claude Haiku 5.5（`claude-haiku-5-5`，提示 10 萬 token 以內 $0.10／$0.50）。這兩個模型在請求沒帶 `thinking` 參數時也會思考（Opus 5.5 無法關閉），思考用掉的 token 算在 `max_tokens` 內，用 `--model` 換過去時要調高 `--max-tokens`（腳本預設 4096），並確認草稿結尾沒有被截斷（依據：https://platform.claude.com/docs/en/about-claude/pricing；claude-api skill 的 shared/model-migration.md〈Migrating to Claude Opus 5.5〉〈Migrating to Claude Haiku 5.5〉）
+
 ---
 
 ## 七、踩雷集錦

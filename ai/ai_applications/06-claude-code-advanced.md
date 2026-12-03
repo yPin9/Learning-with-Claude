@@ -282,7 +282,7 @@ MCP 在 Claude Code 是什麼:**讓 Claude 連到外部 MCP server,拿到新的�
 
 ### 配置
 
-`.claude/settings.json` 或 `~/.claude/settings.json`:
+專案根目錄的 `.mcp.json`(跟 team 共用,commit 進 git);只給自己用的 server 存在 `~/.claude.json`,用 `claude mcp add` 寫入:
 
 ```json
 {
@@ -313,7 +313,7 @@ MCP 在 Claude Code 是什麼:**讓 Claude 連到外部 MCP server,拿到新的�
 - `playwright` / `puppeteer`:browser 自動化
 - `memory`:persistent memory across sessions
 
-裝好一個新 MCP server 通常是「**把它加進 settings.json 的 `mcpServers`**」。
+裝好一個新 MCP server 通常是「**把它加進 `.mcp.json` 的 `mcpServers`**」,或用 `claude mcp add`。
 
 ### 看當前連了哪些 MCP
 
@@ -345,17 +345,17 @@ MCP 在 Claude Code 是什麼:**讓 Claude 連到外部 MCP server,拿到新的�
 ## 設定檔的層級
 
 ```
-Enterprise managed   ~/Library/Application Support/ClaudeCode/managed-settings.json (macOS)
+Enterprise managed   /Library/Application Support/ClaudeCode/managed-settings.json (macOS)
 User                ~/.claude/settings.json
 Project shared      ./.claude/settings.json       (commit 進 git)
 Project local       ./.claude/settings.local.json (不 commit,個人覆寫)
 ```
 
-優先順序從上到下遞減。
+優先順序:Enterprise managed 最高,接著是 Project local、Project shared,User 最低。
 
 **實務建議**:
 
-- Team 共享的 skill / hook / MCP → `./.claude/settings.json`(commit)
+- Team 共享的 hook → `./.claude/settings.json`(commit);team 共享的 skill → `./.claude/skills/`(commit);team 共享的 MCP server → 專案根的 `.mcp.json`(commit)
 - 你個人的偏好 → `~/.claude/settings.json`
 - 不想讓 team 看到的本地設定 → `./.claude/settings.local.json`
 

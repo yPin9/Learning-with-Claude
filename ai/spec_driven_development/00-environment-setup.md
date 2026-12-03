@@ -106,13 +106,15 @@ npm install -g @anthropic-ai/claude-code
 
 需求：Node.js 18 以上。
 
+> **2026-12 註**：npm 套件從 2.1.198（2026-07-01）起要求 Node.js 22 以上，用較舊的 Node 安裝會出現 `EBADENGINE` 警告，但仍會裝完；官方文件現在推薦原生安裝，macOS／Linux／WSL 是 `curl -fsSL https://claude.ai/install.sh | bash`（依據：code.claude.com/docs/en/setup 的「Install Claude Code」與「Install with npm」，以及 npm registry 上 `@anthropic-ai/claude-code` 各版的 `engines.node`）
+
 確認：
 
 ```bash
 claude --version
 ```
 
-Claude Code 需要 Anthropic API 金鑰。若還沒有，前往 console.anthropic.com 建立並設定環境變數：
+Claude Code 需要 Pro、Max、Ultra、Team、Enterprise 或 Console 帳號，免費的 claude.ai 方案不含 Claude Code（查證日期 2026-12-02）。第一次執行 `claude` 時照瀏覽器提示登入；若要改用 API 金鑰按用量計費，前往 console.anthropic.com 建立並設定環境變數：
 
 ```bash
 export ANTHROPIC_API_KEY="sk-ant-..."
@@ -179,7 +181,7 @@ sdd-practice/
 │       ├── plan-template.md
 │       └── tasks-template.md
 └── .claude/
-    └── commands/                  ← /speckit.* 指令的 prompt 檔案
+    └── skills/                    ← 每個指令一個 speckit-*/SKILL.md
 ```
 
 > **Windows 使用者**：若你的環境主要是 PowerShell，可以加 `--script ps` 讓 scaffold 改用 PowerShell 腳本：`specify init . --integration claude --script ps`
@@ -217,7 +219,7 @@ claude
 進入互動模式後，試跑第一條 Spec Kit 指令：
 
 ```
-/speckit.constitution
+/speckit-constitution
 ```
 
 Claude Code 應該會提示你描述專案的核心原則（用途、技術限制、程式碼品質要求等）。輸入一個簡單描述，例如：
@@ -269,7 +271,7 @@ Spec Kit 允許同一個 repo 同時安裝多個代理整合，方便比較不�
 specify init . --integration cursor-agent --ignore-agent-tools
 ```
 
-`--ignore-agent-tools` 避免覆蓋已有的 agent 設定。注意：不同代理的 slash command 檔案裝在各自的目錄下（`.claude/`、`.cursor/` 等），不會互相衝突。
+`--ignore-agent-tools` 是跳過「代理的 CLI 工具有沒有安裝」的檢查（v0.11.10 `init.py` 的定義），和會不會覆蓋已有的 agent 設定無關。注意：不同代理的 slash command 檔案裝在各自的目錄下（`.claude/`、`.cursor/` 等），不會互相衝突。
 
 ### 自動升級
 
