@@ -8,7 +8,7 @@
 
 ### 在 Claude Code
 
-編輯 `~/.claude/settings.json`(全域)或 `./.claude/settings.json`(本專案):
+編輯專案根目錄的 `.mcp.json`(本專案;全域的 server 改用 `claude mcp add --scope user` 加,存在 `~/.claude.json`):
 
 ```json
 {
@@ -82,7 +82,7 @@ Claude 會 call MCP 提供的 `read_file` tool,而不是內建的 `Read`。兩�
   "mcpServers": {
     "playwright": {
       "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-playwright"]
+      "args": ["-y", "@playwright/mcp@latest"]
     }
   }
 }
@@ -185,7 +185,7 @@ SDK 幫你 spawn subprocess、管 lifecycle。用法跟 Claude Code 內部一致
 **API 不能用 stdio**(server-side 沒辦法 spawn process)。要用 **遠端 MCP server**,透過 SSE 或 Streamable HTTP。
 
 ```python
-resp = client.messages.create(
+resp = client.beta.messages.create(   # mcp_servers 只在 beta.messages 上
     model="claude-sonnet-4-6",
     max_tokens=1024,
     messages=[{"role": "user", "content": "List my GitHub issues"}],
@@ -197,6 +197,7 @@ resp = client.messages.create(
             "authorization_token": "bearer xxx"   # optional
         }
     ],
+    tools=[{"type": "mcp_toolset", "mcp_server_name": "github-remote"}],   # 每個 server 都要一個對應的 toolset
     extra_headers={
         "anthropic-beta": "mcp-client-2025-11-20"   # 或當前版本
     }
@@ -213,10 +214,10 @@ Anthropic 會去 poll 那個 URL,取 tool list,和你 API request 的 tools 合�
 
 **全部 MCP server 都載太吃 context**。一個實用模式:
 
-- `~/.claude/settings.json`:只放日常常用的 MCP(filesystem、git)
-- `./.claude/settings.json`:這個專案專用(例:後端專案 → postgres;前端 → playwright)
+- user scope(`claude mcp add --scope user`,存在 `~/.claude.json`):只放日常常用的 MCP(filesystem、git)
+- 專案根的 `.mcp.json`:這個專案專用(例:後端專案 → postgres;前端 → playwright)
 
-團隊共享 `./.claude/settings.json`(commit),個人偏好用 `./.claude/settings.local.json`(gitignore)。
+團隊共享 `.mcp.json`(commit);只給自己用、不想 commit 的 server 用 local scope(`claude mcp add` 的預設,存在 `~/.claude.json` 裡這個專案底下)。
 
 ---
 
@@ -282,7 +283,7 @@ MCP server 的工具也會經過 Claude Code 的 permission 系統:
 啟 Claude Code 加 verbose flag(確切 flag 查文件):
 
 ```
-claude --log-level debug
+claude --debug='mcp'
 ```
 
 或手動跑 server 看 JSON-RPC:

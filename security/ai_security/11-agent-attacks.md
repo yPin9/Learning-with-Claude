@@ -298,6 +298,8 @@ Multi-Agent 信任鏈
 
 ## OWASP LLM08：Excessive Agency 深入
 
+> **2026-12 註**：本章的 OWASP 編號沿用 2023 年 v1.1 版（見 Ch 6 開頭的註記）。2025 版中 Excessive Agency 改列 LLM06，並擴充到 agent 與 plug-in 情境；Insecure Plugin Design 不再單列；2025 版的 LLM08 是 Vector and Embedding Weaknesses。（依據：genai.owasp.org/llm-top-10/、OWASP GitHub 2_0_vulns/LLM00_Preface.md）
+
 Excessive Agency 是 OWASP Top 10 for LLM 中最容易被忽略但最危險的問題。
 
 ```

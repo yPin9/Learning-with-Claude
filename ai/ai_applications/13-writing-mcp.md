@@ -46,7 +46,7 @@ if __name__ == "__main__":
 
 ### 用它
 
-在 Claude Code `~/.claude/settings.json`:
+在 Claude Code 專案根目錄的 `.mcp.json`(或用 `claude mcp add` 加):
 
 ```json
 {
@@ -394,7 +394,7 @@ npx @modelcontextprotocol/inspector python my_server.py
 
 ### 整合測試:真接 Claude Code
 
-加進 settings,重啟,對話中試。這是真實環境測試。
+加進 `.mcp.json`,重啟,對話中試。這是真實環境測試。
 
 ---
 

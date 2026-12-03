@@ -61,7 +61,7 @@
 |------|------|
 | [Ch 15 — NeMo Guardrails](./15-nemo-guardrails.md) | Colang 規則、topical rails、輸入/輸出 filtering |
 | [Ch 16 — Lakera Guard](./16-lakera-guard.md) | API 偵測 prompt injection、與 pipeline 整合 |
-| [Ch 17 — LangSmith 可觀測性](./17-langsmith.md) | Trace、evaluation、prompt versioning |
+| [Ch 17 — LangSmith 可觀測性](./17-langsmith.md) | Trace、evaluation、安全異常偵測 |
 | [Ch 18 — Arize Phoenix](./18-arize-phoenix.md) | LLM 監控、embedding drift、幻覺偵測 |
 | [Ch 19 — 輸入驗證與輸出過濾](./19-input-output-filtering.md) | Regex guard、token 限制、output sanitization |
 
@@ -108,7 +108,7 @@
 ### 必讀基礎
 
 - **[OWASP Top 10 for LLM Applications v2025](https://owasp.org/www-project-top-10-for-large-language-model-applications/)** — 攻擊面聖經
-- **[NIST AI RMF](https://airc.nist.gov/AI_RMF_Playbook)** — 治理框架官方 playbook
+- **[NIST AI RMF](https://airc.nist.gov/airmf-resources/playbook/)** — 治理框架官方 playbook
 
 ### 推薦論文
 
@@ -119,7 +119,7 @@
 ### 推薦部落格
 
 - **[Simon Willison's Blog](https://simonwillison.net/)** — prompt injection 研究的事實標準
-- **[LLM Security](https://llmsecurity.net/)** — Johann Rehberger 的 AI 資安研究
+- **[LLM Security](https://llmsecurity.net/)** — @llm_sec 整理的 LLM 資安研究、論文與新聞連結
 
 ### 讀完本課之後
 

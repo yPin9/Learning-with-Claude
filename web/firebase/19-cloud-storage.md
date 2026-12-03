@@ -27,7 +27,7 @@ Storage 的路徑也像檔案系統——`avatars/uid_alice.jpg`、`posts/post_1
 
 ## Step 0：Console 啟用 Storage
 
-> Console 操作。**Build → Storage → 開始使用**，選規則模式（先 Test/開放，之後改）和地區。啟用後你會得到一個**儲存桶（bucket）**，名字像 `你的專案.firebasestorage.app`（2024 年 10 月後的新專案）或 `你的專案.appspot.com`（較舊專案）——這會出現在你的 config `storageBucket` 欄位，以 Console 顯示的為準。
+> Console 操作。專案要先升 **Blaze 方案**（Cloud Storage 一律要 Blaze，Spark 專案點進 Storage 會先被要求升級；Blaze 上仍有免費額度，見 Ch 22），再 **Databases & Storage → Storage → 開始使用**，選規則模式（先 Test/開放，之後改）和地區。啟用後你會得到一個**儲存桶（bucket）**，名字像 `你的專案.firebasestorage.app`（2024 年 10 月後的新專案）或 `你的專案.appspot.com`（較舊專案）——這會出現在你的 config `storageBucket` 欄位，以 Console 顯示的為準。
 
 ## 上傳檔案：uploadBytes
 

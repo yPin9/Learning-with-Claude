@@ -106,6 +106,8 @@ def parse_spec(raw_requirement: str) -> ParsedSpec:
     return ParsedSpec.model_validate_json(resp.content[0].text.strip())
 ```
 
+> **2026-12 註**：範例的 `claude-opus-4-5` 仍在官方模型表上（列在 Legacy Models，狀態 Active）。若換成現行的 `claude-opus-5-5`，thinking 一律開啟、無法關閉，回應可能先出現一個或多個 `thinking` 區塊，`resp.content[0].text` 要改成依 `type` 找出 `text` 區塊；thinking 也算進 `max_tokens`，本章兩段範例設的 2048、4096 若不夠，回覆會被截斷。以上不是完整的差異清單，換模型前請對照官方遷移指南（依據：Anthropic 官方 Claude API 參考 claude-api skill 的 models.md 與 model-migration.md「Migrating to Claude Opus 5.5」Breaking change 1，快取日期 2026-11-03）
+
 測試輸入：「食譜平台新增購物清單：使用者可建立清單、加入食材（名稱/數量/單位）、標記已購買、分享唯讀清單給其他使用者。不做群組協作編輯。」
 
 期望輸出：`out_of_scope` 含「群組協作編輯」；`glossary` 定義「食材」；AC-1 覆蓋「最多 X 個食材」邊界（若有）。

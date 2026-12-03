@@ -77,6 +77,8 @@ C3 機密      ✗              需申請          限特定系統
 C4 最高機密  ✗              ✗              禁止使用 AI
 ```
 
+> **2026-12 註**：上表的 C2「外部 AI 服務 ✗」和本章後面政策範本的 4.1「使用核准工具處理 C1/C2 等級資料」不一致：範本 2.2 把外部 AI 服務也列在適用範圍，4.2 只禁止 C3 以上送外部。照抄時要先決定哪一條為準，例如「外部服務列入核准清單、且合約寫明不拿來訓練與保留期限時，C2 可送，但要遮蔽 PII」，再讓表格和範本寫成同一句話。（依據：本章第 2.2、4.1、4.2 條與上表）
+
 ### 3. Model Governance（模型治理）
 
 回答的問題：**AI 模型怎麼採購、部署、退役？**
@@ -349,7 +351,7 @@ Shadow AI 是員工未經核准使用的 AI 工具。偵測方法：
 
 ## 延伸閱讀
 
-- **NIST AI RMF GOVERN Playbook**（https://airc.nist.gov/AI_RMF_Playbook）
+- **NIST AI RMF GOVERN Playbook**（https://airc.nist.gov/airmf-resources/playbook/govern/）
   - 讀哪裡：GOVERN 功能的所有 subcategory 和 suggested actions
   - 學什麼：怎麼把 GOVERN 的要求轉化為具體的政策條文
   - 關聯：直接承接 Ch 23 的 NIST AI RMF 四大功能

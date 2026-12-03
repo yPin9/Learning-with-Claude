@@ -12,7 +12,7 @@ Ch 4 講了認證的原理，現在把它變成能跑的程式碼。email/密碼
 
 > 這步在 Console 操作。**不做這步，程式碼一定報錯。**
 
-回想 Ch 2 的踩雷：服務要先在 Console 啟用。到 **Build → Authentication → 開始使用（Get started）**，在 **Sign-in method** 分頁找到 **「電子郵件/密碼 / Email/Password」**，點開、**啟用（Enable）**、儲存。
+回想 Ch 2 的踩雷：服務要先在 Console 啟用。到 **Security → Authentication → 開始使用（Get started）**，在 **Sign-in method** 分頁找到 **「電子郵件/密碼 / Email/Password」**，點開、**啟用（Enable）**、儲存。
 
 沒開這個開關，`createUserWithEmailAndPassword` 會回 `auth/operation-not-allowed`。
 

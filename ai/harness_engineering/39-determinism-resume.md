@@ -53,6 +53,8 @@ Anthropic Messages API 的取樣旋鈕（**注意：可不可調、值域，依�
 
 > **⚠️ 較新的 Claude 模型可能不讓你調這些旋鈕。** 截至撰寫，Claude Opus 4.7 及更新的模型已**棄用 `temperature` / `top_p` / `top_k`**——傳非預設值可能直接回 400。所以「設 temperature 接近 0」這招**只對仍開放這些參數的模型成立**，用之前務必查當下模型的 API 文件。這反而強化本章的論點：**連「降溫縮小發散」都不是每個模型給得了的，重現性更要靠下面的 record/replay，而不是取樣參數。**
 
+> **2026-12 註**：API 版本 2026-10-21 起，Messages 請求只要帶 `temperature`、`top_p`、`top_k` 就回 400，對所有模型都一樣，連預設值也不行；較新的 SDK 主版本預設就送這個版本，也已拿掉這三個參數。仍送 2023-06-01 時，Sonnet 4.6、Opus 4.6、Haiku 4.5 這類舊模型才接受非預設值，所以「仍開放這些參數的模型」現在要同時看模型與 API 版本。（依據：<https://platform.claude.com/docs/en/api/migration-2026-10-21>〈Upgrade steps〉〈Sampling parameters are removed〉、Claude API 參考 shared/api-version-migration.md §1，快取 2026-11-03）
+
 > **重點：Anthropic 的 Messages API 沒有 `seed` 參數。** 這跟 OpenAI 不一樣（OpenAI 的**部分 API／Chat Completions** 提供 `seed` + `system_fingerprint` 來盡力重現取樣——而且仍是 best-effort、依端點/模型而定，不是所有現代 API 都有通用 seed；OpenAI 官方 API reference 已把回應裡的 `system_fingerprint` 標為 **deprecated**，`seed` 也屬部分／舊式 Chat Completions 能力，別當成現代 API 的通用功能）。所以你**不能**靠「固定 seed」在 Anthropic 上重放模型輸出。能做的（在仍支援取樣參數的模型上）只有「把 temperature 降到接近 0 縮小發散」，加上下面講的**外部 record/replay**。別寫出「設個 seed 就重現」這種程式——那個參數不存在。
 
 ### 為什麼 temperature=0 還是不保證逐位元相同
@@ -67,7 +69,9 @@ Anthropic Messages API 的取樣旋鈕（**注意：可不可調、值域，依�
 
 ### 想真正重現？把模型「snapshot」釘死
 
-模型會**靜默升級**：`claude-opus-4` 這種別名背後的權重會換。今天的行為，下個月可能因為模型更新就變了。要重現/稽核，**用帶日期的明確 snapshot ID**（如 `claude-haiku-4-5-20251001`），別用滾動別名——這樣至少「哪個模型版本產生的這條 trace」是釘死的。
+模型會**靜默升級**：`claude-haiku-4-5` 這種別名背後的權重會換。今天的行為，下個月可能因為模型更新就變了。要重現/稽核，**用帶日期的明確 snapshot ID**（如 `claude-haiku-4-5-20251001`），別用滾動別名——這樣至少「哪個模型版本產生的這條 trace」是釘死的。
+
+> **2026-12 註**：從 Claude 4.6 世代起（含本課程用的 `claude-opus-4-8`），模型 ID 不帶日期，而這個 ID 本身就是釘死的 snapshot、不是滾動別名：官方不會替同一個 ID 換權重，新版本會用新的 ID 推出，所以這類模型沒有另外的日期版可釘，直接用它即可；「改用帶日期的 ID」只適用於 4.6 世代以前的模型。官方也說明 serving 基礎設施更新仍可能讓同一個 ID 的行為出現細微差異，這也是下一節要靠 record/replay 的原因。本章其他「釘帶日期的 snapshot」說法同此。（依據：<https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions>〈Dateless IDs are pinned snapshots〉〈Model weights versus serving infrastructure〉）
 
 ## 二、可重現的真正解法：record / replay
 
@@ -327,6 +331,8 @@ resume 不是「把 messages 讀回來繼續打 API」就好。真正的難點�
 3. **抓程式層非確定**：在你的 agent 裡找出一處用了 `datetime.now()` 或無序集合的地方，把它改成可注入/已排序，讓同樣輸入組出同樣 context。
 4. **checkpoint + resume**：給你的 agent 迴圈加每回合存檔。跑到一半手動 kill，再啟動，確認它從斷點接續而非從頭跑。
 5. **製造不冪等的災難再修好**：寫一個「append 一行到檔案」的工具（不冪等），在它之後故意中斷、resume，觀察那行被寫兩次；然後加 idempotency key 修好。
+
+> **2026-12 註**：練習 1 的 `temperature=0` 在本課程用的 `claude-opus-4-8` 上會回 400，API 版本 2026-10-21 的限制見第一節的 2026-12 註。要照原意做這個實驗，得換仍接受取樣參數的舊模型（例如 `claude-sonnet-4-6`）並送 2023-06-01（Python SDK 1.x 的預設，2.x 起預設送 2026-10-21）；Python SDK 1.0 起 `messages.create()` 已經沒有 `temperature` 參數，要用 `extra_body={"temperature": 0}` 帶入。在新模型上拿掉 `temperature` 會以預設的 1.0 取樣，看到的差異混了取樣隨機，分不出②那層的抖動。（依據：<https://platform.claude.com/docs/en/build-with-claude/thinking>〈Sampling parameters〉、<https://platform.claude.com/docs/en/api/migration-2026-10-21>〈Sampling parameters are removed〉、anthropic-sdk-python 的 MIGRATION.md〈Removed: deprecated request parameters〉與 v1.17.0、v2.0.0 的 `src/anthropic/_constants.py`）
 
 ## 本章重點整理
 

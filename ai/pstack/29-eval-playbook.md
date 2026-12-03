@@ -183,7 +183,7 @@ Claude Code 2.1.295 內建了一個 plugin eval 指令。依本機 `claude plugi
 | `--json [path]` | 完整結果（prompt、grader、每次的分數） | Step 7 自己讀每一份產出 |
 | `--no-publish` | **報告只留在本機** | — |
 
-最後一個要特別注意：help 文字說 HTML 報告「publishing it to claude.ai」是**預設行為**（「already the default when your account supports it」）。如果你的 eval case 裡有公司的程式碼或資料，**一定要加 `--no-publish`**。這是一個對外的動作，pstack 的 Autonomy 會把「發送到外部」列為要停下來的事（Ch 15），你自己用的時候也一樣。
+最後一個要特別注意：help 文字說 HTML 報告「publishing it to claude.ai」是**預設行為**（「already the default when your account supports it」）。如果你的 eval case 裡有公司的程式碼或資料，**一定要加 `--no-publish`**。這是一個對外的動作。pstack 的 Autonomy 把 external actions（連 kicking off evals 都算）歸在直接做，要停下來的是不可逆的寫入（Ch 15）；但這些程式碼或資料一旦發佈出去就收不回來，應該比照不可逆的寫入先停下來，你自己用的時候也一樣。
 
 help 文字還有一段安全警告值得照抄：「It loads the plugin and runs its eval suite ... on your machine, as you: only evaluate plugins you trust — the run's sandboxing limits what a malicious plugin can reach but is not a guarantee, and a bundled suite passing is not a security vetting.」
 

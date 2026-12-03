@@ -238,7 +238,7 @@ AI 風險評估報告 — HR RAG Chatbot
 
 ### AI RMF Playbook 的使用方式
 
-NIST 提供了一份 Playbook（https://airc.nist.gov/AI_RMF_Playbook），針對每個 subcategory 列出：
+NIST 提供了一份 Playbook（https://airc.nist.gov/airmf-resources/playbook/），針對每個 subcategory 列出：
 
 - **Suggested Actions**：具體該做什麼
 - **Transparency & Documentation**：該記錄什麼
@@ -284,16 +284,16 @@ NIST 提供了一份 Playbook（https://airc.nist.gov/AI_RMF_Playbook），針�
 
 1. **CBRN Information**：模型生成化學 / 生物 / 放射性 / 核子武器相關資訊
 2. **Confabulation**：模型生成看起來正確但實際上錯誤的資訊
-3. **Data Privacy**：訓練資料中的個人資訊被模型記憶和輸出
-4. **Environmental**：大型模型訓練和推論的能源消耗
-5. **Harmful Bias**：模型輸出的歧視性內容
-6. **Homogenization**：所有人用同一個模型導致觀點單一化
-7. **Information Integrity**：deepfake、自動化假訊息
-8. **Information Security**：prompt injection、data extraction
-9. **Intellectual Property**：模型輸出侵犯版權
-10. **Obscene Content**：模型生成不當內容
-11. **Third-party Risks**：依賴第三方模型和 API 的風險
-12. **Value Chain**：AI 供應鏈全鏈風險
+3. **Dangerous, Violent, or Hateful Content**：模型生成煽動暴力、仇恨或威脅性的內容，或給出自我傷害、違法行為的建議
+4. **Data Privacy**：訓練資料中的個人資訊被模型記憶和輸出
+5. **Environmental**：大型模型訓練和推論的能源消耗
+6. **Harmful Bias or Homogenization**：模型輸出的歧視性內容，以及所有人用同一個模型導致觀點單一化
+7. **Human-AI Configuration**：人和 AI 的互動方式出問題，例如過度依賴、自動化偏誤、把 AI 擬人化
+8. **Information Integrity**：deepfake、自動化假訊息
+9. **Information Security**：prompt injection、data extraction
+10. **Intellectual Property**：模型輸出侵犯版權
+11. **Obscene Content**：模型生成不當內容
+12. **Value Chain and Component Integration**：AI 供應鏈全鏈風險，包括依賴第三方模型和 API 的風險
 
 ### 實務上怎麼開始
 
@@ -306,9 +306,9 @@ NIST 提供了一份 Playbook（https://airc.nist.gov/AI_RMF_Playbook），針�
 
 ### AI RMF 和 Executive Order 14110 的關聯
 
-2023 年 10 月，美國總統 Biden 簽署了 Executive Order 14110（Safe, Secure, and Trustworthy AI）。這份行政命令要求聯邦機構在 AI 開發和部署上採用 NIST AI RMF 的原則。雖然 EO 14110 直接約束的是聯邦機構，但它的溢出效應很大——和聯邦機構做生意的承包商、供應鏈上的企業，事實上也需要遵循。
+2023 年 10 月，美國總統 Biden 簽署了 Executive Order 14110（Safe, Secure, and Trustworthy AI）。這份行政命令要求聯邦機構在 AI 開發和部署上採用 NIST AI RMF 的原則。雖然 EO 14110 直接約束的是聯邦機構，但它的溢出效應很大——和聯邦機構做生意的承包商、供應鏈上的企業，事實上也需要遵循。這份命令已在 2025 年 1 月 20 日被 Executive Order 14148 撤銷，以上是它生效期間的情況。
 
-面試考點：被問到「NIST AI RMF 有法律約束力嗎？」標準答案是「沒有——但 EO 14110 讓它在聯邦領域接近強制」。
+面試考點：被問到「NIST AI RMF 有法律約束力嗎？」標準答案是「沒有——EO 14110 生效期間曾讓它在聯邦領域接近強制，但這份命令已在 2025 年 1 月 20 日被撤銷，AI RMF 仍是自願採用的框架」。
 
 ### AI RMF Profiles 和 Tiers
 
@@ -358,7 +358,7 @@ NIST AI RMF 借鑑了 CSF 的 Profile 和 Tier 概念：
 
 1. **框架映射**：拿出你在 Ch 3 建的 RAG chatbot，用 NIST AI RMF 的四大功能各列出 3 個具體的 action item。例：GOVERN → 定義誰有權限修改 system prompt。
 
-2. **Subcategory 對照**：去 NIST AI RMF Playbook 網站（https://airc.nist.gov/AI_RMF_Playbook），挑 MEASURE 功能裡的任意 3 個 subcategory，寫出你在 RAG chatbot 上會怎麼實作 suggested actions。
+2. **Subcategory 對照**：去 NIST AI RMF Playbook 網站（https://airc.nist.gov/airmf-resources/playbook/），挑 MEASURE 功能裡的任意 3 個 subcategory，寫出你在 RAG chatbot 上會怎麼實作 suggested actions。
 
 3. **口述練習**：閉上 Playbook，用自己的話向一個不懂技術的人解釋：「NIST AI RMF 是什麼？為什麼我們公司需要它？」控制在 2 分鐘內。能做到就代表你真的理解了。
 
@@ -389,12 +389,12 @@ NIST AI RMF 借鑑了 CSF 的 Profile 和 Tier 概念：
 
 ## 延伸閱讀
 
-- **NIST AI RMF Playbook**（https://airc.nist.gov/AI_RMF_Playbook）
+- **NIST AI RMF Playbook**（https://airc.nist.gov/airmf-resources/playbook/）
   - 讀哪裡：GOVERN 和 MEASURE 部分的 suggested actions
   - 學什麼：每個 subcategory 的具體實作指引
   - 關聯：Ch 26 AI 安全政策撰寫會直接引用 GOVERN 的 subcategory
 
-- **NIST AI 600-1: Generative AI Profile**（https://airc.nist.gov/Docs/1）
+- **NIST AI 600-1: Generative AI Profile**（https://doi.org/10.6028/NIST.AI.600-1）
   - 讀哪裡：12 個風險類別的定義和對應的 suggested actions
   - 學什麼：生成式 AI 特有的風險分類
   - 關聯：Ch 25 AI 威脅建模會用到這些風險類別

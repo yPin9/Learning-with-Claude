@@ -61,7 +61,7 @@ agent 系統裡，模型的輸出常常不是給人看的，而是**要餵給程
 
 ## 二、做法 2：用工具呼叫強制結構（最通用可靠的一招）
 
-這是本章最該掌握的技巧，因為它**到處都能用**（任何支援 tool use 的模型/版本），而且你已經會 90%。核心三步：
+這是本章最該掌握的技巧，因為它**大多數模型都能用**（例外見下方註記），而且你已經會 90%。核心三步：
 
 1. **把你要的結構定義成一個工具的 `input_schema`**。
 2. **用 `tool_choice` 強迫模型「一定要呼叫這個工具」**——它就不能回自由文字、只能產出符合 schema 的 `input`。
@@ -102,6 +102,8 @@ def decompose(big_task: str) -> TaskBreakdown:
     # 4. 用 pydantic 再驗一次（型別、必填欄位）並轉成型別物件——最後一道保險
     return TaskBreakdown.model_validate(tool_use.input)
 ```
+
+> **2026-12 註**：強制 `tool_choice`（`{"type": "any"}` 或 `{"type": "tool", ...}`）在 Claude Opus 5.5、Sonnet 5.5、Fable 5.1／5.2 與 Mythos 5.1／5.2 會直接回 400；本章範例用的 `claude-opus-4-8` 仍接受強制 `tool_choice`。換到這些模型時，改用 `tool_choice` 的 `{"type": "auto"}` 加工具上的 `"strict": true`（形狀仍有保證，但模型可能不呼叫，要在 prompt 點名工具，並保留上面 `tool_use is None` 的防禦），或改用第三節的原生 structured outputs（`output_config.format`）。本章其他「強制 `tool_choice`」的建議同此。（依據：<https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools>〈Forcing tool use〉、<https://platform.claude.com/docs/en/build-with-claude/structured-outputs>）
 
 幾個要點，注意「強制呼叫」和「強制形狀」是**兩件事**：
 

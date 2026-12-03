@@ -52,6 +52,8 @@ curl https://api.anthropic.com/v1/messages \
 | `tools` | 工具定義,tool use 時用 |
 | `metadata.user_id` | 使用者識別,給 Anthropic 做 abuse detection |
 
+> **2026-12 註**：表中的 `temperature`、`top_p` 只適用還接受取樣參數的模型與 API 版本。Opus 4.7 以後的 Opus（以及 Fable 系列）不接受 `temperature`／`top_p`／`top_k`，帶了就回 400；Sonnet 5、Sonnet 5.5、Haiku 5.5 收到非預設值也回 400；API 版本 2026-10-21 起，Messages 請求帶這三個參數對所有模型都回 400。上面 curl 範例送的是 `anthropic-version: 2023-06-01`，配 `claude-sonnet-4-6` 仍可調；但現在 `pip install anthropic` 裝到的 2.x SDK 預設就送 2026-10-21，`messages.create()` 也已經沒有 `temperature` 參數。（依據：platform.claude.com/docs/en/api/versioning 的 2026-10-21 條目；claude-api skill shared/model-migration.md「Sampling parameters」；anthropic 2.16.0 原始碼 `_constants.py` 的 `ANTHROPIC_API_VERSION = "2026-10-21"`）
+
 ---
 
 ## Python SDK
@@ -152,7 +154,7 @@ resp2 = client.messages.create(
 
 ### 長對話的 context 問題
 
-對話越長 → messages 越大 → 每次 call 成本和延遲都升 → 接近 200k 時會報錯。
+對話越長 → messages 越大 → 每次 call 成本和延遲都升 → 接近 context window 上限(`claude-sonnet-4-6` 是 1M)時會報錯。
 
 **應對**:
 
@@ -298,7 +300,7 @@ production 要在 log 裡記這些,每天 aggregate 看趨勢。
 
 ### 用 extended context(1M)的成本
 
-超過 200k input 的部分**價格 2x**。所以 1M context 不是「同樣價格塞 5 倍」,是「塞到 200k 後每個 token 更貴」。預算時注意。
+表中的 Sonnet 4.6、Opus 4.7 這類 4.6 以後的模型,整個 1M 都是**標準單價**,超過 200k 不加價(例外是 Haiku 5.5:prompt 超過 100k 改用較高單價)。所以 1M context 是「同樣單價塞 5 倍」,塞滿一次的 input 費用也就是 200k 的 5 倍。預算時注意。
 
 ---
 

@@ -122,7 +122,7 @@ Addy Osmani（Google）總結了一個跨工具的核心問題：「指令詛咒
 | Tessl | Closed beta，定價未公開 | 高：需要申請資格 |
 | BMAD-METHOD | 開源，免費；`npx` 即用 | 低 |
 | Cursor | IDE 本身 $20/月（Pro），Plan Mode 是內建功能 | 低（若已有 Cursor） |
-| Claude Code | 依 Anthropic API 費率（查證日期 2026-06-30；請以官方 API 定價為準） | 低（若已有帳號） |
+| Claude Code | Pro、Max、Ultra、Team、Enterprise 訂閱內含用量；或用 Console 帳號，依 Anthropic API 費率按用量計費（查證日期 2026-12-02；請以 claude.com/pricing 與官方 API 定價為準） | 低（若已有帳號） |
 
 ---
 
@@ -164,7 +164,7 @@ Addy Osmani（Google）總結了一個跨工具的核心問題：「指令詛咒
 
 ### Plan Mode 的路徑
 
-在 Cursor 按 Shift+Tab 進 Plan Mode，或在 Claude Code 開 `--plan-mode`（read-only），描述你要做什麼。Agent 會搜尋 codebase，詢問澄清問題，然後輸出一份 Markdown 計畫。
+在 Cursor 按 Shift+Tab 進 Plan Mode，或在 Claude Code 用 `--permission-mode plan` 啟動（read-only），描述你要做什麼。Agent 會搜尋 codebase，詢問澄清問題，然後輸出一份 Markdown 計畫。
 
 計畫存在對話記錄裡（Cursor 預設存家目錄），**沒有版控、沒有格式約束、也沒有 phase gate**。對這個中等規模功能來說，Plan Mode 可以在 5 分鐘內產出夠用的計畫——但它會不會真的被 agent 逐條遵守，取決於你把多少計畫貼進實際的 implement 指令裡。
 

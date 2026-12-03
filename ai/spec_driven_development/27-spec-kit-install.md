@@ -153,7 +153,7 @@ specify init taskify --integration claude
 | `--integration-options="--skills"` | 讓預設安裝 prompt files 的 agent（例如 Copilot）改裝成 skills；Claude Code 從 0.4.5 起預設就是 skills，不需要這個選項 |
 | `--here` / `specify init .` | 在現有目錄原地初始化，不建子目錄 |
 | `--force` | 覆寫已有的 `.specify/` |
-| `--ignore-agent-tools` | 只建 `.specify/` scaffold，不寫 agent command files |
+| `--ignore-agent-tools` | 跳過 agent CLI 是否已安裝的檢查（例如還沒裝 `claude` 指令也能 init）；agent command files 照樣會寫 |
 | `--script sh\|ps` | 選腳本語言：`sh`（預設，bash/Linux/macOS）或 `ps`（PowerShell/Windows）|
 
 Windows 使用者範例：
@@ -341,10 +341,10 @@ Template 解析優先順序（高到低）：project-local 覆寫 > presets > ex
 ### Skills 模式 vs Slash-Command 模式
 
 這兩者的差異在交付機制：
-- **slash-command 模式**（預設）：每個命令是一個 `.md` prompt file，agent 把它的內容注入對話 context。
+- **slash-command 模式**（Copilot 等以 prompt file 安裝的 agent 的預設）：每個命令是一個 `.md` prompt file，agent 把它的內容注入對話 context。
 - **skills 模式**（`--integration-options="--skills"`）：agent 把命令視為可呼叫的「技能」，有些 agent（Claude Code、Codex）在 skills 模式下有更乾淨的命名空間（Codex 用 `$speckit-<command>` 而非 `/speckit.*`）。
 
-哪個好？以 Claude Code 而言，slash-command 模式更普遍且文件更齊，skills 模式適合需要在 agent 內部做 command discovery 的場景。
+哪個好？以 Claude Code 而言不用選：Spec Kit 從 0.4.5 起預設把 Claude Code 的指令裝成 skill，v0.11.10 的 `claude` integration 也沒有切回 slash-command 模式的選項。至於兩種模式都支援的 agent（例如 Copilot），skills 模式適合需要在 agent 內部做 command discovery 的場景。
 
 ### 多 agent 環境
 
@@ -352,7 +352,7 @@ Template 解析優先順序（高到低）：project-local 覆寫 > presets > ex
 
 ```bash
 specify init . --integration claude
-specify init . --integration copilot --ignore-agent-tools  # 只加 copilot prompts，不覆寫 .specify/
+specify init . --integration copilot --ignore-agent-tools  # 加 copilot prompts；--ignore-agent-tools 只跳過 agent CLI 安裝檢查
 ```
 
 不過 `--ignore-agent-tools` 的確切行為以當下版本的 `init.py` 為準。

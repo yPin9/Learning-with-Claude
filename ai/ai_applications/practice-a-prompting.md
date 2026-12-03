@@ -178,6 +178,8 @@ API 實作。寫程式用 Anthropic SDK,讓 Claude 能用 `add`、`subtract`、`
 - schema 嚴格(date format、email format)
 </details>
 
+> **2026-12 註**：提示裡的強制 `tool_choice` 在 `claude-sonnet-4-6` 上可用；換成 Opus 5.5、Sonnet 5.5、Fable 5.1／5.2 會回 400，要改成 `tool_choice` 用 `auto`、`record_resume_fields` 加 `strict: true`，並在 prompt 裡說明要呼叫它，或直接改用 structured outputs（`output_config.format`）。（依據：platform.claude.com/docs/en/models/sonnet-5-5/migration-guide、platform.claude.com/docs/en/models/opus-5-5/migration-guide 的 forced tool use 段落；platform.claude.com/docs/en/build-with-claude/structured-outputs）
+
 ---
 
 ### Level 4 — Prompt caching

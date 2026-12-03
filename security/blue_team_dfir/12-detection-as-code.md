@@ -100,29 +100,35 @@ import subprocess
 import json
 import pytest
 
+def sigma_match(rule, fixture):
+    # sigma-cli 的 check 只驗規則語法與品質，不能拿 event 比對規則。
+    # 這裡照 SigmaHQ 規則庫 regression test 的做法：先用 sigma convert 把規則轉成 expr 查詢
+    # （要裝 pySigma-backend-golangexpr），再用 SigmaHQ 的 json_matcher 對 event 求值。
+    # --without-pipeline 不改欄位名，event 的欄位名要和規則一致（例如 CommandLine）。
+    expr = subprocess.run(
+        ["sigma", "convert", "-t", "golang_expr", "--without-pipeline", rule],
+        capture_output=True, text=True, check=True
+    ).stdout.strip()
+    result = subprocess.run(
+        ["./json_matcher", "--event", fixture, "--expr", expr],
+        capture_output=True, text=True, check=True
+    )
+    return result.stdout.strip()  # "MATCH" 或 "NO-MATCH"
+
 def test_lsass_procdump_detection():
     """T1003.001 — procdump 針對 lsass.exe 應該觸發告警"""
     fixture = "tests/fixtures/t1003.001_lsass_procdump_event.json"
     rule    = "rules/windows/credential_dumping/sigma_procdump_lsass.yml"
 
-    # sigma-cli 的 check 模式：輸入 event，輸出是否命中
-    result = subprocess.run(
-        ["sigma", "check", "--rule", rule, "--event", fixture],
-        capture_output=True, text=True
-    )
-    assert result.returncode == 0, f"規則命中失敗：{result.stderr}"
+    assert sigma_match(rule, fixture) == "MATCH", "規則命中失敗"
 
 def test_lsass_procdump_no_false_positive():
     """正常 IT 操作不應觸發 lsass procdump 規則"""
     fixture = "tests/fixtures/normal_task_manager_event.json"
     rule    = "rules/windows/credential_dumping/sigma_procdump_lsass.yml"
 
-    result = subprocess.run(
-        ["sigma", "check", "--rule", rule, "--event", fixture],
-        capture_output=True, text=True
-    )
-    # 預期不命中（returncode != 0 或 output 為空）
-    assert "no match" in result.stdout or result.returncode != 0
+    # 預期不命中
+    assert sigma_match(rule, fixture) == "NO-MATCH"
 ```
 
 同時測試**應該命中**和**不應該命中**，才能確保規則在調校後沒有造成假陽性。
@@ -149,12 +155,13 @@ jobs:
 
       - name: Install tools
         run: |
-          pip install sigma-cli pySigma-backend-splunk
-          apt-get install -y yara
+          pip install sigma-cli pySigma-backend-splunk pySigma-backend-golangexpr pySigma-backend-elasticsearch
+          wget -qO json_matcher https://github.com/SigmaHQ/json_matcher/releases/download/v0.0.2/json_matcher_v0.0.2 && chmod +x json_matcher
+          sudo apt-get install -y yara
 
       - name: Sigma syntax validation
         run: |
-          sigma check rules/**/*.yml
+          sigma check rules/
         # sigma check 驗語法，格式錯誤直接 fail
 
       - name: YARA syntax validation
@@ -168,9 +175,9 @@ jobs:
 
       - name: Convert Sigma to SIEM backends
         run: |
-          sigma convert -t splunk rules/**/*.yml -o dist/splunk/
-          sigma convert -t es-ql  rules/**/*.yml -o dist/elastic/
-        # 確保轉換不報錯
+          sigma convert -t splunk -p splunk_windows rules/ -od dist/splunk/
+          sigma convert -t esql -p ecs_windows --disable-pipeline-check rules/ -od dist/elastic/
+        # 確保轉換不報錯（pySigma-backend-elasticsearch 2.1.1 的 ecs_windows 還沒把 esql 列為適用 target，要加 --disable-pipeline-check）
 
   deploy:
     needs: validate
@@ -244,8 +251,8 @@ Detection-as-Code 的最終目的是讓規則品質可被量測、可被改善�
 
 | Metric | 計算方式 | 目標值 |
 |---|---|---|
-| True Positive Rate（TPR） | 規則命中且確認惡意 / 全部命中 | 越高越好（> 80%） |
-| False Positive Rate（FPR） | 規則命中但確認無害 / 全部命中 | 越低越好（< 10%） |
+| Precision（命中準確率） | 規則命中且確認惡意 / 全部命中 | 越高越好（> 80%） |
+| 誤報占比（False Discovery Rate） | 規則命中但確認無害 / 全部命中 | 越低越好（< 10%） |
 | 平均每天告警數 | 過去 30 天告警 / 30 | 太高 = 調校；太低 = 可能死規則 |
 | 最後一次真實命中 | 規則最後一次產出 TP 的時間 | > 90 天沒命中 = 考慮退役 |
 
@@ -282,7 +289,7 @@ references:
 author: blue-team-analyst
 date: 2025/01/15
 tags:
-    - attack.credential_access
+    - attack.credential-access
     - attack.t1003.001
 logsource:
     category: process_creation
@@ -305,16 +312,15 @@ cat > tests/fixtures/t1003.001_comsvcs_minidump.json << 'EOF'
   "@timestamp": "2025-01-15T02:00:00Z",
   "event.code": "1",
   "process.name": "rundll32.exe",
-  "process.command_line": "rundll32.exe C:\\Windows\\System32\\comsvcs.dll MiniDump 672 lsass.dmp full",
+  "CommandLine": "rundll32.exe C:\\Windows\\System32\\comsvcs.dll MiniDump 672 lsass.dmp full",
   "process.parent.name": "cmd.exe",
   "host.name": "CORP-PC-01",
   "user.name": "DOMAIN\\attacker"
 }
 EOF
 
-# Step 4：本地測試
-sigma check rules/windows/credential_dumping/sigma_comsvcs_lsass_dump.yml \
-           tests/fixtures/t1003.001_comsvcs_minidump.json
+# Step 4：本地測試（sigma check 只驗規則語法；fixture 比對照前面單元測試的做法）
+sigma check rules/windows/credential_dumping/sigma_comsvcs_lsass_dump.yml
 
 # Step 5：開 PR，CI 自動跑驗證
 git add rules/ tests/
@@ -351,7 +357,7 @@ PR 合入 → CI 驗證 → 自動部署到 staging → 7 天後推 production�
 - 測試 fixture 來源：Atomic Red Team 真實 telemetry 或手工最小 event；要同時測 TP 和 FP
 - CI pipeline 三關：語法驗證 → 單元測試 → SIEM backend 轉換；合入後自動部署
 - 規則生命週期六階段：提出 → 開發 → 審查 → 部署（shadow mode 先） → 調校 → 退役
-- 關鍵 metrics：TPR、FPR、每日告警數、最後命中時間、測試覆蓋率
+- 關鍵 metrics：Precision、誤報占比、每日告警數、最後命中時間、測試覆蓋率
 - 規則 ID 要全域唯一（UUID v4）；退役規則要寫 CHANGELOG
 
 ## 自我檢核

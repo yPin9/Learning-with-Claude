@@ -288,7 +288,7 @@ https://portswigger.net/web-security/logic-flaws
 
 ## 自我檢核
 
-- [ ] 知道 A04 跟其他 OWASP 不同（design vs implementation）
+- [ ] 知道 A06 跟其他 OWASP 不同（design vs implementation）
 - [ ] 5+ 種 design flaw 例子
 - [ ] STRIDE 6 維度記得
 - [ ] Race condition / TOCTOU 概念清楚

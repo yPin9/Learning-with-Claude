@@ -57,9 +57,9 @@ Agent: "我 search 了,結果 500 行。我寫到 search_results.md,需要時再
 
 用 filesystem 當 scratch space,比塞進 context 省得多。
 
-**對策 5:1M context beta**
+**對策 5:1M context**
 
-Claude Sonnet 4.6 有 1M context beta。給你 5x space,代價是超過 200k 後的 token 價格 2x。**值得用於極長 agent 任務**。
+Claude Sonnet 4.6 的 1M context 預設就開,不需要 beta header。給你 5x space,超過 200k 也是標準單價,代價是 input 費用照 token 數增加,塞滿一次就是 200k 的 5 倍。**值得用於極長 agent 任務**。
 
 ---
 

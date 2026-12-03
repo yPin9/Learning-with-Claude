@@ -292,7 +292,7 @@ SDD 的安全議題橫跨幾個研究領域，值得知道名稱：
 
 - **Prompt injection**（提示詞注入）：讓 LLM 執行攻擊者指令的技術，分 direct（直接在輸入裡）和 indirect（透過外部資料）。
 - **Jailbreaking**（越獄）：說服模型違反其訓練時設定的行為限制，通常是用對話技巧。和 injection 的區別：injection 不需要「說服」，只需要讓惡意文字進入 context。
-- **OWASP LLM Top 10**：OWASP（Open Web Application Security Project）針對 LLM 應用整理的十大風險清單，其中 LLM01 Prompt Injection 和 LLM06 Sensitive Information Disclosure 與本章最相關（查證日期 2026-06-30；版本會更新，以官方最新為準）。
+- **OWASP LLM Top 10**：OWASP（Open Web Application Security Project）針對 LLM 應用整理的十大風險清單，其中 LLM01 Prompt Injection 和 LLM02 Sensitive Information Disclosure 與本章最相關（查證日期 2026-06-30；版本會更新，以官方最新為準）。
 - **Agent 安全**（agentic AI security）：隨著 LLM agent 可以呼叫工具、存取外部系統、自主做多步驟決策，傳統的 LLM 安全措施（只評估輸入輸出）已不夠用，需要在工具層、授權層做防禦。
 
 ### 形式化規格與 AI SDD 的安全差異
@@ -391,7 +391,7 @@ OPENAI_API_KEY | 全組織 | 單一 project | 可縮小
 
 - **OWASP Top 10 for Large Language Model Applications**
   https://owasp.org/www-project-top-10-for-large-language-model-applications/
-  讀這篇的目的：了解 LLM01（Prompt Injection）和 LLM06（Sensitive Information Disclosure）的標準定義和防禦建議（查證日期 2026-06-30；版本會更新，以官方最新為準）。與本章的關聯：本章的 lethal trifecta 框架和 OWASP 分類的對應關係——lethal trifecta 是 LLM01 造成 LLM06 後果的充要條件。
+  讀這篇的目的：了解 LLM01（Prompt Injection）和 LLM02（Sensitive Information Disclosure）的標準定義和防禦建議（查證日期 2026-06-30；版本會更新，以官方最新為準）。與本章的關聯：本章的 lethal trifecta 框架和 OWASP 分類的對應關係——lethal trifecta 是 LLM01 造成 LLM02 後果的充要條件。
 
 - **Colin Eberhardt — "Putting Spec Kit Through Its Paces"（Scott Logic, Nov 2025）**
   https://blog.scottlogic.com/2025/11/26/putting-spec-kit-through-its-paces-radical-idea-or-reinvented-waterfall.html

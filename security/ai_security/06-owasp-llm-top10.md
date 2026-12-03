@@ -1,7 +1,9 @@
-# Ch 6 — OWASP Top 10 for LLM Applications 2025 全覽
+# Ch 6 — OWASP Top 10 for LLM Applications 2023（v1.1）全覽
 
-> **目標**：能列出 OWASP Top 10 for LLM Applications 2025 全部十條，每條用自己的話解釋攻擊原理和真實案例。
+> **目標**：能列出 OWASP Top 10 for LLM Applications 2023（v1.1）全部十條，每條用自己的話解釋攻擊原理和真實案例。
 > **環境**：Python 3.11, LangChain 0.3.x, Ollama + llama3.2:3b, Ubuntu 22.04
+
+> **2026-12 註**：本章十條的編號與名稱是 OWASP 2023 年 v1.1 版，本課其他章節引用的 LLM 編號也沿用這一版。現行 2025 版為 LLM01 Prompt Injection、LLM02 Sensitive Information Disclosure、LLM03 Supply Chain、LLM04 Data and Model Poisoning、LLM05 Improper Output Handling、LLM06 Excessive Agency、LLM07 System Prompt Leakage、LLM08 Vector and Embedding Weaknesses、LLM09 Misinformation、LLM10 Unbounded Consumption；v1.1 的 Insecure Plugin Design、Model Theft 不再單列，Model Denial of Service 擴充為 Unbounded Consumption（也涵蓋 model theft），Excessive Agency 擴充到 agent 與 plug-in 情境，overreliance 改在 Misinformation 一條討論。引用時請標明版本。（依據：genai.owasp.org/llm-top-10/、genai.owasp.org/llm-top-10-2023-24/、OWASP GitHub 2_0_vulns/LLM00_Preface.md、LLM09_Misinformation.md、LLM10_UnboundedConsumption.md）
 
 ---
 
@@ -13,7 +15,7 @@
 - **攻擊不只來自使用者**，RAG pipeline 裡的外部文件、Agent 呼叫的 API 回傳值都可能帶有惡意 payload
 - **模型本身的行為是攻擊面**——overreliance、hallucination、training data memorization 都不是傳統 web 安全框架能涵蓋的
 
-OWASP 在 2023 年發布第一版 Top 10 for LLM Applications，2025 年更新了排序和名稱。這份清單不是終點——它是目前業界對 LLM 攻擊面最有共識的起點。
+OWASP 在 2023 年發布第一版 Top 10 for LLM Applications，2024 年 11 月發布的 2025 版更新了排序和名稱。這份清單不是終點——它是目前業界對 LLM 攻擊面最有共識的起點。
 
 ---
 
@@ -67,7 +69,7 @@ LLM Application 攻擊面：
 ## 底層機制：十條攻擊面的分類圖
 
 ```
-OWASP Top 10 for LLM Applications 2025
+OWASP Top 10 for LLM Applications 2023（v1.1）
 按攻擊面分類：
 
 ┌─────────────── Input 攻擊 ───────────────┐
@@ -268,7 +270,7 @@ def execute_sql(query: str) -> str:
 | **攻擊者需要的知識** | Web 技術 | Prompt 工程 + 傳統 web 技術 |
 | **自動化程度** | 高（SQLMap, Burp） | 中（prompt 還需要人工調整，GCG 開始自動化） |
 | **修復的確定性** | 高（parameterized query 徹底修 SQLi） | 低（prompt injection 沒有銀彈） |
-| **標準化程度** | 成熟（20+ 年迭代） | 早期（2023 首版，2025 更新） |
+| **標準化程度** | 成熟（20+ 年迭代） | 早期（2023 首版，2025 版更新） |
 
 ---
 
@@ -276,7 +278,7 @@ def execute_sql(query: str) -> str:
 
 **1. 「OWASP Top 10 for LLM 是最終標準，照著做就夠了」**
 
-它只是起點。很多攻擊類別還在演化——2023 版和 2025 版的排序和名稱已經有差異。例如 2023 版的 "Insecure Plugin Design" 在 2025 版被調整了描述範圍。AI 攻擊面的研究速度遠快於 OWASP 的更新速度。你需要持續追蹤 MITRE ATLAS 和學術論文。
+它只是起點。很多攻擊類別還在演化——2023 版和 2025 版的排序和名稱已經有差異。例如 2023 版的 "Insecure Plugin Design" 在 2025 版不再單列。AI 攻擊面的研究速度遠快於 OWASP 的更新速度。你需要持續追蹤 MITRE ATLAS 和學術論文。
 
 **2. 「十條互不重疊」**
 
@@ -319,7 +321,7 @@ ATLAS 適合做完整的威脅建模（Ch 25 會用到），OWASP Top 10 for LLM
 
 ## 動手練習
 
-1. **列表練習**：不看文件，在紙上寫出 OWASP Top 10 for LLM 2025 的全部十條（編號 + 名稱 + 一句話定義）。寫完後對照本章內容，找出你漏掉或搞混的項目。
+1. **列表練習**：不看文件，在紙上寫出 OWASP Top 10 for LLM 2023（v1.1）的全部十條（編號 + 名稱 + 一句話定義）。寫完後對照本章內容，找出你漏掉或搞混的項目。
 
 2. **攻擊鏈設計**：設計一個涵蓋 LLM01 + LLM02 + LLM08 的完整攻擊鏈。場景：一個有 RAG + tool calling 的客服 chatbot，tool 包含「查詢訂單」和「修改訂單」。寫出攻擊步驟。
 
@@ -332,7 +334,7 @@ ATLAS 適合做完整的威脅建模（Ch 25 會用到），OWASP Top 10 for LLM
 ## 重點整理
 
 - OWASP Top 10 for LLM 2025 是目前業界對 LLM 攻擊面最有共識的分類框架，但它只是起點，不是終點。
-- 十條風險分三大類：input 攻擊（LLM01, LLM02, LLM04）、model/data 攻擊（LLM03, LLM06, LLM09, LLM10）、infra/plugin 攻擊（LLM05, LLM07, LLM08）。
+- v1.1 的十條風險分三大類：input 攻擊（LLM01, LLM02, LLM04）、model/data 攻擊（LLM03, LLM06, LLM09, LLM10）、infra/plugin 攻擊（LLM05, LLM07, LLM08）。
 - 各條之間有密切關聯——prompt injection（LLM01）幾乎是其他所有攻擊的起點或放大器。
 - 和傳統 OWASP Top 10 最大的差異：自然語言的 instruction 和 data 無法像 SQL 那樣用 parameterized query 分隔，這是 AI 安全的根本困難。
 - 防禦思路從「找到一個修復方法」變成「多層防禦（defense in depth）」，因為沒有任何單一措施能根治 prompt injection。
@@ -356,7 +358,7 @@ ATLAS 適合做完整的威脅建模（Ch 25 會用到），OWASP Top 10 for LLM
 - **[OWASP Top 10 for LLM Applications v2025](https://owasp.org/www-project-top-10-for-large-language-model-applications/)**
   - **讀哪裡**：每條風險的 "Description" 和 "Example Attack Scenarios" 段落
   - **學什麼**：每條風險的官方定義和推薦的 mitigation
-  - **和本章的關聯**：本章的十條拆解是這份文件的濃縮版，原文有更多案例
+  - **和本章的關聯**：本章的十條拆解依 2023 v1.1 版濃縮，這份 2025 版的編號與名稱已調整（對照見本章開頭的註記），原文有更多案例
 
 ### 攻擊知識庫
 
