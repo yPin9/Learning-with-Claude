@@ -1,0 +1,3 @@
+period  arm        n    value  p50 
+------  ---------  ---  -----  ----
+pilot   treatment  568  3676   1401

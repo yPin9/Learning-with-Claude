@@ -1,0 +1,17 @@
+請先用專案裡的 pm-workflow skill 確認這是哪一站，再用 pm-prd skill 的規則修訂 PRD。
+
+背景：`prd.md` 是「AI 排會建議」AI 層的 PRD v1.0（練習 C 定稿）。練習 E 之後有一份 v1.1 修訂（`inputs/practice-e-prd-revision.md`：R1～R7，寫在另一份檔、對應 prompt scheduler_v2；prd.md 本文沒有改）。練習 E 的判定是 scheduler_v2 不上線（`inputs/practice-e-launch-decision.md`）。現在另一群租戶的回饋進來，PM 已經定案主題表（`inputs/final-themes.md`）與比較（`inputs/comparison.md`，第 6 節是 PM 的決定 D-F1～D-F6）。
+
+任務：直接用 Edit 修改 `prd.md`，做成 **v1.2**。**只改有新證據的地方**，PM 已經決定改這幾處（comparison.md D-F1、D-F3、D-F5）：
+
+1. 檔頭狀態那一行：改成 v1.2，說明 v1.1 的修訂在練習 E 的 prd-revision.md、v1.2 是 Final Project 依 final_batch 修訂；其他檔頭行不動。
+2. 第 1 節「不在這一案」：加上這批回饋帶出、這一版不處理的需求（班表與課表、以職務指人、20:00 後的台北會議室、遠端辦公室的會議室、會議連結、各地假日），每一條標證據（FTH、FB、H、N 編號）與它去哪裡（8.2 的哪一條待解）。
+3. 第 2.3 節：C-9 的「狀態」欄補一句這批回饋的檢驗結果（維持未驗、判準不改，理由一句話）；新增一列 **C-10**：AI 層的價值前提只在「擋住排會的是找空檔與換算」的租戶成立，對主要阻礙是資料（班表、職務、假日）或規則（R3）的租戶，C-9 通過也不代表有價值；寫清楚這份 PRD 怎麼處理（試點租戶怎麼篩）與狀態。
+4. 第 8.2 節：新增待解問題（編號接著 Q21 往下），每列照表格欄位寫：問題、為什麼重要、選項與代價、owner、期限。owner 只能是 PRD 裡已經出現過的角色（PM、後端工程負責人、OPT-B 後端工程負責人＋PM、評測負責人、資料負責人），期限寫成相對事件（例如「AI 層排進版本前」）。
+5. 第 10 節修訂紀錄：補兩列，v1.1（指向練習 E 的 prd-revision.md，照它第 3 節的內容摘一句）與 v1.2（這次改了什麼、因為什麼）。
+
+**不要改**：第 3 節 S1～S11 的規則文字、3.1～3.4、第 4～7 節、第 9 節對應表、8.1 的 PD-1～PD-13（它們被已凍結的 prompt 與評測釘住；有新證據也只寫進 8.2 或修訂紀錄）。不要動任何既有的編號，不要刪任何既有內容。新寫的每一句要標出處（FTH、FB、H、N、D-F 編號或檔名與節名），沒有依據的寫「（假設）」。
+
+專案裡只有：`prd.md`、`inputs/practice-e-prd-revision.md`、`inputs/practice-e-launch-decision.md`、`inputs/final-themes.md`、`inputs/comparison.md`、`.claude/skills/pm-workflow/SKILL.md`、`.claude/skills/pm-prd/SKILL.md`。prd.md 與 inputs 裡的相對連結在這個專案裡不存在，不要去開，也不要改連結。這個專案沒有 scripts/，pm-prd 第五節的 `trace.py` 不在這裡（它也不讀 SCH 的格式），不用跑。
+
+回覆照 pm-prd 的「回報」：改了哪幾處（節與一句話）、標了「（假設）」的地方、新增的待解問題清單；不要替待解問題做決定。

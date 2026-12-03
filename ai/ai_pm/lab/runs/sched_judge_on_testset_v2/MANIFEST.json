@@ -1,0 +1,32 @@
+{
+ "run": "runs/sched_judge_on_testset_v2",
+ "judged_run": "runs/sched_testset_v2",
+ "created": "2026-12-03",
+ "model": "claude-sonnet-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "judge_prompt": "prompts/sched_judge_v2.md",
+ "judge_prompt_sha": "193a4029f98c",
+ "criteria": [
+  "SCR-J1",
+  "SCR-J2",
+  "SCR-J4"
+ ],
+ "n": 60,
+ "n_ok": 60,
+ "n_error": 0,
+ "now_note": true,
+ "cli_injected_date": "2026-12-03",
+ "labels_sha256": {
+  "labels/sched/author_judged.jsonl": "3880533bc578f6b2ab1d94eaf559bae58107e21b43699b27a174446430639982",
+  "labels/sched/split.json": "c4ee4afbeeae30eb229a4b3c8f860452a879ab16d2878ef2d8f36fd7180c9a89",
+  "runs/sched_eval_decision/pm_read_v2.jsonl": "5caeee225a1ac89d1c23e3e73f9145818e47ef998b025317d7232ee874fa2592"
+ },
+ "purpose": "練習 E：評審 v2 判 testset 的全部輸出（含確定性檢查不通過的）",
+ "context_mode": "candidates",
+ "context_builder": "scripts/sched_candidates.py",
+ "context_builder_sha": "3f1b1d3c25ce",
+ "directory": "data/scheduler/directory.json",
+ "freebusy": "data/scheduler/freebusy.json",
+ "requests": "data/requests/sched_testset_20.jsonl",
+ "requests_sha": "07f40028cdc7"
+}

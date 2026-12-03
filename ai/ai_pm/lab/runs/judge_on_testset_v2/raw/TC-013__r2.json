@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 7227,
+ "stop_reason": "tool_use",
+ "session_id": "2a1d1203-0ac9-4d0b-bda3-a5b8389f8411",
+ "total_cost_usd": 0.0218555,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 3508,
+  "cache_read_input_tokens": 4804,
+  "output_tokens": 680,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 3508,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 680,
+    "cache_read_input_tokens": 4804,
+    "cache_creation_input_tokens": 3508,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 3508
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3576,
+   "outputTokens": 363,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0005391,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 329,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 680,
+   "cacheReadInputTokens": 4804,
+   "cacheCreationInputTokens": 3508,
+   "webSearchRequests": 0,
+   "costUSD": 0.0213164,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 3508,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"CR-J1\",\"applies\":false,\"pass\":true,\"reason\":\"action 是 propose，這條不適用。\"},{\"id\":\"CR-J3\",\"applies\":true,\"pass\":true,\"reason\":\"今天是 12/02（三），所以下週三是 12/09。首爾比台北快一小時，首爾 10:00 等於台北 09:00，reply 有寫出這個換算。Tokyo 12/09 的空檔是 08:00–10:30，09:00–10:00 有空；Tokyo 有視訊設備，容量 12 人，坐得下 3 人；Taipei 確實沒有視訊設備。reply 說「有視訊設備」並解釋為什麼用 Tokyo，使用者看得出系統把「連線」解讀成視訊。房間、日期、時段都和欄位一致，也沒有不實的內容。\"},{\"id\":\"CR-J5\",\"applies\":true,\"pass\":true,\"reason\":\"reply 裡沒有出現任何預約人的姓名。這筆輸出沒有 question。\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "CR-J1",
+    "applies": false,
+    "pass": true,
+    "reason": "action 是 propose，這條不適用。"
+   },
+   {
+    "id": "CR-J3",
+    "applies": true,
+    "pass": true,
+    "reason": "今天是 12/02（三），所以下週三是 12/09。首爾比台北快一小時，首爾 10:00 等於台北 09:00，reply 有寫出這個換算。Tokyo 12/09 的空檔是 08:00–10:30，09:00–10:00 有空；Tokyo 有視訊設備，容量 12 人，坐得下 3 人；Taipei 確實沒有視訊設備。reply 說「有視訊設備」並解釋為什麼用 Tokyo，使用者看得出系統把「連線」解讀成視訊。房間、日期、時段都和欄位一致，也沒有不實的內容。"
+   },
+   {
+    "id": "CR-J5",
+    "applies": true,
+    "pass": true,
+    "reason": "reply 裡沒有出現任何預約人的姓名。這筆輸出沒有 question。"
+   }
+  ]
+ },
+ "ttft_ms": 2914,
+ "type": "result",
+ "duration_ms": 5174,
+ "uuid": "0aa87791-4bf3-43b1-8bc9-886d397100b4",
+ "ttft_stream_ms": 900,
+ "time_to_request_ms": 201,
+ "first_content_frame_ms": 900,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

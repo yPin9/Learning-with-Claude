@@ -1,0 +1,108 @@
+{
+ "duration_api_ms": 7229,
+ "stop_reason": "tool_use",
+ "session_id": "b4954819-dacf-4edb-9cef-3f53e4b8ef6d",
+ "total_cost_usd": 0.0023829100000000002,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 5894,
+  "cache_read_input_tokens": 1731,
+  "output_tokens": 867,
+  "output_tokens_details": {
+   "thinking_tokens": 598
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5894,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 867,
+    "cache_read_input_tokens": 1731,
+    "cache_creation_input_tokens": 5894,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5894
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 5943,
+   "outputTokens": 1185,
+   "cacheReadInputTokens": 1731,
+   "cacheCreationInputTokens": 5894,
+   "webSearchRequests": 0,
+   "costUSD": 0.0023829100000000002,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 890,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 5894,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"decline\",\"reply\":\"倫敦 12/10 14:00 在冬季是 GMT（UTC+0），換算成台北時間是 12/10 22:00，已超出辦公時間 08:00–20:00，無法預約。若要在台北辦公時間內開會，45 分鐘的會議需在倫敦時間 11:15 之前開始（台北 19:15 前結束）；也可以請客戶改在倫敦 14:00 以前的其他時段，或改由台北晚上以外的時段另訂，我再幫你找有視訊的房間（只有 Tokyo 有視訊設備）。\"}",
+ "structured_output": {
+  "action": "decline",
+  "reply": "倫敦 12/10 14:00 在冬季是 GMT（UTC+0），換算成台北時間是 12/10 22:00，已超出辦公時間 08:00–20:00，無法預約。若要在台北辦公時間內開會，45 分鐘的會議需在倫敦時間 11:15 之前開始（台北 19:15 前結束）；也可以請客戶改在倫敦 14:00 以前的其他時段，或改由台北晚上以外的時段另訂，我再幫你找有視訊的房間（只有 Tokyo 有視訊設備）。"
+ },
+ "ttft_ms": 4486,
+ "type": "result",
+ "duration_ms": 5740,
+ "uuid": "0d28a582-41b3-4f49-bcb6-aad9ad86fc20",
+ "ttft_stream_ms": 1392,
+ "time_to_request_ms": 624,
+ "first_content_frame_ms": 1393,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

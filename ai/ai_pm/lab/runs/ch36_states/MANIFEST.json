@@ -1,0 +1,55 @@
+{
+ "run": "runs/ch36_states",
+ "created": "2026-12-03",
+ "kind": "deterministic（Playwright 點擊、斷言與截圖，沒有模型呼叫）",
+ "playwright_python": "1.64.1",
+ "chromium": "156.0.8078.4",
+ "python": "3.12.15（uv）",
+ "context": "viewport 900x1100、locale zh-TW、reduced_motion=reduce（載入中的進度條不動，截圖才每次一樣）",
+ "commands": [
+  "uv run python artifacts/prototype/check_states.py > runs/ch36_states/output.txt"
+ ],
+ "result": "15 checks, 15 passed；規則量測 (a) 主要按鈕數、(b) 間距值種類見 output.txt 末尾",
+ "note": "states.html 由 PM 以 index.html 另存擴充（index.html 未改，sha256 仍是 e663abeb3158…）；內嵌假資料和 fixtures.json 逐字相同。2026-12-03 修正一次（成功狀態只接受通過後端檢查的 case，加第 15 項檢查）後重跑並覆寫；修正前後 4 張截圖位元組相同。",
+ "inputs": [
+  {
+   "path": "artifacts/prototype/states.html",
+   "sha256": "cdc06bab4dba51f7f0e9ede3529d588c463d2f98ca94120665e398b1a4f4534f"
+  },
+  {
+   "path": "artifacts/prototype/index.html",
+   "sha256": "e663abeb315829ac13ae77a91990c4c5973f1909ff215b17b3352725d6b8d591"
+  },
+  {
+   "path": "artifacts/prototype/fixtures.json",
+   "sha256": "e551a9f6038b6982f09ff8ddc9aaa56f994a1b5e92cee0ea54187320becd0017"
+  },
+  {
+   "path": "artifacts/prototype/check_states.py",
+   "sha256": "8e57b5fcda3d07a400a36d9c934253d5c90244cfee54dcbdc5abeee20553cf3a"
+  }
+ ],
+ "outputs": [
+  {
+   "path": "runs/ch36_states/output.txt",
+   "sha256": "b82a1a65b0016491753908b3a49f91a76d2518392050cfa00ace7b1d4f80e7ef"
+  },
+  {
+   "path": "artifacts/prototype/screenshots/states-empty.png",
+   "sha256": "67f9b2e7c07f99ddd878589324f578c44f924e3a9aa8d5df417798d1332528ad"
+  },
+  {
+   "path": "artifacts/prototype/screenshots/states-loading.png",
+   "sha256": "4274847d54c91cad180d60fcc22c7ab2c8b4431756197c13d3b9eee4e40d081a"
+  },
+  {
+   "path": "artifacts/prototype/screenshots/states-error.png",
+   "sha256": "959eac15b8e16223bc3bf0bd80ee50cea09dd0f5d7039cc9eb7cca67ce72f5c1"
+  },
+  {
+   "path": "artifacts/prototype/screenshots/states-success.png",
+   "sha256": "c9130aafd74f0b81284d1aec63fb82fd41cad5456c977620d3baf4d45f79a931"
+  }
+ ],
+ "nondeterminism_note": "states-loading.png 重跑時偶爾差 1 個像素（輸入框左下角，載入動畫的時點），sha 可能和記錄值不同；其他三張每次相同（Ch 36 驗證時實測 4 次有 2 次不同）"
+}

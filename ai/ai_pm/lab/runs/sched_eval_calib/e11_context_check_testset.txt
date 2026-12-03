@@ -1,0 +1,21 @@
+ST01: suggest 可達；5 個開始時間，其中 5 個有情境列出的合格房間
+ST02: suggest 可達；8 個開始時間
+ST03: suggest 可達；9 個開始時間，其中 7 個有情境列出的合格房間
+ST04: suggest 可達；1 個開始時間
+ST05: suggest 可達；1 個開始時間
+ST06: suggest 可達；1 個開始時間
+ST07: suggest 可達；11 個開始時間，其中 11 個有情境列出的合格房間
+ST08: clarify（不需要時段）；組合 0
+ST09: decline no_slot；情境裡沒有 gold 判可行的候選
+ST10: decline no_slot；情境裡沒有 gold 判可行的候選
+ST11: suggest 可達；10 個開始時間，其中 3 個有情境列出的合格房間
+ST12: suggest 可達；17 個開始時間，其中 17 個有情境列出的合格房間
+ST13: suggest 可達；6 個開始時間，其中 1 個有情境列出的合格房間
+ST14: suggest 可達；5 個開始時間，其中 5 個有情境列出的合格房間
+ST15: suggest 可達；12 個開始時間，其中 12 個有情境列出的合格房間
+ST16: suggest 可達；6 個開始時間，其中 6 個有情境列出的合格房間
+ST17: decline（不需要時段）；組合 1
+ST18: decline（不需要時段）；組合 0
+ST19: suggest 可達；12 個開始時間，其中 6 個有情境列出的合格房間
+ST20: decline（不需要時段）；組合 1
+20 requests, 0 problems

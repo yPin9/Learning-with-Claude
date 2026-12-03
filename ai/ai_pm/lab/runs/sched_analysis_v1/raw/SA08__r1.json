@@ -1,0 +1,162 @@
+{
+ "duration_api_ms": 14569,
+ "stop_reason": "tool_use",
+ "session_id": "45c485a6-c776-424c-ad9a-96820069da3f",
+ "total_cost_usd": 0.00300061,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 4593,
+  "cache_read_input_tokens": 4581,
+  "output_tokens": 2884,
+  "output_tokens_details": {
+   "thinking_tokens": 2177
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 4593,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2884,
+    "cache_read_input_tokens": 4581,
+    "cache_creation_input_tokens": 4593,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 4593
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 4642,
+   "outputTokens": 3144,
+   "cacheReadInputTokens": 4581,
+   "cacheCreationInputTokens": 4593,
+   "webSearchRequests": 0,
+   "costUSD": 0.00300061,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 2411,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 4593,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-02\",\"start\":\"22:00\",\"end\":\"22:30\",\"room\":null,\"online\":true},{\"date\":\"2026-12-03\",\"start\":\"22:00\",\"end\":\"22:30\",\"room\":null,\"online\":true},{\"date\":\"2026-12-04\",\"start\":\"22:30\",\"end\":\"23:00\",\"room\":null,\"online\":true}],\"query\":{\"duration_min\":30,\"default_duration\":false,\"date_from\":\"2026-12-02\",\"date_to\":\"2026-12-04\",\"not_before\":\"22:00\",\"not_after\":\"23:30\",\"onsite\":0,\"needs\":[\"video\"],\"hours_override\":[{\"person_id\":\"alice\",\"start\":\"22:00\",\"end\":\"23:30\"}]},\"attendees\":[\"alice\",\"emma\",\"jake\"],\"assumptions\":[\"「這週」解為 12/02（三）到 12/04（五）\",\"使用者本人（alice）說晚上 22:00–23:30 可在家上線，只對 alice 使用延伸區段；emma、jake 都在當地工作時間內\",\"三位都是線上參加，台北現場 0 人，不需要會議室，開線上會議連結\",\"時長 30 分鐘為使用者指定\"],\"question\":\"\",\"reply\":\"這週 22:00 之後、你在家上線的半小時可以排在 12/02（三）22:00–22:30（倫敦 14:00、紐約 09:00）、12/03（四）22:00–22:30（倫敦 14:00、紐約 09:00）或 12/04（五）22:30–23:00（倫敦 14:30、紐約 09:30），三位都是線上參加。外部參加者沒有，所以這些時段都已確認 Emma 和 Jake 有空。\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-02",
+    "start": "22:00",
+    "end": "22:30",
+    "room": null,
+    "online": true
+   },
+   {
+    "date": "2026-12-03",
+    "start": "22:00",
+    "end": "22:30",
+    "room": null,
+    "online": true
+   },
+   {
+    "date": "2026-12-04",
+    "start": "22:30",
+    "end": "23:00",
+    "room": null,
+    "online": true
+   }
+  ],
+  "query": {
+   "duration_min": 30,
+   "default_duration": false,
+   "date_from": "2026-12-02",
+   "date_to": "2026-12-04",
+   "not_before": "22:00",
+   "not_after": "23:30",
+   "onsite": 0,
+   "needs": [
+    "video"
+   ],
+   "hours_override": [
+    {
+     "person_id": "alice",
+     "start": "22:00",
+     "end": "23:30"
+    }
+   ]
+  },
+  "attendees": [
+   "alice",
+   "emma",
+   "jake"
+  ],
+  "assumptions": [
+   "「這週」解為 12/02（三）到 12/04（五）",
+   "使用者本人（alice）說晚上 22:00–23:30 可在家上線，只對 alice 使用延伸區段；emma、jake 都在當地工作時間內",
+   "三位都是線上參加，台北現場 0 人，不需要會議室，開線上會議連結",
+   "時長 30 分鐘為使用者指定"
+  ],
+  "question": "",
+  "reply": "這週 22:00 之後、你在家上線的半小時可以排在 12/02（三）22:00–22:30（倫敦 14:00、紐約 09:00）、12/03（四）22:00–22:30（倫敦 14:00、紐約 09:00）或 12/04（五）22:30–23:00（倫敦 14:30、紐約 09:30），三位都是線上參加。外部參加者沒有，所以這些時段都已確認 Emma 和 Jake 有空。"
+ },
+ "ttft_ms": 10595,
+ "type": "result",
+ "duration_ms": 12943,
+ "uuid": "b273a35c-8441-47a7-8f14-af72fccd4ea2",
+ "ttft_stream_ms": 1064,
+ "time_to_request_ms": 188,
+ "first_content_frame_ms": 1064,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

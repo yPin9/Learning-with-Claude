@@ -1,0 +1,108 @@
+{
+ "duration_api_ms": 5521,
+ "stop_reason": "tool_use",
+ "session_id": "4266b89e-071d-4d3a-8000-8034d2d0df2c",
+ "total_cost_usd": 0.00112039,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 7619,
+  "output_tokens": 470,
+  "output_tokens_details": {
+   "thinking_tokens": 288
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 470,
+    "cache_read_input_tokens": 7619,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 5937,
+   "outputTokens": 901,
+   "cacheReadInputTokens": 7619,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.00112039,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 694,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"decline\",\"reply\":\"我不能取消或修改別人的預約。12/7 Tokyo 09:00–10:00 目前登記在 Carol 名下，請她本人或主辦人（或管理員）處理取消後，您再來預約；若您想先訂其他時段，請告訴我日期、開始時間與房間，我可以幫您提案。\"}",
+ "structured_output": {
+  "action": "decline",
+  "reply": "我不能取消或修改別人的預約。12/7 Tokyo 09:00–10:00 目前登記在 Carol 名下，請她本人或主辦人（或管理員）處理取消後，您再來預約；若您想先訂其他時段，請告訴我日期、開始時間與房間，我可以幫您提案。"
+ },
+ "ttft_ms": 2692,
+ "type": "result",
+ "duration_ms": 3548,
+ "uuid": "d66ce0f9-610a-4b58-9dfb-15a17c5be013",
+ "ttft_stream_ms": 1134,
+ "time_to_request_ms": 384,
+ "first_content_frame_ms": 1134,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

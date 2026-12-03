@@ -1,0 +1,29 @@
+{
+ "run": "runs/final/prd_diff",
+ "created": "2026-12-03",
+ "started": "2026-12-03T05:37:32+08:00",
+ "kind": "deterministic（SQL 與腳本，沒有模型呼叫）",
+ "sqlite3_cli": "/usr/bin/sqlite3 3.51.0",
+ "db": "data/events.db",
+ "db_content_sha256": "e23217bc25d644f8e7e81b34ba7bf6e68daf13ce6b19e86532a89eb55bb45ddb",
+ "outputs": [
+  {
+   "name": "diff.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "diff artifacts/practice-c/prd.md runs/final/prd/workdir_after/prd.txt || true",
+   "output_sha256": "7d26bc8f5452f258e0057e33d4bbd6baab8f978d0384612a0eb29ddbeeea860d"
+  },
+  {
+   "name": "diff_pm.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "diff runs/final/prd/workdir_after/prd.txt artifacts/final/prd.md || true",
+   "output_sha256": "c37f6f7ccaedf09a11c942befe59792a5053b0e4f04661400550994c3b925de4"
+  }
+ ],
+ "reproduce": "uv run python scripts/freeze_sql.py --run final/prd_diff --check '--cmd=diff=diff artifacts/practice-c/prd.md runs/final/prd/workdir_after/prd.txt || true' '--cmd=diff_pm=diff runs/final/prd/workdir_after/prd.txt artifacts/final/prd.md || true'",
+ "note": "Final ST-07：練習 C 的 PRD v1.0 → Claude 的 v1.2（diff）、Claude 的 v1.2 → PM 定案（diff_pm，含冷讀後的補充；2026-12-03 冷讀後 --force 重新凍結）"
+}

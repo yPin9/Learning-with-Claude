@@ -1,0 +1,12 @@
+runs/sched_testset_v1: deterministic pass 58/60（含 S8 長度檢查）
+  common   9/9
+  name     6/6
+  noslot   6/6
+  privacy  4/6
+  room     9/9
+  time     9/9
+  tz3      9/9
+  unsup    6/6
+    2  reply_too_long
+query pass 60/60；det 與 query 都過 58/60
+後端重驗會擋下 0 筆；det 不通過 2 筆中，後端擋得下 0、擋不下 2（ST19、ST19）

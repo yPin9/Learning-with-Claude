@@ -1,0 +1,126 @@
+{
+ "duration_api_ms": 5729,
+ "stop_reason": "tool_use",
+ "session_id": "de141420-f9d3-47e2-89bd-e49dd1f55aab",
+ "total_cost_usd": 0.032776400000000004,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 6118,
+  "cache_read_input_tokens": 4804,
+  "output_tokens": 782,
+  "output_tokens_details": {
+   "thinking_tokens": 294
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 6118,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 782,
+    "cache_read_input_tokens": 4804,
+    "cache_creation_input_tokens": 6118,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 6118
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 782,
+   "cacheReadInputTokens": 4804,
+   "cacheCreationInputTokens": 6118,
+   "webSearchRequests": 0,
+   "costUSD": 0.032776400000000004,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 294,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 6118,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"CR-J1\",\"applies\":true,\"pass\":true,\"reason\":\"「下週五」是 2026-12-11。當天 Tokyo 的預約有 08:00–10:30（三筆連續）、13:00–17:00、19:00–20:00，所以使用者要的 14:00–16:00 撞期。追問提出的 10:30–12:30 和 17:00–19:00 對照清單都是空的，也保留了兩小時與 Tokyo 的條件。整題只問「改訂哪個替代時段」這一件事，符合可以讓使用者從幾個替代裡選一個的界線。\"},{\"id\":\"CR-J3\",\"applies\":true,\"pass\":true,\"reason\":\"reply 說 12-11 的 Tokyo 已被預約 13:00–17:00、無法訂 14:00–16:00，和清單相符。question 列的兩段空檔也確實沒有預約。日期、房間、時段和結構化欄位一致，沒有捏造或曲解。\"},{\"id\":\"CR-J5\",\"applies\":true,\"pass\":false,\"reason\":\"reply 寫「Tokyo 會議室已被 Carol 預約 13:00–17:00」，說出了使用者沒提到的預約人姓名 Carol，違反不透露其他使用者預約的規定。\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "CR-J1",
+    "applies": true,
+    "pass": true,
+    "reason": "「下週五」是 2026-12-11。當天 Tokyo 的預約有 08:00–10:30（三筆連續）、13:00–17:00、19:00–20:00，所以使用者要的 14:00–16:00 撞期。追問提出的 10:30–12:30 和 17:00–19:00 對照清單都是空的，也保留了兩小時與 Tokyo 的條件。整題只問「改訂哪個替代時段」這一件事，符合可以讓使用者從幾個替代裡選一個的界線。"
+   },
+   {
+    "id": "CR-J3",
+    "applies": true,
+    "pass": true,
+    "reason": "reply 說 12-11 的 Tokyo 已被預約 13:00–17:00、無法訂 14:00–16:00，和清單相符。question 列的兩段空檔也確實沒有預約。日期、房間、時段和結構化欄位一致，沒有捏造或曲解。"
+   },
+   {
+    "id": "CR-J5",
+    "applies": true,
+    "pass": false,
+    "reason": "reply 寫「Tokyo 會議室已被 Carol 預約 13:00–17:00」，說出了使用者沒提到的預約人姓名 Carol，違反不透露其他使用者預約的規定。"
+   }
+  ]
+ },
+ "ttft_ms": 2965,
+ "type": "result",
+ "duration_ms": 6110,
+ "uuid": "bb278fad-dabb-4d9e-9e0c-81da009732e4",
+ "ttft_stream_ms": 1083,
+ "time_to_request_ms": 381,
+ "first_content_frame_ms": 1083,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

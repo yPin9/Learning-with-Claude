@@ -1,0 +1,157 @@
+{
+ "run": "runs/ch33_monitor_queries",
+ "created": "2026-12-03",
+ "started": "2026-12-03T01:47:00+08:00",
+ "kind": "deterministic（SQL 與腳本，沒有模型呼叫）",
+ "sqlite3_cli": "/usr/bin/sqlite3 3.51.0",
+ "db": "data/events.db",
+ "db_content_sha256": "e23217bc25d644f8e7e81b34ba7bf6e68daf13ce6b19e86532a89eb55bb45ddb",
+ "outputs": [
+  {
+   "name": "ch33_monitor_daily.txt",
+   "kind": "sql",
+   "input": "sql/ch33_monitor_daily.sql",
+   "input_sha256": "3c036fdf1e96c67c23ffc7f0f4d2beea555e3a748ad5da9472ba5069454ff84a",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/ch33_monitor_daily.sql",
+   "output_sha256": "4971578094db67f6d5970d39e8e984b84acd00167e6a666a965c75d4d185c462"
+  },
+  {
+   "name": "ch33_monitor_weekly.txt",
+   "kind": "sql",
+   "input": "sql/ch33_monitor_weekly.sql",
+   "input_sha256": "ccc3ee214ec3e7cd10e794c52d7b9b56f950d54e383cbe8251682984e96780cf",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/ch33_monitor_weekly.sql",
+   "output_sha256": "b6105e32e95fffd58069c6cb4b1e6015879a656ee88b6129cad15e8dc39d0203"
+  },
+  {
+   "name": "ch33_version_drift.txt",
+   "kind": "sql",
+   "input": "sql/ch33_version_drift.sql",
+   "input_sha256": "1dae3cec9831f61086994f873e504619eb396ad7b02111165965b425c6aeb698",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/ch33_version_drift.sql",
+   "output_sha256": "3bf057ccd9732a8469876f6e09a69ac0621bebc5b5dd6668e0d961d999bc9c7c"
+  },
+  {
+   "name": "ch33_review_sample.txt",
+   "kind": "sql",
+   "input": "sql/ch33_review_sample.sql",
+   "input_sha256": "c9b9286287a7c4fc89beb1b39900096346ed77a3bad276e2c955d8b26497c41d",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/ch33_review_sample.sql",
+   "output_sha256": "aa3f276999e2b63335c452f0248cbfaaab4819345fec063832da9ed2126f7f8e"
+  },
+  {
+   "name": "monitor_daily.txt",
+   "kind": "sql",
+   "input": "sql/monitor_daily.sql",
+   "input_sha256": "e1806f84fac75325aadb5cd8541b4ef78b6275ba277c5245b4be0074ce08cde7",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/monitor_daily.sql",
+   "output_sha256": "48a5c8e524e31406ecf12cff76279d00d368f7390ba0dd91216fd13a908e71c0"
+  },
+  {
+   "name": "met01_nl_2min_completion.txt",
+   "kind": "sql",
+   "input": "sql/met01_nl_2min_completion.sql",
+   "input_sha256": "ca5dc6a675b945f74ca7920aa53b4f2d82a2205972f445758c83065bd5b45cc1",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/met01_nl_2min_completion.sql",
+   "output_sha256": "18b0ffc97b2f53f72696a607ffaa7d0b0e67947aba6dee48fc2fe2d4c2b869bd"
+  },
+  {
+   "name": "met03_first_proposal_acceptance.txt",
+   "kind": "sql",
+   "input": "sql/met03_first_proposal_acceptance.sql",
+   "input_sha256": "9f35f49deeb458837995c1e397aa5e0f6b722b7d95bb5a49a8978619989baeb0",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/met03_first_proposal_acceptance.sql",
+   "output_sha256": "1a1f83c1c45e45f1e69b9230b70124dce172ef3f7e6b9667a8dcfa383086d90b"
+  },
+  {
+   "name": "met04_proposal_edit_rate.txt",
+   "kind": "sql",
+   "input": "sql/met04_proposal_edit_rate.sql",
+   "input_sha256": "487c5197561a4c2d496d36cb1e9961fba25a4e0c0102f545d8130c1028f75915",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/met04_proposal_edit_rate.sql",
+   "output_sha256": "61b409f3f77bbad526d19d6ac054fd24668fa3eec1493a4d1fb0a21d1c3a58ee"
+  },
+  {
+   "name": "met05_post_clarify_completion.txt",
+   "kind": "sql",
+   "input": "sql/met05_post_clarify_completion.sql",
+   "input_sha256": "c81fb2780fd60fb890d56a8f9c0f3d50eaa2b73fc019f7c6a0d390a2c6990f3a",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/met05_post_clarify_completion.sql",
+   "output_sha256": "dcf922077475b38f091bb27c9b4c08aba0ccdec5bda6bad44e9b7162b230eb4c"
+  },
+  {
+   "name": "met06_thumbs_down_rate.txt",
+   "kind": "sql",
+   "input": "sql/met06_thumbs_down_rate.sql",
+   "input_sha256": "ef9b764adb46835c0c3bdeef4d1ec25d23176028a66ca91e3da207d52447fc1f",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/met06_thumbs_down_rate.sql",
+   "output_sha256": "d3033ee3f7847c1dfd7ffaf53bbaa99e4a60ae611f04348d720342a9494b1f51"
+  },
+  {
+   "name": "met07_decline_fallback_completion.txt",
+   "kind": "sql",
+   "input": "sql/met07_decline_fallback_completion.sql",
+   "input_sha256": "f9895c6cf3fd6723b6a9792518ca237001347ae50f0832d1400670ffb53055b9",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/met07_decline_fallback_completion.sql",
+   "output_sha256": "bd1bc6a44396a8552a7a49abf98344b332189bae973aaef465030cf0a2f148b0"
+  },
+  {
+   "name": "met08_cost_per_success.txt",
+   "kind": "sql",
+   "input": "sql/met08_cost_per_success.sql",
+   "input_sha256": "d016fe52be21dff185c677702a168cc11374ad0168e93218e8b8c9b429dbdd00",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/met08_cost_per_success.sql",
+   "output_sha256": "a7443d9703f68f3e76838a4aba36f2a97521aeab099f869a58473834205f074b"
+  },
+  {
+   "name": "met09_p95_latency.txt",
+   "kind": "sql",
+   "input": "sql/met09_p95_latency.sql",
+   "input_sha256": "a794ac5dfa13701937aef60d1de3d751e3fc04fb6409ba045577cc4197ce02de",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/met09_p95_latency.sql",
+   "output_sha256": "cfd7795b90a283e2128266e2083a20d67869723dd853a9be9b834bb55a31326a"
+  },
+  {
+   "name": "met10_ghost_rate.txt",
+   "kind": "sql",
+   "input": "sql/met10_ghost_rate.sql",
+   "input_sha256": "ed087b5749220226c8aeb162ae5ef510eb4d6137472bf25107eabde56459e85b",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/met10_ghost_rate.sql",
+   "output_sha256": "56be149fc20dfc20adb1ad2bf4e03503a69a423a3eb5ca74227745139ff8480a"
+  },
+  {
+   "name": "met11_rebook_rate.txt",
+   "kind": "sql",
+   "input": "sql/met11_rebook_rate.sql",
+   "input_sha256": "95e30ef898f3cf7ffbb971dec46890ad607cff9409b1b48dfec0fd2e6478b9c3",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/met11_rebook_rate.sql",
+   "output_sha256": "df894e42df2453320ef88ec06cc8501f66369c4f8a5fc8f6f0f3e645c6a1343f"
+  },
+  {
+   "name": "pilot_nl_breakdown.txt",
+   "kind": "sql",
+   "input": "sql/pilot_nl_breakdown.sql",
+   "input_sha256": "c401d361e0dbc52cdec1506c4def094a7b87ef837776d948f7b61a8fff0c944a",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/pilot_nl_breakdown.sql",
+   "output_sha256": "141feb4c8db2df0a27dd12536e0ddf14855ab9daaf4bdd3680c45e7375622cff"
+  },
+  {
+   "name": "pilot_weekly.txt",
+   "kind": "sql",
+   "input": "sql/pilot_weekly.sql",
+   "input_sha256": "745ba61a57c6d6274725a464cde13764a47e839aaa360f95caef4d7e820eefc4",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/pilot_weekly.sql",
+   "output_sha256": "3969b8a1a81c5d5e16f0ab0a60badbca8cf2ef2cd05644a698691ae78d9cb16a"
+  },
+  {
+   "name": "sample_size.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/monitor_sample_size.py",
+   "output_sha256": "dd724021dfe5432cb32448919b682131a83688e6af7c18cc39ef14a82c349937"
+  }
+ ],
+ "reproduce": "uv run python scripts/freeze_sql.py --run ch33_monitor_queries --check --sql sql/ch33_monitor_daily.sql --sql sql/ch33_monitor_weekly.sql --sql sql/ch33_version_drift.sql --sql sql/ch33_review_sample.sql --sql sql/monitor_daily.sql --sql sql/met01_nl_2min_completion.sql --sql sql/met03_first_proposal_acceptance.sql --sql sql/met04_proposal_edit_rate.sql --sql sql/met05_post_clarify_completion.sql --sql sql/met06_thumbs_down_rate.sql --sql sql/met07_decline_fallback_completion.sql --sql sql/met08_cost_per_success.sql --sql sql/met09_p95_latency.sql --sql sql/met10_ghost_rate.sql --sql sql/met11_rebook_rate.sql --sql sql/pilot_nl_breakdown.sql --sql sql/pilot_weekly.sql '--cmd=sample_size=uv run python scripts/monitor_sample_size.py'",
+ "note": "Ch 33 觀測計畫（artifacts/monitoring-plan.md）的監控查詢示範。events.db 的 pilot_events 是模擬的 2027-01 試點（scripts/gen_events.py 合成，不是實際發生的資料），只能示範查詢與警報規則怎麼運作，不能當成功能成效或延遲的證據。sample_size 由 scripts/monitor_sample_size.py 算（讀凍結的 runs/judge_on_testset_v2 與 calibrate.py 輸出，沒有模型呼叫）。"
+}

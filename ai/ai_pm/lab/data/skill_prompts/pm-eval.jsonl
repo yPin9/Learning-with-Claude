@@ -1,0 +1,5 @@
+{"id": "EV1", "skill": "pm-eval", "expect_skill": true, "text": "這 100 筆一句話訂會議室的模型輸出，幫我做錯誤分析，每筆找出第一個出錯點"}
+{"id": "EV2", "skill": "pm-eval", "expect_skill": true, "text": "幫我把「追問只問一件事」寫成 AI 評審判得了的通過／不通過標準"}
+{"id": "EV3", "skill": "pm-eval", "expect_skill": true, "text": "我請 Sonnet 幫我們的訂房功能逐筆打分，可是不確定它的判斷能不能信。跟我自己標的那 155 筆比起來，它差多少？"}
+{"id": "EV4", "skill": "pm-eval", "expect_skill": false, "text": "幫一句話訂會議室定義北極星指標和護欄指標，每支寫分子、分母和來源事件"}
+{"id": "EV5", "skill": "pm-eval", "expect_skill": false, "text": "pytest 跑出三個 test 失敗，幫我看是哪裡壞了"}

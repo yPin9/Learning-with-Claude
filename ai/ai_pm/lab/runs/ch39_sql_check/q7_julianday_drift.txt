@@ -1,0 +1,4 @@
+device  sessions  cast_one_second_short  cast_longer
+------  --------  ---------------------  -----------
+mobile  1480      766                    0          
+web     4539      2174                   0          

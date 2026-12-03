@@ -1,0 +1,85 @@
+{
+ "run": "runs/ch23_playwright",
+ "created": "2026-12-03",
+ "kind": "deterministic（Playwright 點擊與截圖，沒有模型呼叫）",
+ "playwright_python": "1.64.1",
+ "chromium": "156.0.8078.4",
+ "python": "3.12.15（uv）",
+ "commands": [
+  "uv run python artifacts/prototype/check_prototype.py > runs/ch23_playwright/output.txt",
+  "uv run python artifacts/prototype/check_prototype.py --html runs/ch23_prototype/workdir_after/index.html --shots /tmp/lab/aipm/part06/shots_raw2 > runs/ch23_playwright/output_claude_draft.txt"
+ ],
+ "inputs": [
+  {
+   "path": "artifacts/prototype/index.html",
+   "sha256": "e663abeb315829ac13ae77a91990c4c5973f1909ff215b17b3352725d6b8d591"
+  },
+  {
+   "path": "runs/ch23_prototype/workdir_after/index.html",
+   "sha256": "b9c2aacde8459638c11f13c00affa83113bd0814baf86ea0ca5d5b22eeca95a9"
+  },
+  {
+   "path": "artifacts/prototype/fixtures.json",
+   "sha256": "e551a9f6038b6982f09ff8ddc9aaa56f994a1b5e92cee0ea54187320becd0017"
+  },
+  {
+   "path": "artifacts/prototype/check_prototype.py",
+   "sha256": "a6ce535d18d0ec8dcf80a79f4172832f663a96bba1882c09f348fad5ecd256c3"
+  }
+ ],
+ "outputs": {
+  "output.txt": "定稿版 artifacts/prototype/index.html：16 checks, 16 passed",
+  "output_claude_draft.txt": "Claude 草稿：16 checks, 15 passed（notes=off 是 PM 後加的開關，草稿沒有）；草稿的截圖沒有保留"
+ },
+ "screenshots": [
+  {
+   "path": "artifacts/prototype/screenshots/01_loading.png",
+   "sha256": "074d53bf5cd65d1599ebc9cce971b9f6d4948b714520553f8f05a3e2edae2de2"
+  },
+  {
+   "path": "artifacts/prototype/screenshots/02_proposal_P04.png",
+   "sha256": "555a86f4181f305e88065571a35d16398428698c62f3a704e3688f6b72580e3f"
+  },
+  {
+   "path": "artifacts/prototype/screenshots/03_confirmed.png",
+   "sha256": "28645bd91b45c6acfe118ce158b1114114de3ddd739e3aec0c048bfbfb1e4ae8"
+  },
+  {
+   "path": "artifacts/prototype/screenshots/04_edit_P04.png",
+   "sha256": "eb3d7ab28ae636d8e35de81fed78afd905dcc5ba3f1abdaf8d8fdf74a7993e92"
+  },
+  {
+   "path": "artifacts/prototype/screenshots/05_proposal_P04_equip_off_tz_off.png",
+   "sha256": "7816f2b4f039c368d2556b4d9db040bb92fbfbb810e3685e6a6d47b3c66844c4"
+  },
+  {
+   "path": "artifacts/prototype/screenshots/06_proposal_P03.png",
+   "sha256": "c37dab95c430070a117faf131fd939a992d8a47f42b64759bf88caa7447be7df"
+  },
+  {
+   "path": "artifacts/prototype/screenshots/07_proposal_P03_notes_off.png",
+   "sha256": "6f5a269a79c893bd17aa16398340a200ae4e32301147a175b4851557ea424964"
+  },
+  {
+   "path": "artifacts/prototype/screenshots/08_proposal_P05.png",
+   "sha256": "10b58dc41592941d07f9a2f4bd587ff77894bb35758e6fa24f7ab3c978e38987"
+  },
+  {
+   "path": "artifacts/prototype/screenshots/09_clarify_P08.png",
+   "sha256": "9e5d47d3b6d08c5bd82c60902d4a3aa2699bcc2b1dac1ced1e9b3356d7dbb790"
+  },
+  {
+   "path": "artifacts/prototype/screenshots/10_decline_P09.png",
+   "sha256": "627d7c81cd07ea403aaa479ef74f06c76ffd55899289ae0244ca0c22bceea81a"
+  },
+  {
+   "path": "artifacts/prototype/screenshots/11_timeout.png",
+   "sha256": "6ffdcdae4b57eff2e2f19ee1cbba345fa4825090a124a55ece4b8c8b321e88f0"
+  },
+  {
+   "path": "artifacts/prototype/screenshots/12_backend_fail_K31.png",
+   "sha256": "2b1d214a4c85cfb406bfad635401f0cfbcd9e2b3aabb5f6703e9dac2abef63e4"
+  }
+ ],
+ "note": "截圖的 PNG 位元組可能隨 chromium 版本與字型不同；斷言（PASS/FAIL）才是要對的結果。作者環境重跑兩次，12 張截圖位元組完全相同。第 2 項檢查（內嵌假資料和 fixtures.json 完全相同）是 PM 依審查加的，加了之後重跑並覆寫這兩個輸出檔。"
+}

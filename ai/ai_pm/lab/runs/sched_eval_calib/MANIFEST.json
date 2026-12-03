@@ -1,0 +1,109 @@
+{
+ "run": "runs/sched_eval_calib",
+ "created": "2026-12-03",
+ "started": "2026-12-03T04:23:47+08:00",
+ "kind": "deterministic（SQL 與腳本，沒有模型呼叫）",
+ "sqlite3_cli": "/usr/bin/sqlite3 3.51.0",
+ "db": "data/events.db",
+ "db_content_sha256": "e23217bc25d644f8e7e81b34ba7bf6e68daf13ce6b19e86532a89eb55bb45ddb",
+ "outputs": [
+  {
+   "name": "e01_taxonomy.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sched_taxonomy.py --check",
+   "output_sha256": "b465ace3f3dcbdf78a8d652338c023927ffac8ba8887c9eaa043ef2ee50caa1e"
+  },
+  {
+   "name": "e02_split.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sched_split.py --check",
+   "output_sha256": "873ffff56ba49b42abbc64af720a41112f4c1a60118e7df802b5054b5e9315dc"
+  },
+  {
+   "name": "e03_merge_check.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/merge_criteria.py --src labels/sched/author.jsonl --out labels/sched/author_judged.jsonl --map '{\"SCR-J1\": [\"SCR-J1\"], \"SCR-J2\": [\"SCR-J2\", \"SCR-J3\"], \"SCR-J4\": [\"SCR-J4\"]}' --split labels/sched/split.json --check",
+   "output_sha256": "0f32e63d32f676b9deff267dede098caadb6d1b54d3329de2b310fede110f736"
+  },
+  {
+   "name": "e04_grade_v1.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/grade_scheduler.py --requests data/requests/sched_analysis_40.jsonl --run runs/sched_analysis_v1",
+   "output_sha256": "3b2b18530be6d91382acb559c48ecf2fea95a7599d4380ddd8d3db9f60fd1fd9"
+  },
+  {
+   "name": "e05_calib_judge_v1_dev.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/calibrate.py --labels labels/sched/author_judged.jsonl --judge runs/sched_judge_v1_on_dev --split labels/sched/split.json",
+   "output_sha256": "b9669eb316b66fc0bddb4bf16beb4f7f266c8d6692cb8a3960912cae35ac13eb"
+  },
+  {
+   "name": "e06_calib_judge_v2.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/calibrate.py --labels labels/sched/author_judged.jsonl --judge runs/sched_judge_v2_on_analysis --split labels/sched/split.json",
+   "output_sha256": "e4608eb713d95c36dbae54e4493ed18ae5a9a48c89a1d989175a9f32bca1da9d"
+  },
+  {
+   "name": "e07_devcheck.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/grade_scheduler.py --requests data/requests/sched_analysis_40.jsonl --run runs/sched_analysis_v2_devcheck",
+   "output_sha256": "7c5952fcf888e621d271a67b749216e322832e10b1eb3407fb1aec3df81649ba"
+  },
+  {
+   "name": "e08_devcheck_fix.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/grade_scheduler.py --requests data/requests/sched_analysis_40.jsonl --run runs/sched_analysis_v2_devcheck_fix",
+   "output_sha256": "8d18fead3e03aa51f4efb75b29f566f80a6e1cc2b703d0643d97cbbc3acdda09"
+  },
+  {
+   "name": "e09_testset_stats.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sched_testset_stats.py",
+   "output_sha256": "3d6410a096706e77cc331b3b53166f30521507a1560567228ad828b0adf18072"
+  },
+  {
+   "name": "e10_validate_testset.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/grade_scheduler.py --requests data/requests/sched_testset_20.jsonl --validate-gold",
+   "output_sha256": "dfe22e05c49c14d32807fdd75053c691087e6a1342f95f33ecbeddb69b683649"
+  },
+  {
+   "name": "e11_context_check_testset.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sched_candidates.py --requests data/requests/sched_testset_20.jsonl --check",
+   "output_sha256": "5bceae7bc936af31cb3f1fa3ffc5d93383252b685393ae35cc781b7d5f3ba51d"
+  },
+  {
+   "name": "e12_cost_analysis.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/cost.py runs/sched_analysis_v1 runs/sched_analysis_v2_devcheck --review-usd 0.5",
+   "output_sha256": "1766c40a12afe74a133b9b9018bf9b69e407154516d7c8df32e121e89629b462"
+  }
+ ],
+ "reproduce": "uv run python scripts/freeze_sql.py --run sched_eval_calib --check '--cmd=e01_taxonomy=uv run python scripts/sched_taxonomy.py --check' '--cmd=e02_split=uv run python scripts/sched_split.py --check' '--cmd=e03_merge_check=uv run python scripts/merge_criteria.py --src labels/sched/author.jsonl --out labels/sched/author_judged.jsonl --map '\"'\"'{\"SCR-J1\": [\"SCR-J1\"], \"SCR-J2\": [\"SCR-J2\", \"SCR-J3\"], \"SCR-J4\": [\"SCR-J4\"]}'\"'\"' --split labels/sched/split.json --check' '--cmd=e04_grade_v1=uv run python scripts/grade_scheduler.py --requests data/requests/sched_analysis_40.jsonl --run runs/sched_analysis_v1' '--cmd=e05_calib_judge_v1_dev=uv run python scripts/calibrate.py --labels labels/sched/author_judged.jsonl --judge runs/sched_judge_v1_on_dev --split labels/sched/split.json' '--cmd=e06_calib_judge_v2=uv run python scripts/calibrate.py --labels labels/sched/author_judged.jsonl --judge runs/sched_judge_v2_on_analysis --split labels/sched/split.json' '--cmd=e07_devcheck=uv run python scripts/grade_scheduler.py --requests data/requests/sched_analysis_40.jsonl --run runs/sched_analysis_v2_devcheck' '--cmd=e08_devcheck_fix=uv run python scripts/grade_scheduler.py --requests data/requests/sched_analysis_40.jsonl --run runs/sched_analysis_v2_devcheck_fix' '--cmd=e09_testset_stats=uv run python scripts/sched_testset_stats.py' '--cmd=e10_validate_testset=uv run python scripts/grade_scheduler.py --requests data/requests/sched_testset_20.jsonl --validate-gold' '--cmd=e11_context_check_testset=uv run python scripts/sched_candidates.py --requests data/requests/sched_testset_20.jsonl --check' '--cmd=e12_cost_analysis=uv run python scripts/cost.py runs/sched_analysis_v1 runs/sched_analysis_v2_devcheck --review-usd 0.5'",
+ "note": "練習 E：錯誤分析、切分與評審校準的確定性輸出（沒有模型呼叫）；在寫 artifacts/practice-e/launch-gates.md 之前凍結"
+}

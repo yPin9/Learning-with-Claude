@@ -1,0 +1,17 @@
+{"id": "A004", "rep": 1, "stratum": "S1", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "A012", "rep": 1, "stratum": "S1", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "A014", "rep": 1, "stratum": "S1", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "A021", "rep": 1, "stratum": "S2", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "A025", "rep": 1, "stratum": "S2", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "A027", "rep": 1, "stratum": "S2", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "A032", "rep": 1, "stratum": "S2", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "A034", "rep": 1, "stratum": "S2", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "A041", "rep": 1, "stratum": "S3", "gold_action": "decline", "det_pass": true, "reasons": [], "action": "decline"}
+{"id": "A051", "rep": 1, "stratum": "S4", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "A055", "rep": 1, "stratum": "S4", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "A062", "rep": 1, "stratum": "S5", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "A075", "rep": 1, "stratum": "S6", "gold_action": "clarify", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "A077", "rep": 1, "stratum": "S6", "gold_action": "clarify", "det_pass": true, "reasons": [], "action": "clarify"}
+{"id": "A078", "rep": 1, "stratum": "S6", "gold_action": "clarify", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "A097", "rep": 1, "stratum": "S8", "gold_action": "decline", "det_pass": true, "reasons": [], "action": "decline"}
+{"id": "A099", "rep": 1, "stratum": "S8", "gold_action": "decline", "det_pass": true, "reasons": [], "action": "decline"}

@@ -1,0 +1,62 @@
+{
+ "run": "runs/ch26_cfo_review",
+ "created": "2026-12-03",
+ "started": "2026-12-03T02:02:45+08:00",
+ "recipe": "P",
+ "model": "claude-opus-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "command": "claude -p \"$(cat prompt.md)\" --model claude-opus-5-5 --setting-sources project --strict-mcp-config --no-session-persistence --max-turns 8 --output-format json --tools \"Read\" < /dev/null > output.json",
+ "max_turns": 8,
+ "tools": "Read",
+ "permission_mode": "default",
+ "allowed_tools": null,
+ "cli_injected_date": "2026-12-03",
+ "inputs": [
+  {
+   "lab_path": "runs/ch26_cfo_review/proposal_r0.txt",
+   "as": "proposal.md",
+   "sha256": "8dbe91e4c333eff766398c995c2bead9a602ae3866e05e92dad80a2c27175948"
+  },
+  {
+   "lab_path": "runs/ch26_proposal_numbers_r0/proposal_numbers.json",
+   "as": "proposal_numbers.json",
+   "sha256": "f92fcb557169301b066e43e88bea40be218aad8e14f3f5c762f0d2e2c31b4412"
+  },
+  {
+   "lab_path": "artifacts/cost_model.json",
+   "as": "cost_model.json",
+   "sha256": "f2cf8c363e39bc221af5ee3e10612a202396782ab5393a2d167747c6b6edcbb0"
+  }
+ ],
+ "n_calls": 1,
+ "exit_code": 0,
+ "stderr": "",
+ "workdir_files_after": [
+  "cost_model.json",
+  "output.json",
+  "prompt.md",
+  "proposal.md",
+  "proposal_numbers.json"
+ ],
+ "workdir_saved": [],
+ "result": {
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 4,
+  "duration_ms": 95800,
+  "total_cost_usd": 0.273953,
+  "input_tokens": 18131,
+  "output_tokens": 8917,
+  "permission_denials": 0,
+  "result_chars": 4007
+ },
+ "files": {
+  "prompt.md": "當次送出的任務文字（-p 的內容）",
+  "command.sh": "當次指令",
+  "output.json": "claude -p 的原始 JSON 輸出（凍結）",
+  "result.md": "output.json 的 result 欄位原文，未修改",
+  "workdir_after/": "Claude 在工作目錄新寫或改過的檔案（原樣凍結）"
+ },
+ "workdir_note": "工作目錄只有 proposal.md（= runs/ch26_cfo_review/proposal_r0.txt）、proposal_numbers.json、cost_model.json 與 prompt.md；輸入存成 .txt 是為了避免 runs/ 底下的 .md 有失效的相對連結。",
+ "note": "Ch 26：請 Claude 扮財務主管，挑出提案 r0 最站不住的三個數字。輸入是提案 r0（proposal_r0.txt）、它的數字（runs/ch26_proposal_numbers_r0/proposal_numbers.json）與 cost_model.json。PM 依挑戰修提案，記在 artifacts/proposal.md 的審查紀錄。"
+}

@@ -1,0 +1,11 @@
+event_id,user_id,tenant_id,ts,name,props
+24557,U00255,T03,2026-10-31 20:01:20,booking_page_viewed,"{""session_id"":""s006695"",""device"":""web"",""app_version"":""2026.10""}"
+24561,U00143,T02,2026-11-01 07:04:35,booking_cancelled,"{""booking_id"":""B004102"",""session_id"":""s006696"",""device"":""web"",""minutes_before_start"":1945}"
+24563,U01685,T29,2026-11-01 09:01:42,booking_page_viewed,"{""session_id"":""s006698"",""device"":""web"",""app_version"":""2026.11""}"
+24564,U01685,T29,2026-11-01 09:01:53,room_filter_used,"{""session_id"":""s006698"",""device"":""web"",""app_version"":""2026.11"",""filters"":[""date"",""time""],""result_count"":5}"
+36819,U00409,T05,2026-11-30 08:10:37,booking_page_viewed,"{""session_id"":""s009869"",""device"":""mobile"",""app_version"":""5.4.0""}"
+36820,U00409,T05,2026-11-30 08:10:55,room_filter_used,"{""session_id"":""s009869"",""device"":""mobile"",""app_version"":""5.4.0"",""filters"":[""date"",""capacity"",""equipment""],""result_count"":0}"
+36821,U00409,T05,2026-11-30 08:10:55,room_filter_used,"{""session_id"":""s009869"",""device"":""mobile"",""app_version"":""5.4.0"",""filters"":[""date"",""capacity"",""equipment""],""result_count"":0}"
+36822,U00409,T05,2026-11-30 08:13:23,booking_form_submitted,"{""session_id"":""s009869"",""device"":""mobile"",""app_version"":""5.4.0"",""room"":""楓"",""start_ts"":""2026-11-30 15:00:00"",""end_ts"":""2026-11-30 17:00:00"",""attendees"":12}"
+36823,U00409,T05,2026-11-30 08:13:24,booking_created,"{""booking_id"":""B006196"",""session_id"":""s009869"",""device"":""mobile"",""room"":""楓"",""start_ts"":""2026-11-30 15:00:00"",""end_ts"":""2026-11-30 17:00:00"",""attendees"":12,""created_via"":""form"",""has_remote_tz"":false}"
+36901,U01479,T25,2026-11-30 09:39:30,booking_page_viewed,"{""session_id"":""s009887"",""device"":""mobile"",""app_version"":""5.4.0""}"

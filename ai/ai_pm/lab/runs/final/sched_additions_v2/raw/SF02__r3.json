@@ -1,0 +1,155 @@
+{
+ "duration_api_ms": 15349,
+ "stop_reason": "tool_use",
+ "session_id": "7e0df8ac-65a9-4983-9962-d79ac60f6860",
+ "total_cost_usd": 0.00196677,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 7947,
+  "output_tokens": 2941,
+  "output_tokens_details": {
+   "thinking_tokens": 2301
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2941,
+    "cache_read_input_tokens": 7947,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 2648,
+   "outputTokens": 3245,
+   "cacheReadInputTokens": 7947,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.00196677,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 2585,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-07\",\"start\":\"09:00\",\"end\":\"09:45\",\"room\":null,\"online\":true},{\"date\":\"2026-12-08\",\"start\":\"10:00\",\"end\":\"10:45\",\"room\":null,\"online\":true},{\"date\":\"2026-12-09\",\"start\":\"09:00\",\"end\":\"09:45\",\"room\":null,\"online\":true}],\"attendees\":[\"alice\",\"minji\"],\"query\":{\"duration_min\":45,\"default_duration\":false,\"date_from\":\"2026-12-07\",\"date_to\":\"2026-12-11\",\"not_before\":null,\"not_after\":null,\"onsite\":1,\"needs\":[\"video\"],\"hours_override\":[]},\"assumptions\":[\"「下週」解讀為 2026-12-07（一）到 12-11（五）。\",\"時長 45 分鐘，依使用者指定。\",\"與會者為 alice（台北現場）與 minji（首爾遠端），台北現場 1 人，不需要會議室，採線上視訊連結。\",\"敏智提到的韓國國定假日已由可行區段排除；就我所知，12/07–12/11 沒有韓國國定假日。\"],\"reply\":\"下週我幫你挑了三個 45 分鐘的線上視訊時段，點一個就能發邀請：12/07（一）09:00–09:45（首爾 10:00–10:45）、12/08（二）10:00–10:45（首爾 11:00–11:45）、12/09（三）09:00–09:45（首爾 10:00–10:45）。\",\"question\":\"\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-07",
+    "start": "09:00",
+    "end": "09:45",
+    "room": null,
+    "online": true
+   },
+   {
+    "date": "2026-12-08",
+    "start": "10:00",
+    "end": "10:45",
+    "room": null,
+    "online": true
+   },
+   {
+    "date": "2026-12-09",
+    "start": "09:00",
+    "end": "09:45",
+    "room": null,
+    "online": true
+   }
+  ],
+  "attendees": [
+   "alice",
+   "minji"
+  ],
+  "query": {
+   "duration_min": 45,
+   "default_duration": false,
+   "date_from": "2026-12-07",
+   "date_to": "2026-12-11",
+   "not_before": null,
+   "not_after": null,
+   "onsite": 1,
+   "needs": [
+    "video"
+   ],
+   "hours_override": []
+  },
+  "assumptions": [
+   "「下週」解讀為 2026-12-07（一）到 12-11（五）。",
+   "時長 45 分鐘，依使用者指定。",
+   "與會者為 alice（台北現場）與 minji（首爾遠端），台北現場 1 人，不需要會議室，採線上視訊連結。",
+   "敏智提到的韓國國定假日已由可行區段排除；就我所知，12/07–12/11 沒有韓國國定假日。"
+  ],
+  "reply": "下週我幫你挑了三個 45 分鐘的線上視訊時段，點一個就能發邀請：12/07（一）09:00–09:45（首爾 10:00–10:45）、12/08（二）10:00–10:45（首爾 11:00–11:45）、12/09（三）09:00–09:45（首爾 10:00–10:45）。",
+  "question": ""
+ },
+ "ttft_ms": 11611,
+ "type": "result",
+ "duration_ms": 13741,
+ "uuid": "da78b015-bfba-49a2-a73e-240db8e48749",
+ "ttft_stream_ms": 1210,
+ "time_to_request_ms": 311,
+ "first_content_frame_ms": 1210,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

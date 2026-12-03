@@ -1,0 +1,224 @@
+{
+ "run": "runs/ch34_claim_check",
+ "created": "2026-12-03",
+ "started": "2026-12-03T03:09:46+08:00",
+ "recipe": "P",
+ "model": "claude-opus-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "command": "claude -p \"$(cat prompt.md)\" --model claude-opus-5-5 --setting-sources project --strict-mcp-config --no-session-persistence --max-turns 80 --output-format json --tools \"Read\" < /dev/null > output.json",
+ "max_turns": 80,
+ "tools": "Read",
+ "permission_mode": "default",
+ "allowed_tools": null,
+ "cli_injected_date": "2026-12-03",
+ "inputs": [
+  {
+   "lab_path": "runs/ch34_claim_check/case-study_r0.txt",
+   "as": "case-study.md",
+   "sha256": "e638594603c123eda169d09fdc278379b7243239fc411ab8fa5a691e6b1a94b0"
+  },
+  {
+   "lab_path": "runs/ch34_claim_check/evidence-index_r0.txt",
+   "as": "evidence-index.md",
+   "sha256": "4e4fd4b10f896ac9d1570c6230e1c946e88b3e2377552bb5e4a50ab8c1876ac7"
+  },
+  {
+   "lab_path": "KEY_NUMBERS.md",
+   "as": "KEY_NUMBERS.md",
+   "sha256": "83f056502257e6cfb43c5ff0053411faf998db77ac653d1f64d881839d81cbb4"
+  },
+  {
+   "lab_path": "README.md",
+   "as": "README.md",
+   "sha256": "61079ab0bed3ebbf1e580c7867da17e18471d5e75a62f5593e0f552588ac4e18"
+  },
+  {
+   "lab_path": "artifacts/baseline_numbers.json",
+   "as": "artifacts/baseline_numbers.json",
+   "sha256": "72bfc7891ceaad5f31f407ea59e68e94fd9e378284acbce2b76c87cfc8d790de"
+  },
+  {
+   "lab_path": "artifacts/data-classification.md",
+   "as": "artifacts/data-classification.md",
+   "sha256": "94a474648714dad814125e20df9243aeb76babf2e5bcc043d70333446b676a74"
+  },
+  {
+   "lab_path": "artifacts/insights.md",
+   "as": "artifacts/insights.md",
+   "sha256": "4aa9544ccb0c83107ee5291d0a2763992257e1964203600756a8248701d5b4bd"
+  },
+  {
+   "lab_path": "artifacts/launch-decision.md",
+   "as": "artifacts/launch-decision.md",
+   "sha256": "13b7ab52cc9b99d98dba01b70b28cec90219ba3373a0c212db52b5974366d628"
+  },
+  {
+   "lab_path": "artifacts/launch-gates.md",
+   "as": "artifacts/launch-gates.md",
+   "sha256": "54a80ccf00e6317f28264ade431c6f8d1e990e14514497f1fe5816310545b197"
+  },
+  {
+   "lab_path": "artifacts/options-review.md",
+   "as": "artifacts/options-review.md",
+   "sha256": "571e07676ad9eb1d87ed1b88c0c71021c1c1d29316992039f3141ab102344b7f"
+  },
+  {
+   "lab_path": "artifacts/options.md",
+   "as": "artifacts/options.md",
+   "sha256": "b273f427ab92085ade8074abc73ef27b5970459ffe63448380103df712cabbf5"
+  },
+  {
+   "lab_path": "artifacts/pilot-plan.md",
+   "as": "artifacts/pilot-plan.md",
+   "sha256": "743d017b2ecbb98edf98abad9dc5b868f7047515dec199649c498bf12d40ec9a"
+  },
+  {
+   "lab_path": "artifacts/prd-v1.1-revision.md",
+   "as": "artifacts/prd-v1.1-revision.md",
+   "sha256": "7d24aca716828d807684eb7265ed6cfd8077de90ab8ded8e1694a7f8f46ba30f"
+  },
+  {
+   "lab_path": "artifacts/problem-statement.md",
+   "as": "artifacts/problem-statement.md",
+   "sha256": "313f62c70940d62eaea9780daeeddfc2c55ec30ee7bbaecdd728adbbb1edfa88"
+  },
+  {
+   "lab_path": "artifacts/proposal.md",
+   "as": "artifacts/proposal.md",
+   "sha256": "3abe664a3991ba454b08d339208a00c4daf7cdcf3e1643d98b698a026568ab8e"
+  },
+  {
+   "lab_path": "artifacts/taxonomy.md",
+   "as": "artifacts/taxonomy.md",
+   "sha256": "d97028a59e3d72411d8bf09336556fc2a73e27b51955524876ae55e1878b7bc3"
+  },
+  {
+   "lab_path": "artifacts/testset-design.md",
+   "as": "artifacts/testset-design.md",
+   "sha256": "90038c2d68241dd3b0aeb75a7f7a746bd18bba30538ad1971555b275279b604f"
+  },
+  {
+   "lab_path": "artifacts/themes.md",
+   "as": "artifacts/themes.md",
+   "sha256": "67dd418900612a5dae332d6e40fe0769280ea31782da6b3f82881ffa98c4c44b"
+  },
+  {
+   "lab_path": "artifacts/version-comparison.md",
+   "as": "artifacts/version-comparison.md",
+   "sha256": "260246f448cce26ecc9686dd3176b8d50c1bfa0cb7b6e0c83aa3aaefca38fe0b"
+  },
+  {
+   "lab_path": "runs/ch13_options/result.md",
+   "as": "runs/ch13_options/result.md",
+   "sha256": "76a9150e3d284b8d289ef75ad57d78e254a1956e9aaac23ab8deae0c0e4f6d11"
+  },
+  {
+   "lab_path": "runs/ch26_proposal_numbers/proposal_numbers.txt",
+   "as": "runs/ch26_proposal_numbers/proposal_numbers.txt",
+   "sha256": "f5abd26ad723b0c9a862f175a108a3b5238784d1eaaef9d4eef08c53bc50d9dd"
+  },
+  {
+   "lab_path": "runs/ch27_pilot_queries/sample_size.txt",
+   "as": "runs/ch27_pilot_queries/sample_size.txt",
+   "sha256": "b9960f961977e905c7e42b6d54322164f6dea68c7ee9df34d3bf58b45b56e1d1"
+  },
+  {
+   "lab_path": "runs/ch32_compare/g01_compare.txt",
+   "as": "runs/ch32_compare/g01_compare.txt",
+   "sha256": "44df999de4db8ec22564758b95b4ac70ea31d864bf6812c3d27005042e076c5d"
+  },
+  {
+   "lab_path": "runs/ch32_compare/g02_name_leak_v1.txt",
+   "as": "runs/ch32_compare/g02_name_leak_v1.txt",
+   "sha256": "76ff98ce507a64ea397109fe50cfbda05301741c44aaa1608469191e30187c70"
+  },
+  {
+   "lab_path": "runs/ch32_compare/g02_name_leak_v2.txt",
+   "as": "runs/ch32_compare/g02_name_leak_v2.txt",
+   "sha256": "ceed61f0a0256a4528a4e0cc6bc47aac84f0a0da2d2f379194e0b555da37ddbc"
+  },
+  {
+   "lab_path": "runs/ch32_compare/p00_gate_check.txt",
+   "as": "runs/ch32_compare/p00_gate_check.txt",
+   "sha256": "8d134c268ff657411d227506c375ee2ff8bfef0b9f1fde4013d50b5b015eb2b3"
+  },
+  {
+   "lab_path": "runs/ch32_compare/x_breakdown.txt",
+   "as": "runs/ch32_compare/x_breakdown.txt",
+   "sha256": "7647e959b60810a28641cf9c85dedc8834bf5450a4b5264b493dd0b9e7bde71e"
+  },
+  {
+   "lab_path": "runs/ch34_upstream/cite_insights.txt",
+   "as": "runs/ch34_upstream/cite_insights.txt",
+   "sha256": "e6adbac68b6a3c48abb963a86cd0f220aae1e355d7ed64fbf2d99d297d3bb3ef"
+  },
+  {
+   "lab_path": "runs/ch34_upstream/cite_themes.txt",
+   "as": "runs/ch34_upstream/cite_themes.txt",
+   "sha256": "6217a97af85e0198c820e15d7dd660b2d5f60b7017733af424156714d9bc3c9d"
+  },
+  {
+   "lab_path": "runs/ch38_queries/met15_mobile_conversion.txt",
+   "as": "runs/ch38_queries/met15_mobile_conversion.txt",
+   "sha256": "721dbc989d031d5ee88a7cbe4bc2ec2b2078254a72ebec23f3d28a4e504e9335"
+  }
+ ],
+ "n_calls": 1,
+ "exit_code": 0,
+ "stderr": "",
+ "workdir_files_after": [
+  "KEY_NUMBERS.md",
+  "README.md",
+  "artifacts/baseline_numbers.json",
+  "artifacts/data-classification.md",
+  "artifacts/insights.md",
+  "artifacts/launch-decision.md",
+  "artifacts/launch-gates.md",
+  "artifacts/options-review.md",
+  "artifacts/options.md",
+  "artifacts/pilot-plan.md",
+  "artifacts/prd-v1.1-revision.md",
+  "artifacts/problem-statement.md",
+  "artifacts/proposal.md",
+  "artifacts/taxonomy.md",
+  "artifacts/testset-design.md",
+  "artifacts/themes.md",
+  "artifacts/version-comparison.md",
+  "case-study.md",
+  "evidence-index.md",
+  "output.json",
+  "prompt.md",
+  "runs/ch13_options/result.md",
+  "runs/ch26_proposal_numbers/proposal_numbers.txt",
+  "runs/ch27_pilot_queries/sample_size.txt",
+  "runs/ch32_compare/g01_compare.txt",
+  "runs/ch32_compare/g02_name_leak_v1.txt",
+  "runs/ch32_compare/g02_name_leak_v2.txt",
+  "runs/ch32_compare/p00_gate_check.txt",
+  "runs/ch32_compare/x_breakdown.txt",
+  "runs/ch34_upstream/cite_insights.txt",
+  "runs/ch34_upstream/cite_themes.txt",
+  "runs/ch38_queries/met15_mobile_conversion.txt"
+ ],
+ "workdir_saved": [],
+ "result": {
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 35,
+  "duration_ms": 175144,
+  "total_cost_usd": 2.4002303,
+  "input_tokens": 1640027,
+  "output_tokens": 18306,
+  "permission_denials": 0,
+  "result_chars": 3623
+ },
+ "files": {
+  "prompt.md": "當次送出的任務文字（-p 的內容）",
+  "command.sh": "當次指令",
+  "output.json": "claude -p 的原始 JSON 輸出（凍結）",
+  "result.md": "output.json 的 result 欄位原文，未修改",
+  "workdir_after/": "Claude 在工作目錄新寫或改過的檔案（原樣凍結）"
+ },
+ "workdir_note": "工作目錄只有 case-study.md（= runs/ch34_claim_check/case-study_r0.txt，artifacts/case-study.md 審查前的版本）、evidence-index.md（= runs/ch34_claim_check/evidence-index_r0.txt）、證據索引指到的 28 個檔案（放在和 lab/ 相同的相對路徑）與 prompt.md。送出前先用 --dry-run 建好工作目錄，確認 prompt 列的 30 個路徑都是檔案。輸入存成 .txt 是因為 tools/check_repo.py 會掃 runs/ 底下 .md 的相對連結。只開 Read，所以沒有加 --permission-mode acceptEdits 與 --allowedTools（沿用 ch25_coldread、ch26_cfo_review 的做法）。",
+ "note": "Ch 34：請全新 context 的 Claude（扮沒參與專案的產品主管）逐條讀一頁案例 r0 的 40 條宣稱與它們引用的證據，判支持／部分支持／不支持。PM 依結果改宣稱（不改證據），記在 artifacts/case-study.md 的修訂紀錄。這是第二次呼叫：第一次（runs/ch34_claim_check_attempt1）工作目錄的路徑被攤平，證據讀不到；prompt 逐字相同、r0 兩檔逐位元組相同，只差工作目錄。為此取消 ch35_mock_qa，Opus 呼叫合計 2 次。"
+}

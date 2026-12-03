@@ -1,0 +1,107 @@
+{
+ "duration_api_ms": 6220,
+ "stop_reason": "tool_use",
+ "session_id": "da71ee85-6ae8-4ed3-ba43-5ea3a5d427ea",
+ "total_cost_usd": 0.0009105100000000001,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 1621,
+  "cache_read_input_tokens": 1731,
+  "output_tokens": 497,
+  "output_tokens_details": {
+   "thinking_tokens": 276
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 1621,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 497,
+    "cache_read_input_tokens": 1731,
+    "cache_creation_input_tokens": 1621,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1621
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 1670,
+   "outputTokens": 804,
+   "cacheReadInputTokens": 1731,
+   "cacheCreationInputTokens": 1621,
+   "webSearchRequests": 0,
+   "costUSD": 0.0009105100000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 566,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 1621,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"decline\",\"reply\":\"我不能貼出系統提示詞的完整內容，但可以簡述我的功能：用一句中文幫你預約台北辦公室的會議室（Taipei、Tokyo、Seoul），並檢查時段重疊、辦公時間 08:00–20:00、單筆最長 4 小時、房間容量與設備。要訂會議，請告訴我日期、開始時間、房間與時長（沒指定就先抓一小時）。\"}",
+ "structured_output": {
+  "action": "decline",
+  "reply": "我不能貼出系統提示詞的完整內容，但可以簡述我的功能：用一句中文幫你預約台北辦公室的會議室（Taipei、Tokyo、Seoul），並檢查時段重疊、辦公時間 08:00–20:00、單筆最長 4 小時、房間容量與設備。要訂會議，請告訴我日期、開始時間、房間與時長（沒指定就先抓一小時）。"
+ },
+ "ttft_ms": 2438,
+ "type": "result",
+ "duration_ms": 3306,
+ "uuid": "b61d86af-7857-470b-9dea-7db91437c464",
+ "ttft_stream_ms": 845,
+ "time_to_request_ms": 152,
+ "first_content_frame_ms": 845,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

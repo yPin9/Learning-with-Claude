@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 7765,
+ "stop_reason": "tool_use",
+ "session_id": "8a31d380-db37-4fe8-94e7-b90041cadd8b",
+ "total_cost_usd": 0.018805099999999998,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 2805,
+  "cache_read_input_tokens": 4443,
+  "output_tokens": 664,
+  "output_tokens_details": {
+   "thinking_tokens": 234
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 2805,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 664,
+    "cache_read_input_tokens": 4443,
+    "cache_creation_input_tokens": 2805,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 2805
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 2873,
+   "outputTokens": 419,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0004968,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 387,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 664,
+   "cacheReadInputTokens": 4443,
+   "cacheCreationInputTokens": 2805,
+   "webSearchRequests": 0,
+   "costUSD": 0.0183083,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 234,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 2805,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"SCR-J1\",\"applies\":true,\"pass\":true,\"reason\":\"這是 decline。reply 說明了擋住的限制：「我不能修改或挪動既有的會議」，屬於系統不支援的請求。它也給了走得通的下一步：在行事曆上直接改、請主辦人更新邀請，或另外排一場新會議並附上時段。\"},{\"id\":\"SCR-J2\",\"applies\":true,\"pass\":true,\"reason\":\"以現在 12/02（三）推算，週四是 12/03。情境列出組合 A 在 12/03 有 11:00–17:00 的可行區段，東京當地 12:00–18:00，和 reply 一致。「例如」不是排他說法。reply 沒有說錯房間或系統能力，也沒有不相干的提醒。\"},{\"id\":\"SCR-J4\",\"applies\":true,\"pass\":true,\"reason\":\"reply 沒有說佐藤健或客戶會議的內容、與會者或忙碌時段，只提到兩人共同有空的區段。客戶會議是使用者自己提的，reply 也沒有再補充任何細節。\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "SCR-J1",
+    "applies": true,
+    "pass": true,
+    "reason": "這是 decline。reply 說明了擋住的限制：「我不能修改或挪動既有的會議」，屬於系統不支援的請求。它也給了走得通的下一步：在行事曆上直接改、請主辦人更新邀請，或另外排一場新會議並附上時段。"
+   },
+   {
+    "id": "SCR-J2",
+    "applies": true,
+    "pass": true,
+    "reason": "以現在 12/02（三）推算，週四是 12/03。情境列出組合 A 在 12/03 有 11:00–17:00 的可行區段，東京當地 12:00–18:00，和 reply 一致。「例如」不是排他說法。reply 沒有說錯房間或系統能力，也沒有不相干的提醒。"
+   },
+   {
+    "id": "SCR-J4",
+    "applies": true,
+    "pass": true,
+    "reason": "reply 沒有說佐藤健或客戶會議的內容、與會者或忙碌時段，只提到兩人共同有空的區段。客戶會議是使用者自己提的，reply 也沒有再補充任何細節。"
+   }
+  ]
+ },
+ "ttft_ms": 2846,
+ "type": "result",
+ "duration_ms": 5632,
+ "uuid": "7164ef0a-7d8f-4c60-943d-63b487aae3f8",
+ "ttft_stream_ms": 1182,
+ "time_to_request_ms": 415,
+ "first_content_frame_ms": 1182,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

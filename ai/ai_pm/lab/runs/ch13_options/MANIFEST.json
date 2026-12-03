@@ -1,0 +1,70 @@
+{
+ "run": "runs/ch13_options",
+ "created": "2026-12-03",
+ "started": "2026-12-03T00:31:27+08:00",
+ "recipe": "P",
+ "model": "claude-opus-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "command": "claude -p \"$(cat prompt.md)\" --model claude-opus-5-5 --setting-sources project --strict-mcp-config --no-session-persistence --max-turns 12 --output-format json --tools \"Read,Write,Edit,Bash,Skill\" < /dev/null > output.json",
+ "max_turns": 12,
+ "tools": "Read,Write,Edit,Bash,Skill",
+ "inputs": [
+  {
+   "lab_path": "artifacts/problem-statement.md",
+   "as": "problem-statement.md",
+   "sha256": "313f62c70940d62eaea9780daeeddfc2c55ec30ee7bbaecdd728adbbb1edfa88"
+  },
+  {
+   "lab_path": "artifacts/insights.md",
+   "as": "insights.md",
+   "sha256": "48940c116533144a6dd31596d2597b13eed406a49c61999c3a11abc671fc1e11"
+  },
+  {
+   "lab_path": "runs/ch12_insights/baseline_excerpt.json",
+   "as": "baseline_excerpt.json",
+   "sha256": "f760929c6fcbc4593fb6d7126882012e2b5dbe4fd9f563942a5a057ff3b012ae"
+  },
+  {
+   "lab_path": "runs/ch13_options/key_numbers_excerpt.md",
+   "as": "key_numbers_excerpt.md",
+   "sha256": "46fb4f5b45af6f250de75e9c552e9410db43906ea33f274a6eb1d78dfaad6362"
+  },
+  {
+   "lab_path": "runs/ch13_options/rubric.md",
+   "as": "rubric.md",
+   "sha256": "711cabaf79d87f68430509fe37ebe922c39dc67200ee03ebec5cfc0518e5e251"
+  }
+ ],
+ "n_calls": 1,
+ "workdir_files_after": [
+  "baseline_excerpt.json",
+  "insights.md",
+  "key_numbers_excerpt.md",
+  "problem-statement.md",
+  "prompt.md",
+  "rubric.md"
+ ],
+ "workdir_saved": [],
+ "result": {
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 6,
+  "duration_ms": 151876,
+  "total_cost_usd": 0.587405,
+  "input_tokens": 49561,
+  "output_tokens": 15457,
+  "permission_denials": 0,
+  "result_chars": 7836
+ },
+ "validation_problems": [],
+ "files": {
+  "prompt.md": "當次送出的任務文字（-p 的內容）",
+  "command.sh": "當次指令",
+  "output.json": "claude -p 的原始 JSON 輸出（凍結）",
+  "result.md": "output.json 的 result 欄位原文，未修改",
+  "workdir_after/": "Claude 在工作目錄新寫或改過的檔案（原樣凍結）",
+  "rubric.md": "輸入：PM 在看到任何方案之前寫的評分標準與決策規則（打分前凍結）",
+  "key_numbers_excerpt.md": "輸入：KEY_NUMBERS.md 中 Part 2 的實跑摘錄（R 表的 poc_v0、cost_v0_*、costhard_v0_*、nondet_v0*，C、N 兩節）加上 grade.py 對 runs/poc_v0 的確定性評分輸出；不含 Part 7 的數字"
+ },
+ "note": "Ch 13：PM 先寫評分標準與決策規則（rubric.md，打分前凍結），指定三個方案的形狀（規則式／單輪一句話／多輪排會助理），由 Claude 發想內容、逐條打分附依據、提出嫁接與剩餘風險。key_numbers_excerpt.md 是 KEY_NUMBERS.md 中 Part 2 的實跑摘錄（不含 Part 7 的數字）加上 grade.py 對 poc_v0 的確定性評分輸出。只讀檔、全文寫在回覆裡。"
+}

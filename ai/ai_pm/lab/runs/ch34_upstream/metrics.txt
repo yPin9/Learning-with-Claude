@@ -1,0 +1,68 @@
+metrics metrics.md ↔ events.md ← events.db（16 個 MET、14 個 EVT）
+  [OK  ] M1 MET-01：引用 3 個 EVT
+  [OK  ] M1 MET-02：引用 2 個 EVT
+  [OK  ] M1 MET-03：引用 2 個 EVT
+  [OK  ] M1 MET-04：引用 2 個 EVT
+  [OK  ] M1 MET-05：引用 3 個 EVT
+  [OK  ] M1 MET-06：引用 2 個 EVT
+  [OK  ] M1 MET-07：引用 2 個 EVT
+  [OK  ] M1 MET-08：引用 2 個 EVT
+  [OK  ] M1 MET-09：引用 1 個 EVT
+  [OK  ] M1 MET-10：引用 4 個 EVT
+  [OK  ] M1 MET-11：引用 2 個 EVT
+  [OK  ] M1 MET-12：引用 4 個 EVT
+  [OK  ] M1 MET-13：引用 2 個 EVT
+  [OK  ] M1 MET-14：引用 1 個 EVT
+  [OK  ] M1 MET-15：引用 2 個 EVT
+  [OK  ] M1 MET-16：引用 1 個 EVT
+  [OK  ] M2 全部：16 個 MET、14 個 EVT 雙向對得上
+  [OK  ] M3 MET-01：sql/met01_nl_2min_completion.sql：pilot/treatment=66.1
+  [OK  ] M4 MET-01：上線後才有；模擬試點 treatment = 66.1
+  [OK  ] M3 MET-02：sql/met02_session_2min_completion.sql：baseline/all=13.9、pilot/control=15.1、pilot/treatment=32.8
+  [OK  ] M4 MET-02：13.9% 與 SQL 一致
+  [OK  ] M3 MET-03：sql/met03_first_proposal_acceptance.sql：pilot/treatment=69.9
+  [OK  ] M4 MET-03：上線後才有；模擬試點 treatment = 69.9
+  [OK  ] M3 MET-04：sql/met04_proposal_edit_rate.sql：pilot/treatment=14.7
+  [OK  ] M4 MET-04：上線後才有；模擬試點 treatment = 14.7
+  [OK  ] M3 MET-05：sql/met05_post_clarify_completion.sql：pilot/treatment=66.1
+  [OK  ] M4 MET-05：上線後才有；模擬試點 treatment = 66.1
+  [OK  ] M3 MET-06：sql/met06_thumbs_down_rate.sql：pilot/treatment=2.5
+  [OK  ] M4 MET-06：上線後才有；模擬試點 treatment = 2.5
+  [OK  ] M3 MET-07：sql/met07_decline_fallback_completion.sql：pilot/treatment=41.2
+  [OK  ] M4 MET-07：上線後才有；模擬試點 treatment = 41.2
+  [OK  ] M3 MET-08：sql/met08_cost_per_success.sql：pilot/treatment=0.000469
+  [OK  ] M4 MET-08：上線後才有；模擬試點 treatment = 0.000469
+  [OK  ] M3 MET-09：sql/met09_p95_latency.sql：pilot/treatment=3676
+  [OK  ] M4 MET-09：上線後才有；模擬試點 treatment = 3676
+  [OK  ] M3 MET-10：sql/met10_ghost_rate.sql：baseline/all=16.9、pilot/control=17.9、pilot/treatment=23.0
+  [OK  ] M4 MET-10：16.9% 與 SQL 一致
+  [OK  ] M3 MET-11：sql/met11_rebook_rate.sql：baseline/all=5.07、pilot/control=5.64、pilot/treatment=3.67
+  [OK  ] M4 MET-11：5.07% 與 SQL 一致
+  [OK  ] M3 MET-12：sql/met12_booking_conversion.sql：baseline/all=62.7、pilot/control=63.9、pilot/treatment=69.4
+  [OK  ] M4 MET-12：62.7% 與 SQL 一致
+  [OK  ] M3 MET-13：sql/met13_median_time_to_book.sql：baseline/all=163.0、pilot/control=163.0、pilot/treatment=128.5
+  [OK  ] M4 MET-13：163 秒 與 SQL 一致
+  [OK  ] M3 MET-14：sql/met14_mobile_share.sql：baseline/all=30.0、pilot/control=29.5、pilot/treatment=25.0
+  [OK  ] M4 MET-14：30.0% 與 SQL 一致
+  [OK  ] M3 MET-15：sql/met15_mobile_conversion.sql：baseline/all=51.4、pilot/control=49.2、pilot/treatment=62.0
+  [OK  ] M4 MET-15：51.4% 與 SQL 一致
+  [OK  ] M3 MET-16：sql/met16_cross_tz_share.sql：baseline/all=22.7、pilot/control=24.5、pilot/treatment=26.1
+  [OK  ] M4 MET-16：22.7% 與 SQL 一致
+  [OK  ] E1 EVT-01：範例 event_id 41431 和資料庫一致
+  [OK  ] E1 EVT-02：範例 event_id 41432 和資料庫一致
+  [OK  ] E1 EVT-03：範例 event_id 41434 和資料庫一致
+  [OK  ] E1 EVT-04：範例 event_id 41433 和資料庫一致
+  [OK  ] E1 EVT-05：範例 event_id 39837 和資料庫一致
+  [OK  ] E1 EVT-06：範例 event_id 38515 和資料庫一致
+  [OK  ] E1 EVT-07：範例 event_id 41226 和資料庫一致
+  [OK  ] E1 EVT-08：範例 event_id 5905 和資料庫一致
+  [OK  ] E1 EVT-09：範例 event_id 5909 和資料庫一致
+  [OK  ] E1 EVT-10：範例 event_id 5913 和資料庫一致
+  [OK  ] E1 EVT-11：範例 event_id 41435 和資料庫一致
+  [OK  ] E1 EVT-12：範例 event_id 1899 和資料庫一致
+  [OK  ] E1 EVT-13：範例 event_id 431 和資料庫一致
+  [OK  ] E1 EVT-14：範例 event_id 1685 和資料庫一致
+  [OK  ] E2 events：37604 列事件都符合 events.md（名稱、屬性、型別、列舉、範圍、格式、條件、一致性）
+  [OK  ] E2 pilot_events：12068 列事件都符合 events.md（名稱、屬性、型別、列舉、範圍、格式、條件、一致性）
+  [OK  ] B1 baseline_numbers.json：16 個指標、10 支輔助查詢都和 SQL 現算的一致
+總計：OK 66、WARN 0、FAIL 0

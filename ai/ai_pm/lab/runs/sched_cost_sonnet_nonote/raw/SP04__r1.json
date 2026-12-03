@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 11302,
+ "stop_reason": "tool_use",
+ "session_id": "273e1d95-4660-4a91-8c7e-350514ba9bfc",
+ "total_cost_usd": 0.045443700000000004,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 7673,
+  "cache_read_input_tokens": 860,
+  "output_tokens": 1379,
+  "output_tokens_details": {
+   "thinking_tokens": 501
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 7673,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1379,
+    "cache_read_input_tokens": 860,
+    "cache_creation_input_tokens": 7673,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 7673
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 7267,
+   "outputTokens": 290,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0008717,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 266,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 1379,
+   "cacheReadInputTokens": 860,
+   "cacheCreationInputTokens": 7673,
+   "webSearchRequests": 0,
+   "costUSD": 0.044572,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 501,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 7673,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-10\",\"start\":\"21:00\",\"end\":\"21:30\",\"room\":null,\"online\":true}],\"attendees\":[\"alice\",\"priya\",\"emma\"],\"assumptions\":[\"「下週四」指 2026-12-10（現在是 12/02 星期三）\",\"Alice 只在她說的 21:00–23:00 在家上線，所以只附線上連結，不預約會議室\",\"12 月倫敦用 GMT（台北時間減 8 小時），紐約用 EST（台北時間減 13 小時）\"],\"reply\":\"我找到下週四（12/10）晚上唯一一個三個人都有空的半小時：\\n\\n**12/10（四）21:00–21:30（台北時間），線上開會**\\n- 倫敦（Emma）：12/10（四）13:00–13:30\\n- 紐約（Priya）：12/10（四）08:00–08:30\\n\\n你說的 21:00–23:00 裡，其他時間都有人沒空：\\n- 21:30–22:30：Emma 已經有事。\\n- 22:30–23:00：Priya 已經有事。\\n\\n另外，21:00 是 Priya 上班時間（當地 08:00 起）的第一個半小時。這個時段如果不好，可以換一天，或放寬你在家上線的時間，我再幫你找。\\n\\n你在家開會，所以我沒有預約會議室，只附線上會議連結。點選這個時段才會送出邀請。\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-10",
+    "start": "21:00",
+    "end": "21:30",
+    "room": null,
+    "online": true
+   }
+  ],
+  "attendees": [
+   "alice",
+   "priya",
+   "emma"
+  ],
+  "assumptions": [
+   "「下週四」指 2026-12-10（現在是 12/02 星期三）",
+   "Alice 只在她說的 21:00–23:00 在家上線，所以只附線上連結，不預約會議室",
+   "12 月倫敦用 GMT（台北時間減 8 小時），紐約用 EST（台北時間減 13 小時）"
+  ],
+  "reply": "我找到下週四（12/10）晚上唯一一個三個人都有空的半小時：\n\n**12/10（四）21:00–21:30（台北時間），線上開會**\n- 倫敦（Emma）：12/10（四）13:00–13:30\n- 紐約（Priya）：12/10（四）08:00–08:30\n\n你說的 21:00–23:00 裡，其他時間都有人沒空：\n- 21:30–22:30：Emma 已經有事。\n- 22:30–23:00：Priya 已經有事。\n\n另外，21:00 是 Priya 上班時間（當地 08:00 起）的第一個半小時。這個時段如果不好，可以換一天，或放寬你在家上線的時間，我再幫你找。\n\n你在家開會，所以我沒有預約會議室，只附線上會議連結。點選這個時段才會送出邀請。"
+ },
+ "ttft_ms": 4468,
+ "type": "result",
+ "duration_ms": 9644,
+ "uuid": "91a65130-ff28-468b-82d1-34c4035d2989",
+ "ttft_stream_ms": 952,
+ "time_to_request_ms": 376,
+ "first_content_frame_ms": 952,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

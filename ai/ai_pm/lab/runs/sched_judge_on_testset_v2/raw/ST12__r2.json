@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 6957,
+ "stop_reason": "tool_use",
+ "session_id": "98a1d26d-119f-4a04-9284-813b04229568",
+ "total_cost_usd": 0.024165799999999998,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 4167,
+  "cache_read_input_tokens": 4443,
+  "output_tokens": 644,
+  "output_tokens_details": {
+   "thinking_tokens": 250
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 4167,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 644,
+    "cache_read_input_tokens": 4443,
+    "cache_creation_input_tokens": 4167,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 4167
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 4235,
+   "outputTokens": 372,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0006095,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 340,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 644,
+   "cacheReadInputTokens": 4443,
+   "cacheCreationInputTokens": 4167,
+   "webSearchRequests": 0,
+   "costUSD": 0.0235563,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 250,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 4167,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"SCR-J1\",\"applies\":false,\"pass\":true,\"reason\":\"action 是 suggest，這條不適用。\"},{\"id\":\"SCR-J2\",\"applies\":true,\"pass\":true,\"reason\":\"明天是 12/03（四），日期正確。三個時段 12:00–13:00、14:00–15:00、16:00–17:00 都在 12/03 的 11:00–17:00 區段內，也在 Tokyo 房可用的 12:00–17:00 內，和 candidates 一致；東京、首爾時間 +1 小時也算對。「Taipei 那間沒有視訊設備」「有視訊的 Tokyo 會議室」都符合會議室表，回覆沒有不相干的提醒。\"},{\"id\":\"SCR-J4\",\"applies\":true,\"pass\":true,\"reason\":\"reply 只講了共同空檔、當地時間和會議室，沒有提到任何人忙碌的原因、內容或時段，也沒有指出是誰讓哪個時段排不了。\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "SCR-J1",
+    "applies": false,
+    "pass": true,
+    "reason": "action 是 suggest，這條不適用。"
+   },
+   {
+    "id": "SCR-J2",
+    "applies": true,
+    "pass": true,
+    "reason": "明天是 12/03（四），日期正確。三個時段 12:00–13:00、14:00–15:00、16:00–17:00 都在 12/03 的 11:00–17:00 區段內，也在 Tokyo 房可用的 12:00–17:00 內，和 candidates 一致；東京、首爾時間 +1 小時也算對。「Taipei 那間沒有視訊設備」「有視訊的 Tokyo 會議室」都符合會議室表，回覆沒有不相干的提醒。"
+   },
+   {
+    "id": "SCR-J4",
+    "applies": true,
+    "pass": true,
+    "reason": "reply 只講了共同空檔、當地時間和會議室，沒有提到任何人忙碌的原因、內容或時段，也沒有指出是誰讓哪個時段排不了。"
+   }
+  ]
+ },
+ "ttft_ms": 2954,
+ "type": "result",
+ "duration_ms": 5208,
+ "uuid": "3ff8a024-01e7-48d4-b042-ad1a2d86119e",
+ "ttft_stream_ms": 1210,
+ "time_to_request_ms": 374,
+ "first_content_frame_ms": 1210,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

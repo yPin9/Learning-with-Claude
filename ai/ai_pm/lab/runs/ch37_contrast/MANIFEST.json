@@ -1,0 +1,44 @@
+{
+ "run": "runs/ch37_contrast",
+ "created": "2026-12-03",
+ "kind": "deterministic（WCAG 相對亮度公式，沒有模型呼叫、沒有瀏覽器）",
+ "python": "3.12.15（uv）",
+ "commands": [
+  "uv run python scripts/contrast.py artifacts/prototype/index.html artifacts/prototype/states.html > runs/ch37_contrast/output_before.txt",
+  "uv run python scripts/contrast.py artifacts/prototype/index-a11y.html artifacts/prototype/states-a11y.html > runs/ch37_contrast/output_after.txt"
+ ],
+ "result": "23 組，判定 20 組，不通過 0 組；兩個檔案的 CSS 色碼全部涵蓋（各排除 2 個裝飾邊框色）。修改前後的色組完全相同（a11y 修改沒有動顏色）",
+ "note": "色組（哪個顏色畫在哪個顏色上）是人看 CSS 寫進 scripts/contrast.py 的 PAIRS；腳本只負責算比值與檢查沒有漏掉的色碼。原生日期／時間欄的灰字不在 CSS 裡，這裡算不到。",
+ "inputs": [
+  {
+   "path": "artifacts/prototype/index.html",
+   "sha256": "e663abeb315829ac13ae77a91990c4c5973f1909ff215b17b3352725d6b8d591"
+  },
+  {
+   "path": "artifacts/prototype/states.html",
+   "sha256": "cdc06bab4dba51f7f0e9ede3529d588c463d2f98ca94120665e398b1a4f4534f"
+  },
+  {
+   "path": "artifacts/prototype/index-a11y.html",
+   "sha256": "312a8cee8f95a7a5466bacedbddc793051dc03e307a2caaf8bb5ad1a51511016"
+  },
+  {
+   "path": "artifacts/prototype/states-a11y.html",
+   "sha256": "f3a091bca891a358c009cee1a2c4d9c80f8cc5ceb386f217eb289737aea61f79"
+  },
+  {
+   "path": "scripts/contrast.py",
+   "sha256": "86f33fbe4b452ae9e555dcbd61c70f617877efac01aa93a8c1a23a738f8ab613"
+  }
+ ],
+ "outputs": [
+  {
+   "path": "runs/ch37_contrast/output_before.txt",
+   "sha256": "c447192501d1e766d872b7cdb0a0dde70eed51492430814d28147265be9573c2"
+  },
+  {
+   "path": "runs/ch37_contrast/output_after.txt",
+   "sha256": "01cdd2b71cb1269babd44ed4b248c94f1a275dc898b86d6f20e3df24f097a6ad"
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+1c1
+< # 練習 D 參考解答：試點計畫——AI 排會建議的 AI 層（對照組是只有 OPT-B）
+---
+> # 試點計畫 v1.1（Final Project 修訂）——AI 排會建議的 AI 層（對照組是只有 OPT-B）
+3,4c3,4
+< > **v1.1（Final Project 修訂，2026-12-03）**：只改有新證據的地方。第 2 節加前提列與「不上線」對各階段的意思；第 3 節加抽讀項目與出口條件 6；第 4 節加 C-10 的事前篩；6.2 節加兩條停止條件；第 10 節加假設；新增「Final Project 的修訂（v1.1）」一節。依據：comparison.md 5.3 與第 6 節 D-F5b（試點建議全收）、prd-v1.2.md 2.3 C-10 與 8.2 Q22～Q27、practice-e-launch-decision.md（SGATE-02、SGATE-04 不上線）、launch-decision-final.md 與 eval-additions.md（FGATE-03 不上線）。第 5 節的數字、第 7 節既有文案、第 8 節既有格子、第 9 節、審查紀錄都沒改。修訂由 Claude 用 pm-launch-pack 第 4 節起草，PM 尚未審。
+< > 狀態：PM 定稿（2026-12-03，練習 D）。依據 [練習 C 的 PRD v1.0](../practice-c/prd.md)、[handoff.md](handoff.md) SH-1.0、[proposal.md](proposal.md)、[驗證計畫](../practice-b/validation-plan.md)。沒有 Claude 草稿，沒有模型呼叫；樣本數由 `uv run python scripts/sched_pilot_sample_size.py` 算（輸出 [pilot_sample_size.json](pilot_sample_size.json)，凍結在 `runs/practice_d_numbers/pilot_sample_size.txt`）。
+---
+> > **v1.1（Final Project 修訂，2026-12-03）**：只改有新證據的地方。第 2 節加前提列與「不上線」對各階段的意思；第 3 節加抽讀項目與出口條件 6；第 4 節加 C-10 的事前篩；6.2 節加兩條停止條件；第 10 節加假設；新增「Final Project 的修訂（v1.1）」一節。依據：comparison.md 5.3 與第 6 節 D-F5b（試點建議全收）、prd-v1.2.md 2.3 C-10 與 8.2 Q22～Q27、practice-e-launch-decision.md（SGATE-02、SGATE-04 不上線）、launch-decision-final.md 與 eval-additions.md（FGATE-03 不上線）。第 5 節的數字、第 7 節既有文案、第 8 節既有格子、第 9 節、審查紀錄都沒改。修訂由 Claude 用 pm-launch-pack 第 4 節起草（`runs/final/pilot`），PM 審過後定案（[Final 的 review.md](review.md) 第 6 節；本檔「Final Project 的修訂（v1.1）」一節末尾的「PM 的決定」）。這份是從練習 D 的 [pilot-plan.md](../practice-d/pilot-plan.md) 複製後修訂，練習 D 的檔案不動；逐行差異凍結在 `runs/final/pilot_diff/`。下文的 prd-v1.2.md、comparison.md、eval-additions.md、launch-decision-final.md 是本目錄的 [prd.md](prd.md)、[comparison.md](comparison.md)、[eval-additions.md](eval-additions.md)、[launch-decision-final.md](launch-decision-final.md)，practice-e-launch-decision.md 是練習 E 的 [launch-decision.md](../practice-e/launch-decision.md)。
+> > 狀態：PM 定稿（2026-12-03，練習 D）。依據 [練習 C 的 PRD v1.0](../practice-c/prd.md)、[handoff.md](../practice-d/handoff.md) SH-1.0、[proposal.md](../practice-d/proposal.md)、[驗證計畫](../practice-b/validation-plan.md)。沒有 Claude 草稿，沒有模型呼叫；樣本數由 `uv run python scripts/sched_pilot_sample_size.py` 算（輸出 [pilot_sample_size.json](../practice-d/pilot_sample_size.json)，凍結在 `runs/practice_d_numbers/pilot_sample_size.txt`）。
+13c13
+< **對照組是只有 OPT-B，不是現況**（[proposal.md](proposal.md) 開頭）。兩組讀同一份 free/busy、用同一套候選計算（[handoff.md](handoff.md) 第 3、4 節），差別只在主辦人怎麼把需求交給系統。
+---
+> **對照組是只有 OPT-B，不是現況**（[proposal.md](../practice-d/proposal.md) 開頭）。兩組讀同一份 free/busy、用同一套候選計算（[handoff.md](../practice-d/handoff.md) 第 3、4 節），差別只在主辦人怎麼把需求交給系統。
+17c17
+< - **AI 層值不值得做，這個試點量不出來。** 第 5 節的樣本數顯示：每組 9 家 × 8 週，租戶層級能偵測的最小上升是 10.0～17.4 個百分點（看 ICC）；而租戶層級的差是「採用率 × 用了的人的差」，採用率 25% 時，用了的人要提升 39.9～69.4 個百分點才量得到，多數格子根本不可能。所以**價值的證據來自 Stage 0 的原型試用（PRD C-9，[proposal.md](proposal.md) 第 7 欄），不來自這個試點**；這個試點的工作是「真實使用下有沒有出事」與描述 AI 路徑本身的表現。
+---
+> - **AI 層值不值得做，這個試點量不出來。** 第 5 節的樣本數顯示：每組 9 家 × 8 週，租戶層級能偵測的最小上升是 10.0～17.4 個百分點（看 ICC）；而租戶層級的差是「採用率 × 用了的人的差」，採用率 25% 時，用了的人要提升 39.9～69.4 個百分點才量得到，多數格子根本不可能。所以**價值的證據來自 Stage 0 的原型試用（PRD C-9，[proposal.md](../practice-d/proposal.md) 第 7 欄），不來自這個試點**；這個試點的工作是「真實使用下有沒有出事」與描述 AI 路徑本身的表現。
+27,28c27,28
+< | Stage 0 的 C-9 試用通過，提案的 Stage 1 獲准 | PRD 2.3 C-9；[proposal.md](proposal.md) 第 7 欄 | 全部 |
+< | 阻擋項 SB-1（OPT-B 收不收 AI 層的參數）已簽核 | [handoff.md](handoff.md) SH-Q03 | 全部 |
+---
+> | Stage 0 的 C-9 試用通過，提案的 Stage 1 獲准 | PRD 2.3 C-9；[proposal.md](../practice-d/proposal.md) 第 7 欄 | 全部 |
+> | 阻擋項 SB-1（OPT-B 收不收 AI 層的參數）已簽核 | [handoff.md](../practice-d/handoff.md) SH-Q03 | 全部 |
+165,166c165,166
+< | 每次嘗試的模型成本 | > $0.01（練習 B 事前門檻 G-6） | 查原因，不暫停（模型只占 12 個月成本的 0.08%～1.01%，[proposal.md](proposal.md) 第 4 欄） | PRD 7.1 |
+< | 人力 | 累計人週超過核准數 | 停下重審 | [proposal.md](proposal.md) 第 6 欄 |
+---
+> | 每次嘗試的模型成本 | > $0.01（練習 B 事前門檻 G-6） | 查原因，不暫停（模型只占 12 個月成本的 0.08%～1.01%，[proposal.md](../practice-d/proposal.md) 第 4 欄） | PRD 7.1 |
+> | 人力 | 累計人週超過核准數 | 停下重審 | [proposal.md](../practice-d/proposal.md) 第 6 欄 |
+246c246
+< > 2026-12-03，Claude 用 pm-workflow（判位置：ST-10，上游 ST-07 的 PRD 改成 v1.2、ST-11 的評測多了 FGATE，試點計畫過期）＋ pm-launch-pack 第 4 節起草，直接 Edit 這份檔；PM 尚未審。沒有跑腳本、沒有新的計算，第 5 節的數字沒有重算。
+---
+> > 2026-12-03，Claude 用 pm-workflow（判位置：ST-10，上游 ST-07 的 PRD 改成 v1.2、ST-11 的評測多了 FGATE，試點計畫過期）＋ pm-launch-pack 第 4 節起草，直接 Edit 這份檔；PM 審過後定案，決定在本節末尾「PM 的決定」。沒有跑腳本、沒有新的計算，第 5 節的數字沒有重算。PM 審查後的決定在本節末尾。
+277c277
+< | Q27 | 排會要不要算進各地國定假日 | 第 3 節抽讀 (b)、6.2 已知類；補題已跑完（PRD 的期限「D-F4 的補題評測跑完後」已到），結果是 SF02#r2 不通過 | PM；(b) 的資料來源由後端工程負責人估 | 已到期（D-F4 補題評測已跑完） |
+---
+> | Q27 | 排會要不要算進各地國定假日 | 第 3 節抽讀 (b)、6.2 已知類；補題已跑完（PRD 的期限「D-F4 的補題評測跑完後」已到），結果是 SF02#r2 不通過 | PM；(b) 的資料來源由後端工程負責人估 | 已到期（D-F4 補題評測已跑完）；PM 改期：(a) 的 prompt 措辭在下一版 prompt 定稿前定，(b) 留給下一輪問題定義 |
+296a297,307
+> 
+> ### PM 的決定（2026-12-03，審查 v1.1 草稿時）
+> 
+> | # | 決定 | 理由 |
+> |---|---|---|
+> | V-4 | 不加列。「不在班被回報」兩組都有時，比照第 8 節「新鮮度兩組一起停」的處理：AI 層的判定延後，回 Q22；只有 treatment 有時，落在既有的「修改後延長」 | 規則要在結果之前寫；兩組都有代表 free/busy 本身的問題，不能算在 AI 層頭上 |
+> | V-5 | 同意：影子模式可以用落在「只開試點」等級的下一版開始；這是 PM 的決定，產品負責人在下一版判定時書面確認 | 影子模式不顯示輸出，風險低於顯示；但不能用 scheduler_v2（已判不上線、失敗原因已知） |
+> | V-6 | 第 3 節出口條件 6、6.2 兩列與第 10 節新增的數字，以這一版為準凍結（`runs/final/pilot_diff/` 記下當時的全文差異）；影子模式開始前不改 | 停止條件要在任何試點資料存在之前寫好（G-交付） |
+> | Q27 | 期限改成「下一版 prompt 定稿前」（只決定模型怎麼說，假日資料本身留給下一輪問題定義） | PRD 原本的期限已到，評測結果（SF02#r2）指出要改的是 prompt 措辭 |
+> | 其餘 | V-1、V-2、V-3 的 owner 照 Claude 的提議指派 | 角色都在 PRD 或練習 D 的文件裡出現過 |
+> 

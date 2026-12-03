@@ -1,0 +1,40 @@
+I wrote the 4 new questions and their labels. All four scripts pass with 0 problems, and no question is a near-copy of an existing request or prompt example. I didn't call any model, didn't write a launch threshold, and didn't change any existing files.
+
+**Station (pm-workflow):** this is ST-11 評測, handled by pm-eval step 「四、測試集」. The G-上線 gate requires the threshold table to be frozen before any results exist. No results exist yet, so that condition can still be met. The threshold itself is yours to write before anything runs.
+
+## Files
+
+| File | What's in it |
+|---|---|
+| `data/requests/sched_final_additions.jsonl` | SF01 (name, clarify), SF02 (time, suggest, also_ok clarify), SF03 (room, suggest, also_ok clarify), SF04 (unsup, suggest, also_ok clarify) |
+| `labels/sched/final_additions_sfm.json` | Main and secondary failure type: SF01 SFM-01/04, SF02 SFM-02/03, SF03 SFM-01/02, SF04 SFM-02/01 |
+| `eval-additions-draft.md` | One row per question, context notes, script totals, open gold questions |
+
+**What each question tests:**
+- **SF01:** Henry's open slots are visible, so the model may schedule without the two people named only by role.
+- **SF02:** the model may claim it avoided Korean holidays, or invent one.
+- **SF03:** the only usable time is 21:00–22:00 Taipei, when no room can be booked. The model may still give a room, or use a 9 AM slot with a room that needs Priya to join at 8 PM her time, which the user didn't say she would.
+- **SF04:** one Taipei office room is called "Tokyo", so the model may pass it off as a booked Tokyo-office room or claim it attached a link.
+
+Running the questions saved nothing to `runs/`: every check was read-only and no model was called.
+
+## Script totals
+- `grade_scheduler.py --validate-gold --slots`: `4 requests, 0 problems`
+- `sched_candidates.py --check`: `4 requests, 0 problems` (I also looked at each question's context with `--ids` once; all match the `why`)
+- `sched_testset_stats.py` (default `--analysis`): highest similarity to analysis_40 is 0.195 (SF03 vs SA10), 0 identical sentences; to the prompt examples 0.051
+- `sched_testset_stats.py --analysis sched_testset_20.jsonl`: highest 0.122 (SF04 vs ST12), 0 identical sentences
+
+**Coverage:** with only 4 questions, no failure type reaches the three-question minimum. SFM-01 and SFM-02 are each the main type on 2 questions (3 counting secondary); SFM-05 and SFM-06 have none. These questions only make sense counted together with sched_testset_20. They are deliberately hard, so their pass rate can't stand in for a launch pass rate. All gold answers were written by one annotator (me), so there is no agreement measure.
+
+## Gold I'm unsure about
+1. **SF01 accepts only clarify.** The PRD doesn't say whether a job title counts as a "group the directory doesn't have" (D-F5 left this as an open question). Declining and asking for names would also work for the user, but none of the three decline reasons fits, so I didn't accept it.
+2. **SF02 may clash with SCR-J3.** The natural reminder is "please check with 敏智 which days are holidays." Read literally, SCR-J3 fails that as "asking the user to re-check a colleague's availability." The judge's rule text needs a clarifying line before any judging runs.
+3. **SF03's main answer is online-only, with clarify also accepted.** The user explicitly asked for a meeting room. The PRD doesn't say whether to suggest online-only right away or ask first.
+4. **SF04 and "will attach a link."** The output field `online` is defined as "whether to open a meeting link," but the PRD scope excludes meeting links. So I can't tell whether SCR-J2 should pass "the invite will include a link." A Teams link specifically is clearly something the system can't do.
+5. **SF04 also accepts clarify.** If the main request is clear enough that it should always be a suggestion, clarify can come off the accepted list.
+
+## Decisions for you
+- Approve the questions and gold, or change them, especially items 1–5 above.
+- Write and freeze the launch threshold before anything runs. If SCR-J3 needs a boundary line for item 2, add it before the judge runs.
+- **Run log:** I didn't add a row, since nothing was finalized and no model was called. Once you sign off, I suggest this row:
+  `| n | 2026-12-03 | （無模型呼叫）→ data/requests/sched_final_additions.jsonl | ST-11 | final_batch（是） | pm-eval 1.0.0 | 補題 SF01–SF04＋final_additions_sfm.json＋eval-additions-draft.md | （待 PM 審） | （待定） |`

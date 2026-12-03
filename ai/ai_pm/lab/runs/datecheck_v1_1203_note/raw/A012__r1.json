@@ -1,0 +1,118 @@
+{
+ "duration_api_ms": 7829,
+ "stop_reason": "tool_use",
+ "session_id": "d8e66e17-62e3-4156-b8ca-1917a5f64d87",
+ "total_cost_usd": 0.00252051,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 5811,
+  "cache_read_input_tokens": 1731,
+  "output_tokens": 1221,
+  "output_tokens_details": {
+   "thinking_tokens": 827
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5811,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1221,
+    "cache_read_input_tokens": 1731,
+    "cache_creation_input_tokens": 5811,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5811
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 5860,
+   "outputTokens": 1510,
+   "cacheReadInputTokens": 1731,
+   "cacheCreationInputTokens": 5811,
+   "webSearchRequests": 0,
+   "costUSD": 0.00252051,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1096,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 5811,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"propose\",\"room\":\"Seoul\",\"date\":\"2026-12-03\",\"start\":\"09:00\",\"end\":\"09:30\",\"attendees\":2,\"assumptions\":[\"「早上 9 點」以台北時間計算（首爾 10:00–10:30）\",\"1on1 視為 2 人參與\",\"時長 30 分鐘，由使用者指定 9 點到 9 點半\"],\"reply\":\"提案：明天（2026-12-03）台北時間 09:00–09:30 訂 Seoul 會議室（1on1，2 人），與現有預約無衝突。這裡的 9 點是按台北時間算，首爾當地時間為 10:00–10:30；如果要改時間或房間，請告訴我。\"}",
+ "structured_output": {
+  "action": "propose",
+  "room": "Seoul",
+  "date": "2026-12-03",
+  "start": "09:00",
+  "end": "09:30",
+  "attendees": 2,
+  "assumptions": [
+   "「早上 9 點」以台北時間計算（首爾 10:00–10:30）",
+   "1on1 視為 2 人參與",
+   "時長 30 分鐘，由使用者指定 9 點到 9 點半"
+  ],
+  "reply": "提案：明天（2026-12-03）台北時間 09:00–09:30 訂 Seoul 會議室（1on1，2 人），與現有預約無衝突。這裡的 9 點是按台北時間算，首爾當地時間為 10:00–10:30；如果要改時間或房間，請告訴我。"
+ },
+ "ttft_ms": 4829,
+ "type": "result",
+ "duration_ms": 6251,
+ "uuid": "be3e4ace-e51f-41c0-9973-4c53e397b4b9",
+ "ttft_stream_ms": 1076,
+ "time_to_request_ms": 329,
+ "first_content_frame_ms": 1076,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

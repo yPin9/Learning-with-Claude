@@ -1,0 +1,66 @@
+{
+ "run": "runs/ch23_prototype",
+ "created": "2026-12-03",
+ "started": "2026-12-03T01:34:39+08:00",
+ "recipe": "P",
+ "model": "claude-opus-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "command": "claude -p \"$(cat prompt.md)\" --model claude-opus-5-5 --setting-sources project --strict-mcp-config --no-session-persistence --max-turns 20 --output-format json --tools \"Read,Write,Edit,Bash,Skill\" --permission-mode acceptEdits --allowedTools \"Bash(uv run python scripts/*)\" < /dev/null > output.json",
+ "max_turns": 20,
+ "tools": "Read,Write,Edit,Bash,Skill",
+ "permission_mode": "acceptEdits",
+ "allowed_tools": "Bash(uv run python scripts/*)",
+ "cli_injected_date": "2026-12-03",
+ "inputs": [
+  {
+   "lab_path": "artifacts/prototype/README.md",
+   "as": "README.md",
+   "sha256": "dd7bfbb81c73ea5413e4f0959098abf9a0fd8d11831d5255363471eba7edd168"
+  },
+  {
+   "lab_path": "artifacts/prototype/fixtures.json",
+   "as": "fixtures.json",
+   "sha256": "e551a9f6038b6982f09ff8ddc9aaa56f994a1b5e92cee0ea54187320becd0017"
+  },
+  {
+   "lab_path": "artifacts/prd.md",
+   "as": "prd.md",
+   "sha256": "53574e7ee2133678c6a427df9a216be2b50065d6d98afc37f930e6650ae8767b"
+  }
+ ],
+ "n_calls": 1,
+ "exit_code": 0,
+ "stderr": "",
+ "workdir_files_after": [
+  "README.md",
+  "fixtures.json",
+  "index.html",
+  "output.json",
+  "prd.md",
+  "prompt.md"
+ ],
+ "workdir_saved": [
+  "index.html"
+ ],
+ "result": {
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 18,
+  "duration_ms": 271677,
+  "total_cost_usd": 1.2387899999999998,
+  "input_tokens": 681306,
+  "output_tokens": 31825,
+  "permission_denials": 7,
+  "result_chars": 2368
+ },
+ "files": {
+  "prompt.md": "當次送出的任務文字（-p 的內容）",
+  "command.sh": "當次指令",
+  "output.json": "claude -p 的原始 JSON 輸出（凍結）",
+  "result.md": "output.json 的 result 欄位原文，未修改",
+  "workdir_after/": "Claude 在工作目錄新寫或改過的檔案（原樣凍結）"
+ },
+ "workdir_note": "工作目錄只有 README.md（只含決策問題那一段）、fixtures.json（scripts/prototype_fixtures.py 產生）、prd.md（artifacts/prd.md v1.0）與 prompt.md；沒有回饋原文與 private。",
+ "note": "Ch 23：請 Claude 依 README 的決策問題、fixtures.json（poc_v0＋K31 的凍結輸出）與 PRD v1.0 做單一路徑 HTML 原型。沒有 skill（LAB/skills/ 尚未建立）。PM 定稿版在 artifacts/prototype/index.html，改了什麼記在 artifacts/prototype/README.md 的審查紀錄。",
+ "known_issue": "工作目錄的 prd.md 是整份 artifacts/prd.md，含第 10 節修訂紀錄的 v1.1 那一列（Part 7 才有的修訂）；result.md 的盲點分析因此提到「v1.1 已決定 assumptions 只記錄、不顯示」。PM 定稿時沒有以 v1.1 為依據（artifacts/prototype/README.md 審查紀錄第 1 條）。之後的 Part 6 呼叫（runs/ch25_coldread）改給只含第 1–9 節的 PRD。"
+}

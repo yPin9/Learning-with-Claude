@@ -1,0 +1,4 @@
+{"case": "A_write_default", "flags": "--tools Read,Write", "file_created": false, "denied": ["Write"]}
+{"case": "B_write_acceptEdits", "flags": "--tools Read,Write --permission-mode acceptEdits", "file_created": true, "denied": []}
+{"case": "C_python_acceptEdits", "flags": "--tools Read,Write,Bash --permission-mode acceptEdits", "file_created": false, "denied": ["Bash"]}
+{"case": "D_python_allowed", "flags": "--tools Read,Write,Bash --permission-mode acceptEdits --allowedTools Bash(python3 *)", "file_created": true, "denied": []}

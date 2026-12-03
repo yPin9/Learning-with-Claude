@@ -1,0 +1,109 @@
+{
+ "_notice": "由 scripts/proposal_numbers.py 算出，不要手改。標 assumption 的都是假設值。",
+ "inputs": {
+  "must_build_pw": 10.5,
+  "must_eval_pw": 8.5,
+  "must_pw": 19.0,
+  "must_eval_share": 0.447,
+  "version_min_pw": 31.7,
+  "bookings_per_month": 2097.7,
+  "rebooks_per_month": 106.3,
+  "rebooks_by_month": {
+   "2026-09": 105,
+   "2026-10": 112,
+   "2026-11": 102
+  }
+ },
+ "assumptions": {
+  "usd_per_person_week": {
+   "保守": 3000,
+   "樂觀": 2000,
+   "note": "假設：一人週的全額人力成本（含管理與工具），不是量測"
+  },
+  "build_scope_pw": {
+   "保守": "version_min_pw",
+   "樂觀": "must_pw",
+   "note": "保守：照 prioritization.md 的決定排這一版（Must ÷ 0.6，含緩衝）；樂觀：只做 Must、緩衝全沒用到"
+  },
+  "ongoing_pw_per_month": {
+   "保守": 0.5,
+   "樂觀": 0.25,
+   "note": "假設：上線後每月抽讀輸出、補測試題、重跑評測的人力（人週／月）"
+  },
+  "adoption": {
+   "保守": "保守",
+   "樂觀": "樂觀",
+   "note": "沿用 cost_model.json 的採用率檔位（10%／50%，假設）"
+  },
+  "failure_case": {
+   "保守": "haiku_costhard_failure",
+   "樂觀": "haiku_cost20_failure",
+   "note": "保守用難題失敗率 0.15；樂觀用一般題實測 0（cost_model.json，每筆失敗 $0.50 假設）"
+  },
+  "seconds_saved_per_nl_booking": {
+   "保守": 20,
+   "樂觀": 60,
+   "note": "假設：一筆經由一句話成立的預約比表單省幾秒；基準期進頁到建立的中位數是 163 秒（MET-13），省多少沒有量過"
+  },
+  "usd_per_employee_hour": {
+   "保守": 15,
+   "樂觀": 15,
+   "note": "假設：員工時間的價值，和 cost_model.json 每筆失敗 $0.50（2 分鐘 × 時薪 15）用同一個時薪"
+  },
+  "rebook_reduction": {
+   "保守": 0.2,
+   "樂觀": 0.5,
+   "note": "假設：走一句話的預約，訂錯重訂少掉的比例"
+  },
+  "minutes_per_rebook": {
+   "保守": 10,
+   "樂觀": 10,
+   "note": "假設：一次訂錯重訂（發現、取消、再訂、通知與會者）花掉的時間"
+  },
+  "months": 12
+ },
+ "scenarios": {
+  "保守": {
+   "build_pw": 31.7,
+   "usd_per_person_week": 3000,
+   "build_usd": 95000,
+   "of_which_eval_usd": 25500,
+   "adoption": 0.1,
+   "attempts_per_month": 315,
+   "failure_rate": 0.15,
+   "monthly_model_usd": 0.33,
+   "monthly_failure_handling_usd": 23.6,
+   "monthly_ongoing_eval_usd": 1500,
+   "nl_bookings_per_month": 209.8,
+   "monthly_time_value_usd": 17.48,
+   "monthly_rebook_value_usd": 5.32,
+   "cost_12m_usd": 113287,
+   "value_12m_usd": 274,
+   "roi_12m": -0.998,
+   "model_share_of_12m_cost": 3e-05,
+   "people_share_of_12m_cost": 0.997,
+   "annual_retained_revenue_to_break_even_usd": 113014
+  },
+  "樂觀": {
+   "build_pw": 19.0,
+   "usd_per_person_week": 2000,
+   "build_usd": 38000,
+   "of_which_eval_usd": 17000,
+   "adoption": 0.5,
+   "attempts_per_month": 1573,
+   "failure_rate": 0.0,
+   "monthly_model_usd": 1.33,
+   "monthly_failure_handling_usd": 0.0,
+   "monthly_ongoing_eval_usd": 500,
+   "nl_bookings_per_month": 1048.8,
+   "monthly_time_value_usd": 262.21,
+   "monthly_rebook_value_usd": 66.46,
+   "cost_12m_usd": 44016,
+   "value_12m_usd": 3944,
+   "roi_12m": -0.91,
+   "model_share_of_12m_cost": 0.00036,
+   "people_share_of_12m_cost": 1.0,
+   "annual_retained_revenue_to_break_even_usd": 40072
+  }
+ }
+}

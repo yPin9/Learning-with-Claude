@@ -1,0 +1,21 @@
+{
+ "run": "runs/final/deid_check",
+ "created": "2026-12-03",
+ "started": "2026-12-03T04:47:27+08:00",
+ "kind": "deterministic（SQL 與腳本，沒有模型呼叫）",
+ "sqlite3_cli": "/usr/bin/sqlite3 3.51.0",
+ "db": "data/events.db",
+ "db_content_sha256": "e23217bc25d644f8e7e81b34ba7bf6e68daf13ce6b19e86532a89eb55bb45ddb",
+ "outputs": [
+  {
+   "name": "deid_check.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/deid.py --check data/feedback/deid/final_batch.csv",
+   "output_sha256": "59c4b61d80a6da7c9fd03e79bb016a7d00251067d5357d5c675072b21284e874"
+  }
+ ],
+ "reproduce": "uv run python scripts/freeze_sql.py --run final/deid_check --check '--cmd=deid_check=uv run python scripts/deid.py --check data/feedback/deid/final_batch.csv'",
+ "note": "Final ST-01：final_batch 去識別後的檢查（確定性）"
+}

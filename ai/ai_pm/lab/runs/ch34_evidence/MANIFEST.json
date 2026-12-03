@@ -1,0 +1,45 @@
+{
+ "run": "runs/ch34_evidence",
+ "created": "2026-12-03",
+ "started": "2026-12-03T03:20:44+08:00",
+ "kind": "deterministic（SQL 與腳本，沒有模型呼叫）",
+ "sqlite3_cli": "/usr/bin/sqlite3 3.51.0",
+ "db": "data/events.db",
+ "db_content_sha256": "e23217bc25d644f8e7e81b34ba7bf6e68daf13ce6b19e86532a89eb55bb45ddb",
+ "outputs": [
+  {
+   "name": "evidence.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/trace.py evidence",
+   "output_sha256": "65c2ba8a2d8e10db6484c50a5de86cc419d643eb16db25832f66f1cb1cd38ac9"
+  },
+  {
+   "name": "evidence_json.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/trace.py evidence --json",
+   "output_sha256": "63f5d598c878ea41e9f21534d960ee3f1de2cb9573b5d34cd49ce73108792b1a"
+  },
+  {
+   "name": "tamper.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python runs/ch34_evidence/tamper_check.py",
+   "output_sha256": "44284d66bbd50dd7c00a44d2f4768a019d3d3123ae120618a3c33f56d4ef9578"
+  },
+  {
+   "name": "sha256.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "shasum -a 256 artifacts/case-study.md artifacts/evidence-index.md scripts/trace.py scripts/trace_evidence.py runs/ch34_evidence/tamper_check.py",
+   "output_sha256": "ea1b9b606709d723a3ecf9cb3aa95041037ca2676e2faa09497eb62355ab89af"
+  }
+ ],
+ "reproduce": "uv run python scripts/freeze_sql.py --run ch34_evidence --check '--cmd=evidence=uv run python scripts/trace.py evidence' '--cmd=evidence_json=uv run python scripts/trace.py evidence --json' '--cmd=tamper=uv run python runs/ch34_evidence/tamper_check.py' '--cmd=sha256=shasum -a 256 artifacts/case-study.md artifacts/evidence-index.md scripts/trace.py scripts/trace_evidence.py runs/ch34_evidence/tamper_check.py'",
+ "note": "Ch 34：trace.py evidence 對定稿的 case-study.md（40 條宣稱）與 evidence-index.md（59 條證據；EV-55～EV-59 是逐條審查後追加的）的輸出（FAIL 0、WARN 1：C7 的方案分數是 PM 的判斷，沒有腳本輸出可以指）。tamper.txt 是對照組：/tmp 副本上六種故意改錯（路徑、標題、宣稱沒有證據、逐字片段在別節、重複編號、逐字片段改一個數字）都 exit 1；建副本的腳本是同目錄的 tamper_check.py。sha256.txt 釘住凍結當下的兩份產物與腳本。確定性輸出，沒有模型呼叫。這一步刻意放在逐條審查（runs/ch34_claim_check）與宣稱修訂之後。"
+}

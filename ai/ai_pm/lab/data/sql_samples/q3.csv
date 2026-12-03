@@ -1,0 +1,11 @@
+event_id,user_id,tenant_id,ts,name,props
+12055,U00849,T12,2026-10-01 13:11:31,booking_page_viewed,"{""session_id"":""s003348"",""device"":""web"",""app_version"":""2026.10""}"
+13537,U00089,T02,2026-10-05 17:23:54,booking_page_viewed,"{""session_id"":""s003748"",""device"":""web"",""app_version"":""2026.10""}"
+15038,U00849,T12,2026-10-08 13:41:51,checkin_recorded,"{""booking_id"":""B002219"",""method"":""tablet"",""minutes_from_start"":11}"
+16643,U00856,T12,2026-10-13 11:29:13,booking_page_viewed,"{""session_id"":""s004575"",""device"":""web"",""app_version"":""2026.10""}"
+19192,U00836,T12,2026-10-19 16:06:39,booking_page_viewed,"{""session_id"":""s005246"",""device"":""mobile"",""app_version"":""5.3.2""}"
+19252,U00856,T12,2026-10-19 17:05:08,booking_page_viewed,"{""session_id"":""s005260"",""device"":""mobile"",""app_version"":""5.3.2""}"
+24177,U00836,T12,2026-10-30 11:56:37,booking_page_viewed,"{""session_id"":""s006604"",""device"":""web"",""app_version"":""2026.10""}"
+25217,U00409,T05,2026-11-02 17:22:45,booking_page_viewed,"{""session_id"":""s006859"",""device"":""mobile"",""app_version"":""5.3.2""}"
+26071,U00232,T03,2026-11-04 10:47:17,booking_page_viewed,"{""session_id"":""s007083"",""device"":""web"",""app_version"":""2026.11""}"
+26862,U01044,T15,2026-11-05 17:20:58,booking_page_viewed,"{""session_id"":""s007297"",""device"":""web"",""app_version"":""2026.11""}"

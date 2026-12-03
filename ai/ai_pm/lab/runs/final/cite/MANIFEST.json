@@ -1,0 +1,37 @@
+{
+ "run": "runs/final/cite",
+ "created": "2026-12-03",
+ "started": "2026-12-03T05:32:21+08:00",
+ "kind": "deterministic（SQL 與腳本，沒有模型呼叫）",
+ "sqlite3_cli": "/usr/bin/sqlite3 3.51.0",
+ "db": "data/events.db",
+ "db_content_sha256": "e23217bc25d644f8e7e81b34ba7bf6e68daf13ce6b19e86532a89eb55bb45ddb",
+ "outputs": [
+  {
+   "name": "cite_draft.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/trace.py cite runs/final/synthesis/workdir_after/themes-draft.txt --csv data/feedback/deid/final_batch.csv",
+   "output_sha256": "9c8e0bdc16ac58388cddc7a75b36ab2750ed4d55e8059e4d35ecd6084532c345"
+  },
+  {
+   "name": "cite_final.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/trace.py cite artifacts/final/themes.md --csv data/feedback/deid/final_batch.csv",
+   "output_sha256": "97855a13dcdf199a412193f39fb7a078eb71fb1b85b448b3ae902a6137776e9a"
+  },
+  {
+   "name": "cite_comparison.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/trace.py cite artifacts/final/comparison.md --csv data/feedback/deid/final_batch.csv",
+   "output_sha256": "07edaa2b5f8e6753b0662b71c3f613710546a2a0f8bd14d9e3a57f18abd91187"
+  }
+ ],
+ "reproduce": "uv run python scripts/freeze_sql.py --run final/cite --check '--cmd=cite_draft=uv run python scripts/trace.py cite runs/final/synthesis/workdir_after/themes-draft.txt --csv data/feedback/deid/final_batch.csv' '--cmd=cite_final=uv run python scripts/trace.py cite artifacts/final/themes.md --csv data/feedback/deid/final_batch.csv' '--cmd=cite_comparison=uv run python scripts/trace.py cite artifacts/final/comparison.md --csv data/feedback/deid/final_batch.csv'",
+ "note": "Final ST-03：Claude 草稿與 PM 定案主題表的 cite 核對；cite_comparison 是比較檔（comparison.md 檔頭引用）的核對，2026-12-03 補進同一個 run（--force，前兩支輸出不變）"
+}

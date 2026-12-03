@@ -1,0 +1,5 @@
+SF01: clarify（不需要時段）；組合 1
+SF02: suggest 可達；68 個開始時間
+SF03: suggest 可達；3 個開始時間，其中 0 個有情境列出的合格房間
+SF04: suggest 可達；10 個開始時間，其中 10 個有情境列出的合格房間
+4 requests, 0 problems

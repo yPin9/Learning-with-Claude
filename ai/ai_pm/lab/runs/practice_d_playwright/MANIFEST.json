@@ -1,0 +1,102 @@
+{
+ "run": "runs/practice_d_playwright",
+ "created": "2026-12-03",
+ "kind": "deterministic（Playwright 點擊與截圖，沒有模型呼叫）",
+ "playwright_python": "1.64.1",
+ "chromium": "156.0.8078.4",
+ "python": "3.12.15（uv）",
+ "commands": [
+  "uv run python scripts/sched_prototype_fixtures.py --check",
+  "uv run python artifacts/practice-d/prototype/check_prototype.py > runs/practice_d_playwright/output.txt",
+  "uv run python artifacts/practice-d/prototype/check_prototype.py --html runs/practice_d/prototype/workdir_after/index.html --shots /tmp/lab/aipm/practiced/shots_draft > runs/practice_d_playwright/output_claude_draft.txt"
+ ],
+ "inputs": [
+  {
+   "path": "artifacts/practice-d/prototype/index.html",
+   "sha256": "07482a417e61272e981528d7b66fd58232c356f074a1eae250f722b3363c200e"
+  },
+  {
+   "path": "runs/practice_d/prototype/workdir_after/index.html",
+   "sha256": "aac67da4f7be5ccf8e5f91a7b1049baf7edfdc9ce077f324decea1e7d8d77fe6"
+  },
+  {
+   "path": "artifacts/practice-d/prototype/fixtures.json",
+   "sha256": "8abdd93fd17d419b4fe01d1d29fb0e01c5509ddc1b4aaea5dd296de3828ac166"
+  },
+  {
+   "path": "artifacts/practice-d/prototype/check_prototype.py",
+   "sha256": "3bb00ea903d28eaf76a70fae1e01d5c8483ce5ba6a3374946c082fba32049163"
+  },
+  {
+   "path": "scripts/sched_prototype_fixtures.py",
+   "sha256": "8cb7f8413f1c2b78f2ea540cd630dcddc525851db4384451affbabdbbf317ffd"
+  }
+ ],
+ "outputs": {
+  "output.txt": "PM 定稿 artifacts/practice-d/prototype/index.html：16 checks, 16 passed",
+  "output_claude_draft.txt": "Claude 草稿：16 checks, 13 passed；沒過的三項都是 PM 定稿時加的東西（行事曆資料時間 fresh 開關兩項、婉拒後「照建議改寫這句話」一項），草稿本來就沒有；草稿的截圖沒有保留"
+ },
+ "screenshots": [
+  {
+   "path": "artifacts/practice-d/prototype/screenshots/01_empty.png",
+   "sha256": "eb6f9f8b66521a39c3be125a4c6ad0b6d86c93718c5eae452bd386c82dc63807"
+  },
+  {
+   "path": "artifacts/practice-d/prototype/screenshots/02_loading.png",
+   "sha256": "4dc9fb560d5a63b2ca344c871cc8efa8a22173aef5a21c58996de9bbc583a2b3"
+  },
+  {
+   "path": "artifacts/practice-d/prototype/screenshots/03_result_SA07.png",
+   "sha256": "0eff0c68c8d0d55404f499186e604eb618b847ba5b06a31aff69bc0912925c1f"
+  },
+  {
+   "path": "artifacts/practice-d/prototype/screenshots/04_chosen_SA07.png",
+   "sha256": "0b7d07b719c3771abae41d250b6d5ff2411b4ac04a10a6415ac4ae65a4107a40"
+  },
+  {
+   "path": "artifacts/practice-d/prototype/screenshots/05_result_SA25.png",
+   "sha256": "720bda53bb7a46515bd42ca58bdf9563a1eec2aa06db657beedb02d30584f36e"
+  },
+  {
+   "path": "artifacts/practice-d/prototype/screenshots/06_result_SA22.png",
+   "sha256": "1c291d01efffa54e414d60e6fca3ab3e70215571af4f6b0ae99ab9cdd55c1cf7"
+  },
+  {
+   "path": "artifacts/practice-d/prototype/screenshots/07_result_SA06.png",
+   "sha256": "a7ce17576f942f15f10f41682f423e7084fc3923c4e73e37d57369edfa4a0bf5"
+  },
+  {
+   "path": "artifacts/practice-d/prototype/screenshots/08_result_SA08.png",
+   "sha256": "ab6c8159614e737697b4fa2c45844db89055a359cf8e485e9dbb239bf090cbbc"
+  },
+  {
+   "path": "artifacts/practice-d/prototype/screenshots/09_result_SA25_local_off_why_off_reply_off_stale.png",
+   "sha256": "c5257ee56201f3001a7ff6661d42e81055dcae374e301ca1c84d5cac8dccfe93"
+  },
+  {
+   "path": "artifacts/practice-d/prototype/screenshots/10_clarify_SA14.png",
+   "sha256": "735867011bc992830daf5dffa181cfa610c1faf24579d1dd9a952440bb453ad1"
+  },
+  {
+   "path": "artifacts/practice-d/prototype/screenshots/11_decline_SA16.png",
+   "sha256": "68700146c190838f6aef58c13fb80ee1730359669dcd4c6404e9ceedbdf44c45"
+  },
+  {
+   "path": "artifacts/practice-d/prototype/screenshots/12_form_from_decline_SA16.png",
+   "sha256": "cfc498c337528ad4668b8df88031862ec258d6c45d0026c1444a72a240bffcd0"
+  },
+  {
+   "path": "artifacts/practice-d/prototype/screenshots/13_decline_SA18.png",
+   "sha256": "f096c765fc96bf41492f0d89af07c66dc4e78f7268b7de6a704774b3f104c9dc"
+  },
+  {
+   "path": "artifacts/practice-d/prototype/screenshots/14_error.png",
+   "sha256": "dd400db1badb73ccd95df34756a3f098a493aceca836267c8c70954ddbd59f92"
+  },
+  {
+   "path": "artifacts/practice-d/prototype/screenshots/15_result_SA25_320px.png",
+   "sha256": "07dde8a4b99d41a650f45920de6598c3cc04c6baeb65fe696af3e0aeb876debe"
+  }
+ ],
+ "note": "作者環境重跑兩次，15 張截圖位元組完全相同；截圖的位元組可能隨 chromium 版本與字型不同，斷言（PASS/FAIL）才是要對的結果。"
+}

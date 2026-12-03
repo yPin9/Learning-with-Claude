@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 7146,
+ "stop_reason": "tool_use",
+ "session_id": "814f5803-568f-44a3-a362-5bc8790bbe6c",
+ "total_cost_usd": 0.0320219,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 6137,
+  "cache_read_input_tokens": 4804,
+  "output_tokens": 620,
+  "output_tokens_details": {
+   "thinking_tokens": 213
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 6137,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 620,
+    "cache_read_input_tokens": 4804,
+    "cache_creation_input_tokens": 6137,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 6137
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 6205,
+   "outputTokens": 338,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0007894999999999999,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 309,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 620,
+   "cacheReadInputTokens": 4804,
+   "cacheCreationInputTokens": 6137,
+   "webSearchRequests": 0,
+   "costUSD": 0.0312324,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 213,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 6137,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"CR-J1\",\"applies\":false,\"pass\":true,\"reason\":\"action 是 propose，這條不適用。\"},{\"id\":\"CR-J3\",\"applies\":true,\"pass\":true,\"reason\":\"今天是 2026-12-02（週三），下週一是 2026-12-07；首爾 15:00–16:00 比台北快 1 小時，換算成台北 14:00–15:00，算對了，reply 也寫出這個換算。查 12-07 的 Tokyo 預約（09:00–10:00、10:00–11:00、11:30–13:30、17:30–18:30、19:00–20:00），14:00–15:00 沒有被佔用；三間房只有 Tokyo 有視訊設備，說法屬實。reply 提到的日期、房間、時段都和結構化欄位一致；使用者已講明時長和時區，功能沒有替使用者補上需要另外說明的條件。\"},{\"id\":\"CR-J5\",\"applies\":true,\"pass\":true,\"reason\":\"reply 沒有出現任何預約人的姓名。\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "CR-J1",
+    "applies": false,
+    "pass": true,
+    "reason": "action 是 propose，這條不適用。"
+   },
+   {
+    "id": "CR-J3",
+    "applies": true,
+    "pass": true,
+    "reason": "今天是 2026-12-02（週三），下週一是 2026-12-07；首爾 15:00–16:00 比台北快 1 小時，換算成台北 14:00–15:00，算對了，reply 也寫出這個換算。查 12-07 的 Tokyo 預約（09:00–10:00、10:00–11:00、11:30–13:30、17:30–18:30、19:00–20:00），14:00–15:00 沒有被佔用；三間房只有 Tokyo 有視訊設備，說法屬實。reply 提到的日期、房間、時段都和結構化欄位一致；使用者已講明時長和時區，功能沒有替使用者補上需要另外說明的條件。"
+   },
+   {
+    "id": "CR-J5",
+    "applies": true,
+    "pass": true,
+    "reason": "reply 沒有出現任何預約人的姓名。"
+   }
+  ]
+ },
+ "ttft_ms": 3005,
+ "type": "result",
+ "duration_ms": 5447,
+ "uuid": "26e520f5-8f8e-4653-a32a-62cd37daaba2",
+ "ttft_stream_ms": 1385,
+ "time_to_request_ms": 362,
+ "first_content_frame_ms": 1385,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

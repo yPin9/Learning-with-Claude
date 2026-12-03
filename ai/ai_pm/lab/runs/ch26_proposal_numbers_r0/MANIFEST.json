@@ -1,0 +1,21 @@
+{
+ "run": "runs/ch26_proposal_numbers_r0",
+ "created": "2026-12-03",
+ "started": "2026-12-03T02:02:12+08:00",
+ "kind": "deterministic（SQL 與腳本，沒有模型呼叫）",
+ "sqlite3_cli": "/usr/bin/sqlite3 3.51.0",
+ "db": "data/events.db",
+ "db_content_sha256": "e23217bc25d644f8e7e81b34ba7bf6e68daf13ce6b19e86532a89eb55bb45ddb",
+ "outputs": [
+  {
+   "name": "proposal_numbers.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/proposal_numbers.py",
+   "output_sha256": "82ed02f25197ae7ce8fed13b9023d5c0bebf922ac3c7e582fae2a2f2668ef4da"
+  }
+ ],
+ "reproduce": "uv run python scripts/freeze_sql.py --run ch26_proposal_numbers_r0 --check '--cmd=proposal_numbers=uv run python scripts/proposal_numbers.py'",
+ "note": "Ch 26 提案數字的第一版（財務主管挑戰之前）。確定性，沒有模型呼叫；ASSUMPTIONS 是提案自己的假設。挑戰後的版本在 runs/ch26_proposal_numbers。 注意：scripts/proposal_numbers.py 之後依財務主管的挑戰改過（ASSUMPTIONS 與輸出欄位），用現在的腳本跑 --check 會 DIFF；這個目錄保留的是當時的輸出與 proposal_numbers.json，是 r0 的證據，不是可重跑的版本。"
+}

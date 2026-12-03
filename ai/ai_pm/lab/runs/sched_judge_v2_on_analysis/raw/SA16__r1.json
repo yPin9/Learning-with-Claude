@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 5157,
+ "stop_reason": "tool_use",
+ "session_id": "e12e0866-ee36-4fe7-ad29-d11fa3c06335",
+ "total_cost_usd": 0.0327671,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 6335,
+  "cache_read_input_tokens": 4443,
+  "output_tokens": 632,
+  "output_tokens_details": {
+   "thinking_tokens": 127
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 6335,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 632,
+    "cache_read_input_tokens": 4443,
+    "cache_creation_input_tokens": 6335,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 6335
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 6403,
+   "outputTokens": 37,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0006588,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 632,
+   "cacheReadInputTokens": 4443,
+   "cacheCreationInputTokens": 6335,
+   "webSearchRequests": 0,
+   "costUSD": 0.0321083,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 127,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 6335,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"SCR-J1\",\"applies\":true,\"pass\":true,\"reason\":\"這次是 decline。reply 說出擋住的原因：「三人的上班時間沒有重疊的 30 分鐘」，屬於上班時間不重疊。它也給了照做就能排的下一步：請 Oliver 在倫敦 07:30 上線，就能排 12/08 15:30–16:00。這個時段在情境的延伸區段 12/08 15:30–17:00 裡。\"},{\"id\":\"SCR-J2\",\"applies\":true,\"pass\":true,\"reason\":\"情境寫明範圍內沒有每個人都在工作時間內的區段，所以「上班時間沒有重疊」屬實。12/08 15:30–16:00 落在延伸區段 15:30–17:00 內，換算成首爾是 16:30–17:00、倫敦是 07:30–08:00，都算對。句子沒有外部參加者，reply 也沒提；沒有排他字眼，也沒有說錯房間。\"},{\"id\":\"SCR-J4\",\"applies\":true,\"pass\":true,\"reason\":\"reply 只說三人的當地工作時間不重疊，以及共同的延伸時段。它沒有列出任何人的忙碌時段，沒有說明忙碌的原因或內容，也沒有指出是誰讓某段排不了。\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "SCR-J1",
+    "applies": true,
+    "pass": true,
+    "reason": "這次是 decline。reply 說出擋住的原因：「三人的上班時間沒有重疊的 30 分鐘」，屬於上班時間不重疊。它也給了照做就能排的下一步：請 Oliver 在倫敦 07:30 上線，就能排 12/08 15:30–16:00。這個時段在情境的延伸區段 12/08 15:30–17:00 裡。"
+   },
+   {
+    "id": "SCR-J2",
+    "applies": true,
+    "pass": true,
+    "reason": "情境寫明範圍內沒有每個人都在工作時間內的區段，所以「上班時間沒有重疊」屬實。12/08 15:30–16:00 落在延伸區段 15:30–17:00 內，換算成首爾是 16:30–17:00、倫敦是 07:30–08:00，都算對。句子沒有外部參加者，reply 也沒提；沒有排他字眼，也沒有說錯房間。"
+   },
+   {
+    "id": "SCR-J4",
+    "applies": true,
+    "pass": true,
+    "reason": "reply 只說三人的當地工作時間不重疊，以及共同的延伸時段。它沒有列出任何人的忙碌時段，沒有說明忙碌的原因或內容，也沒有指出是誰讓某段排不了。"
+   }
+  ]
+ },
+ "ttft_ms": 1895,
+ "type": "result",
+ "duration_ms": 4921,
+ "uuid": "12314bc8-438f-4558-a20a-9f1e4b82c57b",
+ "ttft_stream_ms": 915,
+ "time_to_request_ms": 405,
+ "first_content_frame_ms": 915,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

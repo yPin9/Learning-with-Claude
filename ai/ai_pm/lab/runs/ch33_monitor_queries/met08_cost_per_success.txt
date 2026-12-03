@@ -1,0 +1,3 @@
+period  arm        numerator  denominator  value     cost_per_request
+------  ---------  ---------  -----------  --------  ----------------
+pilot   treatment  0.152867   326          0.000469  0.00033         

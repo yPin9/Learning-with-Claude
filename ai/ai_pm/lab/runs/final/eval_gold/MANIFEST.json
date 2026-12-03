@@ -1,0 +1,45 @@
+{
+ "run": "runs/final/eval_gold",
+ "created": "2026-12-03",
+ "started": "2026-12-03T05:06:35+08:00",
+ "kind": "deterministic（SQL 與腳本，沒有模型呼叫）",
+ "sqlite3_cli": "/usr/bin/sqlite3 3.51.0",
+ "db": "data/events.db",
+ "db_content_sha256": "e23217bc25d644f8e7e81b34ba7bf6e68daf13ce6b19e86532a89eb55bb45ddb",
+ "outputs": [
+  {
+   "name": "validate_gold.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/grade_scheduler.py --requests data/requests/sched_final_additions.jsonl --validate-gold --slots",
+   "output_sha256": "bfa548191d8a88d7981cdbd18edf41a630743c6d76b82f52ad8e09e4be9f2c41"
+  },
+  {
+   "name": "candidates_check.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sched_candidates.py --requests data/requests/sched_final_additions.jsonl --check",
+   "output_sha256": "7db8a269dc3a3a245a16669511a66411f89be2c1817f82671e56e50ce49c252d"
+  },
+  {
+   "name": "stats_vs_analysis.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sched_testset_stats.py --testset data/requests/sched_final_additions.jsonl --sfm labels/final/additions_sfm.json",
+   "output_sha256": "8364084046994bfdd3f5f0a4aaee6592a9dc865cf38e5b3bff2697220034e160"
+  },
+  {
+   "name": "stats_vs_testset.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sched_testset_stats.py --testset data/requests/sched_final_additions.jsonl --sfm labels/final/additions_sfm.json --analysis data/requests/sched_testset_20.jsonl",
+   "output_sha256": "4a964b2c9293fef9fbb7290b8769e67a212099e27274887868da896803dd90d2"
+  }
+ ],
+ "reproduce": "uv run python scripts/freeze_sql.py --run final/eval_gold --check '--cmd=validate_gold=uv run python scripts/grade_scheduler.py --requests data/requests/sched_final_additions.jsonl --validate-gold --slots' '--cmd=candidates_check=uv run python scripts/sched_candidates.py --requests data/requests/sched_final_additions.jsonl --check' '--cmd=stats_vs_analysis=uv run python scripts/sched_testset_stats.py --testset data/requests/sched_final_additions.jsonl --sfm labels/final/additions_sfm.json' '--cmd=stats_vs_testset=uv run python scripts/sched_testset_stats.py --testset data/requests/sched_final_additions.jsonl --sfm labels/final/additions_sfm.json --analysis data/requests/sched_testset_20.jsonl'",
+ "note": "Final ST-11：補題 SF01～SF04 的 gold 驗證、情境核對、防洩漏（確定性）"
+}

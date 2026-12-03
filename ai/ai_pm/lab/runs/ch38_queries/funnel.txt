@@ -1,0 +1,14 @@
+device  step  name                    strict_n  strict_pct_of_top  strict_pct_of_prev  loose_n  loose_pct_of_top  raw_event_rows
+------  ----  ----------------------  --------  -----------------  ------------------  -------  ----------------  --------------
+all     1     booking_page_viewed     9599      100.0                                  9599     100.0             9599          
+all     2     room_filter_used        8028      83.6               83.6                8028     83.6              8775          
+all     3     booking_form_submitted  5723      59.6               71.3                6080     63.3              6644          
+all     4     booking_created         5667      59.0               99.0                6019     62.7              6293          
+mobile  1     booking_page_viewed     2882      100.0                                  2882     100.0             2882          
+mobile  2     room_filter_used        2335      81.0               81.0                2335     81.0              2972          
+mobile  3     booking_form_submitted  1402      48.6               60.0                1501     52.1              1683          
+mobile  4     booking_created         1383      48.0               98.6                1480     51.4              1556          
+web     1     booking_page_viewed     6717      100.0                                  6717     100.0             6717          
+web     2     room_filter_used        5693      84.8               84.8                5693     84.8              5803          
+web     3     booking_form_submitted  4321      64.3               75.9                4579     68.2              4961          
+web     4     booking_created         4284      63.8               99.1                4539     67.6              4737          

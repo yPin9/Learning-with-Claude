@@ -1,0 +1,9 @@
+artifacts/prototype/index.html: 規則命中 0、名冊命中 2、標明原型 是、外部網址 0
+  名冊: Alice
+  名冊: Bob
+artifacts/prototype/fixtures.json: 規則命中 0、名冊命中 2、標明原型 是、外部網址 0
+  名冊: Alice
+  名冊: Bob
+artifacts/prototype/README.md: 規則命中 0、名冊命中 0、標明原型 是、外部網址 0
+結果： 有要處理的項目
+exit=1

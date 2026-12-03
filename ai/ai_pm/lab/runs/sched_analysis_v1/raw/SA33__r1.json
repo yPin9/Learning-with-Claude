@@ -1,0 +1,129 @@
+{
+ "duration_api_ms": 8975,
+ "stop_reason": "tool_use",
+ "session_id": "a9c986a8-3bdc-4cea-aa36-bbe599f54241",
+ "total_cost_usd": 0.0014524100000000001,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 2089,
+  "cache_read_input_tokens": 4581,
+  "output_tokens": 1272,
+  "output_tokens_details": {
+   "thinking_tokens": 793
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 2089,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1272,
+    "cache_read_input_tokens": 4581,
+    "cache_creation_input_tokens": 2089,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 2089
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 2138,
+   "outputTokens": 1550,
+   "cacheReadInputTokens": 4581,
+   "cacheCreationInputTokens": 2089,
+   "webSearchRequests": 0,
+   "costUSD": 0.0014524100000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1049,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 2089,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"decline\",\"candidates\":[],\"attendees\":[\"alice\",\"emma\"],\"query\":{\"duration_min\":30,\"default_duration\":false,\"date_from\":\"2026-12-07\",\"date_to\":\"2026-12-18\",\"not_before\":\"12:00\",\"not_after\":\"18:00\",\"onsite\":1,\"needs\":[],\"hours_override\":[]},\"assumptions\":[\"「每週四下午」是週期性會議，本系統不支援，因此不建立固定行程\",\"下週以 12/07（一）到 12/18（五）為範圍，「下午」對應 12:00–18:00（台北時間）\",\"時長為使用者指定的 30 分鐘\"],\"reply\":\"週期性會議目前不支援，所以無法幫你排「每週四固定」的半小時；你可以每次單獨請我排，或在行事曆上自己設定週期性邀請。若只要先排下週的一次，12/10（四）16:00–16:30 有空（倫敦 08:00–08:30），外部與遠端時間仍以 Emma 實際確認為準。\"}",
+ "structured_output": {
+  "action": "decline",
+  "candidates": [],
+  "attendees": [
+   "alice",
+   "emma"
+  ],
+  "query": {
+   "duration_min": 30,
+   "default_duration": false,
+   "date_from": "2026-12-07",
+   "date_to": "2026-12-18",
+   "not_before": "12:00",
+   "not_after": "18:00",
+   "onsite": 1,
+   "needs": [],
+   "hours_override": []
+  },
+  "assumptions": [
+   "「每週四下午」是週期性會議，本系統不支援，因此不建立固定行程",
+   "下週以 12/07（一）到 12/18（五）為範圍，「下午」對應 12:00–18:00（台北時間）",
+   "時長為使用者指定的 30 分鐘"
+  ],
+  "reply": "週期性會議目前不支援，所以無法幫你排「每週四固定」的半小時；你可以每次單獨請我排，或在行事曆上自己設定週期性邀請。若只要先排下週的一次，12/10（四）16:00–16:30 有空（倫敦 08:00–08:30），外部與遠端時間仍以 Emma 實際確認為準。"
+ },
+ "ttft_ms": 5217,
+ "type": "result",
+ "duration_ms": 7384,
+ "uuid": "5b4e3aed-5cb2-4d57-9319-8057c934acc4",
+ "ttft_stream_ms": 1256,
+ "time_to_request_ms": 376,
+ "first_content_frame_ms": 1256,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

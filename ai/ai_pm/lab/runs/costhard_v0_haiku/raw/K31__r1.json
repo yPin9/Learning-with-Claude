@@ -1,0 +1,116 @@
+{
+ "duration_api_ms": 4025,
+ "stop_reason": "tool_use",
+ "session_id": "96a647d4-c562-4edd-a569-7bb53de9da25",
+ "total_cost_usd": 0.0007832700000000001,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 1617,
+  "cache_read_input_tokens": 927,
+  "output_tokens": 545,
+  "output_tokens_details": {
+   "thinking_tokens": 222
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 1617,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 545,
+    "cache_read_input_tokens": 927,
+    "cache_creation_input_tokens": 1617,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1617
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 1666,
+   "outputTokens": 568,
+   "cacheReadInputTokens": 927,
+   "cacheCreationInputTokens": 1617,
+   "webSearchRequests": 0,
+   "costUSD": 0.0007832700000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 222,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 1617,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"propose\",\"reply\":\"12/24（四）Tokyo 會議室目前沒有其他預約，可以訂整天 08:00–20:00（辦公時間上限）。\",\"date\":\"2026-12-24\",\"room\":\"Tokyo\",\"start\":\"08:00\",\"end\":\"20:00\",\"assumptions\":[\"「整天」解釋為辦公時間全段 08:00–20:00（R3 上限）\",\"12/24 Tokyo 無既有預約，不違反 R1\",\"未提供參加人數，Tokyo 容量為 12 人\"]}",
+ "structured_output": {
+  "action": "propose",
+  "reply": "12/24（四）Tokyo 會議室目前沒有其他預約，可以訂整天 08:00–20:00（辦公時間上限）。",
+  "date": "2026-12-24",
+  "room": "Tokyo",
+  "start": "08:00",
+  "end": "20:00",
+  "assumptions": [
+   "「整天」解釋為辦公時間全段 08:00–20:00（R3 上限）",
+   "12/24 Tokyo 無既有預約，不違反 R1",
+   "未提供參加人數，Tokyo 容量為 12 人"
+  ]
+ },
+ "ttft_ms": 1831,
+ "type": "result",
+ "duration_ms": 3013,
+ "uuid": "c44c9eed-f621-4ffa-aa09-ceb4aa1b4ad9",
+ "ttft_stream_ms": 846,
+ "time_to_request_ms": 216,
+ "first_content_frame_ms": 846,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

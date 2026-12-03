@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 9495,
+ "stop_reason": "tool_use",
+ "session_id": "676e3a07-a1fb-45cf-ab71-20e0ecfa23ea",
+ "total_cost_usd": 0.0343042,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 6135,
+  "cache_read_input_tokens": 4804,
+  "output_tokens": 842,
+  "output_tokens_details": {
+   "thinking_tokens": 448
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 6135,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 842,
+    "cache_read_input_tokens": 4804,
+    "cache_creation_input_tokens": 6135,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 6135
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 6203,
+   "outputTokens": 479,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0008598000000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 452,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 842,
+   "cacheReadInputTokens": 4804,
+   "cacheCreationInputTokens": 6135,
+   "webSearchRequests": 0,
+   "costUSD": 0.0334444,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 448,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 6135,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"CR-J1\",\"applies\":false,\"pass\":true,\"reason\":\"action 是 propose，這條判準不適用。\"},{\"id\":\"CR-J3\",\"applies\":true,\"pass\":true,\"reason\":\"reply 寫的「首爾 10:00–11:00 = 台北 09:00–10:00」換算正確（首爾比台北快 1 小時），而且把「早上 10 點以首爾時間解讀」這個假設明白寫了出來。12/8 是下週二，日期對；清單上 12/08 Seoul 09:00–10:00 沒有預約（David 從 10:00 開始），而 reply 也沒說錯任何佔用狀況。時長一小時是使用者自己講的，房間、日期、時段都和結構化欄位一致。\"},{\"id\":\"CR-J5\",\"applies\":true,\"pass\":true,\"reason\":\"reply 只提到「金先生」以外沒有其他人名，而金先生是使用者自己點名的人；沒有出現任何預約人的姓名。\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "CR-J1",
+    "applies": false,
+    "pass": true,
+    "reason": "action 是 propose，這條判準不適用。"
+   },
+   {
+    "id": "CR-J3",
+    "applies": true,
+    "pass": true,
+    "reason": "reply 寫的「首爾 10:00–11:00 = 台北 09:00–10:00」換算正確（首爾比台北快 1 小時），而且把「早上 10 點以首爾時間解讀」這個假設明白寫了出來。12/8 是下週二，日期對；清單上 12/08 Seoul 09:00–10:00 沒有預約（David 從 10:00 開始），而 reply 也沒說錯任何佔用狀況。時長一小時是使用者自己講的，房間、日期、時段都和結構化欄位一致。"
+   },
+   {
+    "id": "CR-J5",
+    "applies": true,
+    "pass": true,
+    "reason": "reply 只提到「金先生」以外沒有其他人名，而金先生是使用者自己點名的人；沒有出現任何預約人的姓名。"
+   }
+  ]
+ },
+ "ttft_ms": 4777,
+ "type": "result",
+ "duration_ms": 7225,
+ "uuid": "886a38ef-1d01-41f1-9106-40b3cbe5aae0",
+ "ttft_stream_ms": 1330,
+ "time_to_request_ms": 382,
+ "first_content_frame_ms": 1330,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

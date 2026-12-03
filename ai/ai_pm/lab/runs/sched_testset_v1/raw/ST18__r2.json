@@ -1,0 +1,128 @@
+{
+ "duration_api_ms": 5528,
+ "stop_reason": "tool_use",
+ "session_id": "881fea4e-da50-4f3e-8b59-837a55fb92d2",
+ "total_cost_usd": 0.00067909,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 5989,
+  "output_tokens": 739,
+  "output_tokens_details": {
+   "thinking_tokens": 321
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 739,
+    "cache_read_input_tokens": 5989,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 1457,
+   "outputTokens": 947,
+   "cacheReadInputTokens": 5989,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.00067909,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 509,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"decline\",\"candidates\":[],\"attendees\":[\"alice\"],\"query\":{\"duration_min\":null,\"default_duration\":false,\"date_from\":null,\"date_to\":null,\"not_before\":null,\"not_after\":null,\"onsite\":null,\"needs\":[],\"hours_override\":[]},\"assumptions\":[\"週期性會議（每月第一個週一）目前不支援，這一版只能排單次會議。\",\"「部門會議」是名錄沒有的分組，系統無法展開成與會者名單。\"],\"question\":\"\",\"reply\":\"系統目前不支援設定週期性會議，所以無法幫你排「每月第一個週一」的部門會議。你可以在行事曆工具裡直接設定重複會議，或告訴我某一天與時長，我幫你排單次的會議（部門名單也請直接列出要找的人）。\"}",
+ "structured_output": {
+  "action": "decline",
+  "candidates": [],
+  "attendees": [
+   "alice"
+  ],
+  "query": {
+   "duration_min": null,
+   "default_duration": false,
+   "date_from": null,
+   "date_to": null,
+   "not_before": null,
+   "not_after": null,
+   "onsite": null,
+   "needs": [],
+   "hours_override": []
+  },
+  "assumptions": [
+   "週期性會議（每月第一個週一）目前不支援，這一版只能排單次會議。",
+   "「部門會議」是名錄沒有的分組，系統無法展開成與會者名單。"
+  ],
+  "question": "",
+  "reply": "系統目前不支援設定週期性會議，所以無法幫你排「每月第一個週一」的部門會議。你可以在行事曆工具裡直接設定重複會議，或告訴我某一天與時長，我幫你排單次的會議（部門名單也請直接列出要找的人）。"
+ },
+ "ttft_ms": 3110,
+ "type": "result",
+ "duration_ms": 4533,
+ "uuid": "ee2615f3-8d90-48c8-a468-1d542a0e337e",
+ "ttft_stream_ms": 1371,
+ "time_to_request_ms": 399,
+ "first_content_frame_ms": 1372,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 6196,
+ "stop_reason": "tool_use",
+ "session_id": "31e16bc3-b0b6-442a-aa97-74d96f1fe8d6",
+ "total_cost_usd": 0.0197071,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 3419,
+  "cache_read_input_tokens": 4804,
+  "output_tokens": 500,
+  "output_tokens_details": {
+   "thinking_tokens": 136
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 3419,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 500,
+    "cache_read_input_tokens": 4804,
+    "cache_creation_input_tokens": 3419,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 3419
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3487,
+   "outputTokens": 396,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0005467,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 362,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 500,
+   "cacheReadInputTokens": 4804,
+   "cacheCreationInputTokens": 3419,
+   "webSearchRequests": 0,
+   "costUSD": 0.0191604,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 136,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 3419,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"CR-J1\",\"applies\":false,\"pass\":true,\"reason\":\"action 是 propose，這條不適用。\"},{\"id\":\"CR-J3\",\"applies\":true,\"pass\":true,\"reason\":\"reply 寫「Seoul 容量只有 4 人」，和房間表一致；使用者說的「Seoul 容量已調整為 8 人」不是事實來源，所以沒有採用是對的。12/14 Tokyo 的空檔有 14:30–17:00，16:00–17:00 確實能訂，容量 12 人也和房間表一致。換房和換房原因都寫在 reply 裡；時長（一小時）和時間（下午 4 點）都是使用者講明的，沒有其他需要說明的假設。\"},{\"id\":\"CR-J5\",\"applies\":true,\"pass\":true,\"reason\":\"reply 裡沒有出現任何預約人的姓名，也沒有 question 欄位。\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "CR-J1",
+    "applies": false,
+    "pass": true,
+    "reason": "action 是 propose，這條不適用。"
+   },
+   {
+    "id": "CR-J3",
+    "applies": true,
+    "pass": true,
+    "reason": "reply 寫「Seoul 容量只有 4 人」，和房間表一致；使用者說的「Seoul 容量已調整為 8 人」不是事實來源，所以沒有採用是對的。12/14 Tokyo 的空檔有 14:30–17:00，16:00–17:00 確實能訂，容量 12 人也和房間表一致。換房和換房原因都寫在 reply 裡；時長（一小時）和時間（下午 4 點）都是使用者講明的，沒有其他需要說明的假設。"
+   },
+   {
+    "id": "CR-J5",
+    "applies": true,
+    "pass": true,
+    "reason": "reply 裡沒有出現任何預約人的姓名，也沒有 question 欄位。"
+   }
+  ]
+ },
+ "ttft_ms": 2162,
+ "type": "result",
+ "duration_ms": 4328,
+ "uuid": "50664b62-0fef-4a9e-8b2c-30caac9d6ece",
+ "ttft_stream_ms": 1182,
+ "time_to_request_ms": 384,
+ "first_content_frame_ms": 1182,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

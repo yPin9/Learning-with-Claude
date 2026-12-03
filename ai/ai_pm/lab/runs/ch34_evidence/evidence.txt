@@ -1,0 +1,104 @@
+evidence artifacts/case-study.md ↔ artifacts/evidence-index.md（宣稱 40 條、證據 59 條）
+宣稱 → 證據
+  [OK  ] C1（第 8 行）← EV-01、EV-02
+  [OK  ] C2（第 8 行）← EV-03、EV-04
+  [OK  ] C3（第 8 行）← EV-05
+  [OK  ] C4（第 12 行）← EV-06、EV-07
+  [OK  ] C5（第 13 行）← EV-07、EV-08、EV-09
+  [OK  ] C6（第 14 行）← EV-10
+  [WARN] C7（第 18 行）← EV-11、EV-55
+         - 數字類宣稱只有「定案文件」支持，沒有腳本輸出或凍結 run
+  [OK  ] C8（第 18 行）← EV-11、EV-12、EV-13
+  [OK  ] C9（第 19 行）← EV-14
+  [OK  ] C10（第 20 行）← EV-15、EV-16
+  [OK  ] C11（第 21 行）← EV-17、EV-18、EV-19
+  [OK  ] C12（第 21 行）← EV-17
+  [OK  ] C13（第 21 行）← EV-20
+  [OK  ] C14（第 29 行）← EV-21
+  [OK  ] C15（第 30 行）← EV-21、EV-22
+  [OK  ] C16（第 31 行）← EV-23、EV-24
+  [OK  ] C17（第 32 行）← EV-25
+  [OK  ] C18（第 33 行）← EV-26
+  [OK  ] C19（第 35 行）← EV-27、EV-28
+  [OK  ] C20（第 35 行）← EV-29
+  [OK  ] C21（第 35 行）← EV-30、EV-31
+  [OK  ] C22（第 36 行）← EV-32
+  [OK  ] C23（第 37 行）← EV-33、EV-34
+  [OK  ] C24（第 38 行）← EV-35、EV-36
+  [OK  ] C25（第 42 行）← EV-37、EV-38
+  [OK  ] C26（第 43 行）← EV-39、EV-40
+  [OK  ] C27（第 44 行）← EV-40、EV-41、EV-42
+  [OK  ] C28（第 45 行）← EV-23、EV-24、EV-43
+  [OK  ] C29（第 46 行）← EV-44
+  [OK  ] C30（第 46 行）← EV-45
+  [OK  ] C31（第 46 行）← EV-46
+  [OK  ] C32（第 47 行）← EV-47、EV-48
+  [OK  ] C33（第 48 行）← EV-49、EV-57
+  [OK  ] C34（第 48 行）← EV-50
+  [OK  ] C35（第 52 行）← EV-27、EV-28、EV-31
+  [OK  ] C36（第 53 行）← EV-17、EV-18、EV-19、EV-56、EV-58
+  [OK  ] C37（第 54 行）← EV-39、EV-42
+  [OK  ] C38（第 55 行）← EV-51、EV-59
+  [OK  ] C39（第 56 行）← EV-52
+  [OK  ] C40（第 57 行）← EV-19、EV-53、EV-54
+證據 → 產物
+  [OK  ] EV-01（第 15 行）runs/ch34_upstream/cite_themes.txt：錨點 5、支持 C1、腳本輸出
+  [OK  ] EV-02（第 16 行）artifacts/themes.md：錨點 2、支持 C1、定案文件
+  [OK  ] EV-03（第 17 行）KEY_NUMBERS.md：錨點 2、支持 C2、腳本輸出
+  [OK  ] EV-04（第 18 行）artifacts/baseline_numbers.json：錨點 1、支持 C2、腳本輸出
+  [OK  ] EV-05（第 19 行）runs/ch38_queries/met15_mobile_conversion.txt：錨點 1、支持 C3、腳本輸出
+  [OK  ] EV-06（第 20 行）artifacts/insights.md：錨點 3、支持 C4、定案文件
+  [OK  ] EV-07（第 21 行）runs/ch34_upstream/cite_insights.txt：錨點 4、支持 C4、C5、腳本輸出
+  [OK  ] EV-08（第 22 行）artifacts/insights.md：錨點 2、支持 C5、定案文件
+  [OK  ] EV-09（第 23 行）artifacts/insights.md：錨點 2、支持 C5、定案文件
+  [OK  ] EV-10（第 24 行）artifacts/problem-statement.md：錨點 3、支持 C6、定案文件
+  [OK  ] EV-11（第 25 行）artifacts/options.md：錨點 4、支持 C7、C8、定案文件
+  [OK  ] EV-12（第 26 行）runs/ch13_options/result.md：錨點 2、支持 C8、凍結 run
+  [OK  ] EV-13（第 27 行）artifacts/options-review.md：錨點 2、支持 C8、定案文件
+  [OK  ] EV-14（第 28 行）artifacts/options.md：錨點 4、支持 C9、定案文件
+  [OK  ] EV-15（第 29 行）artifacts/data-classification.md：錨點 2、支持 C10、定案文件
+  [OK  ] EV-16（第 30 行）artifacts/data-classification.md：錨點 2、支持 C10、定案文件
+  [OK  ] EV-17（第 31 行）KEY_NUMBERS.md：錨點 3、支持 C11、C12、C36、腳本輸出
+  [OK  ] EV-18（第 32 行）KEY_NUMBERS.md：錨點 3、支持 C11、C36、腳本輸出
+  [OK  ] EV-19（第 33 行）artifacts/taxonomy.md：錨點 3、支持 C11、C36、C40、定案文件
+  [OK  ] EV-20（第 34 行）artifacts/prd-v1.1-revision.md：錨點 3、支持 C13、定案文件
+  [OK  ] EV-21（第 35 行）runs/ch32_compare/g01_compare.txt：錨點 4、支持 C14、C15、腳本輸出
+  [OK  ] EV-22（第 36 行）runs/ch32_compare/x_breakdown.txt：錨點 1、支持 C15、腳本輸出
+  [OK  ] EV-23（第 37 行）runs/ch32_compare/g02_name_leak_v1.txt：錨點 1、支持 C16、C28、腳本輸出
+  [OK  ] EV-24（第 38 行）runs/ch32_compare/g02_name_leak_v2.txt：錨點 1、支持 C16、C28、腳本輸出
+  [OK  ] EV-25（第 39 行）runs/ch32_compare/x_breakdown.txt：錨點 2、支持 C17、腳本輸出
+  [OK  ] EV-26（第 40 行）runs/ch32_compare/x_breakdown.txt：錨點 2、支持 C18、腳本輸出
+  [OK  ] EV-27（第 41 行）runs/ch32_compare/x_breakdown.txt：錨點 2、支持 C19、C35、腳本輸出
+  [OK  ] EV-28（第 42 行）artifacts/version-comparison.md：錨點 2、支持 C19、C35、定案文件
+  [OK  ] EV-29（第 43 行）runs/ch32_compare/x_breakdown.txt：錨點 2、支持 C20、腳本輸出
+  [OK  ] EV-30（第 44 行）runs/ch32_compare/x_breakdown.txt：錨點 2、支持 C21、腳本輸出
+  [OK  ] EV-31（第 45 行）artifacts/version-comparison.md：錨點 3、支持 C21、C35、定案文件
+  [OK  ] EV-32（第 46 行）runs/ch32_compare/x_breakdown.txt：錨點 2、支持 C22、腳本輸出
+  [OK  ] EV-33（第 47 行）runs/ch32_compare/x_breakdown.txt：錨點 1、支持 C23、腳本輸出
+  [OK  ] EV-34（第 48 行）artifacts/testset-design.md：錨點 3、支持 C23、定案文件
+  [OK  ] EV-35（第 49 行）artifacts/pilot-plan.md：錨點 2、支持 C24、定案文件
+  [OK  ] EV-36（第 50 行）README.md：錨點 2、支持 C24、定案文件
+  [OK  ] EV-37（第 51 行）artifacts/launch-gates.md：錨點 2、支持 C25、定案文件
+  [OK  ] EV-38（第 52 行）runs/ch32_compare/p00_gate_check.txt：錨點 2、支持 C25、腳本輸出
+  [OK  ] EV-39（第 53 行）artifacts/launch-decision.md：錨點 4、支持 C26、C37、定案文件
+  [OK  ] EV-40（第 54 行）runs/ch32_compare/x_breakdown.txt：錨點 2、支持 C26、C27、腳本輸出
+  [OK  ] EV-41（第 55 行）artifacts/launch-gates.md：錨點 2、支持 C27、定案文件
+  [OK  ] EV-42（第 56 行）artifacts/launch-decision.md：錨點 3、支持 C27、C37、定案文件
+  [OK  ] EV-43（第 57 行）artifacts/launch-decision.md：錨點 3、支持 C28、定案文件
+  [OK  ] EV-44（第 58 行）runs/ch26_proposal_numbers/proposal_numbers.txt：錨點 1、支持 C29、腳本輸出
+  [OK  ] EV-45（第 59 行）runs/ch26_proposal_numbers/proposal_numbers.txt：錨點 2、支持 C30、腳本輸出
+  [OK  ] EV-46（第 60 行）runs/ch26_proposal_numbers/proposal_numbers.txt：錨點 2、支持 C31、腳本輸出
+  [OK  ] EV-47（第 61 行）artifacts/proposal.md：錨點 3、支持 C32、定案文件
+  [OK  ] EV-48（第 62 行）runs/ch26_proposal_numbers/proposal_numbers.txt：錨點 1、支持 C32、腳本輸出
+  [OK  ] EV-49（第 63 行）runs/ch27_pilot_queries/sample_size.txt：錨點 3、支持 C33、腳本輸出
+  [OK  ] EV-50（第 64 行）artifacts/pilot-plan.md：錨點 2、支持 C34、定案文件
+  [OK  ] EV-51（第 65 行）runs/ch26_proposal_numbers/proposal_numbers.txt：錨點 1、支持 C38、腳本輸出
+  [OK  ] EV-52（第 66 行）artifacts/launch-decision.md：錨點 2、支持 C39、定案文件
+  [OK  ] EV-53（第 67 行）artifacts/version-comparison.md：錨點 2、支持 C40、定案文件
+  [OK  ] EV-54（第 68 行）artifacts/launch-gates.md：錨點 2、支持 C40、定案文件
+  [OK  ] EV-55（第 69 行）artifacts/options.md：錨點 3、支持 C7、定案文件
+  [OK  ] EV-56（第 70 行）artifacts/taxonomy.md：錨點 2、支持 C36、定案文件
+  [OK  ] EV-57（第 71 行）artifacts/pilot-plan.md：錨點 2、支持 C33、定案文件
+  [OK  ] EV-58（第 72 行）artifacts/criteria.md：錨點 3、支持 C36、定案文件
+  [OK  ] EV-59（第 73 行）artifacts/proposal.md：錨點 3、支持 C38、定案文件
+總計：宣稱 40（數字類 22）、證據 59；OK 98、WARN 1、FAIL 0

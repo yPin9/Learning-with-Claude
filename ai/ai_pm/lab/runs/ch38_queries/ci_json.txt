@@ -1,0 +1,290 @@
+{
+ "db": "events.db",
+ "z": 1.96,
+ "weeks": [
+  {
+   "week_start": "2026-08-31",
+   "days": 6,
+   "sessions": 550,
+   "converted": 331,
+   "conv_pct": 60.2,
+   "normal_low": 56.1,
+   "normal_high": 64.3,
+   "wilson_low": 56.0,
+   "wilson_high": 64.2,
+   "wilson_width_pp": 8.2
+  },
+  {
+   "week_start": "2026-09-07",
+   "days": 7,
+   "sessions": 655,
+   "converted": 395,
+   "conv_pct": 60.3,
+   "normal_low": 56.6,
+   "normal_high": 64.1,
+   "wilson_low": 56.5,
+   "wilson_high": 64.0,
+   "wilson_width_pp": 7.5
+  },
+  {
+   "week_start": "2026-09-14",
+   "days": 7,
+   "sessions": 760,
+   "converted": 450,
+   "conv_pct": 59.2,
+   "normal_low": 55.7,
+   "normal_high": 62.7,
+   "wilson_low": 55.7,
+   "wilson_high": 62.6,
+   "wilson_width_pp": 7.0
+  },
+  {
+   "week_start": "2026-09-21",
+   "days": 7,
+   "sessions": 751,
+   "converted": 493,
+   "conv_pct": 65.6,
+   "normal_low": 62.2,
+   "normal_high": 69.0,
+   "wilson_low": 62.2,
+   "wilson_high": 69.0,
+   "wilson_width_pp": 6.8
+  },
+  {
+   "week_start": "2026-09-28",
+   "days": 7,
+   "sessions": 709,
+   "converted": 441,
+   "conv_pct": 62.2,
+   "normal_low": 58.6,
+   "normal_high": 65.8,
+   "wilson_low": 58.6,
+   "wilson_high": 65.7,
+   "wilson_width_pp": 7.1
+  },
+  {
+   "week_start": "2026-10-05",
+   "days": 7,
+   "sessions": 745,
+   "converted": 478,
+   "conv_pct": 64.2,
+   "normal_low": 60.7,
+   "normal_high": 67.6,
+   "wilson_low": 60.7,
+   "wilson_high": 67.5,
+   "wilson_width_pp": 6.9
+  },
+  {
+   "week_start": "2026-10-12",
+   "days": 7,
+   "sessions": 735,
+   "converted": 472,
+   "conv_pct": 64.2,
+   "normal_low": 60.8,
+   "normal_high": 67.7,
+   "wilson_low": 60.7,
+   "wilson_high": 67.6,
+   "wilson_width_pp": 6.9
+  },
+  {
+   "week_start": "2026-10-19",
+   "days": 7,
+   "sessions": 750,
+   "converted": 469,
+   "conv_pct": 62.5,
+   "normal_low": 59.1,
+   "normal_high": 66.0,
+   "wilson_low": 59.0,
+   "wilson_high": 65.9,
+   "wilson_width_pp": 6.9
+  },
+  {
+   "week_start": "2026-10-26",
+   "days": 7,
+   "sessions": 767,
+   "converted": 509,
+   "conv_pct": 66.4,
+   "normal_low": 63.0,
+   "normal_high": 69.7,
+   "wilson_low": 62.9,
+   "wilson_high": 69.6,
+   "wilson_width_pp": 6.7
+  },
+  {
+   "week_start": "2026-11-02",
+   "days": 7,
+   "sessions": 729,
+   "converted": 444,
+   "conv_pct": 60.9,
+   "normal_low": 57.4,
+   "normal_high": 64.4,
+   "wilson_low": 57.3,
+   "wilson_high": 64.4,
+   "wilson_width_pp": 7.1
+  },
+  {
+   "week_start": "2026-11-09",
+   "days": 7,
+   "sessions": 723,
+   "converted": 454,
+   "conv_pct": 62.8,
+   "normal_low": 59.3,
+   "normal_high": 66.3,
+   "wilson_low": 59.2,
+   "wilson_high": 66.2,
+   "wilson_width_pp": 7.0
+  },
+  {
+   "week_start": "2026-11-16",
+   "days": 7,
+   "sessions": 759,
+   "converted": 461,
+   "conv_pct": 60.7,
+   "normal_low": 57.3,
+   "normal_high": 64.2,
+   "wilson_low": 57.2,
+   "wilson_high": 64.1,
+   "wilson_width_pp": 6.9
+  },
+  {
+   "week_start": "2026-11-23",
+   "days": 7,
+   "sessions": 800,
+   "converted": 526,
+   "conv_pct": 65.8,
+   "normal_low": 62.5,
+   "normal_high": 69.0,
+   "wilson_low": 62.4,
+   "wilson_high": 69.0,
+   "wilson_width_pp": 6.6
+  },
+  {
+   "week_start": "2026-11-30",
+   "days": 1,
+   "sessions": 166,
+   "converted": 96,
+   "conv_pct": 57.8,
+   "normal_low": 50.3,
+   "normal_high": 65.3,
+   "wilson_low": 50.2,
+   "wilson_high": 65.1,
+   "wilson_width_pp": 14.9
+  }
+ ],
+ "week_over_week": [
+  {
+   "from": "2026-08-31",
+   "to": "2026-09-07",
+   "diff_pp": 0.1,
+   "ci_low_pp": -5.4,
+   "ci_high_pp": 5.7,
+   "excludes_0": false
+  },
+  {
+   "from": "2026-09-07",
+   "to": "2026-09-14",
+   "diff_pp": -1.1,
+   "ci_low_pp": -6.2,
+   "ci_high_pp": 4.0,
+   "excludes_0": false
+  },
+  {
+   "from": "2026-09-14",
+   "to": "2026-09-21",
+   "diff_pp": 6.4,
+   "ci_low_pp": 1.6,
+   "ci_high_pp": 11.3,
+   "excludes_0": true
+  },
+  {
+   "from": "2026-09-21",
+   "to": "2026-09-28",
+   "diff_pp": -3.4,
+   "ci_low_pp": -8.4,
+   "ci_high_pp": 1.5,
+   "excludes_0": false
+  },
+  {
+   "from": "2026-09-28",
+   "to": "2026-10-05",
+   "diff_pp": 2.0,
+   "ci_low_pp": -3.0,
+   "ci_high_pp": 6.9,
+   "excludes_0": false
+  },
+  {
+   "from": "2026-10-05",
+   "to": "2026-10-12",
+   "diff_pp": 0.1,
+   "ci_low_pp": -4.8,
+   "ci_high_pp": 4.9,
+   "excludes_0": false
+  },
+  {
+   "from": "2026-10-12",
+   "to": "2026-10-19",
+   "diff_pp": -1.7,
+   "ci_low_pp": -6.6,
+   "ci_high_pp": 3.2,
+   "excludes_0": false
+  },
+  {
+   "from": "2026-10-19",
+   "to": "2026-10-26",
+   "diff_pp": 3.8,
+   "ci_low_pp": -1.0,
+   "ci_high_pp": 8.6,
+   "excludes_0": false
+  },
+  {
+   "from": "2026-10-26",
+   "to": "2026-11-02",
+   "diff_pp": -5.5,
+   "ci_low_pp": -10.3,
+   "ci_high_pp": -0.6,
+   "excludes_0": true
+  },
+  {
+   "from": "2026-11-02",
+   "to": "2026-11-09",
+   "diff_pp": 1.9,
+   "ci_low_pp": -3.1,
+   "ci_high_pp": 6.9,
+   "excludes_0": false
+  },
+  {
+   "from": "2026-11-09",
+   "to": "2026-11-16",
+   "diff_pp": -2.1,
+   "ci_low_pp": -7.0,
+   "ci_high_pp": 2.9,
+   "excludes_0": false
+  },
+  {
+   "from": "2026-11-16",
+   "to": "2026-11-23",
+   "diff_pp": 5.0,
+   "ci_low_pp": 0.2,
+   "ci_high_pp": 9.8,
+   "excludes_0": true
+  },
+  {
+   "from": "2026-11-23",
+   "to": "2026-11-30",
+   "diff_pp": -7.9,
+   "ci_low_pp": -16.2,
+   "ci_high_pp": 0.1,
+   "excludes_0": false
+  }
+ ],
+ "n_comparisons": 13,
+ "n_excluding_0": 3,
+ "expected_by_chance_if_no_change": 0.65,
+ "homogeneity_full_weeks": {
+  "weeks": 12,
+  "pooled_pct": 63.0,
+  "chi2": 19.49,
+  "df": 11,
+  "p_value": 0.0529
+ }
+}

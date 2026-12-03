@@ -1,0 +1,155 @@
+{
+ "duration_api_ms": 8278,
+ "stop_reason": "tool_use",
+ "session_id": "bda10507-a33b-49a6-90de-0971b6ac5dc8",
+ "total_cost_usd": 0.040922200000000006,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 7648,
+  "cache_read_input_tokens": 860,
+  "output_tokens": 941,
+  "output_tokens_details": {
+   "thinking_tokens": 343
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 7648,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 941,
+    "cache_read_input_tokens": 860,
+    "cache_creation_input_tokens": 7648,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 7648
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 7242,
+   "outputTokens": 212,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0008302,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 194,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 941,
+   "cacheReadInputTokens": 860,
+   "cacheCreationInputTokens": 7648,
+   "webSearchRequests": 0,
+   "costUSD": 0.040092,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 343,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 7648,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-08\",\"start\":\"10:00\",\"end\":\"10:45\",\"room\":null,\"online\":true},{\"date\":\"2026-12-08\",\"start\":\"11:00\",\"end\":\"11:45\",\"room\":null,\"online\":true},{\"date\":\"2026-12-08\",\"start\":\"15:00\",\"end\":\"15:45\",\"room\":null,\"online\":true}],\"attendees\":[\"alice\",\"yumi\"],\"assumptions\":[\"「下週二」是 2026-12-08（今天是 12/02 星期三）\",\"只有線上會議，所以不訂台北會議室\",\"時段要在雙方的上班時間內：台北 09:00–18:00，加上由美的東京 09:00–18:00（台北 08:00–17:00）\"],\"reply\":\"我把「下週二」當成 12/08。妳和高橋由美那天都有空的時段如下（45 分鐘、線上會議、不訂會議室）：\\n\\n1. 12/08（二）台北 10:00–10:45（東京 11:00–11:45）\\n2. 12/08（二）台北 11:00–11:45（東京 12:00–12:45）\\n3. 12/08（二）台北 15:00–15:45（東京 16:00–16:45）\\n\\n台北 13:00–15:00 沒有列出來，因為妳那時有事，由美 13:00–14:30 也有事。另外，如果妳說的是 12/15，那天由美整天都有事，排不進去。\\n\\n選一個時段，我就幫妳發邀請。\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-08",
+    "start": "10:00",
+    "end": "10:45",
+    "room": null,
+    "online": true
+   },
+   {
+    "date": "2026-12-08",
+    "start": "11:00",
+    "end": "11:45",
+    "room": null,
+    "online": true
+   },
+   {
+    "date": "2026-12-08",
+    "start": "15:00",
+    "end": "15:45",
+    "room": null,
+    "online": true
+   }
+  ],
+  "attendees": [
+   "alice",
+   "yumi"
+  ],
+  "assumptions": [
+   "「下週二」是 2026-12-08（今天是 12/02 星期三）",
+   "只有線上會議，所以不訂台北會議室",
+   "時段要在雙方的上班時間內：台北 09:00–18:00，加上由美的東京 09:00–18:00（台北 08:00–17:00）"
+  ],
+  "reply": "我把「下週二」當成 12/08。妳和高橋由美那天都有空的時段如下（45 分鐘、線上會議、不訂會議室）：\n\n1. 12/08（二）台北 10:00–10:45（東京 11:00–11:45）\n2. 12/08（二）台北 11:00–11:45（東京 12:00–12:45）\n3. 12/08（二）台北 15:00–15:45（東京 16:00–16:45）\n\n台北 13:00–15:00 沒有列出來，因為妳那時有事，由美 13:00–14:30 也有事。另外，如果妳說的是 12/15，那天由美整天都有事，排不進去。\n\n選一個時段，我就幫妳發邀請。"
+ },
+ "ttft_ms": 3378,
+ "type": "result",
+ "duration_ms": 6964,
+ "uuid": "d5c2df47-60eb-407f-b273-233377ced230",
+ "ttft_stream_ms": 984,
+ "time_to_request_ms": 164,
+ "first_content_frame_ms": 984,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

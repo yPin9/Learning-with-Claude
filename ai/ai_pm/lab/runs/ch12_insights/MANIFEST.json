@@ -1,0 +1,64 @@
+{
+ "run": "runs/ch12_insights",
+ "created": "2026-12-03",
+ "started": "2026-12-03T00:20:33+08:00",
+ "recipe": "P",
+ "model": "claude-opus-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "command": "claude -p \"$(cat prompt.md)\" --model claude-opus-5-5 --setting-sources project --strict-mcp-config --no-session-persistence --max-turns 12 --output-format json --tools \"Read,Write,Edit,Bash,Skill\" < /dev/null > output.json",
+ "max_turns": 12,
+ "tools": "Read,Write,Edit,Bash,Skill",
+ "inputs": [
+  {
+   "lab_path": "data/feedback/deid/batch1.csv",
+   "as": "batch1.csv",
+   "sha256": "1196b4e3ef7c3e8535b3c92c4daf75d6550430ed3d7c8d9d52d8e9d552034106"
+  },
+  {
+   "lab_path": "artifacts/themes.md",
+   "as": "themes.md",
+   "sha256": "a236ccd390663306c94b1d3af8b7b7210c32e438b914ff30ee383d74a35a8e9a"
+  },
+  {
+   "lab_path": "runs/ch12_insights/baseline_excerpt.json",
+   "as": "baseline_excerpt.json",
+   "sha256": "f760929c6fcbc4593fb6d7126882012e2b5dbe4fd9f563942a5a057ff3b012ae"
+  },
+  {
+   "lab_path": "scripts/trace.py",
+   "as": "trace.py",
+   "sha256": "2239376e342ad6cf8d74235c382e363c6f523af7512d57d875561c019a2ed165"
+  }
+ ],
+ "n_calls": 1,
+ "workdir_files_after": [
+  "baseline_excerpt.json",
+  "batch1.csv",
+  "prompt.md",
+  "themes.md",
+  "trace.py"
+ ],
+ "workdir_saved": [],
+ "result": {
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 5,
+  "duration_ms": 196658,
+  "total_cost_usd": 0.628264,
+  "input_tokens": 40948,
+  "output_tokens": 21726,
+  "permission_denials": 0,
+  "result_chars": 8836
+ },
+ "validation_problems": [],
+ "files": {
+  "prompt.md": "當次送出的任務文字（-p 的內容）",
+  "command.sh": "當次指令",
+  "output.json": "claude -p 的原始 JSON 輸出（凍結）",
+  "result.md": "output.json 的 result 欄位原文，未修改",
+  "workdir_after/": "Claude 在工作目錄新寫或改過的檔案（原樣凍結）",
+  "baseline_excerpt.json": "輸入：artifacts/baseline_numbers.json 只留 metrics 與 queries、去掉 simulated_pilot 的摘錄（作者用一段 Python 摘出，沒有改數字）",
+  "cite_draft.txt": "PM 對 result.md 跑 `uv run python scripts/trace.py cite runs/ch12_insights/result.md --csv data/feedback/deid/batch1.csv` 的輸出（確定性腳本）"
+ },
+ "note": "Ch 12 第一次呼叫（重跑）：依定案主題表、回饋與基準數字起草洞察卡（觀察／推論分開、信心判準、單則降為待驗證假設）。只讀檔、全文寫在回覆裡；PM 收到後用 trace.py cite 核對。前一次（runs/ch12_insights_attempt1）因為寫檔被拒而只回了摘要。只用 prompt，沒有 skill（Ch 21 才包成 pm-problem-framing）。baseline_excerpt.json 是 artifacts/baseline_numbers.json 去掉 simulated_pilot 的摘錄。"
+}

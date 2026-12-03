@@ -1,0 +1,15 @@
+data/requests/sched_final_additions.jsonl：4 題
+層 × gold 動作（* ＝ also_ok）：
+  name     clarify 1
+  room     suggest/clarify* 1
+  time     suggest/clarify* 1
+  unsup    suggest/clarify* 1
+主要失敗類別（第一個）× 層：
+               name     room     time    unsup    合計  含次要
+  SFM-01          1        1        0        0       2      3
+  SFM-02          0        0        1        1       2      3
+  SFM-03          0        0        0        0       0      1
+  SFM-04          0        0        0        0       0      1
+防洩漏（字元 2-gram＋3-gram Jaccard）：
+  和 data/requests/sched_analysis_40.jsonl 最高 0.195（SF03 vs SA10）；完全相同的句子 0 句
+  和 prompts/scheduler_v2.md 的 17 個引號例句最高 0.051（SF03 vs「先抓 30 分鐘」）

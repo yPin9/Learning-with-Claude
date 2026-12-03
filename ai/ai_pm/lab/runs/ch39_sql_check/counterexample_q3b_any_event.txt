@@ -1,0 +1,14 @@
+-- sample：sql/ch39_counterexamples/q3b_any_event.sql on data/sql_samples/q3.csv（小樣本資料庫）
+┌──────────────┬────────────────┬───────────────┐
+│ cohort_users │ retained_users │ retention_pct │
+├──────────────┼────────────────┼───────────────┤
+│ 5            │ 3              │ 60.0          │
+└──────────────┴────────────────┴───────────────┘
+
+-- full：sql/ch39_counterexamples/q3b_any_event.sql on data/events.db
+┌──────────────┬────────────────┬───────────────┐
+│ cohort_users │ retained_users │ retention_pct │
+├──────────────┼────────────────┼───────────────┤
+│ 119          │ 45             │ 37.8          │
+└──────────────┴────────────────┴───────────────┘
+

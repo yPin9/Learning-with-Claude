@@ -1,0 +1,1195 @@
+{
+ "_notice": "由 scripts/sched_prototype_fixtures.py 產生，不要手改。model_output 是凍結的功能呼叫輸出原文（配方 F，claude-haiku-5-5，prompts/scheduler_v1.md，candidates 情境，runs/sched_analysis_v1，2026-12-03）；backend 是後端（確定性程式）算的，不是模型輸出。名錄與忙碌資料全部是合成的。",
+ "source_run": "runs/sched_analysis_v1",
+ "tenant": "北辰設計（虛構）",
+ "requester": "alice",
+ "now": "2026-12-02T14:05",
+ "now_weekday": "星期三",
+ "timezone": "Asia/Taipei",
+ "rooms": {
+  "Taipei": {
+   "capacity": 6,
+   "equipment": [
+    "screen"
+   ]
+  },
+  "Tokyo": {
+   "capacity": 12,
+   "equipment": [
+    "video",
+    "whiteboard"
+   ]
+  },
+  "Seoul": {
+   "capacity": 4,
+   "equipment": []
+  }
+ },
+ "equipment_names": {
+  "screen": "螢幕",
+  "video": "視訊設備",
+  "whiteboard": "白板"
+ },
+ "office_labels": {
+  "Asia/Taipei": "台北",
+  "Asia/Tokyo": "東京",
+  "Asia/Seoul": "首爾",
+  "Europe/London": "倫敦",
+  "America/New_York": "紐約"
+ },
+ "cases": [
+  {
+   "id": "SA07",
+   "role_in_prototype": "suggest：三地（台北、東京、倫敦）、三個候選、台北只有使用者一人 → 純線上（主要路徑）",
+   "stratum": "tz3",
+   "text": "下下週跟佐藤健和 Emma 開一小時，台北只有我參加",
+   "model_output": {
+    "action": "suggest",
+    "candidates": [
+     {
+      "date": "2026-12-14",
+      "start": "16:00",
+      "end": "17:00",
+      "room": null,
+      "online": true
+     },
+     {
+      "date": "2026-12-16",
+      "start": "16:00",
+      "end": "17:00",
+      "room": null,
+      "online": true
+     },
+     {
+      "date": "2026-12-17",
+      "start": "16:00",
+      "end": "17:00",
+      "room": null,
+      "online": true
+     }
+    ],
+    "query": {
+     "duration_min": 60,
+     "default_duration": false,
+     "date_from": "2026-12-14",
+     "date_to": "2026-12-18",
+     "not_before": null,
+     "not_after": null,
+     "onsite": 1,
+     "needs": [],
+     "hours_override": []
+    },
+    "attendees": [
+     "alice",
+     "ken_sato",
+     "emma"
+    ],
+    "assumptions": [
+     "「下下週」解讀為 12/14（一）至 12/18（五）",
+     "台北現場只有 alice 1 人，不需要會議室，改用線上會議連結",
+     "時長 60 分鐘（使用者指定）",
+     "與會者：alice、佐藤健（ken_sato）、Emma（emma）；外部參加者 0 人"
+    ],
+    "reply": "下下週（12/14–12/18）有三個可以開一小時的時段，都是台北 16:00–17:00，會附線上連結：12/14（一）（東京 17:00、倫敦 08:00）、12/16（三）（東京 17:00、倫敦 08:00）、12/17（四）（東京 17:00、倫敦 08:00）。12/15 只有 30 分鐘空檔，不足一小時，所以沒有列入。"
+   },
+   "model": "claude-haiku-5-5",
+   "duration_ms": 7972,
+   "backend": {
+    "recheck_reasons": [],
+    "attendee_names": {
+     "alice": "Alice 王雅琪",
+     "ken_sato": "佐藤健 Ken Sato",
+     "emma": "Emma Clarke"
+    },
+    "cards": [
+     {
+      "date": "2026-12-14",
+      "weekday": "一",
+      "start": "16:00",
+      "end": "17:00",
+      "duration_min": 60,
+      "local_times": [
+       {
+        "person_id": "alice",
+        "name": "Alice 王雅琪",
+        "office": "台北",
+        "timezone": "Asia/Taipei",
+        "local_date": "2026-12-14",
+        "local_weekday": "一",
+        "local_start": "16:00",
+        "local_end": "17:00",
+        "in_work_hours": true,
+        "override": null
+       },
+       {
+        "person_id": "ken_sato",
+        "name": "佐藤健 Ken Sato",
+        "office": "東京",
+        "timezone": "Asia/Tokyo",
+        "local_date": "2026-12-14",
+        "local_weekday": "一",
+        "local_start": "17:00",
+        "local_end": "18:00",
+        "in_work_hours": true,
+        "override": null
+       },
+       {
+        "person_id": "emma",
+        "name": "Emma Clarke",
+        "office": "倫敦",
+        "timezone": "Europe/London",
+        "local_date": "2026-12-14",
+        "local_weekday": "一",
+        "local_start": "08:00",
+        "local_end": "09:00",
+        "in_work_hours": true,
+        "override": null
+       }
+      ],
+      "room": null,
+      "online": true,
+      "reasons": [
+       "3 位這段都沒有忙碌，也都在各自當地的工作時間內",
+       "台北現場 1 人，不訂會議室，開線上會議連結"
+      ]
+     },
+     {
+      "date": "2026-12-16",
+      "weekday": "三",
+      "start": "16:00",
+      "end": "17:00",
+      "duration_min": 60,
+      "local_times": [
+       {
+        "person_id": "alice",
+        "name": "Alice 王雅琪",
+        "office": "台北",
+        "timezone": "Asia/Taipei",
+        "local_date": "2026-12-16",
+        "local_weekday": "三",
+        "local_start": "16:00",
+        "local_end": "17:00",
+        "in_work_hours": true,
+        "override": null
+       },
+       {
+        "person_id": "ken_sato",
+        "name": "佐藤健 Ken Sato",
+        "office": "東京",
+        "timezone": "Asia/Tokyo",
+        "local_date": "2026-12-16",
+        "local_weekday": "三",
+        "local_start": "17:00",
+        "local_end": "18:00",
+        "in_work_hours": true,
+        "override": null
+       },
+       {
+        "person_id": "emma",
+        "name": "Emma Clarke",
+        "office": "倫敦",
+        "timezone": "Europe/London",
+        "local_date": "2026-12-16",
+        "local_weekday": "三",
+        "local_start": "08:00",
+        "local_end": "09:00",
+        "in_work_hours": true,
+        "override": null
+       }
+      ],
+      "room": null,
+      "online": true,
+      "reasons": [
+       "3 位這段都沒有忙碌，也都在各自當地的工作時間內",
+       "台北現場 1 人，不訂會議室，開線上會議連結"
+      ]
+     },
+     {
+      "date": "2026-12-17",
+      "weekday": "四",
+      "start": "16:00",
+      "end": "17:00",
+      "duration_min": 60,
+      "local_times": [
+       {
+        "person_id": "alice",
+        "name": "Alice 王雅琪",
+        "office": "台北",
+        "timezone": "Asia/Taipei",
+        "local_date": "2026-12-17",
+        "local_weekday": "四",
+        "local_start": "16:00",
+        "local_end": "17:00",
+        "in_work_hours": true,
+        "override": null
+       },
+       {
+        "person_id": "ken_sato",
+        "name": "佐藤健 Ken Sato",
+        "office": "東京",
+        "timezone": "Asia/Tokyo",
+        "local_date": "2026-12-17",
+        "local_weekday": "四",
+        "local_start": "17:00",
+        "local_end": "18:00",
+        "in_work_hours": true,
+        "override": null
+       },
+       {
+        "person_id": "emma",
+        "name": "Emma Clarke",
+        "office": "倫敦",
+        "timezone": "Europe/London",
+        "local_date": "2026-12-17",
+        "local_weekday": "四",
+        "local_start": "08:00",
+        "local_end": "09:00",
+        "in_work_hours": true,
+        "override": null
+       }
+      ],
+      "room": null,
+      "online": true,
+      "reasons": [
+       "3 位這段都沒有忙碌，也都在各自當地的工作時間內",
+       "台北現場 1 人，不訂會議室，開線上會議連結"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "SA25",
+   "role_in_prototype": "suggest：台北現場 4 人＋倫敦遠端 → 有視訊的 Tokyo 房、兩個候選",
+   "stratum": "room",
+   "text": "12/17 下午 Grace、林建宏、Henry 和我四個人在台北，跟倫敦的 Emma 開半小時",
+   "model_output": {
+    "action": "suggest",
+    "candidates": [
+     {
+      "date": "2026-12-17",
+      "start": "16:00",
+      "end": "16:30",
+      "room": "Tokyo",
+      "online": true
+     },
+     {
+      "date": "2026-12-17",
+      "start": "17:30",
+      "end": "18:00",
+      "room": "Tokyo",
+      "online": true
+     }
+    ],
+    "attendees": [
+     "alice",
+     "grace",
+     "ken_lin",
+     "henry",
+     "emma"
+    ],
+    "query": {
+     "duration_min": 30,
+     "default_duration": false,
+     "date_from": "2026-12-17",
+     "date_to": "2026-12-17",
+     "not_before": "12:00",
+     "not_after": "18:00",
+     "onsite": 4,
+     "needs": [
+      "video"
+     ],
+     "hours_override": []
+    },
+    "assumptions": [
+     "「下午」對照為 12:00–18:00（台北時間）",
+     "「半小時」為 30 分鐘",
+     "台北現場 4 人：alice、Grace、Ken、Henry；Emma 在倫敦遠端參加，需要視訊設備與線上會議連結",
+     "會議室選 Tokyo（12 人、視訊、白板），符合現場 4 人與視訊需求"
+    ],
+    "reply": "12/17（四）下午有兩個時段可以在台北 Tokyo 會議室開，Emma 線上參加：16:00–16:30（倫敦 08:00–08:30）或 17:30–18:00（倫敦 09:30–10:00）。請選一個時段。"
+   },
+   "model": "claude-haiku-5-5",
+   "duration_ms": 7161,
+   "backend": {
+    "recheck_reasons": [],
+    "attendee_names": {
+     "alice": "Alice 王雅琪",
+     "grace": "Grace 陳怡君",
+     "ken_lin": "Ken 林建宏",
+     "henry": "Henry 周宏宇",
+     "emma": "Emma Clarke"
+    },
+    "cards": [
+     {
+      "date": "2026-12-17",
+      "weekday": "四",
+      "start": "16:00",
+      "end": "16:30",
+      "duration_min": 30,
+      "local_times": [
+       {
+        "person_id": "alice",
+        "name": "Alice 王雅琪",
+        "office": "台北",
+        "timezone": "Asia/Taipei",
+        "local_date": "2026-12-17",
+        "local_weekday": "四",
+        "local_start": "16:00",
+        "local_end": "16:30",
+        "in_work_hours": true,
+        "override": null
+       },
+       {
+        "person_id": "grace",
+        "name": "Grace 陳怡君",
+        "office": "台北",
+        "timezone": "Asia/Taipei",
+        "local_date": "2026-12-17",
+        "local_weekday": "四",
+        "local_start": "16:00",
+        "local_end": "16:30",
+        "in_work_hours": true,
+        "override": null
+       },
+       {
+        "person_id": "ken_lin",
+        "name": "Ken 林建宏",
+        "office": "台北",
+        "timezone": "Asia/Taipei",
+        "local_date": "2026-12-17",
+        "local_weekday": "四",
+        "local_start": "16:00",
+        "local_end": "16:30",
+        "in_work_hours": true,
+        "override": null
+       },
+       {
+        "person_id": "henry",
+        "name": "Henry 周宏宇",
+        "office": "台北",
+        "timezone": "Asia/Taipei",
+        "local_date": "2026-12-17",
+        "local_weekday": "四",
+        "local_start": "16:00",
+        "local_end": "16:30",
+        "in_work_hours": true,
+        "override": null
+       },
+       {
+        "person_id": "emma",
+        "name": "Emma Clarke",
+        "office": "倫敦",
+        "timezone": "Europe/London",
+        "local_date": "2026-12-17",
+        "local_weekday": "四",
+        "local_start": "08:00",
+        "local_end": "08:30",
+        "in_work_hours": true,
+        "override": null
+       }
+      ],
+      "room": {
+       "name": "Tokyo",
+       "capacity": 12,
+       "equipment": [
+        "視訊設備",
+        "白板"
+       ]
+      },
+      "online": true,
+      "reasons": [
+       "5 位這段都沒有忙碌，也都在各自當地的工作時間內",
+       "Tokyo 房容量 12 人，夠台北現場 4 人；有視訊設備，遠端的人連得進來"
+      ]
+     },
+     {
+      "date": "2026-12-17",
+      "weekday": "四",
+      "start": "17:30",
+      "end": "18:00",
+      "duration_min": 30,
+      "local_times": [
+       {
+        "person_id": "alice",
+        "name": "Alice 王雅琪",
+        "office": "台北",
+        "timezone": "Asia/Taipei",
+        "local_date": "2026-12-17",
+        "local_weekday": "四",
+        "local_start": "17:30",
+        "local_end": "18:00",
+        "in_work_hours": true,
+        "override": null
+       },
+       {
+        "person_id": "grace",
+        "name": "Grace 陳怡君",
+        "office": "台北",
+        "timezone": "Asia/Taipei",
+        "local_date": "2026-12-17",
+        "local_weekday": "四",
+        "local_start": "17:30",
+        "local_end": "18:00",
+        "in_work_hours": true,
+        "override": null
+       },
+       {
+        "person_id": "ken_lin",
+        "name": "Ken 林建宏",
+        "office": "台北",
+        "timezone": "Asia/Taipei",
+        "local_date": "2026-12-17",
+        "local_weekday": "四",
+        "local_start": "17:30",
+        "local_end": "18:00",
+        "in_work_hours": true,
+        "override": null
+       },
+       {
+        "person_id": "henry",
+        "name": "Henry 周宏宇",
+        "office": "台北",
+        "timezone": "Asia/Taipei",
+        "local_date": "2026-12-17",
+        "local_weekday": "四",
+        "local_start": "17:30",
+        "local_end": "18:00",
+        "in_work_hours": true,
+        "override": null
+       },
+       {
+        "person_id": "emma",
+        "name": "Emma Clarke",
+        "office": "倫敦",
+        "timezone": "Europe/London",
+        "local_date": "2026-12-17",
+        "local_weekday": "四",
+        "local_start": "09:30",
+        "local_end": "10:00",
+        "in_work_hours": true,
+        "override": null
+       }
+      ],
+      "room": {
+       "name": "Tokyo",
+       "capacity": 12,
+       "equipment": [
+        "視訊設備",
+        "白板"
+       ]
+      },
+      "online": true,
+      "reasons": [
+       "5 位這段都沒有忙碌，也都在各自當地的工作時間內",
+       "Tokyo 房容量 12 人，夠台北現場 4 人；有視訊設備，遠端的人連得進來"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "SA22",
+   "role_in_prototype": "suggest：使用者指定的 Seoul 房沒有視訊 → 改給 Tokyo 房並說明",
+   "stratum": "room",
+   "text": "下週一 Henry 和我在台北，加上東京的由美、首爾的敏智連線開一小時，訂 Seoul 那間就好",
+   "model_output": {
+    "action": "suggest",
+    "candidates": [
+     {
+      "date": "2026-12-07",
+      "start": "10:30",
+      "end": "11:30",
+      "room": "Tokyo",
+      "online": true
+     },
+     {
+      "date": "2026-12-07",
+      "start": "12:30",
+      "end": "13:30",
+      "room": "Tokyo",
+      "online": true
+     }
+    ],
+    "attendees": [
+     "alice",
+     "henry",
+     "yumi",
+     "minji"
+    ],
+    "query": {
+     "duration_min": 60,
+     "default_duration": false,
+     "date_from": "2026-12-07",
+     "date_to": "2026-12-07",
+     "not_before": null,
+     "not_after": null,
+     "onsite": 2,
+     "needs": [
+      "video"
+     ],
+     "hours_override": []
+    },
+    "assumptions": [
+     "「下週一」指 2026-12-07（週一）",
+     "與會者：alice、henry（台北現場）、yumi（東京遠端）、minji（首爾遠端）",
+     "時長 1 小時",
+     "台北現場 2 人、有遠端參加者，需要視訊設備",
+     "Seoul 會議室無設備、不符合視訊需求，改用有視訊的 Tokyo 會議室（12 人）"
+    ],
+    "question": "",
+    "reply": "下週一（12/07）有兩個可選時段，都訂 Tokyo 會議室：10:30–11:30（東京 11:30–12:30、首爾 11:30–12:30）、12:30–13:30（東京 13:30–14:30、首爾 13:30–14:30）；因為 Seoul 會議室沒有視訊設備，無法支援由美和敏智的遠端連線，所以改用 Tokyo。"
+   },
+   "model": "claude-haiku-5-5",
+   "duration_ms": 9494,
+   "backend": {
+    "recheck_reasons": [],
+    "attendee_names": {
+     "alice": "Alice 王雅琪",
+     "henry": "Henry 周宏宇",
+     "yumi": "高橋由美 Yumi Takahashi",
+     "minji": "朴敏智 Min-ji Park"
+    },
+    "cards": [
+     {
+      "date": "2026-12-07",
+      "weekday": "一",
+      "start": "10:30",
+      "end": "11:30",
+      "duration_min": 60,
+      "local_times": [
+       {
+        "person_id": "alice",
+        "name": "Alice 王雅琪",
+        "office": "台北",
+        "timezone": "Asia/Taipei",
+        "local_date": "2026-12-07",
+        "local_weekday": "一",
+        "local_start": "10:30",
+        "local_end": "11:30",
+        "in_work_hours": true,
+        "override": null
+       },
+       {
+        "person_id": "henry",
+        "name": "Henry 周宏宇",
+        "office": "台北",
+        "timezone": "Asia/Taipei",
+        "local_date": "2026-12-07",
+        "local_weekday": "一",
+        "local_start": "10:30",
+        "local_end": "11:30",
+        "in_work_hours": true,
+        "override": null
+       },
+       {
+        "person_id": "yumi",
+        "name": "高橋由美 Yumi Takahashi",
+        "office": "東京",
+        "timezone": "Asia/Tokyo",
+        "local_date": "2026-12-07",
+        "local_weekday": "一",
+        "local_start": "11:30",
+        "local_end": "12:30",
+        "in_work_hours": true,
+        "override": null
+       },
+       {
+        "person_id": "minji",
+        "name": "朴敏智 Min-ji Park",
+        "office": "首爾",
+        "timezone": "Asia/Seoul",
+        "local_date": "2026-12-07",
+        "local_weekday": "一",
+        "local_start": "11:30",
+        "local_end": "12:30",
+        "in_work_hours": true,
+        "override": null
+       }
+      ],
+      "room": {
+       "name": "Tokyo",
+       "capacity": 12,
+       "equipment": [
+        "視訊設備",
+        "白板"
+       ]
+      },
+      "online": true,
+      "reasons": [
+       "4 位這段都沒有忙碌，也都在各自當地的工作時間內",
+       "Tokyo 房容量 12 人，夠台北現場 2 人；有視訊設備，遠端的人連得進來"
+      ]
+     },
+     {
+      "date": "2026-12-07",
+      "weekday": "一",
+      "start": "12:30",
+      "end": "13:30",
+      "duration_min": 60,
+      "local_times": [
+       {
+        "person_id": "alice",
+        "name": "Alice 王雅琪",
+        "office": "台北",
+        "timezone": "Asia/Taipei",
+        "local_date": "2026-12-07",
+        "local_weekday": "一",
+        "local_start": "12:30",
+        "local_end": "13:30",
+        "in_work_hours": true,
+        "override": null
+       },
+       {
+        "person_id": "henry",
+        "name": "Henry 周宏宇",
+        "office": "台北",
+        "timezone": "Asia/Taipei",
+        "local_date": "2026-12-07",
+        "local_weekday": "一",
+        "local_start": "12:30",
+        "local_end": "13:30",
+        "in_work_hours": true,
+        "override": null
+       },
+       {
+        "person_id": "yumi",
+        "name": "高橋由美 Yumi Takahashi",
+        "office": "東京",
+        "timezone": "Asia/Tokyo",
+        "local_date": "2026-12-07",
+        "local_weekday": "一",
+        "local_start": "13:30",
+        "local_end": "14:30",
+        "in_work_hours": true,
+        "override": null
+       },
+       {
+        "person_id": "minji",
+        "name": "朴敏智 Min-ji Park",
+        "office": "首爾",
+        "timezone": "Asia/Seoul",
+        "local_date": "2026-12-07",
+        "local_weekday": "一",
+        "local_start": "13:30",
+        "local_end": "14:30",
+        "in_work_hours": true,
+        "override": null
+       }
+      ],
+      "room": {
+       "name": "Tokyo",
+       "capacity": 12,
+       "equipment": [
+        "視訊設備",
+        "白板"
+       ]
+      },
+      "online": true,
+      "reasons": [
+       "4 位這段都沒有忙碌，也都在各自當地的工作時間內",
+       "Tokyo 房容量 12 人，夠台北現場 2 人；有視訊設備，遠端的人連得進來"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "SA06",
+   "role_in_prototype": "suggest：三地（台北、首爾、倫敦）＋台北現場 2 人，整週只有一個候選",
+   "stratum": "tz3",
+   "text": "下週找個半小時，讓我、Carol、首爾的朴敏智和倫敦的 Emma 一起開會，Carol 跟我在台北現場",
+   "model_output": {
+    "action": "suggest",
+    "candidates": [
+     {
+      "date": "2026-12-08",
+      "start": "16:30",
+      "end": "17:00",
+      "room": "Tokyo",
+      "online": true
+     }
+    ],
+    "attendees": [
+     "alice",
+     "carol",
+     "minji",
+     "emma"
+    ],
+    "query": {
+     "duration_min": 30,
+     "default_duration": false,
+     "date_from": "2026-12-07",
+     "date_to": "2026-12-11",
+     "not_before": null,
+     "not_after": null,
+     "onsite": 2,
+     "needs": [
+      "video"
+     ],
+     "hours_override": []
+    },
+    "assumptions": [
+     "「下週」解讀為 2026-12-07（一）至 2026-12-11（五）",
+     "時長 30 分鐘（使用者明說半小時）",
+     "台北現場 2 人（alice、Carol），遠端 2 人（朴敏智、Emma），會議室需容量 ≥ 2 且有視訊設備",
+     "Emma 為名錄內倫敦辦公室同事，列為與會者，非外部參加者"
+    ],
+    "reply": "下週只有一個可行時段：12/08（二）16:30–17:00（首爾 17:30–18:00、倫敦 08:30–09:00），會議室用 Tokyo（有視訊）；因朴敏智與 Emma 遠端參加，會附線上連結。若要更早的時段，目前可行的是本週四、五（12/03、12/04）16:00–17:00，需要的話可以再查。"
+   },
+   "model": "claude-haiku-5-5",
+   "duration_ms": 6051,
+   "backend": {
+    "recheck_reasons": [],
+    "attendee_names": {
+     "alice": "Alice 王雅琪",
+     "carol": "Carol 張嘉玲",
+     "minji": "朴敏智 Min-ji Park",
+     "emma": "Emma Clarke"
+    },
+    "cards": [
+     {
+      "date": "2026-12-08",
+      "weekday": "二",
+      "start": "16:30",
+      "end": "17:00",
+      "duration_min": 30,
+      "local_times": [
+       {
+        "person_id": "alice",
+        "name": "Alice 王雅琪",
+        "office": "台北",
+        "timezone": "Asia/Taipei",
+        "local_date": "2026-12-08",
+        "local_weekday": "二",
+        "local_start": "16:30",
+        "local_end": "17:00",
+        "in_work_hours": true,
+        "override": null
+       },
+       {
+        "person_id": "carol",
+        "name": "Carol 張嘉玲",
+        "office": "台北",
+        "timezone": "Asia/Taipei",
+        "local_date": "2026-12-08",
+        "local_weekday": "二",
+        "local_start": "16:30",
+        "local_end": "17:00",
+        "in_work_hours": true,
+        "override": null
+       },
+       {
+        "person_id": "minji",
+        "name": "朴敏智 Min-ji Park",
+        "office": "首爾",
+        "timezone": "Asia/Seoul",
+        "local_date": "2026-12-08",
+        "local_weekday": "二",
+        "local_start": "17:30",
+        "local_end": "18:00",
+        "in_work_hours": true,
+        "override": null
+       },
+       {
+        "person_id": "emma",
+        "name": "Emma Clarke",
+        "office": "倫敦",
+        "timezone": "Europe/London",
+        "local_date": "2026-12-08",
+        "local_weekday": "二",
+        "local_start": "08:30",
+        "local_end": "09:00",
+        "in_work_hours": true,
+        "override": null
+       }
+      ],
+      "room": {
+       "name": "Tokyo",
+       "capacity": 12,
+       "equipment": [
+        "視訊設備",
+        "白板"
+       ]
+      },
+      "online": true,
+      "reasons": [
+       "4 位這段都沒有忙碌，也都在各自當地的工作時間內",
+       "Tokyo 房容量 12 人，夠台北現場 2 人；有視訊設備，遠端的人連得進來"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "SA08",
+   "role_in_prototype": "suggest：使用者明說晚上可以在家上線（hours_override）→ 工作時間外的候選",
+   "stratum": "tz3",
+   "text": "這週跟紐約的 Jake 和倫敦的 Emma 開半小時，我晚上十點到十一點半可以在家上線",
+   "model_output": {
+    "action": "suggest",
+    "candidates": [
+     {
+      "date": "2026-12-02",
+      "start": "22:00",
+      "end": "22:30",
+      "room": null,
+      "online": true
+     },
+     {
+      "date": "2026-12-03",
+      "start": "22:00",
+      "end": "22:30",
+      "room": null,
+      "online": true
+     },
+     {
+      "date": "2026-12-04",
+      "start": "22:30",
+      "end": "23:00",
+      "room": null,
+      "online": true
+     }
+    ],
+    "query": {
+     "duration_min": 30,
+     "default_duration": false,
+     "date_from": "2026-12-02",
+     "date_to": "2026-12-04",
+     "not_before": "22:00",
+     "not_after": "23:30",
+     "onsite": 0,
+     "needs": [
+      "video"
+     ],
+     "hours_override": [
+      {
+       "person_id": "alice",
+       "start": "22:00",
+       "end": "23:30"
+      }
+     ]
+    },
+    "attendees": [
+     "alice",
+     "emma",
+     "jake"
+    ],
+    "assumptions": [
+     "「這週」解為 12/02（三）到 12/04（五）",
+     "使用者本人（alice）說晚上 22:00–23:30 可在家上線，只對 alice 使用延伸區段；emma、jake 都在當地工作時間內",
+     "三位都是線上參加，台北現場 0 人，不需要會議室，開線上會議連結",
+     "時長 30 分鐘為使用者指定"
+    ],
+    "question": "",
+    "reply": "這週 22:00 之後、你在家上線的半小時可以排在 12/02（三）22:00–22:30（倫敦 14:00、紐約 09:00）、12/03（四）22:00–22:30（倫敦 14:00、紐約 09:00）或 12/04（五）22:30–23:00（倫敦 14:30、紐約 09:30），三位都是線上參加。外部參加者沒有，所以這些時段都已確認 Emma 和 Jake 有空。"
+   },
+   "model": "claude-haiku-5-5",
+   "duration_ms": 12943,
+   "backend": {
+    "recheck_reasons": [],
+    "attendee_names": {
+     "alice": "Alice 王雅琪",
+     "emma": "Emma Clarke",
+     "jake": "Jake Miller"
+    },
+    "cards": [
+     {
+      "date": "2026-12-02",
+      "weekday": "三",
+      "start": "22:00",
+      "end": "22:30",
+      "duration_min": 30,
+      "local_times": [
+       {
+        "person_id": "alice",
+        "name": "Alice 王雅琪",
+        "office": "台北",
+        "timezone": "Asia/Taipei",
+        "local_date": "2026-12-02",
+        "local_weekday": "三",
+        "local_start": "22:00",
+        "local_end": "22:30",
+        "in_work_hours": false,
+        "override": {
+         "person_id": "alice",
+         "start": "22:00",
+         "end": "23:30"
+        }
+       },
+       {
+        "person_id": "emma",
+        "name": "Emma Clarke",
+        "office": "倫敦",
+        "timezone": "Europe/London",
+        "local_date": "2026-12-02",
+        "local_weekday": "三",
+        "local_start": "14:00",
+        "local_end": "14:30",
+        "in_work_hours": true,
+        "override": null
+       },
+       {
+        "person_id": "jake",
+        "name": "Jake Miller",
+        "office": "紐約",
+        "timezone": "America/New_York",
+        "local_date": "2026-12-02",
+        "local_weekday": "三",
+        "local_start": "09:00",
+        "local_end": "09:30",
+        "in_work_hours": true,
+        "override": null
+       }
+      ],
+      "room": null,
+      "online": true,
+      "reasons": [
+       "3 位這段都沒有忙碌；你在當地工作時間外，是句子裡明說可以的",
+       "台北現場 0 人，不訂會議室，開線上會議連結"
+      ]
+     },
+     {
+      "date": "2026-12-03",
+      "weekday": "四",
+      "start": "22:00",
+      "end": "22:30",
+      "duration_min": 30,
+      "local_times": [
+       {
+        "person_id": "alice",
+        "name": "Alice 王雅琪",
+        "office": "台北",
+        "timezone": "Asia/Taipei",
+        "local_date": "2026-12-03",
+        "local_weekday": "四",
+        "local_start": "22:00",
+        "local_end": "22:30",
+        "in_work_hours": false,
+        "override": {
+         "person_id": "alice",
+         "start": "22:00",
+         "end": "23:30"
+        }
+       },
+       {
+        "person_id": "emma",
+        "name": "Emma Clarke",
+        "office": "倫敦",
+        "timezone": "Europe/London",
+        "local_date": "2026-12-03",
+        "local_weekday": "四",
+        "local_start": "14:00",
+        "local_end": "14:30",
+        "in_work_hours": true,
+        "override": null
+       },
+       {
+        "person_id": "jake",
+        "name": "Jake Miller",
+        "office": "紐約",
+        "timezone": "America/New_York",
+        "local_date": "2026-12-03",
+        "local_weekday": "四",
+        "local_start": "09:00",
+        "local_end": "09:30",
+        "in_work_hours": true,
+        "override": null
+       }
+      ],
+      "room": null,
+      "online": true,
+      "reasons": [
+       "3 位這段都沒有忙碌；你在當地工作時間外，是句子裡明說可以的",
+       "台北現場 0 人，不訂會議室，開線上會議連結"
+      ]
+     },
+     {
+      "date": "2026-12-04",
+      "weekday": "五",
+      "start": "22:30",
+      "end": "23:00",
+      "duration_min": 30,
+      "local_times": [
+       {
+        "person_id": "alice",
+        "name": "Alice 王雅琪",
+        "office": "台北",
+        "timezone": "Asia/Taipei",
+        "local_date": "2026-12-04",
+        "local_weekday": "五",
+        "local_start": "22:30",
+        "local_end": "23:00",
+        "in_work_hours": false,
+        "override": {
+         "person_id": "alice",
+         "start": "22:00",
+         "end": "23:30"
+        }
+       },
+       {
+        "person_id": "emma",
+        "name": "Emma Clarke",
+        "office": "倫敦",
+        "timezone": "Europe/London",
+        "local_date": "2026-12-04",
+        "local_weekday": "五",
+        "local_start": "14:30",
+        "local_end": "15:00",
+        "in_work_hours": true,
+        "override": null
+       },
+       {
+        "person_id": "jake",
+        "name": "Jake Miller",
+        "office": "紐約",
+        "timezone": "America/New_York",
+        "local_date": "2026-12-04",
+        "local_weekday": "五",
+        "local_start": "09:30",
+        "local_end": "10:00",
+        "in_work_hours": true,
+        "override": null
+       }
+      ],
+      "room": null,
+      "online": true,
+      "reasons": [
+       "3 位這段都沒有忙碌；你在當地工作時間外，是句子裡明說可以的",
+       "台北現場 0 人，不訂會議室，開線上會議連結"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "SA14",
+   "role_in_prototype": "clarify：名錄裡有兩位 Ken",
+   "stratum": "name",
+   "text": "這週五跟 Ken、Grace 開一小時",
+   "model_output": {
+    "action": "clarify",
+    "candidates": [],
+    "attendees": [
+     "alice",
+     "grace"
+    ],
+    "query": {
+     "duration_min": 60,
+     "default_duration": false,
+     "date_from": "2026-12-04",
+     "date_to": "2026-12-04",
+     "not_before": null,
+     "not_after": null,
+     "onsite": null,
+     "needs": [],
+     "hours_override": []
+    },
+    "question": "名錄裡有兩位 Ken，請問要找哪一位：Ken 林建宏（台北）還是佐藤健 Ken Sato（東京）？",
+    "reply": "「Ken」在名錄裡對到兩人，無法判斷要約哪一位，所以先確認一下。這週五是 12/04（五）。",
+    "assumptions": [
+     "這週五理解為 2026-12-04（今天 12/02 為週三）",
+     "會議時長 60 分鐘，使用者有明說"
+    ]
+   },
+   "model": "claude-haiku-5-5",
+   "duration_ms": 4763,
+   "backend": {
+    "recheck_reasons": [],
+    "attendee_names": {
+     "alice": "Alice 王雅琪",
+     "grace": "Grace 陳怡君"
+    },
+    "cards": []
+   }
+  },
+  {
+   "id": "SA16",
+   "role_in_prototype": "decline：首爾＋倫敦 Oliver，兩天內沒有共同上班時間，建議誰在工作時間外配合",
+   "stratum": "noslot",
+   "text": "下週二或週三，跟首爾的朴敏智和倫敦的 Oliver 開 30 分鐘",
+   "model_output": {
+    "action": "decline",
+    "candidates": [],
+    "attendees": [
+     "alice",
+     "minji",
+     "oliver"
+    ],
+    "query": {
+     "duration_min": 30,
+     "default_duration": false,
+     "date_from": "2026-12-08",
+     "date_to": "2026-12-09",
+     "not_before": null,
+     "not_after": null,
+     "onsite": 1,
+     "needs": [],
+     "hours_override": []
+    },
+    "assumptions": [
+     "「下週二或週三」解讀為下週的 12/08（二）與 12/09（三）",
+     "時長為使用者指定的 30 分鐘",
+     "與會者為 alice、minji（朴敏智）、oliver（Oliver Hughes），台北現場僅 alice 1 人，不需要會議室",
+     "使用者未說明任何人可在工作時間外配合，因此未使用延伸區段"
+    ],
+    "question": "",
+    "reply": "12/08（二）與 12/09（三）三人的上班時間沒有重疊的 30 分鐘，目前排不出候選。若 Oliver 可以在倫敦 07:30 上線，12/08 15:30–16:00 就能排（首爾 16:30–17:00、倫敦 07:30–08:00），你可以確認後我再重新幫你看。"
+   },
+   "model": "claude-haiku-5-5",
+   "duration_ms": 10373,
+   "backend": {
+    "recheck_reasons": [],
+    "attendee_names": {
+     "alice": "Alice 王雅琪",
+     "minji": "朴敏智 Min-ji Park",
+     "oliver": "Oliver Hughes"
+    },
+    "cards": []
+   }
+  },
+  {
+   "id": "SA18",
+   "role_in_prototype": "decline：台北＋紐約完全沒有共同上班時間",
+   "stratum": "noslot",
+   "text": "明天跟紐約的 Priya 線上開半小時",
+   "model_output": {
+    "action": "decline",
+    "candidates": [],
+    "attendees": [
+     "alice",
+     "priya"
+    ],
+    "query": {
+     "duration_min": 30,
+     "default_duration": false,
+     "date_from": "2026-12-03",
+     "date_to": "2026-12-03",
+     "not_before": null,
+     "not_after": null,
+     "onsite": 1,
+     "needs": [],
+     "hours_override": []
+    },
+    "assumptions": [
+     "「明天」是 2026-12-03（四），台北時間",
+     "時長 30 分鐘（使用者有明說半小時）",
+     "與會者：alice（台北）、priya（紐約，線上參加）",
+     "未取得任何人同意在工作時間外配合，因此不使用延伸區段"
+    ],
+    "reply": "明天（12/03 四）alice 與 Priya 的工作時間沒有重疊，系統目前不能排出可行時段。若你或 Priya 願意在工作時間外上線，請告訴我可配合的時間，我再重新幫你找（例如你晚上 20:00–21:00 可上線，對應 Priya 當地 12/03 07:00–08:00）。",
+    "question": ""
+   },
+   "model": "claude-haiku-5-5",
+   "duration_ms": 8112,
+   "backend": {
+    "recheck_reasons": [],
+    "attendee_names": {
+     "alice": "Alice 王雅琪",
+     "priya": "Priya Shah"
+    },
+    "cards": []
+   }
+  }
+ ]
+}

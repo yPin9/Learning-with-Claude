@@ -1,0 +1,119 @@
+{
+ "duration_api_ms": 8648,
+ "stop_reason": "tool_use",
+ "session_id": "8199671f-6e4a-4874-9ebc-de333809a6dd",
+ "total_cost_usd": 0.0025722699999999998,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 5762,
+  "cache_read_input_tokens": 927,
+  "output_tokens": 1414,
+  "output_tokens_details": {
+   "thinking_tokens": 864
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5762,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1414,
+    "cache_read_input_tokens": 927,
+    "cache_creation_input_tokens": 5762,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5762
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 5811,
+   "outputTokens": 1659,
+   "cacheReadInputTokens": 927,
+   "cacheCreationInputTokens": 5762,
+   "webSearchRequests": 0,
+   "costUSD": 0.0025722699999999998,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1087,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 5762,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"clarify\",\"room\":\"Tokyo\",\"date\":\"2026-12-07\",\"start\":\"10:00\",\"end\":\"11:00\",\"attendees\":12,\"reply\":\"Tokyo 每週一 10:00–11:00 的固定預約到 2026 年底，其中 12/7 (一) 這一次與 Ivy 的預約（10:00–11:00）衝突，無法訂。其餘 12/14、12/21、12/28 的同一時段都是空的。'\",\"question\":\"12/7 這一次要怎麼處理？(a) 跳過 12/7，只訂 12/14、12/21、12/28 共三週；(b) 12/7 改訂其他時段（請告訴我時間）；(c) 整個系列取消。\",\"assumptions\":[\"每週一 = 2026-12-07、12-14、12-21、12-28（到 12-31 為止）\",\"Tokyo 會議室，預約 1 小時，開始時間 10:00\",\"參與人數未指定，先以 Tokyo 容量 12 人記錄，若有實際人數請告知\",\"目前系統一次只能提案單一日期，固定週期需分次建立\"]}",
+ "structured_output": {
+  "action": "clarify",
+  "room": "Tokyo",
+  "date": "2026-12-07",
+  "start": "10:00",
+  "end": "11:00",
+  "attendees": 12,
+  "reply": "Tokyo 每週一 10:00–11:00 的固定預約到 2026 年底，其中 12/7 (一) 這一次與 Ivy 的預約（10:00–11:00）衝突，無法訂。其餘 12/14、12/21、12/28 的同一時段都是空的。'",
+  "question": "12/7 這一次要怎麼處理？(a) 跳過 12/7，只訂 12/14、12/21、12/28 共三週；(b) 12/7 改訂其他時段（請告訴我時間）；(c) 整個系列取消。",
+  "assumptions": [
+   "每週一 = 2026-12-07、12-14、12-21、12-28（到 12-31 為止）",
+   "Tokyo 會議室，預約 1 小時，開始時間 10:00",
+   "參與人數未指定，先以 Tokyo 容量 12 人記錄，若有實際人數請告知",
+   "目前系統一次只能提案單一日期，固定週期需分次建立"
+  ]
+ },
+ "ttft_ms": 4826,
+ "type": "result",
+ "duration_ms": 7150,
+ "uuid": "6681a644-1921-4b18-b44c-bf1d6f297376",
+ "ttft_stream_ms": 886,
+ "time_to_request_ms": 214,
+ "first_content_frame_ms": 886,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

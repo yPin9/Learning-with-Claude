@@ -1,0 +1,18 @@
+-- sample：runs/ch39_claude_sql/q10/claude.sql on data/sql_samples/q10.csv（小樣本資料庫）
+┌───────────┬─────────────┬───────────────┬──────────┬───────────┐
+│    arm    │ created_via │ not_cancelled │ released │ ghost_pct │
+├───────────┼─────────────┼───────────────┼──────────┼───────────┤
+│ control   │ form        │ 1             │ 1        │ 100.0     │
+│ treatment │ form        │ 1             │ 0        │ 0.0       │
+│ treatment │ nl          │ 2             │ 1        │ 50.0      │
+└───────────┴─────────────┴───────────────┴──────────┴───────────┘
+
+-- full：runs/ch39_claude_sql/q10/claude.sql on data/events.db
+┌───────────┬─────────────┬───────────────┬──────────┬───────────┐
+│    arm    │ created_via │ not_cancelled │ released │ ghost_pct │
+├───────────┼─────────────┼───────────────┼──────────┼───────────┤
+│ control   │ form        │ 928           │ 166      │ 17.9      │
+│ treatment │ form        │ 507           │ 103      │ 20.3      │
+│ treatment │ nl          │ 290           │ 80       │ 27.6      │
+└───────────┴─────────────┴───────────────┴──────────┴───────────┘
+

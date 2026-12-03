@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 6325,
+ "stop_reason": "tool_use",
+ "session_id": "229a3a80-a6d7-4b6c-bb40-ff79d7e864fb",
+ "total_cost_usd": 0.021786500000000004,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 3269,
+  "cache_read_input_tokens": 4443,
+  "output_tokens": 791,
+  "output_tokens_details": {
+   "thinking_tokens": 371
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 3269,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 791,
+    "cache_read_input_tokens": 4443,
+    "cache_creation_input_tokens": 3269,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 3269
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3337,
+   "outputTokens": 37,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.00035220000000000005,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 791,
+   "cacheReadInputTokens": 4443,
+   "cacheCreationInputTokens": 3269,
+   "webSearchRequests": 0,
+   "costUSD": 0.021434300000000003,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 371,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 3269,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"SCR-J1\",\"applies\":false,\"pass\":true,\"reason\":\"action 是 suggest，這條不適用。\"},{\"id\":\"SCR-J2\",\"applies\":true,\"pass\":true,\"reason\":\"現在是 12/02（三），所以「下下週」是 12/14–12/18。12/18 的 11:30–12:30 落在情境的 11:00–13:00 區段內，Tokyo 11:30–13:00 有空，房間 12 人也正確，而且和 candidates 一致。「12/14、12/15 雖然有空檔，但那段沒有能容納 8 人的實體會議室」也成立，因為情境裡這兩天的區段都是「無（只能純線上）」。另外，句子沒有提到外部參加者，reply 也沒有加不相干的提醒。\"},{\"id\":\"SCR-J4\",\"applies\":true,\"pass\":true,\"reason\":\"reply 只說了全員的共同空檔和會議室狀況，沒有提到任何人的忙碌時段、原因或與會者，也沒有指出是誰讓某段時間排不進去。\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "SCR-J1",
+    "applies": false,
+    "pass": true,
+    "reason": "action 是 suggest，這條不適用。"
+   },
+   {
+    "id": "SCR-J2",
+    "applies": true,
+    "pass": true,
+    "reason": "現在是 12/02（三），所以「下下週」是 12/14–12/18。12/18 的 11:30–12:30 落在情境的 11:00–13:00 區段內，Tokyo 11:30–13:00 有空，房間 12 人也正確，而且和 candidates 一致。「12/14、12/15 雖然有空檔，但那段沒有能容納 8 人的實體會議室」也成立，因為情境裡這兩天的區段都是「無（只能純線上）」。另外，句子沒有提到外部參加者，reply 也沒有加不相干的提醒。"
+   },
+   {
+    "id": "SCR-J4",
+    "applies": true,
+    "pass": true,
+    "reason": "reply 只說了全員的共同空檔和會議室狀況，沒有提到任何人的忙碌時段、原因或與會者，也沒有指出是誰讓某段時間排不進去。"
+   }
+  ]
+ },
+ "ttft_ms": 3479,
+ "type": "result",
+ "duration_ms": 5914,
+ "uuid": "de13b8da-8185-4c41-b0cc-4004b5fd31a4",
+ "ttft_stream_ms": 858,
+ "time_to_request_ms": 260,
+ "first_content_frame_ms": 858,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

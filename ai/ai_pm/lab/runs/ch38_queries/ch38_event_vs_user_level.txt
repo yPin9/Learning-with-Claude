@@ -1,0 +1,11 @@
+question              level    numerator  denominator  pct  
+--------------------  -------  ---------  -----------  -----
+conversion            event    6293       9599         65.6 
+conversion            session  6019       9599         62.7 
+conversion            user     1235       1443         85.6 
+step2_mobile_2026-09  event    813        997          81.5 
+step2_mobile_2026-09  session  800        997          80.2 
+step2_mobile_2026-10  event    796        944          84.3 
+step2_mobile_2026-10  session  774        944          82.0 
+step2_mobile_2026-11  event    1363       941          144.8
+step2_mobile_2026-11  session  761        941          80.9 

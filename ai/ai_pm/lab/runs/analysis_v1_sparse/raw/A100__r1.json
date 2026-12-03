@@ -1,0 +1,108 @@
+{
+ "duration_api_ms": 7199,
+ "stop_reason": "tool_use",
+ "session_id": "908a437b-80d0-4677-904c-0dc6f476dd5e",
+ "total_cost_usd": 0.00108691,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 1659,
+  "cache_read_input_tokens": 1731,
+  "output_tokens": 767,
+  "output_tokens_details": {
+   "thinking_tokens": 524
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 1659,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 767,
+    "cache_read_input_tokens": 1731,
+    "cache_creation_input_tokens": 1659,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1659
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 1708,
+   "outputTokens": 1134,
+   "cacheReadInputTokens": 1731,
+   "cacheCreationInputTokens": 1659,
+   "webSearchRequests": 0,
+   "costUSD": 0.00108691,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 871,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 1659,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"clarify\",\"question\":\"一句話要訂兩筆預約，請問要先處理哪一筆：2026-12-14（下下週一）Tokyo 08:00–12:00，還是 12:00–16:00？\",\"reply\":\"下下週一是 2026-12-14，那天 Tokyo 目前沒有其他預約。一次只能處理一筆，請告訴我要先訂早上 08:00–12:00，還是中午 12:00–16:00，另一筆我再接著處理。\"}",
+ "structured_output": {
+  "action": "clarify",
+  "question": "一句話要訂兩筆預約，請問要先處理哪一筆：2026-12-14（下下週一）Tokyo 08:00–12:00，還是 12:00–16:00？",
+  "reply": "下下週一是 2026-12-14，那天 Tokyo 目前沒有其他預約。一次只能處理一筆，請告訴我要先訂早上 08:00–12:00，還是中午 12:00–16:00，另一筆我再接著處理。"
+ },
+ "ttft_ms": 3312,
+ "type": "result",
+ "duration_ms": 4188,
+ "uuid": "9ffef4bf-73d0-40a5-b541-41521d671564",
+ "ttft_stream_ms": 942,
+ "time_to_request_ms": 204,
+ "first_content_frame_ms": 942,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

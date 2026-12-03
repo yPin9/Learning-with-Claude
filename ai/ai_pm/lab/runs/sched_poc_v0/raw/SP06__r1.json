@@ -1,0 +1,136 @@
+{
+ "duration_api_ms": 14809,
+ "stop_reason": "tool_use",
+ "session_id": "65b89fe4-4404-401d-9144-cac56e4d58ab",
+ "total_cost_usd": 0.00372354,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 7251,
+  "cache_read_input_tokens": 1334,
+  "output_tokens": 2818,
+  "output_tokens_details": {
+   "thinking_tokens": 2052
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 7251,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2818,
+    "cache_read_input_tokens": 1334,
+    "cache_creation_input_tokens": 7251,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 7251
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 7300,
+   "outputTokens": 3060,
+   "cacheReadInputTokens": 1334,
+   "cacheCreationInputTokens": 7251,
+   "webSearchRequests": 0,
+   "costUSD": 0.00372354,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 2274,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 7251,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-08\",\"start\":\"17:00\",\"end\":\"19:00\",\"room\":\"Taipei\",\"online\":true},{\"date\":\"2026-12-08\",\"start\":\"18:00\",\"end\":\"20:00\",\"room\":\"Taipei\",\"online\":true}],\"attendees\":[\"alice\",\"oliver\"],\"assumptions\":[\"「下週二」指 2026-12-08（週二），今天是 12/02（三）。\",\"Oliver 在倫敦，12 月為 GMT（UTC+0），比台北慢 8 小時。\",\"Oliver 的工作時間 09:00–18:00 倫敦時間，換算台北為 17:00–02:00，所以只有傍晚能和他開會。\",\"Oliver 人在倫敦，會議附線上連結；Alice 在台北，使用 Taipei 會議室（6 人，螢幕）。\",\"兩個候選都避開 Alice 與 Oliver 的忙碌區段，也都在會議室可預約的 08:00–20:00 內。\"],\"question\":\"\",\"reply\":\"下週二（12/08）和倫敦的 Oliver 開兩小時的會，可以選以下兩個時段（都附線上會議連結，並預約台北 Taipei 會議室）：\\n\\n1. 12/08（二）17:00–19:00 台北時間 ＝ 倫敦 09:00–11:00\\n2. 12/08（二）18:00–20:00 台北時間 ＝ 倫敦 10:00–12:00\\n\\n注意：Alice 的台北工作時間到 18:00 為止，這兩個時段都會超出她的下班時間（第 1 個超出 1 小時，第 2 個超出 2 小時）。因為 Oliver 的工作時間換算成台北時間是 17:00 之後，12/08 當天只有傍晚能同時對到兩人，所以這是目前唯一可行的做法。請選一個時段，我再發出邀請。\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-08",
+    "start": "17:00",
+    "end": "19:00",
+    "room": "Taipei",
+    "online": true
+   },
+   {
+    "date": "2026-12-08",
+    "start": "18:00",
+    "end": "20:00",
+    "room": "Taipei",
+    "online": true
+   }
+  ],
+  "attendees": [
+   "alice",
+   "oliver"
+  ],
+  "assumptions": [
+   "「下週二」指 2026-12-08（週二），今天是 12/02（三）。",
+   "Oliver 在倫敦，12 月為 GMT（UTC+0），比台北慢 8 小時。",
+   "Oliver 的工作時間 09:00–18:00 倫敦時間，換算台北為 17:00–02:00，所以只有傍晚能和他開會。",
+   "Oliver 人在倫敦，會議附線上連結；Alice 在台北，使用 Taipei 會議室（6 人，螢幕）。",
+   "兩個候選都避開 Alice 與 Oliver 的忙碌區段，也都在會議室可預約的 08:00–20:00 內。"
+  ],
+  "question": "",
+  "reply": "下週二（12/08）和倫敦的 Oliver 開兩小時的會，可以選以下兩個時段（都附線上會議連結，並預約台北 Taipei 會議室）：\n\n1. 12/08（二）17:00–19:00 台北時間 ＝ 倫敦 09:00–11:00\n2. 12/08（二）18:00–20:00 台北時間 ＝ 倫敦 10:00–12:00\n\n注意：Alice 的台北工作時間到 18:00 為止，這兩個時段都會超出她的下班時間（第 1 個超出 1 小時，第 2 個超出 2 小時）。因為 Oliver 的工作時間換算成台北時間是 17:00 之後，12/08 當天只有傍晚能同時對到兩人，所以這是目前唯一可行的做法。請選一個時段，我再發出邀請。"
+ },
+ "ttft_ms": 10432,
+ "type": "result",
+ "duration_ms": 13573,
+ "uuid": "24cba289-ff0a-40d6-bfa0-4f8e3468643a",
+ "ttft_stream_ms": 985,
+ "time_to_request_ms": 276,
+ "first_content_frame_ms": 985,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

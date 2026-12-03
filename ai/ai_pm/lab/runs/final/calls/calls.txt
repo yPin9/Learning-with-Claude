@@ -1,0 +1,12 @@
+Final Project 的模型呼叫（等值金額以 2026-11 官方價目為準，claude -p 回報的 total_cost_usd／cost_usd）
+  runs/final/synthesis       claude-opus-5-5   1 次  $0.7665   170 秒  skill pm-workflow,pm-feedback-synthesis  tools Read,Write,Edit,Bash,Skill  denials 0
+  runs/final/compare         claude-opus-5-5   1 次  $1.7466   369 秒  skill pm-workflow  tools Read,Write,Edit,Bash,Skill  denials 0
+  runs/final/prd             claude-opus-5-5   1 次  $1.1409   132 秒  skill pm-workflow,pm-prd  tools Read,Write,Edit,Bash,Skill  denials 3
+  runs/final/eval_additions  claude-opus-5-5   1 次  $1.8362   223 秒  skill pm-workflow,pm-eval  tools Read,Write,Edit,Bash,Skill  denials 7
+  runs/final/pilot           claude-opus-5-5   1 次  $1.2492   206 秒  skill pm-workflow,pm-launch-pack  tools Read,Write,Edit,Bash,Skill  denials 0
+  runs/final/case_study      claude-opus-5-5   1 次  $2.8500   320 秒  skill pm-workflow,pm-case-study  tools Read,Write,Edit,Bash,Skill  denials 0
+  runs/final/claim_check     claude-opus-5-5   1 次  $1.7247   148 秒  skill 無  tools Read  denials 0
+  runs/final/coldread        claude-opus-5-5   1 次  $0.6163   139 秒  skill 無  tools Read  denials 0
+  配方 P 合計：8 次（上限 10），$11.93
+  runs/final/sched_additions_v2         claude-haiku-5-5  12 筆、嘗試 12 次（上限 15）  $0.0286
+  runs/final/sched_judge_additions_v2   claude-sonnet-5-5 12 筆、嘗試 12 次（上限 15）  $0.3338

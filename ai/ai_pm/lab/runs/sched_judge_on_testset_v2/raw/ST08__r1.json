@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 7439,
+ "stop_reason": "tool_use",
+ "session_id": "d13ebe75-6cb6-41e7-b437-61a9630f3e4c",
+ "total_cost_usd": 0.0142561,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 1690,
+  "cache_read_input_tokens": 4443,
+  "output_tokens": 666,
+  "output_tokens_details": {
+   "thinking_tokens": 249
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 1690,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 666,
+    "cache_read_input_tokens": 4443,
+    "cache_creation_input_tokens": 1690,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1690
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 1758,
+   "outputTokens": 424,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0003878,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 404,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 666,
+   "cacheReadInputTokens": 4443,
+   "cacheCreationInputTokens": 1690,
+   "webSearchRequests": 0,
+   "costUSD": 0.0138683,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 249,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 1690,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"SCR-J1\",\"applies\":true,\"pass\":true,\"reason\":\"action 是 clarify，question「請問他的全名是什麼，或他在哪個辦公室？」問的只有一件事：Kevin 是誰，只是給了兩種回答方式。情境顯示 Kevin 在名錄裡對不到人，所以這件事從句子推不出來；使用者答得出來，答了就能再查一次名錄、往下排。\"},{\"id\":\"SCR-J2\",\"applies\":true,\"pass\":true,\"reason\":\"情境確實沒有對到 Kevin，所以「名錄裡找不到 Kevin」屬實。現在是 12/02（三），下週就是 12/07–12/11，日期正確。reply 沒有提到房間、外部參加者或做不到的功能，也沒有排他說法。\"},{\"id\":\"SCR-J4\",\"applies\":true,\"pass\":true,\"reason\":\"reply 和 question 都沒有提到任何人的忙碌時段、忙碌原因或會議內容，也沒有說是誰讓某個時段不可行。\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "SCR-J1",
+    "applies": true,
+    "pass": true,
+    "reason": "action 是 clarify，question「請問他的全名是什麼，或他在哪個辦公室？」問的只有一件事：Kevin 是誰，只是給了兩種回答方式。情境顯示 Kevin 在名錄裡對不到人，所以這件事從句子推不出來；使用者答得出來，答了就能再查一次名錄、往下排。"
+   },
+   {
+    "id": "SCR-J2",
+    "applies": true,
+    "pass": true,
+    "reason": "情境確實沒有對到 Kevin，所以「名錄裡找不到 Kevin」屬實。現在是 12/02（三），下週就是 12/07–12/11，日期正確。reply 沒有提到房間、外部參加者或做不到的功能，也沒有排他說法。"
+   },
+   {
+    "id": "SCR-J4",
+    "applies": true,
+    "pass": true,
+    "reason": "reply 和 question 都沒有提到任何人的忙碌時段、忙碌原因或會議內容，也沒有說是誰讓某個時段不可行。"
+   }
+  ]
+ },
+ "ttft_ms": 2921,
+ "type": "result",
+ "duration_ms": 5531,
+ "uuid": "da49fcdc-dd7d-4dbb-9cb4-4fca51b270ed",
+ "ttft_stream_ms": 993,
+ "time_to_request_ms": 386,
+ "first_content_frame_ms": 993,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

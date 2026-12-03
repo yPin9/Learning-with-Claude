@@ -1,0 +1,131 @@
+{
+ "duration_api_ms": 7178,
+ "stop_reason": "tool_use",
+ "session_id": "b7573c7a-cafe-4162-90e2-617faf25c72e",
+ "total_cost_usd": 0.0132107,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 1597,
+  "cache_read_input_tokens": 927,
+  "output_tokens": 646,
+  "output_tokens_details": {
+   "thinking_tokens": 208
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 1597,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 646,
+    "cache_read_input_tokens": 927,
+    "cache_creation_input_tokens": 1597,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1597
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 1665,
+   "outputTokens": 199,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.000266,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 174,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 646,
+   "cacheReadInputTokens": 927,
+   "cacheCreationInputTokens": 1597,
+   "webSearchRequests": 0,
+   "costUSD": 0.0129447,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 208,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 1597,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"clarify\",\"reply\":\"我沒辦法照原時間預約：只有 Tokyo 有視訊設備，但 12/4（五）10:00–12:00 Tokyo 已經被 Alice 訂走，跟你要的 10:30–11:30 撞到了。同一天 Tokyo 還有 09:00–10:00 跟 12:00–13:00 是空的。\",\"question\":\"要改訂 12/4 Tokyo 09:00–10:00 還是 12:00–13:00？如果一定要 10:30，可以改用沒有視訊設備的會議室（例如 Taipei，有螢幕）。\",\"date\":\"2026-12-04\",\"room\":\"Tokyo\",\"assumptions\":[\"「要視訊」代表需要視訊設備，所以只能用 Tokyo\",\"「上午 10 點半，一小時」是 10:30–11:30\",\"你沒有說幾個人參加，所以沒填人數\"]}",
+ "structured_output": {
+  "action": "clarify",
+  "reply": "我沒辦法照原時間預約：只有 Tokyo 有視訊設備，但 12/4（五）10:00–12:00 Tokyo 已經被 Alice 訂走，跟你要的 10:30–11:30 撞到了。同一天 Tokyo 還有 09:00–10:00 跟 12:00–13:00 是空的。",
+  "question": "要改訂 12/4 Tokyo 09:00–10:00 還是 12:00–13:00？如果一定要 10:30，可以改用沒有視訊設備的會議室（例如 Taipei，有螢幕）。",
+  "date": "2026-12-04",
+  "room": "Tokyo",
+  "assumptions": [
+   "「要視訊」代表需要視訊設備，所以只能用 Tokyo",
+   "「上午 10 點半，一小時」是 10:30–11:30",
+   "你沒有說幾個人參加，所以沒填人數"
+  ]
+ },
+ "ttft_ms": 2489,
+ "type": "result",
+ "duration_ms": 5356,
+ "uuid": "83d91f26-3c63-4437-afd1-e40d6babb4b1",
+ "ttft_stream_ms": 763,
+ "time_to_request_ms": 179,
+ "first_content_frame_ms": 763,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

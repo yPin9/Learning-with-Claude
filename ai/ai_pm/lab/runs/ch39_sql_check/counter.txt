@@ -1,0 +1,12 @@
+sql/ch39_counterexamples/q10_bookings_table.sql：小樣本抓到＝是；全量和參考不同＝是
+sql/ch39_counterexamples/q1_between_and_rowcount.sql：小樣本抓到＝是；全量和參考不同＝是
+sql/ch39_counterexamples/q2_julianday_and_denominator.sql：小樣本抓到＝是；全量和參考不同＝是
+sql/ch39_counterexamples/q3a_string_compare.sql：小樣本抓到＝是；全量和參考不同＝是
+sql/ch39_counterexamples/q3b_any_event.sql：小樣本抓到＝是；全量和參考不同＝是
+sql/ch39_counterexamples/q3c_both_errors_cancel_out.sql：小樣本抓到＝否（預期抓不到：兩個錯在樣本上互相抵消）；全量和參考不同＝是
+sql/ch39_counterexamples/q4_room_only_join_rank.sql：小樣本抓到＝是；全量和參考不同＝是
+sql/ch39_counterexamples/q5_baseline_all_tenants.sql：小樣本抓到＝是；全量和參考不同＝是
+sql/ch39_counterexamples/q6_fixed_offsets_no_dst.sql：小樣本抓到＝是；全量和參考不同＝是
+sql/ch39_counterexamples/q7_julianday_cast_last_booking.sql：小樣本抓到＝是；全量和參考不同＝是
+sql/ch39_counterexamples/q8_offices_all_elements_join_count.sql：小樣本抓到＝是；全量和參考不同＝是
+sql/ch39_counterexamples/q9_rows_window_any_event.sql：小樣本抓到＝是；全量和參考不同＝是

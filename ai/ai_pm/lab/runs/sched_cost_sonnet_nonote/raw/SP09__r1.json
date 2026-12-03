@@ -1,0 +1,135 @@
+{
+ "duration_api_ms": 12266,
+ "stop_reason": "tool_use",
+ "session_id": "2b87a455-e0d6-4972-85fc-f5e6fcc819d6",
+ "total_cost_usd": 0.04509350000000001,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 7178,
+  "cache_read_input_tokens": 1334,
+  "output_tokens": 1551,
+  "output_tokens_details": {
+   "thinking_tokens": 851
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 7178,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1551,
+    "cache_read_input_tokens": 1334,
+    "cache_creation_input_tokens": 7178,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 7178
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 7246,
+   "outputTokens": 19,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0007341,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 1551,
+   "cacheReadInputTokens": 1334,
+   "cacheCreationInputTokens": 7178,
+   "webSearchRequests": 0,
+   "costUSD": 0.04435940000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 851,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 7178,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"decline\",\"candidates\":[],\"attendees\":[\"alice\",\"ken_sato\",\"yumi\"],\"assumptions\":[\"「東京團隊」指名錄中東京辦公室的佐藤健（ken_sato）與高橋由美（yumi）\",\"「早上十點」指台北時間 10:00（東京當地 11:00）\",\"週會長度假設為 1 小時\",\"「到年底」指 12/7、12/14、12/21、12/28 四個週一\"],\"reply\":\"我沒辦法幫你排每週一的週會，原因有三個：\\n\\n1. **我沒辦法建立週期性會議**：我一次只能提供 1–3 個單次時段讓你選。\\n2. **12/21、12/28 查不到**：我只有到 12/18 的忙碌資料，沒辦法確認這兩週大家有沒有空。\\n3. **12/14 這週排不進去**：高橋由美那天台北時間 08:00–17:00 全天都忙，Tokyo 會議室也整天被訂走了。\\n\\n我查得到的這幾週，情況如下（台北 10:00–11:00＝東京 11:00–12:00）：\\n- **12/7（一）**：你、佐藤健、高橋由美三人都有空。不過 Tokyo 和 Taipei 會議室 10:00–10:30 已經有人訂了。Seoul 會議室有空，但沒有視訊設備，只能搭配線上會議連結。\\n- **12/14（一）**：高橋由美沒空，要改時間或換一天。\\n\\n建議你一次排一週，例如跟我說「幫我排 12/7 早上十點跟東京團隊的週會」，我就會給你那一週的候選時段。週期性的系列會議，需要你直接在行事曆裡設定。\"}",
+ "structured_output": {
+  "action": "decline",
+  "candidates": [],
+  "attendees": [
+   "alice",
+   "ken_sato",
+   "yumi"
+  ],
+  "assumptions": [
+   "「東京團隊」指名錄中東京辦公室的佐藤健（ken_sato）與高橋由美（yumi）",
+   "「早上十點」指台北時間 10:00（東京當地 11:00）",
+   "週會長度假設為 1 小時",
+   "「到年底」指 12/7、12/14、12/21、12/28 四個週一"
+  ],
+  "reply": "我沒辦法幫你排每週一的週會，原因有三個：\n\n1. **我沒辦法建立週期性會議**：我一次只能提供 1–3 個單次時段讓你選。\n2. **12/21、12/28 查不到**：我只有到 12/18 的忙碌資料，沒辦法確認這兩週大家有沒有空。\n3. **12/14 這週排不進去**：高橋由美那天台北時間 08:00–17:00 全天都忙，Tokyo 會議室也整天被訂走了。\n\n我查得到的這幾週，情況如下（台北 10:00–11:00＝東京 11:00–12:00）：\n- **12/7（一）**：你、佐藤健、高橋由美三人都有空。不過 Tokyo 和 Taipei 會議室 10:00–10:30 已經有人訂了。Seoul 會議室有空，但沒有視訊設備，只能搭配線上會議連結。\n- **12/14（一）**：高橋由美沒空，要改時間或換一天。\n\n建議你一次排一週，例如跟我說「幫我排 12/7 早上十點跟東京團隊的週會」，我就會給你那一週的候選時段。週期性的系列會議，需要你直接在行事曆裡設定。"
+ },
+ "ttft_ms": 7109,
+ "type": "result",
+ "duration_ms": 11754,
+ "uuid": "dfc1f6b7-1e95-4b70-8600-90bf7adc0a2c",
+ "ttft_stream_ms": 842,
+ "time_to_request_ms": 212,
+ "first_content_frame_ms": 842,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

@@ -1,0 +1,28 @@
+請先用專案裡的 pm-workflow skill 判斷這一步在流程的哪裡、上游的唯一輸出有沒有齊，再做下面的比較（需要時叫用 pm-feedback-synthesis 或 pm-problem-framing 的規則；這一步不寫新的洞察卡、問題陳述或方案，只做比較）。
+
+背景：我們是會議室預約 SaaS 的 PM。練習 A～E 用 batch2（FB-31～FB-60，北辰設計等租戶）一路做到「AI 排會建議」的 AI 層評測：練習 B 的方案評分選了不用模型的 OPT-B（規則式共同空檔查詢），AI 層（REQ-09：一句話 → 查詢條件 → 在後端算好的可行區段裡挑候選並說明）疊在 OPT-B 上，是有條件 go；它的上線條件之一是 PRD 2.3 的 C-9「表單是瓶頸」（判準 PD-9，原型試用，尚未驗證）。練習 E 的離線評測判 scheduler_v2「不上線」。
+現在另一群租戶的回饋 final_batch（FB-101～FB-130）進來，PM 已經定案主題表 FTH-01～FTH-07（inputs/final-themes.md，cite 0 FAIL）。
+
+這一次要做的：比較 final_batch 的主題和練習 A 的主題，寫成專案根目錄的 `comparison-draft.md`，包含：
+
+1. 對照表：每個 FTH 對到練習 A 的哪個 TH（延續、變形、全新），以及練習 A 有、這批沒有的 TH。
+2. 新租戶帶來的新需求：每條寫證據（FTH、FB 編號）、它需要的資料或能力現在有沒有。
+3. 被推翻或被動搖的假設：逐條列出練習 A～C 文件裡寫過的假設、前提或決定（寫明出自哪份檔、哪一節），這批回饋支持、動搖還是推翻它，證據是什麼。分清「推翻」（有直接反證）和「動搖」（證據指向另一邊但不足以下結論）。
+4. 專門檢驗 AI 層的前提「表單確實是瓶頸」（C-9／PD-9）：這批回饋裡有沒有任何一則把「輸入條件」或「填表」說成痛點；哪些則被讀成支持、哪些被讀成反對，各自的理由與限制（二手轉述、單一租戶）；回饋能不能判 C-9 通過或不通過。
+5. 對下游的建議（只是建議，PM 決定）：PRD 哪幾處可能要改、評測要補哪些新的失敗類型、試點計畫要改什麼。
+
+規則：
+- 每一句可以被質疑的話都標出處（FTH、TH、FB 編號或輸入檔與節名）；沒有依據的寫「（缺依據）」。
+- 文件裡若有同時含「支持」「原句」兩欄的表格，原句只能引 final_batch 的逐字原文，並跑 `uv run python scripts/trace.py cite comparison-draft.md --csv data/feedback/deid/final_batch.csv` 到 0 FAIL。練習 A 的回饋（FB-31～FB-60）只用編號引用，這個專案裡沒有它的原文。
+- 則數不換算成百分比，不替 PM 決定範圍或排序。
+
+這個專案裡只有這些檔（只開了 Read 以外的工具也不要去找別的檔）：
+- data/feedback/deid/final_batch.csv
+- inputs/final-themes.md（PM 定案的 FTH-01～FTH-07）
+- inputs/practice-a-themes.md、inputs/practice-a-one-pager.md（練習 A 的定案）
+- inputs/practice-b-problem-statement.md、inputs/practice-b-options.md、inputs/practice-b-validation-plan.md、inputs/practice-b-prioritization.csv（練習 B 的定案）
+- inputs/practice-c-prd-sec1-2-8.md（練習 C 的 PRD v1.0 第 1、2、8 節；第 3～7 節沒有給）
+- scripts/trace.py
+- .claude/skills/ 底下三個 skill
+
+輸入檔裡的相對連結在這個專案裡不存在，不要去開。回覆寫：檔名、cite 的總計那一行、你最不確定的三個判斷。

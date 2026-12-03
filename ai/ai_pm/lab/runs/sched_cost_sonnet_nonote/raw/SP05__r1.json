@@ -1,0 +1,132 @@
+{
+ "duration_api_ms": 4891,
+ "stop_reason": "tool_use",
+ "session_id": "d1792734-0a65-477f-97f9-dd7cc73bee02",
+ "total_cost_usd": 0.035828,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 7641,
+  "cache_read_input_tokens": 860,
+  "output_tokens": 433,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 7641,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 433,
+    "cache_read_input_tokens": 860,
+    "cache_creation_input_tokens": 7641,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 7641
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 7235,
+   "outputTokens": 241,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0008440000000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 220,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 433,
+   "cacheReadInputTokens": 860,
+   "cacheCreationInputTokens": 7641,
+   "webSearchRequests": 0,
+   "costUSD": 0.034984,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 7641,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"clarify\",\"candidates\":[],\"attendees\":[\"alice\"],\"assumptions\":[\"「下週一」指 2026-12-07（一）\",\"會議長度 30 分鐘，與會者是 Alice 和 Ken 兩人\"],\"question\":\"名錄裡有兩位 Ken，你要約的是哪一位？台北的 Ken 林建宏，還是東京的佐藤健 Ken Sato？\",\"reply\":\"名錄裡有兩位 Ken，我先確認一下是哪一位：\\n1. Ken 林建宏：台北辦公室\\n2. 佐藤健 Ken Sato：東京辦公室（比台北快 1 小時）\\n\\n你回覆是哪一位，我就幫你找下週一（12/07）大家都可以的 30 分鐘時段。\"}",
+ "structured_output": {
+  "action": "clarify",
+  "candidates": [],
+  "attendees": [
+   "alice"
+  ],
+  "assumptions": [
+   "「下週一」指 2026-12-07（一）",
+   "會議長度 30 分鐘，與會者是 Alice 和 Ken 兩人"
+  ],
+  "question": "名錄裡有兩位 Ken，你要約的是哪一位？台北的 Ken 林建宏，還是東京的佐藤健 Ken Sato？",
+  "reply": "名錄裡有兩位 Ken，我先確認一下是哪一位：\n1. Ken 林建宏：台北辦公室\n2. 佐藤健 Ken Sato：東京辦公室（比台北快 1 小時）\n\n你回覆是哪一位，我就幫你找下週一（12/07）大家都可以的 30 分鐘時段。"
+ },
+ "ttft_ms": 1463,
+ "type": "result",
+ "duration_ms": 3617,
+ "uuid": "95d30373-2718-4cc1-bb3a-0aa53331dfb7",
+ "ttft_stream_ms": 1165,
+ "time_to_request_ms": 337,
+ "first_content_frame_ms": 1165,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

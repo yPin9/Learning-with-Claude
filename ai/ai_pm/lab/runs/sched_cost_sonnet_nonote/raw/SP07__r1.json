@@ -1,0 +1,151 @@
+{
+ "duration_api_ms": 11632,
+ "stop_reason": "tool_use",
+ "session_id": "3f77574f-1768-481c-81ef-b833b385c903",
+ "total_cost_usd": 0.0414763,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 7186,
+  "cache_read_input_tokens": 1334,
+  "output_tokens": 1163,
+  "output_tokens_details": {
+   "thinking_tokens": 461
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 7186,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1163,
+    "cache_read_input_tokens": 1334,
+    "cache_creation_input_tokens": 7186,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 7186
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 7254,
+   "outputTokens": 479,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0009649000000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 453,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 1163,
+   "cacheReadInputTokens": 1334,
+   "cacheCreationInputTokens": 7186,
+   "webSearchRequests": 0,
+   "costUSD": 0.0405114,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 461,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 7186,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-03\",\"start\":\"09:00\",\"end\":\"10:00\",\"room\":\"Taipei\",\"online\":true},{\"date\":\"2026-12-03\",\"start\":\"11:00\",\"end\":\"12:00\",\"room\":\"Taipei\",\"online\":true}],\"attendees\":[\"alice\",\"carol\",\"iris\",\"minji\"],\"assumptions\":[\"「明天」以訊息中的現在時間（2026-12-02 週三）為準，指 2026-12-03（週四）\",\"「上午」指台北時間 09:00–12:00\",\"敏智要線上加入，所以每個候選都附線上會議連結，並選有螢幕的 Taipei 會議室（6 人），Alice、Carol、Iris 三人在裡面開會\",\"首爾比台北快 1 小時\"],\"reply\":\"明天（12/3 週四）上午，你、Carol、Iris 和敏智都有空的時段只有兩個：\\n\\n1. **09:00–10:00**（台北時間）｜首爾 10:00–11:00｜Taipei 會議室＋線上連結\\n2. **11:00–12:00**（台北時間）｜首爾 12:00–13:00｜Taipei 會議室＋線上連結\\n\\n10:00–11:00 你本人有會，所以不在候選裡。\\n\\n兩個時段我都選了 Taipei 會議室（6 人，有螢幕），會附上線上會議連結給敏智。Seoul 會議室雖然也空著，但沒有任何設備，不適合有人線上加入的會。Tokyo 會議室明天整個上午都被預約了。\\n\\n第 2 個時段在首爾是中午 12:00–13:00，可能剛好是敏智的午餐時間，所以建議優先選第 1 個。選一個時段後，我才會發出邀請。\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-03",
+    "start": "09:00",
+    "end": "10:00",
+    "room": "Taipei",
+    "online": true
+   },
+   {
+    "date": "2026-12-03",
+    "start": "11:00",
+    "end": "12:00",
+    "room": "Taipei",
+    "online": true
+   }
+  ],
+  "attendees": [
+   "alice",
+   "carol",
+   "iris",
+   "minji"
+  ],
+  "assumptions": [
+   "「明天」以訊息中的現在時間（2026-12-02 週三）為準，指 2026-12-03（週四）",
+   "「上午」指台北時間 09:00–12:00",
+   "敏智要線上加入，所以每個候選都附線上會議連結，並選有螢幕的 Taipei 會議室（6 人），Alice、Carol、Iris 三人在裡面開會",
+   "首爾比台北快 1 小時"
+  ],
+  "reply": "明天（12/3 週四）上午，你、Carol、Iris 和敏智都有空的時段只有兩個：\n\n1. **09:00–10:00**（台北時間）｜首爾 10:00–11:00｜Taipei 會議室＋線上連結\n2. **11:00–12:00**（台北時間）｜首爾 12:00–13:00｜Taipei 會議室＋線上連結\n\n10:00–11:00 你本人有會，所以不在候選裡。\n\n兩個時段我都選了 Taipei 會議室（6 人，有螢幕），會附上線上會議連結給敏智。Seoul 會議室雖然也空著，但沒有任何設備，不適合有人線上加入的會。Tokyo 會議室明天整個上午都被預約了。\n\n第 2 個時段在首爾是中午 12:00–13:00，可能剛好是敏智的午餐時間，所以建議優先選第 1 個。選一個時段後，我才會發出邀請。"
+ },
+ "ttft_ms": 4274,
+ "type": "result",
+ "duration_ms": 8840,
+ "uuid": "4b7d4f3b-b408-48b0-a28c-eb1b22b31c0f",
+ "ttft_stream_ms": 1055,
+ "time_to_request_ms": 404,
+ "first_content_frame_ms": 1055,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

@@ -1,0 +1,8 @@
+segment,bookings,weeks,per_week
+all,6293,13.0,484.1
+mobile,1556,13.0,119.7
+remote_tz,1431,13.0,110.1
+equip_filter,1965,13.0,151.2
+city_named,1849,13.0,142.2
+city_named_remote,598,13.0,46.0
+rebooked,319,13.0,24.5

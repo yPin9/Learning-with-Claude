@@ -1,0 +1,42 @@
+name,kind,tenant,note
+北辰設計,company,北辰設計,租戶
+遠岫物流,company,遠岫物流,租戶
+晴川生技,company,晴川生技,租戶
+青禾顧問,company,青禾顧問,租戶
+和嶼軟體,company,和嶼軟體,租戶
+拓霖貿易,company,拓霖貿易,租戶
+澄岳電機,company,澄岳電機,租戶
+森川客服,company,森川客服,租戶
+光禾醫材,company,光禾醫材,租戶
+雲杉教育,company,雲杉教育,租戶
+白鷺旅遊,company,白鷺旅遊,租戶
+王怡君,person,北辰設計,行政
+陳建宏,person,北辰設計,IT 管理員
+林佩珊,person,北辰設計,主管
+張家豪,person,北辰設計,員工
+Alice,person,北辰設計,員工（沿用 ai_bdd 人物）
+Bob,person,北辰設計,員工（沿用 ai_bdd 人物）
+Carol,person,北辰設計,員工（沿用 ai_bdd 人物）
+黃志明,person,遠岫物流,主管
+吳淑芬,person,遠岫物流,行政
+劉冠廷,person,遠岫物流,員工
+簡志豪,person,遠岫物流,IT 管理員
+李雅婷,person,晴川生技,IT 管理員
+楊宗翰,person,晴川生技,IT 主管
+方怡如,person,晴川生技,行政
+周美玲,person,青禾顧問,行政
+何俊傑,person,青禾顧問,員工
+謝明哲,person,和嶼軟體,IT 管理員
+曾郁婷,person,和嶼軟體,員工
+江柏翰,person,和嶼軟體,員工
+洪雅琪,person,拓霖貿易,行政主管
+賴俊宏,person,拓霖貿易,主管
+彭志遠,person,澄岳電機,主管
+葉思妤,person,澄岳電機,行政
+施冠宇,person,森川客服,IT 管理員
+潘怡廷,person,光禾醫材,IT 管理員
+Daniel,person,光禾醫材,紐約團隊
+游淑惠,person,雲杉教育,行政
+蕭文彬,person,白鷺旅遊,行政
+鄭雅文,person,（本公司）,業務
+許志偉,person,（本公司）,業務

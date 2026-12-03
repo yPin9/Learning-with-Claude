@@ -1,0 +1,278 @@
+{
+ "tenant": "北辰設計（虛構）",
+ "requester": "alice",
+ "now": "2026-12-02T14:05",
+ "now_weekday": "星期三",
+ "timezone": "Asia/Taipei",
+ "room_hours": [
+  "08:00",
+  "20:00"
+ ],
+ "rooms": {
+  "Taipei": {
+   "capacity": 6,
+   "equipment": [
+    "screen"
+   ]
+  },
+  "Tokyo": {
+   "capacity": 12,
+   "equipment": [
+    "video",
+    "whiteboard"
+   ]
+  },
+  "Seoul": {
+   "capacity": 4,
+   "equipment": []
+  }
+ },
+ "equipment_names": {
+  "screen": "螢幕",
+  "video": "視訊設備",
+  "whiteboard": "白板"
+ },
+ "people": [
+  {
+   "person_id": "alice",
+   "name": "Alice 王雅琪",
+   "aliases": [
+    "Alice",
+    "雅琪",
+    "王雅琪"
+   ],
+   "office": "台北",
+   "timezone": "Asia/Taipei",
+   "work_hours": [
+    "09:00",
+    "18:00"
+   ],
+   "work_days": "週一到週五（當地）"
+  },
+  {
+   "person_id": "bob",
+   "name": "Bob 李柏翰",
+   "aliases": [
+    "Bob",
+    "柏翰",
+    "李柏翰"
+   ],
+   "office": "台北",
+   "timezone": "Asia/Taipei",
+   "work_hours": [
+    "09:00",
+    "18:00"
+   ],
+   "work_days": "週一到週五（當地）"
+  },
+  {
+   "person_id": "carol",
+   "name": "Carol 張嘉玲",
+   "aliases": [
+    "Carol",
+    "嘉玲",
+    "張嘉玲"
+   ],
+   "office": "台北",
+   "timezone": "Asia/Taipei",
+   "work_hours": [
+    "09:00",
+    "18:00"
+   ],
+   "work_days": "週一到週五（當地）"
+  },
+  {
+   "person_id": "david",
+   "name": "David 陳志偉",
+   "aliases": [
+    "David",
+    "志偉",
+    "陳志偉",
+    "小陳"
+   ],
+   "office": "台北",
+   "timezone": "Asia/Taipei",
+   "work_hours": [
+    "09:00",
+    "18:00"
+   ],
+   "work_days": "週一到週五（當地）"
+  },
+  {
+   "person_id": "grace",
+   "name": "Grace 陳怡君",
+   "aliases": [
+    "Grace",
+    "怡君",
+    "陳怡君",
+    "小陳"
+   ],
+   "office": "台北",
+   "timezone": "Asia/Taipei",
+   "work_hours": [
+    "09:00",
+    "18:00"
+   ],
+   "work_days": "週一到週五（當地）"
+  },
+  {
+   "person_id": "ken_lin",
+   "name": "Ken 林建宏",
+   "aliases": [
+    "Ken",
+    "建宏",
+    "林建宏"
+   ],
+   "office": "台北",
+   "timezone": "Asia/Taipei",
+   "work_hours": [
+    "09:00",
+    "18:00"
+   ],
+   "work_days": "週一到週五（當地）"
+  },
+  {
+   "person_id": "iris",
+   "name": "Iris 吳佩珊",
+   "aliases": [
+    "Iris",
+    "佩珊",
+    "吳佩珊"
+   ],
+   "office": "台北",
+   "timezone": "Asia/Taipei",
+   "work_hours": [
+    "09:00",
+    "18:00"
+   ],
+   "work_days": "週一到週五（當地）"
+  },
+  {
+   "person_id": "henry",
+   "name": "Henry 周宏宇",
+   "aliases": [
+    "Henry",
+    "宏宇",
+    "周宏宇"
+   ],
+   "office": "台北",
+   "timezone": "Asia/Taipei",
+   "work_hours": [
+    "09:00",
+    "18:00"
+   ],
+   "work_days": "週一到週五（當地）"
+  },
+  {
+   "person_id": "ken_sato",
+   "name": "佐藤健 Ken Sato",
+   "aliases": [
+    "Ken",
+    "佐藤",
+    "佐藤健",
+    "Sato"
+   ],
+   "office": "東京",
+   "timezone": "Asia/Tokyo",
+   "work_hours": [
+    "09:00",
+    "18:00"
+   ],
+   "work_days": "週一到週五（當地）"
+  },
+  {
+   "person_id": "yumi",
+   "name": "高橋由美 Yumi Takahashi",
+   "aliases": [
+    "Yumi",
+    "由美",
+    "高橋",
+    "高橋由美"
+   ],
+   "office": "東京",
+   "timezone": "Asia/Tokyo",
+   "work_hours": [
+    "09:00",
+    "18:00"
+   ],
+   "work_days": "週一到週五（當地）"
+  },
+  {
+   "person_id": "minji",
+   "name": "朴敏智 Min-ji Park",
+   "aliases": [
+    "Min-ji",
+    "敏智",
+    "朴敏智",
+    "Park"
+   ],
+   "office": "首爾",
+   "timezone": "Asia/Seoul",
+   "work_hours": [
+    "09:00",
+    "18:00"
+   ],
+   "work_days": "週一到週五（當地）"
+  },
+  {
+   "person_id": "emma",
+   "name": "Emma Clarke",
+   "aliases": [
+    "Emma",
+    "Clarke"
+   ],
+   "office": "倫敦",
+   "timezone": "Europe/London",
+   "work_hours": [
+    "08:00",
+    "17:00"
+   ],
+   "work_days": "週一到週五（當地）"
+  },
+  {
+   "person_id": "oliver",
+   "name": "Oliver Hughes",
+   "aliases": [
+    "Oliver",
+    "Hughes"
+   ],
+   "office": "倫敦",
+   "timezone": "Europe/London",
+   "work_hours": [
+    "09:00",
+    "18:00"
+   ],
+   "work_days": "週一到週五（當地）"
+  },
+  {
+   "person_id": "jake",
+   "name": "Jake Miller",
+   "aliases": [
+    "Jake",
+    "Miller"
+   ],
+   "office": "紐約",
+   "timezone": "America/New_York",
+   "work_hours": [
+    "09:00",
+    "18:00"
+   ],
+   "work_days": "週一到週五（當地）"
+  },
+  {
+   "person_id": "priya",
+   "name": "Priya Shah",
+   "aliases": [
+    "Priya",
+    "Shah"
+   ],
+   "office": "紐約",
+   "timezone": "America/New_York",
+   "work_hours": [
+    "08:00",
+    "17:00"
+   ],
+   "work_days": "週一到週五（當地）"
+  }
+ ]
+}

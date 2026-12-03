@@ -1,0 +1,87 @@
+{
+ "run": "runs/ch20_coldread/round2",
+ "created": "2026-12-03",
+ "started": "2026-12-03T01:14:42+08:00",
+ "recipe": "P",
+ "model": "claude-opus-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "command": "claude -p \"$(cat prompt.md)\" --model claude-opus-5-5 --setting-sources project --strict-mcp-config --no-session-persistence --max-turns 12 --output-format json --tools Read --permission-mode acceptEdits --allowedTools \"Bash(uv run python scripts/*)\" < /dev/null > output.json",
+ "max_turns": 12,
+ "tools": "Read",
+ "permission_mode": "acceptEdits",
+ "allowed_tools": "Bash(uv run python scripts/*)",
+ "inputs": [
+  {
+   "lab_path": "artifacts/prd.md",
+   "as": "prd.md",
+   "sha256": "1fb9be7170964096bf09c503cbbe23beac72a9691d8f964437839205e3b68131"
+  },
+  {
+   "lab_path": "artifacts/acceptance.md",
+   "as": "acceptance.md",
+   "sha256": "95fae50089b3998079f90c388f2b968f053d2387242077c9558a790a0fc97a21"
+  },
+  {
+   "lab_path": "artifacts/metrics.md",
+   "as": "metrics.md",
+   "sha256": "1bbe4af43cfee950f88c0f1c62e7a6cf7bd8e3bd6841eb018e7c16eb2795bb06"
+  },
+  {
+   "lab_path": "artifacts/events.md",
+   "as": "events.md",
+   "sha256": "e135e6ad6e3eb62b1eb671eae4057f7cfadfdf71079698416e419ecdc6b4d333"
+  }
+ ],
+ "n_calls": 1,
+ "workdir_files_after": [
+  "acceptance.md",
+  "events.md",
+  "metrics.md",
+  "prd.md"
+ ],
+ "workdir_saved": [],
+ "result": {
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 5,
+  "duration_ms": 107520,
+  "total_cost_usd": 0.5820615,
+  "input_tokens": 52413,
+  "output_tokens": 10616,
+  "permission_denials": 0,
+  "result_chars": 5121
+ },
+ "validation_problems": [],
+ "files": {
+  "prompt.md": "當次送出的任務文字（-p 的內容；沒有放進工作目錄）",
+  "command.sh": "當次指令",
+  "output.json": "claude -p 的原始 JSON 輸出（凍結）",
+  "result.md": "output.json 的 result 欄位原文，未修改",
+  "workdir_after/": "Claude 在工作目錄新寫或改過的檔案（原樣凍結）"
+ },
+ "note": "Ch 20 冷讀第二輪：同一份任務文字，全新 context；prd.md 是依第一輪修過的版本（artifacts/prd.md 當時的內容，sha 見 inputs），acceptance.md 也改了四處（見 artifacts/cold-read-log.md）；metrics.md、events.md 和第一輪一字不差。",
+ "input_snapshots": [
+  {
+   "as": "prd.md",
+   "snapshot": "artifacts/prd-r2.md",
+   "sha256_matches": true
+  },
+  {
+   "as": "acceptance.md",
+   "snapshot": "artifacts/acceptance.md",
+   "sha256_matches": true
+  },
+  {
+   "as": "metrics.md",
+   "snapshot": "artifacts/metrics.md",
+   "sha256_matches": true
+  },
+  {
+   "as": "events.md",
+   "snapshot": "artifacts/events.md",
+   "sha256_matches": true
+  }
+ ],
+ "input_snapshots_note": "2026-12-03 事後補記（輸出未改）：inputs 的 lab_path 是當時複製的來源，之後那個檔又改過；當次實際讀到的內容存在 snapshot 指的檔案，sha256 和 inputs 的一致。",
+ "snapshot_note": "input_snapshots 的 sha256_matches 是凍結當時的核對結果。之後 artifacts/events.md（2026-12-03 末尾加「待加：請求失敗事件」節）與 artifacts/acceptance.md（示範一、二兩處更正）改過，現行檔的 sha 不再等於記錄值；當時讀到的內容以記錄的 sha 為準（acceptance 第一輪有 acceptance-r1.md 快照）"
+}

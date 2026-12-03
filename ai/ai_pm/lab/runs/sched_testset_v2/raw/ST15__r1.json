@@ -1,0 +1,154 @@
+{
+ "duration_api_ms": 8210,
+ "stop_reason": "tool_use",
+ "session_id": "d218e24f-6271-4fe4-b997-a57c46844ace",
+ "total_cost_usd": 0.0019424800000000001,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 3477,
+  "cache_read_input_tokens": 5348,
+  "output_tokens": 1353,
+  "output_tokens_details": {
+   "thinking_tokens": 752
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 3477,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1353,
+    "cache_read_input_tokens": 5348,
+    "cache_creation_input_tokens": 3477,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 3477
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3526,
+   "outputTokens": 1682,
+   "cacheReadInputTokens": 5348,
+   "cacheCreationInputTokens": 3477,
+   "webSearchRequests": 0,
+   "costUSD": 0.0019424800000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1058,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 3477,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-04\",\"start\":\"09:00\",\"end\":\"09:30\",\"room\":\"Taipei\",\"online\":false},{\"date\":\"2026-12-04\",\"start\":\"12:00\",\"end\":\"12:30\",\"room\":\"Taipei\",\"online\":false},{\"date\":\"2026-12-04\",\"start\":\"17:00\",\"end\":\"17:30\",\"room\":\"Taipei\",\"online\":false}],\"query\":{\"duration_min\":30,\"default_duration\":true,\"date_from\":\"2026-12-04\",\"date_to\":\"2026-12-04\",\"not_before\":null,\"not_after\":null,\"onsite\":3,\"needs\":[],\"hours_override\":[]},\"attendees\":[\"alice\",\"bob\",\"iris\"],\"assumptions\":[\"「這禮拜五」指 2026-12-04（五），日期範圍只看這一天\",\"未指定時長，先抓 30 分鐘（預設值）\",\"與會者 3 人都在台北現場，會議室需容量 ≥ 3，不需視訊設備\",\"與會者為 alice、Bob、Iris，皆為名錄內人員\"],\"question\":\"\",\"reply\":\"這禮拜五（12/04）跟 Iris、Bob 可以排 09:00–09:30、12:00–12:30 或 17:00–17:30，都在台北 Taipei 會議室；先抓 30 分鐘。三人都在台北現場，所以不需要線上連結。\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-04",
+    "start": "09:00",
+    "end": "09:30",
+    "room": "Taipei",
+    "online": false
+   },
+   {
+    "date": "2026-12-04",
+    "start": "12:00",
+    "end": "12:30",
+    "room": "Taipei",
+    "online": false
+   },
+   {
+    "date": "2026-12-04",
+    "start": "17:00",
+    "end": "17:30",
+    "room": "Taipei",
+    "online": false
+   }
+  ],
+  "query": {
+   "duration_min": 30,
+   "default_duration": true,
+   "date_from": "2026-12-04",
+   "date_to": "2026-12-04",
+   "not_before": null,
+   "not_after": null,
+   "onsite": 3,
+   "needs": [],
+   "hours_override": []
+  },
+  "attendees": [
+   "alice",
+   "bob",
+   "iris"
+  ],
+  "assumptions": [
+   "「這禮拜五」指 2026-12-04（五），日期範圍只看這一天",
+   "未指定時長，先抓 30 分鐘（預設值）",
+   "與會者 3 人都在台北現場，會議室需容量 ≥ 3，不需視訊設備",
+   "與會者為 alice、Bob、Iris，皆為名錄內人員"
+  ],
+  "question": "",
+  "reply": "這禮拜五（12/04）跟 Iris、Bob 可以排 09:00–09:30、12:00–12:30 或 17:00–17:30，都在台北 Taipei 會議室；先抓 30 分鐘。三人都在台北現場，所以不需要線上連結。"
+ },
+ "ttft_ms": 4463,
+ "type": "result",
+ "duration_ms": 6477,
+ "uuid": "ac053dfd-21e3-4df0-832a-4d62920d29a1",
+ "ttft_stream_ms": 1196,
+ "time_to_request_ms": 264,
+ "first_content_frame_ms": 1196,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

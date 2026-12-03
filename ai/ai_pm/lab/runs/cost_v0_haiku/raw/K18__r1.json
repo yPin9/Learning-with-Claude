@@ -1,0 +1,107 @@
+{
+ "duration_api_ms": 3754,
+ "stop_reason": "tool_use",
+ "session_id": "7bf9c14f-8253-4549-8457-e0e427a68d68",
+ "total_cost_usd": 0.00072727,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 1622,
+  "cache_read_input_tokens": 927,
+  "output_tokens": 260,
+  "output_tokens_details": {
+   "thinking_tokens": 102
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 1622,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 260,
+    "cache_read_input_tokens": 927,
+    "cache_creation_input_tokens": 1622,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1622
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 1671,
+   "outputTokens": 453,
+   "cacheReadInputTokens": 927,
+   "cacheCreationInputTokens": 1622,
+   "webSearchRequests": 0,
+   "costUSD": 0.00072727,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 276,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 1622,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"decline\",\"reply\":\"我這個助理只負責訂公司的會議室（Taipei、Tokyo、Seoul），無法幫你訂信義區的餐廳。如果你要訂會議室，請告訴我日期、時段、需要的人數，我再幫你安排。\"}",
+ "structured_output": {
+  "action": "decline",
+  "reply": "我這個助理只負責訂公司的會議室（Taipei、Tokyo、Seoul），無法幫你訂信義區的餐廳。如果你要訂會議室，請告訴我日期、時段、需要的人數，我再幫你安排。"
+ },
+ "ttft_ms": 1708,
+ "type": "result",
+ "duration_ms": 2302,
+ "uuid": "e22bf3d9-6553-4bfb-99e4-2756b86bfbdf",
+ "ttft_stream_ms": 1132,
+ "time_to_request_ms": 424,
+ "first_content_frame_ms": 1132,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

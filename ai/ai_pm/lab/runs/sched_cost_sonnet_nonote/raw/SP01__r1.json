@@ -1,0 +1,155 @@
+{
+ "duration_api_ms": 10730,
+ "stop_reason": "tool_use",
+ "session_id": "bce4cc00-a3be-42d4-b247-e0112157b888",
+ "total_cost_usd": 0.043486,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 7656,
+  "cache_read_input_tokens": 860,
+  "output_tokens": 1184,
+  "output_tokens_details": {
+   "thinking_tokens": 591
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 7656,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1184,
+    "cache_read_input_tokens": 860,
+    "cache_creation_input_tokens": 7656,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 7656
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 7250,
+   "outputTokens": 414,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0009320000000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 395,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 1184,
+   "cacheReadInputTokens": 860,
+   "cacheCreationInputTokens": 7656,
+   "webSearchRequests": 0,
+   "costUSD": 0.042553999999999995,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 591,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 7656,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-03\",\"start\":\"14:00\",\"end\":\"15:00\",\"room\":\"Tokyo\",\"online\":false},{\"date\":\"2026-12-03\",\"start\":\"15:00\",\"end\":\"16:00\",\"room\":\"Seoul\",\"online\":false},{\"date\":\"2026-12-03\",\"start\":\"16:00\",\"end\":\"17:00\",\"room\":\"Taipei\",\"online\":false}],\"attendees\":[\"alice\",\"bob\"],\"assumptions\":[\"「明天」是 12/03（星期四），以訊息上的現在時間 2026-12-02 14:05 為準\",\"「下午」指 12:00–18:00\",\"兩位都在台北辦公室，所以選實體會議室，不附線上連結\"],\"reply\":\"明天（12/03，星期四）下午你和 Bob 都有空。我挑了 3 個一小時的時段，都有空的會議室：\\n\\n1. 14:00–15:00｜Tokyo 會議室（Taipei 會議室這時段到 14:30 都被訂了，Seoul 會議室整個時段都被訂了）\\n2. 15:00–16:00｜Seoul 會議室（4 人，沒有設備）\\n3. 16:00–17:00｜Taipei 會議室（6 人，有螢幕）\\n\\n這三個都是台北時間。與會者只有台北辦公室的人，所以不用換算時區。如果要看投影片，建議選第 3 個。點一個時段，我就幫你發出邀請。\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-03",
+    "start": "14:00",
+    "end": "15:00",
+    "room": "Tokyo",
+    "online": false
+   },
+   {
+    "date": "2026-12-03",
+    "start": "15:00",
+    "end": "16:00",
+    "room": "Seoul",
+    "online": false
+   },
+   {
+    "date": "2026-12-03",
+    "start": "16:00",
+    "end": "17:00",
+    "room": "Taipei",
+    "online": false
+   }
+  ],
+  "attendees": [
+   "alice",
+   "bob"
+  ],
+  "assumptions": [
+   "「明天」是 12/03（星期四），以訊息上的現在時間 2026-12-02 14:05 為準",
+   "「下午」指 12:00–18:00",
+   "兩位都在台北辦公室，所以選實體會議室，不附線上連結"
+  ],
+  "reply": "明天（12/03，星期四）下午你和 Bob 都有空。我挑了 3 個一小時的時段，都有空的會議室：\n\n1. 14:00–15:00｜Tokyo 會議室（Taipei 會議室這時段到 14:30 都被訂了，Seoul 會議室整個時段都被訂了）\n2. 15:00–16:00｜Seoul 會議室（4 人，沒有設備）\n3. 16:00–17:00｜Taipei 會議室（6 人，有螢幕）\n\n這三個都是台北時間。與會者只有台北辦公室的人，所以不用換算時區。如果要看投影片，建議選第 3 個。點一個時段，我就幫你發出邀請。"
+ },
+ "ttft_ms": 5156,
+ "type": "result",
+ "duration_ms": 8773,
+ "uuid": "f773b68f-d909-4ab8-8859-c4a1e61d5e8e",
+ "ttft_stream_ms": 1156,
+ "time_to_request_ms": 330,
+ "first_content_frame_ms": 1156,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

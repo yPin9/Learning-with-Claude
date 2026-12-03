@@ -1,0 +1,133 @@
+{
+ "duration_api_ms": 7366,
+ "stop_reason": "tool_use",
+ "session_id": "6c06688f-54c3-4ca3-ac31-deec829162f7",
+ "total_cost_usd": 0.0135156,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 1601,
+  "cache_read_input_tokens": 927,
+  "output_tokens": 668,
+  "output_tokens_details": {
+   "thinking_tokens": 223
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 1601,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 668,
+    "cache_read_input_tokens": 927,
+    "cache_creation_input_tokens": 1601,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1601
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 1669,
+   "outputTokens": 336,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.00033489999999999995,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 310,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 668,
+   "cacheReadInputTokens": 927,
+   "cacheCreationInputTokens": 1601,
+   "webSearchRequests": 0,
+   "costUSD": 0.0131807,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 223,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 1601,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"propose\",\"reply\":\"我建議把 Bob 12/15 的 Taipei 預約從 10:00–11:00 改到 14:00–15:00。那天下午 Taipei 都沒人訂，所以要換其他時段也可以。\",\"date\":\"2026-12-15\",\"start\":\"14:00\",\"end\":\"15:00\",\"room\":\"Taipei\",\"assumptions\":[\"這是改原本的預約（Bob 12/15 Taipei 10:00–11:00），不是另外加一筆。改好後，原本早上的時段就會空出來。\",\"會議長度跟原本一樣是 1 小時。\",\"「下午」沒有指定幾點，先排 14:00。那天 Taipei 沒有其他預約，下午 13:00–19:00 之間任一個 1 小時都不會撞到。\",\"會議室一樣用 Taipei，人數沿用原本的預約，所以沒有另外填。\"]}",
+ "structured_output": {
+  "action": "propose",
+  "reply": "我建議把 Bob 12/15 的 Taipei 預約從 10:00–11:00 改到 14:00–15:00。那天下午 Taipei 都沒人訂，所以要換其他時段也可以。",
+  "date": "2026-12-15",
+  "start": "14:00",
+  "end": "15:00",
+  "room": "Taipei",
+  "assumptions": [
+   "這是改原本的預約（Bob 12/15 Taipei 10:00–11:00），不是另外加一筆。改好後，原本早上的時段就會空出來。",
+   "會議長度跟原本一樣是 1 小時。",
+   "「下午」沒有指定幾點，先排 14:00。那天 Taipei 沒有其他預約，下午 13:00–19:00 之間任一個 1 小時都不會撞到。",
+   "會議室一樣用 Taipei，人數沿用原本的預約，所以沒有另外填。"
+  ]
+ },
+ "ttft_ms": 2581,
+ "type": "result",
+ "duration_ms": 5420,
+ "uuid": "b2dfac2f-1e67-4acd-b98f-ef30bc005e6b",
+ "ttft_stream_ms": 960,
+ "time_to_request_ms": 418,
+ "first_content_frame_ms": 960,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

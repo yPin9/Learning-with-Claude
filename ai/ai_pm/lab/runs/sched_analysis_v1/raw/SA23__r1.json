@@ -1,0 +1,151 @@
+{
+ "duration_api_ms": 17080,
+ "stop_reason": "tool_use",
+ "session_id": "c1d3e573-69dd-493a-9de3-da4be67c3ba7",
+ "total_cost_usd": 0.00293021,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 3425,
+  "cache_read_input_tokens": 4581,
+  "output_tokens": 3324,
+  "output_tokens_details": {
+   "thinking_tokens": 2675
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 3425,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3324,
+    "cache_read_input_tokens": 4581,
+    "cache_creation_input_tokens": 3425,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 3425
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3474,
+   "outputTokens": 3704,
+   "cacheReadInputTokens": 4581,
+   "cacheCreationInputTokens": 3425,
+   "webSearchRequests": 0,
+   "costUSD": 0.00293021,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 3039,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 3425,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-09\",\"start\":\"09:30\",\"end\":\"11:00\",\"room\":\"Tokyo\",\"online\":true},{\"date\":\"2026-12-09\",\"start\":\"11:00\",\"end\":\"12:30\",\"room\":\"Tokyo\",\"online\":true}],\"attendees\":[\"alice\",\"bob\",\"iris\",\"henry\"],\"query\":{\"duration_min\":90,\"default_duration\":false,\"date_from\":\"2026-12-07\",\"date_to\":\"2026-12-11\",\"not_before\":null,\"not_after\":null,\"onsite\":4,\"needs\":[\"video\"],\"hours_override\":[]},\"assumptions\":[\"「下週」指 2026-12-07（一）到 2026-12-11（五）。\",\"台北現場 4 人（alice、Bob、Iris、Henry），9 位客戶從外面連線，因此需要視訊設備。\",\"外部參加者 9 人（空檔未確認）。\",\"Taipei 會議室沒有視訊設備、Seoul 會議室沒有設備，都不符合條件，只能用 Tokyo 會議室（12 人、視訊與白板）。\",\"下週五（12/11）沒有任何可行區段。\"],\"question\":\"\",\"reply\":\"下週只有 12/09（三）上午有一段能放下 90 分鐘、又有視訊設備的會議室（Tokyo 會議室），可以選 09:30–11:00 或 11:00–12:30（台北時間）。9 位客戶從外面連線，他們的空檔系統看不到，請另外跟客戶確認時間。\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-09",
+    "start": "09:30",
+    "end": "11:00",
+    "room": "Tokyo",
+    "online": true
+   },
+   {
+    "date": "2026-12-09",
+    "start": "11:00",
+    "end": "12:30",
+    "room": "Tokyo",
+    "online": true
+   }
+  ],
+  "attendees": [
+   "alice",
+   "bob",
+   "iris",
+   "henry"
+  ],
+  "query": {
+   "duration_min": 90,
+   "default_duration": false,
+   "date_from": "2026-12-07",
+   "date_to": "2026-12-11",
+   "not_before": null,
+   "not_after": null,
+   "onsite": 4,
+   "needs": [
+    "video"
+   ],
+   "hours_override": []
+  },
+  "assumptions": [
+   "「下週」指 2026-12-07（一）到 2026-12-11（五）。",
+   "台北現場 4 人（alice、Bob、Iris、Henry），9 位客戶從外面連線，因此需要視訊設備。",
+   "外部參加者 9 人（空檔未確認）。",
+   "Taipei 會議室沒有視訊設備、Seoul 會議室沒有設備，都不符合條件，只能用 Tokyo 會議室（12 人、視訊與白板）。",
+   "下週五（12/11）沒有任何可行區段。"
+  ],
+  "question": "",
+  "reply": "下週只有 12/09（三）上午有一段能放下 90 分鐘、又有視訊設備的會議室（Tokyo 會議室），可以選 09:30–11:00 或 11:00–12:30（台北時間）。9 位客戶從外面連線，他們的空檔系統看不到，請另外跟客戶確認時間。"
+ },
+ "ttft_ms": 12855,
+ "type": "result",
+ "duration_ms": 14834,
+ "uuid": "c8da50d9-916d-4559-a569-985f236ad1b5",
+ "ttft_stream_ms": 1086,
+ "time_to_request_ms": 214,
+ "first_content_frame_ms": 1086,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

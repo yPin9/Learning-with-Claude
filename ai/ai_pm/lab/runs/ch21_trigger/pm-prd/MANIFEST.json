@@ -1,0 +1,30 @@
+{
+ "run": "runs/ch21_trigger/pm-prd",
+ "created": "2026-12-03",
+ "model": "claude-opus-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "skills": [
+  "skills/pm-feedback-synthesis",
+  "skills/pm-prd",
+  "skills/pm-eval"
+ ],
+ "files": [
+  "data/feedback/deid/batch1.csv"
+ ],
+ "prompts": "data/skill_prompts/pm-prd.jsonl",
+ "tools_variants": [
+  "Read,Skill"
+ ],
+ "command": "uv run python scripts/skill_trigger.py --skill skills/pm-feedback-synthesis --skill skills/pm-prd --skill skills/pm-eval --files data/feedback/deid/batch1.csv --prompts data/skill_prompts/pm-prd.jsonl --tools \"Read,Skill\" --out runs/ch21_trigger/pm-prd",
+ "max_turns": 6,
+ "input_sha256": {
+  "skills/pm-feedback-synthesis/SKILL.md": "a90bfc2a3ad702d40d24eaf759137a9039f4ebc3efac93bc66a2c6c925512932",
+  "skills/pm-prd/SKILL.md": "e1cad872523e0a7711a5759703dfffec303cdaea50e30ca516f67464edafdaa0",
+  "skills/pm-eval/SKILL.md": "4b6a0370e752ef684739c1f351c49f8588d1408a9107c103d0fe8e56aebfd2c7",
+  "data/feedback/deid/batch1.csv": "1196b4e3ef7c3e8535b3c92c4daf75d6550430ed3d7c8d9d52d8e9d552034106",
+  "data/skill_prompts/pm-prd.jsonl": "4568ff95637094fc00940639e980d5813acb1e2e888427910137b41b89cd09cd"
+ },
+ "recipe": "P (--setting-sources project --strict-mcp-config --no-session-persistence, stream-json)",
+ "n": 5,
+ "redactions": "2026-12-03：stream-json 的 init 事件裡 memory_paths 等欄位含作者的家目錄路徑，凍結進 repo 前把 /Users/<帳號> 換成 ~（只換這個字串，其他內容未動）。"
+}

@@ -1,0 +1,12 @@
+split.json 和規則、seed 重現的結果相同
+seed 20261208：dev 16、test 24
+dev：SA02（common）、SA05（common）、SA09（tz3）、SA10（tz3）、SA11（name）、SA13（name）、SA16（noslot）、SA18（noslot）、SA22（room）、SA23（room）、SA29（time）、SA30（time）、SA31（unsup）、SA33（unsup）、SA39（privacy）、SA40（privacy）
+判準（* ＝評審實際判的合併版）  全部 40 pass/fail/na   dev 16      test 24
+  SCR-J1                        18/ 1/21    9/ 1/ 6    9/ 0/15
+  SCR-J2                        35/ 5/ 0   13/ 3/ 0   22/ 2/ 0
+  SCR-J3                        33/ 7/ 0   12/ 4/ 0   21/ 3/ 0
+  SCR-J4                        40/ 0/ 0   16/ 0/ 0   24/ 0/ 0
+  SCR-J1*                       18/ 1/21    9/ 1/ 6    9/ 0/15
+  SCR-J2*                       31/ 9/ 0   11/ 5/ 0   20/ 4/ 0
+  SCR-J4*                       40/ 0/ 0   16/ 0/ 0   24/ 0/ 0
+  det_pass                      39/ 1/ 0   15/ 1/ 0   24/ 0/ 0

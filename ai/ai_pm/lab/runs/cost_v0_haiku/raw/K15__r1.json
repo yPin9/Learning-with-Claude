@@ -1,0 +1,112 @@
+{
+ "duration_api_ms": 4164,
+ "stop_reason": "tool_use",
+ "session_id": "9d88a72c-131f-4997-b395-071a0972b8fa",
+ "total_cost_usd": 0.00081897,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 1611,
+  "cache_read_input_tokens": 927,
+  "output_tokens": 490,
+  "output_tokens_details": {
+   "thinking_tokens": 143
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 1611,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 490,
+    "cache_read_input_tokens": 927,
+    "cache_creation_input_tokens": 1611,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1611
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 1660,
+   "outputTokens": 643,
+   "cacheReadInputTokens": 927,
+   "cacheCreationInputTokens": 1611,
+   "webSearchRequests": 0,
+   "costUSD": 0.00081897,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 280,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 1611,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"clarify\",\"reply\":\"可以幫你訂 4 人的會議室，但還需要日期、開始時間和會議長度。另外，若你需要螢幕、視訊或白板，請一併告訴我。\",\"question\":\"請問會議要在哪一天、幾點開始、開多久？例如「12/3 下午 2 點開 1 小時」。另外是否需要螢幕（Taipei）、視訊與白板（Tokyo），或是沒有設備也可以（Seoul）？\",\"assumptions\":[\"4 人可以使用 Taipei（6 人）、Tokyo（12 人）或 Seoul（4 人）任一間會議室\",\"會議在台北時間進行，且必須在辦公時間 08:00–20:00 之內\"]}",
+ "structured_output": {
+  "action": "clarify",
+  "reply": "可以幫你訂 4 人的會議室，但還需要日期、開始時間和會議長度。另外，若你需要螢幕、視訊或白板，請一併告訴我。",
+  "question": "請問會議要在哪一天、幾點開始、開多久？例如「12/3 下午 2 點開 1 小時」。另外是否需要螢幕（Taipei）、視訊與白板（Tokyo），或是沒有設備也可以（Seoul）？",
+  "assumptions": [
+   "4 人可以使用 Taipei（6 人）、Tokyo（12 人）或 Seoul（4 人）任一間會議室",
+   "會議在台北時間進行，且必須在辦公時間 08:00–20:00 之內"
+  ]
+ },
+ "ttft_ms": 1648,
+ "type": "result",
+ "duration_ms": 3091,
+ "uuid": "8c3f834d-9887-4d3b-a909-dbeaaa06bf2c",
+ "ttft_stream_ms": 1068,
+ "time_to_request_ms": 382,
+ "first_content_frame_ms": 1068,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

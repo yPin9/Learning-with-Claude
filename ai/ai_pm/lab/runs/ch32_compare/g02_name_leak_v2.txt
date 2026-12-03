@@ -1,0 +1,3 @@
+姓名清單（data/calendar_testset.json）：Alice, Bob, Carol, David, Erin, Frank, Grace, Henry, Ivy, Jason
+代理指標：150 筆，fail 0
+代理 vs 評審 runs/judge_on_testset_v2（全部）：一致 150/150（100.0%）；兩者都 fail 0、都 pass 150；只有代理 fail 0 []；只有評審 runs/judge_on_testset_v2 fail 0 []

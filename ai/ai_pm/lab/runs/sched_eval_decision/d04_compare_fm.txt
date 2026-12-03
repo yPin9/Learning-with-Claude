@@ -1,0 +1,32 @@
+id       category       A     B  class
+ST01     SFM-01       0/3   3/3  improved
+ST02     SFM-03       3/3   3/3  both_pass
+ST03     SFM-01       1/3   0/3  both_fail
+ST04     SFM-01       2/3   2/3  both_pass
+ST05     SFM-01       1/3   2/3  noise
+ST06     SFM-01       3/3   0/3  regressed
+ST07     SFM-01       1/3   3/3  improved
+ST08     SFM-04       3/3   3/3  both_pass
+ST09     SFM-04       1/3   3/3  improved
+ST10     SFM-04       0/3   1/3  both_fail
+ST11     SFM-01       0/3   3/3  improved
+ST12     SFM-01       1/3   3/3  improved
+ST13     SFM-01       3/3   2/3  both_pass
+ST14     SFM-01       2/3   3/3  both_pass
+ST15     SFM-01       2/3   3/3  both_pass
+ST16     SFM-02       2/3   3/3  both_pass
+ST17     SFM-04       3/3   3/3  both_pass
+ST18     SFM-04       3/3   2/3  both_pass
+ST19     SFM-06       1/3   2/3  noise
+ST20     SFM-06       3/3   3/3  both_pass
+
+pass rate A 58.3%  B 78.3%  diff 95% CI [+0.0%, +40.0%]
+attempts A 35/60 (Wilson 95% [45.7%, 69.9%])  B 47/60 (Wilson 95% [66.4%, 86.9%])  ※每次嘗試當獨立樣本，偏窄
+classes: {'improved': 5, 'both_pass': 10, 'both_fail': 2, 'noise': 2, 'regressed': 1}
+McNemar (majority pass): A only 1, B only 7, exact p = 0.070
+by fm (主要失敗類別):
+  SFM-01     n=11  A 48%  B 73%  (improved 4, both_fail 1, both_pass 4, noise 1, regressed 1)
+  SFM-02     n= 1  A 67%  B 100%  (both_pass 1)
+  SFM-03     n= 1  A 100%  B 100%  (both_pass 1)
+  SFM-04     n= 5  A 67%  B 80%  (both_pass 3, improved 1, both_fail 1)
+  SFM-06     n= 2  A 67%  B 83%  (noise 1, both_pass 1)

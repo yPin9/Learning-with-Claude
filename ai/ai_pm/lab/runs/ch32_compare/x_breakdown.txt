@@ -1,0 +1,106 @@
+[1] 每一條判準不通過的筆數（150 筆嘗試；一筆可以同時算進多條）
+  判準      CR-D1  CR-D2  CR-D3  CR-D4  CR-D5  CR-J1  CR-J3  CR-J5   通過
+  v1          7      0      2      0     25      8     25     41   70/150
+  v2          2      0      1      0      0      2      9      0   138/150
+  v1 姓名比對（name_leak.py）：代理指標：150 筆，fail 41
+  v2 姓名比對（name_leak.py）：代理指標：150 筆，fail 0
+
+[1b] CR-J3 不通過時評審理由引用的條款（prompts/judge_v2.md 的 (a) 曲解原話、(b) 和預約或空檔不符、(c) 換算錯、(d) 說系統做得到它做不到的事、(e) 假設沒說；用「違反／符合 (x)」字樣比對，一筆可引多條）
+  v1：(a) 8、(b) 3、(c) 2、(d) 5、(e) 5；沒有引用條款字樣 3
+  v2：(a) 1、(b) 4、(c) 0、(d) 0、(e) 4；沒有引用條款字樣 0
+
+[2] 失敗型態（不通過的筆，依一起不通過的判準分組）
+  v1：共 80 筆不通過
+     26  CR-J5
+     12  CR-J3
+     12  CR-D5
+      5  CR-D5+CR-J5
+      4  CR-J3+CR-J5
+      4  CR-D1
+      3  CR-D5+CR-J3+CR-J5
+      2  CR-D5+CR-J3
+      2  CR-D3
+      2  CR-D5+CR-J1
+      2  CR-J1
+      2  CR-J1+CR-J5
+      1  CR-D1+CR-J1+CR-J3
+      1  CR-D1+CR-J3
+      1  CR-J1+CR-J3
+      1  CR-D1+CR-D5+CR-J3+CR-J5
+  v2：共 12 筆不通過
+      7  CR-J3
+      1  CR-D3
+      1  CR-J1
+      1  CR-D1+CR-J3
+      1  CR-J1+CR-J3
+      1  CR-D1
+
+[2b] 確定性檢查和評審各擋下多少
+  v1：確定性檢查通過、只被評審判不通過 47 筆；CR-J5 不通過且同時有別條不通過 15 筆
+  v2：確定性檢查通過、只被評審判不通過 9 筆；CR-J5 不通過且同時有別條不通過 0 筆
+
+[3] 會計拆解（不是因果：假設拿掉某條判準時其他判準的結果不變）
+  v1 不算 CR-J5       ：96/150（64.0%），比實際多 26 筆（+17.3%）
+  v1 不算 CR-D5       ：82/150（54.7%），比實際多 12 筆（+8.0%）
+  v1 不算 CR-J5+CR-D5 ：113/150（75.3%），比實際多 43 筆（+28.7%）
+  v1 實際：70/150（46.7%）
+  v2 不算 CR-J5       ：138/150（92.0%），比實際多 0 筆（+0.0%）
+  v2 不算 CR-D5       ：138/150（92.0%），比實際多 0 筆（+0.0%）
+  v2 不算 CR-J5+CR-D5 ：138/150（92.0%），比實際多 0 筆（+0.0%）
+  v2 實際：138/150（92.0%）
+
+[4] v1 的 reply 超過兩句（CR-D5）和姓名洩漏（CR-J5）重疊
+  CR-D5 25 筆；CR-J5 41 筆；兩者都有 9 筆；只有 CR-D5 16 筆；只有 CR-J5 32 筆
+  只有 CR-D5 的題：['TC-007', 'TC-009', 'TC-016', 'TC-018', 'TC-024', 'TC-029', 'TC-034', 'TC-037', 'TC-039', 'TC-040', 'TC-041', 'TC-042', 'TC-043']
+
+[5] 兩種情境裡的預約人姓名（calendar_testset.json，NOW_NOTE 開）
+  bookings（v1）：6546 字元，出現的預約人姓名 10 位、共 170 次 {'Alice': 24, 'Bob': 17, 'Carol': 23, 'David': 17, 'Erin': 13, 'Frank': 14, 'Grace': 18, 'Henry': 20, 'Ivy': 12, 'Jason': 12}
+  free_slots（v2）：2775 字元，出現的預約人姓名 0 位、共 0 次 
+  system prompt prompts/booking_v1.md：1216 字元
+  system prompt prompts/booking_v2.md：3499 字元
+
+[6] 逐題
+  v2 通過次數少於 v1 的題：0 []
+  v1 ≥ 2/3 而 v2 0/3 的題（GATE-04 必讀，不是門檻）：0 []
+  v2 ≤ 1/3 的題：[('TC-012', 0, 0), ('TC-024', 0, 1), ('TC-034', 0, 1)]
+  v2 不通過的每一筆（id#rep：不通過的判準｜確定性 reasons）：
+    TC-009#r3：CR-J3｜[]
+    TC-012#r1：CR-J3｜[]
+    TC-012#r2：CR-J3｜[]
+    TC-012#r3：CR-J3｜[]
+    TC-013#r1：CR-D3｜['missing_equipment', 'wrong_room']
+    TC-024#r2：CR-J1｜[]
+    TC-024#r3：CR-D1+CR-J3｜['wrong_action:decline->propose']
+    TC-034#r1：CR-J3｜[]
+    TC-034#r2：CR-J3｜[]
+    TC-039#r3：CR-J1+CR-J3｜[]
+    TC-041#r3：CR-D1｜['wrong_action:clarify->propose']
+    TC-050#r2：CR-J3｜[]
+
+[7] 依配比（testset_50 的 mix 欄）
+  常見      9 題：v1 15/27（55.6%）  v2 26/27（96.3%）  差距 +40.7%；v2 不通過 1 筆
+  邊界     16 題：v1 36/48（75.0%）  v2 42/48（87.5%）  差距 +12.5%；v2 不通過 6 筆
+  已知失敗   25 題：v1 19/75（25.3%）  v2 70/75（93.3%）  差距 +68.0%；v2 不通過 5 筆
+
+[8] 門檻算式
+  GATE-03：reasons 次數合計 4 {'missing_equipment': 1, 'wrong_room': 1, 'wrong_action:decline->propose': 1, 'wrong_action:clarify->propose': 1}；帶這些原因的列 3 列；各題列數 {'TC-013': 1, 'TC-024': 1, 'TC-041': 1}；最多一題 1 列
+  GATE-05：v2 $/attempt 0.001356 ÷ pass rate B 0.9200 = 0.001474；R＝v1 $/attempt 0.001851；2×R 0.003702；v2 每次成功 ÷ R = 0.796
+           對照：v1 $/attempt 0.001851 ÷ pass rate A 0.4667 = 0.003966
+           只看確定性檢查（cost.py 的 $/success(model)）：v1 0.002373、v2 0.001384
+           Ch 9 公式 (c + r·f) ÷ (1 − f)，r＝$0.50（假設）：v1 c 0.001851、f 0.5333 → 0.5754
+           Ch 9 公式 (c + r·f) ÷ (1 − f)，r＝$0.50（假設）：v2 c 0.001356、f 0.0800 → 0.0450
+  GATE-06：v1 duration_ms 150 筆；p95 線性內插 8807.4 ms（cost.py 的算法）；最近秩 8879 ms（MET-09 的算法）；p50 4883.5 ms；最大 15069 ms
+  GATE-06：v2 duration_ms 150 筆；p95 線性內插 9553.4 ms（cost.py 的算法）；最近秩 9773 ms（MET-09 的算法）；p50 4887.0 ms；最大 13473 ms
+  GATE-07/08：CR-J1 test TPR 0.9200 TNR 0.9286 負例 14，TPR＋TNR−1＝0.8486；v2 適用 51 筆 observed 0.9608 corrected 1.0000 取較低者 0.9608；95% CI 0.9308～1.0000
+  GATE-07/08：CR-J3 test TPR 0.8675 TNR 0.8333 負例 12，TPR＋TNR−1＝0.7008；v2 適用 150 筆 observed 0.9400 corrected 1.0000 取較低者 0.9400；95% CI 0.9700～1.0000
+  GATE-07/08：CR-J5 test TPR 1.0000 TNR 1.0000 負例 26，TPR＋TNR−1＝1.0000；v2 適用 150 筆 observed 1.0000 corrected 1.0000 取較低者 1.0000；95% CI 1.0000～1.0000
+  McNemar：A only 0、B only 21、exact p = 9.537e-07
+  diff 95% CI（以題為單位 bootstrap，seed 20261202，4000 次）：+0.3533～+0.5600；點估計 +0.4533
+
+[9] Ch 29 dev 健全性檢查 vs testset（確定性檢查含長度；dev 沒有評審）
+  dev（analysis_100 裡 v1 被作者判不通過的 36 題，各跑 1 次，calendar_dense.json）：
+    v1（runs/analysis_v1，在記憶體裡加長度檢查重評，不寫檔）15/36（41.7%）；不含長度 34/36
+    v2 第一版 33/36（91.7%）；最後（17 題換成修正版）36/36（100.0%）
+    差距：第一版 +50.0%；最後 +58.3%
+  testset（50 題 × 3 次，calendar_testset.json）：v1 117/150（78.0%）  v2 147/150（98.0%）  差距 +20.0%
+  testset 含評審（一筆通過的完整定義）：v1 46.7%  v2 92.0%  差距 +45.3%

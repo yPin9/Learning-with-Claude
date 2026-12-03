@@ -1,0 +1,11 @@
+event_id,user_id,tenant_id,ts,name,props
+5,U01353,T22,2026-09-01 07:47:49,booking_page_viewed,"{""session_id"":""s000002"",""device"":""web"",""app_version"":""2026.09""}"
+100,U01173,T18,2026-09-01 10:04:37,booking_page_viewed,"{""session_id"":""s000033"",""device"":""web"",""app_version"":""2026.09""}"
+103,U00899,T12,2026-09-01 10:06:20,booking_page_viewed,"{""session_id"":""s000035"",""device"":""web"",""app_version"":""2026.09""}"
+105,U01173,T18,2026-09-01 10:07:38,booking_created,"{""booking_id"":""B000021"",""session_id"":""s000033"",""device"":""web"",""room"":""5A"",""start_ts"":""2026-09-07 13:30:00"",""end_ts"":""2026-09-07 14:00:00"",""attendees"":2,""created_via"":""form"",""has_remote_tz"":true}"
+107,U00899,T12,2026-09-01 10:08:56,booking_created,"{""booking_id"":""B000022"",""session_id"":""s000035"",""device"":""web"",""room"":""Paris"",""start_ts"":""2026-09-02 09:00:00"",""end_ts"":""2026-09-02 09:30:00"",""attendees"":6,""created_via"":""form"",""has_remote_tz"":true}"
+148,U00198,T02,2026-09-01 10:57:41,booking_page_viewed,"{""session_id"":""s000049"",""device"":""mobile"",""app_version"":""5.3.2""}"
+151,U00198,T02,2026-09-01 11:01:54,booking_created,"{""booking_id"":""B000030"",""session_id"":""s000049"",""device"":""mobile"",""room"":""3C"",""start_ts"":""2026-09-01 13:00:00"",""end_ts"":""2026-09-01 14:00:00"",""attendees"":2,""created_via"":""form"",""has_remote_tz"":false}"
+441,U00309,T04,2026-09-01 16:19:04,booking_page_viewed,"{""session_id"":""s000139"",""device"":""mobile"",""app_version"":""5.3.2""}"
+444,U00309,T04,2026-09-01 16:22:54,booking_created,"{""booking_id"":""B000086"",""session_id"":""s000139"",""device"":""mobile"",""room"":""Osaka"",""start_ts"":""2026-09-01 18:00:00"",""end_ts"":""2026-09-01 19:00:00"",""attendees"":6,""created_via"":""form"",""has_remote_tz"":true}"
+448,U00309,T04,2026-09-01 16:29:59,booking_created,"{""booking_id"":""B000087"",""session_id"":""s000139"",""device"":""mobile"",""room"":""Osaka"",""start_ts"":""2026-09-01 17:00:00"",""end_ts"":""2026-09-01 18:00:00"",""attendees"":6,""created_via"":""form"",""has_remote_tz"":true}"

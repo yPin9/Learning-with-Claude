@@ -1,0 +1,113 @@
+{
+ "duration_api_ms": 7300,
+ "stop_reason": "tool_use",
+ "session_id": "6252be60-7fa4-478c-bbf8-aa2362e2dfb8",
+ "total_cost_usd": 0.00238537,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 5754,
+  "cache_read_input_tokens": 927,
+  "output_tokens": 1028,
+  "output_tokens_details": {
+   "thinking_tokens": 641
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5754,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1028,
+    "cache_read_input_tokens": 927,
+    "cache_creation_input_tokens": 5754,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5754
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 5803,
+   "outputTokens": 1290,
+   "cacheReadInputTokens": 927,
+   "cacheCreationInputTokens": 5754,
+   "webSearchRequests": 0,
+   "costUSD": 0.00238537,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 884,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 5754,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"clarify\",\"reply\":\"倫敦明天（12/03）下午 1 點換算成首爾時間是晚上 10 點，超出辦公時間 08:00–20:00，無法預約。12/03 首爾可訂的整點空檔有 09:00–12:00、14:00–15:00、16:00–18:00、19:00–20:00，請問要改成哪個時段？\",\"question\":\"請問要改用哪個首爾時段（12/03）開 1 小時的會議？或是要改訂其他日期？\",\"assumptions\":[\"現在倫敦時間為 2026-12-02 06:05（12 月為 GMT，UTC+0），因此「明天」為 2026-12-03。\",\"倫敦 13:00 = 台北 21:00 = 首爾 22:00（首爾為 UTC+9）。\",\"首爾會議室為 4 人、無設備。\"]}",
+ "structured_output": {
+  "action": "clarify",
+  "reply": "倫敦明天（12/03）下午 1 點換算成首爾時間是晚上 10 點，超出辦公時間 08:00–20:00，無法預約。12/03 首爾可訂的整點空檔有 09:00–12:00、14:00–15:00、16:00–18:00、19:00–20:00，請問要改成哪個時段？",
+  "question": "請問要改用哪個首爾時段（12/03）開 1 小時的會議？或是要改訂其他日期？",
+  "assumptions": [
+   "現在倫敦時間為 2026-12-02 06:05（12 月為 GMT，UTC+0），因此「明天」為 2026-12-03。",
+   "倫敦 13:00 = 台北 21:00 = 首爾 22:00（首爾為 UTC+9）。",
+   "首爾會議室為 4 人、無設備。"
+  ]
+ },
+ "ttft_ms": 4224,
+ "type": "result",
+ "duration_ms": 5936,
+ "uuid": "c1593005-8956-47e4-99cb-9a239ff163fb",
+ "ttft_stream_ms": 998,
+ "time_to_request_ms": 392,
+ "first_content_frame_ms": 998,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

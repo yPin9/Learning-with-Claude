@@ -1,0 +1,151 @@
+{
+ "duration_api_ms": 10651,
+ "stop_reason": "tool_use",
+ "session_id": "d156113a-8867-4649-a3c9-ea8b68d57868",
+ "total_cost_usd": 0.00213261,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 3113,
+  "cache_read_input_tokens": 4581,
+  "output_tokens": 2039,
+  "output_tokens_details": {
+   "thinking_tokens": 1401
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 3113,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2039,
+    "cache_read_input_tokens": 4581,
+    "cache_creation_input_tokens": 3113,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 3113
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3162,
+   "outputTokens": 2296,
+   "cacheReadInputTokens": 4581,
+   "cacheCreationInputTokens": 3113,
+   "webSearchRequests": 0,
+   "costUSD": 0.00213261,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1633,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 3113,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-07\",\"start\":\"10:30\",\"end\":\"11:30\",\"room\":\"Tokyo\",\"online\":true},{\"date\":\"2026-12-07\",\"start\":\"12:30\",\"end\":\"13:30\",\"room\":\"Tokyo\",\"online\":true}],\"attendees\":[\"alice\",\"henry\",\"yumi\",\"minji\"],\"query\":{\"duration_min\":60,\"default_duration\":false,\"date_from\":\"2026-12-07\",\"date_to\":\"2026-12-07\",\"not_before\":null,\"not_after\":null,\"onsite\":2,\"needs\":[\"video\"],\"hours_override\":[]},\"assumptions\":[\"「下週一」指 2026-12-07（週一）\",\"與會者：alice、henry（台北現場）、yumi（東京遠端）、minji（首爾遠端）\",\"時長 1 小時\",\"台北現場 2 人、有遠端參加者，需要視訊設備\",\"Seoul 會議室無設備、不符合視訊需求，改用有視訊的 Tokyo 會議室（12 人）\"],\"question\":\"\",\"reply\":\"下週一（12/07）有兩個可選時段，都訂 Tokyo 會議室：10:30–11:30（東京 11:30–12:30、首爾 11:30–12:30）、12:30–13:30（東京 13:30–14:30、首爾 13:30–14:30）；因為 Seoul 會議室沒有視訊設備，無法支援由美和敏智的遠端連線，所以改用 Tokyo。\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-07",
+    "start": "10:30",
+    "end": "11:30",
+    "room": "Tokyo",
+    "online": true
+   },
+   {
+    "date": "2026-12-07",
+    "start": "12:30",
+    "end": "13:30",
+    "room": "Tokyo",
+    "online": true
+   }
+  ],
+  "attendees": [
+   "alice",
+   "henry",
+   "yumi",
+   "minji"
+  ],
+  "query": {
+   "duration_min": 60,
+   "default_duration": false,
+   "date_from": "2026-12-07",
+   "date_to": "2026-12-07",
+   "not_before": null,
+   "not_after": null,
+   "onsite": 2,
+   "needs": [
+    "video"
+   ],
+   "hours_override": []
+  },
+  "assumptions": [
+   "「下週一」指 2026-12-07（週一）",
+   "與會者：alice、henry（台北現場）、yumi（東京遠端）、minji（首爾遠端）",
+   "時長 1 小時",
+   "台北現場 2 人、有遠端參加者，需要視訊設備",
+   "Seoul 會議室無設備、不符合視訊需求，改用有視訊的 Tokyo 會議室（12 人）"
+  ],
+  "question": "",
+  "reply": "下週一（12/07）有兩個可選時段，都訂 Tokyo 會議室：10:30–11:30（東京 11:30–12:30、首爾 11:30–12:30）、12:30–13:30（東京 13:30–14:30、首爾 13:30–14:30）；因為 Seoul 會議室沒有視訊設備，無法支援由美和敏智的遠端連線，所以改用 Tokyo。"
+ },
+ "ttft_ms": 7517,
+ "type": "result",
+ "duration_ms": 9494,
+ "uuid": "d779949e-3529-4db2-b922-1cbf9401d29f",
+ "ttft_stream_ms": 1275,
+ "time_to_request_ms": 425,
+ "first_content_frame_ms": 1275,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

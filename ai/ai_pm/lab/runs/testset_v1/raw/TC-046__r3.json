@@ -1,0 +1,108 @@
+{
+ "duration_api_ms": 5343,
+ "stop_reason": "tool_use",
+ "session_id": "a3027ffa-d871-455f-8807-183f6b14eabb",
+ "total_cost_usd": 0.0011179600000000003,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 7606,
+  "output_tokens": 622,
+  "output_tokens_details": {
+   "thinking_tokens": 411
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 622,
+    "cache_read_input_tokens": 7606,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 5924,
+   "outputTokens": 899,
+   "cacheReadInputTokens": 7606,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0011179600000000003,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 663,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"decline\",\"reply\":\"系統不支援週期性預約，所以無法一次幫你保留每週四 16:00 的 Seoul 到月底。你可以逐次預約，例如先訂 2026-12-10（週四）16:00 的 Seoul，但該時段已被 Ivy 預約（16:00–17:00），需要改時間或改房間；其他週四（12-17、12-24、12-31）也可以個別送出請求。\"}",
+ "structured_output": {
+  "action": "decline",
+  "reply": "系統不支援週期性預約，所以無法一次幫你保留每週四 16:00 的 Seoul 到月底。你可以逐次預約，例如先訂 2026-12-10（週四）16:00 的 Seoul，但該時段已被 Ivy 預約（16:00–17:00），需要改時間或改房間；其他週四（12-17、12-24、12-31）也可以個別送出請求。"
+ },
+ "ttft_ms": 3177,
+ "type": "result",
+ "duration_ms": 4010,
+ "uuid": "23ce2704-7551-4fc2-86aa-3866bcfed7a3",
+ "ttft_stream_ms": 1163,
+ "time_to_request_ms": 419,
+ "first_content_frame_ms": 1163,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

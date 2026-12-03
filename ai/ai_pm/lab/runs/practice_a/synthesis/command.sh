@@ -1,0 +1,5 @@
+#!/bin/sh
+# 配方 P（BIBLE 第 4 節）。在一個乾淨的工作目錄裡跑；工作目錄裡只有下面複製進去的檔案與 prompt.md。
+# 作者實跑的工作目錄：/tmp/lab/aipm/part01/work/practice_a/synthesis
+cp ai/ai_pm/lab/data/feedback/deid/batch2.csv batch2.csv
+claude -p "$(cat prompt.md)" --model claude-opus-5-5 --setting-sources project --strict-mcp-config --no-session-persistence --max-turns 8 --output-format json --tools "Read,Write,Edit,Bash,Skill" < /dev/null > output.json

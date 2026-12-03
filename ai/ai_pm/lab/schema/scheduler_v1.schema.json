@@ -1,0 +1,58 @@
+{
+  "type": "object",
+  "properties": {
+    "action": {"type": "string", "enum": ["suggest", "clarify", "decline"]},
+    "candidates": {
+      "type": "array",
+      "description": "候選時段，1–3 個、由早到晚，每個都要完全落在情境列出的某個可行區段內；clarify 與 decline 時為空陣列",
+      "items": {
+        "type": "object",
+        "properties": {
+          "date": {"type": "string", "description": "YYYY-MM-DD，台北日期"},
+          "start": {"type": "string", "description": "HH:MM，台北時間"},
+          "end": {"type": "string", "description": "HH:MM，台北時間；和 start 同一個台北日期"},
+          "room": {"anyOf": [{"type": "string"}, {"type": "null"}], "description": "情境裡該區段列出的會議室；純線上為 null"},
+          "online": {"type": "boolean", "description": "要不要開線上會議連結：有任何與會者不在台北現場（含純線上候選）就是 true"}
+        },
+        "required": ["date", "start", "end", "room", "online"],
+        "additionalProperties": false
+      }
+    },
+    "attendees": {"type": "array", "items": {"type": "string"}, "description": "與會者的 person_id（使用者本人有參加就列入）；外部參加者不列"},
+    "query": {
+      "type": "object",
+      "description": "從使用者那句話理解出的查詢條件；看不出來的填 null",
+      "properties": {
+        "duration_min": {"anyOf": [{"type": "integer"}, {"type": "null"}], "description": "會議長度（分鐘）"},
+        "default_duration": {"type": "boolean", "description": "使用者沒講長度、用了預設 30 分鐘"},
+        "date_from": {"anyOf": [{"type": "string"}, {"type": "null"}], "description": "YYYY-MM-DD，範圍第一天（台北日期）"},
+        "date_to": {"anyOf": [{"type": "string"}, {"type": "null"}], "description": "YYYY-MM-DD，範圍最後一天（台北日期）"},
+        "not_before": {"anyOf": [{"type": "string"}, {"type": "null"}], "description": "HH:MM，台北時間；時段詞照 PRD 的對照表"},
+        "not_after": {"anyOf": [{"type": "string"}, {"type": "null"}], "description": "HH:MM，台北時間"},
+        "onsite": {"anyOf": [{"type": "integer"}, {"type": "null"}], "description": "台北現場人數（含來公司的外部訪客）"},
+        "needs": {"type": "array", "items": {"type": "string", "enum": ["video", "screen", "whiteboard"]}, "description": "會議室需要的設備"},
+        "hours_override": {
+          "type": "array",
+          "description": "使用者明說可以在工作時間外配合的人",
+          "items": {
+            "type": "object",
+            "properties": {
+              "person_id": {"type": "string"},
+              "start": {"type": "string", "description": "HH:MM，這個人當地時間"},
+              "end": {"type": "string", "description": "HH:MM，這個人當地時間"}
+            },
+            "required": ["person_id", "start", "end"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["duration_min", "default_duration", "date_from", "date_to", "not_before", "not_after", "onsite", "needs", "hours_override"],
+      "additionalProperties": false
+    },
+    "assumptions": {"type": "array", "items": {"type": "string"}},
+    "question": {"type": "string", "description": "clarify 時的問題，只問一件事"},
+    "reply": {"type": "string", "description": "給使用者看的一到兩句話；各地當地時間寫在括號裡"}
+  },
+  "required": ["action", "candidates", "attendees", "query", "reply"],
+  "additionalProperties": false
+}

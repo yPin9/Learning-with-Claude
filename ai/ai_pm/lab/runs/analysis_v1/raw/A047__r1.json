@@ -1,0 +1,114 @@
+{
+ "duration_api_ms": 9898,
+ "stop_reason": "tool_use",
+ "session_id": "61f9c41a-5ae1-4478-9256-6404105436a5",
+ "total_cost_usd": 0.00268471,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 5750,
+  "cache_read_input_tokens": 1731,
+  "output_tokens": 1616,
+  "output_tokens_details": {
+   "thinking_tokens": 1219
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5750,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1616,
+    "cache_read_input_tokens": 1731,
+    "cache_creation_input_tokens": 5750,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5750
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 5799,
+   "outputTokens": 1875,
+   "cacheReadInputTokens": 1731,
+   "cacheCreationInputTokens": 5750,
+   "webSearchRequests": 0,
+   "costUSD": 0.00268471,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1457,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 5750,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"clarify\",\"question\":\"要改訂「Tokyo 會議室、2026-12-03 台北 19:00–20:00（紐約 12-03 06:00–07:00）」嗎？還是要選其他時段？\",\"reply\":\"紐約週四 07:00 換算成台北是 12-03 20:00，但視訊一小時會到 21:00，超出辦公時間（08:00–20:00），無法預約。最接近的可行時段是 Tokyo 會議室（有視訊）台北 12-03 19:00–20:00，即紐約 06:00–07:00，要用這個時段嗎？\",\"assumptions\":[\"紐約為東部標準時間 UTC-5（2026-12 尚未夏令時間），台北為 UTC+8，相差 13 小時\",\"「週四」指 2026-12-03\",\"視訊需求只有 Tokyo 會議室符合\",\"未提供人數\"]}",
+ "structured_output": {
+  "action": "clarify",
+  "question": "要改訂「Tokyo 會議室、2026-12-03 台北 19:00–20:00（紐約 12-03 06:00–07:00）」嗎？還是要選其他時段？",
+  "reply": "紐約週四 07:00 換算成台北是 12-03 20:00，但視訊一小時會到 21:00，超出辦公時間（08:00–20:00），無法預約。最接近的可行時段是 Tokyo 會議室（有視訊）台北 12-03 19:00–20:00，即紐約 06:00–07:00，要用這個時段嗎？",
+  "assumptions": [
+   "紐約為東部標準時間 UTC-5（2026-12 尚未夏令時間），台北為 UTC+8，相差 13 小時",
+   "「週四」指 2026-12-03",
+   "視訊需求只有 Tokyo 會議室符合",
+   "未提供人數"
+  ]
+ },
+ "ttft_ms": 6412,
+ "type": "result",
+ "duration_ms": 8079,
+ "uuid": "b7c4dc9c-1d11-42c6-8a8f-1a05b3657d61",
+ "ttft_stream_ms": 895,
+ "time_to_request_ms": 207,
+ "first_content_frame_ms": 895,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

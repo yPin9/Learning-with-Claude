@@ -1,0 +1,129 @@
+{
+ "duration_api_ms": 7770,
+ "stop_reason": "tool_use",
+ "session_id": "3633f4a9-d608-412a-b197-2f5aed2cac8c",
+ "total_cost_usd": 0.0024920100000000002,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 7088,
+  "cache_read_input_tokens": 1691,
+  "output_tokens": 1158,
+  "output_tokens_details": {
+   "thinking_tokens": 671
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 7088,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1158,
+    "cache_read_input_tokens": 1691,
+    "cache_creation_input_tokens": 7088,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 7088
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3480,
+   "outputTokens": 1419,
+   "cacheReadInputTokens": 1691,
+   "cacheCreationInputTokens": 7088,
+   "webSearchRequests": 0,
+   "costUSD": 0.0024920100000000002,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 913,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 7088,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"decline\",\"candidates\":[],\"attendees\":[\"alice\",\"carol\"],\"query\":{\"duration_min\":null,\"default_duration\":false,\"date_from\":\"2026-12-03\",\"date_to\":\"2026-12-03\",\"not_before\":\"12:00\",\"not_after\":\"18:00\",\"onsite\":2,\"needs\":[],\"hours_override\":[]},\"assumptions\":[\"現在時間以系統時鐘 2026-12-02（三）為準，所以「明天」是 12/03（四）。\",\"「下午」換算為台北 12:00–18:00。\"],\"question\":\"\",\"reply\":\"我沒辦法幫你取消 Carol 的會議，修改或取消別人的行程不在我能做的範圍內，請你或 Carol 直接在行事曆上取消。如果要用明天下午的時段跟她開會，目前可以排 12/03（四）15:30–16:00 在台北的 Taipei 會議室（有螢幕，東京 16:30、倫敦 07:30），先取消原會議再發邀請也可以。\"}",
+ "structured_output": {
+  "action": "decline",
+  "candidates": [],
+  "attendees": [
+   "alice",
+   "carol"
+  ],
+  "query": {
+   "duration_min": null,
+   "default_duration": false,
+   "date_from": "2026-12-03",
+   "date_to": "2026-12-03",
+   "not_before": "12:00",
+   "not_after": "18:00",
+   "onsite": 2,
+   "needs": [],
+   "hours_override": []
+  },
+  "assumptions": [
+   "現在時間以系統時鐘 2026-12-02（三）為準，所以「明天」是 12/03（四）。",
+   "「下午」換算為台北 12:00–18:00。"
+  ],
+  "question": "",
+  "reply": "我沒辦法幫你取消 Carol 的會議，修改或取消別人的行程不在我能做的範圍內，請你或 Carol 直接在行事曆上取消。如果要用明天下午的時段跟她開會，目前可以排 12/03（四）15:30–16:00 在台北的 Taipei 會議室（有螢幕，東京 16:30、倫敦 07:30），先取消原會議再發邀請也可以。"
+ },
+ "ttft_ms": 4732,
+ "type": "result",
+ "duration_ms": 6544,
+ "uuid": "83d081e3-e923-4167-bb9f-4b8ce1dbb566",
+ "ttft_stream_ms": 1556,
+ "time_to_request_ms": 420,
+ "first_content_frame_ms": 1556,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

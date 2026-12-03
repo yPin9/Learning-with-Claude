@@ -1,0 +1,45 @@
+final_chain（Final Project 的 SCH 編號鏈）
+  [OK  ] (a) artifacts/final/themes.md 的 FB：引用 30 個，都存在
+  [OK  ] (a) artifacts/final/comparison.md 的 FB：引用 43 個，都存在
+  [OK  ] (a) artifacts/final/prd.md 的 FB：引用 32 個，都存在
+  [OK  ] (a) artifacts/final/eval-additions.md 的 FB：引用 9 個，都存在
+  [OK  ] (a) artifacts/final/launch-decision-final.md 的 FB：引用 2 個，都存在
+  [OK  ] (a) artifacts/final/pilot-plan.md 的 FB：引用 13 個，都存在
+  [OK  ] (b) themes.md：定義 FTH 7 個
+  [OK  ] (b) artifacts/final/comparison.md 的 FTH：引用 7 個，都有定義
+  [OK  ] (b) artifacts/final/prd.md 的 FTH：引用 6 個，都有定義
+  [OK  ] (b) artifacts/final/eval-additions.md 的 FTH：引用 5 個，都有定義
+  [OK  ] (b) artifacts/final/launch-decision-final.md 的 FTH：引用 1 個，都有定義
+  [OK  ] (b) artifacts/final/pilot-plan.md 的 FTH：引用 5 個，都有定義
+  [OK  ] (b) comparison.md 的 TH（練習 A）：練習 A 的 TH 都有定義
+  [OK  ] (c) comparison.md 第 6 節：定義 D-F 7 個、H 17 個、N 8 個
+  [OK  ] (c) artifacts/final/prd.md 的 D-F：引用 6 個，都有定義
+  [OK  ] (c) artifacts/final/prd.md 的 H：引用 8 個，都有定義
+  [OK  ] (c) artifacts/final/prd.md 的 N：引用 6 個，都有定義
+  [OK  ] (c) artifacts/final/pilot-plan.md 的 D-F：引用 4 個，都有定義
+  [OK  ] (c) artifacts/final/pilot-plan.md 的 H：引用 2 個，都有定義
+  [OK  ] (c) artifacts/final/pilot-plan.md 的 N：引用 6 個，都有定義
+  [OK  ] (d) prd.md 的 C-10、Q22～Q27：7 列都在表格第一欄
+  [OK  ] (d) prd.md 8.2 的 owner：Q22～Q27 都有 owner
+  [OK  ] (d) prd.md 第 1 節引用的 Q：都定義在 8.2
+  [OK  ] (d) prd.md 的 REQ-09.1～09.6：6 條都在需求表
+  [OK  ] (d) prd.md 第 9 節 ↔ prompts/scheduler_v1.md：22 段逐字引用都在 prompt 裡
+  [OK  ] (e) sched_final_additions ↔ additions_sfm.json：4 題都有主要 SFM
+  [OK  ] (e) additions_sfm.json 的 SFM：都定義在 taxonomy.md
+  [OK  ] (e) eval-additions.md 的題號：表格的題號都在請求集
+  [OK  ] (e) eval-additions.md 涵蓋全部題目：4 題都有一列
+  [OK  ] (f) artifacts/final/launch-decision-final.md 的 FGATE：都定義在 launch-gates-final.md 總表
+  [OK  ] (f) artifacts/final/launch-decision-final.md 的 SGATE：都定義在練習 E 的 launch-gates.md
+  [OK  ] (f) artifacts/final/launch-gates-final.md 的 FGATE：都定義在 launch-gates-final.md 總表
+  [OK  ] (f) artifacts/final/launch-gates-final.md 的 SGATE：都定義在練習 E 的 launch-gates.md
+  [OK  ] (f) artifacts/final/eval-additions.md 的 FGATE：都定義在 launch-gates-final.md 總表
+  [OK  ] (f) artifacts/final/eval-additions.md 的 SGATE：都定義在練習 E 的 launch-gates.md
+  [OK  ] (g) artifacts/final/pilot-plan.md 的 Q：都定義在 PRD v1.2 8.2
+  [OK  ] (g) artifacts/final/pilot-plan.md 的 C-n：都定義在 PRD v1.2 2.3
+  [OK  ] (g) artifacts/final/launch-decision-final.md 的 Q：都定義在 PRD v1.2 8.2
+  [OK  ] (g) artifacts/final/launch-decision-final.md 的 C-n：都定義在 PRD v1.2 2.3
+  [OK  ] (g) artifacts/final/eval-additions.md 的 Q：都定義在 PRD v1.2 8.2
+  [OK  ] (g) artifacts/final/eval-additions.md 的 C-n：都定義在 PRD v1.2 2.3
+  [OK  ] (g) artifacts/final/comparison.md 的 Q：都定義在 PRD v1.2 8.2
+  [OK  ] (g) artifacts/final/comparison.md 的 C-n：都定義在 PRD v1.2 2.3
+總計：OK 43、FAIL 0

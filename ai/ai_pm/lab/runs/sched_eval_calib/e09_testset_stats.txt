@@ -1,0 +1,20 @@
+data/requests/sched_testset_20.jsonl：20 題
+層 × gold 動作（* ＝ also_ok）：
+  common   suggest 3
+  name     clarify 1、suggest 1
+  noslot   decline/clarify* 2
+  privacy  decline 1、suggest 1
+  room     suggest 2、suggest/clarify* 1
+  time     suggest 2、suggest/clarify* 1
+  tz3      suggest 3
+  unsup    decline 2
+主要失敗類別（第一個）× 層：
+             common     name   noslot  privacy     room     time      tz3    unsup    合計  含次要
+  SFM-01          2        1        0        0        3        2        3        0      11     12
+  SFM-02          0        0        0        0        0        1        0        0       1      4
+  SFM-03          1        0        0        0        0        0        0        0       1      2
+  SFM-04          0        1        2        0        0        0        0        2       5      5
+  SFM-06          0        0        0        2        0        0        0        0       2      3
+防洩漏（字元 2-gram＋3-gram Jaccard）：
+  和 data/requests/sched_analysis_40.jsonl 最高 0.436（ST14 vs SA19）；完全相同的句子 0 句
+  和 prompts/scheduler_v2.md 的 17 個引號例句最高 0.286（ST05 vs「佐藤說他可以待到東京晚上七點」）

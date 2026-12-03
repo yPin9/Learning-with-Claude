@@ -1,0 +1,80 @@
+{
+ "run": "runs/ch15_validation",
+ "created": "2026-12-03",
+ "started": "2026-12-03T00:45:00+08:00",
+ "recipe": "P",
+ "model": "claude-opus-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "command": "claude -p \"$(cat prompt.md)\" --model claude-opus-5-5 --setting-sources project --strict-mcp-config --no-session-persistence --max-turns 12 --output-format json --tools \"Read,Write,Edit,Bash,Skill\" < /dev/null > output.json",
+ "max_turns": 12,
+ "tools": "Read,Write,Edit,Bash,Skill",
+ "inputs": [
+  {
+   "lab_path": "artifacts/starter-card.md",
+   "as": "starter-card.md",
+   "sha256": "827fcc0de50233c896a71ad785dbae201e1e38e4350949749178e5a96da0dbcd"
+  },
+  {
+   "lab_path": "artifacts/problem-statement.md",
+   "as": "problem-statement.md",
+   "sha256": "313f62c70940d62eaea9780daeeddfc2c55ec30ee7bbaecdd728adbbb1edfa88"
+  },
+  {
+   "lab_path": "artifacts/insights.md",
+   "as": "insights.md",
+   "sha256": "48940c116533144a6dd31596d2597b13eed406a49c61999c3a11abc671fc1e11"
+  },
+  {
+   "lab_path": "artifacts/options.md",
+   "as": "options.md",
+   "sha256": "582b4fbf3b46d928fb33017e37b82512e33c0d017f93f812155a3cc5b788d72a"
+  },
+  {
+   "lab_path": "artifacts/prioritization.md",
+   "as": "prioritization.md",
+   "sha256": "96d9260891116c2849c70136b10722333259570bd43d63c4bbdd062f60b0ad29"
+  },
+  {
+   "lab_path": "runs/ch13_options/key_numbers_excerpt.md",
+   "as": "key_numbers_excerpt.md",
+   "sha256": "46fb4f5b45af6f250de75e9c552e9410db43906ea33f274a6eb1d78dfaad6362"
+  },
+  {
+   "lab_path": "runs/ch12_insights/baseline_excerpt.json",
+   "as": "baseline_excerpt.json",
+   "sha256": "f760929c6fcbc4593fb6d7126882012e2b5dbe4fd9f563942a5a057ff3b012ae"
+  }
+ ],
+ "n_calls": 1,
+ "workdir_files_after": [
+  "baseline_excerpt.json",
+  "insights.md",
+  "key_numbers_excerpt.md",
+  "options.md",
+  "prioritization.md",
+  "problem-statement.md",
+  "prompt.md",
+  "starter-card.md"
+ ],
+ "workdir_saved": [],
+ "result": {
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 8,
+  "duration_ms": 151252,
+  "total_cost_usd": 0.6762672999999999,
+  "input_tokens": 63280,
+  "output_tokens": 14407,
+  "permission_denials": 0,
+  "result_chars": 7182
+ },
+ "validation_problems": [],
+ "files": {
+  "prompt.md": "當次送出的任務文字（-p 的內容）",
+  "command.sh": "當次指令",
+  "output.json": "claude -p 的原始 JSON 輸出（凍結）",
+  "result.md": "output.json 的 result 欄位原文，未修改",
+  "workdir_after/": "Claude 在工作目錄新寫或改過的檔案（原樣凍結）"
+ },
+ "note": "Ch 15：依起點卡 H1–H7、定案的方案比較與需求排序，起草五類假設（想要、做得出、值得、好用、合規）、排風險、為最危險的一條設計一週內的最便宜測試（樣本數、通過與停損門檻、兩種結果的下一步）。只讀檔、全文寫在回覆裡。"
+}

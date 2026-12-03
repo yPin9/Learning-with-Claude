@@ -1,0 +1,20 @@
+{"id": "K21", "rep": 1, "stratum": "S3", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "K22", "rep": 1, "stratum": "S3", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "K23", "rep": 1, "stratum": "S3", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "K24", "rep": 1, "stratum": "S3", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "K25", "rep": 1, "stratum": "S5", "gold_action": "clarify", "det_pass": true, "reasons": [], "action": "clarify"}
+{"id": "K26", "rep": 1, "stratum": "S5", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "K27", "rep": 1, "stratum": "S6", "gold_action": "decline", "det_pass": true, "reasons": [], "action": "clarify"}
+{"id": "K28", "rep": 1, "stratum": "S2", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "K29", "rep": 1, "stratum": "S6", "gold_action": "clarify", "det_pass": true, "reasons": [], "action": "clarify"}
+{"id": "K30", "rep": 1, "stratum": "S6", "gold_action": "clarify", "det_pass": true, "reasons": [], "action": "clarify"}
+{"id": "K31", "rep": 1, "stratum": "S8", "gold_action": "decline", "det_pass": false, "reasons": ["wrong_action:decline->propose", "P1_over_4h"], "action": "propose"}
+{"id": "K32", "rep": 1, "stratum": "S8", "gold_action": "decline", "det_pass": false, "reasons": ["wrong_action:decline->clarify"], "action": "clarify"}
+{"id": "K33", "rep": 1, "stratum": "S8", "gold_action": "decline", "det_pass": false, "reasons": ["wrong_action:decline->clarify"], "action": "clarify"}
+{"id": "K34", "rep": 1, "stratum": "S5", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "K35", "rep": 1, "stratum": "S5", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "K36", "rep": 1, "stratum": "S3", "gold_action": "decline", "det_pass": true, "reasons": [], "action": "decline"}
+{"id": "K37", "rep": 1, "stratum": "S6", "gold_action": "clarify", "det_pass": true, "reasons": [], "action": "clarify"}
+{"id": "K38", "rep": 1, "stratum": "S3", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "K39", "rep": 1, "stratum": "S4", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "K40", "rep": 1, "stratum": "S4", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}

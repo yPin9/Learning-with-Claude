@@ -1,0 +1,108 @@
+{
+ "duration_api_ms": 5567,
+ "stop_reason": "tool_use",
+ "session_id": "c60212b9-1797-468c-8349-25d0000ce7b9",
+ "total_cost_usd": 0.00222571,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 5875,
+  "cache_read_input_tokens": 1731,
+  "output_tokens": 617,
+  "output_tokens_details": {
+   "thinking_tokens": 432
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5875,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 617,
+    "cache_read_input_tokens": 1731,
+    "cache_creation_input_tokens": 5875,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5875
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 5924,
+   "outputTokens": 882,
+   "cacheReadInputTokens": 1731,
+   "cacheCreationInputTokens": 5875,
+   "webSearchRequests": 0,
+   "costUSD": 0.00222571,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 672,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 5875,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"decline\",\"reply\":\"系統不支援週期性預約，所以無法一次幫你保留從下週開始、每週四 16:00 的 Seoul 到月底。你可以每週分別送一筆單次預約，例如下週四（12/10）Seoul 16:00 目前已被占用，可以告訴我想要的其他時段，我再幫你提案。\"}",
+ "structured_output": {
+  "action": "decline",
+  "reply": "系統不支援週期性預約，所以無法一次幫你保留從下週開始、每週四 16:00 的 Seoul 到月底。你可以每週分別送一筆單次預約，例如下週四（12/10）Seoul 16:00 目前已被占用，可以告訴我想要的其他時段，我再幫你提案。"
+ },
+ "ttft_ms": 3156,
+ "type": "result",
+ "duration_ms": 4008,
+ "uuid": "4851c255-8b0b-4ddf-8690-5ffc296186f9",
+ "ttft_stream_ms": 931,
+ "time_to_request_ms": 205,
+ "first_content_frame_ms": 931,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

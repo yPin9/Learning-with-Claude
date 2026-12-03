@@ -1,0 +1,21 @@
+請先用專案裡的 pm-workflow skill 確認這是哪一站，再照 pm-launch-pack skill 第 4 節（試點計畫）的規則修訂試點計畫。
+
+背景：`pilot-plan.md` 是練習 D 寫的「AI 排會建議」AI 層試點計畫（對照組只有 OPT-B），寫在練習 E 之前。之後發生了三件事：
+1. 練習 E 判 scheduler_v2「不上線」（`inputs/practice-e-launch-decision.md`）。
+2. 另一群租戶的回饋 final_batch 進來，PM 定案了比較與決定（`inputs/comparison.md`，第 5.3 節是對試點的建議，第 6 節 D-F5b 是 PM 決定全收）；PRD 修成 v1.2（`inputs/prd-v1.2.md`：2.3 新增 C-10「試點租戶事前篩」，8.2 新增 Q22～Q27）。
+3. Final 的補題評測（`inputs/eval-additions.md`、`inputs/launch-decision-final.md`）：整體仍是不上線，而且多了一個新的擋下理由：模型會把系統做不到的事說成做得到（會附連結、已避開假日）。
+
+任務：直接用 Edit 修改 `pilot-plan.md`，**只改有新證據的地方**：
+- 檔頭加一行狀態：v1.1（Final Project 修訂），說明改了哪幾節、依據是什麼；原本的檔頭行不刪。
+- 第 2 節「每一階段的前提」：補 C-10 的租戶篩選，並寫清楚練習 E 與 Final 的「不上線」對各階段代表什麼（哪一階段現在不能開始）。
+- 第 3 節影子模式：PM 抽讀要多讀的東西（reply 宣稱系統做了它做不到的事，例如附連結、避開假日、訂其他辦公室的房間），以及出口條件要不要加一條；加的話數字照「在任何試點資料存在之前寫」的原則寫，並標出是 PM 的假設。
+- 第 4 節「誰」：依 comparison.md 5.3 與 PRD C-10，寫篩選的問卷題目與排除規則，並說明對第 5 節樣本數的影響（只能定性說；第 5 節的數字是腳本算的，不要改那些數字）。
+- 第 6.2 節停止條件：補「候選落在參加者不在班的時段被回報」這一類（comparison.md 5.3），與「reply 宣稱做不到的事」的處理；數字是 PM 的假設，照標。
+- 第 10 節假設清單：補新的假設。
+- 審查紀錄之前加一節「Final Project 的修訂（v1.1）」：改了哪幾節、依據的 D-F／C-10／FGATE 編號、還沒解的問題（引 PRD 的 Q22～Q27）。
+
+不要改：第 5 節的樣本數與門檻數字、第 7 節告知文案的既有段落、第 8 節決策表的既有格子、第 9 節事件表、「審查紀錄」一節的既有內容。不要刪任何既有內容。新寫的每一句標出處（D-F、C-10、Q、FGATE、FTH、FB 編號或檔名與節名），沒有依據的標（假設）。
+
+專案裡只有：`pilot-plan.md`、`inputs/comparison.md`、`inputs/prd-v1.2.md`、`inputs/eval-additions.md`、`inputs/launch-decision-final.md`、`inputs/practice-e-launch-decision.md`、兩個 SKILL.md。pilot-plan.md 裡的相對連結（handoff.md、proposal.md、validation-plan.md 等）在這個專案裡不存在，不要去開，也不要改連結；沒有 scripts/，不用跑腳本。
+
+回覆照 pm-launch-pack 的「回報」寫：改了哪幾處、標了假設的數字、待決問題與 owner。

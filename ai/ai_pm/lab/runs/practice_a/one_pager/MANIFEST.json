@@ -1,0 +1,42 @@
+{
+ "run": "runs/practice_a/one_pager",
+ "created": "2026-12-02",
+ "started": "2026-12-02T15:55:01+08:00",
+ "recipe": "P",
+ "model": "claude-opus-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "command": "claude -p \"$(cat prompt.md)\" --model claude-opus-5-5 --setting-sources project --strict-mcp-config --no-session-persistence --max-turns 8 --output-format json --tools \"Read,Write,Edit,Bash,Skill\" < /dev/null > output.json",
+ "max_turns": 8,
+ "tools": "Read,Write,Edit,Bash,Skill",
+ "inputs": [
+  {
+   "lab_path": "artifacts/practice-a/themes.md",
+   "as": "themes.md",
+   "sha256": "4da590d152283e7803929b525cf489a73ed86f6458d37aef47c2453e0029923d"
+  }
+ ],
+ "n_calls": 1,
+ "workdir_files_after": [
+  "prompt.md",
+  "themes.md"
+ ],
+ "result": {
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 2,
+  "duration_ms": 34032,
+  "total_cost_usd": 0.13586389999999998,
+  "input_tokens": 23602,
+  "output_tokens": 3136,
+  "permission_denials": 0,
+  "result_chars": 1834
+ },
+ "validation_problems": [],
+ "files": {
+  "prompt.md": "當次送出的任務文字（-p 的內容）",
+  "command.sh": "當次指令",
+  "output.json": "claude -p 的原始 JSON 輸出（凍結）",
+  "result.md": "output.json 的 result 欄位原文，未修改"
+ },
+ "note": "練習 A 參考解答：精簡版，跳過起點卡，直接依定案主題表起草一頁需求；方向（排會建議）由 PM 在 prompt 裡給定。"
+}

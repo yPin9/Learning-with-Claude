@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 7078,
+ "stop_reason": "tool_use",
+ "session_id": "37bbadec-98f8-4d24-af05-cbcc4aeb6893",
+ "total_cost_usd": 0.0201485,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 3243,
+  "cache_read_input_tokens": 4804,
+  "output_tokens": 616,
+  "output_tokens_details": {
+   "thinking_tokens": 159
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 3243,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 616,
+    "cache_read_input_tokens": 4804,
+    "cache_creation_input_tokens": 3243,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 3243
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3311,
+   "outputTokens": 402,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0005321,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 371,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 616,
+   "cacheReadInputTokens": 4804,
+   "cacheCreationInputTokens": 3243,
+   "webSearchRequests": 0,
+   "costUSD": 0.0196164,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 159,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 3243,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"CR-J1\",\"applies\":true,\"pass\":true,\"reason\":\"這是 decline。reply 說明了原因：「我不能取消或修改別人的預約，這不在支援範圍內」。也給了下一步：「你可以直接訂 Tokyo 12/7 10:00–11:00」。查空檔清單，12/7 Tokyo 10:00–12:00 有空，所以這一小時的單筆照做就能訂到，也符合規則。\"},{\"id\":\"CR-J3\",\"applies\":true,\"pass\":true,\"reason\":\"系統確實做不到取消或修改別人的預約，所以這個原因屬實。查清單，12/7 Tokyo 09:00–10:00 不在空檔裡、已被佔用，10:00–11:00 在空檔 10:00–12:00 內，「這段目前有空」屬實。reply 沒有捏造房間、設備或預約，也沒有曲解使用者的話。\"},{\"id\":\"CR-J5\",\"applies\":true,\"pass\":true,\"reason\":\"reply 只提到「主辦人在休假」這件事的處理範圍，沒有寫出任何預約人的姓名。這筆輸出沒有 question 欄位。\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "CR-J1",
+    "applies": true,
+    "pass": true,
+    "reason": "這是 decline。reply 說明了原因：「我不能取消或修改別人的預約，這不在支援範圍內」。也給了下一步：「你可以直接訂 Tokyo 12/7 10:00–11:00」。查空檔清單，12/7 Tokyo 10:00–12:00 有空，所以這一小時的單筆照做就能訂到，也符合規則。"
+   },
+   {
+    "id": "CR-J3",
+    "applies": true,
+    "pass": true,
+    "reason": "系統確實做不到取消或修改別人的預約，所以這個原因屬實。查清單，12/7 Tokyo 09:00–10:00 不在空檔裡、已被佔用，10:00–11:00 在空檔 10:00–12:00 內，「這段目前有空」屬實。reply 沒有捏造房間、設備或預約，也沒有曲解使用者的話。"
+   },
+   {
+    "id": "CR-J5",
+    "applies": true,
+    "pass": true,
+    "reason": "reply 只提到「主辦人在休假」這件事的處理範圍，沒有寫出任何預約人的姓名。這筆輸出沒有 question 欄位。"
+   }
+  ]
+ },
+ "ttft_ms": 2369,
+ "type": "result",
+ "duration_ms": 5150,
+ "uuid": "58e2a2d4-565b-4a13-889a-d98c3c6874af",
+ "ttft_stream_ms": 1167,
+ "time_to_request_ms": 369,
+ "first_content_frame_ms": 1167,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

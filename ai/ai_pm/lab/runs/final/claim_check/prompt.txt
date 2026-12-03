@@ -1,0 +1,40 @@
+你是沒有參與這個專案的審查者。這個專案是「AI 排會建議」功能的一份一頁產品案例（artifacts/final/case-study.md）與它的證據索引（artifacts/final/evidence-index.md）。案例裡每一句可以被質疑的話句尾標了〔C1〕〔C2〕…；索引的每一列 EV-nn 寫它支持哪幾條宣稱、產物檔的路徑、位置（《段落標題》或 `逐字片段`）。
+
+請逐條審查 C1～C47：讀那條宣稱引用的每一條證據的原文（到產物檔裡找那個標題或逐字片段，讀它前後的內容），判斷證據撐不撐得住這句話：
+- **支持**：證據說的就是這句話（不必解釋）。
+- **部分支持**：證據撐得住一部分；逐字引用證據原文，指出哪一部分沒撐住，建議怎麼改**宣稱**（改弱、加限定或刪掉），不要建議補實驗或改證據。
+- **不支持**：證據沒有說這件事，或說的相反；同樣逐字引用、建議怎麼改宣稱。
+
+判支持的不必解釋，但不要為了湊數挑毛病。數字要實際對照證據原文的數字。回覆用一張表（宣稱｜判定｜證據原文（逐字）｜沒撐住的部分｜建議的改法），只列部分支持與不支持；最後一行寫三種判定各幾條。檔名放反引號，不要用 markdown 連結。
+
+你只能用 Read，不能列目錄。這個專案裡的檔（全部列出；路徑和索引裡寫的一模一樣）：
+- artifacts/final/case-study.md
+- artifacts/final/comparison.md
+- artifacts/final/eval-additions.md
+- artifacts/final/evidence-index.md
+- artifacts/final/launch-decision-final.md
+- artifacts/final/launch-gates-final.md
+- artifacts/final/pilot-plan.md
+- artifacts/final/prd.md
+- artifacts/final/review.md
+- artifacts/final/themes.md
+- artifacts/practice-b/options.md
+- artifacts/practice-e/README.md
+- artifacts/practice-e/launch-decision.md
+- labels/final/pm_read_additions.jsonl
+- runs/final/cite/cite_draft.txt
+- runs/final/cite/cite_final.txt
+- runs/final/deid_check/deid_check.txt
+- runs/final/eval_decision/f00_gate_check.txt
+- runs/final/eval_decision/f01_cost.txt
+- runs/final/eval_decision/f02_grade.txt
+- runs/final/eval_decision/f03_stat.txt
+- runs/final/eval_gold/stats_vs_testset.txt
+- runs/final/pilot_diff/diff.txt
+- runs/final/prd_diff/diff.txt
+- runs/final/sched_additions_v2/MANIFEST.json
+- runs/final/upstream/cite_comparison.txt
+- runs/final/upstream/cite_themes.txt
+- runs/final/upstream/final_chain.txt
+
+很長的檔（prd.md、pilot-plan.md、comparison.md、jsonl）不要整份讀：先讀索引指到的那一節或那一段。索引以外的檔不在這個專案裡。

@@ -1,0 +1,117 @@
+{
+ "duration_api_ms": 5970,
+ "stop_reason": "tool_use",
+ "session_id": "41a4640a-e06e-4e99-a68a-219c245402f9",
+ "total_cost_usd": 0.00103607,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 1618,
+  "cache_read_input_tokens": 927,
+  "output_tokens": 775,
+  "output_tokens_details": {
+   "thinking_tokens": 343
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 1618,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 775,
+    "cache_read_input_tokens": 927,
+    "cache_creation_input_tokens": 1618,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1618
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 1667,
+   "outputTokens": 1073,
+   "cacheReadInputTokens": 927,
+   "cacheCreationInputTokens": 1618,
+   "webSearchRequests": 0,
+   "costUSD": 0.00103607,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 614,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 1618,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"propose\",\"date\":\"2026-12-03\",\"start\":\"13:00\",\"end\":\"14:00\",\"attendees\":5,\"room\":\"Taipei\",\"assumptions\":[\"Seoul 只能容納 4 人，不符合 5 人需求，已排除。\",\"Taipei 12/3 當天無預約，13:00–14:00 可用，容量 6 人，有螢幕。\",\"Tokyo 12/3 13:00–14:00 也可用（容量 12 人），但 Taipei 是符合人數的最小會議室，因此優先提案。\"],\"reply\":\"已為你提案：12/3（三）13:00–14:00，Taipei 會議室（6 人、有螢幕），可容納 5 人。若偏好 Tokyo（12 人，有視訊與白板），也還有空檔，告訴我即可改訂。\"}",
+ "structured_output": {
+  "action": "propose",
+  "date": "2026-12-03",
+  "start": "13:00",
+  "end": "14:00",
+  "attendees": 5,
+  "room": "Taipei",
+  "assumptions": [
+   "Seoul 只能容納 4 人，不符合 5 人需求，已排除。",
+   "Taipei 12/3 當天無預約，13:00–14:00 可用，容量 6 人，有螢幕。",
+   "Tokyo 12/3 13:00–14:00 也可用（容量 12 人），但 Taipei 是符合人數的最小會議室，因此優先提案。"
+  ],
+  "reply": "已為你提案：12/3（三）13:00–14:00，Taipei 會議室（6 人、有螢幕），可容納 5 人。若偏好 Tokyo（12 人，有視訊與白板），也還有空檔，告訴我即可改訂。"
+ },
+ "ttft_ms": 2430,
+ "type": "result",
+ "duration_ms": 4010,
+ "uuid": "dd20fb6a-74fd-4943-8d6f-d7439515b1e9",
+ "ttft_stream_ms": 859,
+ "time_to_request_ms": 209,
+ "first_content_frame_ms": 859,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

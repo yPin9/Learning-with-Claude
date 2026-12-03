@@ -1,0 +1,119 @@
+{
+ "duration_api_ms": 6286,
+ "stop_reason": "tool_use",
+ "session_id": "5e748613-4200-4b61-85d1-632146dd5fd4",
+ "total_cost_usd": 0.00241391,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 5894,
+  "cache_read_input_tokens": 1731,
+  "output_tokens": 897,
+  "output_tokens_details": {
+   "thinking_tokens": 539
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5894,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 897,
+    "cache_read_input_tokens": 1731,
+    "cache_creation_input_tokens": 5894,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5894
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 5943,
+   "outputTokens": 1247,
+   "cacheReadInputTokens": 1731,
+   "cacheCreationInputTokens": 5894,
+   "webSearchRequests": 0,
+   "costUSD": 0.00241391,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 864,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 5894,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"propose\",\"room\":\"Tokyo\",\"date\":\"2026-12-10\",\"start\":\"14:00\",\"end\":\"15:00\",\"attendees\":7,\"assumptions\":[\"14:00 為台北時間（公司所在地）\",\"會議時長未指定，先抓一小時\",\"7 人為含客戶在內的總人數\",\"未指定需要的設備\"],\"reply\":\"提案：12/10（四）14:00–15:00 訂 Tokyo 會議室，7 人（台北時間，因為是到台北公司拜訪）。會議時長沒指定，先抓一小時；請確認後再按確認送出。\"}",
+ "structured_output": {
+  "action": "propose",
+  "room": "Tokyo",
+  "date": "2026-12-10",
+  "start": "14:00",
+  "end": "15:00",
+  "attendees": 7,
+  "assumptions": [
+   "14:00 為台北時間（公司所在地）",
+   "會議時長未指定，先抓一小時",
+   "7 人為含客戶在內的總人數",
+   "未指定需要的設備"
+  ],
+  "reply": "提案：12/10（四）14:00–15:00 訂 Tokyo 會議室，7 人（台北時間，因為是到台北公司拜訪）。會議時長沒指定，先抓一小時；請確認後再按確認送出。"
+ },
+ "ttft_ms": 3481,
+ "type": "result",
+ "duration_ms": 4726,
+ "uuid": "e8c23a13-e0a1-4b30-bdd2-a9dd72631f0b",
+ "ttft_stream_ms": 1119,
+ "time_to_request_ms": 424,
+ "first_content_frame_ms": 1119,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

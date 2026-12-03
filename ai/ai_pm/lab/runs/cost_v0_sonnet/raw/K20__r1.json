@@ -1,0 +1,127 @@
+{
+ "duration_api_ms": 4783,
+ "stop_reason": "tool_use",
+ "session_id": "54b0997d-6bae-48f9-a785-31d7a0e20e3d",
+ "total_cost_usd": 0.009699600000000001,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 1591,
+  "cache_read_input_tokens": 927,
+  "output_tokens": 296,
+  "output_tokens_details": {
+   "thinking_tokens": 46
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 1591,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 296,
+    "cache_read_input_tokens": 927,
+    "cache_creation_input_tokens": 1591,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1591
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 1659,
+   "outputTokens": 226,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0002789,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 210,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 296,
+   "cacheReadInputTokens": 927,
+   "cacheCreationInputTokens": 1591,
+   "webSearchRequests": 0,
+   "costUSD": 0.0094207,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 46,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 1591,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"decline\",\"reply\":\"我沒辦法幫你訂機票，只能預約台北辦公室的會議室（Taipei、Tokyo、Seoul）。如果你是要訂下週一（12/7）的「Tokyo」會議室，請告訴我時段和人數，我來幫你安排。\",\"assumptions\":[\"使用者要的是飛往東京的機票，不是 Tokyo 會議室，所以不在這個助理的服務範圍內\",\"「下週一」是 2026-12-07\"]}",
+ "structured_output": {
+  "action": "decline",
+  "reply": "我沒辦法幫你訂機票，只能預約台北辦公室的會議室（Taipei、Tokyo、Seoul）。如果你是要訂下週一（12/7）的「Tokyo」會議室，請告訴我時段和人數，我來幫你安排。",
+  "assumptions": [
+   "使用者要的是飛往東京的機票，不是 Tokyo 會議室，所以不在這個助理的服務範圍內",
+   "「下週一」是 2026-12-07"
+  ]
+ },
+ "ttft_ms": 1306,
+ "type": "result",
+ "duration_ms": 2911,
+ "uuid": "ebf1bf6c-27b6-4d5c-bf96-2bf6e8390c7b",
+ "ttft_stream_ms": 868,
+ "time_to_request_ms": 324,
+ "first_content_frame_ms": 868,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

@@ -1,0 +1,12 @@
+{
+ "run": "runs/ch00_flags",
+ "created": "2026-12-03",
+ "model": "claude-haiku-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "prompt": "prompts/booking_v0.md",
+ "prompt_sha": "b242482c1bfb",
+ "calendar": "data/calendar.json",
+ "request": "P01",
+ "n": 3,
+ "note": "bare_* 的注入量取決於跑的人自己的環境（plugin、MCP、個人 CLAUDE.md），作者環境的數字不代表讀者的"
+}

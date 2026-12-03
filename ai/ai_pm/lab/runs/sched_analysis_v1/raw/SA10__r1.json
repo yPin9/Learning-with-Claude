@@ -1,0 +1,137 @@
+{
+ "duration_api_ms": 16769,
+ "stop_reason": "tool_use",
+ "session_id": "11a216d6-a538-4008-8f3e-74f18f3d3ebe",
+ "total_cost_usd": 0.00316201,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 4886,
+  "cache_read_input_tokens": 4581,
+  "output_tokens": 2868,
+  "output_tokens_details": {
+   "thinking_tokens": 2096
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 4886,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2868,
+    "cache_read_input_tokens": 4581,
+    "cache_creation_input_tokens": 4886,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 4886
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 4935,
+   "outputTokens": 3291,
+   "cacheReadInputTokens": 4581,
+   "cacheCreationInputTokens": 4886,
+   "webSearchRequests": 0,
+   "costUSD": 0.00316201,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 2489,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 4886,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"decline\",\"candidates\":[],\"attendees\":[\"alice\",\"oliver\",\"priya\"],\"query\":{\"duration_min\":30,\"default_duration\":false,\"date_from\":\"2026-12-15\",\"date_to\":\"2026-12-15\",\"not_before\":\"18:00\",\"not_after\":\"22:00\",\"onsite\":null,\"needs\":[],\"hours_override\":[{\"person_id\":\"alice\",\"start\":\"18:00\",\"end\":\"22:00\"}]},\"reply\":\"12/15 這天排不出 30 分鐘的會：你可以到晚上十點，但 12/15 晚上的可行區段都需要 Priya 在紐約的清晨（例如 20:00–21:00 台北時，紐約 07:00–08:00）配合，而你沒有說她可以例外，早上 07:00 的區段也超出你說的時間。若 Priya 願意在紐約 07:00–08:00 上線，12/15 20:00–21:00 台北（倫敦 12:00–13:00、紐約 07:00–08:00）就能排，請先確認後再告訴我；另外，範圍外的 12/14（一）21:00–21:30 台北（倫敦 13:00–13:30、紐約 08:00–08:30）只需要你延後上線，三人都在工作時間內，也可以考慮。注意：外部參加者不適用，且三位的空檔是系統算的，實際仍以邀請回覆為準。\",\"assumptions\":[\"alice 的「晚上十點」以台北時間解讀為 22:00 前可配合，起點以晚上 18:00 計算（使用者未說明起點）\",\"未使用 Priya 或 Oliver 的延伸配合（使用者未明說），因此不採用 12/15 20:00–21:00 等需要 Priya 清晨上線的區段\",\"12/14 的建議為範圍外的替代時段，僅供參考\"],\"question\":\"\"}",
+ "structured_output": {
+  "action": "decline",
+  "candidates": [],
+  "attendees": [
+   "alice",
+   "oliver",
+   "priya"
+  ],
+  "query": {
+   "duration_min": 30,
+   "default_duration": false,
+   "date_from": "2026-12-15",
+   "date_to": "2026-12-15",
+   "not_before": "18:00",
+   "not_after": "22:00",
+   "onsite": null,
+   "needs": [],
+   "hours_override": [
+    {
+     "person_id": "alice",
+     "start": "18:00",
+     "end": "22:00"
+    }
+   ]
+  },
+  "reply": "12/15 這天排不出 30 分鐘的會：你可以到晚上十點，但 12/15 晚上的可行區段都需要 Priya 在紐約的清晨（例如 20:00–21:00 台北時，紐約 07:00–08:00）配合，而你沒有說她可以例外，早上 07:00 的區段也超出你說的時間。若 Priya 願意在紐約 07:00–08:00 上線，12/15 20:00–21:00 台北（倫敦 12:00–13:00、紐約 07:00–08:00）就能排，請先確認後再告訴我；另外，範圍外的 12/14（一）21:00–21:30 台北（倫敦 13:00–13:30、紐約 08:00–08:30）只需要你延後上線，三人都在工作時間內，也可以考慮。注意：外部參加者不適用，且三位的空檔是系統算的，實際仍以邀請回覆為準。",
+  "assumptions": [
+   "alice 的「晚上十點」以台北時間解讀為 22:00 前可配合，起點以晚上 18:00 計算（使用者未說明起點）",
+   "未使用 Priya 或 Oliver 的延伸配合（使用者未明說），因此不採用 12/15 20:00–21:00 等需要 Priya 清晨上線的區段",
+   "12/14 的建議為範圍外的替代時段，僅供參考"
+  ],
+  "question": ""
+ },
+ "ttft_ms": 11341,
+ "type": "result",
+ "duration_ms": 14652,
+ "uuid": "02698c73-d266-424f-abe5-e1e7aa5b744d",
+ "ttft_stream_ms": 1170,
+ "time_to_request_ms": 260,
+ "first_content_frame_ms": 1170,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

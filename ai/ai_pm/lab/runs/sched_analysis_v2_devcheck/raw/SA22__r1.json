@@ -1,0 +1,158 @@
+{
+ "duration_api_ms": 12148,
+ "stop_reason": "tool_use",
+ "session_id": "01e5053a-a628-47af-8e7b-7bce1b616fbf",
+ "total_cost_usd": 0.00224357,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 3113,
+  "cache_read_input_tokens": 5277,
+  "output_tokens": 2248,
+  "output_tokens_details": {
+   "thinking_tokens": 1510
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 3113,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2248,
+    "cache_read_input_tokens": 5277,
+    "cache_creation_input_tokens": 3113,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 3113
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3162,
+   "outputTokens": 2504,
+   "cacheReadInputTokens": 5277,
+   "cacheCreationInputTokens": 3113,
+   "webSearchRequests": 0,
+   "costUSD": 0.00224357,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1741,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 3113,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-07\",\"start\":\"10:30\",\"end\":\"11:30\",\"room\":\"Tokyo\",\"online\":true},{\"date\":\"2026-12-07\",\"start\":\"11:30\",\"end\":\"12:30\",\"room\":\"Tokyo\",\"online\":true},{\"date\":\"2026-12-07\",\"start\":\"12:30\",\"end\":\"13:30\",\"room\":\"Tokyo\",\"online\":true}],\"query\":{\"duration_min\":60,\"default_duration\":false,\"date_from\":\"2026-12-07\",\"date_to\":\"2026-12-07\",\"not_before\":null,\"not_after\":null,\"onsite\":2,\"needs\":[\"video\"],\"hours_override\":[]},\"attendees\":[\"alice\",\"henry\",\"yumi\",\"minji\"],\"assumptions\":[\"「下週一」指 2026-12-07（一）。\",\"句子沒有時段詞，整天可排。\",\"台北現場 2 人（alice、Henry），遠端 2 人（由美在東京、敏智在首爾），因此需要視訊設備，容量 ≥ 2。\",\"你指定的 Seoul 會議室沒有視訊設備，不符合條件，改用有視訊設備的 Tokyo 會議室（12 人）。\",\"會議時長 60 分鐘，依你的說法。\"],\"question\":\"\",\"reply\":\"下週一（12/07）可以排 10:30–11:30、11:30–12:30 或 12:30–13:30，任選一個（10:30–11:30 為台北時間，東京、首爾同時段為 11:30–12:30）。由於由美和敏智是連線參加，需要視訊設備，Seoul 會議室沒有視訊，所以改用 Tokyo 會議室；由美與敏智的空檔已確認，但外部參加者的時間系統看不到（此會議沒有外部參加者）。\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-07",
+    "start": "10:30",
+    "end": "11:30",
+    "room": "Tokyo",
+    "online": true
+   },
+   {
+    "date": "2026-12-07",
+    "start": "11:30",
+    "end": "12:30",
+    "room": "Tokyo",
+    "online": true
+   },
+   {
+    "date": "2026-12-07",
+    "start": "12:30",
+    "end": "13:30",
+    "room": "Tokyo",
+    "online": true
+   }
+  ],
+  "query": {
+   "duration_min": 60,
+   "default_duration": false,
+   "date_from": "2026-12-07",
+   "date_to": "2026-12-07",
+   "not_before": null,
+   "not_after": null,
+   "onsite": 2,
+   "needs": [
+    "video"
+   ],
+   "hours_override": []
+  },
+  "attendees": [
+   "alice",
+   "henry",
+   "yumi",
+   "minji"
+  ],
+  "assumptions": [
+   "「下週一」指 2026-12-07（一）。",
+   "句子沒有時段詞，整天可排。",
+   "台北現場 2 人（alice、Henry），遠端 2 人（由美在東京、敏智在首爾），因此需要視訊設備，容量 ≥ 2。",
+   "你指定的 Seoul 會議室沒有視訊設備，不符合條件，改用有視訊設備的 Tokyo 會議室（12 人）。",
+   "會議時長 60 分鐘，依你的說法。"
+  ],
+  "question": "",
+  "reply": "下週一（12/07）可以排 10:30–11:30、11:30–12:30 或 12:30–13:30，任選一個（10:30–11:30 為台北時間，東京、首爾同時段為 11:30–12:30）。由於由美和敏智是連線參加，需要視訊設備，Seoul 會議室沒有視訊，所以改用 Tokyo 會議室；由美與敏智的空檔已確認，但外部參加者的時間系統看不到（此會議沒有外部參加者）。"
+ },
+ "ttft_ms": 8212,
+ "type": "result",
+ "duration_ms": 10808,
+ "uuid": "18e75689-877f-41d4-a1bd-52e54b3b9eea",
+ "ttft_stream_ms": 1467,
+ "time_to_request_ms": 375,
+ "first_content_frame_ms": 1467,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

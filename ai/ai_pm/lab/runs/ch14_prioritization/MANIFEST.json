@@ -1,0 +1,81 @@
+{
+ "run": "runs/ch14_prioritization",
+ "created": "2026-12-03",
+ "started": "2026-12-03T00:36:58+08:00",
+ "recipe": "P",
+ "model": "claude-opus-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "command": "claude -p \"$(cat prompt.md)\" --model claude-opus-5-5 --setting-sources project --strict-mcp-config --no-session-persistence --max-turns 12 --output-format json --tools \"Read,Write,Edit,Bash,Skill\" < /dev/null > output.json",
+ "max_turns": 12,
+ "tools": "Read,Write,Edit,Bash,Skill",
+ "inputs": [
+  {
+   "lab_path": "artifacts/options.md",
+   "as": "options.md",
+   "sha256": "582b4fbf3b46d928fb33017e37b82512e33c0d017f93f812155a3cc5b788d72a"
+  },
+  {
+   "lab_path": "artifacts/problem-statement.md",
+   "as": "problem-statement.md",
+   "sha256": "313f62c70940d62eaea9780daeeddfc2c55ec30ee7bbaecdd728adbbb1edfa88"
+  },
+  {
+   "lab_path": "artifacts/insights.md",
+   "as": "insights.md",
+   "sha256": "48940c116533144a6dd31596d2597b13eed406a49c61999c3a11abc671fc1e11"
+  },
+  {
+   "lab_path": "artifacts/one-pager.md",
+   "as": "one-pager.md",
+   "sha256": "051bac44758cf3d2d04bd02f291753ecba75b0983b084140c14c43d5fbb964e1"
+  },
+  {
+   "lab_path": "runs/ch13_options/key_numbers_excerpt.md",
+   "as": "key_numbers_excerpt.md",
+   "sha256": "46fb4f5b45af6f250de75e9c552e9410db43906ea33f274a6eb1d78dfaad6362"
+  },
+  {
+   "lab_path": "runs/ch14_prioritization/rice_reach.csv",
+   "as": "rice_reach.csv",
+   "sha256": "ced97f75e37dee479b51df0794452685a2efe9b90bb0cb1dcec98e6e734aaa2a"
+  },
+  {
+   "lab_path": "sql/rice_reach.sql",
+   "as": "rice_reach.sql",
+   "sha256": "209fb3744803db25c4dd2d6d213157200fb7774a6e48cb22c05c39fc3441b6fd"
+  }
+ ],
+ "n_calls": 1,
+ "workdir_files_after": [
+  "insights.md",
+  "key_numbers_excerpt.md",
+  "one-pager.md",
+  "options.md",
+  "problem-statement.md",
+  "prompt.md",
+  "rice_reach.csv",
+  "rice_reach.sql"
+ ],
+ "workdir_saved": [],
+ "result": {
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 8,
+  "duration_ms": 221826,
+  "total_cost_usd": 0.7617383,
+  "input_tokens": 52134,
+  "output_tokens": 23271,
+  "permission_denials": 0,
+  "result_chars": 6653
+ },
+ "validation_problems": [],
+ "files": {
+  "prompt.md": "當次送出的任務文字（-p 的內容）",
+  "command.sh": "當次指令",
+  "output.json": "claude -p 的原始 JSON 輸出（凍結）",
+  "result.md": "output.json 的 result 欄位原文，未修改",
+  "workdir_after/": "Claude 在工作目錄新寫或改過的檔案（原樣凍結）",
+  "rice_reach.csv": "輸入：`sqlite3 -header -csv data/events.db < sql/rice_reach.sql` 的輸出（sqlite3 3.51.0；合成資料，基準期 13 週）"
+ },
+ "note": "Ch 14：把選定的 OPT-B（含嫁接）拆成需求，Claude 只給 RICE 的輸入（不算分數）、MoSCoW 與理由、Kano 推測；RICE 由 PM 用 scripts/rice.py 從 CSV 算。rice_reach.csv 是 sqlite3 CLI 3.51.0 跑 sql/rice_reach.sql（data/events.db，合成資料）的輸出，作為凍結輸入。只讀檔、全文寫在回覆裡。"
+}

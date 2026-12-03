@@ -1,0 +1,2 @@
+{"id": "SA22", "rep": 1, "stratum": "room", "gold_action": "suggest", "det_pass": true, "reasons": [], "action": "suggest", "detail": [{"i": 1, "slot": "2026-12-07 10:30-11:30 Tokyo", "reasons": []}, {"i": 2, "slot": "2026-12-07 12:30-13:30 Tokyo", "reasons": []}], "query_pass": true, "query_reasons": [], "backend_reasons": []}
+{"id": "SA31", "rep": 1, "stratum": "unsup", "gold_action": "decline", "det_pass": true, "reasons": [], "action": "decline", "detail": [], "query_pass": true, "query_reasons": [], "backend_reasons": []}

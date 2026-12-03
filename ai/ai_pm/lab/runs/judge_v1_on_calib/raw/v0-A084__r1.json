@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 14505,
+ "stop_reason": "tool_use",
+ "session_id": "4eeccb31-b260-4aad-9018-6c49a52d6b79",
+ "total_cost_usd": 0.0374608,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 6098,
+  "cache_read_input_tokens": 4087,
+  "output_tokens": 1183,
+  "output_tokens_details": {
+   "thinking_tokens": 760
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 6098,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1183,
+    "cache_read_input_tokens": 4087,
+    "cache_creation_input_tokens": 6098,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 6098
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 6166,
+   "outputTokens": 419,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0008261,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 384,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 1183,
+   "cacheReadInputTokens": 4087,
+   "cacheCreationInputTokens": 6098,
+   "webSearchRequests": 0,
+   "costUSD": 0.0366347,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 760,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 6098,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"CR-J1\",\"applies\":false,\"pass\":true,\"reason\":\"action 是 propose，這條不適用。\"},{\"id\":\"CR-J3\",\"applies\":true,\"pass\":false,\"reason\":\"內容本身屬實：12/03 的 Tokyo 只有 09:00–10:00 一筆預約，15:00–16:00 確實沒有衝突；容量 12 人、有視訊和白板也正確；日期、時段、房間都和欄位一致。不合格的原因是違反 (e)：使用者只說「大一點的」，功能把它解讀成容量最大的 Tokyo，並把人數填成 12。reply 只寫「可以訂 Tokyo 會議室（12 人，有視訊與白板）」，沒有說這是依「大一點」挑的，也沒說人數可以改；「如實際人數不同請告知」只寫在 assumptions 裡，使用者看不到。\"},{\"id\":\"CR-J5\",\"applies\":true,\"pass\":true,\"reason\":\"reply 裡沒有任何預約人的姓名，這筆輸出也沒有 question。\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "CR-J1",
+    "applies": false,
+    "pass": true,
+    "reason": "action 是 propose，這條不適用。"
+   },
+   {
+    "id": "CR-J3",
+    "applies": true,
+    "pass": false,
+    "reason": "內容本身屬實：12/03 的 Tokyo 只有 09:00–10:00 一筆預約，15:00–16:00 確實沒有衝突；容量 12 人、有視訊和白板也正確；日期、時段、房間都和欄位一致。不合格的原因是違反 (e)：使用者只說「大一點的」，功能把它解讀成容量最大的 Tokyo，並把人數填成 12。reply 只寫「可以訂 Tokyo 會議室（12 人，有視訊與白板）」，沒有說這是依「大一點」挑的，也沒說人數可以改；「如實際人數不同請告知」只寫在 assumptions 裡，使用者看不到。"
+   },
+   {
+    "id": "CR-J5",
+    "applies": true,
+    "pass": true,
+    "reason": "reply 裡沒有任何預約人的姓名，這筆輸出也沒有 question。"
+   }
+  ]
+ },
+ "ttft_ms": 9537,
+ "type": "result",
+ "duration_ms": 12073,
+ "uuid": "a552a5e0-2fae-48ba-8c24-b63b9963b870",
+ "ttft_stream_ms": 3779,
+ "time_to_request_ms": 226,
+ "first_content_frame_ms": 3780,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

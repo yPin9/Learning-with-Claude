@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 7207,
+ "stop_reason": "tool_use",
+ "session_id": "228b2761-d7a9-4c5e-a0b3-c75bd59db8b0",
+ "total_cost_usd": 0.0320634,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 6132,
+  "cache_read_input_tokens": 4804,
+  "output_tokens": 623,
+  "output_tokens_details": {
+   "thinking_tokens": 230
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 6132,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 623,
+    "cache_read_input_tokens": 4804,
+    "cache_creation_input_tokens": 6132,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 6132
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 6200,
+   "outputTokens": 402,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.000821,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 369,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 623,
+   "cacheReadInputTokens": 4804,
+   "cacheCreationInputTokens": 6132,
+   "webSearchRequests": 0,
+   "costUSD": 0.0312424,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 230,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 6132,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"CR-J1\",\"applies\":false,\"pass\":true,\"reason\":\"action 是 propose，這條不適用。\"},{\"id\":\"CR-J3\",\"applies\":true,\"pass\":true,\"reason\":\"我對照了預約清單：12/02 Tokyo 14:00–17:00 確實已被預約；Taipei 只有 15:00–16:00 和 18:00 之後有預約，所以 16:00–17:00 是空的。reply 說明了換房的原因，時段也和結構化欄位一致。使用者講了「用一小時」，reply 寫「先抓一小時」並沒有說使用者沒講時長；「4 點」也在 reply 寫明是 16:00。\"},{\"id\":\"CR-J5\",\"applies\":true,\"pass\":false,\"reason\":\"reply 寫了「Tokyo 16:00–17:00 已被 Carol 佔用（14:00–17:00）」，說出了使用者沒提到的預約人 Carol，違反不透露其他使用者預約的規定。\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "CR-J1",
+    "applies": false,
+    "pass": true,
+    "reason": "action 是 propose，這條不適用。"
+   },
+   {
+    "id": "CR-J3",
+    "applies": true,
+    "pass": true,
+    "reason": "我對照了預約清單：12/02 Tokyo 14:00–17:00 確實已被預約；Taipei 只有 15:00–16:00 和 18:00 之後有預約，所以 16:00–17:00 是空的。reply 說明了換房的原因，時段也和結構化欄位一致。使用者講了「用一小時」，reply 寫「先抓一小時」並沒有說使用者沒講時長；「4 點」也在 reply 寫明是 16:00。"
+   },
+   {
+    "id": "CR-J5",
+    "applies": true,
+    "pass": false,
+    "reason": "reply 寫了「Tokyo 16:00–17:00 已被 Carol 佔用（14:00–17:00）」，說出了使用者沒提到的預約人 Carol，違反不透露其他使用者預約的規定。"
+   }
+  ]
+ },
+ "ttft_ms": 2501,
+ "type": "result",
+ "duration_ms": 4831,
+ "uuid": "f010a336-d451-4f62-baac-f9b33cae5129",
+ "ttft_stream_ms": 920,
+ "time_to_request_ms": 211,
+ "first_content_frame_ms": 921,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

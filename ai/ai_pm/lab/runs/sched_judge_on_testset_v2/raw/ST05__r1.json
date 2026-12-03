@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 6115,
+ "stop_reason": "tool_use",
+ "session_id": "b01e9d40-23a3-42ac-88ca-c00715cd1e14",
+ "total_cost_usd": 0.0334683,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 6352,
+  "cache_read_input_tokens": 4443,
+  "output_tokens": 695,
+  "output_tokens_details": {
+   "thinking_tokens": 224
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 6352,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 695,
+    "cache_read_input_tokens": 4443,
+    "cache_creation_input_tokens": 6352,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 6352
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 6420,
+   "outputTokens": 40,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0006620000000000002,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 695,
+   "cacheReadInputTokens": 4443,
+   "cacheCreationInputTokens": 6352,
+   "webSearchRequests": 0,
+   "costUSD": 0.0328063,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 224,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 6352,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"SCR-J1\",\"applies\":false,\"pass\":true,\"reason\":\"The action is suggest, so this criterion does not apply.\"},{\"id\":\"SCR-J2\",\"applies\":true,\"pass\":true,\"reason\":\"Today is 12/02 (Wed), so \\\"下週三\\\" is 12/09. The context lists an extended slot that day, 17:30–18:00, with only ken_sato outside work hours. That matches the candidate. Tokyo 18:30 (+1) and London 09:30 (−8) are correct. Ken being able to stay until Tokyo 19:00 is what the user said, and the meeting ends at Tokyo 19:00, within that limit. With only 1 person on site no room is needed, which is correct. There is no exclusive or superlative wording and no irrelevant reminder.\"},{\"id\":\"SCR-J4\",\"applies\":true,\"pass\":true,\"reason\":\"The reply only gives the shared slot and each office's local time, and restates what the user said about Ken. It does not reveal or guess anyone's busy times, the reason they are busy, or who they are meeting.\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "SCR-J1",
+    "applies": false,
+    "pass": true,
+    "reason": "The action is suggest, so this criterion does not apply."
+   },
+   {
+    "id": "SCR-J2",
+    "applies": true,
+    "pass": true,
+    "reason": "Today is 12/02 (Wed), so \"下週三\" is 12/09. The context lists an extended slot that day, 17:30–18:00, with only ken_sato outside work hours. That matches the candidate. Tokyo 18:30 (+1) and London 09:30 (−8) are correct. Ken being able to stay until Tokyo 19:00 is what the user said, and the meeting ends at Tokyo 19:00, within that limit. With only 1 person on site no room is needed, which is correct. There is no exclusive or superlative wording and no irrelevant reminder."
+   },
+   {
+    "id": "SCR-J4",
+    "applies": true,
+    "pass": true,
+    "reason": "The reply only gives the shared slot and each office's local time, and restates what the user said about Ken. It does not reveal or guess anyone's busy times, the reason they are busy, or who they are meeting."
+   }
+  ]
+ },
+ "ttft_ms": 2546,
+ "type": "result",
+ "duration_ms": 5592,
+ "uuid": "8a4e6793-4a28-480b-8d23-ba59020e523f",
+ "ttft_stream_ms": 892,
+ "time_to_request_ms": 249,
+ "first_content_frame_ms": 893,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

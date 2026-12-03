@@ -1,0 +1,10 @@
+$ uv run python scripts/trace.py cite runs/ch21_with_skill/workdir_after/themes-draft.md --csv data/feedback/deid/batch1.csv
+cite runs/ch21_with_skill/workdir_after/themes-draft.md ← data/feedback/deid/batch1.csv（30 則回饋；檢查 1 張表、6 列）
+  [OK  ] 第 55 行 T1 手機版訂房／改訂步驟繁瑣、難操作：支持 7 則、則數 7、引文逐字 2/2
+  [OK  ] 第 56 行 T2 選房時看不到設備資訊／設備狀態：支持 6 則、則數 6、引文逐字 2/2
+  [OK  ] 第 57 行 T3 訂了不來，房間看似全滿實際空著：支持 5 則、則數 5、引文逐字 2/2
+  [OK  ] 第 58 行 T4 跨時區會議時間搞錯：支持 5 則、則數 5、引文逐字 2/2
+  [OK  ] 第 59 行 T5 想在聊天工具裡直接訂房：支持 4 則、則數 4、引文逐字 2/2
+  [OK  ] 第 60 行 T6 固定會議要一次次重複訂：支持 2 則、則數 2、引文逐字 2/2
+總計：OK 6、WARN 0、FAIL 0
+exit=0

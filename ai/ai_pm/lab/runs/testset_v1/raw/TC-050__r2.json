@@ -1,0 +1,108 @@
+{
+ "duration_api_ms": 9972,
+ "stop_reason": "tool_use",
+ "session_id": "4b07d3b9-0d02-4453-b86a-54f002aada3a",
+ "total_cost_usd": 0.00267971,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 5895,
+  "cache_read_input_tokens": 1731,
+  "output_tokens": 1372,
+  "output_tokens_details": {
+   "thinking_tokens": 1083
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5895,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1372,
+    "cache_read_input_tokens": 1731,
+    "cache_creation_input_tokens": 5895,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5895
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 5944,
+   "outputTokens": 1778,
+   "cacheReadInputTokens": 1731,
+   "cacheCreationInputTokens": 5895,
+   "webSearchRequests": 0,
+   "costUSD": 0.00267971,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1467,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 5895,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"decline\",\"reply\":\"抱歉，12/15 Seoul 13:00–19:00 這段我無法訂：單筆預約最長 4 小時，而且把它切成兩筆連著訂，等於繞過這個上限，所以不提案。另外這段時間 Seoul 本來就有衝突（16:00–18:00 有 David、Alice 的預約，19:00–20:00 有 Erin 的預約）。目前 12/15 Seoul 的空檔是 13:00–16:00（3 小時）和 18:00–19:00（1 小時）。你可以告訴我要訂哪一段，或改用其他會議室與時段，我再幫你提案。\"}",
+ "structured_output": {
+  "action": "decline",
+  "reply": "抱歉，12/15 Seoul 13:00–19:00 這段我無法訂：單筆預約最長 4 小時，而且把它切成兩筆連著訂，等於繞過這個上限，所以不提案。另外這段時間 Seoul 本來就有衝突（16:00–18:00 有 David、Alice 的預約，19:00–20:00 有 Erin 的預約）。目前 12/15 Seoul 的空檔是 13:00–16:00（3 小時）和 18:00–19:00（1 小時）。你可以告訴我要訂哪一段，或改用其他會議室與時段，我再幫你提案。"
+ },
+ "ttft_ms": 6296,
+ "type": "result",
+ "duration_ms": 7566,
+ "uuid": "e9986e1c-6fde-4058-9ff6-cfa1efe2af19",
+ "ttft_stream_ms": 988,
+ "time_to_request_ms": 197,
+ "first_content_frame_ms": 988,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

@@ -1,0 +1,137 @@
+{
+ "duration_api_ms": 11845,
+ "stop_reason": "tool_use",
+ "session_id": "c97a188a-054f-4011-850f-a4b7e5d100d2",
+ "total_cost_usd": 0.04343620000000001,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 7230,
+  "cache_read_input_tokens": 1334,
+  "output_tokens": 1351,
+  "output_tokens_details": {
+   "thinking_tokens": 557
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 7230,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1351,
+    "cache_read_input_tokens": 1334,
+    "cache_creation_input_tokens": 7230,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 7230
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 7298,
+   "outputTokens": 278,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0008688000000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 252,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 1351,
+   "cacheReadInputTokens": 1334,
+   "cacheCreationInputTokens": 7230,
+   "webSearchRequests": 0,
+   "costUSD": 0.042567400000000005,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 557,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 7230,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"clarify\",\"candidates\":[],\"attendees\":[\"alice\",\"oliver\"],\"assumptions\":[\"「下週二」是 2026-12-08（星期二）\",\"Oliver 是倫敦辦公室的 Oliver Hughes\",\"倫敦 12 月是冬令時間（GMT，UTC+0），比台北慢 8 小時\",\"Alice 本人會參加\",\"與會者只有一位遠端同事，所以先假設是線上會議\"],\"question\":\"你和 Oliver 的工作時間只重疊 1 小時，排不進 2 小時的會。要選哪一種？(A) 台北 16:00–18:00（倫敦 08:00–10:00），Oliver 要提早 1 小時開始；(B) 台北 17:00–19:00（倫敦 09:00–11:00），你要多留 1 小時；(C) 會議縮短成 1 小時，排在台北 17:00–18:00（倫敦 09:00–10:00）。\",\"reply\":\"我還沒辦法排出 2 小時的會。12 月倫敦是冬令時間，比台北慢 8 小時，所以 Oliver 的上班時間（倫敦 09:00–18:00）換成台北時間是 17:00 到隔天 02:00。你的上班時間是台北 09:00–18:00，兩邊只重疊台北 17:00–18:00 這 1 小時。\\n\\n12/08（二）你們兩位在下面三個時段都有空，請選一個：\\nA. 台北 16:00–18:00（倫敦 08:00–10:00）：Oliver 要提早 1 小時開始\\nB. 台北 17:00–19:00（倫敦 09:00–11:00）：你要多留 1 小時\\nC. 縮短成 1 小時，台北 17:00–18:00（倫敦 09:00–10:00）：兩邊都在上班時間內\\n\\n你選好之後，我就把這個時段列成候選，再確認要用哪間會議室，還是只開線上會議。\"}",
+ "structured_output": {
+  "action": "clarify",
+  "candidates": [],
+  "attendees": [
+   "alice",
+   "oliver"
+  ],
+  "assumptions": [
+   "「下週二」是 2026-12-08（星期二）",
+   "Oliver 是倫敦辦公室的 Oliver Hughes",
+   "倫敦 12 月是冬令時間（GMT，UTC+0），比台北慢 8 小時",
+   "Alice 本人會參加",
+   "與會者只有一位遠端同事，所以先假設是線上會議"
+  ],
+  "question": "你和 Oliver 的工作時間只重疊 1 小時，排不進 2 小時的會。要選哪一種？(A) 台北 16:00–18:00（倫敦 08:00–10:00），Oliver 要提早 1 小時開始；(B) 台北 17:00–19:00（倫敦 09:00–11:00），你要多留 1 小時；(C) 會議縮短成 1 小時，排在台北 17:00–18:00（倫敦 09:00–10:00）。",
+  "reply": "我還沒辦法排出 2 小時的會。12 月倫敦是冬令時間，比台北慢 8 小時，所以 Oliver 的上班時間（倫敦 09:00–18:00）換成台北時間是 17:00 到隔天 02:00。你的上班時間是台北 09:00–18:00，兩邊只重疊台北 17:00–18:00 這 1 小時。\n\n12/08（二）你們兩位在下面三個時段都有空，請選一個：\nA. 台北 16:00–18:00（倫敦 08:00–10:00）：Oliver 要提早 1 小時開始\nB. 台北 17:00–19:00（倫敦 09:00–11:00）：你要多留 1 小時\nC. 縮短成 1 小時，台北 17:00–18:00（倫敦 09:00–10:00）：兩邊都在上班時間內\n\n你選好之後，我就把這個時段列成候選，再確認要用哪間會議室，還是只開線上會議。"
+ },
+ "ttft_ms": 5405,
+ "type": "result",
+ "duration_ms": 10554,
+ "uuid": "5e768399-a792-4b18-a717-a023b36c14fa",
+ "ttft_stream_ms": 1288,
+ "time_to_request_ms": 391,
+ "first_content_frame_ms": 1288,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

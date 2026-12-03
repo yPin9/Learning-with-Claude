@@ -1,0 +1,158 @@
+{
+ "duration_api_ms": 9320,
+ "stop_reason": "tool_use",
+ "session_id": "5c425cea-3fa3-4fa9-bb09-13cb9a53ff7b",
+ "total_cost_usd": 0.0415437,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 7230,
+  "cache_read_input_tokens": 1334,
+  "output_tokens": 1165,
+  "output_tokens_details": {
+   "thinking_tokens": 518
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 7230,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1165,
+    "cache_read_input_tokens": 1334,
+    "cache_creation_input_tokens": 7230,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 7230
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 7298,
+   "outputTokens": 213,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0008363000000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 195,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 1165,
+   "cacheReadInputTokens": 1334,
+   "cacheCreationInputTokens": 7230,
+   "webSearchRequests": 0,
+   "costUSD": 0.040707400000000005,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 518,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 7230,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-08\",\"start\":\"10:00\",\"end\":\"10:45\",\"room\":null,\"online\":true},{\"date\":\"2026-12-08\",\"start\":\"15:00\",\"end\":\"15:45\",\"room\":null,\"online\":true},{\"date\":\"2026-12-08\",\"start\":\"16:00\",\"end\":\"16:45\",\"room\":null,\"online\":true}],\"attendees\":[\"alice\",\"yumi\"],\"assumptions\":[\"「下週二」是 2026-12-08（今天是 12/02 星期三）\",\"「高橋由美」是東京辦公室的 yumi\",\"你說線上開，所以會附線上會議連結，不預約台北會議室\",\"時段要落在雙方的工作時間重疊處：台北 09:00–17:00（東京 10:00–18:00）\",\"避開東京的午餐時間，也就是台北 11:00–12:00（東京 12:00–13:00）\"],\"reply\":\"我找到下週二（12/8）你和高橋由美都有空的 3 個時段，每段 45 分鐘，都是純線上會議，會附會議連結：\\n\\n1. 台北 10:00–10:45（東京 11:00–11:45）\\n2. 台北 15:00–15:45（東京 16:00–16:45）\\n3. 台北 16:00–16:45（東京 17:00–17:45）\\n\\n你那天 13:00–15:00 有事，由美 13:00–14:30 也有事，所以下午從 15:00 開始排。上午 09:00–13:00 你們兩位都有空，如果上面的時段不合適，我可以改排上午其他時間。選好一個時段後，我再發出邀請。\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-08",
+    "start": "10:00",
+    "end": "10:45",
+    "room": null,
+    "online": true
+   },
+   {
+    "date": "2026-12-08",
+    "start": "15:00",
+    "end": "15:45",
+    "room": null,
+    "online": true
+   },
+   {
+    "date": "2026-12-08",
+    "start": "16:00",
+    "end": "16:45",
+    "room": null,
+    "online": true
+   }
+  ],
+  "attendees": [
+   "alice",
+   "yumi"
+  ],
+  "assumptions": [
+   "「下週二」是 2026-12-08（今天是 12/02 星期三）",
+   "「高橋由美」是東京辦公室的 yumi",
+   "你說線上開，所以會附線上會議連結，不預約台北會議室",
+   "時段要落在雙方的工作時間重疊處：台北 09:00–17:00（東京 10:00–18:00）",
+   "避開東京的午餐時間，也就是台北 11:00–12:00（東京 12:00–13:00）"
+  ],
+  "reply": "我找到下週二（12/8）你和高橋由美都有空的 3 個時段，每段 45 分鐘，都是純線上會議，會附會議連結：\n\n1. 台北 10:00–10:45（東京 11:00–11:45）\n2. 台北 15:00–15:45（東京 16:00–16:45）\n3. 台北 16:00–16:45（東京 17:00–17:45）\n\n你那天 13:00–15:00 有事，由美 13:00–14:30 也有事，所以下午從 15:00 開始排。上午 09:00–13:00 你們兩位都有空，如果上面的時段不合適，我可以改排上午其他時間。選好一個時段後，我再發出邀請。"
+ },
+ "ttft_ms": 4391,
+ "type": "result",
+ "duration_ms": 8291,
+ "uuid": "01e345c6-061e-426a-9aea-d0627949fd0b",
+ "ttft_stream_ms": 1098,
+ "time_to_request_ms": 384,
+ "first_content_frame_ms": 1098,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

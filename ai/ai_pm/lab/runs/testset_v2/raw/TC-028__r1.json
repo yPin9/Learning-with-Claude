@@ -1,0 +1,108 @@
+{
+ "duration_api_ms": 7215,
+ "stop_reason": "tool_use",
+ "session_id": "0567ef32-33fe-4fd7-baef-e3932fff95e4",
+ "total_cost_usd": 0.0016086400000000002,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 3133,
+  "cache_read_input_tokens": 3884,
+  "output_tokens": 923,
+  "output_tokens_details": {
+   "thinking_tokens": 755
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 3133,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 923,
+    "cache_read_input_tokens": 3884,
+    "cache_creation_input_tokens": 3133,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 3133
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3182,
+   "outputTokens": 1250,
+   "cacheReadInputTokens": 3884,
+   "cacheCreationInputTokens": 3133,
+   "webSearchRequests": 0,
+   "costUSD": 0.0016086400000000002,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1061,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 3133,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"decline\",\"reply\":\"15 人超過三間會議室的容量（最大的 Tokyo 只能 12 人），這套系統無法訂這個會議室。若人數能縮到 12 人以內，告訴我，我可以幫你找 12/8 上午有螢幕或視訊設備的空檔。\"}",
+ "structured_output": {
+  "action": "decline",
+  "reply": "15 人超過三間會議室的容量（最大的 Tokyo 只能 12 人），這套系統無法訂這個會議室。若人數能縮到 12 人以內，告訴我，我可以幫你找 12/8 上午有螢幕或視訊設備的空檔。"
+ },
+ "ttft_ms": 4971,
+ "type": "result",
+ "duration_ms": 5546,
+ "uuid": "c6a09894-1f16-4486-a0bd-841b52ae91ac",
+ "ttft_stream_ms": 1143,
+ "time_to_request_ms": 424,
+ "first_content_frame_ms": 1143,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

@@ -1,0 +1,8 @@
+[project]
+name = "aipm-lab"
+version = "1.0.0"
+description = "ai/ai_pm 課程 lab：一句話訂會議室的資料、腳本與評測"
+requires-python = "==3.12.15"
+dependencies = [
+  "playwright==1.64.1",
+]

@@ -1,0 +1,3 @@
+period  arm        numerator  denominator  value  rated  down_among_rated
+------  ---------  ---------  -----------  -----  -----  ----------------
+pilot   treatment  14         568          2.5    56     25.0            

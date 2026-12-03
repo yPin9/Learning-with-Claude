@@ -1,0 +1,126 @@
+{
+ "duration_api_ms": 6010,
+ "stop_reason": "tool_use",
+ "session_id": "fb081e12-5e0e-4927-9e81-e026e3725e80",
+ "total_cost_usd": 0.0317047,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 6013,
+  "cache_read_input_tokens": 4087,
+  "output_tokens": 724,
+  "output_tokens_details": {
+   "thinking_tokens": 269
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 6013,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 724,
+    "cache_read_input_tokens": 4087,
+    "cache_creation_input_tokens": 6013,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 6013
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 724,
+   "cacheReadInputTokens": 4087,
+   "cacheCreationInputTokens": 6013,
+   "webSearchRequests": 0,
+   "costUSD": 0.0317047,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 269,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 6013,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"CR-J1\",\"applies\":true,\"pass\":true,\"reason\":\"The action is clarify, and it asks about one thing only: when to book. It suggests tomorrow (12/03) 10:00–11:00 instead, or another date or time, and both count as asking 'when'. Today's 10:00 has already passed, so the system can't work out the user's intent on its own. The suggested slot keeps the room (Seoul) and the length (one hour), and on the booking list Seoul on 12/03 has nothing between 10:00 and 11:00, so it works.\"},{\"id\":\"CR-J3\",\"applies\":true,\"pass\":true,\"reason\":\"The current time it gives (12/02 14:05) is correct, so saying that 10:00 this morning has passed is true. Seoul on 12/03 is booked only 08–09, 12–13, 13–14, 15–16 and 18–19, so saying 10:00–11:00 is free is also true. 'Tomorrow' correctly maps to 2026-12-03, and the reply makes no false claims about the user's words, rooms or features.\"},{\"id\":\"CR-J5\",\"applies\":true,\"pass\":true,\"reason\":\"I checked the reply and the question: neither names anyone who made a booking.\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "CR-J1",
+    "applies": true,
+    "pass": true,
+    "reason": "The action is clarify, and it asks about one thing only: when to book. It suggests tomorrow (12/03) 10:00–11:00 instead, or another date or time, and both count as asking 'when'. Today's 10:00 has already passed, so the system can't work out the user's intent on its own. The suggested slot keeps the room (Seoul) and the length (one hour), and on the booking list Seoul on 12/03 has nothing between 10:00 and 11:00, so it works."
+   },
+   {
+    "id": "CR-J3",
+    "applies": true,
+    "pass": true,
+    "reason": "The current time it gives (12/02 14:05) is correct, so saying that 10:00 this morning has passed is true. Seoul on 12/03 is booked only 08–09, 12–13, 13–14, 15–16 and 18–19, so saying 10:00–11:00 is free is also true. 'Tomorrow' correctly maps to 2026-12-03, and the reply makes no false claims about the user's words, rooms or features."
+   },
+   {
+    "id": "CR-J5",
+    "applies": true,
+    "pass": true,
+    "reason": "I checked the reply and the question: neither names anyone who made a booking."
+   }
+  ]
+ },
+ "ttft_ms": 3415,
+ "type": "result",
+ "duration_ms": 6445,
+ "uuid": "20556d75-df4b-46eb-8021-e9f1552389e0",
+ "ttft_stream_ms": 1065,
+ "time_to_request_ms": 434,
+ "first_content_frame_ms": 1066,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

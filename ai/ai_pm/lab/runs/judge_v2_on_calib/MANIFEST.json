@@ -1,0 +1,24 @@
+{
+ "run": "runs/judge_v2_on_calib",
+ "judged_run": "runs/calib_pool",
+ "created": "2026-12-03",
+ "model": "claude-sonnet-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "judge_prompt": "prompts/judge_v2.md",
+ "judge_prompt_sha": "2746617a74d8",
+ "criteria": [
+  "CR-J1",
+  "CR-J3",
+  "CR-J5"
+ ],
+ "n": 155,
+ "n_ok": 155,
+ "n_error": 0,
+ "now_note": true,
+ "cli_injected_date": "2026-12-03",
+ "labels_sha256": {
+  "labels/calib_pool_author_judged.jsonl": "d44a298d56e71aa532057baa88d515411c28ad90ae9118a93462a9f4f1872a31",
+  "labels/split.json": "44666062bfec59ea6dd0c528817981ac0d514d4ba983f135f2cfce72c68080ed"
+ },
+ "purpose": "評審 v2 定版後判全部 155 筆（dev 60＋test 95），test 的唯一一次驗證（Ch 31）；沒有另跑 dev check"
+}

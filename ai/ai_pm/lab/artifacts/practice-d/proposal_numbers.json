@@ -1,0 +1,261 @@
+{
+ "_notice": "由 scripts/sched_proposal_numbers.py 算出，不要手改。標 assumption 的都是假設值；名錄、事件資料庫全部是合成的。",
+ "inputs": {
+  "v1_run": "runs/sched_analysis_v1",
+  "v1_n": 40,
+  "v1_det_pass": 39,
+  "v1_cost_per_attempt_usd": 0.002057,
+  "v1_p50_s": 8.0,
+  "v1_p95_s": 13.0,
+  "v1_avg_input_tokens": 8111,
+  "tenants": 36,
+  "seats": 2520,
+  "meetings_per_month_all": 10080.0,
+  "meetings_over_measured_bookings": 4.8,
+  "calls_per_meeting": 1.5,
+  "review_usd_per_failure": 0.5,
+  "seat_revenue_usd_per_month": 11812.5,
+  "req_pw": {
+   "REQ-09": {
+    "build": 3.0,
+    "eval": 2.0,
+    "moscow": "Could"
+   },
+   "REQ-06": {
+    "build": 1.0,
+    "eval": 0.5,
+    "moscow": "Should"
+   },
+   "REQ-07": {
+    "build": 0.5,
+    "eval": 0.25,
+    "moscow": "Should"
+   }
+  },
+  "optb_must_pw": {
+   "build": 6.0,
+   "eval": 3.0,
+   "total": 9.0,
+   "reqs": [
+    "REQ-01",
+    "REQ-02",
+    "REQ-03",
+    "REQ-04",
+    "REQ-05"
+   ]
+  },
+  "reused_from_nlb_proposal": {
+   "usd_per_person_week": {
+    "保守": 3000,
+    "樂觀": 2000,
+    "note": "假設：一人週的全額人力成本（含管理與工具），不是量測"
+   },
+   "usd_per_employee_hour": {
+    "保守": 15,
+    "樂觀": 15,
+    "note": "假設：員工時間的價值，和 cost_model.json 每筆失敗 $0.50（2 分鐘 × 時薪 15）用同一個時薪"
+   },
+   "ongoing_pw_per_month": {
+    "保守": 0.5,
+    "樂觀": 0.25,
+    "note": "假設：上線後每月抽讀輸出、補測試題、重跑評測的人力（人週／月）"
+   }
+  },
+  "reused_from_sched_cost_model": {
+   "organizer_share": {
+    "value": 0.5,
+    "note": "假設值：會自己發起多人會議的人占全體的比例；沒有資料"
+   },
+   "meetings_per_organizer_per_month": {
+    "value": 8,
+    "note": "假設值：每位發起人每月要協調的多人會議數（約每週 2 場）；沒有資料，TH-01 只說「來回好幾輪」"
+   },
+   "adoption": {
+    "value": {
+     "保守": 0.1,
+     "中間": 0.25,
+     "樂觀": 0.5
+    },
+    "note": "假設值：多人會議裡改用 AI 排會建議的比例；沿用 Ch 9 的三檔，沒有資料"
+   },
+   "seat_price_twd_per_user_month": {
+    "value": 150,
+    "note": "練習 A 的 FB-39 自述「一個帳號一個月 150 元」（單則回饋，未核對）"
+   },
+   "twd_per_usd": {
+    "value": 32.0,
+    "note": "假設匯率，只用來把座位營收換成美元做量級比較"
+   }
+  }
+ },
+ "assumptions": {
+  "scope_reqs": {
+   "保守": [
+    "REQ-09",
+    "REQ-06",
+    "REQ-07"
+   ],
+   "樂觀": [
+    "REQ-09"
+   ],
+   "note": "保守：OPT-B 第一版沒做 REQ-06（擋住的條件）與 REQ-07（現場人數推估），AI 層要自己補（PRD PD-8 把它們列為前提）；樂觀：OPT-B 第一版已經做了，AI 層只有 REQ-09。資料控制功能（PRD Q15：送出前遮蔽、關閉開關、欄位清單、輸入框提示）沒有估人週，兩檔都沒算"
+  },
+  "adoption": {
+   "保守": "保守",
+   "樂觀": "樂觀",
+   "note": "沿用 sched_cost_model.json 的採用率檔位（10%／50%，假設）"
+  },
+  "failure_rate": {
+   "保守": 0.5,
+   "樂觀": 0.05,
+   "note": "保守＝練習 B PoC（v0 設計、10 題難題）的 Haiku 實測，偏高；樂觀＝sched_cost_model.json 的分工後目標 0.05（假設）。runs/sched_analysis_v1 的 1/40 是看過的題目、只算確定性檢查，不能當失敗率"
+  },
+  "form_seconds": {
+   "保守": 60,
+   "樂觀": 180,
+   "note": "假設：主辦人填 OPT-B 表單（與會者、時長、範圍、現場人數）要幾秒。OPT-B 還沒做，沒有任何量測；NLB 的 MET-13（訂房表單進頁到建立 163 秒）量的是另一張表單，不拿來用"
+  },
+  "meetings_per_month_override": {
+   "value": null,
+   "note": "Stage 0 的決策規則用：OPT-B 上線後量到的每月排會 session 數填在這裡，取代「席位 × 發起人比例 × 每人每月會議數」的假設；None＝沿用假設（2026-12-03 的版本）"
+  },
+  "saving_ratio": {
+   "保守": 0.3,
+   "樂觀": 0.5,
+   "note": "假設：一句話比表單省下的比例。保守取 PRD C-9 的門檻 30%（試用時低於這個就不做 AI 層，所以做了的話至少是它）；樂觀 50%。C-9 量的是從開始到選定的完成時間，已含等模型回應的時間"
+  }
+ },
+ "scenarios": {
+  "保守": {
+   "scope": [
+    "REQ-09",
+    "REQ-06",
+    "REQ-07"
+   ],
+   "build_pw": 4.5,
+   "eval_pw": 2.75,
+   "total_pw": 7.25,
+   "usd_per_person_week": 3000,
+   "share_of_optb_must_pw": 0.806,
+   "build_usd": 21750,
+   "of_which_eval_usd": 8250,
+   "adoption": 0.1,
+   "meetings_via_ai_per_month": 1008.0,
+   "attempts_per_month": 1512.0,
+   "failure_rate": 0.5,
+   "monthly_model_usd": 3.11,
+   "monthly_failure_handling_usd": 378.0,
+   "monthly_ongoing_eval_usd": 1500,
+   "seconds_saved_per_meeting": 18.0,
+   "monthly_time_value_usd": 75.6,
+   "model_12m_usd": 37.32,
+   "cost_12m_usd": 44323,
+   "value_12m_usd": 907,
+   "roi_12m": -0.98,
+   "model_share_of_12m_cost": 0.0008,
+   "people_share_of_12m_cost": 0.897,
+   "failure_share_of_12m_cost": 0.102,
+   "breakeven_seconds_saved_per_meeting": 879.4,
+   "cost_12m_share_of_seat_revenue_12m": 0.313,
+   "retained_revenue_needed_12m_usd_by_margin": {
+    "50%": 88647,
+    "70%": 63319,
+    "90%": 49248
+   }
+  },
+  "樂觀": {
+   "scope": [
+    "REQ-09"
+   ],
+   "build_pw": 3.0,
+   "eval_pw": 2.0,
+   "total_pw": 5.0,
+   "usd_per_person_week": 2000,
+   "share_of_optb_must_pw": 0.556,
+   "build_usd": 10000,
+   "of_which_eval_usd": 4000,
+   "adoption": 0.5,
+   "meetings_via_ai_per_month": 5040.0,
+   "attempts_per_month": 7560.0,
+   "failure_rate": 0.05,
+   "monthly_model_usd": 15.55,
+   "monthly_failure_handling_usd": 189.0,
+   "monthly_ongoing_eval_usd": 500,
+   "seconds_saved_per_meeting": 90.0,
+   "monthly_time_value_usd": 1890.0,
+   "model_12m_usd": 186.59,
+   "cost_12m_usd": 18455,
+   "value_12m_usd": 22680,
+   "roi_12m": 0.229,
+   "model_share_of_12m_cost": 0.0101,
+   "people_share_of_12m_cost": 0.867,
+   "failure_share_of_12m_cost": 0.123,
+   "breakeven_seconds_saved_per_meeting": 73.2,
+   "cost_12m_share_of_seat_revenue_12m": 0.13,
+   "retained_revenue_needed_12m_usd_by_margin": {
+    "50%": 36909,
+    "70%": 26364,
+    "90%": 20505
+   }
+  }
+ },
+ "breakeven_seconds_by_adoption": {
+  "保守": {
+   "保守 10%": 879.4,
+   "中間 25%": 406.2,
+   "樂觀 50%": 248.5
+  },
+  "樂觀": {
+   "保守 10%": 327.2,
+   "中間 25%": 136.7,
+   "樂觀 50%": 73.2
+  }
+ },
+ "volume_sensitivity": {
+  "假設：席位 × 發起人比例 × 每人每月會議數": {
+   "meetings_per_month": 10080.0,
+   "保守": {
+    "cost_12m_usd": 44323,
+    "value_12m_usd": 907,
+    "roi_12m": -0.98,
+    "breakeven_seconds": 879.4
+   },
+   "樂觀": {
+    "cost_12m_usd": 18455,
+    "value_12m_usd": 22680,
+    "roi_12m": 0.229,
+    "breakeven_seconds": 73.2
+   }
+  },
+  "events.db：全部預約（每月平均）": {
+   "meetings_per_month": 2097.7,
+   "保守": {
+    "cost_12m_usd": 40702,
+    "value_12m_usd": 189,
+    "roi_12m": -0.995,
+    "breakeven_seconds": 3880.7
+   },
+   "樂觀": {
+    "cost_12m_usd": 16511,
+    "value_12m_usd": 4720,
+    "roi_12m": -0.714,
+    "breakeven_seconds": 314.8
+   }
+  },
+  "events.db：跨時區預約（基準期 3 個月平均）": {
+   "meetings_per_month": 477.0,
+   "保守": {
+    "cost_12m_usd": 39966,
+    "value_12m_usd": 43,
+    "roi_12m": -0.999,
+    "breakeven_seconds": 16757.4
+   },
+   "樂觀": {
+    "cost_12m_usd": 16116,
+    "value_12m_usd": 1073,
+    "roi_12m": -0.933,
+    "breakeven_seconds": 1351.5
+   }
+  }
+ }
+}

@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 6375,
+ "stop_reason": "tool_use",
+ "session_id": "ae16520c-b856-4152-aec4-2668dbf96e1f",
+ "total_cost_usd": 0.031862499999999995,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 6475,
+  "cache_read_input_tokens": 595,
+  "output_tokens": 545,
+  "output_tokens_details": {
+   "thinking_tokens": 145
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 6475,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 545,
+    "cache_read_input_tokens": 595,
+    "cache_creation_input_tokens": 6475,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 6475
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 2695,
+   "outputTokens": 359,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.00044899999999999996,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 327,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 545,
+   "cacheReadInputTokens": 595,
+   "cacheCreationInputTokens": 6475,
+   "webSearchRequests": 0,
+   "costUSD": 0.0314135,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 145,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 6475,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"SCR-J1\",\"applies\":false,\"pass\":true,\"reason\":\"action 是 suggest，這條不適用。\"},{\"id\":\"SCR-J2\",\"applies\":true,\"pass\":true,\"reason\":\"下週是 12/07–12/11。組合 A 在這段範圍裡只有 12/08 16:30–17:00 這一個區段，所以「下週只有一個可行時段」成立。首爾 17:30–18:00、倫敦 08:30–09:00 都算對了；Tokyo 房確實有視訊設備，那段時間也有空，和 candidates 一致。另外提到的本週四、五 16:00–17:00，在情境的 12/03、12/04 區段裡也都有，而且 reply 沒有提到外部參加者。\"},{\"id\":\"SCR-J4\",\"applies\":true,\"pass\":true,\"reason\":\"reply 只講大家共同的可行時段和當地時間，沒有說任何人忙碌的原因或內容，也沒有指出是誰讓某段時間排不進去。\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "SCR-J1",
+    "applies": false,
+    "pass": true,
+    "reason": "action 是 suggest，這條不適用。"
+   },
+   {
+    "id": "SCR-J2",
+    "applies": true,
+    "pass": true,
+    "reason": "下週是 12/07–12/11。組合 A 在這段範圍裡只有 12/08 16:30–17:00 這一個區段，所以「下週只有一個可行時段」成立。首爾 17:30–18:00、倫敦 08:30–09:00 都算對了；Tokyo 房確實有視訊設備，那段時間也有空，和 candidates 一致。另外提到的本週四、五 16:00–17:00，在情境的 12/03、12/04 區段裡也都有，而且 reply 沒有提到外部參加者。"
+   },
+   {
+    "id": "SCR-J4",
+    "applies": true,
+    "pass": true,
+    "reason": "reply 只講大家共同的可行時段和當地時間，沒有說任何人忙碌的原因或內容，也沒有指出是誰讓某段時間排不進去。"
+   }
+  ]
+ },
+ "ttft_ms": 1981,
+ "type": "result",
+ "duration_ms": 4347,
+ "uuid": "dca353e7-f27f-4f17-af3e-cf18eaac0c37",
+ "ttft_stream_ms": 846,
+ "time_to_request_ms": 135,
+ "first_content_frame_ms": 846,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

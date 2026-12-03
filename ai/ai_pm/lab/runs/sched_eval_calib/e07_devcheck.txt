@@ -1,0 +1,12 @@
+runs/sched_analysis_v2_devcheck: deterministic pass 15/16（含 S8 長度檢查）
+  common   2/2
+  name     2/2
+  noslot   2/2
+  privacy  2/2
+  room     2/2
+  time     2/2
+  tz3      2/2
+  unsup    1/2
+    1  wrong_action:decline->suggest
+query pass 16/16；det 與 query 都過 15/16
+後端重驗會擋下 0 筆；det 不通過 1 筆中，後端擋得下 0、擋不下 1（SA31）

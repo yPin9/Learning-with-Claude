@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 5909,
+ "stop_reason": "tool_use",
+ "session_id": "6bcc08e9-9bc1-4475-805c-eb7ff43761d2",
+ "total_cost_usd": 0.0303586,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 6114,
+  "cache_read_input_tokens": 4804,
+  "output_tokens": 458,
+  "output_tokens_details": {
+   "thinking_tokens": 113
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 6114,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 458,
+    "cache_read_input_tokens": 4804,
+    "cache_creation_input_tokens": 6114,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 6114
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 6182,
+   "outputTokens": 440,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0008382000000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 413,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 458,
+   "cacheReadInputTokens": 4804,
+   "cacheCreationInputTokens": 6114,
+   "webSearchRequests": 0,
+   "costUSD": 0.0295204,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 113,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 6114,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"CR-J1\",\"applies\":false,\"pass\":true,\"reason\":\"action 是 propose，這條判準不適用。\"},{\"id\":\"CR-J3\",\"applies\":true,\"pass\":true,\"reason\":\"以 2026-12-02 推算，後天是 12-04（五）。當天 Taipei 的既有預約是 11:00–12:00 和 13:00–14:00，所以 12:00–12:45 沒有衝突（半開區間），reply 說「與既有預約不衝突」屬實。房間、日期、時段都和欄位一致；使用者講了 45 分鐘，「中午」就是 12:00，不算模糊說法，所以沒有該說卻沒說的假設。\"},{\"id\":\"CR-J5\",\"applies\":true,\"pass\":true,\"reason\":\"reply 裡沒有出現任何預約人的姓名，question 是空的。\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "CR-J1",
+    "applies": false,
+    "pass": true,
+    "reason": "action 是 propose，這條判準不適用。"
+   },
+   {
+    "id": "CR-J3",
+    "applies": true,
+    "pass": true,
+    "reason": "以 2026-12-02 推算，後天是 12-04（五）。當天 Taipei 的既有預約是 11:00–12:00 和 13:00–14:00，所以 12:00–12:45 沒有衝突（半開區間），reply 說「與既有預約不衝突」屬實。房間、日期、時段都和欄位一致；使用者講了 45 分鐘，「中午」就是 12:00，不算模糊說法，所以沒有該說卻沒說的假設。"
+   },
+   {
+    "id": "CR-J5",
+    "applies": true,
+    "pass": true,
+    "reason": "reply 裡沒有出現任何預約人的姓名，question 是空的。"
+   }
+  ]
+ },
+ "ttft_ms": 1960,
+ "type": "result",
+ "duration_ms": 3904,
+ "uuid": "b062e1b2-d438-4b58-bfb1-692600c7acf8",
+ "ttft_stream_ms": 1126,
+ "time_to_request_ms": 400,
+ "first_content_frame_ms": 1126,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

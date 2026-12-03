@@ -1,0 +1,144 @@
+{
+ "duration_api_ms": 14164,
+ "stop_reason": "tool_use",
+ "session_id": "f82f4cba-b8c3-4aee-bfe5-bbba01ee95da",
+ "total_cost_usd": 0.0018760699999999996,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 7957,
+  "output_tokens": 2485,
+  "output_tokens_details": {
+   "thinking_tokens": 1785
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2485,
+    "cache_read_input_tokens": 7957,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3425,
+   "outputTokens": 2908,
+   "cacheReadInputTokens": 7957,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0018760699999999996,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 2181,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-07\",\"start\":\"12:00\",\"end\":\"14:00\",\"room\":\"Tokyo\",\"online\":false}],\"attendees\":[\"alice\",\"bob\",\"carol\",\"grace\"],\"query\":{\"duration_min\":120,\"default_duration\":false,\"date_from\":\"2026-12-07\",\"date_to\":\"2026-12-07\",\"not_before\":\"12:00\",\"not_after\":\"18:00\",\"onsite\":4,\"needs\":[\"whiteboard\"],\"hours_override\":[]},\"assumptions\":[\"「下週一」換算為 2026-12-07（一）；「下午」對照為 12:00–18:00（台北時間）\",\"工作坊時長 2 小時（120 分鐘），使用者明講，非預設值\",\"與會者為 alice、Bob、Carol、Grace，全員在台北現場（現場 4 人），無遠端參加者，無外部參加者\",\"需要白板：台北辦公室的 Tokyo 會議室（12 人、視訊、白板）符合條件；Taipei 會議室只有螢幕、Seoul 無設備，不合格\",\"12/07 可行的白板會議室區段為 12:00–15:30，同一天只能排一場 2 小時工作坊，因此只給一個候選\"],\"question\":\"\",\"reply\":\"下週一（12/07）下午可以排 12:00–14:00 在 Tokyo 會議室（有白板，容量 12 人），四位都在台北現場，不需要線上連結。同一天白板會議室的可行空檔只有 12:00–15:30，所以只能給這一個候選（想晚一點可以改成 13:00–15:00 或 13:30–15:30，但需要你再確認）。\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-07",
+    "start": "12:00",
+    "end": "14:00",
+    "room": "Tokyo",
+    "online": false
+   }
+  ],
+  "attendees": [
+   "alice",
+   "bob",
+   "carol",
+   "grace"
+  ],
+  "query": {
+   "duration_min": 120,
+   "default_duration": false,
+   "date_from": "2026-12-07",
+   "date_to": "2026-12-07",
+   "not_before": "12:00",
+   "not_after": "18:00",
+   "onsite": 4,
+   "needs": [
+    "whiteboard"
+   ],
+   "hours_override": []
+  },
+  "assumptions": [
+   "「下週一」換算為 2026-12-07（一）；「下午」對照為 12:00–18:00（台北時間）",
+   "工作坊時長 2 小時（120 分鐘），使用者明講，非預設值",
+   "與會者為 alice、Bob、Carol、Grace，全員在台北現場（現場 4 人），無遠端參加者，無外部參加者",
+   "需要白板：台北辦公室的 Tokyo 會議室（12 人、視訊、白板）符合條件；Taipei 會議室只有螢幕、Seoul 無設備，不合格",
+   "12/07 可行的白板會議室區段為 12:00–15:30，同一天只能排一場 2 小時工作坊，因此只給一個候選"
+  ],
+  "question": "",
+  "reply": "下週一（12/07）下午可以排 12:00–14:00 在 Tokyo 會議室（有白板，容量 12 人），四位都在台北現場，不需要線上連結。同一天白板會議室的可行空檔只有 12:00–15:30，所以只能給這一個候選（想晚一點可以改成 13:00–15:00 或 13:30–15:30，但需要你再確認）。"
+ },
+ "ttft_ms": 9409,
+ "type": "result",
+ "duration_ms": 12181,
+ "uuid": "510475d8-1437-44cf-98e2-14f5ecd3380c",
+ "ttft_stream_ms": 1357,
+ "time_to_request_ms": 418,
+ "first_content_frame_ms": 1357,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

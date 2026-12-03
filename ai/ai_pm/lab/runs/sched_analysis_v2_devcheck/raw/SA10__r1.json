@@ -1,0 +1,152 @@
+{
+ "duration_api_ms": 16641,
+ "stop_reason": "tool_use",
+ "session_id": "73811dcc-9c89-41b2-a419-ab2eb95992c0",
+ "total_cost_usd": 0.00393081,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 8472,
+  "cache_read_input_tokens": 1691,
+  "output_tokens": 3136,
+  "output_tokens_details": {
+   "thinking_tokens": 2464
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 8472,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3136,
+    "cache_read_input_tokens": 1691,
+    "cache_creation_input_tokens": 8472,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 8472
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 4935,
+   "outputTokens": 3452,
+   "cacheReadInputTokens": 1691,
+   "cacheCreationInputTokens": 8472,
+   "webSearchRequests": 0,
+   "costUSD": 0.00393081,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 2756,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 8472,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-15\",\"start\":\"21:00\",\"end\":\"21:30\",\"room\":null,\"online\":true},{\"date\":\"2026-12-15\",\"start\":\"21:30\",\"end\":\"22:00\",\"room\":null,\"online\":true}],\"attendees\":[\"alice\",\"oliver\",\"priya\"],\"query\":{\"duration_min\":30,\"default_duration\":false,\"date_from\":\"2026-12-15\",\"date_to\":\"2026-12-15\",\"not_before\":\"18:00\",\"not_after\":\"22:00\",\"onsite\":1,\"needs\":[],\"hours_override\":[{\"person_id\":\"alice\",\"start\":\"18:00\",\"end\":\"22:00\"}]},\"assumptions\":[\"「晚上十點」理解為 22:00 前結束，「晚上」起點取 18:00；alice 為工作時間外配合者，當地 18:00–22:00。\",\"台北現場只有 alice 一人，不需要會議室，候選為純線上並附線上連結。\",\"Oliver、Priya 的空檔以可行區段為準；本次只採用 alice 可配合的延伸區段，未使用 Priya 在工作時間外的 20:00–21:00 時段（你沒有說她可以配合）。\"],\"question\":\"\",\"reply\":\"12/15（二）可以排 21:00–21:30 或 21:30–22:00，皆在你說的 22:00 前（倫敦 13:00–13:30／13:30–14:00、紐約 08:00–08:30／08:30–09:00）；Oliver 和 Priya 都在當地工作時間內。台北現場只有你一人，不需會議室，會附線上連結。\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-15",
+    "start": "21:00",
+    "end": "21:30",
+    "room": null,
+    "online": true
+   },
+   {
+    "date": "2026-12-15",
+    "start": "21:30",
+    "end": "22:00",
+    "room": null,
+    "online": true
+   }
+  ],
+  "attendees": [
+   "alice",
+   "oliver",
+   "priya"
+  ],
+  "query": {
+   "duration_min": 30,
+   "default_duration": false,
+   "date_from": "2026-12-15",
+   "date_to": "2026-12-15",
+   "not_before": "18:00",
+   "not_after": "22:00",
+   "onsite": 1,
+   "needs": [],
+   "hours_override": [
+    {
+     "person_id": "alice",
+     "start": "18:00",
+     "end": "22:00"
+    }
+   ]
+  },
+  "assumptions": [
+   "「晚上十點」理解為 22:00 前結束，「晚上」起點取 18:00；alice 為工作時間外配合者，當地 18:00–22:00。",
+   "台北現場只有 alice 一人，不需要會議室，候選為純線上並附線上連結。",
+   "Oliver、Priya 的空檔以可行區段為準；本次只採用 alice 可配合的延伸區段，未使用 Priya 在工作時間外的 20:00–21:00 時段（你沒有說她可以配合）。"
+  ],
+  "question": "",
+  "reply": "12/15（二）可以排 21:00–21:30 或 21:30–22:00，皆在你說的 22:00 前（倫敦 13:00–13:30／13:30–14:00、紐約 08:00–08:30／08:30–09:00）；Oliver 和 Priya 都在當地工作時間內。台北現場只有你一人，不需會議室，會附線上連結。"
+ },
+ "ttft_ms": 12821,
+ "type": "result",
+ "duration_ms": 15123,
+ "uuid": "adee0eac-203f-47c4-8df1-85e2601f3f8c",
+ "ttft_stream_ms": 1829,
+ "time_to_request_ms": 320,
+ "first_content_frame_ms": 1829,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

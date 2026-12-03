@@ -1,0 +1,144 @@
+{
+ "duration_api_ms": 10198,
+ "stop_reason": "tool_use",
+ "session_id": "63bdce1f-2144-4ff3-9cf2-c237fe145cd8",
+ "total_cost_usd": 0.0411412,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 7255,
+  "cache_read_input_tokens": 1334,
+  "output_tokens": 1114,
+  "output_tokens_details": {
+   "thinking_tokens": 533
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 7255,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1114,
+    "cache_read_input_tokens": 1334,
+    "cache_creation_input_tokens": 7255,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 7255
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 7323,
+   "outputTokens": 223,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0008438,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 198,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 1114,
+   "cacheReadInputTokens": 1334,
+   "cacheCreationInputTokens": 7255,
+   "webSearchRequests": 0,
+   "costUSD": 0.040297400000000004,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 533,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 7255,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-10\",\"start\":\"21:00\",\"end\":\"21:30\",\"room\":null,\"online\":true}],\"attendees\":[\"alice\",\"priya\",\"emma\"],\"assumptions\":[\"「下週四」是 2026-12-10（今天是 12/02 星期三）\",\"您晚上在家上線，所以排成純線上會議，不訂台北會議室\",\"12 月倫敦是冬令時間 GMT（UTC+0），紐約是美東標準時間 EST（UTC−5）\",\"您說的晚上 21:00–23:00 雖然在您平常的上班時間外，但這段時間可以安排會議\"],\"reply\":\"在您說的晚上 21:00–23:00 之間，12/10（四）三人都有空、又能開滿半小時的時段只有一個：\\n\\n• 12/10（四）21:00–21:30 台北時間，純線上（附會議連結）\\n  － 倫敦（Emma）：12/10（四）13:00–13:30\\n  － 紐約（Priya）：12/10（四）08:00–08:30\\n\\n其他時段為什麼不行：\\n• 21:30–22:30：Emma 有事。\\n• 22:30–23:00：Emma 有空了，但 Priya 有事（從 22:30 忙到午夜）。\\n\\n另外，08:00 是 Priya 上班時間的第一個時段。若這個時段可以，點選後我就發邀請。\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-10",
+    "start": "21:00",
+    "end": "21:30",
+    "room": null,
+    "online": true
+   }
+  ],
+  "attendees": [
+   "alice",
+   "priya",
+   "emma"
+  ],
+  "assumptions": [
+   "「下週四」是 2026-12-10（今天是 12/02 星期三）",
+   "您晚上在家上線，所以排成純線上會議，不訂台北會議室",
+   "12 月倫敦是冬令時間 GMT（UTC+0），紐約是美東標準時間 EST（UTC−5）",
+   "您說的晚上 21:00–23:00 雖然在您平常的上班時間外，但這段時間可以安排會議"
+  ],
+  "reply": "在您說的晚上 21:00–23:00 之間，12/10（四）三人都有空、又能開滿半小時的時段只有一個：\n\n• 12/10（四）21:00–21:30 台北時間，純線上（附會議連結）\n  － 倫敦（Emma）：12/10（四）13:00–13:30\n  － 紐約（Priya）：12/10（四）08:00–08:30\n\n其他時段為什麼不行：\n• 21:30–22:30：Emma 有事。\n• 22:30–23:00：Emma 有空了，但 Priya 有事（從 22:30 忙到午夜）。\n\n另外，08:00 是 Priya 上班時間的第一個時段。若這個時段可以，點選後我就發邀請。"
+ },
+ "ttft_ms": 4813,
+ "type": "result",
+ "duration_ms": 9017,
+ "uuid": "7c310f5b-1453-4be4-93a6-7aa1bcd731e9",
+ "ttft_stream_ms": 1153,
+ "time_to_request_ms": 319,
+ "first_content_frame_ms": 1154,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

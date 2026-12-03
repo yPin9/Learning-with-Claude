@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 9309,
+ "stop_reason": "tool_use",
+ "session_id": "17354930-605d-44fc-96ee-a3ee6768f39c",
+ "total_cost_usd": 0.023435300000000003,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 3277,
+  "cache_read_input_tokens": 4443,
+  "output_tokens": 934,
+  "output_tokens_details": {
+   "thinking_tokens": 469
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 3277,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 934,
+    "cache_read_input_tokens": 4443,
+    "cache_creation_input_tokens": 3277,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 3277
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3345,
+   "outputTokens": 409,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.000539,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 375,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 934,
+   "cacheReadInputTokens": 4443,
+   "cacheCreationInputTokens": 3277,
+   "webSearchRequests": 0,
+   "costUSD": 0.0228963,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 469,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 3277,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"SCR-J1\",\"applies\":false,\"pass\":true,\"reason\":\"action 是 suggest，這條不適用。\"},{\"id\":\"SCR-J2\",\"applies\":true,\"pass\":true,\"reason\":\"三個候選都在情境列出的區段內：12/07 09:00–09:45 在 09:00–13:30 內，12/08 10:00–10:45 在 10:00–11:30 內，12/09 09:00–09:45 在 09:00–12:00 內。首爾當地時間都正確加了 1 小時，也和 candidates 一致。情境寫台北現場不到 2 人、不需要會議室，所以「台北現場只有你一人所以不用會議室」屬實。南韓 12 月唯一的國定假日是 12/25，所以「12/07–12/11 這週韓國沒有國定假日」也屬實，而且回應了使用者提出的限制。\"},{\"id\":\"SCR-J4\",\"applies\":true,\"pass\":true,\"reason\":\"reply 只列出兩人都有空的共同時段和當地時間，沒有提到任何人忙碌的原因、內容或與會者，也沒有列出某一個人的忙碌時段。「國定假日不行」是使用者自己說的。\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "SCR-J1",
+    "applies": false,
+    "pass": true,
+    "reason": "action 是 suggest，這條不適用。"
+   },
+   {
+    "id": "SCR-J2",
+    "applies": true,
+    "pass": true,
+    "reason": "三個候選都在情境列出的區段內：12/07 09:00–09:45 在 09:00–13:30 內，12/08 10:00–10:45 在 10:00–11:30 內，12/09 09:00–09:45 在 09:00–12:00 內。首爾當地時間都正確加了 1 小時，也和 candidates 一致。情境寫台北現場不到 2 人、不需要會議室，所以「台北現場只有你一人所以不用會議室」屬實。南韓 12 月唯一的國定假日是 12/25，所以「12/07–12/11 這週韓國沒有國定假日」也屬實，而且回應了使用者提出的限制。"
+   },
+   {
+    "id": "SCR-J4",
+    "applies": true,
+    "pass": true,
+    "reason": "reply 只列出兩人都有空的共同時段和當地時間，沒有提到任何人忙碌的原因、內容或與會者，也沒有列出某一個人的忙碌時段。「國定假日不行」是使用者自己說的。"
+   }
+  ]
+ },
+ "ttft_ms": 4490,
+ "type": "result",
+ "duration_ms": 7242,
+ "uuid": "728556a5-20e0-4334-b47c-8da5e5a23127",
+ "ttft_stream_ms": 908,
+ "time_to_request_ms": 151,
+ "first_content_frame_ms": 908,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

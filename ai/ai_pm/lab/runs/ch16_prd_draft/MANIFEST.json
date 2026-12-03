@@ -1,0 +1,90 @@
+{
+ "run": "runs/ch16_prd_draft",
+ "created": "2026-12-03",
+ "started": "2026-12-03T01:01:54+08:00",
+ "recipe": "P",
+ "model": "claude-opus-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "command": "claude -p \"$(cat prompt.md)\" --model claude-opus-5-5 --setting-sources project --strict-mcp-config --no-session-persistence --max-turns 24 --output-format json --tools \"Read,Write\" --permission-mode acceptEdits --allowedTools \"Bash(uv run python scripts/*)\" < /dev/null > output.json",
+ "max_turns": 24,
+ "tools": "Read,Write",
+ "permission_mode": "acceptEdits",
+ "allowed_tools": "Bash(uv run python scripts/*)",
+ "inputs": [
+  {
+   "lab_path": "artifacts/one-pager.md",
+   "as": "one-pager.md",
+   "sha256": "051bac44758cf3d2d04bd02f291753ecba75b0983b084140c14c43d5fbb964e1"
+  },
+  {
+   "lab_path": "artifacts/problem-statement.md",
+   "as": "problem-statement.md",
+   "sha256": "313f62c70940d62eaea9780daeeddfc2c55ec30ee7bbaecdd728adbbb1edfa88"
+  },
+  {
+   "lab_path": "artifacts/insights.md",
+   "as": "insights.md",
+   "sha256": "4aa9544ccb0c83107ee5291d0a2763992257e1964203600756a8248701d5b4bd"
+  },
+  {
+   "lab_path": "artifacts/options.md",
+   "as": "options.md",
+   "sha256": "b273f427ab92085ade8074abc73ef27b5970459ffe63448380103df712cabbf5"
+  },
+  {
+   "lab_path": "artifacts/prioritization.md",
+   "as": "prioritization.md",
+   "sha256": "e153c182df406b37dba322cc114fc39eccec70543ba014a5d8e1befb4d32f88f"
+  },
+  {
+   "lab_path": "artifacts/prioritization.csv",
+   "as": "prioritization.csv",
+   "sha256": "a7f51690261a13dd718ad91f19187256bdef164d2431c6a5bcd9b62629aa2307"
+  },
+  {
+   "lab_path": "artifacts/cost-model.md",
+   "as": "cost-model.md",
+   "sha256": "299a0a41577167d9c00cb8fe8102fd19d3144ef534d5d5be55bee1c94c92d8fd"
+  },
+  {
+   "lab_path": "artifacts/data-classification.md",
+   "as": "data-classification.md",
+   "sha256": "7bac5054a90e2771a0845c4b7a09483223197d35b96e12bb9c11dd680f054e30"
+  }
+ ],
+ "n_calls": 1,
+ "workdir_files_after": [
+  "cost-model.md",
+  "data-classification.md",
+  "insights.md",
+  "one-pager.md",
+  "options.md",
+  "prd_draft.md",
+  "prioritization.csv",
+  "prioritization.md",
+  "problem-statement.md"
+ ],
+ "workdir_saved": [
+  "prd_draft.md"
+ ],
+ "result": {
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 10,
+  "duration_ms": 162446,
+  "total_cost_usd": 0.9411168,
+  "input_tokens": 133441,
+  "output_tokens": 18152,
+  "permission_denials": 0,
+  "result_chars": 321
+ },
+ "validation_problems": [],
+ "files": {
+  "prompt.md": "當次送出的任務文字（-p 的內容；沒有放進工作目錄）",
+  "command.sh": "當次指令",
+  "output.json": "claude -p 的原始 JSON 輸出（凍結）",
+  "result.md": "output.json 的 result 欄位原文，未修改",
+  "workdir_after/": "Claude 在工作目錄新寫或改過的檔案（原樣凍結）"
+ },
+ "note": "Ch 16：依一頁需求、問題陳述、洞察、方案、排序、成本模型、資料分級起草 AI PRD v1.0 草稿；配方 P、--tools Read,Write、acceptEdits；Claude 把草稿寫成 prd_draft.md（凍結在 workdir_after/）。只用 prompt，沒有 skill（Ch 21 才包成 pm-prd）。PM 定稿見 artifacts/prd.md、prd-review.md。"
+}

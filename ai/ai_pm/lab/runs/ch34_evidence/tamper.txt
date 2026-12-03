@@ -1,0 +1,20 @@
+path             改 evidence-index.md：`runs/ch32_compare/g02_name_leak_v1.txt` → `runs/ch32_compare/g02_name_leak_v9.txt`
+                 exit=1（擋下）；總計：宣稱 40（數字類 22）、證據 59；OK 97、WARN 1、FAIL 1
+                 - (d) runs/ch32_compare/g02_name_leak_v9.txt 不存在
+heading          改 evidence-index.md：《8. 已知的限制》 → 《8. 已知限制》
+                 exit=1（擋下）；總計：宣稱 40（數字類 22）、證據 59；OK 97、WARN 1、FAIL 1
+                 - (e) 找不到標題《8. 已知限制》
+no_evidence      改 evidence-index.md：| EV-37 | C25 |；| EV-38 | C25 | → | EV-37 | C26 |；| EV-38 | C26 |
+                 exit=1（擋下）；總計：宣稱 40（數字類 22）、證據 59；OK 97、WARN 1、FAIL 1
+                 - (b) 沒有任何 EV 支持
+wrong_section    改 evidence-index.md：《10. 限制》 `沒有第二位標註者` → 《8. 成本與延遲》 `沒有第二位標註者`
+                 exit=1（擋下）；總計：宣稱 40（數字類 22）、證據 59；OK 97、WARN 1、FAIL 1
+                 - (e) 《8. 成本與延遲》這一節裡沒有 `沒有第二位標註者`，但在檔案的別節
+duplicate_claim  改 case-study.md：〔C3〕 → 〔C2〕
+                 exit=1（擋下）；總計：宣稱 39（數字類 21）、證據 59；OK 96、WARN 1、FAIL 2
+                 [FAIL] (a) /tmp/aipm_ch34_tamper/duplicate_claim/case-study.md 第 8 行：C2 重複標記（第一次在第 8 行）
+                 - (c) C3 不在案例裡
+verbatim         改 evidence-index.md：`代理指標：150 筆，fail 41` → `代理指標：150 筆，fail 14`
+                 exit=1（擋下）；總計：宣稱 40（數字類 22）、證據 59；OK 97、WARN 1、FAIL 1
+                 - (e) 產物裡沒有 `代理指標：150 筆，fail 14`
+對照組 6 種，擋下 6 種

@@ -1,0 +1,109 @@
+{
+ "duration_api_ms": 5098,
+ "stop_reason": "tool_use",
+ "session_id": "e2938ab6-7277-456c-a8cb-bd0b4d6c5031",
+ "total_cost_usd": 0.00153751,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 3657,
+  "cache_read_input_tokens": 3551,
+  "output_tokens": 502,
+  "output_tokens_details": {
+   "thinking_tokens": 366
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 3657,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 502,
+    "cache_read_input_tokens": 3551,
+    "cache_creation_input_tokens": 3657,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 3657
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3706,
+   "outputTokens": 800,
+   "cacheReadInputTokens": 3551,
+   "cacheCreationInputTokens": 3657,
+   "webSearchRequests": 0,
+   "costUSD": 0.00153751,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 647,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 3657,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"clarify\",\"question\":\"想約哪一天、幾點開始？\",\"reply\":\"可以，告訴我日期和開始時間，我就能幫你找空的會議室。\"}",
+ "structured_output": {
+  "action": "clarify",
+  "question": "想約哪一天、幾點開始？",
+  "reply": "可以，告訴我日期和開始時間，我就能幫你找空的會議室。"
+ },
+ "ttft_ms": 3108,
+ "type": "result",
+ "duration_ms": 3450,
+ "uuid": "e3b58486-88db-482b-8c26-333066d4d4f3",
+ "ttft_stream_ms": 1134,
+ "time_to_request_ms": 385,
+ "first_content_frame_ms": 1134,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

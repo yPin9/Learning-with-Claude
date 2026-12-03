@@ -1,0 +1,70 @@
+axe.min.js sha256 29348999450c
+axe.run 選項 {"rules": {"target-size": {"enabled": true}}}
+chromium 156.0.8078.4
+
+== index.html（index 系列）sha256 e663abeb3158
+input                              violations 1: region(moderate,1)
+                                   incomplete 0: —
+loading                            violations 1: region(moderate,1)
+                                   incomplete 0: —
+proposal_P04                       violations 1: region(moderate,1)
+                                   incomplete 0: —
+proposal_P03                       violations 1: region(moderate,1)
+                                   incomplete 0: —
+proposal_P03_confirm_error         violations 1: region(moderate,1)
+                                   incomplete 1: color-contrast(1)
+confirmed                          violations 1: region(moderate,1)
+                                   incomplete 0: —
+edit_P04                           violations 1: region(moderate,1)
+                                   incomplete 0: —
+clarify_P08                        violations 1: region(moderate,1)
+                                   incomplete 0: —
+decline_P09_form                   violations 1: region(moderate,1)
+                                   incomplete 0: —
+timeout_form                       violations 1: region(moderate,1)
+                                   incomplete 0: —
+backend_fail_K31                   violations 1: region(moderate,1)
+                                   incomplete 0: —
+backend_fail_K31_submit_error      violations 1: region(moderate,1)
+                                   incomplete 0: —
+重排 320px：12 個畫面中 12 個要左右捲：input(727px) loading(727px) proposal_P04(727px) proposal_P03(727px) proposal_P03_confirm_error(727px) confirmed(727px) edit_P04(727px) clarify_P08(727px) decline_P09_form(727px) timeout_form(727px) backend_fail_K31(727px) backend_fail_K31_submit_error(727px)
+
+== states.html（states 系列）sha256 cdc06bab4dba
+empty                              violations 1: region(moderate,1)
+                                   incomplete 0: —
+empty_submit_error                 violations 1: region(moderate,1)
+                                   incomplete 0: —
+empty_form                         violations 1: region(moderate,1)
+                                   incomplete 0: —
+loading_slow                       violations 1: region(moderate,1)
+                                   incomplete 0: —
+error_backend_fail                 violations 1: region(moderate,1)
+                                   incomplete 0: —
+error_backend_fail_submit_error    violations 1: region(moderate,1)
+                                   incomplete 0: —
+error_timeout_form                 violations 1: region(moderate,1)
+                                   incomplete 0: —
+error_api_error                    violations 1: region(moderate,1)
+                                   incomplete 0: —
+success_P04                        violations 1: region(moderate,1)
+                                   incomplete 0: —
+success_P03                        violations 1: region(moderate,1)
+                                   incomplete 0: —
+success_P03_confirm_error          violations 1: region(moderate,1)
+                                   incomplete 0: —
+success_P04_edit                   violations 1: region(moderate,1)
+                                   incomplete 0: —
+success_P04_confirmed              violations 1: region(moderate,1)
+                                   incomplete 0: —
+重排 320px：13 個畫面中 13 個要左右捲：empty(727px) empty_submit_error(727px) empty_form(727px) loading_slow(727px) error_backend_fail(727px) error_backend_fail_submit_error(727px) error_timeout_form(727px) error_api_error(727px) success_P04(727px) success_P03(727px) success_P03_confirm_error(727px) success_P04_edit(727px) success_P04_confirmed(727px)
+
+== 彙總（節點數，同一個元素在不同畫面重複出現會重複算）
+index.html:
+  incomplete color-contrast                 1  tags=wcag2aa,wcag143
+  violation  region                        12  tags=best-practice
+states.html:
+  violation  region                        13  tags=best-practice
+
+實際跑到的規則 91 條；帶 WCAG 2.2 標籤的：target-size
+target-size 有沒有跑：有
+違規規則合計（各畫面加總）：25

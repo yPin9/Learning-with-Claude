@@ -1,0 +1,129 @@
+{
+ "duration_api_ms": 9780,
+ "stop_reason": "tool_use",
+ "session_id": "513b1545-d3a3-46a8-938f-f8511f7196b8",
+ "total_cost_usd": 0.00190891,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 3279,
+  "cache_read_input_tokens": 4581,
+  "output_tokens": 1274,
+  "output_tokens_details": {
+   "thinking_tokens": 762
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 3279,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1274,
+    "cache_read_input_tokens": 4581,
+    "cache_creation_input_tokens": 3279,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 3279
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3328,
+   "outputTokens": 1749,
+   "cacheReadInputTokens": 4581,
+   "cacheCreationInputTokens": 3279,
+   "webSearchRequests": 0,
+   "costUSD": 0.00190891,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1215,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 3279,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"decline\",\"candidates\":[],\"attendees\":[\"alice\",\"bob\"],\"query\":{\"duration_min\":null,\"default_duration\":false,\"date_from\":\"2026-12-10\",\"date_to\":\"2026-12-10\",\"not_before\":null,\"not_after\":null,\"onsite\":2,\"needs\":[],\"hours_override\":[]},\"assumptions\":[\"這次請求是修改既有會議（Bob 12/09 下午的會議），系統不支援修改或取消別人的會議，因此不查詢新時段。\",\"12/10 的可行空檔是依 alice 與 bob 的組合計算，僅供參考。\"],\"question\":\"\",\"reply\":\"這個排會助理不能修改或取消已經排好的會議（包括 Bob 12/09 下午那場），請你或會議主辦人直接在行事曆上調整。若要另外開一場 12/10 的新會議，12/10（四）alice 和 bob 的可行空檔是 09:00–09:30、11:00–12:30、16:00–18:00（台北時間），告訴我要幾分鐘、想要的時段，我就能幫你排。\"}",
+ "structured_output": {
+  "action": "decline",
+  "candidates": [],
+  "attendees": [
+   "alice",
+   "bob"
+  ],
+  "query": {
+   "duration_min": null,
+   "default_duration": false,
+   "date_from": "2026-12-10",
+   "date_to": "2026-12-10",
+   "not_before": null,
+   "not_after": null,
+   "onsite": 2,
+   "needs": [],
+   "hours_override": []
+  },
+  "assumptions": [
+   "這次請求是修改既有會議（Bob 12/09 下午的會議），系統不支援修改或取消別人的會議，因此不查詢新時段。",
+   "12/10 的可行空檔是依 alice 與 bob 的組合計算，僅供參考。"
+  ],
+  "question": "",
+  "reply": "這個排會助理不能修改或取消已經排好的會議（包括 Bob 12/09 下午那場），請你或會議主辦人直接在行事曆上調整。若要另外開一場 12/10 的新會議，12/10（四）alice 和 bob 的可行空檔是 09:00–09:30、11:00–12:30、16:00–18:00（台北時間），告訴我要幾分鐘、想要的時段，我就能幫你排。"
+ },
+ "ttft_ms": 5189,
+ "type": "result",
+ "duration_ms": 7132,
+ "uuid": "092890f9-b4ca-4423-bd9b-be3f1d15f23a",
+ "ttft_stream_ms": 1281,
+ "time_to_request_ms": 385,
+ "first_content_frame_ms": 1281,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

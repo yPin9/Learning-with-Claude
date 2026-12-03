@@ -1,0 +1,2 @@
+{"id": "T01", "tools": "Read,Skill", "text": "整理 fb.csv 裡的使用者回饋", "expect_skill": true, "skill_called": ["demo-feedback-mini"], "triggered": true, "correct": true, "tool_calls": ["Skill", "Read"], "num_turns": 4, "cost_usd": 0.06901009999999999, "marker_in_output": true}
+{"id": "T01", "tools": "Read", "text": "整理 fb.csv 裡的使用者回饋", "expect_skill": true, "skill_called": [], "triggered": false, "correct": false, "tool_calls": ["Read"], "num_turns": 2, "cost_usd": 0.0396073, "marker_in_output": false}

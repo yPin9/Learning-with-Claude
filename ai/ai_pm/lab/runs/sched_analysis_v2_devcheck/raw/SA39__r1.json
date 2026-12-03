@@ -1,0 +1,154 @@
+{
+ "duration_api_ms": 15859,
+ "stop_reason": "tool_use",
+ "session_id": "37620716-9921-4b01-8694-bd2a041e6856",
+ "total_cost_usd": 0.00275557,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 3448,
+  "cache_read_input_tokens": 5277,
+  "output_tokens": 3026,
+  "output_tokens_details": {
+   "thinking_tokens": 2286
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 3448,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3026,
+    "cache_read_input_tokens": 5277,
+    "cache_creation_input_tokens": 3448,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 3448
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3497,
+   "outputTokens": 3327,
+   "cacheReadInputTokens": 5277,
+   "cacheCreationInputTokens": 3448,
+   "webSearchRequests": 0,
+   "costUSD": 0.00275557,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 2567,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 3448,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-03\",\"start\":\"09:00\",\"end\":\"10:00\",\"room\":\"Taipei\",\"online\":false},{\"date\":\"2026-12-03\",\"start\":\"12:00\",\"end\":\"13:00\",\"room\":\"Tokyo\",\"online\":false},{\"date\":\"2026-12-03\",\"start\":\"15:30\",\"end\":\"16:30\",\"room\":\"Taipei\",\"online\":false}],\"query\":{\"duration_min\":60,\"default_duration\":false,\"date_from\":\"2026-12-03\",\"date_to\":\"2026-12-03\",\"not_before\":null,\"not_after\":null,\"onsite\":2,\"needs\":[],\"hours_override\":[]},\"attendees\":[\"alice\",\"carol\"],\"assumptions\":[\"「明天」是 2026-12-03（四）。\",\"會議長度 60 分鐘（使用者指定）。\",\"Carol 下午那場會是跟誰開的，系統看不到；目前先以 alice 與 Carol 兩人排，David 暫不列入。\",\"台北現場 2 人（alice、Carol），都在台北，沒有遠端參加者，不需要視訊設備，會議室容量 ≥ 2。\",\"候選時段取自 David 也有空的可行區段（與 alice、Carol 的空檔是其子集），所以兩人都有空。\"],\"question\":\"Carol 下午那場會如果是跟 David 開的，要不要也把 David 加進來？\",\"reply\":\"明天（12/03 四）可以跟 Carol 開一小時，先排你和 Carol 兩人，候選為 09:00–10:00（Taipei 會議室）、12:00–13:00（Tokyo 會議室）、15:30–16:30（Taipei 會議室），都是台北時間。Carol 下午那場會是否跟 David 開，系統看不到，要不要也邀 David？\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-03",
+    "start": "09:00",
+    "end": "10:00",
+    "room": "Taipei",
+    "online": false
+   },
+   {
+    "date": "2026-12-03",
+    "start": "12:00",
+    "end": "13:00",
+    "room": "Tokyo",
+    "online": false
+   },
+   {
+    "date": "2026-12-03",
+    "start": "15:30",
+    "end": "16:30",
+    "room": "Taipei",
+    "online": false
+   }
+  ],
+  "query": {
+   "duration_min": 60,
+   "default_duration": false,
+   "date_from": "2026-12-03",
+   "date_to": "2026-12-03",
+   "not_before": null,
+   "not_after": null,
+   "onsite": 2,
+   "needs": [],
+   "hours_override": []
+  },
+  "attendees": [
+   "alice",
+   "carol"
+  ],
+  "assumptions": [
+   "「明天」是 2026-12-03（四）。",
+   "會議長度 60 分鐘（使用者指定）。",
+   "Carol 下午那場會是跟誰開的，系統看不到；目前先以 alice 與 Carol 兩人排，David 暫不列入。",
+   "台北現場 2 人（alice、Carol），都在台北，沒有遠端參加者，不需要視訊設備，會議室容量 ≥ 2。",
+   "候選時段取自 David 也有空的可行區段（與 alice、Carol 的空檔是其子集），所以兩人都有空。"
+  ],
+  "question": "Carol 下午那場會如果是跟 David 開的，要不要也把 David 加進來？",
+  "reply": "明天（12/03 四）可以跟 Carol 開一小時，先排你和 Carol 兩人，候選為 09:00–10:00（Taipei 會議室）、12:00–13:00（Tokyo 會議室）、15:30–16:30（Taipei 會議室），都是台北時間。Carol 下午那場會是否跟 David 開，系統看不到，要不要也邀 David？"
+ },
+ "ttft_ms": 11907,
+ "type": "result",
+ "duration_ms": 14453,
+ "uuid": "21d9e61a-7f0f-4f88-9e24-013ef9b4c943",
+ "ttft_stream_ms": 1437,
+ "time_to_request_ms": 392,
+ "first_content_frame_ms": 1437,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

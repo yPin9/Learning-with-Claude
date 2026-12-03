@@ -1,0 +1,58 @@
+{
+ "run": "runs/practice_b/problem_statement",
+ "created": "2026-12-03",
+ "started": "2026-12-03T01:38:52+08:00",
+ "recipe": "P",
+ "model": "claude-opus-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "command": "claude -p \"$(cat prompt.md)\" --model claude-opus-5-5 --setting-sources project --strict-mcp-config --no-session-persistence --max-turns 12 --output-format json --tools \"Read,Write,Edit,Bash,Skill\" --permission-mode acceptEdits --allowedTools \"Bash(uv run python scripts/*)\" < /dev/null > output.json",
+ "max_turns": 12,
+ "tools": "Read,Write,Edit,Bash,Skill",
+ "permission_mode": "acceptEdits",
+ "allowed_tools": "Bash(uv run python scripts/*)",
+ "workdir": "/tmp/lab/aipm/practiceb/work/problem_statement",
+ "inputs": [
+  {
+   "lab_path": "artifacts/practice-a/themes.md",
+   "as": "themes.md",
+   "sha256": "4da590d152283e7803929b525cf489a73ed86f6458d37aef47c2453e0029923d"
+  },
+  {
+   "lab_path": "artifacts/practice-a/one-pager.md",
+   "as": "one-pager.md",
+   "sha256": "36058ad8733c3d70e25b8fd39265612be376468243ba4b166bb6bf6f3c2f2eaf"
+  },
+  {
+   "lab_path": "runs/practice_b/problem_statement/evidence_excerpt.md",
+   "as": "evidence_excerpt.md",
+   "sha256": "f9cdf5a0fed9e1e46cdf140f0858141b9b0290bdad5fb80b28c6f990da656ac2"
+  }
+ ],
+ "n_calls": 1,
+ "workdir_files_after": [
+  "evidence_excerpt.md",
+  "one-pager.md",
+  "problem-statement-draft.md",
+  "prompt.md",
+  "themes.md"
+ ],
+ "result": {
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 3,
+  "duration_ms": 72996,
+  "total_cost_usd": 0.3015947,
+  "output_tokens": 7279,
+  "permission_denials": 0,
+  "result_chars": 219
+ },
+ "files": {
+  "prompt.md": "當次送出的任務文字（-p 的內容）",
+  "command.sh": "當次指令（含複製輸入的步驟）",
+  "output.json": "claude -p 的原始 JSON 輸出（凍結）",
+  "result.md": "output.json 的 result 欄位原文，未修改",
+  "evidence_excerpt.md": "PM 給起草用的證據摘錄（輸入）",
+  "draft.txt": "Claude 在工作目錄寫出的 problem-statement-draft.md，內容原樣、未修改；副檔名改成 .txt，因為草稿裡指向工作目錄檔案的相對連結（themes.md、one-pager.md）在 runs/ 底下不存在，repo 的連結檢查（tools/check_repo.py）只掃 .md"
+ },
+ "note": "練習 B 參考解答：問題陳述草稿。PM 定案在 artifacts/practice-b/problem-statement.md，改了什麼見 artifacts/practice-b/review.md。"
+}

@@ -1,0 +1,3 @@
+period  arm        numerator  denominator  value  numerator_by_flag
+------  ---------  ---------  -----------  -----  -----------------
+pilot   treatment  48         326          14.7   48               

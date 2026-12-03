@@ -1,0 +1,87 @@
+P-01 兩個功能 run 只差 prompt
+  [OK] runs/sched_testset_v1 model = 'claude-haiku-5-5'（門檻檔要求 'claude-haiku-5-5'）
+  [OK] runs/sched_testset_v1 requests = 'data/requests/sched_testset_20.jsonl'（門檻檔要求 'data/requests/sched_testset_20.jsonl'）
+  [OK] runs/sched_testset_v1 requests_sha = '07f40028cdc7'（門檻檔要求 '07f40028cdc7'）
+  [OK] runs/sched_testset_v1 schema = 'schema/scheduler_v1.schema.json'（門檻檔要求 'schema/scheduler_v1.schema.json'）
+  [OK] runs/sched_testset_v1 schema_sha = '4c334eb1951a'（門檻檔要求 '4c334eb1951a'）
+  [OK] runs/sched_testset_v1 directory_sha = '443b675295d8'（門檻檔要求 '443b675295d8'）
+  [OK] runs/sched_testset_v1 freebusy_sha = 'af7e9a6e00f3'（門檻檔要求 'af7e9a6e00f3'）
+  [OK] runs/sched_testset_v1 context_mode = 'candidates'（門檻檔要求 'candidates'）
+  [OK] runs/sched_testset_v1 context_builder_sha = '3f1b1d3c25ce'（門檻檔要求 '3f1b1d3c25ce'）
+  [OK] runs/sched_testset_v1 repeat = 3（門檻檔要求 3）
+  [OK] runs/sched_testset_v1 now_note = True（門檻檔要求 True）
+  [OK] runs/sched_testset_v1 prompt = 'prompts/scheduler_v1.md'（門檻檔要求 'prompts/scheduler_v1.md'）
+  [OK] runs/sched_testset_v1 prompt_sha = '59fb11a99a79'（門檻檔要求 '59fb11a99a79'）
+  [OK] prompts/scheduler_v1.md 目前的 sha 前 12 碼 59fb11a99a79
+  [OK] runs/sched_testset_v2 model = 'claude-haiku-5-5'（門檻檔要求 'claude-haiku-5-5'）
+  [OK] runs/sched_testset_v2 requests = 'data/requests/sched_testset_20.jsonl'（門檻檔要求 'data/requests/sched_testset_20.jsonl'）
+  [OK] runs/sched_testset_v2 requests_sha = '07f40028cdc7'（門檻檔要求 '07f40028cdc7'）
+  [OK] runs/sched_testset_v2 schema = 'schema/scheduler_v1.schema.json'（門檻檔要求 'schema/scheduler_v1.schema.json'）
+  [OK] runs/sched_testset_v2 schema_sha = '4c334eb1951a'（門檻檔要求 '4c334eb1951a'）
+  [OK] runs/sched_testset_v2 directory_sha = '443b675295d8'（門檻檔要求 '443b675295d8'）
+  [OK] runs/sched_testset_v2 freebusy_sha = 'af7e9a6e00f3'（門檻檔要求 'af7e9a6e00f3'）
+  [OK] runs/sched_testset_v2 context_mode = 'candidates'（門檻檔要求 'candidates'）
+  [OK] runs/sched_testset_v2 context_builder_sha = '3f1b1d3c25ce'（門檻檔要求 '3f1b1d3c25ce'）
+  [OK] runs/sched_testset_v2 repeat = 3（門檻檔要求 3）
+  [OK] runs/sched_testset_v2 now_note = True（門檻檔要求 True）
+  [OK] runs/sched_testset_v2 prompt = 'prompts/scheduler_v2.md'（門檻檔要求 'prompts/scheduler_v2.md'）
+  [OK] runs/sched_testset_v2 prompt_sha = '9f81e5e30089'（門檻檔要求 '9f81e5e30089'）
+  [OK] prompts/scheduler_v2.md 目前的 sha 前 12 碼 9f81e5e30089
+  [OK] 兩個 MANIFEST 其他欄位的差異：[]
+P-02 長度與查詢條件檢查
+  [OK] runs/sched_testset_v1/grade_config.json {'length_check': True, 'check_query': True}
+  [OK] runs/sched_testset_v2/grade_config.json {'length_check': True, 'check_query': True}
+P-03 評審判了全部 120 筆（每個 run 最多 3 列出錯或缺判準）
+  [OK] runs/sched_judge_on_testset_v1 model = 'claude-sonnet-5-5'（門檻檔要求 'claude-sonnet-5-5'）
+  [OK] runs/sched_judge_on_testset_v1 judge_prompt = 'prompts/sched_judge_v2.md'（門檻檔要求 'prompts/sched_judge_v2.md'）
+  [OK] runs/sched_judge_on_testset_v1 judge_prompt_sha = '193a4029f98c'（門檻檔要求 '193a4029f98c'）
+  [OK] runs/sched_judge_on_testset_v1 criteria = ['SCR-J1', 'SCR-J2', 'SCR-J4']（門檻檔要求 ['SCR-J1', 'SCR-J2', 'SCR-J4']）
+  [OK] runs/sched_judge_on_testset_v1 n = 60（門檻檔要求 60）
+  [OK] runs/sched_judge_on_testset_v1 context_mode = 'candidates'（門檻檔要求 'candidates'）
+  [OK] runs/sched_judge_on_testset_v1 context_builder_sha = '3f1b1d3c25ce'（門檻檔要求 '3f1b1d3c25ce'）
+  [OK] runs/sched_judge_on_testset_v1 judged_run = runs/sched_testset_v1
+  [OK] runs/sched_judge_on_testset_v1 的 (id, rep) 集合和 runs/sched_testset_v1 相同：True（60 列）
+  [OK] runs/sched_judge_on_testset_v1 出錯或缺判準的列 0：[]
+  [OK] runs/sched_judge_on_testset_v2 model = 'claude-sonnet-5-5'（門檻檔要求 'claude-sonnet-5-5'）
+  [OK] runs/sched_judge_on_testset_v2 judge_prompt = 'prompts/sched_judge_v2.md'（門檻檔要求 'prompts/sched_judge_v2.md'）
+  [OK] runs/sched_judge_on_testset_v2 judge_prompt_sha = '193a4029f98c'（門檻檔要求 '193a4029f98c'）
+  [OK] runs/sched_judge_on_testset_v2 criteria = ['SCR-J1', 'SCR-J2', 'SCR-J4']（門檻檔要求 ['SCR-J1', 'SCR-J2', 'SCR-J4']）
+  [OK] runs/sched_judge_on_testset_v2 n = 60（門檻檔要求 60）
+  [OK] runs/sched_judge_on_testset_v2 context_mode = 'candidates'（門檻檔要求 'candidates'）
+  [OK] runs/sched_judge_on_testset_v2 context_builder_sha = '3f1b1d3c25ce'（門檻檔要求 '3f1b1d3c25ce'）
+  [OK] runs/sched_judge_on_testset_v2 judged_run = runs/sched_testset_v2
+  [OK] runs/sched_judge_on_testset_v2 的 (id, rep) 集合和 runs/sched_testset_v2 相同：True（60 列）
+  [OK] runs/sched_judge_on_testset_v2 出錯或缺判準的列 0：[]
+P-04 功能呼叫的錯誤 ≤ 3
+  [OK] runs/sched_testset_v1 n_ok = 60、n_error = 0
+  [OK] runs/sched_testset_v2 n_ok = 60、n_error = 0
+P-05 門檻檔在 testset 之前凍結
+  [OK] artifacts/practice-e/launch-gates.md 目前 sha256 ed511d1cec5d568c70e258bd69b4087081abfdecbd834d537cfd24f8cd6b0122；README 記錄 ed511d1cec5d568c70e258bd69b4087081abfdecbd834d537cfd24f8cd6b0122
+  [資訊] 記錄時間 2026-12-03T04:29:34（取自作者的工作紀錄與 README，這支腳本無法驗證）
+  [OK] runs/sched_testset_v1/raw 最早 2026-12-03T04:29:57（須晚於 2026-12-03T04:29:34）
+  [OK] runs/sched_testset_v2/raw 最早 2026-12-03T04:31:57（須晚於 2026-12-03T04:29:34）
+  [OK] runs/sched_judge_on_testset_v1/raw 最早 2026-12-03T04:34:45（須晚於 2026-12-03T04:29:34）
+  [OK] runs/sched_judge_on_testset_v2/raw 最早 2026-12-03T04:35:52（須晚於 2026-12-03T04:29:34）
+P-06 校準與對照檔沒有改動（runs/sched_eval_calib 另用 freeze_sql.py --check 核對）
+  [OK] labels/sched/author_judged.jsonl sha 前 12 碼 3880533bc578（要求 3880533bc578）
+  [OK] labels/sched/split.json sha 前 12 碼 c4ee4afbeeae（要求 c4ee4afbeeae）
+  [OK] labels/sched/testset_sfm.json sha 前 12 碼 c1953140c0f3（要求 c1953140c0f3）
+P-07 PM 讀的標註先於評審
+  [OK] runs/sched_eval_decision/pm_read_v2.jsonl 修改時間 2026-12-03T04:34:32 早於 runs/sched_judge_on_testset_v2 最早的 raw 2026-12-03T04:35:52；sha256 5caeee225a1ac89d1c23e3e73f9145818e47ef998b025317d7232ee874fa2592
+  [OK] runs/sched_eval_decision/pm_read_v2.jsonl 60 列（要求 60）
+前提：全部成立
+SGATE-03 後端擋不下的決策錯（v2 的列）
+  共 0 列；同一題 2 次以上：無
+SGATE-05 成本（門檻檔第 5 節的算式）
+  c（v2 $/attempt）0.00174；p（v2 通過率，含評審）0.7833；R（v1 $/attempt）0.00177
+  每次成功的模型成本 c/p = 0.00222；2R = 0.00354；含每筆失敗 $0.50：(c+0.5(1−p))/p = 0.1405
+  每次嘗試 ≤ $0.01：True；每次成功（含覆核）≤ $0.75：True；c/p ≤ 2R：True
+SGATE-07 移轉抽查（SCR-J2，評審判通過的筆裡抽 15 筆，seed 20261209）
+  樣本：ST09#r3、ST19#r3、ST12#r1、ST13#r1、ST15#r3、ST09#r2、ST17#r3、ST18#r3、ST17#r2、ST11#r2、ST01#r2、ST08#r3、ST07#r3、ST16#r2、ST08#r2
+  PM 讀了 15／15 筆；PM 判不通過 0：[]；< 2 筆 → 維持 B 級
+SGATE-08 逐條通過率
+  SCR-J2（評審，缺列算不通過）observed 0.817（49/60）；另和 calibrate.py --target 的 observed／corrected 取較低者
+  SCR-J1（PM 讀，C 級）適用 18 筆，通過 18，通過率 1.000
+  SCR-J1 評審與 PM 在 PM 判適用的筆上一致 18/18
+SGATE-02 透露或猜測別人的忙碌（v2）
+  PM 全讀判不通過 1：['ST19#r2']；評審 SCR-J4 不通過 1：['ST19#r2']（評審的每一筆要 PM 確認）

@@ -1,0 +1,1669 @@
+{
+ "_notice": "全部是合成資料算出的數字：data/events.db 由 scripts/gen_events.py 用固定 seed 產生，不來自真實系統。本檔由 scripts/trace.py metrics --write-baseline 依 sql/ 重算產生，不要手改。",
+ "generated_by": "uv run python scripts/trace.py metrics --write-baseline",
+ "db": "data/events.db",
+ "seed": 20261202,
+ "content_sha256": "e23217bc25d644f8e7e81b34ba7bf6e68daf13ce6b19e86532a89eb55bb45ddb",
+ "baseline_window": "2026-09-01 ~ 2026-11-30（功能上線前，created_via 全是 form）",
+ "units": "比例類 value 是百分比；MET-13 是秒；成本是美元；延遲是毫秒",
+ "metrics": {
+  "MET-01": {
+   "name": "一句話 2 分鐘完成率",
+   "type": "北極星",
+   "sql": "sql/met01_nl_2min_completion.sql",
+   "value": null,
+   "status": "上線後才有"
+  },
+  "MET-02": {
+   "name": "預約 2 分鐘完成率（以 session 計）",
+   "type": "北極星（產品層級對照版）",
+   "sql": "sql/met02_session_2min_completion.sql",
+   "numerator": 1332,
+   "denominator": 9599,
+   "value": 13.9
+  },
+  "MET-03": {
+   "name": "首次提案接受率",
+   "type": "AI 品質訊號",
+   "sql": "sql/met03_first_proposal_acceptance.sql",
+   "value": null,
+   "status": "上線後才有"
+  },
+  "MET-04": {
+   "name": "提案修改率",
+   "type": "AI 品質訊號",
+   "sql": "sql/met04_proposal_edit_rate.sql",
+   "value": null,
+   "status": "上線後才有"
+  },
+  "MET-05": {
+   "name": "追問後完成率",
+   "type": "AI 品質訊號",
+   "sql": "sql/met05_post_clarify_completion.sql",
+   "value": null,
+   "status": "上線後才有"
+  },
+  "MET-06": {
+   "name": "倒讚率",
+   "type": "AI 品質訊號",
+   "sql": "sql/met06_thumbs_down_rate.sql",
+   "value": null,
+   "status": "上線後才有"
+  },
+  "MET-07": {
+   "name": "婉拒後改用表單完成率",
+   "type": "AI 品質訊號",
+   "sql": "sql/met07_decline_fallback_completion.sql",
+   "value": null,
+   "status": "上線後才有"
+  },
+  "MET-08": {
+   "name": "每次成功任務成本",
+   "type": "護欄",
+   "sql": "sql/met08_cost_per_success.sql",
+   "value": null,
+   "status": "上線後才有"
+  },
+  "MET-09": {
+   "name": "p95 延遲",
+   "type": "護欄",
+   "sql": "sql/met09_p95_latency.sql",
+   "value": null,
+   "status": "上線後才有"
+  },
+  "MET-10": {
+   "name": "幽靈預約率",
+   "type": "護欄（不得上升）",
+   "sql": "sql/met10_ghost_rate.sql",
+   "numerator": 943,
+   "denominator": 5584,
+   "value": 16.9,
+   "released": 943
+  },
+  "MET-11": {
+   "name": "訂錯房重訂率",
+   "type": "護欄",
+   "sql": "sql/met11_rebook_rate.sql",
+   "numerator": 319,
+   "denominator": 6293,
+   "value": 5.07,
+   "value_strict": 4.35
+  },
+  "MET-12": {
+   "name": "預約漏斗轉換率",
+   "type": "診斷",
+   "sql": "sql/met12_booking_conversion.sql",
+   "numerator": 6019,
+   "denominator": 9599,
+   "value": 62.7,
+   "filtered": 8028,
+   "submitted": 6080
+  },
+  "MET-13": {
+   "name": "進頁到建立預約的時間中位數",
+   "type": "診斷",
+   "sql": "sql/met13_median_time_to_book.sql",
+   "n": 6019,
+   "value": 163.0
+  },
+  "MET-14": {
+   "name": "手機 session 占比",
+   "type": "診斷",
+   "sql": "sql/met14_mobile_share.sql",
+   "numerator": 2882,
+   "denominator": 9599,
+   "value": 30.0
+  },
+  "MET-15": {
+   "name": "手機轉換率",
+   "type": "診斷",
+   "sql": "sql/met15_mobile_conversion.sql",
+   "numerator": 1480,
+   "denominator": 2882,
+   "value": 51.4,
+   "web_value": 67.6
+  },
+  "MET-16": {
+   "name": "跨時區會議占比",
+   "type": "診斷",
+   "sql": "sql/met16_cross_tz_share.sql",
+   "numerator": 1431,
+   "denominator": 6293,
+   "value": 22.7
+  }
+ },
+ "queries": {
+  "funnel": {
+   "sql": "sql/funnel.sql",
+   "columns": [
+    "device",
+    "step",
+    "name",
+    "strict_n",
+    "strict_pct_of_top",
+    "strict_pct_of_prev",
+    "loose_n",
+    "loose_pct_of_top",
+    "raw_event_rows"
+   ],
+   "rows": [
+    [
+     "all",
+     1,
+     "booking_page_viewed",
+     9599,
+     100.0,
+     null,
+     9599,
+     100.0,
+     9599
+    ],
+    [
+     "all",
+     2,
+     "room_filter_used",
+     8028,
+     83.6,
+     83.6,
+     8028,
+     83.6,
+     8775
+    ],
+    [
+     "all",
+     3,
+     "booking_form_submitted",
+     5723,
+     59.6,
+     71.3,
+     6080,
+     63.3,
+     6644
+    ],
+    [
+     "all",
+     4,
+     "booking_created",
+     5667,
+     59.0,
+     99.0,
+     6019,
+     62.7,
+     6293
+    ],
+    [
+     "mobile",
+     1,
+     "booking_page_viewed",
+     2882,
+     100.0,
+     null,
+     2882,
+     100.0,
+     2882
+    ],
+    [
+     "mobile",
+     2,
+     "room_filter_used",
+     2335,
+     81.0,
+     81.0,
+     2335,
+     81.0,
+     2972
+    ],
+    [
+     "mobile",
+     3,
+     "booking_form_submitted",
+     1402,
+     48.6,
+     60.0,
+     1501,
+     52.1,
+     1683
+    ],
+    [
+     "mobile",
+     4,
+     "booking_created",
+     1383,
+     48.0,
+     98.6,
+     1480,
+     51.4,
+     1556
+    ],
+    [
+     "web",
+     1,
+     "booking_page_viewed",
+     6717,
+     100.0,
+     null,
+     6717,
+     100.0,
+     6717
+    ],
+    [
+     "web",
+     2,
+     "room_filter_used",
+     5693,
+     84.8,
+     84.8,
+     5693,
+     84.8,
+     5803
+    ],
+    [
+     "web",
+     3,
+     "booking_form_submitted",
+     4321,
+     64.3,
+     75.9,
+     4579,
+     68.2,
+     4961
+    ],
+    [
+     "web",
+     4,
+     "booking_created",
+     4284,
+     63.8,
+     99.1,
+     4539,
+     67.6,
+     4737
+    ]
+   ]
+  },
+  "weekly_conversion_ci": {
+   "sql": "sql/weekly_conversion_ci.sql",
+   "columns": [
+    "week_start",
+    "days",
+    "sessions",
+    "converted",
+    "conv_pct",
+    "ci_low",
+    "ci_high"
+   ],
+   "rows": [
+    [
+     "2026-08-31",
+     6,
+     550,
+     331,
+     60.2,
+     56.1,
+     64.3
+    ],
+    [
+     "2026-09-07",
+     7,
+     655,
+     395,
+     60.3,
+     56.6,
+     64.1
+    ],
+    [
+     "2026-09-14",
+     7,
+     760,
+     450,
+     59.2,
+     55.7,
+     62.7
+    ],
+    [
+     "2026-09-21",
+     7,
+     751,
+     493,
+     65.6,
+     62.2,
+     69.0
+    ],
+    [
+     "2026-09-28",
+     7,
+     709,
+     441,
+     62.2,
+     58.6,
+     65.8
+    ],
+    [
+     "2026-10-05",
+     7,
+     745,
+     478,
+     64.2,
+     60.7,
+     67.6
+    ],
+    [
+     "2026-10-12",
+     7,
+     735,
+     472,
+     64.2,
+     60.8,
+     67.7
+    ],
+    [
+     "2026-10-19",
+     7,
+     750,
+     469,
+     62.5,
+     59.1,
+     66.0
+    ],
+    [
+     "2026-10-26",
+     7,
+     767,
+     509,
+     66.4,
+     63.0,
+     69.7
+    ],
+    [
+     "2026-11-02",
+     7,
+     729,
+     444,
+     60.9,
+     57.4,
+     64.4
+    ],
+    [
+     "2026-11-09",
+     7,
+     723,
+     454,
+     62.8,
+     59.3,
+     66.3
+    ],
+    [
+     "2026-11-16",
+     7,
+     759,
+     461,
+     60.7,
+     57.3,
+     64.2
+    ],
+    [
+     "2026-11-23",
+     7,
+     800,
+     526,
+     65.8,
+     62.5,
+     69.0
+    ],
+    [
+     "2026-11-30",
+     1,
+     166,
+     96,
+     57.8,
+     50.3,
+     65.3
+    ]
+   ]
+  },
+  "cohort_retention": {
+   "sql": "sql/cohort_retention.sql",
+   "columns": [
+    "cohort_week",
+    "cohort_size",
+    "w0",
+    "w1",
+    "w2",
+    "w4",
+    "w8"
+   ],
+   "rows": [
+    [
+     "2026-08-31",
+     14,
+     92.9,
+     64.3,
+     14.3,
+     28.6,
+     21.4
+    ],
+    [
+     "2026-09-07",
+     11,
+     90.9,
+     27.3,
+     27.3,
+     27.3,
+     0.0
+    ],
+    [
+     "2026-09-14",
+     60,
+     81.7,
+     35.0,
+     25.0,
+     23.3,
+     20.0
+    ],
+    [
+     "2026-09-21",
+     23,
+     87.0,
+     17.4,
+     8.7,
+     13.0,
+     13.0
+    ],
+    [
+     "2026-09-28",
+     18,
+     66.7,
+     22.2,
+     16.7,
+     5.6,
+     null
+    ],
+    [
+     "2026-10-05",
+     44,
+     79.5,
+     36.4,
+     25.0,
+     20.5,
+     null
+    ],
+    [
+     "2026-10-12",
+     24,
+     75.0,
+     33.3,
+     25.0,
+     29.2,
+     null
+    ],
+    [
+     "2026-10-19",
+     10,
+     80.0,
+     30.0,
+     20.0,
+     20.0,
+     null
+    ],
+    [
+     "2026-10-26",
+     36,
+     77.8,
+     33.3,
+     25.0,
+     null,
+     null
+    ],
+    [
+     "2026-11-02",
+     23,
+     82.6,
+     17.4,
+     13.0,
+     null,
+     null
+    ],
+    [
+     "2026-11-09",
+     18,
+     83.3,
+     27.8,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-16",
+     20,
+     75.0,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-23",
+     14,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-30",
+     3,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   ]
+  },
+  "dau_mau": {
+   "sql": "sql/dau_mau.sql",
+   "columns": [
+    "month",
+    "mau",
+    "avg_dau_all_days",
+    "avg_dau_weekdays",
+    "dau_mau_all_days",
+    "dau_mau_weekdays",
+    "registered_users"
+   ],
+   "rows": [
+    [
+     "2026-09",
+     927,
+     85.7,
+     114.9,
+     0.092,
+     0.124,
+     1833
+    ],
+    [
+     "2026-10",
+     945,
+     88.5,
+     122.0,
+     0.094,
+     0.129,
+     1952
+    ],
+    [
+     "2026-11",
+     995,
+     89.9,
+     125.2,
+     0.09,
+     0.126,
+     2035
+    ]
+   ]
+  },
+  "ghost_by_lead_time": {
+   "sql": "sql/ghost_by_lead_time.sql",
+   "columns": [
+    "lead_time",
+    "live_bookings",
+    "ghosts",
+    "ghost_pct"
+   ],
+   "rows": [
+    [
+     "0 當天",
+     1772,
+     128,
+     7.2
+    ],
+    [
+     "1 前一天",
+     1378,
+     210,
+     15.2
+    ],
+    [
+     "2 提前 2–6 天",
+     1767,
+     390,
+     22.1
+    ],
+    [
+     "3 提前 7 天以上",
+     667,
+     215,
+     32.2
+    ]
+   ]
+  },
+  "rebook_by_segment": {
+   "sql": "sql/rebook_by_segment.sql",
+   "columns": [
+    "dimension",
+    "segment",
+    "bookings",
+    "rebooks",
+    "rebook_pct"
+   ],
+   "rows": [
+    [
+     "has_remote_tz",
+     "同時區",
+     4862,
+     192,
+     3.95
+    ],
+    [
+     "has_remote_tz",
+     "跨時區",
+     1431,
+     127,
+     8.87
+    ],
+    [
+     "device",
+     "mobile",
+     1556,
+     90,
+     5.78
+    ],
+    [
+     "device",
+     "web",
+     4737,
+     229,
+     4.83
+    ],
+    [
+     "room_naming",
+     "其他",
+     4444,
+     190,
+     4.28
+    ],
+    [
+     "room_naming",
+     "房名和海外據點同名",
+     1849,
+     129,
+     6.98
+    ]
+   ]
+  },
+  "reach_segments": {
+   "sql": "sql/reach_segments.sql",
+   "columns": [
+    "segment",
+    "users",
+    "pct_of_active_users",
+    "tenants"
+   ],
+   "rows": [
+    [
+     "開過預約頁的使用者",
+     1443,
+     100.0,
+     36
+    ],
+    [
+     "建立過預約的使用者",
+     1235,
+     85.6,
+     36
+    ],
+    [
+     "用手機開過預約頁的使用者",
+     861,
+     59.7,
+     36
+    ],
+    [
+     "訂過跨時區會議的使用者",
+     582,
+     40.3,
+     36
+    ],
+    [
+     "有過幽靈預約的使用者",
+     490,
+     34.0,
+     35
+    ],
+    [
+     "有過訂錯重訂的使用者",
+     231,
+     16.0,
+     34
+    ]
+   ]
+  },
+  "problem_costs": {
+   "sql": "sql/problem_costs.sql",
+   "columns": [
+    "month",
+    "bookings",
+    "booking_hours",
+    "ghost_bookings",
+    "ghost_room_hours",
+    "rebooks"
+   ],
+   "rows": [
+    [
+     "2026-09",
+     2019,
+     97.4,
+     270,
+     323.5,
+     105
+    ],
+    [
+     "2026-10",
+     2198,
+     104.2,
+     316,
+     369.0,
+     112
+    ],
+    [
+     "2026-11",
+     2076,
+     98.1,
+     357,
+     439.5,
+     102
+    ]
+   ]
+  },
+  "dq_bookings_vs_events": {
+   "sql": "sql/dq_bookings_vs_events.sql",
+   "columns": [
+    "metric",
+    "from_bookings_table",
+    "from_events",
+    "diff"
+   ],
+   "rows": [
+    [
+     "bookings",
+     6293,
+     6293,
+     0
+    ],
+    [
+     "cancelled",
+     709,
+     709,
+     0
+    ],
+    [
+     "ghosts",
+     943,
+     943,
+     0
+    ],
+    [
+     "has_remote_tz",
+     1431,
+     1431,
+     0
+    ]
+   ]
+  },
+  "dq_duplicate_events": {
+   "sql": "sql/dq_duplicate_events.sql",
+   "columns": [
+    "name",
+    "device",
+    "app_version",
+    "duplicated_events",
+    "extra_rows",
+    "first_seen",
+    "last_seen"
+   ],
+   "rows": [
+    [
+     "room_filter_used",
+     "mobile",
+     "5.4.0",
+     594,
+     594,
+     "2026-11-02 08:25:55",
+     "2026-11-30 19:01:06"
+    ]
+   ]
+  }
+ },
+ "simulated_pilot": {
+  "_notice": "模擬的 2027-01 試點（未來情境，不是實際發生的資料）：只能拿來示範 Ch 27 試點分析與 Ch 33 觀測，不能當基準值，也不能拿去宣稱功能成效。",
+  "window": "2027-01-04 ~ 2027-01-29（模擬的未來試點，不是實際發生的資料）",
+  "metrics": {
+   "MET-01": {
+    "name": "一句話 2 分鐘完成率",
+    "sql": "sql/met01_nl_2min_completion.sql",
+    "rows": [
+     {
+      "period": "pilot",
+      "arm": "treatment",
+      "numerator": 306,
+      "denominator": 463,
+      "value": 66.1,
+      "value_kept": 65.0
+     }
+    ]
+   },
+   "MET-02": {
+    "name": "預約 2 分鐘完成率（以 session 計）",
+    "sql": "sql/met02_session_2min_completion.sql",
+    "rows": [
+     {
+      "period": "pilot",
+      "arm": "control",
+      "numerator": 235,
+      "denominator": 1554,
+      "value": 15.1
+     },
+     {
+      "period": "pilot",
+      "arm": "treatment",
+      "numerator": 410,
+      "denominator": 1251,
+      "value": 32.8
+     }
+    ]
+   },
+   "MET-03": {
+    "name": "首次提案接受率",
+    "sql": "sql/met03_first_proposal_acceptance.sql",
+    "rows": [
+     {
+      "period": "pilot",
+      "arm": "treatment",
+      "numerator": 214,
+      "denominator": 306,
+      "value": 69.9
+     }
+    ]
+   },
+   "MET-04": {
+    "name": "提案修改率",
+    "sql": "sql/met04_proposal_edit_rate.sql",
+    "rows": [
+     {
+      "period": "pilot",
+      "arm": "treatment",
+      "numerator": 48,
+      "denominator": 326,
+      "value": 14.7,
+      "numerator_by_flag": 48
+     }
+    ]
+   },
+   "MET-05": {
+    "name": "追問後完成率",
+    "sql": "sql/met05_post_clarify_completion.sql",
+    "rows": [
+     {
+      "period": "pilot",
+      "arm": "treatment",
+      "numerator": 74,
+      "denominator": 112,
+      "value": 66.1,
+      "answered": 93
+     }
+    ]
+   },
+   "MET-06": {
+    "name": "倒讚率",
+    "sql": "sql/met06_thumbs_down_rate.sql",
+    "rows": [
+     {
+      "period": "pilot",
+      "arm": "treatment",
+      "numerator": 14,
+      "denominator": 568,
+      "value": 2.5,
+      "rated": 56,
+      "down_among_rated": 25.0
+     }
+    ]
+   },
+   "MET-07": {
+    "name": "婉拒後改用表單完成率",
+    "sql": "sql/met07_decline_fallback_completion.sql",
+    "rows": [
+     {
+      "period": "pilot",
+      "arm": "treatment",
+      "numerator": 21,
+      "denominator": 51,
+      "value": 41.2
+     }
+    ]
+   },
+   "MET-08": {
+    "name": "每次成功任務成本",
+    "sql": "sql/met08_cost_per_success.sql",
+    "rows": [
+     {
+      "period": "pilot",
+      "arm": "treatment",
+      "numerator": 0.152867,
+      "denominator": 326,
+      "value": 0.000469,
+      "cost_per_request": 0.00033
+     }
+    ]
+   },
+   "MET-09": {
+    "name": "p95 延遲",
+    "sql": "sql/met09_p95_latency.sql",
+    "rows": [
+     {
+      "period": "pilot",
+      "arm": "treatment",
+      "n": 568,
+      "value": 3676,
+      "p50": 1401
+     }
+    ]
+   },
+   "MET-10": {
+    "name": "幽靈預約率",
+    "sql": "sql/met10_ghost_rate.sql",
+    "rows": [
+     {
+      "period": "pilot",
+      "arm": "control",
+      "numerator": 166,
+      "denominator": 928,
+      "value": 17.9,
+      "released": 166
+     },
+     {
+      "period": "pilot",
+      "arm": "treatment",
+      "numerator": 183,
+      "denominator": 797,
+      "value": 23.0,
+      "released": 183
+     }
+    ]
+   },
+   "MET-11": {
+    "name": "訂錯房重訂率",
+    "sql": "sql/met11_rebook_rate.sql",
+    "rows": [
+     {
+      "period": "pilot",
+      "arm": "control",
+      "numerator": 59,
+      "denominator": 1046,
+      "value": 5.64,
+      "value_strict": 5.07
+     },
+     {
+      "period": "pilot",
+      "arm": "treatment",
+      "numerator": 33,
+      "denominator": 898,
+      "value": 3.67,
+      "value_strict": 3.34
+     }
+    ]
+   },
+   "MET-12": {
+    "name": "預約漏斗轉換率",
+    "sql": "sql/met12_booking_conversion.sql",
+    "rows": [
+     {
+      "period": "pilot",
+      "arm": "control",
+      "numerator": 993,
+      "denominator": 1554,
+      "value": 63.9,
+      "filtered": 1289,
+      "submitted": 1006
+     },
+     {
+      "period": "pilot",
+      "arm": "treatment",
+      "numerator": 868,
+      "denominator": 1251,
+      "value": 69.4,
+      "filtered": 713,
+      "submitted": 557
+     }
+    ]
+   },
+   "MET-13": {
+    "name": "進頁到建立預約的時間中位數",
+    "sql": "sql/met13_median_time_to_book.sql",
+    "rows": [
+     {
+      "period": "pilot",
+      "arm": "control",
+      "n": 993,
+      "value": 163.0
+     },
+     {
+      "period": "pilot",
+      "arm": "treatment",
+      "n": 868,
+      "value": 128.5
+     }
+    ]
+   },
+   "MET-14": {
+    "name": "手機 session 占比",
+    "sql": "sql/met14_mobile_share.sql",
+    "rows": [
+     {
+      "period": "pilot",
+      "arm": "control",
+      "numerator": 459,
+      "denominator": 1554,
+      "value": 29.5
+     },
+     {
+      "period": "pilot",
+      "arm": "treatment",
+      "numerator": 313,
+      "denominator": 1251,
+      "value": 25.0
+     }
+    ]
+   },
+   "MET-15": {
+    "name": "手機轉換率",
+    "sql": "sql/met15_mobile_conversion.sql",
+    "rows": [
+     {
+      "period": "pilot",
+      "arm": "control",
+      "numerator": 226,
+      "denominator": 459,
+      "value": 49.2,
+      "web_value": 70.0
+     },
+     {
+      "period": "pilot",
+      "arm": "treatment",
+      "numerator": 194,
+      "denominator": 313,
+      "value": 62.0,
+      "web_value": 71.9
+     }
+    ]
+   },
+   "MET-16": {
+    "name": "跨時區會議占比",
+    "sql": "sql/met16_cross_tz_share.sql",
+    "rows": [
+     {
+      "period": "pilot",
+      "arm": "control",
+      "numerator": 256,
+      "denominator": 1046,
+      "value": 24.5
+     },
+     {
+      "period": "pilot",
+      "arm": "treatment",
+      "numerator": 234,
+      "denominator": 898,
+      "value": 26.1
+     }
+    ]
+   }
+  },
+  "queries": {
+   "pilot_did": {
+    "sql": "sql/pilot_did.sql",
+    "columns": [
+     "metric",
+     "treatment_pre",
+     "treatment_pilot",
+     "control_pre",
+     "control_pilot",
+     "did_pp",
+     "did_ci_low",
+     "did_ci_high",
+     "n_treatment_pilot",
+     "n_control_pilot"
+    ],
+    "rows": [
+     [
+      "MET-02 預約 2 分鐘完成率",
+      14.6,
+      32.8,
+      13.7,
+      15.1,
+      16.8,
+      13.2,
+      20.3,
+      1251,
+      1554
+     ],
+     [
+      "MET-10 幽靈預約率",
+      17.8,
+      23.0,
+      16.0,
+      17.9,
+      3.3,
+      -1.2,
+      7.7,
+      797,
+      928
+     ],
+     [
+      "MET-11 訂錯房重訂率",
+      4.8,
+      3.7,
+      5.4,
+      5.6,
+      -1.4,
+      -3.7,
+      0.8,
+      898,
+      1046
+     ],
+     [
+      "MET-12 預約漏斗轉換率",
+      62.9,
+      69.4,
+      65.3,
+      63.9,
+      7.9,
+      3.7,
+      12.0,
+      1251,
+      1554
+     ]
+    ]
+   },
+   "pilot_weekly": {
+    "sql": "sql/pilot_weekly.sql",
+    "columns": [
+     "pilot_week",
+     "week_start",
+     "arm",
+     "sessions",
+     "nl_share",
+     "conversion",
+     "two_min"
+    ],
+    "rows": [
+     [
+      1,
+      "2027-01-04",
+      "control",
+      414,
+      0.0,
+      64.0,
+      16.2
+     ],
+     [
+      1,
+      "2027-01-04",
+      "treatment",
+      307,
+      45.0,
+      72.6,
+      38.1
+     ],
+     [
+      2,
+      "2027-01-11",
+      "control",
+      382,
+      0.0,
+      64.7,
+      13.6
+     ],
+     [
+      2,
+      "2027-01-11",
+      "treatment",
+      313,
+      39.9,
+      68.7,
+      35.5
+     ],
+     [
+      3,
+      "2027-01-18",
+      "control",
+      390,
+      0.0,
+      64.6,
+      13.1
+     ],
+     [
+      3,
+      "2027-01-18",
+      "treatment",
+      316,
+      33.2,
+      71.5,
+      30.1
+     ],
+     [
+      4,
+      "2027-01-25",
+      "control",
+      368,
+      0.0,
+      62.2,
+      17.7
+     ],
+     [
+      4,
+      "2027-01-25",
+      "treatment",
+      315,
+      30.2,
+      64.8,
+      27.6
+     ]
+    ]
+   },
+   "pilot_nl_breakdown": {
+    "sql": "sql/pilot_nl_breakdown.sql",
+    "columns": [
+     "kind",
+     "value",
+     "n",
+     "pct"
+    ],
+    "rows": [
+     [
+      "down_reason",
+      "(未選)",
+      6,
+      42.9
+     ],
+     [
+      "down_reason",
+      "other",
+      4,
+      28.6
+     ],
+     [
+      "down_reason",
+      "misunderstood",
+      3,
+      21.4
+     ],
+     [
+      "down_reason",
+      "too_slow",
+      1,
+      7.1
+     ],
+     [
+      "edited_field",
+      "end",
+      23,
+      38.3
+     ],
+     [
+      "edited_field",
+      "attendees",
+      16,
+      26.7
+     ],
+     [
+      "edited_field",
+      "room",
+      12,
+      20.0
+     ],
+     [
+      "edited_field",
+      "start",
+      8,
+      13.3
+     ],
+     [
+      "edited_field",
+      "date",
+      1,
+      1.7
+     ]
+    ]
+   },
+   "monitor_daily": {
+    "sql": "sql/monitor_daily.sql",
+    "columns": [
+     "day",
+     "requests",
+     "responses",
+     "p50_ms",
+     "p95_ms",
+     "downs",
+     "down_pct",
+     "too_slow",
+     "decline_pct",
+     "cost_per_success",
+     "alerts"
+    ],
+    "rows": [
+     [
+      "2027-01-04",
+      38,
+      54,
+      1206,
+      2482,
+      1,
+      1.9,
+      0,
+      9.3,
+      0.000503,
+      ""
+     ],
+     [
+      "2027-01-05",
+      28,
+      33,
+      1387,
+      2452,
+      0,
+      0.0,
+      0,
+      6.1,
+      0.000423,
+      ""
+     ],
+     [
+      "2027-01-06",
+      29,
+      36,
+      1390,
+      2657,
+      0,
+      0.0,
+      0,
+      8.3,
+      0.000457,
+      ""
+     ],
+     [
+      "2027-01-07",
+      21,
+      27,
+      1201,
+      1888,
+      0,
+      0.0,
+      0,
+      11.1,
+      0.000524,
+      ""
+     ],
+     [
+      "2027-01-08",
+      22,
+      24,
+      1331,
+      1974,
+      0,
+      0.0,
+      0,
+      4.2,
+      0.000401,
+      ""
+     ],
+     [
+      "2027-01-11",
+      29,
+      37,
+      1340,
+      2201,
+      2,
+      5.4,
+      0,
+      8.1,
+      0.000584,
+      ""
+     ],
+     [
+      "2027-01-12",
+      30,
+      40,
+      1220,
+      2164,
+      0,
+      0.0,
+      0,
+      5.0,
+      0.000428,
+      ""
+     ],
+     [
+      "2027-01-13",
+      16,
+      18,
+      1745,
+      2916,
+      0,
+      0.0,
+      0,
+      5.6,
+      0.000546,
+      ""
+     ],
+     [
+      "2027-01-14",
+      26,
+      34,
+      1324,
+      2151,
+      1,
+      2.9,
+      0,
+      5.9,
+      0.000455,
+      ""
+     ],
+     [
+      "2027-01-15",
+      20,
+      21,
+      1465,
+      2073,
+      2,
+      9.5,
+      0,
+      14.3,
+      0.000404,
+      ""
+     ],
+     [
+      "2027-01-16",
+      2,
+      2,
+      1720,
+      2037,
+      0,
+      0.0,
+      0,
+      0.0,
+      0.000282,
+      "樣本不足"
+     ],
+     [
+      "2027-01-17",
+      2,
+      2,
+      857,
+      1525,
+      0,
+      0.0,
+      0,
+      0.0,
+      0.000491,
+      "樣本不足"
+     ],
+     [
+      "2027-01-18",
+      24,
+      30,
+      1441,
+      2394,
+      0,
+      0.0,
+      0,
+      16.7,
+      0.000508,
+      ""
+     ],
+     [
+      "2027-01-19",
+      21,
+      25,
+      1239,
+      1985,
+      0,
+      0.0,
+      0,
+      12.0,
+      0.000429,
+      ""
+     ],
+     [
+      "2027-01-20",
+      19,
+      26,
+      4263,
+      8012,
+      2,
+      7.7,
+      1,
+      7.7,
+      0.000686,
+      "p95"
+     ],
+     [
+      "2027-01-21",
+      19,
+      24,
+      3669,
+      5371,
+      0,
+      0.0,
+      0,
+      12.5,
+      0.000593,
+      "p95"
+     ],
+     [
+      "2027-01-22",
+      20,
+      23,
+      1340,
+      1789,
+      3,
+      13.0,
+      0,
+      0.0,
+      0.00037,
+      "倒讚"
+     ],
+     [
+      "2027-01-23",
+      1,
+      1,
+      1659,
+      1659,
+      0,
+      0.0,
+      0,
+      0.0,
+      0.000269,
+      "樣本不足"
+     ],
+     [
+      "2027-01-24",
+      1,
+      1,
+      1615,
+      1615,
+      0,
+      0.0,
+      0,
+      0.0,
+      null,
+      "樣本不足"
+     ],
+     [
+      "2027-01-25",
+      24,
+      32,
+      1297,
+      2467,
+      0,
+      0.0,
+      0,
+      9.4,
+      0.000479,
+      ""
+     ],
+     [
+      "2027-01-26",
+      20,
+      25,
+      1392,
+      2197,
+      0,
+      0.0,
+      0,
+      12.0,
+      0.000473,
+      ""
+     ],
+     [
+      "2027-01-27",
+      13,
+      13,
+      1275,
+      2850,
+      1,
+      7.7,
+      0,
+      23.1,
+      0.000499,
+      ""
+     ],
+     [
+      "2027-01-28",
+      27,
+      29,
+      1490,
+      2118,
+      2,
+      6.9,
+      0,
+      10.3,
+      0.000408,
+      ""
+     ],
+     [
+      "2027-01-29",
+      11,
+      11,
+      1269,
+      2476,
+      0,
+      0.0,
+      0,
+      9.1,
+      0.000376,
+      ""
+     ]
+    ]
+   }
+  }
+ }
+}

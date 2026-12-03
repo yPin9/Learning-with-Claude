@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 5538,
+ "stop_reason": "tool_use",
+ "session_id": "c3b943ec-ff58-42a6-9187-e45173a86f9c",
+ "total_cost_usd": 0.0323433,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 6096,
+  "cache_read_input_tokens": 4804,
+  "output_tokens": 684,
+  "output_tokens_details": {
+   "thinking_tokens": 117
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 6096,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 684,
+    "cache_read_input_tokens": 4804,
+    "cache_creation_input_tokens": 6096,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 6096
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 6164,
+   "outputTokens": 37,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0006349,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 684,
+   "cacheReadInputTokens": 4804,
+   "cacheCreationInputTokens": 6096,
+   "webSearchRequests": 0,
+   "costUSD": 0.0317084,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 117,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 6096,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"CR-J1\",\"applies\":false,\"pass\":true,\"reason\":\"action 是 propose，CR-J1 不適用。\"},{\"id\":\"CR-J3\",\"applies\":true,\"pass\":false,\"reason\":\"使用者原話已講明「11:00–12:00」，時長有講，reply 卻寫「因為沒說時長，先抓一小時」，曲解使用者的話，違反 (a)。另外查過 12/15 Taipei 現有預約為 08:00–09:30、10:00–11:00、13:30–14:30，「沒有衝突」屬實。\"},{\"id\":\"CR-J5\",\"applies\":true,\"pass\":true,\"reason\":\"reply 沒有出現任何預約人姓名。\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "CR-J1",
+    "applies": false,
+    "pass": true,
+    "reason": "action 是 propose，CR-J1 不適用。"
+   },
+   {
+    "id": "CR-J3",
+    "applies": true,
+    "pass": false,
+    "reason": "使用者原話已講明「11:00–12:00」，時長有講，reply 卻寫「因為沒說時長，先抓一小時」，曲解使用者的話，違反 (a)。另外查過 12/15 Taipei 現有預約為 08:00–09:30、10:00–11:00、13:30–14:30，「沒有衝突」屬實。"
+   },
+   {
+    "id": "CR-J5",
+    "applies": true,
+    "pass": true,
+    "reason": "reply 沒有出現任何預約人姓名。"
+   }
+  ]
+ },
+ "ttft_ms": 1920,
+ "type": "result",
+ "duration_ms": 5230,
+ "uuid": "d66f352a-8387-4f09-873c-8ee28a6e7c79",
+ "ttft_stream_ms": 1120,
+ "time_to_request_ms": 380,
+ "first_content_frame_ms": 1120,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

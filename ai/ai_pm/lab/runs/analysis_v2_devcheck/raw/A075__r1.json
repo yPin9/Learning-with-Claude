@@ -1,0 +1,117 @@
+{
+ "duration_api_ms": 6057,
+ "stop_reason": "tool_use",
+ "session_id": "ef2b4a2b-e434-43b0-abab-26acb604eeef",
+ "total_cost_usd": 0.0017282100000000002,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 3666,
+  "cache_read_input_tokens": 3551,
+  "output_tokens": 907,
+  "output_tokens_details": {
+   "thinking_tokens": 539
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 3666,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 907,
+    "cache_read_input_tokens": 3551,
+    "cache_creation_input_tokens": 3666,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 3666
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3715,
+   "outputTokens": 1176,
+   "cacheReadInputTokens": 3551,
+   "cacheCreationInputTokens": 3666,
+   "webSearchRequests": 0,
+   "costUSD": 0.0017282100000000002,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 788,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 3666,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"propose\",\"room\":\"Tokyo\",\"date\":\"2026-12-03\",\"start\":\"18:00\",\"end\":\"20:00\",\"reply\":\"辦公時間只到 20:00，7 點到 9 點有一段超出，所以改提 Tokyo 明天 18:00–20:00，仍是兩小時。\",\"assumptions\":[\"使用者說的「明天」是 2026-12-03（週四）。\",\"「晚上 7 點到 9 點」指 19:00–21:00，但 21:00 超過 R3 的辦公時間上限 20:00，故平移至 18:00–20:00 保留兩小時與 Tokyo。\",\"人數未提供，未填 attendees。\"]}",
+ "structured_output": {
+  "action": "propose",
+  "room": "Tokyo",
+  "date": "2026-12-03",
+  "start": "18:00",
+  "end": "20:00",
+  "reply": "辦公時間只到 20:00，7 點到 9 點有一段超出，所以改提 Tokyo 明天 18:00–20:00，仍是兩小時。",
+  "assumptions": [
+   "使用者說的「明天」是 2026-12-03（週四）。",
+   "「晚上 7 點到 9 點」指 19:00–21:00，但 21:00 超過 R3 的辦公時間上限 20:00，故平移至 18:00–20:00 保留兩小時與 Tokyo。",
+   "人數未提供，未填 attendees。"
+  ]
+ },
+ "ttft_ms": 3653,
+ "type": "result",
+ "duration_ms": 4886,
+ "uuid": "e95ac2c4-213b-4e05-8077-bb56ef7370e6",
+ "ttft_stream_ms": 1114,
+ "time_to_request_ms": 398,
+ "first_content_frame_ms": 1114,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

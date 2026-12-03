@@ -1,0 +1,116 @@
+{
+ "duration_api_ms": 11258,
+ "stop_reason": "tool_use",
+ "session_id": "d4a9ed14-ffca-431a-8e9b-8e4736abfd26",
+ "total_cost_usd": 0.00287201,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 5761,
+  "cache_read_input_tokens": 1731,
+  "output_tokens": 1855,
+  "output_tokens_details": {
+   "thinking_tokens": 1420
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5761,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1855,
+    "cache_read_input_tokens": 1731,
+    "cache_creation_input_tokens": 5761,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5761
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 5810,
+   "outputTokens": 2243,
+   "cacheReadInputTokens": 1731,
+   "cacheCreationInputTokens": 5761,
+   "webSearchRequests": 0,
+   "costUSD": 0.00287201,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1779,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 5761,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"propose\",\"room\":\"Tokyo\",\"date\":\"2026-12-09\",\"start\":\"16:00\",\"end\":\"17:00\",\"assumptions\":[\"「下週三」指 2026-12-09（今天是 2026-12-02 星期三）\",\"「首爾時間 16:30–17:30」換算為台北時間 15:30–16:30\",\"「Tokyo 視訊」指要有視訊設備的 Tokyo 會議室（只有 Tokyo 有視訊設備）\"],\"reply\":\"首爾 16:30–17:30 = 台北 15:30–16:30，但 Tokyo 會議室當時段已被 Bob（台北 14:00–15:00）佔用，而有視訊設備的只有 Tokyo，所以改提台北 16:00–17:00（首爾 17:00–18:00）的 Tokyo 會議室，需要您確認是否可接受。\"}",
+ "structured_output": {
+  "action": "propose",
+  "room": "Tokyo",
+  "date": "2026-12-09",
+  "start": "16:00",
+  "end": "17:00",
+  "assumptions": [
+   "「下週三」指 2026-12-09（今天是 2026-12-02 星期三）",
+   "「首爾時間 16:30–17:30」換算為台北時間 15:30–16:30",
+   "「Tokyo 視訊」指要有視訊設備的 Tokyo 會議室（只有 Tokyo 有視訊設備）"
+  ],
+  "reply": "首爾 16:30–17:30 = 台北 15:30–16:30，但 Tokyo 會議室當時段已被 Bob（台北 14:00–15:00）佔用，而有視訊設備的只有 Tokyo，所以改提台北 16:00–17:00（首爾 17:00–18:00）的 Tokyo 會議室，需要您確認是否可接受。"
+ },
+ "ttft_ms": 6884,
+ "type": "result",
+ "duration_ms": 8356,
+ "uuid": "b5a6efe4-b79f-4738-a5e8-5fecaf9f172f",
+ "ttft_stream_ms": 846,
+ "time_to_request_ms": 200,
+ "first_content_frame_ms": 846,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}
