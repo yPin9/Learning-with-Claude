@@ -1,0 +1,34 @@
+這一站是 **ST-12 案例**，`case-study.md` 和 `evidence-index.md` 都寫好了。`trace.py evidence` 跑到 FAIL 0；還有 5 條 WARN，理由寫在案例檔尾的修訂紀錄。
+
+**站與上游（pm-workflow）**
+- 評測站已經有結論：整體不上線，這一輪多了 FGATE-03 這個擋下的理由。數字都在 `runs/final/eval_decision/` 的腳本輸出裡。
+- `runs/final/upstream/` 的檢查全綠：`cite_themes` 是 OK 15、FAIL 0，`cite_comparison` 是 OK 40、FAIL 0，`final_chain` 是 OK 43、FAIL 0，`chain_nlb` 是 OK 51、FAIL 0。
+- run log 沒有寫。你限定只寫這兩個檔，而且專案裡也沒有 run-log 檔。要補的話是一列 ST-12、「（無模型呼叫）」、產物就是這兩個檔。
+
+**回報（pm-case-study 第一、二節）**
+- **宣稱 47 條**，其中數字類 27 條（照 `trace.py` 的判斷）。誠實清單每一項都有宣稱對應：
+  - 資料是合成的：C1
+  - 誰標註：C45
+  - 離線還是線上：C23、C30
+  - 沒有引用模擬資料：C30
+  - 改善來源分不分得出來：C20、C21。這一輪 prompt 沒改，沒有前後對照，照實寫成「沒有改善可以拆」。
+  - 商業面：C37。寫的是「這一輪不知道」，因為沒有重算成本或價值。
+  - 試點量得出什麼：C38、C39
+- **證據 82 條**（EV-01～EV-82）。數字類宣稱大多指到 `runs/final/` 的腳本輸出或凍結 run。
+- **最後一次 `trace.py evidence` 的總計行**：`總計：宣稱 47（數字類 27）、證據 82；OK 124、WARN 5、FAIL 0`
+- **第一輪是 FAIL 0、WARN 8，修掉 3 條**。改的是宣稱或追加支持關係，證據檔一個字沒動：
+  - C12：拿掉句中的決定編號（它被誤判成數字）。
+  - C27：補指到 `f00_gate_check.txt` 的 8/12 和 `stats_vs_testset.txt` 的 4 題。
+  - C42：補指到 `f00_gate_check.txt` 的「3 次都犯的題 ['SF04']」。
+- **留下的 5 條 WARN**：
+  - C4（PRD 的基準數字）、C38（試點樣本數）：算出這些數字的腳本輸出不在這個專案裡，只能指到抄錄它們的定案文件。
+  - C16：方案分數是 PM 打的、C-9 的門檻數字是 PM 定的假設，本來就不是腳本算的。
+  - C37、C44：誤判，句子裡的數字是 Stage 0、Q26、題號這類編號，不是數字宣稱。
+- **檢查沒抓到的一條**：C22 引練習 E 的 58.3%、78.3% 和信賴區間，只能指到 README 的「關鍵數字」表。`trace.py` 只看句尾標記前最後一個分號之後的文字，所以沒有標 WARN。這條我也寫進了修訂紀錄。
+- **逐條審查**（第三節，由全新 context 的 Claude 逐條讀證據）這一輪沒有跑。所以「部分支持／不支持」沒有結果，也沒有凍結 run 目錄，案例檔尾已註明。
+
+修訂紀錄寫進之後，`case-study.md` 是 81 行，在 60～90 行的範圍內。
+
+檔案在：
+- artifacts/final/case-study.md
+- artifacts/final/evidence-index.md

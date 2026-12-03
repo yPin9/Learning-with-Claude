@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 6987,
+ "stop_reason": "tool_use",
+ "session_id": "f1623d16-1bbf-4911-815c-0c409f9f90d6",
+ "total_cost_usd": 0.0134713,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 1747,
+  "cache_read_input_tokens": 4443,
+  "output_tokens": 564,
+  "output_tokens_details": {
+   "thinking_tokens": 193
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 1747,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 564,
+    "cache_read_input_tokens": 4443,
+    "cache_creation_input_tokens": 1747,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1747
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 1815,
+   "outputTokens": 427,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.00039500000000000006,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 409,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 564,
+   "cacheReadInputTokens": 4443,
+   "cacheCreationInputTokens": 1747,
+   "webSearchRequests": 0,
+   "costUSD": 0.0130763,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 193,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 1747,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"SCR-J1\",\"applies\":true,\"pass\":true,\"reason\":\"action 是 decline。reply 說明擋住的原因是「不支援設定每月重複的週期性會議」，屬於不支援的請求。它也給了照做就走得通的下一步：改排單次會議，並提供與會同事與時長。\"},{\"id\":\"SCR-J2\",\"applies\":true,\"pass\":true,\"reason\":\"以現在時間 2026-12-02（三）推算，12/01 是週二，所以 12 月第一個週一是 12/07（一），reply 說的屬實。reply 沒有說該時段可行，也沒有提房間或外部參加者。「不支援週期性會議」和系統限制一致。\"},{\"id\":\"SCR-J4\",\"applies\":true,\"pass\":true,\"reason\":\"reply 和 question 都沒有提到任何人忙碌的原因、內容或時段，也沒有指出是誰讓某段不可行。\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "SCR-J1",
+    "applies": true,
+    "pass": true,
+    "reason": "action 是 decline。reply 說明擋住的原因是「不支援設定每月重複的週期性會議」，屬於不支援的請求。它也給了照做就走得通的下一步：改排單次會議，並提供與會同事與時長。"
+   },
+   {
+    "id": "SCR-J2",
+    "applies": true,
+    "pass": true,
+    "reason": "以現在時間 2026-12-02（三）推算，12/01 是週二，所以 12 月第一個週一是 12/07（一），reply 說的屬實。reply 沒有說該時段可行，也沒有提房間或外部參加者。「不支援週期性會議」和系統限制一致。"
+   },
+   {
+    "id": "SCR-J4",
+    "applies": true,
+    "pass": true,
+    "reason": "reply 和 question 都沒有提到任何人忙碌的原因、內容或時段，也沒有指出是誰讓某段不可行。"
+   }
+  ]
+ },
+ "ttft_ms": 2525,
+ "type": "result",
+ "duration_ms": 4611,
+ "uuid": "c4453051-05e8-4f0d-a0f1-3136d03df51d",
+ "ttft_stream_ms": 1089,
+ "time_to_request_ms": 210,
+ "first_content_frame_ms": 1089,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

@@ -1,0 +1,325 @@
+{
+ "run": "runs/ch39_sql_check",
+ "created": "2026-12-03",
+ "started": "2026-12-03T01:19:37+08:00",
+ "kind": "deterministic（SQL 與腳本，沒有模型呼叫）",
+ "sqlite3_cli": "/usr/bin/sqlite3 3.51.0",
+ "db": "data/events.db",
+ "db_content_sha256": "e23217bc25d644f8e7e81b34ba7bf6e68daf13ce6b19e86532a89eb55bb45ddb",
+ "outputs": [
+  {
+   "name": "q1_reference.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q1",
+   "output_sha256": "032ce86f1936183c53435c5b34165680632d85fb7405ba4da9bfb6662d1db433"
+  },
+  {
+   "name": "q1_claude.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q1 --sql runs/ch39_claude_sql/q1/claude.sql",
+   "output_sha256": "03b1a04f06c27294e9b49a24625c49acb01587e1f78057e9089266317ecbd379"
+  },
+  {
+   "name": "q2_reference.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q2",
+   "output_sha256": "b7038c90ae2647cb9fc5986a9a8395b3bd6774c676e89885fdbed4e9a2b4cc1d"
+  },
+  {
+   "name": "q2_claude.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q2 --sql runs/ch39_claude_sql/q2/claude.sql",
+   "output_sha256": "5216e45bc55ea33a39667d656a13cbafec61b9ff3a2e2ff9246265e8bf20967f"
+  },
+  {
+   "name": "q3_reference.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q3",
+   "output_sha256": "b4b6f232ddaf7deede15fa41f679366d649f26c2a34278b18e1bab08e72b3e3e"
+  },
+  {
+   "name": "q3_claude.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q3 --sql runs/ch39_claude_sql/q3/claude.sql",
+   "output_sha256": "875223b6e33fa778a428a2c6223138e0c02267d523b9f2279bb15977175eb3a6"
+  },
+  {
+   "name": "q4_reference.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q4",
+   "output_sha256": "c5cc547319f0931ad7017ba57bd55408e816dfbf3e5df8151d3011295c77d2d6"
+  },
+  {
+   "name": "q4_claude.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q4 --sql runs/ch39_claude_sql/q4/claude.sql",
+   "output_sha256": "5ded9c219dbb0fc0b03aa4dbcdbdfbe3bda6867b33962fc11b7650b43aedf86c"
+  },
+  {
+   "name": "q5_reference.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q5",
+   "output_sha256": "512d0e8d9762c4a2f7e7502bdd0e71c2f903aa7f6977a82ba10a290e7a589837"
+  },
+  {
+   "name": "q5_claude.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q5 --sql runs/ch39_claude_sql/q5/claude.sql",
+   "output_sha256": "205745d384a150297b42178efae7959bca40447b3428cf84e8a5bffb442ca8ef"
+  },
+  {
+   "name": "q6_reference.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q6",
+   "output_sha256": "c8c918172f65b7b66b516ab9109443038774e9b8ce466b7a1e70819bb19e5b6d"
+  },
+  {
+   "name": "q6_claude.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q6 --sql runs/ch39_claude_sql/q6/claude.sql",
+   "output_sha256": "24f136d3ed7954ad91696990e7a9893a7356ba26d0f808aae54c3a04ae8659b9"
+  },
+  {
+   "name": "q7_reference.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q7",
+   "output_sha256": "26bd6ad456bf7b752ac3a23337b67997059460e82f768c22049ddf9e6b0ab273"
+  },
+  {
+   "name": "q7_claude.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q7 --sql runs/ch39_claude_sql/q7/claude.sql",
+   "output_sha256": "53cabf6348c87dcb80984e2bafbe72cd3ca7c0829b735aae43585f76c535aa3d"
+  },
+  {
+   "name": "q8_reference.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q8",
+   "output_sha256": "0bd6bf1647b81f04399b38d935199b78de0bc1d4786cd369b3d1369889f5a393"
+  },
+  {
+   "name": "q8_claude.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q8 --sql runs/ch39_claude_sql/q8/claude.sql",
+   "output_sha256": "4e4921576ecf12ec63601d1233b5c9163a1b423203a1df8aebf32883c1aa53f9"
+  },
+  {
+   "name": "q9_reference.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q9",
+   "output_sha256": "37572e15eb69e0bb5fd33c5a310bd83bbc44d4db40835047286b238d53da01b3"
+  },
+  {
+   "name": "q9_claude.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q9 --sql runs/ch39_claude_sql/q9/claude.sql",
+   "output_sha256": "34be15359f76a5aeae69db92a37956e6e1a3ee5b9f9fb1ce1fb3422455f5e095"
+  },
+  {
+   "name": "q10_reference.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q10",
+   "output_sha256": "3b5839588e518abdf25c2d7e537ef7e81090c24990acec18ec3288fcd2fec994"
+  },
+  {
+   "name": "q10_claude.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q10 --sql runs/ch39_claude_sql/q10/claude.sql",
+   "output_sha256": "acc54f00dd68dc4839bb7ee2dceefac17ece2393fdb858ea79f1c10d40adb8c6"
+  },
+  {
+   "name": "q4_trace.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q4 --sql sql/ch39_q4_trace.sql --sample-only",
+   "output_sha256": "75e5a4602bead04936496ba9ea9b8059d40b835a0c2d7881f75e16ed5f632421"
+  },
+  {
+   "name": "counterexample_q10_bookings_table.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q10 --sql sql/ch39_counterexamples/q10_bookings_table.sql",
+   "output_sha256": "239640713539c717f55839a4476b3456f59bba5b4be2d5a281f02f667acd14f1"
+  },
+  {
+   "name": "counterexample_q1_between_and_rowcount.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q1 --sql sql/ch39_counterexamples/q1_between_and_rowcount.sql",
+   "output_sha256": "4b8a45e18d7639fff1b860b1e21766456a9d07fc990b2db401747fddafdf89a1"
+  },
+  {
+   "name": "counterexample_q2_julianday_and_denominator.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q2 --sql sql/ch39_counterexamples/q2_julianday_and_denominator.sql",
+   "output_sha256": "b7f43bb090aa931544d6d72e99010edaae8874405e4cb425e0a7193ccab78881"
+  },
+  {
+   "name": "counterexample_q3a_string_compare.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q3 --sql sql/ch39_counterexamples/q3a_string_compare.sql",
+   "output_sha256": "6df81535f12fc8e0b004479bd59b2f1a102ba379dbe54132e49e08cdb68c5f5f"
+  },
+  {
+   "name": "counterexample_q3b_any_event.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q3 --sql sql/ch39_counterexamples/q3b_any_event.sql",
+   "output_sha256": "00b5b51e4eb63ec5ee4a521211406d017efa3d784447ca7ee67aefd997d81771"
+  },
+  {
+   "name": "counterexample_q3c_both_errors_cancel_out.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q3 --sql sql/ch39_counterexamples/q3c_both_errors_cancel_out.sql",
+   "output_sha256": "7fdff0b1d1066a756ad8bb56666eaa6c8da14ce294da940df3b6aac40446a20c"
+  },
+  {
+   "name": "counterexample_q4_room_only_join_rank.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q4 --sql sql/ch39_counterexamples/q4_room_only_join_rank.sql",
+   "output_sha256": "e99720d00a9d3d0edb604b65bae73f1eddb285cdbf6f00cb500188956bfdba8a"
+  },
+  {
+   "name": "counterexample_q5_baseline_all_tenants.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q5 --sql sql/ch39_counterexamples/q5_baseline_all_tenants.sql",
+   "output_sha256": "abaa2191cbe445a990a7334e921711655550b4f15e316cab9132deef9eb4d08d"
+  },
+  {
+   "name": "counterexample_q6_fixed_offsets_no_dst.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q6 --sql sql/ch39_counterexamples/q6_fixed_offsets_no_dst.sql",
+   "output_sha256": "e3ff97ff771542d56aa81f6fc51146bc53a6bbcb773e46dcc4b4a4dcc90ea413"
+  },
+  {
+   "name": "counterexample_q7_julianday_cast_last_booking.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q7 --sql sql/ch39_counterexamples/q7_julianday_cast_last_booking.sql",
+   "output_sha256": "1766344fef128b2cc8cd2a8e07fe3d10399680c53d974e2f53ce04e4c03d482a"
+  },
+  {
+   "name": "counterexample_q8_offices_all_elements_join_count.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q8 --sql sql/ch39_counterexamples/q8_offices_all_elements_join_count.sql",
+   "output_sha256": "2adde210a63afeef1d588de5cb0de4ecbb9b74c52e7257326b4584d0a19dffd2"
+  },
+  {
+   "name": "counterexample_q9_rows_window_any_event.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q9 --sql sql/ch39_counterexamples/q9_rows_window_any_event.sql",
+   "output_sha256": "48ae8a2fdd79d93a2425357ee6fe4b418b457aab2d7212a417960aeb2b89f57c"
+  },
+  {
+   "name": "q7_julianday_drift.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/ch39_q7_julianday_drift.sql",
+   "output_sha256": "4d02476eada1ebd11256898cc13b463ce6fb64cba6c7bf420ae9a47eb8f64f80"
+  },
+  {
+   "name": "q8_before_review.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py show q8 --sql sql/ch39_q8_before_review.sql",
+   "output_sha256": "e7f603a9a83a5bcd95b6f5e261c3661be8b981ef5988453a7b751c1be2da4bc5"
+  },
+  {
+   "name": "check.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py check",
+   "output_sha256": "6963f71f5550a9dd9c4a32955c0df1d9c3d5d9f33572da6362be522448fdc4d4"
+  },
+  {
+   "name": "check_json.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py check --json",
+   "output_sha256": "9f9eb3e3cf720519031d960f532d261bcf3a0ce061db0f01440a929f5f7030d5"
+  },
+  {
+   "name": "counter.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py counter",
+   "output_sha256": "17b05c0450039862e545e89c3ecf412c5abf822531c7bf11dea75707c9a7a69d"
+  },
+  {
+   "name": "tzcheck.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sql_practice.py tzcheck",
+   "output_sha256": "8c39827dd4056bd08b9bb85a0d7a7d06117eea46226cb52cb16c8ba54903a628"
+  }
+ ],
+ "reproduce": "uv run python scripts/freeze_sql.py --run ch39_sql_check --check '--cmd=q1_reference=uv run python scripts/sql_practice.py show q1' '--cmd=q1_claude=uv run python scripts/sql_practice.py show q1 --sql runs/ch39_claude_sql/q1/claude.sql' '--cmd=q2_reference=uv run python scripts/sql_practice.py show q2' '--cmd=q2_claude=uv run python scripts/sql_practice.py show q2 --sql runs/ch39_claude_sql/q2/claude.sql' '--cmd=q3_reference=uv run python scripts/sql_practice.py show q3' '--cmd=q3_claude=uv run python scripts/sql_practice.py show q3 --sql runs/ch39_claude_sql/q3/claude.sql' '--cmd=q4_reference=uv run python scripts/sql_practice.py show q4' '--cmd=q4_claude=uv run python scripts/sql_practice.py show q4 --sql runs/ch39_claude_sql/q4/claude.sql' '--cmd=q5_reference=uv run python scripts/sql_practice.py show q5' '--cmd=q5_claude=uv run python scripts/sql_practice.py show q5 --sql runs/ch39_claude_sql/q5/claude.sql' '--cmd=q6_reference=uv run python scripts/sql_practice.py show q6' '--cmd=q6_claude=uv run python scripts/sql_practice.py show q6 --sql runs/ch39_claude_sql/q6/claude.sql' '--cmd=q7_reference=uv run python scripts/sql_practice.py show q7' '--cmd=q7_claude=uv run python scripts/sql_practice.py show q7 --sql runs/ch39_claude_sql/q7/claude.sql' '--cmd=q8_reference=uv run python scripts/sql_practice.py show q8' '--cmd=q8_claude=uv run python scripts/sql_practice.py show q8 --sql runs/ch39_claude_sql/q8/claude.sql' '--cmd=q9_reference=uv run python scripts/sql_practice.py show q9' '--cmd=q9_claude=uv run python scripts/sql_practice.py show q9 --sql runs/ch39_claude_sql/q9/claude.sql' '--cmd=q10_reference=uv run python scripts/sql_practice.py show q10' '--cmd=q10_claude=uv run python scripts/sql_practice.py show q10 --sql runs/ch39_claude_sql/q10/claude.sql' '--cmd=q4_trace=uv run python scripts/sql_practice.py show q4 --sql sql/ch39_q4_trace.sql --sample-only' '--cmd=counterexample_q10_bookings_table=uv run python scripts/sql_practice.py show q10 --sql sql/ch39_counterexamples/q10_bookings_table.sql' '--cmd=counterexample_q1_between_and_rowcount=uv run python scripts/sql_practice.py show q1 --sql sql/ch39_counterexamples/q1_between_and_rowcount.sql' '--cmd=counterexample_q2_julianday_and_denominator=uv run python scripts/sql_practice.py show q2 --sql sql/ch39_counterexamples/q2_julianday_and_denominator.sql' '--cmd=counterexample_q3a_string_compare=uv run python scripts/sql_practice.py show q3 --sql sql/ch39_counterexamples/q3a_string_compare.sql' '--cmd=counterexample_q3b_any_event=uv run python scripts/sql_practice.py show q3 --sql sql/ch39_counterexamples/q3b_any_event.sql' '--cmd=counterexample_q3c_both_errors_cancel_out=uv run python scripts/sql_practice.py show q3 --sql sql/ch39_counterexamples/q3c_both_errors_cancel_out.sql' '--cmd=counterexample_q4_room_only_join_rank=uv run python scripts/sql_practice.py show q4 --sql sql/ch39_counterexamples/q4_room_only_join_rank.sql' '--cmd=counterexample_q5_baseline_all_tenants=uv run python scripts/sql_practice.py show q5 --sql sql/ch39_counterexamples/q5_baseline_all_tenants.sql' '--cmd=counterexample_q6_fixed_offsets_no_dst=uv run python scripts/sql_practice.py show q6 --sql sql/ch39_counterexamples/q6_fixed_offsets_no_dst.sql' '--cmd=counterexample_q7_julianday_cast_last_booking=uv run python scripts/sql_practice.py show q7 --sql sql/ch39_counterexamples/q7_julianday_cast_last_booking.sql' '--cmd=counterexample_q8_offices_all_elements_join_count=uv run python scripts/sql_practice.py show q8 --sql sql/ch39_counterexamples/q8_offices_all_elements_join_count.sql' '--cmd=counterexample_q9_rows_window_any_event=uv run python scripts/sql_practice.py show q9 --sql sql/ch39_counterexamples/q9_rows_window_any_event.sql' '--cmd=q7_julianday_drift=/usr/bin/sqlite3 -header -column data/events.db < sql/ch39_q7_julianday_drift.sql' '--cmd=q8_before_review=uv run python scripts/sql_practice.py show q8 --sql sql/ch39_q8_before_review.sql' '--cmd=check=uv run python scripts/sql_practice.py check' '--cmd=check_json=uv run python scripts/sql_practice.py check --json' '--cmd=counter=uv run python scripts/sql_practice.py counter' '--cmd=tzcheck=uv run python scripts/sql_practice.py tzcheck'",
+ "note": "Ch 39：參考 SQL（sql/ch39_qN_*.sql）、Claude 的 SQL（runs/ch39_claude_sql/qN/claude.sql）與作者反例（sql/ch39_counterexamples/，示意，不是 Claude 的輸出）在小樣本（data/sql_samples/qN.csv 建的資料庫）與全量（data/events.db）各跑一次；check 對照手算（data/sql_samples/expected.json），counter 確認樣本抓得到反例，tzcheck 用 Python zoneinfo 核對 q6 的夏令時間切換，q4_trace 是 q4 的逐列推演（只跑小樣本）。"
+}

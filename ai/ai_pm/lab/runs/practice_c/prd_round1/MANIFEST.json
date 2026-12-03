@@ -1,0 +1,136 @@
+{
+ "run": "runs/practice_c/prd_round1",
+ "created": "2026-12-03",
+ "recipe": "P",
+ "model": "claude-opus-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "started": "2026-12-03T03:00:56+0800",
+ "command": "claude -p \"$(cat prompt.md)\" --model claude-opus-5-5 --setting-sources project --strict-mcp-config --no-session-persistence --max-turns 40 --output-format stream-json --verbose --tools \"Read,Write,Edit,Skill\" --permission-mode acceptEdits --allowedTools \"Bash(uv run python scripts/*)\" < /dev/null > output.jsonl",
+ "max_turns": 40,
+ "tools": "Read,Write,Edit,Skill",
+ "permission_mode": "acceptEdits",
+ "allowed_tools": "Bash(uv run python scripts/*)",
+ "output_format": "stream-json --verbose（看得到 Skill 工具呼叫；result 事件另存 output.json）",
+ "workdir": "/tmp/lab/aipm/practicec/work/prd_round1",
+ "files": {
+  "prompt.md": "當次送出的任務文字（-p 的內容；不在工作目錄裡）",
+  "command.sh": "當次指令（含複製輸入的步驟）",
+  "output.jsonl": "stream-json 原始輸出（家目錄路徑換成 ~）",
+  "output.json": "result 事件",
+  "result.md": "result 欄位原文",
+  "draft.txt": "Claude 用 Write 寫的 prd-draft.md，原樣複製（存成 .txt：裡面指向 inputs/ 的相對連結在 runs/ 底下不存在）",
+  "input-*.{md,txt}": "不是直接取自 LAB 檔案的輸入（PM 寫的 sch-rules、刪節過的 README、NLB PRD 第 1–9 節）",
+  "input-poc-report.txt": "當次用的 poc-report.md（LAB 版之後加了練習 C 補記）；存成 .txt：裡面的相對連結在 runs/ 底下不存在"
+ },
+ "known_issue": "執行期間（約 03:05）工作目錄根目錄曾短暫出現一批 inputs/ 的同名副本（含當時 LAB 版的 poc-report.md），不是這次呼叫寫的（stream 裡沒有對應的工具呼叫，Claude 只用 Read 讀 inputs/ 底下的檔），之後被刪除；來源不明，記錄備查",
+ "note": "練習 C 參考解答：pm-prd skill 產生排會 AI 層 PRD 的第一輪。PM 審查意見在 runs/practice_c/prd_round2/input-review-round1.md；定稿 artifacts/practice-c/prd.md。",
+ "inputs": [
+  {
+   "lab_path": "artifacts/practice-a/one-pager.md",
+   "as": "inputs/one-pager.md",
+   "sha256": "36058ad8733c3d70e25b8fd39265612be376468243ba4b166bb6bf6f3c2f2eaf"
+  },
+  {
+   "lab_path": "artifacts/practice-a/themes.md",
+   "as": "inputs/themes.md",
+   "sha256": "4da590d152283e7803929b525cf489a73ed86f6458d37aef47c2453e0029923d"
+  },
+  {
+   "lab_path": "artifacts/practice-b/problem-statement.md",
+   "as": "inputs/problem-statement.md",
+   "sha256": "5acefdc937139c5ee1b3d734ed0712aa339651e2cd956b4d88b6b0b4e52adc4e"
+  },
+  {
+   "lab_path": "artifacts/practice-b/options.md",
+   "as": "inputs/options.md",
+   "sha256": "4a7f834459dc73ef3165886a727f3c74a17d4e16c4c810ef7ebed040989f403f"
+  },
+  {
+   "lab_path": "artifacts/practice-b/prioritization.md",
+   "as": "inputs/prioritization.md",
+   "sha256": "e73a061fca579600299f6191b8d2785f88ade4d0f757411fa4e224af4d74407b"
+  },
+  {
+   "lab_path": "artifacts/practice-b/poc-report.md",
+   "as": "inputs/poc-report.md",
+   "sha256": "ce69f78550a433b84671362b9af3192b1a585d960e00a08d98813e32f7090306",
+   "store_as": "input-poc-report.txt",
+   "note": "執行後 LAB 版的末尾又加了「練習 C 補記」一段，雜湊不同；當次用的版本存在本目錄 input-poc-report.txt"
+  },
+  {
+   "lab_path": "artifacts/practice-b/cost.md",
+   "as": "inputs/cost.md",
+   "sha256": "a9249f51b408730cdea0d1e2c0b5f0dc25e82a57490da1f17dcf8acd89c24ed3"
+  },
+  {
+   "lab_path": "artifacts/practice-b/data-classification.md",
+   "as": "inputs/data-classification.md",
+   "sha256": "13869207c492bfbbe2176835f14515ab3200fee4b3ff30ed444bf3a2356e130f"
+  },
+  {
+   "lab_path": "artifacts/practice-b/validation-plan.md",
+   "as": "inputs/validation-plan.md",
+   "sha256": "481fdd6cf01fd7d6053d18e606e1167ce6cec1aeab0c174ddc2f5434e1bdad64"
+  },
+  {
+   "lab_path": "artifacts/practice-b/prioritization.csv",
+   "as": "inputs/prioritization.csv",
+   "sha256": "c0ab3c19bb5540144f52374686ea7676cbaa26c7a8e904d2593f9257e4080d97"
+  },
+  {
+   "lab_path": "schema/scheduler.schema.json",
+   "as": "inputs/scheduler.schema.json",
+   "sha256": "e6f2d475b293681b92200a17245e194bc59cb254d113357b8fac58739e3db8b8"
+  },
+  {
+   "lab_path": "prompts/scheduler_v0.md",
+   "as": "inputs/scheduler_v0.md",
+   "sha256": "9e78ff23d1f792ceb64db17cbe58c26c99b8e7b74a85cf523464240d2e69ec10"
+  },
+  {
+   "lab_path": "artifacts/prd.md（第 1–232 行，第 1–9 節）",
+   "as": "inputs/nlb-prd-example.md",
+   "store_as": "input-nlb-prd-example.txt",
+   "sha256": "49889d5726f382e97d8e52d894e6d1b028886568305596844ff6df1683782090"
+  },
+  {
+   "lab_path": "data/scheduler/README.md（刪掉「陷阱清單」一節：那是測試題的設計意圖）",
+   "as": "inputs/scheduler-data-README.md",
+   "store_as": "input-scheduler-data-README.txt",
+   "sha256": "30f62bed487fd6b35193307ded0e4f6d39dc87e367bd0ef45430a73f24377fb9"
+  },
+  {
+   "lab_path": "（PM 寫的輸入，原文存在本目錄 input-sch-rules.md）",
+   "as": "inputs/sch-rules.md",
+   "store_as": "input-sch-rules.md",
+   "sha256": "a8f294d887465a5232c0c7a864fb357611b1f106ba17e4330a31bfc6583e80b8"
+  },
+  {
+   "lab_path": "skills/pm-prd/SKILL.md",
+   "as": ".claude/skills/pm-prd/SKILL.md",
+   "note": "pm-prd 1.0.0；skill 沒有 templates，只複製 SKILL.md",
+   "sha256": "e1cad872523e0a7711a5759703dfffec303cdaea50e30ca516f67464edafdaa0"
+  }
+ ],
+ "skills_seen_at_init": [
+  "pm-prd"
+ ],
+ "skill_calls": [
+  "pm-prd"
+ ],
+ "tool_calls": {
+  "Skill": 1,
+  "Read": 15,
+  "Write": 1
+ },
+ "n_calls": 1,
+ "result": {
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 19,
+  "duration_ms": 346375,
+  "total_cost_usd": 1.715058,
+  "output_tokens": 37711,
+  "permission_denials": 0
+ }
+}

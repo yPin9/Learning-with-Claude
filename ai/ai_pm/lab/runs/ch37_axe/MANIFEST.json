@@ -1,0 +1,322 @@
+{
+ "run": "runs/ch37_axe",
+ "created": "2026-12-03",
+ "kind": "deterministic（Playwright＋axe-core 掃描，沒有模型呼叫）",
+ "playwright_python": "1.64.1",
+ "chromium": "156.0.8078.4（headless）",
+ "python": "3.12.15（uv）",
+ "node": "v26.11.0",
+ "npm": "11.20.0",
+ "axe_core": "4.14.1（npm，package-lock.json 的 integrity sha512-FHfa+lmNjQZf…；授權 MPL-2.0；node_modules 不進 repo，用 npm ci 重建，跑完刪掉，否則 tools/check_repo.py 會掃到它的 README）",
+ "axe_run_options": {
+  "rules": {
+   "target-size": {
+    "enabled": true
+   }
+  }
+ },
+ "commands": [
+  "npm ci",
+  "# 修改前：Ch 23 的 index.html 與 Ch 36 的 states.html",
+  "uv run python scripts/axe_scan.py artifacts/prototype/index.html artifacts/prototype/states.html --out runs/ch37_axe/before > runs/ch37_axe/output_before.txt",
+  "# 修改後：另存的 index-a11y.html、states-a11y.html（原檔不動）",
+  "uv run python scripts/axe_scan.py artifacts/prototype/index-a11y.html artifacts/prototype/states-a11y.html --out runs/ch37_axe/after > runs/ch37_axe/output_after.txt",
+  "diff -u artifacts/prototype/index.html artifacts/prototype/index-a11y.html > runs/ch37_axe/index-a11y.diff",
+  "diff -u artifacts/prototype/states.html artifacts/prototype/states-a11y.html > runs/ch37_axe/states-a11y.diff",
+  "# 修改後的版本原本的功能檢查仍要全過（截圖寫到暫存，不覆寫 LAB 裡的截圖）",
+  "uv run python artifacts/prototype/check_prototype.py --html artifacts/prototype/index-a11y.html --shots /tmp/aipm/ch37/shots_index > runs/ch37_axe/check_prototype_index-a11y.txt",
+  "uv run python artifacts/prototype/check_states.py --html artifacts/prototype/states-a11y.html --shots /tmp/aipm/ch37/shots_states > runs/ch37_axe/check_states_states-a11y.txt",
+  "uv run python runs/ch37_axe/reflow_culprit.py > runs/ch37_axe/reflow_culprit.txt",
+  "（axe_target_size_default.txt 與 wcag22_sc_check.txt 的指令寫在各檔第一、二行）"
+ ],
+ "result": "修改前 25 個畫面各 1 條 best-practice 違規（region：置頂橫幅不在地標裡），WCAG A／AA 規則 0 違規；incomplete 1 筆（index proposal_P03_confirm_error 的切換器標籤被橫幅蓋住，算不出背景）；320px 重排 25 個畫面全部要左右捲（切換器的 case 下拉選單 727px，reflow_culprit.txt）。修改後 0 違規、0 個畫面要左右捲，incomplete 同一筆。修改後的檔案跑原本的功能檢查：check_prototype 16/16、check_states 15/15",
+ "note": "JSON 只保留 violations 與 incomplete 全文；passes、inapplicable 只留規則 id 與節點數。JSON 裡有 axe 的 timestamp，重跑會不同。wcag22_sc_check.txt：清單用到的成功準則條號、標題、等級對照 W3C 原文（curl 2026-12-03）。修改是另存新檔（index-a11y.html、states-a11y.html），index.html 與 states.html 不動，因為 runs/ch23_playwright、runs/ch36_states 釘了它們的 sha256。；2026-12-03：url 欄位改寫成相對 LAB 的 lab:…（不留執行者的家目錄路徑），axe_scan.py 已改成直接這樣寫，outputs 的 sha256 隨之更新",
+ "inputs": [
+  {
+   "path": "artifacts/prototype/index.html",
+   "sha256": "e663abeb315829ac13ae77a91990c4c5973f1909ff215b17b3352725d6b8d591"
+  },
+  {
+   "path": "artifacts/prototype/states.html",
+   "sha256": "cdc06bab4dba51f7f0e9ede3529d588c463d2f98ca94120665e398b1a4f4534f"
+  },
+  {
+   "path": "artifacts/prototype/index-a11y.html",
+   "sha256": "312a8cee8f95a7a5466bacedbddc793051dc03e307a2caaf8bb5ad1a51511016"
+  },
+  {
+   "path": "artifacts/prototype/states-a11y.html",
+   "sha256": "f3a091bca891a358c009cee1a2c4d9c80f8cc5ceb386f217eb289737aea61f79"
+  },
+  {
+   "path": "package.json",
+   "sha256": "b98dfe41e5a5d87b1cb7eecee989d3a117f99e5cc59210555998ae2b96879ee1"
+  },
+  {
+   "path": "package-lock.json",
+   "sha256": "02d9a10820c56b95d1e9990ec41e6a7256306d1a40a3991dd2693d82ef45a14a"
+  },
+  {
+   "path": "scripts/axe_scan.py",
+   "sha256": "0331bd4e95a2dfbe9cab42681cd1c4a91dc98dbc3f09bdc0be4c0eb65eecf93e"
+  },
+  {
+   "path": "artifacts/prototype/check_prototype.py",
+   "sha256": "a6ce535d18d0ec8dcf80a79f4172832f663a96bba1882c09f348fad5ecd256c3"
+  },
+  {
+   "path": "artifacts/prototype/check_states.py",
+   "sha256": "8e57b5fcda3d07a400a36d9c934253d5c90244cfee54dcbdc5abeee20553cf3a"
+  },
+  {
+   "path": "artifacts/prototype/fixtures.json",
+   "sha256": "e551a9f6038b6982f09ff8ddc9aaa56f994a1b5e92cee0ea54187320becd0017"
+  }
+ ],
+ "outputs": [
+  {
+   "path": "runs/ch37_axe/output_before.txt",
+   "sha256": "5d19a48f4db05193932c8672ffb0bba568c9ff06748d5bf7d1877c17eecb1179"
+  },
+  {
+   "path": "runs/ch37_axe/output_after.txt",
+   "sha256": "2a979f8b5f0bc3289f46dadd15bbd5b11cd77a20652f79e9888d97fc72eab23b"
+  },
+  {
+   "path": "runs/ch37_axe/index-a11y.diff",
+   "sha256": "9f2f948d8823959edc0b50d030c38e8d745dbf0d7afe9e8bd24f496f369f8a7c"
+  },
+  {
+   "path": "runs/ch37_axe/states-a11y.diff",
+   "sha256": "c891e53c4616e37796ee1de8e36c3b1aacb82bc752aeb625a9b88ed2e16c35d7"
+  },
+  {
+   "path": "runs/ch37_axe/check_prototype_index-a11y.txt",
+   "sha256": "0b3504437325a958d0366a5cda540e5afa19e44bdcbb9d3f1ffae498f79d845b"
+  },
+  {
+   "path": "runs/ch37_axe/check_states_states-a11y.txt",
+   "sha256": "6148eb930efa0301afd5932594645e170094aa3918a1b0fbff37eb24a63a9a26"
+  },
+  {
+   "path": "runs/ch37_axe/wcag22_sc_check.txt",
+   "sha256": "c55b618306537b13a3ef895b290c5670f3649896dda72f7aaed22363b0b5575e"
+  },
+  {
+   "path": "runs/ch37_axe/wcag22_sc_check.py",
+   "sha256": "59ccec91d07f09ec30f04481ba253d0d8be65a0e1accdc4cfb071e08ca8a6731"
+  },
+  {
+   "path": "runs/ch37_axe/axe_target_size_default.txt",
+   "sha256": "45a98014f1a96a26cb1345ba0a5ee918bb48f19950cde9b398b58a16fa0e4d89"
+  },
+  {
+   "path": "runs/ch37_axe/reflow_culprit.py",
+   "sha256": "329364a9d15a7e6602bffed07bbdf1007a2a2e893334f3d55a342357a7a7d5c6"
+  },
+  {
+   "path": "runs/ch37_axe/reflow_culprit.txt",
+   "sha256": "0a2a0b7f6e5e33f89da9ba7cabb0902638e7609a316517821a72ed3bcff1dd7c"
+  },
+  {
+   "path": "runs/ch37_axe/before/index__backend_fail_K31.json",
+   "sha256": "9c24240fbb5c3600d812ba764c6ec94120870e8bff0aea76352c5d18d44740ae"
+  },
+  {
+   "path": "runs/ch37_axe/before/index__backend_fail_K31_submit_error.json",
+   "sha256": "7ede1e8a2bacfaf8fc11317d4a44927c6f9ecaf2bd7ba461a00e65e75086fbec"
+  },
+  {
+   "path": "runs/ch37_axe/before/index__clarify_P08.json",
+   "sha256": "1a101040b51dcd17e932cf407771bbb4c6b34070cdc044d8c5d22aa6dbbd3193"
+  },
+  {
+   "path": "runs/ch37_axe/before/index__confirmed.json",
+   "sha256": "d2f90e5a447d2e4166bcbc033b6084f22feaad9cf211b9c16810ddb9be221d7b"
+  },
+  {
+   "path": "runs/ch37_axe/before/index__decline_P09_form.json",
+   "sha256": "776a3132296db6566120088e46cede388fd87628f3d662e35e4b2d53868c9d01"
+  },
+  {
+   "path": "runs/ch37_axe/before/index__edit_P04.json",
+   "sha256": "e413824b279a8b43ba40aa671aa8158d9b8d820d7417939b66768467b70c79f2"
+  },
+  {
+   "path": "runs/ch37_axe/before/index__input.json",
+   "sha256": "5abafc4dab6605cc15255d980b04aacea461cbc5ccdc6c3e4740cba3faa0d2f5"
+  },
+  {
+   "path": "runs/ch37_axe/before/index__loading.json",
+   "sha256": "e54a450f0e6a08f57434aedcf7d466135449ab37c30f0e344fb899e0760e7bc6"
+  },
+  {
+   "path": "runs/ch37_axe/before/index__proposal_P03.json",
+   "sha256": "5b8ca26c0e9bcad4b107a71433461b67ec240e241fb17184de963b0fd659b4bc"
+  },
+  {
+   "path": "runs/ch37_axe/before/index__proposal_P03_confirm_error.json",
+   "sha256": "1e38bccd862252196ca11e542582cbf7c415fc48fd537af23917cd75a971dd46"
+  },
+  {
+   "path": "runs/ch37_axe/before/index__proposal_P04.json",
+   "sha256": "ead19bc65c66ebb7f12decd29c7b53711fd3b98418c9f556efc40be30280cdbd"
+  },
+  {
+   "path": "runs/ch37_axe/before/index__timeout_form.json",
+   "sha256": "d357c374b677517225e66e745bffbc5de24457a73d67764557f215cf40f58a0d"
+  },
+  {
+   "path": "runs/ch37_axe/before/states__empty.json",
+   "sha256": "d10897b8dc01fd1f7d4988de2b00f1e60e54e037606a62622634a0ae662c6089"
+  },
+  {
+   "path": "runs/ch37_axe/before/states__empty_form.json",
+   "sha256": "4a10392ba7722ca81cee122bb6bc95e84219a2e93ccaec2ecea653158e7edae5"
+  },
+  {
+   "path": "runs/ch37_axe/before/states__empty_submit_error.json",
+   "sha256": "937a32507ce9654069c8c19f0c355d9b83ddf6d1fd2e7c915979c60db890feac"
+  },
+  {
+   "path": "runs/ch37_axe/before/states__error_api_error.json",
+   "sha256": "02fefe1214d004a15cffb9b5b96bc0fa8d81e86251b61ec83710e4d2212dc84f"
+  },
+  {
+   "path": "runs/ch37_axe/before/states__error_backend_fail.json",
+   "sha256": "ba6cb03fca19ffc7423101228b46b8f209e3cbcb735a92905832093f794d1623"
+  },
+  {
+   "path": "runs/ch37_axe/before/states__error_backend_fail_submit_error.json",
+   "sha256": "006006148da8c96ce3ae606d70cbab2e82349b327cbeda900a8f96f2968ff6d8"
+  },
+  {
+   "path": "runs/ch37_axe/before/states__error_timeout_form.json",
+   "sha256": "f722bdcc74927eec19f1647f70766140fa26373223b715974e54b69380e02b48"
+  },
+  {
+   "path": "runs/ch37_axe/before/states__loading_slow.json",
+   "sha256": "0566693b2899c64cb0951da2ccd4da2b54348cdc1e0f3ac1d0415f3dd88beb7b"
+  },
+  {
+   "path": "runs/ch37_axe/before/states__success_P03.json",
+   "sha256": "0311b90c089a8766bfdf0474e09df65bcaecceaf6f340797e167c2dd0f40c3c3"
+  },
+  {
+   "path": "runs/ch37_axe/before/states__success_P03_confirm_error.json",
+   "sha256": "594568ab903e20f98caa744eb12ffd982e2855e872e28bc2af6b0bdbbae06686"
+  },
+  {
+   "path": "runs/ch37_axe/before/states__success_P04.json",
+   "sha256": "721f10f5814d5906e075f6fc6fd15a5a5e1a736243f8a0f9e5112b927847f7ac"
+  },
+  {
+   "path": "runs/ch37_axe/before/states__success_P04_confirmed.json",
+   "sha256": "786bfbfa712dd0e489e2bac7979e9a0558fc43e1c7acfc0d9d739e0b6e4d5b7f"
+  },
+  {
+   "path": "runs/ch37_axe/before/states__success_P04_edit.json",
+   "sha256": "6fe29fb1814ee6e6e08a89209f2106408b75881d9496903d5b5cb891a8b8d997"
+  },
+  {
+   "path": "runs/ch37_axe/after/index-a11y__backend_fail_K31.json",
+   "sha256": "38a6f46c0e197fc08ce1d7709be1293f630b7ecd827c721f8c9a5893b1332119"
+  },
+  {
+   "path": "runs/ch37_axe/after/index-a11y__backend_fail_K31_submit_error.json",
+   "sha256": "18c8a71a05ac54306935681fd1d1adc18ca2b6af86bcecf138d8af78f0a965b5"
+  },
+  {
+   "path": "runs/ch37_axe/after/index-a11y__clarify_P08.json",
+   "sha256": "daaa1a205c5d7174d3c69c1fc28ae8f83b10007fd852477955f7e3a06100a463"
+  },
+  {
+   "path": "runs/ch37_axe/after/index-a11y__confirmed.json",
+   "sha256": "1728a12545e7dae26db3678617e9056ae2629d8b360a0b28ecc5af21d6bc7300"
+  },
+  {
+   "path": "runs/ch37_axe/after/index-a11y__decline_P09_form.json",
+   "sha256": "927d279826f07e510a075e3fdd2e6e23a0a30628005092dd735847c3406e4dba"
+  },
+  {
+   "path": "runs/ch37_axe/after/index-a11y__edit_P04.json",
+   "sha256": "e898b9ed107c5331a1bfcc53b587e686a04ef1bdbffc3c7f3d641bd104b29418"
+  },
+  {
+   "path": "runs/ch37_axe/after/index-a11y__input.json",
+   "sha256": "48a41a3a69cb751ac18b50b6356247223228ee72a8fda1a0daa7dd9ea6032416"
+  },
+  {
+   "path": "runs/ch37_axe/after/index-a11y__loading.json",
+   "sha256": "a22adf761296178112fb48bfed0ad36d2965aaf13624f21af9b6101396b26de8"
+  },
+  {
+   "path": "runs/ch37_axe/after/index-a11y__proposal_P03.json",
+   "sha256": "0a31f98a8fd7a0159b461be3b67dc3310575c84314569be7ffee158253f2cb33"
+  },
+  {
+   "path": "runs/ch37_axe/after/index-a11y__proposal_P03_confirm_error.json",
+   "sha256": "e00c0cfb173315babc7424dc470fa2a2d2ed8dd60005caca7d01075c08894412"
+  },
+  {
+   "path": "runs/ch37_axe/after/index-a11y__proposal_P04.json",
+   "sha256": "7ce5c4fa99218b3b7ac0b9fc3d16eeabd2d69d6beacdd3388be189640bfcf149"
+  },
+  {
+   "path": "runs/ch37_axe/after/index-a11y__timeout_form.json",
+   "sha256": "86e7ec9991dda64e3514a172d280662f9dc03b94e18faeca09b72a0e71d58a0c"
+  },
+  {
+   "path": "runs/ch37_axe/after/states-a11y__empty.json",
+   "sha256": "8d57e11ca4888048d17b44622fadb3e851a19a6f1f73d7843b680ca2550213a8"
+  },
+  {
+   "path": "runs/ch37_axe/after/states-a11y__empty_form.json",
+   "sha256": "fde0c203dacfadcfaddd602a91f573365f7053214c278914d6b5ebb1e59ac0d7"
+  },
+  {
+   "path": "runs/ch37_axe/after/states-a11y__empty_submit_error.json",
+   "sha256": "5e50287a7d5a02ee69b0626ba8a3eaba46b138aa05eba5dc30dee6506c9944a1"
+  },
+  {
+   "path": "runs/ch37_axe/after/states-a11y__error_api_error.json",
+   "sha256": "39403a4bde7ac8164b31edb0d6dadafcdf31c2893cd79bdf81cf5a2e5760c4cd"
+  },
+  {
+   "path": "runs/ch37_axe/after/states-a11y__error_backend_fail.json",
+   "sha256": "dcb97a2222762417452b234fabeab5115f1045198f9f57e248756c18348c949b"
+  },
+  {
+   "path": "runs/ch37_axe/after/states-a11y__error_backend_fail_submit_error.json",
+   "sha256": "b861bafdb4d0c540ae0b92f8f94b9791d75c541ebb053c79f30ea32483e150a3"
+  },
+  {
+   "path": "runs/ch37_axe/after/states-a11y__error_timeout_form.json",
+   "sha256": "ae99f7987d01ce8a0cc67e1ec27d3c52c27ae85100cda9e2528d54afd5d8c361"
+  },
+  {
+   "path": "runs/ch37_axe/after/states-a11y__loading_slow.json",
+   "sha256": "73f1f547d3fc251c9860c75743b87435de406f26e9b60e7099822578da7c11c2"
+  },
+  {
+   "path": "runs/ch37_axe/after/states-a11y__success_P03.json",
+   "sha256": "d4544f19b951a1869ac7e5ef9b71fad4d420370ba02e391f9a1abc338a927bf0"
+  },
+  {
+   "path": "runs/ch37_axe/after/states-a11y__success_P03_confirm_error.json",
+   "sha256": "bfd30be8ec0f60ffe33086e1b1c9955ab362be55b1d82b1e49e6a97a562dcc3c"
+  },
+  {
+   "path": "runs/ch37_axe/after/states-a11y__success_P04.json",
+   "sha256": "88b2a713216480300b9fa1173aefa10ddc79feecbbd388de8819a9369eaa2e19"
+  },
+  {
+   "path": "runs/ch37_axe/after/states-a11y__success_P04_confirmed.json",
+   "sha256": "8f0769cb9ccad72394425262e10fbf84b7a1eb693ba8e970bf552cde5e6f6516"
+  },
+  {
+   "path": "runs/ch37_axe/after/states-a11y__success_P04_edit.json",
+   "sha256": "85a36f64bb4260ce8014a7060e96d3d3b19b46fcf0a36ad42559ef79d298236b"
+  }
+ ]
+}

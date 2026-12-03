@@ -1,0 +1,28 @@
+-- sample：runs/ch39_claude_sql/q1/claude.sql on data/sql_samples/q1.csv（小樣本資料庫）
+┌────────┬──────┬────────────────────────┬──────────┬──────────────┐
+│ device │ step │       event_name       │ sessions │ pct_of_step1 │
+├────────┼──────┼────────────────────────┼──────────┼──────────────┤
+│ mobile │ 1    │ booking_page_viewed    │ 2        │ 100.0        │
+│ mobile │ 2    │ room_filter_used       │ 1        │ 50.0         │
+│ mobile │ 3    │ booking_form_submitted │ 1        │ 50.0         │
+│ mobile │ 4    │ booking_created        │ 1        │ 50.0         │
+│ web    │ 1    │ booking_page_viewed    │ 1        │ 100.0        │
+│ web    │ 2    │ room_filter_used       │ 1        │ 100.0        │
+│ web    │ 3    │ booking_form_submitted │ 0        │ 0.0          │
+│ web    │ 4    │ booking_created        │ 0        │ 0.0          │
+└────────┴──────┴────────────────────────┴──────────┴──────────────┘
+
+-- full：runs/ch39_claude_sql/q1/claude.sql on data/events.db
+┌────────┬──────┬────────────────────────┬──────────┬──────────────┐
+│ device │ step │       event_name       │ sessions │ pct_of_step1 │
+├────────┼──────┼────────────────────────┼──────────┼──────────────┤
+│ mobile │ 1    │ booking_page_viewed    │ 941      │ 100.0        │
+│ mobile │ 2    │ room_filter_used       │ 761      │ 80.9         │
+│ mobile │ 3    │ booking_form_submitted │ 466      │ 49.5         │
+│ mobile │ 4    │ booking_created        │ 459      │ 48.8         │
+│ web    │ 1    │ booking_page_viewed    │ 2246     │ 100.0        │
+│ web    │ 2    │ room_filter_used       │ 1902     │ 84.7         │
+│ web    │ 3    │ booking_form_submitted │ 1544     │ 68.7         │
+│ web    │ 4    │ booking_created        │ 1529     │ 68.1         │
+└────────┴──────┴────────────────────────┴──────────┴──────────────┘
+

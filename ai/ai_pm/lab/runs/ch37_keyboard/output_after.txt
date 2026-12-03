@@ -1,0 +1,329 @@
+chromium 156.0.8078.4（headless）；視窗 900x600
+
+==== index-a11y.html（index 系列）sha256 312a8cee8f95
+
+-- input：從頁首按 Tab（焦點停留 7 次）→ 走完一圈，沒有焦點陷阱
+   1  [切換器] select[select-one]#sw-case「case」 y=164..192  外框 solid 3px rgb(179, 89, 0)
+   2  [切換器] select[select-one]#sw-state「狀態」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   3  [切換器] select[select-one]#sw-equip「設備清單（REQ-08）」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   4  [切換器] select[select-one]#sw-tz「雙時區（REQ-05）」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   5  [切換器] select[select-one]#sw-notes「提案理由與假設」 y=290..318  外框 solid 3px rgb(179, 89, 0)
+   6  [產品] input[text]#nl-input「用一句話訂會議室」 y=520..566  外框 solid 3px rgb(179, 89, 0)
+   7  [產品] button「送出」 y=520..566  外框 solid 3px rgb(179, 89, 0)
+   8  （離開頁面，回到 body）
+
+-- input：從頁尾按 Shift+Tab（焦點停留 7 次）→ 走完一圈，沒有焦點陷阱
+   1  [產品] button「送出」 y=481..527  外框 solid 3px rgb(179, 89, 0)
+   2  [產品] input[text]#nl-input「用一句話訂會議室」 y=481..527  外框 solid 3px rgb(179, 89, 0)
+   3  [切換器] select[select-one]#sw-notes「提案理由與假設」 y=251..279  外框 solid 3px rgb(179, 89, 0)
+   4  [切換器] select[select-one]#sw-tz「雙時區（REQ-05）」 y=188..216  外框 solid 3px rgb(179, 89, 0)
+   5  [切換器] select[select-one]#sw-equip「設備清單（REQ-08）」 y=188..216  外框 solid 3px rgb(179, 89, 0)
+   6  [切換器] select[select-one]#sw-state「狀態」 y=188..216  外框 solid 3px rgb(179, 89, 0)
+   7  [切換器] select[select-one]#sw-case「case」 y=125..153  外框 solid 3px rgb(179, 89, 0)
+   8  （離開頁面，回到 body）
+
+-- proposal_P04：從頁首按 Tab（焦點停留 9 次）→ 走完一圈，沒有焦點陷阱
+   1  [切換器] select[select-one]#sw-case「case」 y=164..192  外框 solid 3px rgb(179, 89, 0)
+   2  [切換器] select[select-one]#sw-state「狀態」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   3  [切換器] select[select-one]#sw-equip「設備清單（REQ-08）」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   4  [切換器] select[select-one]#sw-tz「雙時區（REQ-05）」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   5  [切換器] select[select-one]#sw-notes「提案理由與假設」 y=290..318  外框 solid 3px rgb(179, 89, 0)
+   6  [產品] input[text]#nl-input「用一句話訂會議室」 y=520..566  外框 solid 3px rgb(179, 89, 0)
+   7  [產品] button「送出」 y=520..566  外框 solid 3px rgb(179, 89, 0)
+   8  [產品] button「確認預約」 y=464..510  外框 solid 3px rgb(179, 89, 0)
+   9  [產品] button「修改」 y=464..510  外框 solid 3px rgb(179, 89, 0)
+  10  （離開頁面，回到 body）
+
+-- proposal_P04：從頁尾按 Shift+Tab（焦點停留 9 次）→ 走完一圈，沒有焦點陷阱
+   1  [產品] button「修改」 y=464..510  外框 solid 3px rgb(179, 89, 0)
+   2  [產品] button「確認預約」 y=464..510  外框 solid 3px rgb(179, 89, 0)
+   3  [產品] button「送出」 y=317..363  外框 solid 3px rgb(179, 89, 0)
+   4  [產品] input[text]#nl-input「用一句話訂會議室」 y=317..363  外框 solid 3px rgb(179, 89, 0)
+   5  [切換器] select[select-one]#sw-notes「提案理由與假設」 y=87..115  外框 solid 3px rgb(179, 89, 0)
+   6  [切換器] select[select-one]#sw-tz「雙時區（REQ-05）」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   7  [切換器] select[select-one]#sw-equip「設備清單（REQ-08）」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   8  [切換器] select[select-one]#sw-state「狀態」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   9  [切換器] select[select-one]#sw-case「case」 y=164..192  外框 solid 3px rgb(179, 89, 0)
+  10  （離開頁面，回到 body）
+
+-- proposal_P03：從頁首按 Tab（焦點停留 10 次）→ 走完一圈，沒有焦點陷阱
+   1  [切換器] select[select-one]#sw-case「case」 y=164..192  外框 solid 3px rgb(179, 89, 0)
+   2  [切換器] select[select-one]#sw-state「狀態」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   3  [切換器] select[select-one]#sw-equip「設備清單（REQ-08）」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   4  [切換器] select[select-one]#sw-tz「雙時區（REQ-05）」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   5  [切換器] select[select-one]#sw-notes「提案理由與假設」 y=290..318  外框 solid 3px rgb(179, 89, 0)
+   6  [產品] input[text]#nl-input「用一句話訂會議室」 y=520..566  外框 solid 3px rgb(179, 89, 0)
+   7  [產品] button「送出」 y=520..566  外框 solid 3px rgb(179, 89, 0)
+   8  [產品] input[number]#card-attendees「人數 （必填）」 y=319..361  外框 solid 3px rgb(179, 89, 0)
+   9  [產品] button「確認預約」 y=464..510  外框 solid 3px rgb(179, 89, 0)
+  10  [產品] button「修改」 y=464..510  外框 solid 3px rgb(179, 89, 0)
+  11  （離開頁面，回到 body）
+
+-- proposal_P03：從頁尾按 Shift+Tab（焦點停留 10 次）→ 走完一圈，沒有焦點陷阱
+   1  [產品] button「修改」 y=464..510  外框 solid 3px rgb(179, 89, 0)
+   2  [產品] button「確認預約」 y=464..510  外框 solid 3px rgb(179, 89, 0)
+   3  [產品] input[number]#card-attendees「人數 （必填）」 y=319..361  外框 solid 3px rgb(179, 89, 0)
+   4  [產品] button「送出」 y=84..130  外框 solid 3px rgb(179, 89, 0)
+   5  [產品] input[text]#nl-input「用一句話訂會議室」 y=84..130  外框 solid 3px rgb(179, 89, 0)
+   6  [切換器] select[select-one]#sw-notes「提案理由與假設」 y=290..318  外框 solid 3px rgb(179, 89, 0)
+   7  [切換器] select[select-one]#sw-tz「雙時區（REQ-05）」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   8  [切換器] select[select-one]#sw-equip「設備清單（REQ-08）」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   9  [切換器] select[select-one]#sw-state「狀態」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+  10  [切換器] select[select-one]#sw-case「case」 y=164..192  外框 solid 3px rgb(179, 89, 0)
+  11  （離開頁面，回到 body）
+
+-- backend_fail_K31：從頁首按 Tab（焦點停留 22 次）→ 走完一圈，沒有焦點陷阱
+   1  [切換器] select[select-one]#sw-case「case」 y=164..192  外框 solid 3px rgb(179, 89, 0)
+   2  [切換器] select[select-one]#sw-state「狀態」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   3  [切換器] select[select-one]#sw-equip「設備清單（REQ-08）」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   4  [切換器] select[select-one]#sw-tz「雙時區（REQ-05）」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   5  [切換器] select[select-one]#sw-notes「提案理由與假設」 y=290..318  外框 solid 3px rgb(179, 89, 0)
+   6  [產品] input[text]#nl-input「用一句話訂會議室」 y=520..566  外框 solid 3px rgb(179, 89, 0)
+   7  [產品] button「送出」 y=520..566  外框 solid 3px rgb(179, 89, 0)
+   8  [產品] select[select-one]#f1-room「房間（必填）」 y=328..364  外框 solid 3px rgb(179, 89, 0)
+   9  [產品] input[date]#f1-date「日期（必填）」 y=328..372  外框 solid 3px rgb(179, 89, 0)
+  10  [產品] input[date]#f1-date「日期（必填）」 y=328..372  外框 solid 3px rgb(179, 89, 0)
+  11  [產品] input[date]#f1-date「日期（必填）」 y=328..372  外框 solid 3px rgb(179, 89, 0)
+  12  [產品] input[date]#f1-date「日期（必填）」 y=328..372  （沒有 :focus-visible）
+  13  [產品] input[time]#f1-start「開始（台北時間）（必填）」 y=328..372  外框 solid 3px rgb(179, 89, 0)
+  14  [產品] input[time]#f1-start「開始（台北時間）（必填）」 y=328..372  外框 solid 3px rgb(179, 89, 0)
+  15  [產品] input[time]#f1-start「開始（台北時間）（必填）」 y=328..372  外框 solid 3px rgb(179, 89, 0)
+  16  [產品] input[time]#f1-start「開始（台北時間）（必填）」 y=328..372  （沒有 :focus-visible）
+  17  [產品] input[time]#f1-end「結束（台北時間）（必填）」 y=409..453  外框 solid 3px rgb(179, 89, 0)
+  18  [產品] input[time]#f1-end「結束（台北時間）（必填）」 y=409..453  外框 solid 3px rgb(179, 89, 0)
+  19  [產品] input[time]#f1-end「結束（台北時間）（必填）」 y=409..453  外框 solid 3px rgb(179, 89, 0)
+  20  [產品] input[time]#f1-end「結束（台北時間）（必填）」 y=409..453  （沒有 :focus-visible）
+  21  [產品] input[number]#f1-att「人數（必填）」 y=409..451  外框 solid 3px rgb(179, 89, 0)
+  22  [產品] button「送出預約」 y=481..527  外框 solid 3px rgb(179, 89, 0)
+  23  （離開頁面，回到 body）
+
+-- backend_fail_K31：從頁尾按 Shift+Tab（焦點停留 22 次）→ 走完一圈，沒有焦點陷阱
+   1  [產品] button「送出預約」 y=481..527  外框 solid 3px rgb(179, 89, 0)
+   2  [產品] input[number]#f1-att「人數（必填）」 y=409..451  外框 solid 3px rgb(179, 89, 0)
+   3  [產品] input[time]#f1-end「結束（台北時間）（必填）」 y=409..453  （沒有 :focus-visible）
+   4  [產品] input[time]#f1-end「結束（台北時間）（必填）」 y=409..453  外框 solid 3px rgb(179, 89, 0)
+   5  [產品] input[time]#f1-end「結束（台北時間）（必填）」 y=409..453  外框 solid 3px rgb(179, 89, 0)
+   6  [產品] input[time]#f1-end「結束（台北時間）（必填）」 y=409..453  外框 solid 3px rgb(179, 89, 0)
+   7  [產品] input[time]#f1-start「開始（台北時間）（必填）」 y=328..372  （沒有 :focus-visible）
+   8  [產品] input[time]#f1-start「開始（台北時間）（必填）」 y=328..372  外框 solid 3px rgb(179, 89, 0)
+   9  [產品] input[time]#f1-start「開始（台北時間）（必填）」 y=328..372  外框 solid 3px rgb(179, 89, 0)
+  10  [產品] input[time]#f1-start「開始（台北時間）（必填）」 y=328..372  外框 solid 3px rgb(179, 89, 0)
+  11  [產品] input[date]#f1-date「日期（必填）」 y=328..372  （沒有 :focus-visible）
+  12  [產品] input[date]#f1-date「日期（必填）」 y=328..372  外框 solid 3px rgb(179, 89, 0)
+  13  [產品] input[date]#f1-date「日期（必填）」 y=328..372  外框 solid 3px rgb(179, 89, 0)
+  14  [產品] input[date]#f1-date「日期（必填）」 y=328..372  外框 solid 3px rgb(179, 89, 0)
+  15  [產品] select[select-one]#f1-room「房間（必填）」 y=328..364  外框 solid 3px rgb(179, 89, 0)
+  16  [產品] button「送出」 y=107..153  外框 solid 3px rgb(179, 89, 0)
+  17  [產品] input[text]#nl-input「用一句話訂會議室」 y=107..153  外框 solid 3px rgb(179, 89, 0)
+  18  [切換器] select[select-one]#sw-notes「提案理由與假設」 y=290..318  外框 solid 3px rgb(179, 89, 0)
+  19  [切換器] select[select-one]#sw-tz「雙時區（REQ-05）」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+  20  [切換器] select[select-one]#sw-equip「設備清單（REQ-08）」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+  21  [切換器] select[select-one]#sw-state「狀態」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+  22  [切換器] select[select-one]#sw-case「case」 y=164..192  外框 solid 3px rgb(179, 89, 0)
+  23  （離開頁面，回到 body）
+
+-- flow_P04：輸入→提案→確認（共按 9 次鍵，另外打字不計）
+   1  Tab       Tab 到輸入框 → [切換器] select[select-one]#sw-case「case」 y=164..192  外框 solid 3px rgb(179, 89, 0)
+   2  Tab       Tab 到輸入框 → [切換器] select[select-one]#sw-state「狀態」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   3  Tab       Tab 到輸入框 → [切換器] select[select-one]#sw-equip「設備清單（REQ-08）」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   4  Tab       Tab 到輸入框 → [切換器] select[select-one]#sw-tz「雙時區（REQ-05）」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   5  Tab       Tab 到輸入框 → [切換器] select[select-one]#sw-notes「提案理由與假設」 y=290..318  外框 solid 3px rgb(179, 89, 0)
+   6  Tab       Tab 到輸入框 → [產品] input[text]#nl-input「用一句話訂會議室」 y=520..566  外框 solid 3px rgb(179, 89, 0)
+   7  Enter     Enter 送出 → [產品] h2#card-title「預約提案：請確認」 y=558..590  外框 none 3px rgb(26, 26, 26)
+   8  Tab       Tab 到確認預約 → [產品] button「確認預約」 y=464..510  外框 solid 3px rgb(179, 89, 0)
+   9  Enter     Enter 確認 → [產品] h2#ok-title「預約已建立」 y=415..447  外框 none 3px rgb(20, 83, 45)
+  結果：畫面出現「預約已建立」
+
+-- flow_K31：輸入→後端驗證失敗→用表單訂（共按 20 次鍵，另外打字不計）
+   1  Tab       Tab 到輸入框 → [切換器] select[select-one]#sw-case「case」 y=164..192  外框 solid 3px rgb(179, 89, 0)
+   2  Tab       Tab 到輸入框 → [切換器] select[select-one]#sw-state「狀態」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   3  Tab       Tab 到輸入框 → [切換器] select[select-one]#sw-equip「設備清單（REQ-08）」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   4  Tab       Tab 到輸入框 → [切換器] select[select-one]#sw-tz「雙時區（REQ-05）」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   5  Tab       Tab 到輸入框 → [切換器] select[select-one]#sw-notes「提案理由與假設」 y=290..318  外框 solid 3px rgb(179, 89, 0)
+   6  Tab       Tab 到輸入框 → [產品] input[text]#nl-input「用一句話訂會議室」 y=520..566  外框 solid 3px rgb(179, 89, 0)
+   7  Enter     Enter 送出 → [產品] h2#bf-title「找不到符合條件的時段」 y=554..582  外框 none 3px rgb(122, 16, 16)
+   8  Tab       Tab 到表單的房間 → [產品] select[select-one]#f1-room「房間（必填）」 y=328..364  外框 solid 3px rgb(179, 89, 0)
+   9  ArrowDown 方向鍵選房間，值「」；再打字 Tok，值「Tokyo」 → [產品] select[select-one]#f1-room「房間（必填）」 y=328..364  外框 solid 3px rgb(179, 89, 0)
+  10  Tab       Tab 到開始時間 → [產品] input[date]#f1-date「日期（必填）」 y=328..372  外框 solid 3px rgb(179, 89, 0)
+  11  Tab       Tab 到開始時間 → [產品] input[date]#f1-date「日期（必填）」 y=328..372  外框 solid 3px rgb(179, 89, 0)
+  12  Tab       Tab 到開始時間 → [產品] input[date]#f1-date「日期（必填）」 y=328..372  外框 solid 3px rgb(179, 89, 0)
+  13  Tab       Tab 到開始時間 → [產品] input[date]#f1-date「日期（必填）」 y=328..372  （沒有 :focus-visible）
+  14  Tab       Tab 到開始時間 → [產品] input[time]#f1-start「開始（台北時間）（必填）」 y=328..372  外框 solid 3px rgb(179, 89, 0)
+  15  Tab       Tab 到結束時間 → [產品] input[time]#f1-start「開始（台北時間）（必填）」 y=328..372  （沒有 :focus-visible）
+  16  Tab       Tab 到結束時間 → [產品] input[time]#f1-end「結束（台北時間）（必填）」 y=409..453  外框 solid 3px rgb(179, 89, 0)
+  17  Tab       Tab 到人數 → [產品] input[time]#f1-end「結束（台北時間）（必填）」 y=409..453  （沒有 :focus-visible）
+  18  Tab       Tab 到人數 → [產品] input[number]#f1-att「人數（必填）」 y=409..451  外框 solid 3px rgb(179, 89, 0)
+  19  Tab       Tab 到送出預約 → [產品] button「送出預約」 y=481..527  外框 solid 3px rgb(179, 89, 0)
+  20  Enter     Enter 送出表單 → [產品] h2#ok-title「預約已建立」 y=415..447  外框 none 3px rgb(20, 83, 45)
+  結果：畫面出現「預約已建立」
+
+-- Escape
+  ?case=P04 焦點在 #nl-input 按 Escape：畫面與焦點都沒變
+  ?case=K31&state=backend_fail 焦點在 #f1-room 按 Escape：畫面與焦點都沒變
+
+-- 小計：焦點落點 125 次；整個被橫幅蓋住 0 次；部分被蓋住 0 次；Tab 走到但沒有 :focus-visible 6 次
+
+==== states-a11y.html（states 系列）sha256 f3a091bca891
+
+-- empty：從頁首按 Tab（焦點停留 10 次）→ 走完一圈，沒有焦點陷阱
+   1  [切換器] select[select-one]#sw-state「狀態」 y=164..192  外框 solid 3px rgb(179, 89, 0)
+   2  [切換器] select[select-one]#sw-case「成功狀態的 case」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   3  [切換器] select[select-one]#sw-error「錯誤的種類」 y=290..318  外框 solid 3px rgb(179, 89, 0)
+   4  [切換器] select[select-one]#sw-slow「載入中：比平常久」 y=290..318  外框 solid 3px rgb(179, 89, 0)
+   5  [產品] input[text]#nl-input「用一句話訂會議室」 y=555..600  外框 solid 3px rgb(179, 89, 0)
+   6  [產品] button「找會議室」 y=555..600  外框 solid 3px rgb(179, 89, 0)
+   7  [產品] button「不好意思打擾～想借 12/9（三）13:00-14:30 的 Taipei，專案」 y=318..362  外框 solid 3px rgb(179, 89, 0)
+   8  [產品] button「倫敦時間下週二早上 10 點，跟倫敦視訊 90 分鐘」 y=370..413  外框 solid 3px rgb(179, 89, 0)
+   9  [產品] button「跟東京同事開會，東京時間後天上午 11 點，訂 Taipei 一小時，5 個人」 y=421..465  外框 solid 3px rgb(179, 89, 0)
+  10  [產品] button「改用表單」 y=555..600  外框 solid 3px rgb(179, 89, 0)
+  11  （離開頁面，回到 body）
+
+-- empty：從頁尾按 Shift+Tab（焦點停留 10 次）→ 走完一圈，沒有焦點陷阱
+   1  [產品] button「改用表單」 y=498..543  外框 solid 3px rgb(179, 89, 0)
+   2  [產品] button「跟東京同事開會，東京時間後天上午 11 點，訂 Taipei 一小時，5 個人」 y=341..385  外框 solid 3px rgb(179, 89, 0)
+   3  [產品] button「倫敦時間下週二早上 10 點，跟倫敦視訊 90 分鐘」 y=290..333  外框 solid 3px rgb(179, 89, 0)
+   4  [產品] button「不好意思打擾～想借 12/9（三）13:00-14:30 的 Taipei，專案」 y=238..282  外框 solid 3px rgb(179, 89, 0)
+   5  [產品] button「找會議室」 y=143..188  外框 solid 3px rgb(179, 89, 0)
+   6  [產品] input[text]#nl-input「用一句話訂會議室」 y=143..188  外框 solid 3px rgb(179, 89, 0)
+   7  [切換器] select[select-one]#sw-slow「載入中：比平常久」 y=290..318  外框 solid 3px rgb(179, 89, 0)
+   8  [切換器] select[select-one]#sw-error「錯誤的種類」 y=290..318  外框 solid 3px rgb(179, 89, 0)
+   9  [切換器] select[select-one]#sw-case「成功狀態的 case」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+  10  [切換器] select[select-one]#sw-state「狀態」 y=164..192  外框 solid 3px rgb(179, 89, 0)
+  11  （離開頁面，回到 body）
+
+-- success_P04：從頁首按 Tab（焦點停留 8 次）→ 走完一圈，沒有焦點陷阱
+   1  [切換器] select[select-one]#sw-state「狀態」 y=164..192  外框 solid 3px rgb(179, 89, 0)
+   2  [切換器] select[select-one]#sw-case「成功狀態的 case」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   3  [切換器] select[select-one]#sw-error「錯誤的種類」 y=290..318  外框 solid 3px rgb(179, 89, 0)
+   4  [切換器] select[select-one]#sw-slow「載入中：比平常久」 y=290..318  外框 solid 3px rgb(179, 89, 0)
+   5  [產品] input[text]#nl-input「用一句話訂會議室」 y=520..566  外框 solid 3px rgb(179, 89, 0)
+   6  [產品] button「找會議室」 y=520..566  外框 solid 3px rgb(179, 89, 0)
+   7  [產品] button「確認預約」 y=318..363  外框 solid 3px rgb(179, 89, 0)
+   8  [產品] button「修改」 y=318..363  外框 solid 3px rgb(179, 89, 0)
+   9  （離開頁面，回到 body）
+
+-- success_P04：從頁尾按 Shift+Tab（焦點停留 8 次）→ 走完一圈，沒有焦點陷阱
+   1  [產品] button「修改」 y=318..363  外框 solid 3px rgb(179, 89, 0)
+   2  [產品] button「確認預約」 y=318..363  外框 solid 3px rgb(179, 89, 0)
+   3  [產品] button「找會議室」 y=317..363  外框 solid 3px rgb(179, 89, 0)
+   4  [產品] input[text]#nl-input「用一句話訂會議室」 y=317..363  外框 solid 3px rgb(179, 89, 0)
+   5  [切換器] select[select-one]#sw-slow「載入中：比平常久」 y=87..115  外框 solid 3px rgb(179, 89, 0)
+   6  [切換器] select[select-one]#sw-error「錯誤的種類」 y=87..115  外框 solid 3px rgb(179, 89, 0)
+   7  [切換器] select[select-one]#sw-case「成功狀態的 case」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   8  [切換器] select[select-one]#sw-state「狀態」 y=164..192  外框 solid 3px rgb(179, 89, 0)
+   9  （離開頁面，回到 body）
+
+-- success_P03：從頁首按 Tab（焦點停留 9 次）→ 走完一圈，沒有焦點陷阱
+   1  [切換器] select[select-one]#sw-state「狀態」 y=164..192  外框 solid 3px rgb(179, 89, 0)
+   2  [切換器] select[select-one]#sw-case「成功狀態的 case」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   3  [切換器] select[select-one]#sw-error「錯誤的種類」 y=290..318  外框 solid 3px rgb(179, 89, 0)
+   4  [切換器] select[select-one]#sw-slow「載入中：比平常久」 y=290..318  外框 solid 3px rgb(179, 89, 0)
+   5  [產品] input[text]#nl-input「用一句話訂會議室」 y=520..566  外框 solid 3px rgb(179, 89, 0)
+   6  [產品] button「找會議室」 y=520..566  外框 solid 3px rgb(179, 89, 0)
+   7  [產品] input[number]#card-attendees「人數 （必填）」 y=318..361  外框 solid 3px rgb(179, 89, 0)
+   8  [產品] button「確認預約」 y=445..490  外框 solid 3px rgb(179, 89, 0)
+   9  [產品] button「修改」 y=445..490  外框 solid 3px rgb(179, 89, 0)
+  10  （離開頁面，回到 body）
+
+-- success_P03：從頁尾按 Shift+Tab（焦點停留 9 次）→ 走完一圈，沒有焦點陷阱
+   1  [產品] button「修改」 y=318..363  外框 solid 3px rgb(179, 89, 0)
+   2  [產品] button「確認預約」 y=318..363  外框 solid 3px rgb(179, 89, 0)
+   3  [產品] input[number]#card-attendees「人數 （必填）」 y=191..234  外框 solid 3px rgb(179, 89, 0)
+   4  [產品] button「找會議室」 y=317..363  外框 solid 3px rgb(179, 89, 0)
+   5  [產品] input[text]#nl-input「用一句話訂會議室」 y=317..363  外框 solid 3px rgb(179, 89, 0)
+   6  [切換器] select[select-one]#sw-slow「載入中：比平常久」 y=87..115  外框 solid 3px rgb(179, 89, 0)
+   7  [切換器] select[select-one]#sw-error「錯誤的種類」 y=87..115  外框 solid 3px rgb(179, 89, 0)
+   8  [切換器] select[select-one]#sw-case「成功狀態的 case」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   9  [切換器] select[select-one]#sw-state「狀態」 y=164..192  外框 solid 3px rgb(179, 89, 0)
+  10  （離開頁面，回到 body）
+
+-- error_backend_fail：從頁首按 Tab（焦點停留 21 次）→ 走完一圈，沒有焦點陷阱
+   1  [切換器] select[select-one]#sw-state「狀態」 y=164..192  外框 solid 3px rgb(179, 89, 0)
+   2  [切換器] select[select-one]#sw-case「成功狀態的 case」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   3  [切換器] select[select-one]#sw-error「錯誤的種類」 y=290..318  外框 solid 3px rgb(179, 89, 0)
+   4  [切換器] select[select-one]#sw-slow「載入中：比平常久」 y=290..318  外框 solid 3px rgb(179, 89, 0)
+   5  [產品] input[text]#nl-input「用一句話訂會議室」 y=520..566  外框 solid 3px rgb(179, 89, 0)
+   6  [產品] button「找會議室」 y=520..566  外框 solid 3px rgb(179, 89, 0)
+   7  [產品] select[select-one]#f1-room「房間（必填）」 y=341..379  外框 solid 3px rgb(179, 89, 0)
+   8  [產品] input[date]#f1-date「日期（必填）」 y=341..386  外框 solid 3px rgb(179, 89, 0)
+   9  [產品] input[date]#f1-date「日期（必填）」 y=341..386  外框 solid 3px rgb(179, 89, 0)
+  10  [產品] input[date]#f1-date「日期（必填）」 y=341..386  外框 solid 3px rgb(179, 89, 0)
+  11  [產品] input[date]#f1-date「日期（必填）」 y=341..386  （沒有 :focus-visible）
+  12  [產品] input[time]#f1-start「開始（台北時間）（必填）」 y=341..386  外框 solid 3px rgb(179, 89, 0)
+  13  [產品] input[time]#f1-start「開始（台北時間）（必填）」 y=341..386  外框 solid 3px rgb(179, 89, 0)
+  14  [產品] input[time]#f1-start「開始（台北時間）（必填）」 y=341..386  外框 solid 3px rgb(179, 89, 0)
+  15  [產品] input[time]#f1-start「開始（台北時間）（必填）」 y=341..386  （沒有 :focus-visible）
+  16  [產品] input[time]#f1-end「結束（台北時間）（必填）」 y=424..469  外框 solid 3px rgb(179, 89, 0)
+  17  [產品] input[time]#f1-end「結束（台北時間）（必填）」 y=424..469  外框 solid 3px rgb(179, 89, 0)
+  18  [產品] input[time]#f1-end「結束（台北時間）（必填）」 y=424..469  外框 solid 3px rgb(179, 89, 0)
+  19  [產品] input[time]#f1-end「結束（台北時間）（必填）」 y=424..469  （沒有 :focus-visible）
+  20  [產品] input[number]#f1-att「人數（必填）」 y=424..467  外框 solid 3px rgb(179, 89, 0)
+  21  [產品] button「建立預約」 y=497..543  外框 solid 3px rgb(179, 89, 0)
+  22  （離開頁面，回到 body）
+
+-- error_backend_fail：從頁尾按 Shift+Tab（焦點停留 21 次）→ 走完一圈，沒有焦點陷阱
+   1  [產品] button「建立預約」 y=497..543  外框 solid 3px rgb(179, 89, 0)
+   2  [產品] input[number]#f1-att「人數（必填）」 y=424..467  外框 solid 3px rgb(179, 89, 0)
+   3  [產品] input[time]#f1-end「結束（台北時間）（必填）」 y=424..469  （沒有 :focus-visible）
+   4  [產品] input[time]#f1-end「結束（台北時間）（必填）」 y=424..469  外框 solid 3px rgb(179, 89, 0)
+   5  [產品] input[time]#f1-end「結束（台北時間）（必填）」 y=424..469  外框 solid 3px rgb(179, 89, 0)
+   6  [產品] input[time]#f1-end「結束（台北時間）（必填）」 y=424..469  外框 solid 3px rgb(179, 89, 0)
+   7  [產品] input[time]#f1-start「開始（台北時間）（必填）」 y=341..386  （沒有 :focus-visible）
+   8  [產品] input[time]#f1-start「開始（台北時間）（必填）」 y=341..386  外框 solid 3px rgb(179, 89, 0)
+   9  [產品] input[time]#f1-start「開始（台北時間）（必填）」 y=341..386  外框 solid 3px rgb(179, 89, 0)
+  10  [產品] input[time]#f1-start「開始（台北時間）（必填）」 y=341..386  外框 solid 3px rgb(179, 89, 0)
+  11  [產品] input[date]#f1-date「日期（必填）」 y=341..386  （沒有 :focus-visible）
+  12  [產品] input[date]#f1-date「日期（必填）」 y=341..386  外框 solid 3px rgb(179, 89, 0)
+  13  [產品] input[date]#f1-date「日期（必填）」 y=341..386  外框 solid 3px rgb(179, 89, 0)
+  14  [產品] input[date]#f1-date「日期（必填）」 y=341..386  外框 solid 3px rgb(179, 89, 0)
+  15  [產品] select[select-one]#f1-room「房間（必填）」 y=341..379  外框 solid 3px rgb(179, 89, 0)
+  16  [產品] button「找會議室」 y=80..126  外框 solid 3px rgb(179, 89, 0)
+  17  [產品] input[text]#nl-input「用一句話訂會議室」 y=80..126  外框 solid 3px rgb(179, 89, 0)
+  18  [切換器] select[select-one]#sw-slow「載入中：比平常久」 y=290..318  外框 solid 3px rgb(179, 89, 0)
+  19  [切換器] select[select-one]#sw-error「錯誤的種類」 y=290..318  外框 solid 3px rgb(179, 89, 0)
+  20  [切換器] select[select-one]#sw-case「成功狀態的 case」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+  21  [切換器] select[select-one]#sw-state「狀態」 y=164..192  外框 solid 3px rgb(179, 89, 0)
+  22  （離開頁面，回到 body）
+
+-- flow_P04：空狀態→例句→提案→確認（共按 12 次鍵，另外打字不計）
+   1  Tab       Tab 到 P04 例句 → [切換器] select[select-one]#sw-state「狀態」 y=164..192  外框 solid 3px rgb(179, 89, 0)
+   2  Tab       Tab 到 P04 例句 → [切換器] select[select-one]#sw-case「成功狀態的 case」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   3  Tab       Tab 到 P04 例句 → [切換器] select[select-one]#sw-error「錯誤的種類」 y=290..318  外框 solid 3px rgb(179, 89, 0)
+   4  Tab       Tab 到 P04 例句 → [切換器] select[select-one]#sw-slow「載入中：比平常久」 y=290..318  外框 solid 3px rgb(179, 89, 0)
+   5  Tab       Tab 到 P04 例句 → [產品] input[text]#nl-input「用一句話訂會議室」 y=555..600  外框 solid 3px rgb(179, 89, 0)
+   6  Tab       Tab 到 P04 例句 → [產品] button「找會議室」 y=555..600  外框 solid 3px rgb(179, 89, 0)
+   7  Tab       Tab 到 P04 例句 → [產品] button「不好意思打擾～想借 12/9（三）13:00-14:30 的 Taipei，專案」 y=318..362  外框 solid 3px rgb(179, 89, 0)
+   8  Tab       Tab 到 P04 例句 → [產品] button「倫敦時間下週二早上 10 點，跟倫敦視訊 90 分鐘」 y=370..413  外框 solid 3px rgb(179, 89, 0)
+   9  Enter     Enter 帶入例句（焦點回輸入框） → [產品] input[text]#nl-input「用一句話訂會議室」 y=223..268  外框 solid 3px rgb(179, 89, 0)
+  10  Enter     Enter 送出 → [產品] h2#card-title「預約提案：請確認」 y=409..441  外框 none 3px rgb(26, 26, 26)
+  11  Tab       Tab 到確認預約 → [產品] button「確認預約」 y=318..363  外框 solid 3px rgb(179, 89, 0)
+  12  Enter     Enter 確認 → [產品] h2#ok-title「預約已建立」 y=389..421  外框 none 3px rgb(20, 83, 45)
+  結果：畫面出現「預約已建立」
+
+-- flow_K31：輸入→錯誤→用表單訂（共按 19 次鍵，另外打字不計）
+   1  Tab       Tab 到輸入框 → [切換器] select[select-one]#sw-state「狀態」 y=164..192  外框 solid 3px rgb(179, 89, 0)
+   2  Tab       Tab 到輸入框 → [切換器] select[select-one]#sw-case「成功狀態的 case」 y=227..255  外框 solid 3px rgb(179, 89, 0)
+   3  Tab       Tab 到輸入框 → [切換器] select[select-one]#sw-error「錯誤的種類」 y=290..318  外框 solid 3px rgb(179, 89, 0)
+   4  Tab       Tab 到輸入框 → [切換器] select[select-one]#sw-slow「載入中：比平常久」 y=290..318  外框 solid 3px rgb(179, 89, 0)
+   5  Tab       Tab 到輸入框 → [產品] input[text]#nl-input「用一句話訂會議室」 y=555..600  外框 solid 3px rgb(179, 89, 0)
+   6  Enter     Enter 送出 → [產品] h2#err-title「找不到符合條件的時段」 y=571..599  外框 none 3px rgb(122, 16, 16)
+   7  Tab       Tab 到表單的房間 → [產品] select[select-one]#f1-room「房間（必填）」 y=341..379  外框 solid 3px rgb(179, 89, 0)
+   8  ArrowDown 方向鍵選房間，值「」；再打字 Tok，值「Tokyo」 → [產品] select[select-one]#f1-room「房間（必填）」 y=341..379  外框 solid 3px rgb(179, 89, 0)
+   9  Tab       Tab 到開始時間 → [產品] input[date]#f1-date「日期（必填）」 y=341..386  外框 solid 3px rgb(179, 89, 0)
+  10  Tab       Tab 到開始時間 → [產品] input[date]#f1-date「日期（必填）」 y=341..386  外框 solid 3px rgb(179, 89, 0)
+  11  Tab       Tab 到開始時間 → [產品] input[date]#f1-date「日期（必填）」 y=341..386  外框 solid 3px rgb(179, 89, 0)
+  12  Tab       Tab 到開始時間 → [產品] input[date]#f1-date「日期（必填）」 y=341..386  （沒有 :focus-visible）
+  13  Tab       Tab 到開始時間 → [產品] input[time]#f1-start「開始（台北時間）（必填）」 y=341..386  外框 solid 3px rgb(179, 89, 0)
+  14  Tab       Tab 到結束時間 → [產品] input[time]#f1-start「開始（台北時間）（必填）」 y=341..386  （沒有 :focus-visible）
+  15  Tab       Tab 到結束時間 → [產品] input[time]#f1-end「結束（台北時間）（必填）」 y=424..469  外框 solid 3px rgb(179, 89, 0)
+  16  Tab       Tab 到人數 → [產品] input[time]#f1-end「結束（台北時間）（必填）」 y=424..469  （沒有 :focus-visible）
+  17  Tab       Tab 到人數 → [產品] input[number]#f1-att「人數（必填）」 y=424..467  外框 solid 3px rgb(179, 89, 0)
+  18  Tab       Tab 到建立預約 → [產品] button「建立預約」 y=497..543  外框 solid 3px rgb(179, 89, 0)
+  19  Enter     Enter 送出表單 → [產品] h2#ok-title「預約已建立」 y=423..455  外框 none 3px rgb(20, 83, 45)
+  結果：畫面出現「預約已建立」
+
+-- Escape
+  ?state=empty 焦點在 #nl-input 按 Escape：畫面與焦點都沒變
+  ?state=error&error=backend_fail 焦點在 #f1-room 按 Escape：畫面與焦點都沒變
+
+-- 小計：焦點落點 127 次；整個被橫幅蓋住 0 次；部分被蓋住 0 次；Tab 走到但沒有 :focus-visible 6 次

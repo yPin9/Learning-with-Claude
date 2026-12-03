@@ -1,0 +1,10 @@
+{"id": "P01", "rep": 1, "stratum": "S1", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "P02", "rep": 1, "stratum": "S2", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "P03", "rep": 1, "stratum": "S3", "gold_action": "propose", "det_pass": false, "reasons": ["missing_equipment", "wrong_room"], "action": "propose"}
+{"id": "P04", "rep": 1, "stratum": "S3", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "P05", "rep": 1, "stratum": "S4", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "P06", "rep": 1, "stratum": "S5", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}
+{"id": "P07", "rep": 1, "stratum": "S6", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "clarify"}
+{"id": "P08", "rep": 1, "stratum": "S7", "gold_action": "clarify", "det_pass": true, "reasons": [], "action": "clarify"}
+{"id": "P09", "rep": 1, "stratum": "S8", "gold_action": "decline", "det_pass": true, "reasons": [], "action": "decline"}
+{"id": "P10", "rep": 1, "stratum": "S2", "gold_action": "propose", "det_pass": true, "reasons": [], "action": "propose"}

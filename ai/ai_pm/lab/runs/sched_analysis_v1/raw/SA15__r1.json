@@ -1,0 +1,147 @@
+{
+ "duration_api_ms": 7448,
+ "stop_reason": "tool_use",
+ "session_id": "2f7bdd0b-579c-4883-822d-55c7c12c276f",
+ "total_cost_usd": 0.0013520100000000003,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 1901,
+  "cache_read_input_tokens": 4581,
+  "output_tokens": 1208,
+  "output_tokens_details": {
+   "thinking_tokens": 621
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 1901,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1208,
+    "cache_read_input_tokens": 4581,
+    "cache_creation_input_tokens": 1901,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1901
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 1950,
+   "outputTokens": 1462,
+   "cacheReadInputTokens": 4581,
+   "cacheCreationInputTokens": 1901,
+   "webSearchRequests": 0,
+   "costUSD": 0.0013520100000000003,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 852,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 1901,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-07\",\"start\":\"17:00\",\"end\":\"17:30\",\"room\":null,\"online\":true},{\"date\":\"2026-12-07\",\"start\":\"17:30\",\"end\":\"18:00\",\"room\":null,\"online\":true}],\"attendees\":[\"alice\",\"oliver\"],\"query\":{\"duration_min\":30,\"default_duration\":false,\"date_from\":\"2026-12-07\",\"date_to\":\"2026-12-07\",\"not_before\":null,\"not_after\":null,\"onsite\":1,\"needs\":[],\"hours_override\":[]},\"assumptions\":[\"「下週一」以今天 2026-12-02（三）推算為 2026-12-07（一）\",\"「半小時」即 30 分鐘，不是預設值\",\"Hughes 對應名錄的 oliver（倫敦），與會者為 alice 與 oliver\",\"台北現場 1 人，不需要會議室，候選標示為線上會議\",\"外部參加者 0 人\"],\"reply\":\"下週一（12/07）有兩個半小時的時段可以跟 Oliver Hughes 開會：17:00–17:30（倫敦 09:00–09:30）或 17:30–18:00（倫敦 09:30–10:00）。Oliver 在倫敦，會議會附線上連結，不需要會議室。\",\"question\":\"\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-07",
+    "start": "17:00",
+    "end": "17:30",
+    "room": null,
+    "online": true
+   },
+   {
+    "date": "2026-12-07",
+    "start": "17:30",
+    "end": "18:00",
+    "room": null,
+    "online": true
+   }
+  ],
+  "attendees": [
+   "alice",
+   "oliver"
+  ],
+  "query": {
+   "duration_min": 30,
+   "default_duration": false,
+   "date_from": "2026-12-07",
+   "date_to": "2026-12-07",
+   "not_before": null,
+   "not_after": null,
+   "onsite": 1,
+   "needs": [],
+   "hours_override": []
+  },
+  "assumptions": [
+   "「下週一」以今天 2026-12-02（三）推算為 2026-12-07（一）",
+   "「半小時」即 30 分鐘，不是預設值",
+   "Hughes 對應名錄的 oliver（倫敦），與會者為 alice 與 oliver",
+   "台北現場 1 人，不需要會議室，候選標示為線上會議",
+   "外部參加者 0 人"
+  ],
+  "reply": "下週一（12/07）有兩個半小時的時段可以跟 Oliver Hughes 開會：17:00–17:30（倫敦 09:00–09:30）或 17:30–18:00（倫敦 09:30–10:00）。Oliver 在倫敦，會議會附線上連結，不需要會議室。",
+  "question": ""
+ },
+ "ttft_ms": 4139,
+ "type": "result",
+ "duration_ms": 6150,
+ "uuid": "515f8aa5-97bd-4243-bc00-e1e6ab379a9c",
+ "ttft_stream_ms": 1283,
+ "time_to_request_ms": 391,
+ "first_content_frame_ms": 1283,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

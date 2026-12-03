@@ -1,0 +1,108 @@
+{
+ "duration_api_ms": 5821,
+ "stop_reason": "tool_use",
+ "session_id": "c549c2d8-9597-4d5f-b9ef-10372098c707",
+ "total_cost_usd": 0.0009632099999999999,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 1620,
+  "cache_read_input_tokens": 1731,
+  "output_tokens": 608,
+  "output_tokens_details": {
+   "thinking_tokens": 385
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 1620,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 608,
+    "cache_read_input_tokens": 1731,
+    "cache_creation_input_tokens": 1620,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1620
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 1669,
+   "outputTokens": 910,
+   "cacheReadInputTokens": 1731,
+   "cacheCreationInputTokens": 1620,
+   "webSearchRequests": 0,
+   "costUSD": 0.0009632099999999999,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 667,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 1620,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"clarify\",\"question\":\"下週哪一天要訂 Seoul 會議室（10:00–11:00）？\",\"reply\":\"「下週」的哪一天還沒指定，請告訴我日期（例如 12/7 週一）。提醒：12/10 週四 Seoul 09:30–10:30 已被預約，會和 10:00 開始的時段衝突；12/7 週一 10:00–11:00 目前是空的。\"}",
+ "structured_output": {
+  "action": "clarify",
+  "question": "下週哪一天要訂 Seoul 會議室（10:00–11:00）？",
+  "reply": "「下週」的哪一天還沒指定，請告訴我日期（例如 12/7 週一）。提醒：12/10 週四 Seoul 09:30–10:30 已被預約，會和 10:00 開始的時段衝突；12/7 週一 10:00–11:00 目前是空的。"
+ },
+ "ttft_ms": 2577,
+ "type": "result",
+ "duration_ms": 3450,
+ "uuid": "afaa4304-b541-49b8-b2f0-a0a19cf7b53a",
+ "ttft_stream_ms": 878,
+ "time_to_request_ms": 202,
+ "first_content_frame_ms": 878,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

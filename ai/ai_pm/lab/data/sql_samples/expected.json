@@ -1,0 +1,348 @@
+{
+ "_note": "Ch 39 的手算答案：作者（寫這門課的 Claude）逐列讀 qN.csv 手算後寫下。挑樣本列時跑過探索查詢，但手算答案寫在參考 SQL（sql/ch39_qN_*.sql）與 Claude 的 SQL 第一次執行之前。q1–q5 是原定五題，q6–q10 是前五題 Claude 全對之後追加的。scripts/sql_practice.py check 會拿參考 SQL 在小樣本上的輸出和這裡逐格比對。欄位順序與名稱同題目要求的輸出。",
+ "q1": {
+  "columns": [
+   "device",
+   "step",
+   "event_name",
+   "sessions",
+   "pct_of_step1"
+  ],
+  "rows": [
+   [
+    "mobile",
+    1,
+    "booking_page_viewed",
+    2,
+    100.0
+   ],
+   [
+    "mobile",
+    2,
+    "room_filter_used",
+    1,
+    50.0
+   ],
+   [
+    "mobile",
+    3,
+    "booking_form_submitted",
+    1,
+    50.0
+   ],
+   [
+    "mobile",
+    4,
+    "booking_created",
+    1,
+    50.0
+   ],
+   [
+    "web",
+    1,
+    "booking_page_viewed",
+    1,
+    100.0
+   ],
+   [
+    "web",
+    2,
+    "room_filter_used",
+    1,
+    100.0
+   ],
+   [
+    "web",
+    3,
+    "booking_form_submitted",
+    0,
+    0.0
+   ],
+   [
+    "web",
+    4,
+    "booking_created",
+    0,
+    0.0
+   ]
+  ]
+ },
+ "q2": {
+  "columns": [
+   "lead_bucket",
+   "not_cancelled",
+   "released",
+   "ghost_pct"
+  ],
+  "rows": [
+   [
+    "0 當天",
+    2,
+    1,
+    50.0
+   ],
+   [
+    "1-6 天",
+    2,
+    1,
+    50.0
+   ],
+   [
+    "7+ 天",
+    3,
+    1,
+    33.3
+   ]
+  ]
+ },
+ "q3": {
+  "columns": [
+   "cohort_users",
+   "retained_users",
+   "retention_pct"
+  ],
+  "rows": [
+   [
+    5,
+    2,
+    40.0
+   ]
+  ]
+ },
+ "q4": {
+  "columns": [
+   "tenant_id",
+   "rank",
+   "room",
+   "capacity",
+   "bookings",
+   "pct_of_tenant"
+  ],
+  "rows": [
+   [
+    "T01",
+    1,
+    "Tokyo",
+    12,
+    3,
+    42.9
+   ],
+   [
+    "T01",
+    2,
+    "Seoul",
+    4,
+    2,
+    28.6
+   ],
+   [
+    "T21",
+    1,
+    "Seoul",
+    6,
+    1,
+    50.0
+   ],
+   [
+    "T21",
+    2,
+    "Tokyo",
+    6,
+    1,
+    50.0
+   ]
+  ]
+ },
+ "q5": {
+  "columns": [
+   "arm",
+   "pre_sessions",
+   "pre_converted",
+   "pre_pct",
+   "pilot_sessions",
+   "pilot_converted",
+   "pilot_pct",
+   "change_pp"
+  ],
+  "rows": [
+   [
+    "control",
+    1,
+    0,
+    0.0,
+    1,
+    1,
+    100.0,
+    100.0
+   ],
+   [
+    "treatment",
+    1,
+    1,
+    100.0,
+    2,
+    1,
+    50.0,
+    -50.0
+   ],
+   [
+    "did",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    -150.0
+   ]
+  ]
+ },
+ "q6": {
+  "columns": [
+   "office_tz",
+   "bookings",
+   "off_hours",
+   "off_hours_pct"
+  ],
+  "rows": [
+   [
+    "America/New_York",
+    1,
+    1,
+    100.0
+   ],
+   [
+    "Asia/Seoul",
+    2,
+    2,
+    100.0
+   ],
+   [
+    "Asia/Tokyo",
+    2,
+    1,
+    50.0
+   ],
+   [
+    "Europe/London",
+    4,
+    2,
+    50.0
+   ]
+  ]
+ },
+ "q7": {
+  "columns": [
+   "device",
+   "sessions",
+   "median_seconds"
+  ],
+  "rows": [
+   [
+    "all",
+    4,
+    205.5
+   ],
+   [
+    "mobile",
+    2,
+    241.5
+   ],
+   [
+    "web",
+    2,
+    168.5
+   ]
+  ]
+ },
+ "q8": {
+  "columns": [
+   "segment",
+   "bookings",
+   "rebooked",
+   "rebook_pct"
+  ],
+  "rows": [
+   [
+    "同名",
+    5,
+    1,
+    20.0
+   ],
+   [
+    "其他",
+    5,
+    2,
+    40.0
+   ]
+  ]
+ },
+ "q9": {
+  "columns": [
+   "day",
+   "l7_users"
+  ],
+  "rows": [
+   [
+    "2026-11-01",
+    4
+   ],
+   [
+    "2026-11-02",
+    3
+   ],
+   [
+    "2026-11-03",
+    2
+   ],
+   [
+    "2026-11-04",
+    3
+   ],
+   [
+    "2026-11-05",
+    3
+   ],
+   [
+    "2026-11-06",
+    4
+   ],
+   [
+    "2026-11-07",
+    4
+   ]
+  ]
+ },
+ "q10": {
+  "columns": [
+   "arm",
+   "created_via",
+   "not_cancelled",
+   "released",
+   "ghost_pct"
+  ],
+  "rows": [
+   [
+    "control",
+    "form",
+    1,
+    1,
+    100.0
+   ],
+   [
+    "treatment",
+    "form",
+    1,
+    0,
+    0.0
+   ],
+   [
+    "treatment",
+    "nl",
+    2,
+    1,
+    50.0
+   ]
+  ]
+ }
+}

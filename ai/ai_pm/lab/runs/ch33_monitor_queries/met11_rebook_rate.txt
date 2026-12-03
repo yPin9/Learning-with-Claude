@@ -1,0 +1,5 @@
+period    arm        numerator  denominator  value  value_strict
+--------  ---------  ---------  -----------  -----  ------------
+baseline  all        319        6293         5.07   4.35        
+pilot     control    59         1046         5.64   5.07        
+pilot     treatment  33         898          3.67   3.34        

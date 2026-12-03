@@ -1,0 +1,8 @@
+{
+  "name": "aipm-lab",
+  "private": true,
+  "description": "ai/ai_pm lab 的 node 相依：只有 Ch 37 的 axe-core（由 scripts/axe_scan.py 注入 Playwright 頁面）",
+  "devDependencies": {
+    "axe-core": "4.14.1"
+  }
+}

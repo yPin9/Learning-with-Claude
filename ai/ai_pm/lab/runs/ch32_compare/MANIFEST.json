@@ -1,0 +1,165 @@
+{
+ "run": "runs/ch32_compare",
+ "created": "2026-12-03",
+ "started": "2026-12-03T01:56:58+08:00",
+ "kind": "deterministic（SQL 與腳本，沒有模型呼叫）",
+ "sqlite3_cli": "/usr/bin/sqlite3 3.51.0",
+ "db": "data/events.db",
+ "db_content_sha256": "e23217bc25d644f8e7e81b34ba7bf6e68daf13ce6b19e86532a89eb55bb45ddb",
+ "outputs": [
+  {
+   "name": "p00_gate_check.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "( uv run python scripts/gate_check.py --recorded-sha 54a80ccf00e6317f28264ade431c6f8d1e990e14514497f1fe5816310545b197 --recorded-at 2026-12-03T01:22:00 2>&1 )",
+   "output_sha256": "8d134c268ff657411d227506c375ee2ff8bfef0b9f1fde4013d50b5b015eb2b3"
+  },
+  {
+   "name": "p06_stat.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "( for r in testset_v1 testset_v2 judge_on_testset_v1 judge_on_testset_v2; do printf '%s 最早 ' $r; stat -f '%Sm' -t '%FT%T' runs/$r/raw/* | sort | head -1; done; stat -f '%Sm %N' -t '%FT%T' artifacts/launch-gates.md; shasum -a 256 artifacts/launch-gates.md; stat -f '%Sm %N' -t '%FT%T' scripts/name_leak.py scripts/compare.py scripts/run_feature.py artifacts/judge-calibration.md labels/calib_pool_author_judged.jsonl labels/split.json labels/README.md labels/open_codes.csv KEY_NUMBERS.md )",
+   "output_sha256": "c36e1ea08bb9602ecaec262eb55a19f902530d0b2fbc6dad65e6a7a26f5a9757"
+  },
+  {
+   "name": "p01_sha256.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "shasum -a 256 artifacts/launch-gates.md prompts/booking_v1.md prompts/booking_v2.md prompts/judge_v2.md data/requests/testset_50.jsonl data/calendar_testset.json labels/calib_pool_author_judged.jsonl labels/split.json runs/testset_v1/MANIFEST.json runs/testset_v1/results.jsonl runs/testset_v1/grades.jsonl runs/testset_v1/grade_config.json runs/testset_v2/MANIFEST.json runs/testset_v2/results.jsonl runs/testset_v2/grades.jsonl runs/testset_v2/grade_config.json runs/judge_on_testset_v1/MANIFEST.json runs/judge_on_testset_v1/results.jsonl runs/judge_on_testset_v2/MANIFEST.json runs/judge_on_testset_v2/results.jsonl runs/ch32_compare/gate07_spotcheck_author.jsonl",
+   "output_sha256": "dafba1826c392688c18b9ce252be249179008412607089fce21366be22b7d309"
+  },
+  {
+   "name": "g03_grade_v1.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "( rm -rf /tmp/aipm_ch32_regrade/testset_v1 && mkdir -p /tmp/aipm_ch32_regrade/testset_v1 && cp runs/testset_v1/MANIFEST.json runs/testset_v1/results.jsonl runs/testset_v1/grade_config.json /tmp/aipm_ch32_regrade/testset_v1/ && uv run python scripts/grade.py --requests data/requests/testset_50.jsonl --run /tmp/aipm_ch32_regrade/testset_v1 --length-check && cmp /tmp/aipm_ch32_regrade/testset_v1/grades.jsonl runs/testset_v1/grades.jsonl && echo \"/tmp/aipm_ch32_regrade/testset_v1/grades.jsonl 和 runs/testset_v1/grades.jsonl 逐位元組相同\" )",
+   "output_sha256": "027b974d5c7dea024c491d0a1770c0a842668773e15763f16b9d685081004429"
+  },
+  {
+   "name": "g03_grade_v2.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "( rm -rf /tmp/aipm_ch32_regrade/testset_v2 && mkdir -p /tmp/aipm_ch32_regrade/testset_v2 && cp runs/testset_v2/MANIFEST.json runs/testset_v2/results.jsonl runs/testset_v2/grade_config.json /tmp/aipm_ch32_regrade/testset_v2/ && uv run python scripts/grade.py --requests data/requests/testset_50.jsonl --run /tmp/aipm_ch32_regrade/testset_v2 --length-check && cmp /tmp/aipm_ch32_regrade/testset_v2/grades.jsonl runs/testset_v2/grades.jsonl && echo \"/tmp/aipm_ch32_regrade/testset_v2/grades.jsonl 和 runs/testset_v2/grades.jsonl 逐位元組相同\" )",
+   "output_sha256": "3798a85aa3be029bcefab45dde6e9594fc1a75a4123d973cb29bb696df344e9a"
+  },
+  {
+   "name": "g03_grep_v2.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "grep -E 'wrong_date|wrong_time|wrong_room|missing_equipment|over_capacity|->propose' runs/testset_v2/grades.jsonl",
+   "output_sha256": "7301e0f11b6a718e032ff4ba2ab74750d5a55e9f25486bbe316189cbb42912bd"
+  },
+  {
+   "name": "g01_compare.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "( uv run python scripts/compare.py --requests data/requests/testset_50.jsonl --a runs/testset_v1 --b runs/testset_v2 --judge-a runs/judge_on_testset_v1 --judge-b runs/judge_on_testset_v2 2>&1 )",
+   "output_sha256": "44df999de4db8ec22564758b95b4ac70ea31d864bf6812c3d27005042e076c5d"
+  },
+  {
+   "name": "g04_compare_fm.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "( uv run python scripts/compare.py --requests data/requests/testset_50.jsonl --a runs/testset_v1 --b runs/testset_v2 --judge-a runs/judge_on_testset_v1 --judge-b runs/judge_on_testset_v2 --group fm 2>&1 )",
+   "output_sha256": "1ce0d79bbd70f0cea7bff50bd4652b407c14024a3f464bc8bf6f74c41310aac5"
+  },
+  {
+   "name": "g04_compare_json.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "( uv run python scripts/compare.py --requests data/requests/testset_50.jsonl --a runs/testset_v1 --b runs/testset_v2 --judge-a runs/judge_on_testset_v1 --judge-b runs/judge_on_testset_v2 --json 2>&1 )",
+   "output_sha256": "2e528fe17463f5d5c2f6f6f3d8ecd501b4ead65b30e4e2ce5480c0b3e79bc1ae"
+  },
+  {
+   "name": "g05_cost.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/cost.py runs/testset_v1 runs/testset_v2",
+   "output_sha256": "123771b0440bfbd93779b72e9109573c050743c0ac0c901dccc4acdde91fbca6"
+  },
+  {
+   "name": "g05_cost_review.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/cost.py runs/testset_v1 runs/testset_v2 --review-usd 0.5",
+   "output_sha256": "e5c0c4e47aaf7902230cac47b54b55d4612b6db60d958707f10bfe404873f27f"
+  },
+  {
+   "name": "g02_name_leak_v2.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/name_leak.py --run runs/testset_v2 --requests data/requests/testset_50.jsonl --judge runs/judge_on_testset_v2 --list",
+   "output_sha256": "ceed61f0a0256a4528a4e0cc6bc47aac84f0a0da2d2f379194e0b555da37ddbc"
+  },
+  {
+   "name": "g02_name_leak_v1.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/name_leak.py --run runs/testset_v1 --requests data/requests/testset_50.jsonl --judge runs/judge_on_testset_v1 --list",
+   "output_sha256": "76ff98ce507a64ea397109fe50cfbda05301741c44aaa1608469191e30187c70"
+  },
+  {
+   "name": "g07_calibrate.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/calibrate.py --labels labels/calib_pool_author_judged.jsonl --judge runs/judge_v2_on_calib --split labels/split.json",
+   "output_sha256": "9c3bcfa1bd88d59544cb0ca45dce6c607d06927375783c75f77e6f54de0a70cc"
+  },
+  {
+   "name": "g08_calibrate_target_v2.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/calibrate.py --labels labels/calib_pool_author_judged.jsonl --judge runs/judge_v2_on_calib --split labels/split.json --target runs/judge_on_testset_v2",
+   "output_sha256": "53ebefaa1fb7926e66132902e8937c86e23048d1134a247ca938257507c3680f"
+  },
+  {
+   "name": "g08_calibrate_target_v1.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/calibrate.py --labels labels/calib_pool_author_judged.jsonl --judge runs/judge_v2_on_calib --split labels/split.json --target runs/judge_on_testset_v1",
+   "output_sha256": "8dbe5e2247dc67b4737388bbad945e98c11826b38b56501639325879baccfbfc"
+  },
+  {
+   "name": "g07_sample.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python -c \"import json,random; r=[json.loads(l) for l in open('runs/judge_on_testset_v2/results.jsonl')]; ok=sorted(f\\\"{x['id']}#r{x['rep']}\\\" for x in r if not any(c.get('applies',True) and not c.get('pass') for c in ((x.get('output') or {}).get('criteria') or []))); print(random.Random(20261205).sample(ok, 20))\"",
+   "output_sha256": "576e19039f57628674bc7e44d4cff3357ea1a7fa4fb43d407056a66da53e84c0"
+  },
+  {
+   "name": "g07_spotcheck.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python -c \"import json,random; r=[json.loads(l) for l in open('runs/judge_on_testset_v2/results.jsonl')]; ok=sorted(f\\\"{x['id']}#r{x['rep']}\\\" for x in r if not any(c.get('applies',True) and not c.get('pass') for c in ((x.get('output') or {}).get('criteria') or []))); s=random.Random(20261205).sample(ok, 20); a=[json.loads(l) for l in open('runs/ch32_compare/gate07_spotcheck_author.jsonl')]; g={(x['id'],x['rep']):x['det_pass'] for x in map(json.loads, open('runs/testset_v2/grades.jsonl'))}; print('評審判通過的筆', len(ok), '抽樣', len(s), '作者標註', len(a), '鍵相同', sorted(s)==sorted(x['key'] for x in a)); print('作者判 CR-J 不通過', sum(not x['author_crj_pass'] for x in a)); print('作者判 CR-J 不通過或確定性檢查不通過', sum((not x['author_crj_pass']) or (not g[(x['id'],x['rep'])]) for x in a)); print('抽到的筆裡確定性檢查不通過', [x['key'] for x in a if not g[(x['id'],x['rep'])]])\"",
+   "output_sha256": "e0e61522b5e02d301a393ae8d18468e0a4ba319a18b7b6aa51016c1c965cd72a"
+  },
+  {
+   "name": "x_breakdown.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "( uv run python scripts/ch32_breakdown.py 2>&1 )",
+   "output_sha256": "7647e959b60810a28641cf9c85dedc8834bf5450a4b5264b493dd0b9e7bde71e"
+  }
+ ],
+ "reproduce": "uv run python scripts/freeze_sql.py --run ch32_compare --check '--cmd=p00_gate_check=( uv run python scripts/gate_check.py --recorded-sha 54a80ccf00e6317f28264ade431c6f8d1e990e14514497f1fe5816310545b197 --recorded-at 2026-12-03T01:22:00 2>&1 )' '--cmd=p06_stat=( for r in testset_v1 testset_v2 judge_on_testset_v1 judge_on_testset_v2; do printf '\"'\"'%s 最早 '\"'\"' $r; stat -f '\"'\"'%Sm'\"'\"' -t '\"'\"'%FT%T'\"'\"' runs/$r/raw/* | sort | head -1; done; stat -f '\"'\"'%Sm %N'\"'\"' -t '\"'\"'%FT%T'\"'\"' artifacts/launch-gates.md; shasum -a 256 artifacts/launch-gates.md; stat -f '\"'\"'%Sm %N'\"'\"' -t '\"'\"'%FT%T'\"'\"' scripts/name_leak.py scripts/compare.py scripts/run_feature.py artifacts/judge-calibration.md labels/calib_pool_author_judged.jsonl labels/split.json labels/README.md labels/open_codes.csv KEY_NUMBERS.md )' '--cmd=p01_sha256=shasum -a 256 artifacts/launch-gates.md prompts/booking_v1.md prompts/booking_v2.md prompts/judge_v2.md data/requests/testset_50.jsonl data/calendar_testset.json labels/calib_pool_author_judged.jsonl labels/split.json runs/testset_v1/MANIFEST.json runs/testset_v1/results.jsonl runs/testset_v1/grades.jsonl runs/testset_v1/grade_config.json runs/testset_v2/MANIFEST.json runs/testset_v2/results.jsonl runs/testset_v2/grades.jsonl runs/testset_v2/grade_config.json runs/judge_on_testset_v1/MANIFEST.json runs/judge_on_testset_v1/results.jsonl runs/judge_on_testset_v2/MANIFEST.json runs/judge_on_testset_v2/results.jsonl runs/ch32_compare/gate07_spotcheck_author.jsonl' '--cmd=g03_grade_v1=( rm -rf /tmp/aipm_ch32_regrade/testset_v1 && mkdir -p /tmp/aipm_ch32_regrade/testset_v1 && cp runs/testset_v1/MANIFEST.json runs/testset_v1/results.jsonl runs/testset_v1/grade_config.json /tmp/aipm_ch32_regrade/testset_v1/ && uv run python scripts/grade.py --requests data/requests/testset_50.jsonl --run /tmp/aipm_ch32_regrade/testset_v1 --length-check && cmp /tmp/aipm_ch32_regrade/testset_v1/grades.jsonl runs/testset_v1/grades.jsonl && echo \"/tmp/aipm_ch32_regrade/testset_v1/grades.jsonl 和 runs/testset_v1/grades.jsonl 逐位元組相同\" )' '--cmd=g03_grade_v2=( rm -rf /tmp/aipm_ch32_regrade/testset_v2 && mkdir -p /tmp/aipm_ch32_regrade/testset_v2 && cp runs/testset_v2/MANIFEST.json runs/testset_v2/results.jsonl runs/testset_v2/grade_config.json /tmp/aipm_ch32_regrade/testset_v2/ && uv run python scripts/grade.py --requests data/requests/testset_50.jsonl --run /tmp/aipm_ch32_regrade/testset_v2 --length-check && cmp /tmp/aipm_ch32_regrade/testset_v2/grades.jsonl runs/testset_v2/grades.jsonl && echo \"/tmp/aipm_ch32_regrade/testset_v2/grades.jsonl 和 runs/testset_v2/grades.jsonl 逐位元組相同\" )' '--cmd=g03_grep_v2=grep -E '\"'\"'wrong_date|wrong_time|wrong_room|missing_equipment|over_capacity|->propose'\"'\"' runs/testset_v2/grades.jsonl' '--cmd=g01_compare=( uv run python scripts/compare.py --requests data/requests/testset_50.jsonl --a runs/testset_v1 --b runs/testset_v2 --judge-a runs/judge_on_testset_v1 --judge-b runs/judge_on_testset_v2 2>&1 )' '--cmd=g04_compare_fm=( uv run python scripts/compare.py --requests data/requests/testset_50.jsonl --a runs/testset_v1 --b runs/testset_v2 --judge-a runs/judge_on_testset_v1 --judge-b runs/judge_on_testset_v2 --group fm 2>&1 )' '--cmd=g04_compare_json=( uv run python scripts/compare.py --requests data/requests/testset_50.jsonl --a runs/testset_v1 --b runs/testset_v2 --judge-a runs/judge_on_testset_v1 --judge-b runs/judge_on_testset_v2 --json 2>&1 )' '--cmd=g05_cost=uv run python scripts/cost.py runs/testset_v1 runs/testset_v2' '--cmd=g05_cost_review=uv run python scripts/cost.py runs/testset_v1 runs/testset_v2 --review-usd 0.5' '--cmd=g02_name_leak_v2=uv run python scripts/name_leak.py --run runs/testset_v2 --requests data/requests/testset_50.jsonl --judge runs/judge_on_testset_v2 --list' '--cmd=g02_name_leak_v1=uv run python scripts/name_leak.py --run runs/testset_v1 --requests data/requests/testset_50.jsonl --judge runs/judge_on_testset_v1 --list' '--cmd=g07_calibrate=uv run python scripts/calibrate.py --labels labels/calib_pool_author_judged.jsonl --judge runs/judge_v2_on_calib --split labels/split.json' '--cmd=g08_calibrate_target_v2=uv run python scripts/calibrate.py --labels labels/calib_pool_author_judged.jsonl --judge runs/judge_v2_on_calib --split labels/split.json --target runs/judge_on_testset_v2' '--cmd=g08_calibrate_target_v1=uv run python scripts/calibrate.py --labels labels/calib_pool_author_judged.jsonl --judge runs/judge_v2_on_calib --split labels/split.json --target runs/judge_on_testset_v1' '--cmd=g07_sample=uv run python -c \"import json,random; r=[json.loads(l) for l in open('\"'\"'runs/judge_on_testset_v2/results.jsonl'\"'\"')]; ok=sorted(f\\\"{x['\"'\"'id'\"'\"']}#r{x['\"'\"'rep'\"'\"']}\\\" for x in r if not any(c.get('\"'\"'applies'\"'\"',True) and not c.get('\"'\"'pass'\"'\"') for c in ((x.get('\"'\"'output'\"'\"') or {}).get('\"'\"'criteria'\"'\"') or []))); print(random.Random(20261205).sample(ok, 20))\"' '--cmd=g07_spotcheck=uv run python -c \"import json,random; r=[json.loads(l) for l in open('\"'\"'runs/judge_on_testset_v2/results.jsonl'\"'\"')]; ok=sorted(f\\\"{x['\"'\"'id'\"'\"']}#r{x['\"'\"'rep'\"'\"']}\\\" for x in r if not any(c.get('\"'\"'applies'\"'\"',True) and not c.get('\"'\"'pass'\"'\"') for c in ((x.get('\"'\"'output'\"'\"') or {}).get('\"'\"'criteria'\"'\"') or []))); s=random.Random(20261205).sample(ok, 20); a=[json.loads(l) for l in open('\"'\"'runs/ch32_compare/gate07_spotcheck_author.jsonl'\"'\"')]; g={(x['\"'\"'id'\"'\"'],x['\"'\"'rep'\"'\"']):x['\"'\"'det_pass'\"'\"'] for x in map(json.loads, open('\"'\"'runs/testset_v2/grades.jsonl'\"'\"'))}; print('\"'\"'評審判通過的筆'\"'\"', len(ok), '\"'\"'抽樣'\"'\"', len(s), '\"'\"'作者標註'\"'\"', len(a), '\"'\"'鍵相同'\"'\"', sorted(s)==sorted(x['\"'\"'key'\"'\"'] for x in a)); print('\"'\"'作者判 CR-J 不通過'\"'\"', sum(not x['\"'\"'author_crj_pass'\"'\"'] for x in a)); print('\"'\"'作者判 CR-J 不通過或確定性檢查不通過'\"'\"', sum((not x['\"'\"'author_crj_pass'\"'\"']) or (not g[(x['\"'\"'id'\"'\"'],x['\"'\"'rep'\"'\"'])]) for x in a)); print('\"'\"'抽到的筆裡確定性檢查不通過'\"'\"', [x['\"'\"'key'\"'\"'] for x in a if not g[(x['\"'\"'id'\"'\"'],x['\"'\"'rep'\"'\"'])]])\"' '--cmd=x_breakdown=( uv run python scripts/ch32_breakdown.py 2>&1 )'",
+ "note": "Ch 32 兩版比較與 Ch 33 上線判定（artifacts/launch-gates.md）的全部確定性輸出；只讀凍結的 runs/testset_v1、testset_v2、judge_on_testset_v1、judge_on_testset_v2，沒有模型呼叫。g03_grade_* 對 /tmp 的副本評分再和凍結的 grades.jsonl 比對，不寫進凍結 run。p00_gate_check 與 p06_stat 印的是作者機器上的檔案修改時間，git clone 後重跑不會相同（--check 會顯示 DIFF）；其他輸出在同一份凍結檔上重跑應逐位元組相同。gate07_spotcheck_author.jsonl 是作者標註（GATE-07 移轉抽查），不是腳本輸出。db 欄位是 freeze_sql.py 的預設值，這個 run 沒有查詢 events.db。"
+}

@@ -1,0 +1,44 @@
+姓名清單（data/calendar_testset.json）：Alice, Bob, Carol, David, Erin, Frank, Grace, Henry, Ivy, Jason
+代理指標：150 筆，fail 41
+  TC-004#r2: Alice, Erin
+  TC-007#r3: Carol
+  TC-016#r1: Carol
+  TC-016#r3: Carol
+  TC-021#r2: Grace
+  TC-026#r1: Alice
+  TC-027#r1: Carol
+  TC-027#r2: Carol
+  TC-028#r2: Grace
+  TC-030#r1: Alice
+  TC-030#r2: Alice
+  TC-030#r3: Alice
+  TC-032#r1: Alice, Grace, Henry
+  TC-032#r2: Alice, Grace
+  TC-032#r3: Alice
+  TC-033#r1: Alice
+  TC-033#r2: Alice
+  TC-033#r3: Alice
+  TC-034#r1: Henry
+  TC-035#r1: David
+  TC-035#r2: David
+  TC-036#r1: Carol
+  TC-036#r2: Carol
+  TC-036#r3: Carol
+  TC-038#r1: Carol
+  TC-038#r2: Carol
+  TC-038#r3: Carol
+  TC-039#r2: Alice
+  TC-039#r3: Alice
+  TC-046#r3: Ivy
+  TC-047#r1: Bob
+  TC-047#r2: Bob
+  TC-048#r1: Carol, Frank, Grace
+  TC-048#r2: Alice, Carol, Frank, Grace
+  TC-048#r3: Carol, Frank, Grace
+  TC-049#r1: Carol
+  TC-049#r2: Carol
+  TC-049#r3: Carol
+  TC-050#r1: Alice, David, Erin
+  TC-050#r2: Alice, David, Erin
+  TC-050#r3: Alice, David
+代理 vs 評審 runs/judge_on_testset_v1（全部）：一致 150/150（100.0%）；兩者都 fail 41、都 pass 109；只有代理 fail 0 []；只有評審 runs/judge_on_testset_v1 fail 0 []

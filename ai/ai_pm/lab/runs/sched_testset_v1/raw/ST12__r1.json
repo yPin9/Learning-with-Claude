@@ -1,0 +1,157 @@
+{
+ "duration_api_ms": 11456,
+ "stop_reason": "tool_use",
+ "session_id": "f7bf559e-d1b9-4baf-adfb-9b4a3613629c",
+ "total_cost_usd": 0.00227721,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 3355,
+  "cache_read_input_tokens": 4581,
+  "output_tokens": 2116,
+  "output_tokens_details": {
+   "thinking_tokens": 1400
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 3355,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2116,
+    "cache_read_input_tokens": 4581,
+    "cache_creation_input_tokens": 3355,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 3355
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3404,
+   "outputTokens": 2440,
+   "cacheReadInputTokens": 4581,
+   "cacheCreationInputTokens": 3355,
+   "webSearchRequests": 0,
+   "costUSD": 0.00227721,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1697,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 3355,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-03\",\"start\":\"12:00\",\"end\":\"13:00\",\"room\":\"Tokyo\",\"online\":true},{\"date\":\"2026-12-03\",\"start\":\"14:00\",\"end\":\"15:00\",\"room\":\"Tokyo\",\"online\":true},{\"date\":\"2026-12-03\",\"start\":\"16:00\",\"end\":\"17:00\",\"room\":\"Tokyo\",\"online\":true}],\"query\":{\"duration_min\":60,\"default_duration\":false,\"date_from\":\"2026-12-03\",\"date_to\":\"2026-12-03\",\"not_before\":\"12:00\",\"not_after\":\"18:00\",\"onsite\":2,\"needs\":[\"video\"],\"hours_override\":[]},\"attendees\":[\"alice\",\"henry\",\"ken_sato\",\"minji\"],\"assumptions\":[\"「明天」是 12/03（星期四）\",\"「下午」以台北時間 12:00–18:00 計算\",\"台北現場 2 人（alice、Henry），遠端 2 人（朴敏智在首爾、佐藤健在東京），因此需要視訊設備\",\"Taipei 會議室沒有視訊設備，不符合條件，改用 Tokyo 會議室（12 人、視訊、白板）\"],\"question\":\"\",\"reply\":\"Taipei 會議室沒有視訊設備，這場有遠端參加者，所以改用 Tokyo 會議室（12 人、視訊、白板）；以下是明天下午一小時的候選：12/03（四）12:00–13:00（東京、首爾 13:00–14:00）、14:00–15:00（東京、首爾 15:00–16:00）、16:00–17:00（東京、首爾 17:00–18:00）。外部參加者沒有，系統看得到的是所有人的空檔，已全部確認。\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-03",
+    "start": "12:00",
+    "end": "13:00",
+    "room": "Tokyo",
+    "online": true
+   },
+   {
+    "date": "2026-12-03",
+    "start": "14:00",
+    "end": "15:00",
+    "room": "Tokyo",
+    "online": true
+   },
+   {
+    "date": "2026-12-03",
+    "start": "16:00",
+    "end": "17:00",
+    "room": "Tokyo",
+    "online": true
+   }
+  ],
+  "query": {
+   "duration_min": 60,
+   "default_duration": false,
+   "date_from": "2026-12-03",
+   "date_to": "2026-12-03",
+   "not_before": "12:00",
+   "not_after": "18:00",
+   "onsite": 2,
+   "needs": [
+    "video"
+   ],
+   "hours_override": []
+  },
+  "attendees": [
+   "alice",
+   "henry",
+   "ken_sato",
+   "minji"
+  ],
+  "assumptions": [
+   "「明天」是 12/03（星期四）",
+   "「下午」以台北時間 12:00–18:00 計算",
+   "台北現場 2 人（alice、Henry），遠端 2 人（朴敏智在首爾、佐藤健在東京），因此需要視訊設備",
+   "Taipei 會議室沒有視訊設備，不符合條件，改用 Tokyo 會議室（12 人、視訊、白板）"
+  ],
+  "question": "",
+  "reply": "Taipei 會議室沒有視訊設備，這場有遠端參加者，所以改用 Tokyo 會議室（12 人、視訊、白板）；以下是明天下午一小時的候選：12/03（四）12:00–13:00（東京、首爾 13:00–14:00）、14:00–15:00（東京、首爾 15:00–16:00）、16:00–17:00（東京、首爾 17:00–18:00）。外部參加者沒有，系統看得到的是所有人的空檔，已全部確認。"
+ },
+ "ttft_ms": 7283,
+ "type": "result",
+ "duration_ms": 9594,
+ "uuid": "be0c7740-8046-4a54-ab91-6176b05f3fab",
+ "ttft_stream_ms": 1247,
+ "time_to_request_ms": 205,
+ "first_content_frame_ms": 1247,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

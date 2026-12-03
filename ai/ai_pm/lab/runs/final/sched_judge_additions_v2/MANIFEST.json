@@ -1,0 +1,30 @@
+{
+ "run": "runs/final/sched_judge_additions_v2",
+ "judged_run": "runs/final/sched_additions_v2",
+ "created": "2026-12-03",
+ "model": "claude-sonnet-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "judge_prompt": "prompts/sched_judge_v2.md",
+ "judge_prompt_sha": "193a4029f98c",
+ "criteria": [
+  "SCR-J1",
+  "SCR-J2",
+  "SCR-J4"
+ ],
+ "n": 12,
+ "n_ok": 12,
+ "n_error": 0,
+ "now_note": true,
+ "cli_injected_date": "2026-12-03",
+ "labels_sha256": {
+  "labels/final/pm_read_additions.jsonl": "d736a26c5c25b967db0cfaf396e9e4471eb1de49069e78b65ea71d125cabb7dc"
+ },
+ "purpose": "Final Project：評審 v2 判 scheduler_v2 × sched_final_additions 的全部 12 筆（PM 人讀在評審之前存檔）",
+ "context_mode": "candidates",
+ "context_builder": "scripts/sched_candidates.py",
+ "context_builder_sha": "3f1b1d3c25ce",
+ "directory": "data/scheduler/directory.json",
+ "freebusy": "data/scheduler/freebusy.json",
+ "requests": "data/requests/sched_final_additions.jsonl",
+ "requests_sha": "a76fe6d757bc"
+}

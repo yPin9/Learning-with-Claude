@@ -1,0 +1,156 @@
+{
+ "duration_api_ms": 10503,
+ "stop_reason": "tool_use",
+ "session_id": "11d5a7fe-d1bb-4853-81e0-a8df4baea80b",
+ "total_cost_usd": 0.0407578,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 7166,
+  "cache_read_input_tokens": 1334,
+  "output_tokens": 1111,
+  "output_tokens_details": {
+   "thinking_tokens": 512
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 7166,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1111,
+    "cache_read_input_tokens": 1334,
+    "cache_creation_input_tokens": 7166,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 7166
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 7234,
+   "outputTokens": 246,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0008464,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 229,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 1111,
+   "cacheReadInputTokens": 1334,
+   "cacheCreationInputTokens": 7166,
+   "webSearchRequests": 0,
+   "costUSD": 0.0399114,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 512,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 7166,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-07\",\"start\":\"10:00\",\"end\":\"10:30\",\"room\":\"Seoul\",\"online\":false},{\"date\":\"2026-12-08\",\"start\":\"10:00\",\"end\":\"10:30\",\"room\":\"Seoul\",\"online\":false},{\"date\":\"2026-12-09\",\"start\":\"14:00\",\"end\":\"14:30\",\"room\":\"Seoul\",\"online\":false}],\"attendees\":[\"alice\",\"david\"],\"assumptions\":[\"「David」只對應到陳志偉（david）\",\"「下週」指 12/07（一）到 12/11（五）\",\"你沒說要多久，「聊聊」先抓 30 分鐘\",\"你和 David 都在台北辦公室，所以訂實體會議室，不附線上連結；兩個人用 4 人的 Seoul 會議室就夠\"],\"reply\":\"我在下週找到三個你和 David（陳志偉）都有空、Seoul 會議室也沒人訂的時段。每個都是 30 分鐘，用台北時間：\\n\\n1. 12/07（一）10:00–10:30，Seoul 會議室\\n2. 12/08（二）10:00–10:30，Seoul 會議室\\n3. 12/09（三）14:00–14:30，Seoul 會議室\\n\\n你們兩位都在台北辦公室，所以不用換算當地時間，我也沒附線上連結。點其中一個我才會發邀請。要是想聊久一點（例如 1 小時）或想換時段，跟我說就行。\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-07",
+    "start": "10:00",
+    "end": "10:30",
+    "room": "Seoul",
+    "online": false
+   },
+   {
+    "date": "2026-12-08",
+    "start": "10:00",
+    "end": "10:30",
+    "room": "Seoul",
+    "online": false
+   },
+   {
+    "date": "2026-12-09",
+    "start": "14:00",
+    "end": "14:30",
+    "room": "Seoul",
+    "online": false
+   }
+  ],
+  "attendees": [
+   "alice",
+   "david"
+  ],
+  "assumptions": [
+   "「David」只對應到陳志偉（david）",
+   "「下週」指 12/07（一）到 12/11（五）",
+   "你沒說要多久，「聊聊」先抓 30 分鐘",
+   "你和 David 都在台北辦公室，所以訂實體會議室，不附線上連結；兩個人用 4 人的 Seoul 會議室就夠"
+  ],
+  "reply": "我在下週找到三個你和 David（陳志偉）都有空、Seoul 會議室也沒人訂的時段。每個都是 30 分鐘，用台北時間：\n\n1. 12/07（一）10:00–10:30，Seoul 會議室\n2. 12/08（二）10:00–10:30，Seoul 會議室\n3. 12/09（三）14:00–14:30，Seoul 會議室\n\n你們兩位都在台北辦公室，所以不用換算當地時間，我也沒附線上連結。點其中一個我才會發邀請。要是想聊久一點（例如 1 小時）或想換時段，跟我說就行。"
+ },
+ "ttft_ms": 5109,
+ "type": "result",
+ "duration_ms": 8898,
+ "uuid": "87ff85e6-7046-42ef-ad68-b5a32a053835",
+ "ttft_stream_ms": 909,
+ "time_to_request_ms": 407,
+ "first_content_frame_ms": 909,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

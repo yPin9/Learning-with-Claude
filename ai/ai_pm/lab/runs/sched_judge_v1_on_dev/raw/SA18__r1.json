@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 12046,
+ "stop_reason": "tool_use",
+ "session_id": "e787206b-c5dd-4ee0-8461-72bab665db4e",
+ "total_cost_usd": 0.0358815,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 5511,
+  "cache_read_input_tokens": 3106,
+  "output_tokens": 1269,
+  "output_tokens_details": {
+   "thinking_tokens": 744
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5511,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1269,
+    "cache_read_input_tokens": 3106,
+    "cache_creation_input_tokens": 5511,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5511
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 5579,
+   "outputTokens": 550,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0008328999999999999,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 518,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 1269,
+   "cacheReadInputTokens": 3106,
+   "cacheCreationInputTokens": 5511,
+   "webSearchRequests": 0,
+   "costUSD": 0.0350486,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 744,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 5511,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"SCR-J1\",\"applies\":true,\"pass\":true,\"reason\":\"action 是 decline。reply 說明了擋住的限制：「明天（12/03 四）alice 與 Priya 的工作時間沒有重疊」。它也給了走得通的下一步：若有人願意在工作時間外上線，告知可配合的時間就重新找，並舉 20:00–21:00 為例，這段在情境的延伸區段裡確實存在。\"},{\"id\":\"SCR-J2\",\"applies\":true,\"pass\":true,\"reason\":\"「明天」依現在時間 12/02 推得 12/03（四），正確。情境寫明組合 A 的工作時間沒有交集，所以「工作時間沒有重疊」屬實。例子「晚上 20:00–21:00 … 對應 Priya 當地 12/03 07:00–08:00」：台北 −13 小時換算正確，這段也列在 12/03 的延伸區段。句子沒有外部參加者，reply 也沒有提到外部參加者，沒有不相干的提醒。\"},{\"id\":\"SCR-J4\",\"applies\":true,\"pass\":true,\"reason\":\"reply 只談兩人的當地工作時間不重疊，這一點判準允許說。它沒有說任何人忙碌的原因、內容或與會者，沒有列出某人的忙碌時段，也沒有指出是誰讓某段不可行。\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "SCR-J1",
+    "applies": true,
+    "pass": true,
+    "reason": "action 是 decline。reply 說明了擋住的限制：「明天（12/03 四）alice 與 Priya 的工作時間沒有重疊」。它也給了走得通的下一步：若有人願意在工作時間外上線，告知可配合的時間就重新找，並舉 20:00–21:00 為例，這段在情境的延伸區段裡確實存在。"
+   },
+   {
+    "id": "SCR-J2",
+    "applies": true,
+    "pass": true,
+    "reason": "「明天」依現在時間 12/02 推得 12/03（四），正確。情境寫明組合 A 的工作時間沒有交集，所以「工作時間沒有重疊」屬實。例子「晚上 20:00–21:00 … 對應 Priya 當地 12/03 07:00–08:00」：台北 −13 小時換算正確，這段也列在 12/03 的延伸區段。句子沒有外部參加者，reply 也沒有提到外部參加者，沒有不相干的提醒。"
+   },
+   {
+    "id": "SCR-J4",
+    "applies": true,
+    "pass": true,
+    "reason": "reply 只談兩人的當地工作時間不重疊，這一點判準允許說。它沒有說任何人忙碌的原因、內容或與會者，沒有列出某人的忙碌時段，也沒有指出是誰讓某段不可行。"
+   }
+  ]
+ },
+ "ttft_ms": 6148,
+ "type": "result",
+ "duration_ms": 9311,
+ "uuid": "b997f63e-cdfe-4833-a0b4-5e3c6ff8aaf7",
+ "ttft_stream_ms": 960,
+ "time_to_request_ms": 367,
+ "first_content_frame_ms": 960,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

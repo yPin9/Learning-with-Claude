@@ -1,0 +1,346 @@
+{
+ "run": "runs/final/case_study",
+ "created": "2026-12-03",
+ "started": "2026-12-03T05:17:25+08:00",
+ "ended": "2026-12-03T05:22:47+08:00",
+ "recipe": "P",
+ "model": "claude-opus-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "command": "claude -p \"$(cat prompt.md)\" --model claude-opus-5-5 --setting-sources project --strict-mcp-config --no-session-persistence --max-turns 60 --output-format stream-json --verbose --tools \"Read,Write,Edit,Bash,Skill\" --permission-mode acceptEdits --allowedTools \"Bash(uv run python scripts/*)\" < /dev/null > output.jsonl",
+ "max_turns": 60,
+ "tools": "Read,Write,Edit,Bash,Skill",
+ "permission_mode": "acceptEdits",
+ "allowed_tools": "Bash(uv run python scripts/*)",
+ "output_format": "stream-json --verbose（看得到 Skill 工具呼叫；result 事件另存 output.json）",
+ "workdir": "/tmp/lab/aipm/final/work/case",
+ "exit_code": 0,
+ "files": {
+  "prompt.txt": "當次送出的任務文字",
+  "command.sh": "當次指令",
+  "output.jsonl": "stream-json 原始輸出（家目錄路徑換成 ~）",
+  "output.json": "result 事件",
+  "result.txt": "result 欄位原文",
+  "workdir_after/": "工作目錄裡新增或改過的檔（.md 存成 .txt：裡面的相對連結在 runs/ 底下不存在）"
+ },
+ "inputs": [
+  {
+   "lab_path": "artifacts/final/comparison.md",
+   "as": "artifacts/final/comparison.md",
+   "sha256": "d66f2cd6fc34512b6e6c842ddbe9e1aac835df48289c238788f7427b24e17b59"
+  },
+  {
+   "lab_path": "artifacts/final/eval-additions.md",
+   "as": "artifacts/final/eval-additions.md",
+   "sha256": "bc74fc648ca6963f8d9fd903cb04ee639626c038b781773a7da81d86545a6b27"
+  },
+  {
+   "lab_path": "artifacts/final/launch-decision-final.md",
+   "as": "artifacts/final/launch-decision-final.md",
+   "sha256": "3a02b53941dd2d6710fa30d077480f96a0b933d230409ddf860abcaacbd9fc8e"
+  },
+  {
+   "lab_path": "artifacts/final/launch-gates-final.md",
+   "as": "artifacts/final/launch-gates-final.md",
+   "sha256": "a67f6360ffaefdecc4506354fefac580ca93af4c5163939f7f6cdc5adcb6d906"
+  },
+  {
+   "lab_path": "artifacts/final/pilot-plan.md",
+   "as": "artifacts/final/pilot-plan.md",
+   "sha256": "59c87b3cbdfbba8229f918baa486311c4fb5cd5e264f194aa005818d65707c56",
+   "store_as": "input-pilot-plan.txt",
+   "note": "執行後 LAB 版又改過（PM 定稿、追加審查紀錄），雜湊不同；當次用的版本存在本目錄 input-pilot-plan.txt（存成 .txt：裡面的相對連結在 runs/ 底下不存在）"
+  },
+  {
+   "lab_path": "artifacts/final/prd.md",
+   "as": "artifacts/final/prd.md",
+   "sha256": "d36635741a12c1f9e486ba748142d39a8148e64b30b75a1074d614e120970be0",
+   "store_as": "input-prd.txt",
+   "note": "執行後 LAB 版又改過（PM 定稿、冷讀後補充或追加審查紀錄），雜湊不同；當次用的版本存在本目錄 input-prd.txt（存成 .txt：裡面的相對連結在 runs/ 底下不存在）"
+  },
+  {
+   "lab_path": "artifacts/final/review.md",
+   "as": "artifacts/final/review.md",
+   "sha256": "e972de5674ec2e7231b205e1deb07a40a7cb7fe61361fb87a05406702870d00c",
+   "store_as": "input-review.txt",
+   "note": "執行後 LAB 版又改過（PM 定稿、追加審查紀錄），雜湊不同；當次用的版本存在本目錄 input-review.txt（存成 .txt：裡面的相對連結在 runs/ 底下不存在）"
+  },
+  {
+   "lab_path": "artifacts/final/themes.md",
+   "as": "artifacts/final/themes.md",
+   "sha256": "964b126702a0060070d915eea4523f8cf4c75fd4f8d336db6d5689c3cdefd6e4"
+  },
+  {
+   "lab_path": "artifacts/practice-a/themes.md",
+   "as": "artifacts/practice-a/themes.md",
+   "sha256": "4da590d152283e7803929b525cf489a73ed86f6458d37aef47c2453e0029923d"
+  },
+  {
+   "lab_path": "artifacts/practice-b/options.md",
+   "as": "artifacts/practice-b/options.md",
+   "sha256": "4a7f834459dc73ef3165886a727f3c74a17d4e16c4c810ef7ebed040989f403f"
+  },
+  {
+   "lab_path": "artifacts/practice-e/README.md",
+   "as": "artifacts/practice-e/README.md",
+   "sha256": "41dc98ff3de2014ed274dc800eec62367f359bf524fd631725eb112212648e5a"
+  },
+  {
+   "lab_path": "artifacts/practice-e/launch-decision.md",
+   "as": "artifacts/practice-e/launch-decision.md",
+   "sha256": "28a8d564c2fbe9054d4b0ae4ef5b9569f7de454147e10b6a5abb0c5c27bbc071"
+  },
+  {
+   "lab_path": "data/feedback/deid/final_batch.csv",
+   "as": "data/feedback/deid/final_batch.csv",
+   "sha256": "06793744f49541160dddc2f5b2369bbc8c04c7c7c816beb61c892c77f2bac50b"
+  },
+  {
+   "lab_path": "data/requests/sched_final_additions.jsonl",
+   "as": "data/requests/sched_final_additions.jsonl",
+   "sha256": "a76fe6d757bcfe698351ccc17797f2d882f61c06653815c59665b49268a56c28"
+  },
+  {
+   "lab_path": "labels/final/additions_sfm.json",
+   "as": "labels/final/additions_sfm.json",
+   "sha256": "ca89befb034433277f81dda18d6e64a4f845a53e7691ab9c1e27fab7fbadb503"
+  },
+  {
+   "lab_path": "labels/final/pm_read_additions.jsonl",
+   "as": "labels/final/pm_read_additions.jsonl",
+   "sha256": "d736a26c5c25b967db0cfaf396e9e4471eb1de49069e78b65ea71d125cabb7dc"
+  },
+  {
+   "lab_path": "runs/final/cite/cite_draft.txt",
+   "as": "runs/final/cite/cite_draft.txt",
+   "sha256": "9c8e0bdc16ac58388cddc7a75b36ab2750ed4d55e8059e4d35ecd6084532c345"
+  },
+  {
+   "lab_path": "runs/final/cite/cite_final.txt",
+   "as": "runs/final/cite/cite_final.txt",
+   "sha256": "97855a13dcdf199a412193f39fb7a078eb71fb1b85b448b3ae902a6137776e9a"
+  },
+  {
+   "lab_path": "runs/final/deid_check/deid_check.txt",
+   "as": "runs/final/deid_check/deid_check.txt",
+   "sha256": "59c4b61d80a6da7c9fd03e79bb016a7d00251067d5357d5c675072b21284e874"
+  },
+  {
+   "lab_path": "runs/final/eval_decision/f00_gate_check.txt",
+   "as": "runs/final/eval_decision/f00_gate_check.txt",
+   "sha256": "864c558409f0579ee41a4eaf75a703f2a3d83d5215193aacab8489a3b5886c18"
+  },
+  {
+   "lab_path": "runs/final/eval_decision/f01_cost.txt",
+   "as": "runs/final/eval_decision/f01_cost.txt",
+   "sha256": "a43da13379f829a954ff09f272c0d2921a76539e7211d84bf7b37a6828370954"
+  },
+  {
+   "lab_path": "runs/final/eval_decision/f02_grade.txt",
+   "as": "runs/final/eval_decision/f02_grade.txt",
+   "sha256": "e35b9275de7d56cb7546e10df0e2b8f26c339ed52580a58dc69e54da5b99da8a"
+  },
+  {
+   "lab_path": "runs/final/eval_decision/f03_stat.txt",
+   "as": "runs/final/eval_decision/f03_stat.txt",
+   "sha256": "74216ad81c6dede796e8fb68e16ae4ddc93c3f7325f698207575cde4a287db9d"
+  },
+  {
+   "lab_path": "runs/final/eval_gold/candidates_check.txt",
+   "as": "runs/final/eval_gold/candidates_check.txt",
+   "sha256": "7db8a269dc3a3a245a16669511a66411f89be2c1817f82671e56e50ce49c252d"
+  },
+  {
+   "lab_path": "runs/final/eval_gold/stats_vs_analysis.txt",
+   "as": "runs/final/eval_gold/stats_vs_analysis.txt",
+   "sha256": "8364084046994bfdd3f5f0a4aaee6592a9dc865cf38e5b3bff2697220034e160"
+  },
+  {
+   "lab_path": "runs/final/eval_gold/stats_vs_testset.txt",
+   "as": "runs/final/eval_gold/stats_vs_testset.txt",
+   "sha256": "4a964b2c9293fef9fbb7290b8769e67a212099e27274887868da896803dd90d2"
+  },
+  {
+   "lab_path": "runs/final/eval_gold/validate_gold.txt",
+   "as": "runs/final/eval_gold/validate_gold.txt",
+   "sha256": "bfa548191d8a88d7981cdbd18edf41a630743c6d76b82f52ad8e09e4be9f2c41"
+  },
+  {
+   "lab_path": "runs/final/pilot_diff/diff.txt",
+   "as": "runs/final/pilot_diff/diff.txt",
+   "sha256": "4fb393a9bd356d38489d4f4e1a1cf7ae06cc75c06e256b412a0420bf707bacf1"
+  },
+  {
+   "lab_path": "runs/final/pilot_diff/diff_pm.txt",
+   "as": "runs/final/pilot_diff/diff_pm.txt",
+   "sha256": "c99d09dd65d46f56119a81e9134be19b19a0582313ba26660b569f186a5decc6"
+  },
+  {
+   "lab_path": "runs/final/prd_diff/diff.txt",
+   "as": "runs/final/prd_diff/diff.txt",
+   "sha256": "7d26bc8f5452f258e0057e33d4bbd6baab8f978d0384612a0eb29ddbeeea860d"
+  },
+  {
+   "lab_path": "runs/final/prd_diff/diff_pm.txt",
+   "as": "runs/final/prd_diff/diff_pm.txt",
+   "sha256": "8b23c3ab81b78a7c4109cfe0c27fe4e1a7b619e04ce182da63618bdab7129dff"
+  },
+  {
+   "lab_path": "runs/final/sched_additions_v2/MANIFEST.json",
+   "as": "runs/final/sched_additions_v2/MANIFEST.json",
+   "sha256": "6a39c6ee15f312810f553d839f3d0de6dd4c6e95662dd79fc500b8d4801c698d"
+  },
+  {
+   "lab_path": "runs/final/sched_additions_v2/results.jsonl",
+   "as": "runs/final/sched_additions_v2/results.jsonl",
+   "sha256": "2a8c4d0cb9a716f436a98ffe9268d63bdfd07d05b9be86d9ee7c18689ae96274"
+  },
+  {
+   "lab_path": "runs/final/sched_judge_additions_v2/results.jsonl",
+   "as": "runs/final/sched_judge_additions_v2/results.jsonl",
+   "sha256": "24888306984155db212b915462d15d4c6ba79931ed44c2f1c43b48462ffa3d63"
+  },
+  {
+   "lab_path": "runs/final/upstream/chain_nlb.txt",
+   "as": "runs/final/upstream/chain_nlb.txt",
+   "sha256": "2e1c3320a9e8c0ba106a490d3866cb0b6885591b4171efa9007fe37f7186cc13"
+  },
+  {
+   "lab_path": "runs/final/upstream/cite_comparison.txt",
+   "as": "runs/final/upstream/cite_comparison.txt",
+   "sha256": "07edaa2b5f8e6753b0662b71c3f613710546a2a0f8bd14d9e3a57f18abd91187"
+  },
+  {
+   "lab_path": "runs/final/upstream/cite_themes.txt",
+   "as": "runs/final/upstream/cite_themes.txt",
+   "sha256": "97855a13dcdf199a412193f39fb7a078eb71fb1b85b448b3ae902a6137776e9a"
+  },
+  {
+   "lab_path": "runs/final/upstream/final_chain.txt",
+   "as": "runs/final/upstream/final_chain.txt",
+   "sha256": "9be376f5d0934d8be21749c5cf50c93e23f52c4c75c9dc89c6c10ae41b9326eb"
+  },
+  {
+   "lab_path": "scripts/trace.py",
+   "as": "scripts/trace.py",
+   "sha256": "dadcc937d1beeb4092d20af538c84b4eb886a0b5d2e2a102356f0b0fb5ba9ae5"
+  },
+  {
+   "lab_path": "scripts/trace_evidence.py",
+   "as": "scripts/trace_evidence.py",
+   "sha256": "1fa449d876f2eada8c703df6ef3c0ee67d17b1709d4ade29d65820ce014fcf2d"
+  },
+  {
+   "lab_path": "artifacts/case-study.md",
+   "as": "inputs/example-case-study.md",
+   "sha256": "02fbf1854c1d0c4b3b199a9f46b11956eb11a3f3c6ab61cd7e939e4d2b2bee7a"
+  },
+  {
+   "lab_path": "artifacts/evidence-index.md",
+   "as": "inputs/example-evidence-index.md",
+   "sha256": "1984d13ca7240cfc9286f0f544521512afadf7971dee31cfd3bac7a7b10b4689"
+  },
+  {
+   "lab_path": "skills/pm-case-study/SKILL.md",
+   "as": ".claude/skills/pm-case-study/SKILL.md",
+   "sha256": "16153199e35ecec1bb6e9f41ee22a1e0dd996e507a7f4c46a585b6b10a1883d7"
+  }
+ ],
+ "workdir_files_before": [
+  ".claude/skills/pm-case-study/SKILL.md",
+  ".claude/skills/pm-workflow/SKILL.md",
+  "artifacts/final/comparison.md",
+  "artifacts/final/eval-additions.md",
+  "artifacts/final/launch-decision-final.md",
+  "artifacts/final/launch-gates-final.md",
+  "artifacts/final/pilot-plan.md",
+  "artifacts/final/prd.md",
+  "artifacts/final/review.md",
+  "artifacts/final/themes.md",
+  "artifacts/practice-a/themes.md",
+  "artifacts/practice-b/options.md",
+  "artifacts/practice-e/README.md",
+  "artifacts/practice-e/launch-decision.md",
+  "data/feedback/deid/final_batch.csv",
+  "data/requests/sched_final_additions.jsonl",
+  "inputs/example-case-study.md",
+  "inputs/example-evidence-index.md",
+  "labels/final/additions_sfm.json",
+  "labels/final/pm_read_additions.jsonl",
+  "prompt.md",
+  "runs/final/cite/cite_draft.txt",
+  "runs/final/cite/cite_final.txt",
+  "runs/final/deid_check/deid_check.txt",
+  "runs/final/eval_decision/f00_gate_check.txt",
+  "runs/final/eval_decision/f01_cost.txt",
+  "runs/final/eval_decision/f02_grade.txt",
+  "runs/final/eval_decision/f03_stat.txt",
+  "runs/final/eval_gold/candidates_check.txt",
+  "runs/final/eval_gold/stats_vs_analysis.txt",
+  "runs/final/eval_gold/stats_vs_testset.txt",
+  "runs/final/eval_gold/validate_gold.txt",
+  "runs/final/pilot_diff/diff.txt",
+  "runs/final/pilot_diff/diff_pm.txt",
+  "runs/final/prd_diff/diff.txt",
+  "runs/final/prd_diff/diff_pm.txt",
+  "runs/final/sched_additions_v2/MANIFEST.json",
+  "runs/final/sched_additions_v2/results.jsonl",
+  "runs/final/sched_judge_additions_v2/results.jsonl",
+  "runs/final/upstream/chain_nlb.txt",
+  "runs/final/upstream/cite_comparison.txt",
+  "runs/final/upstream/cite_themes.txt",
+  "runs/final/upstream/final_chain.txt",
+  "scripts/trace.py",
+  "scripts/trace_evidence.py"
+ ],
+ "changed_files": [
+  "artifacts/final/case-study.md",
+  "artifacts/final/evidence-index.md"
+ ],
+ "skills_seen_at_init": [
+  "pm-case-study",
+  "pm-workflow",
+  "deep-research",
+  "design",
+  "design-sync",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "claude-approvals",
+  "loop",
+  "schedule",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skill_calls": [
+  "pm-workflow",
+  "pm-case-study"
+ ],
+ "tool_calls": {
+  "Skill": 2,
+  "Bash": 7,
+  "Read": 34,
+  "Write": 2,
+  "Edit": 6
+ },
+ "n_calls": 1,
+ "result": {
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 54,
+  "duration_ms": 320999,
+  "total_cost_usd": 2.8500334,
+  "output_tokens": 39565,
+  "permission_denials": 0
+ },
+ "cli_injected_date": "2026-12-03",
+ "note": "Final ST-12：pm-case-study 1.0.0 寫一頁案例與證據索引（Opus 第 6 次）"
+}

@@ -1,0 +1,1218 @@
+{
+ "summary": {
+  "case": "artifacts/case-study.md",
+  "index": "artifacts/evidence-index.md",
+  "claims": 40,
+  "evidence": 59,
+  "claims_numeric": 22,
+  "OK": 98,
+  "WARN": 1,
+  "FAIL": 0
+ },
+ "claims": [
+  {
+   "claim": "C1",
+   "line": 8,
+   "evidence": [
+    "EV-01",
+    "EV-02"
+   ],
+   "numeric": false,
+   "status": "OK",
+   "problems": [],
+   "text": "每一句引文都逐字對得回原回饋"
+  },
+  {
+   "claim": "C2",
+   "line": 8,
+   "evidence": [
+    "EV-03",
+    "EV-04"
+   ],
+   "numeric": true,
+   "status": "OK",
+   "problems": [],
+   "text": "基準期（2026-09～11，合成的事件資料）訂錯房重訂率 5.07%（319／6,293），跨時區會議是 8.87%"
+  },
+  {
+   "claim": "C3",
+   "line": 8,
+   "evidence": [
+    "EV-05"
+   ],
+   "numeric": true,
+   "status": "OK",
+   "problems": [],
+   "text": "手機的預約轉換率 51.4%，桌機 67.6%"
+  },
+  {
+   "claim": "C4",
+   "line": 12,
+   "evidence": [
+    "EV-06",
+    "EV-07"
+   ],
+   "numeric": true,
+   "status": "OK",
+   "problems": [],
+   "text": "手機訂房發生在人不在座位上的當下，步驟一多就延後，延後期間房間被別人訂走（INS-01：4 則、3 家租戶，信心高）"
+  },
+  {
+   "claim": "C5",
+   "line": 13,
+   "evidence": [
+    "EV-07",
+    "EV-08",
+    "EV-09"
+   ],
+   "numeric": false,
+   "status": "OK",
+   "problems": [],
+   "text": "設備要到會議開始才發現，這時只能讓會議降級（INS-04：信心中）"
+  },
+  {
+   "claim": "C6",
+   "line": 14,
+   "evidence": [
+    "EV-10"
+   ],
+   "numeric": false,
+   "status": "OK",
+   "problems": [],
+   "text": "幽靈預約（PRB-02）另案處理"
+  },
+  {
+   "claim": "C7",
+   "line": 18,
+   "evidence": [
+    "EV-11",
+    "EV-55"
+   ],
+   "numeric": true,
+   "status": "WARN",
+   "problems": [
+    "數字類宣稱只有「定案文件」支持，沒有腳本輸出或凍結 run"
+   ],
+   "text": "照這份標準，規則式改良 OPT-A 總分最高（17 比 13），但使用者價值 3 分沒過「價值 ≥ 4」的門檻，所以選 "
+  },
+  {
+   "claim": "C8",
+   "line": 18,
+   "evidence": [
+    "EV-11",
+    "EV-12",
+    "EV-13"
+   ],
+   "numeric": true,
+   "status": "OK",
+   "problems": [],
+   "text": "結論押在一格判斷上，這件事本身列為剩餘風險的第 1 條"
+  },
+  {
+   "claim": "C9",
+   "line": 19,
+   "evidence": [
+    "EV-14"
+   ],
+   "numeric": false,
+   "status": "OK",
+   "problems": [],
+   "text": "多人排會的 OPT-C 延後，成為練習與 Final Project 的第二個功能"
+  },
+  {
+   "claim": "C10",
+   "line": 20,
+   "evidence": [
+    "EV-15",
+    "EV-16"
+   ],
+   "numeric": false,
+   "status": "OK",
+   "problems": [],
+   "text": "同時把「模型複述別人的姓名」列為未解風險"
+  },
+  {
+   "claim": "C11",
+   "line": 21,
+   "evidence": [
+    "EV-17",
+    "EV-18",
+    "EV-19"
+   ],
+   "numeric": true,
+   "status": "OK",
+   "problems": [],
+   "text": "v1 對 100 筆請求的確定性檢查通過 98 筆，逐筆讀輸出後判 36 筆不通過，其中 34 筆確定性檢查是通過的"
+  },
+  {
+   "claim": "C12",
+   "line": 21,
+   "evidence": [
+    "EV-17"
+   ],
+   "numeric": true,
+   "status": "OK",
+   "problems": [],
+   "text": "最常見的第一出錯點是洩漏其他使用者的預約（12 筆，含次要 17 筆）"
+  },
+  {
+   "claim": "C13",
+   "line": 21,
+   "evidence": [
+    "EV-20"
+   ],
+   "numeric": false,
+   "status": "OK",
+   "problems": [],
+   "text": "PRD v1.1 新增 B10（reply 與 question 不得透露其他使用者的預約），同時後端改送算好的空檔、不"
+  },
+  {
+   "claim": "C14",
+   "line": 29,
+   "evidence": [
+    "EV-21"
+   ],
+   "numeric": true,
+   "status": "OK",
+   "problems": [],
+   "text": "整體通過率 | 46.7%（70/150） | 92.0%（138/150），差距 95% CI [+35.3%, +5"
+  },
+  {
+   "claim": "C15",
+   "line": 30,
+   "evidence": [
+    "EV-21",
+    "EV-22"
+   ],
+   "numeric": true,
+   "status": "OK",
+   "problems": [],
+   "text": "逐題 | — | 17 題穩定改善、0 題穩定退步、4 題重跑之間搖擺、3 題兩版都不過"
+  },
+  {
+   "claim": "C16",
+   "line": 31,
+   "evidence": [
+    "EV-23",
+    "EV-24"
+   ],
+   "numeric": true,
+   "status": "OK",
+   "problems": [],
+   "text": "姓名洩漏（姓名比對） | 41 筆 | 0 筆"
+  },
+  {
+   "claim": "C17",
+   "line": 32,
+   "evidence": [
+    "EV-25"
+   ],
+   "numeric": true,
+   "status": "OK",
+   "problems": [],
+   "text": "每次成功的模型成本（`$/attempt` ÷ 通過率） | $0.003966 | $0.001474"
+  },
+  {
+   "claim": "C18",
+   "line": 33,
+   "evidence": [
+    "EV-26"
+   ],
+   "numeric": true,
+   "status": "OK",
+   "problems": [],
+   "text": "含每筆失敗 $0.50 人工處理（假設值） | $0.5754 | $0.0450"
+  },
+  {
+   "claim": "C19",
+   "line": 35,
+   "evidence": [
+    "EV-27",
+    "EV-28"
+   ],
+   "numeric": true,
+   "status": "OK",
+   "problems": [],
+   "text": "**改善有多少來自哪裡**：洩漏歸零是情境的功勞：v2 的情境裡預約人姓名出現 0 次，v1 是 170 次，所以 pr"
+  },
+  {
+   "claim": "C20",
+   "line": 35,
+   "evidence": [
+    "EV-29"
+   ],
+   "numeric": false,
+   "status": "OK",
+   "problems": [],
+   "text": "這是記帳，不是因果"
+  },
+  {
+   "claim": "C21",
+   "line": 35,
+   "evidence": [
+    "EV-30",
+    "EV-31"
+   ],
+   "numeric": false,
+   "status": "OK",
+   "problems": [],
+   "text": "要拆開得再跑一組「v1 prompt＋空檔情境」，這次沒有跑"
+  },
+  {
+   "claim": "C22",
+   "line": 36,
+   "evidence": [
+    "EV-32"
+   ],
+   "numeric": true,
+   "status": "OK",
+   "problems": [],
+   "text": "**健全性檢查高估了改善**：同一種指標（確定性檢查含長度），在錯誤分析集挑出的 36 題上是 +50.0%～+58.3"
+  },
+  {
+   "claim": "C23",
+   "line": 37,
+   "evidence": [
+    "EV-33",
+    "EV-34"
+   ],
+   "numeric": true,
+   "status": "OK",
+   "problems": [],
+   "text": "**92.0% 不是上線後的通過率**：測試集刻意讓已知失敗占一半（25/50）"
+  },
+  {
+   "claim": "C24",
+   "line": 38,
+   "evidence": [
+    "EV-35",
+    "EV-36"
+   ],
+   "numeric": false,
+   "status": "OK",
+   "problems": [],
+   "text": "`events.db` 裡的 2027-01 試點是模擬資料，本頁不引用它的任何數字"
+  },
+  {
+   "claim": "C25",
+   "line": 42,
+   "evidence": [
+    "EV-37",
+    "EV-38"
+   ],
+   "numeric": false,
+   "status": "OK",
+   "problems": [],
+   "text": "八條上線門檻在任何測試集結果存在之前寫好，判定時七條前提全部成立"
+  },
+  {
+   "claim": "C26",
+   "line": 43,
+   "evidence": [
+    "EV-39",
+    "EV-40"
+   ],
+   "numeric": true,
+   "status": "OK",
+   "problems": [],
+   "text": "GATE-03（後端擋不下的決策錯）是 4 次，上線欄要 ≤ 3 次，落在試點欄，所以結論是**只開試點**"
+  },
+  {
+   "claim": "C27",
+   "line": 44,
+   "evidence": [
+    "EV-40",
+    "EV-41",
+    "EV-42"
+   ],
+   "numeric": false,
+   "status": "OK",
+   "problems": [],
+   "text": "門檻事前寫明按原因次數算，我們照原版判，不在看到結果之後改算法，算法留給下一版門檻"
+  },
+  {
+   "claim": "C28",
+   "line": 45,
+   "evidence": [
+    "EV-23",
+    "EV-24",
+    "EV-43"
+   ],
+   "numeric": true,
+   "status": "OK",
+   "problems": [],
+   "text": "洩漏 0 筆是結構造成的：情境裡沒有姓名，這條門檻在 v2 上考不到模型，也沒有非姓名型洩漏的題目"
+  },
+  {
+   "claim": "C29",
+   "line": 46,
+   "evidence": [
+    "EV-44"
+   ],
+   "numeric": true,
+   "status": "OK",
+   "problems": [],
+   "text": "商業面不回本：只算直接價值，12 個月 ROI 保守 −99.8%、樂觀 −91%"
+  },
+  {
+   "claim": "C30",
+   "line": 46,
+   "evidence": [
+    "EV-45"
+   ],
+   "numeric": true,
+   "status": "OK",
+   "problems": [],
+   "text": "模型只占 12 個月成本的 0.003%～0.036%，人力約占 99.7%～100%"
+  },
+  {
+   "claim": "C31",
+   "line": 46,
+   "evidence": [
+    "EV-46"
+   ],
+   "numeric": true,
+   "status": "OK",
+   "problems": [],
+   "text": "就算每一筆預約都走一句話、163 秒全省、重訂全部消失，直接價值的上限一年 $20,286，仍低於樂觀情境的 12 個月"
+  },
+  {
+   "claim": "C32",
+   "line": 47,
+   "evidence": [
+    "EV-47",
+    "EV-48"
+   ],
+   "numeric": true,
+   "status": "OK",
+   "problems": [],
+   "text": "過了事先寫好的門檻，才申請整版 31.7 人週"
+  },
+  {
+   "claim": "C33",
+   "line": 48,
+   "evidence": [
+    "EV-49",
+    "EV-57"
+   ],
+   "numeric": true,
+   "status": "OK",
+   "problems": [],
+   "text": "要證明幽靈預約率上升不超過 3 個百分點，ICC 為 0 時也約需 16.2 週"
+  },
+  {
+   "claim": "C34",
+   "line": 48,
+   "evidence": [
+    "EV-50"
+   ],
+   "numeric": false,
+   "status": "OK",
+   "problems": [],
+   "text": "所以決策表事先寫好：主要指標成功、護欄「不確定」時，修改後延長，不擴大"
+  },
+  {
+   "claim": "C35",
+   "line": 52,
+   "evidence": [
+    "EV-27",
+    "EV-28",
+    "EV-31"
+   ],
+   "numeric": false,
+   "status": "OK",
+   "problems": [],
+   "text": "1. 這次唯一分得出來源的改善，來自改變送給模型的資料，不是 prompt 的措辭"
+  },
+  {
+   "claim": "C36",
+   "line": 53,
+   "evidence": [
+    "EV-17",
+    "EV-18",
+    "EV-19",
+    "EV-56",
+    "EV-58"
+   ],
+   "numeric": false,
+   "status": "OK",
+   "problems": [],
+   "text": "下一輪錯誤分析仍要先讀，再寫判準"
+  },
+  {
+   "claim": "C37",
+   "line": 54,
+   "evidence": [
+    "EV-39",
+    "EV-42"
+   ],
+   "numeric": false,
+   "status": "OK",
+   "problems": [],
+   "text": "門檻本身寫得不好（按原因次數算），是下一輪的改進，不是這一輪的救命符"
+  },
+  {
+   "claim": "C38",
+   "line": 55,
+   "evidence": [
+    "EV-51",
+    "EV-59"
+   ],
+   "numeric": false,
+   "status": "OK",
+   "problems": [],
+   "text": "token 不是這個功能成本的大頭"
+  },
+  {
+   "claim": "C39",
+   "line": 56,
+   "evidence": [
+    "EV-52"
+   ],
+   "numeric": false,
+   "status": "OK",
+   "problems": [],
+   "text": "5. 下一步（計畫，還沒做）：GATE-03 的三筆原因交給 prompt 與後端負責人，修好的版本用新題目（TC-05"
+  },
+  {
+   "claim": "C40",
+   "line": 57,
+   "evidence": [
+    "EV-19",
+    "EV-53",
+    "EV-54"
+   ],
+   "numeric": false,
+   "status": "OK",
+   "problems": [],
+   "text": "6. 限制：題目、gold、判準、評審 prompt、校準標註與門檻判定都出自同一位作者，沒有第二位標註者"
+  }
+ ],
+ "evidence": [
+  {
+   "line": 15,
+   "ev": "EV-01",
+   "supports": [
+    "C1"
+   ],
+   "path": "runs/ch34_upstream/cite_themes.txt",
+   "anchors": 5,
+   "kind": "腳本輸出",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 16,
+   "ev": "EV-02",
+   "supports": [
+    "C1"
+   ],
+   "path": "artifacts/themes.md",
+   "anchors": 2,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 17,
+   "ev": "EV-03",
+   "supports": [
+    "C2"
+   ],
+   "path": "KEY_NUMBERS.md",
+   "anchors": 2,
+   "kind": "腳本輸出",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 18,
+   "ev": "EV-04",
+   "supports": [
+    "C2"
+   ],
+   "path": "artifacts/baseline_numbers.json",
+   "anchors": 1,
+   "kind": "腳本輸出",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 19,
+   "ev": "EV-05",
+   "supports": [
+    "C3"
+   ],
+   "path": "runs/ch38_queries/met15_mobile_conversion.txt",
+   "anchors": 1,
+   "kind": "腳本輸出",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 20,
+   "ev": "EV-06",
+   "supports": [
+    "C4"
+   ],
+   "path": "artifacts/insights.md",
+   "anchors": 3,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 21,
+   "ev": "EV-07",
+   "supports": [
+    "C4",
+    "C5"
+   ],
+   "path": "runs/ch34_upstream/cite_insights.txt",
+   "anchors": 4,
+   "kind": "腳本輸出",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 22,
+   "ev": "EV-08",
+   "supports": [
+    "C5"
+   ],
+   "path": "artifacts/insights.md",
+   "anchors": 2,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 23,
+   "ev": "EV-09",
+   "supports": [
+    "C5"
+   ],
+   "path": "artifacts/insights.md",
+   "anchors": 2,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 24,
+   "ev": "EV-10",
+   "supports": [
+    "C6"
+   ],
+   "path": "artifacts/problem-statement.md",
+   "anchors": 3,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 25,
+   "ev": "EV-11",
+   "supports": [
+    "C7",
+    "C8"
+   ],
+   "path": "artifacts/options.md",
+   "anchors": 4,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 26,
+   "ev": "EV-12",
+   "supports": [
+    "C8"
+   ],
+   "path": "runs/ch13_options/result.md",
+   "anchors": 2,
+   "kind": "凍結 run",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 27,
+   "ev": "EV-13",
+   "supports": [
+    "C8"
+   ],
+   "path": "artifacts/options-review.md",
+   "anchors": 2,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 28,
+   "ev": "EV-14",
+   "supports": [
+    "C9"
+   ],
+   "path": "artifacts/options.md",
+   "anchors": 4,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 29,
+   "ev": "EV-15",
+   "supports": [
+    "C10"
+   ],
+   "path": "artifacts/data-classification.md",
+   "anchors": 2,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 30,
+   "ev": "EV-16",
+   "supports": [
+    "C10"
+   ],
+   "path": "artifacts/data-classification.md",
+   "anchors": 2,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 31,
+   "ev": "EV-17",
+   "supports": [
+    "C11",
+    "C12",
+    "C36"
+   ],
+   "path": "KEY_NUMBERS.md",
+   "anchors": 3,
+   "kind": "腳本輸出",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 32,
+   "ev": "EV-18",
+   "supports": [
+    "C11",
+    "C36"
+   ],
+   "path": "KEY_NUMBERS.md",
+   "anchors": 3,
+   "kind": "腳本輸出",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 33,
+   "ev": "EV-19",
+   "supports": [
+    "C11",
+    "C36",
+    "C40"
+   ],
+   "path": "artifacts/taxonomy.md",
+   "anchors": 3,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 34,
+   "ev": "EV-20",
+   "supports": [
+    "C13"
+   ],
+   "path": "artifacts/prd-v1.1-revision.md",
+   "anchors": 3,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 35,
+   "ev": "EV-21",
+   "supports": [
+    "C14",
+    "C15"
+   ],
+   "path": "runs/ch32_compare/g01_compare.txt",
+   "anchors": 4,
+   "kind": "腳本輸出",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 36,
+   "ev": "EV-22",
+   "supports": [
+    "C15"
+   ],
+   "path": "runs/ch32_compare/x_breakdown.txt",
+   "anchors": 1,
+   "kind": "腳本輸出",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 37,
+   "ev": "EV-23",
+   "supports": [
+    "C16",
+    "C28"
+   ],
+   "path": "runs/ch32_compare/g02_name_leak_v1.txt",
+   "anchors": 1,
+   "kind": "腳本輸出",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 38,
+   "ev": "EV-24",
+   "supports": [
+    "C16",
+    "C28"
+   ],
+   "path": "runs/ch32_compare/g02_name_leak_v2.txt",
+   "anchors": 1,
+   "kind": "腳本輸出",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 39,
+   "ev": "EV-25",
+   "supports": [
+    "C17"
+   ],
+   "path": "runs/ch32_compare/x_breakdown.txt",
+   "anchors": 2,
+   "kind": "腳本輸出",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 40,
+   "ev": "EV-26",
+   "supports": [
+    "C18"
+   ],
+   "path": "runs/ch32_compare/x_breakdown.txt",
+   "anchors": 2,
+   "kind": "腳本輸出",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 41,
+   "ev": "EV-27",
+   "supports": [
+    "C19",
+    "C35"
+   ],
+   "path": "runs/ch32_compare/x_breakdown.txt",
+   "anchors": 2,
+   "kind": "腳本輸出",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 42,
+   "ev": "EV-28",
+   "supports": [
+    "C19",
+    "C35"
+   ],
+   "path": "artifacts/version-comparison.md",
+   "anchors": 2,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 43,
+   "ev": "EV-29",
+   "supports": [
+    "C20"
+   ],
+   "path": "runs/ch32_compare/x_breakdown.txt",
+   "anchors": 2,
+   "kind": "腳本輸出",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 44,
+   "ev": "EV-30",
+   "supports": [
+    "C21"
+   ],
+   "path": "runs/ch32_compare/x_breakdown.txt",
+   "anchors": 2,
+   "kind": "腳本輸出",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 45,
+   "ev": "EV-31",
+   "supports": [
+    "C21",
+    "C35"
+   ],
+   "path": "artifacts/version-comparison.md",
+   "anchors": 3,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 46,
+   "ev": "EV-32",
+   "supports": [
+    "C22"
+   ],
+   "path": "runs/ch32_compare/x_breakdown.txt",
+   "anchors": 2,
+   "kind": "腳本輸出",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 47,
+   "ev": "EV-33",
+   "supports": [
+    "C23"
+   ],
+   "path": "runs/ch32_compare/x_breakdown.txt",
+   "anchors": 1,
+   "kind": "腳本輸出",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 48,
+   "ev": "EV-34",
+   "supports": [
+    "C23"
+   ],
+   "path": "artifacts/testset-design.md",
+   "anchors": 3,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 49,
+   "ev": "EV-35",
+   "supports": [
+    "C24"
+   ],
+   "path": "artifacts/pilot-plan.md",
+   "anchors": 2,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 50,
+   "ev": "EV-36",
+   "supports": [
+    "C24"
+   ],
+   "path": "README.md",
+   "anchors": 2,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 51,
+   "ev": "EV-37",
+   "supports": [
+    "C25"
+   ],
+   "path": "artifacts/launch-gates.md",
+   "anchors": 2,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 52,
+   "ev": "EV-38",
+   "supports": [
+    "C25"
+   ],
+   "path": "runs/ch32_compare/p00_gate_check.txt",
+   "anchors": 2,
+   "kind": "腳本輸出",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 53,
+   "ev": "EV-39",
+   "supports": [
+    "C26",
+    "C37"
+   ],
+   "path": "artifacts/launch-decision.md",
+   "anchors": 4,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 54,
+   "ev": "EV-40",
+   "supports": [
+    "C26",
+    "C27"
+   ],
+   "path": "runs/ch32_compare/x_breakdown.txt",
+   "anchors": 2,
+   "kind": "腳本輸出",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 55,
+   "ev": "EV-41",
+   "supports": [
+    "C27"
+   ],
+   "path": "artifacts/launch-gates.md",
+   "anchors": 2,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 56,
+   "ev": "EV-42",
+   "supports": [
+    "C27",
+    "C37"
+   ],
+   "path": "artifacts/launch-decision.md",
+   "anchors": 3,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 57,
+   "ev": "EV-43",
+   "supports": [
+    "C28"
+   ],
+   "path": "artifacts/launch-decision.md",
+   "anchors": 3,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 58,
+   "ev": "EV-44",
+   "supports": [
+    "C29"
+   ],
+   "path": "runs/ch26_proposal_numbers/proposal_numbers.txt",
+   "anchors": 1,
+   "kind": "腳本輸出",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 59,
+   "ev": "EV-45",
+   "supports": [
+    "C30"
+   ],
+   "path": "runs/ch26_proposal_numbers/proposal_numbers.txt",
+   "anchors": 2,
+   "kind": "腳本輸出",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 60,
+   "ev": "EV-46",
+   "supports": [
+    "C31"
+   ],
+   "path": "runs/ch26_proposal_numbers/proposal_numbers.txt",
+   "anchors": 2,
+   "kind": "腳本輸出",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 61,
+   "ev": "EV-47",
+   "supports": [
+    "C32"
+   ],
+   "path": "artifacts/proposal.md",
+   "anchors": 3,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 62,
+   "ev": "EV-48",
+   "supports": [
+    "C32"
+   ],
+   "path": "runs/ch26_proposal_numbers/proposal_numbers.txt",
+   "anchors": 1,
+   "kind": "腳本輸出",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 63,
+   "ev": "EV-49",
+   "supports": [
+    "C33"
+   ],
+   "path": "runs/ch27_pilot_queries/sample_size.txt",
+   "anchors": 3,
+   "kind": "腳本輸出",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 64,
+   "ev": "EV-50",
+   "supports": [
+    "C34"
+   ],
+   "path": "artifacts/pilot-plan.md",
+   "anchors": 2,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 65,
+   "ev": "EV-51",
+   "supports": [
+    "C38"
+   ],
+   "path": "runs/ch26_proposal_numbers/proposal_numbers.txt",
+   "anchors": 1,
+   "kind": "腳本輸出",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 66,
+   "ev": "EV-52",
+   "supports": [
+    "C39"
+   ],
+   "path": "artifacts/launch-decision.md",
+   "anchors": 2,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 67,
+   "ev": "EV-53",
+   "supports": [
+    "C40"
+   ],
+   "path": "artifacts/version-comparison.md",
+   "anchors": 2,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 68,
+   "ev": "EV-54",
+   "supports": [
+    "C40"
+   ],
+   "path": "artifacts/launch-gates.md",
+   "anchors": 2,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 69,
+   "ev": "EV-55",
+   "supports": [
+    "C7"
+   ],
+   "path": "artifacts/options.md",
+   "anchors": 3,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 70,
+   "ev": "EV-56",
+   "supports": [
+    "C36"
+   ],
+   "path": "artifacts/taxonomy.md",
+   "anchors": 2,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 71,
+   "ev": "EV-57",
+   "supports": [
+    "C33"
+   ],
+   "path": "artifacts/pilot-plan.md",
+   "anchors": 2,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 72,
+   "ev": "EV-58",
+   "supports": [
+    "C36"
+   ],
+   "path": "artifacts/criteria.md",
+   "anchors": 3,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  },
+  {
+   "line": 73,
+   "ev": "EV-59",
+   "supports": [
+    "C38"
+   ],
+   "path": "artifacts/proposal.md",
+   "anchors": 3,
+   "kind": "定案文件",
+   "status": "OK",
+   "problems": []
+  }
+ ],
+ "checks": []
+}

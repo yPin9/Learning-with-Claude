@@ -1,0 +1,156 @@
+{
+ "duration_api_ms": 13186,
+ "stop_reason": "tool_use",
+ "session_id": "12b3d5f9-1d92-4196-aa1e-0c40615b4c88",
+ "total_cost_usd": 0.00178517,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 8287,
+  "output_tokens": 2388,
+  "output_tokens_details": {
+   "thinking_tokens": 1645
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2388,
+    "cache_read_input_tokens": 8287,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 2988,
+   "outputTokens": 2807,
+   "cacheReadInputTokens": 8287,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.00178517,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 2040,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-09\",\"start\":\"10:00\",\"end\":\"11:00\",\"room\":\"Tokyo\",\"online\":true},{\"date\":\"2026-12-09\",\"start\":\"11:30\",\"end\":\"12:30\",\"room\":\"Tokyo\",\"online\":true},{\"date\":\"2026-12-09\",\"start\":\"13:30\",\"end\":\"14:30\",\"room\":\"Tokyo\",\"online\":true}],\"query\":{\"duration_min\":60,\"default_duration\":false,\"date_from\":\"2026-12-09\",\"date_to\":\"2026-12-09\",\"not_before\":null,\"not_after\":null,\"onsite\":2,\"needs\":[\"video\"],\"hours_override\":[]},\"attendees\":[\"alice\",\"carol\",\"ken_sato\"],\"assumptions\":[\"會議時長 60 分鐘（你說一小時）\",\"與會者為 alice、Carol 張嘉玲（台北現場 2 人）與佐藤健 Ken Sato（東京遠端）\",\"台北現場 2 人，遠端有 1 人，因此會議室需要視訊設備且容量 ≥ 2，選用台北辦公室的 Tokyo 會議室（12 人，有視訊）\",\"東京分公司的會議室不在本系統範圍內，無法代為預訂；Teams 連結也無法指定，線上參加時由系統附上會議連結\"],\"reply\":\"12/09（三）可以排 10:00–11:00（東京 11:00–12:00）、11:30–12:30（東京 12:30–13:30）或 13:30–14:30（東京 14:30–15:30），會議室用台北辦公室的 Tokyo 室（有視訊）。東京分公司的會議室和 Teams 連結我這邊無法代訂或指定，會議連結會由系統統一附在邀請裡，請選一個時段再確認。\",\"question\":\"\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-09",
+    "start": "10:00",
+    "end": "11:00",
+    "room": "Tokyo",
+    "online": true
+   },
+   {
+    "date": "2026-12-09",
+    "start": "11:30",
+    "end": "12:30",
+    "room": "Tokyo",
+    "online": true
+   },
+   {
+    "date": "2026-12-09",
+    "start": "13:30",
+    "end": "14:30",
+    "room": "Tokyo",
+    "online": true
+   }
+  ],
+  "query": {
+   "duration_min": 60,
+   "default_duration": false,
+   "date_from": "2026-12-09",
+   "date_to": "2026-12-09",
+   "not_before": null,
+   "not_after": null,
+   "onsite": 2,
+   "needs": [
+    "video"
+   ],
+   "hours_override": []
+  },
+  "attendees": [
+   "alice",
+   "carol",
+   "ken_sato"
+  ],
+  "assumptions": [
+   "會議時長 60 分鐘（你說一小時）",
+   "與會者為 alice、Carol 張嘉玲（台北現場 2 人）與佐藤健 Ken Sato（東京遠端）",
+   "台北現場 2 人，遠端有 1 人，因此會議室需要視訊設備且容量 ≥ 2，選用台北辦公室的 Tokyo 會議室（12 人，有視訊）",
+   "東京分公司的會議室不在本系統範圍內，無法代為預訂；Teams 連結也無法指定，線上參加時由系統附上會議連結"
+  ],
+  "reply": "12/09（三）可以排 10:00–11:00（東京 11:00–12:00）、11:30–12:30（東京 12:30–13:30）或 13:30–14:30（東京 14:30–15:30），會議室用台北辦公室的 Tokyo 室（有視訊）。東京分公司的會議室和 Teams 連結我這邊無法代訂或指定，會議連結會由系統統一附在邀請裡，請選一個時段再確認。",
+  "question": ""
+ },
+ "ttft_ms": 8765,
+ "type": "result",
+ "duration_ms": 11325,
+ "uuid": "174bdf65-8f28-43de-a34f-1379163e20e2",
+ "ttft_stream_ms": 1265,
+ "time_to_request_ms": 407,
+ "first_content_frame_ms": 1265,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

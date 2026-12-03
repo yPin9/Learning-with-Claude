@@ -1,0 +1,14 @@
+/tmp/aipm_ch32_regrade/testset_v2: deterministic pass 147/150
+  S1   18/18
+  S2   18/18
+  S3   20/21
+  S4   17/18
+  S5   18/18
+  S6   24/24
+  S7   17/18
+  S8   15/15
+    1  missing_equipment
+    1  wrong_room
+    1  wrong_action:decline->propose
+    1  wrong_action:clarify->propose
+/tmp/aipm_ch32_regrade/testset_v2/grades.jsonl 和 runs/testset_v2/grades.jsonl 逐位元組相同

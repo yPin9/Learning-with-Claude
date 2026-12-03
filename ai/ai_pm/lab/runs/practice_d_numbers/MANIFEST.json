@@ -1,0 +1,69 @@
+{
+ "run": "runs/practice_d_numbers",
+ "created": "2026-12-03",
+ "kind": "deterministic（腳本輸出，沒有模型呼叫）",
+ "python": "3.12.15（uv）",
+ "commands": [
+  "uv run python scripts/sched_proposal_numbers.py > runs/practice_d_numbers/proposal_numbers.txt",
+  "uv run python scripts/sched_pilot_sample_size.py > runs/practice_d_numbers/pilot_sample_size.txt"
+ ],
+ "check": [
+  "uv run python scripts/sched_proposal_numbers.py --check",
+  "uv run python scripts/sched_pilot_sample_size.py --check"
+ ],
+ "outputs": {
+  "proposal_numbers.txt": "artifacts/practice-d/proposal_numbers.json 的表格版",
+  "pilot_sample_size.txt": "artifacts/practice-d/pilot_sample_size.json 的文字版"
+ },
+ "inputs": [
+  {
+   "path": "scripts/sched_proposal_numbers.py",
+   "sha256": "d866b5510126986a98fc559bda96db3e6d1b082057dc4d499ebd997b23c6c44d"
+  },
+  {
+   "path": "scripts/sched_pilot_sample_size.py",
+   "sha256": "aae76745d023a2a12dba5fbdca31e5841b3b16f5d980f817499b65a922fa7255"
+  },
+  {
+   "path": "scripts/pilot_sample_size.py",
+   "sha256": "a21d1c7bda4b9cdedad4d210284fe91d8f7b728593e3acd245079e39bd1fb0d7"
+  },
+  {
+   "path": "scripts/cost.py",
+   "sha256": "8c12e08432bf5d502591f34af0905740c7298108ff0031b3c7de715b01cfa72c"
+  },
+  {
+   "path": "artifacts/practice-b/prioritization.csv",
+   "sha256": "c0ab3c19bb5540144f52374686ea7676cbaa26c7a8e904d2593f9257e4080d97"
+  },
+  {
+   "path": "artifacts/practice-b/sched_cost_model.json",
+   "sha256": "9c8d67c2807d00fb7323dd74a9da7d98ecf467cc2b7da1486e2d9363429fced0"
+  },
+  {
+   "path": "artifacts/proposal_numbers.json",
+   "sha256": "1efbcc7508b019a874ced288f54ebe87f85de40c965e730c260c8f476ca6697b"
+  },
+  {
+   "path": "artifacts/cost_model.json",
+   "sha256": "f2cf8c363e39bc221af5ee3e10612a202396782ab5393a2d167747c6b6edcbb0"
+  },
+  {
+   "path": "artifacts/baseline_numbers.json",
+   "sha256": "72bfc7891ceaad5f31f407ea59e68e94fd9e378284acbce2b76c87cfc8d790de"
+  },
+  {
+   "path": "data/events.db",
+   "sha256": "5252107a414026c180ec20b98306749a67e00588683d35f38ffb431b483ed2f9"
+  },
+  {
+   "path": "runs/sched_analysis_v1/results.jsonl",
+   "sha256": "c03c8dcfa0cd65ba0edf46b99fbbba113971468dc08b12d466b8b95850c79455"
+  },
+  {
+   "path": "runs/sched_analysis_v1/grades.jsonl",
+   "sha256": "483aca51176c7f15b611ddf304cd8c3e7cb7d56a7b401490fa1b0d76c9e3d36a"
+  }
+ ],
+ "note": "練習 D 的提案與試點數字。沒有讀 events.db 的 pilot_events／pilot_assignments（那是 NLB 的模擬試點）。"
+}

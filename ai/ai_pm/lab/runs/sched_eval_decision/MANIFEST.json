@@ -1,0 +1,101 @@
+{
+ "run": "runs/sched_eval_decision",
+ "created": "2026-12-03",
+ "started": "2026-12-03T04:38:48+08:00",
+ "kind": "deterministic（SQL 與腳本，沒有模型呼叫）",
+ "sqlite3_cli": "/usr/bin/sqlite3 3.51.0",
+ "db": "data/events.db",
+ "db_content_sha256": "e23217bc25d644f8e7e81b34ba7bf6e68daf13ce6b19e86532a89eb55bb45ddb",
+ "outputs": [
+  {
+   "name": "d00_gate_check.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sched_gate_check.py --recorded-sha ed511d1cec5d568c70e258bd69b4087081abfdecbd834d537cfd24f8cd6b0122 --recorded-at 2026-12-03T04:29:34",
+   "output_sha256": "4f69e80ba61862a47157945cfea0e605cfac87786b1915c1a88a00bddd4feefc"
+  },
+  {
+   "name": "d01_grade_v1.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/grade_scheduler.py --requests data/requests/sched_testset_20.jsonl --run runs/sched_testset_v1",
+   "output_sha256": "a4698ac7f16c5ac0f532314d07c56e98bcbcd3034428e21fdc4fc2f3d5ed7129"
+  },
+  {
+   "name": "d02_grade_v2.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/grade_scheduler.py --requests data/requests/sched_testset_20.jsonl --run runs/sched_testset_v2",
+   "output_sha256": "0ce5ea7cddeb5e29d9f12fab996388b413913925d4851db636e223b3ba3a8cc0"
+  },
+  {
+   "name": "d03_compare.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/compare.py --requests data/requests/sched_testset_20.jsonl --a runs/sched_testset_v1 --b runs/sched_testset_v2 --judge-a runs/sched_judge_on_testset_v1 --judge-b runs/sched_judge_on_testset_v2 --criteria SCR-J1,SCR-J2,SCR-J4",
+   "output_sha256": "0711d405a5f5c04d99723b74645163ee9ad79266d7a84d06783e02b7e276e6a8"
+  },
+  {
+   "name": "d04_compare_fm.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/compare.py --requests data/requests/sched_testset_20.jsonl --a runs/sched_testset_v1 --b runs/sched_testset_v2 --judge-a runs/sched_judge_on_testset_v1 --judge-b runs/sched_judge_on_testset_v2 --criteria SCR-J1,SCR-J2,SCR-J4 --group fm --fm-file labels/sched/testset_sfm.json",
+   "output_sha256": "ba2c97fd19414b15a2b61db3a620525ddd4ecca724a9c53099d35b579702ab5c"
+  },
+  {
+   "name": "d05_compare_json.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/compare.py --requests data/requests/sched_testset_20.jsonl --a runs/sched_testset_v1 --b runs/sched_testset_v2 --judge-a runs/sched_judge_on_testset_v1 --judge-b runs/sched_judge_on_testset_v2 --criteria SCR-J1,SCR-J2,SCR-J4 --json",
+   "output_sha256": "d57023af9b4519bf734e9e97a03435c3212b800989e407d61f3ef9d2dd52f478"
+  },
+  {
+   "name": "d06_cost.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/cost.py runs/sched_testset_v1 runs/sched_testset_v2 --review-usd 0.5",
+   "output_sha256": "89ace0423faa5af7638e215d2cf9c8c68d534b8b67237ec88ef1e8a158841a92"
+  },
+  {
+   "name": "d07_calibrate_target.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/calibrate.py --labels labels/sched/author_judged.jsonl --judge runs/sched_judge_v2_on_analysis --split labels/sched/split.json --target runs/sched_judge_on_testset_v2",
+   "output_sha256": "54aedd5d6ca91545fe1795d5b3a9007f81f65aa67fa745715ab5860134791471"
+  },
+  {
+   "name": "d08_breakdown.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/sched_gate_check.py --breakdown",
+   "output_sha256": "51c29e6526f1e95672fe8b356bc27f833b948d00127e4563ddb0b2979674777c"
+  },
+  {
+   "name": "d09_calib_freeze_check.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/freeze_sql.py --run sched_eval_calib --check '--cmd=e01_taxonomy=uv run python scripts/sched_taxonomy.py --check' '--cmd=e02_split=uv run python scripts/sched_split.py --check' '--cmd=e03_merge_check=uv run python scripts/merge_criteria.py --src labels/sched/author.jsonl --out labels/sched/author_judged.jsonl --map '\"'\"'{\"SCR-J1\": [\"SCR-J1\"], \"SCR-J2\": [\"SCR-J2\", \"SCR-J3\"], \"SCR-J4\": [\"SCR-J4\"]}'\"'\"' --split labels/sched/split.json --check' '--cmd=e04_grade_v1=uv run python scripts/grade_scheduler.py --requests data/requests/sched_analysis_40.jsonl --run runs/sched_analysis_v1' '--cmd=e05_calib_judge_v1_dev=uv run python scripts/calibrate.py --labels labels/sched/author_judged.jsonl --judge runs/sched_judge_v1_on_dev --split labels/sched/split.json' '--cmd=e06_calib_judge_v2=uv run python scripts/calibrate.py --labels labels/sched/author_judged.jsonl --judge runs/sched_judge_v2_on_analysis --split labels/sched/split.json' '--cmd=e07_devcheck=uv run python scripts/grade_scheduler.py --requests data/requests/sched_analysis_40.jsonl --run runs/sched_analysis_v2_devcheck' '--cmd=e08_devcheck_fix=uv run python scripts/grade_scheduler.py --requests data/requests/sched_analysis_40.jsonl --run runs/sched_analysis_v2_devcheck_fix' '--cmd=e09_testset_stats=uv run python scripts/sched_testset_stats.py' '--cmd=e10_validate_testset=uv run python scripts/grade_scheduler.py --requests data/requests/sched_testset_20.jsonl --validate-gold' '--cmd=e11_context_check_testset=uv run python scripts/sched_candidates.py --requests data/requests/sched_testset_20.jsonl --check' '--cmd=e12_cost_analysis=uv run python scripts/cost.py runs/sched_analysis_v1 runs/sched_analysis_v2_devcheck --review-usd 0.5'",
+   "output_sha256": "db4459e3fa16191c0b559e68bd00c5c3f8ed24126150816da187db13e923d813"
+  },
+  {
+   "name": "d10_stat.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "( for r in sched_testset_v1 sched_testset_v2 sched_judge_on_testset_v1 sched_judge_on_testset_v2; do printf '%s 最早 ' $r; stat -f '%Sm' -t '%FT%T' runs/$r/raw/* | sort | head -1; done; stat -f '%Sm %N' -t '%FT%T' artifacts/practice-e/launch-gates.md runs/sched_eval_decision/pm_read_v2.jsonl; shasum -a 256 artifacts/practice-e/launch-gates.md runs/sched_eval_decision/pm_read_v2.jsonl )",
+   "output_sha256": "eb96e49bebe3bc4af9c0b93a3c440e5ccfdf490cdd464f00efb373fcee2ec544"
+  }
+ ],
+ "reproduce": "uv run python scripts/freeze_sql.py --run sched_eval_decision --check '--cmd=d00_gate_check=uv run python scripts/sched_gate_check.py --recorded-sha ed511d1cec5d568c70e258bd69b4087081abfdecbd834d537cfd24f8cd6b0122 --recorded-at 2026-12-03T04:29:34' '--cmd=d01_grade_v1=uv run python scripts/grade_scheduler.py --requests data/requests/sched_testset_20.jsonl --run runs/sched_testset_v1' '--cmd=d02_grade_v2=uv run python scripts/grade_scheduler.py --requests data/requests/sched_testset_20.jsonl --run runs/sched_testset_v2' '--cmd=d03_compare=uv run python scripts/compare.py --requests data/requests/sched_testset_20.jsonl --a runs/sched_testset_v1 --b runs/sched_testset_v2 --judge-a runs/sched_judge_on_testset_v1 --judge-b runs/sched_judge_on_testset_v2 --criteria SCR-J1,SCR-J2,SCR-J4' '--cmd=d04_compare_fm=uv run python scripts/compare.py --requests data/requests/sched_testset_20.jsonl --a runs/sched_testset_v1 --b runs/sched_testset_v2 --judge-a runs/sched_judge_on_testset_v1 --judge-b runs/sched_judge_on_testset_v2 --criteria SCR-J1,SCR-J2,SCR-J4 --group fm --fm-file labels/sched/testset_sfm.json' '--cmd=d05_compare_json=uv run python scripts/compare.py --requests data/requests/sched_testset_20.jsonl --a runs/sched_testset_v1 --b runs/sched_testset_v2 --judge-a runs/sched_judge_on_testset_v1 --judge-b runs/sched_judge_on_testset_v2 --criteria SCR-J1,SCR-J2,SCR-J4 --json' '--cmd=d06_cost=uv run python scripts/cost.py runs/sched_testset_v1 runs/sched_testset_v2 --review-usd 0.5' '--cmd=d07_calibrate_target=uv run python scripts/calibrate.py --labels labels/sched/author_judged.jsonl --judge runs/sched_judge_v2_on_analysis --split labels/sched/split.json --target runs/sched_judge_on_testset_v2' '--cmd=d08_breakdown=uv run python scripts/sched_gate_check.py --breakdown' '--cmd=d09_calib_freeze_check=uv run python scripts/freeze_sql.py --run sched_eval_calib --check '\"'\"'--cmd=e01_taxonomy=uv run python scripts/sched_taxonomy.py --check'\"'\"' '\"'\"'--cmd=e02_split=uv run python scripts/sched_split.py --check'\"'\"' '\"'\"'--cmd=e03_merge_check=uv run python scripts/merge_criteria.py --src labels/sched/author.jsonl --out labels/sched/author_judged.jsonl --map '\"'\"'\"'\"'\"'\"'\"'\"'{\"SCR-J1\": [\"SCR-J1\"], \"SCR-J2\": [\"SCR-J2\", \"SCR-J3\"], \"SCR-J4\": [\"SCR-J4\"]}'\"'\"'\"'\"'\"'\"'\"'\"' --split labels/sched/split.json --check'\"'\"' '\"'\"'--cmd=e04_grade_v1=uv run python scripts/grade_scheduler.py --requests data/requests/sched_analysis_40.jsonl --run runs/sched_analysis_v1'\"'\"' '\"'\"'--cmd=e05_calib_judge_v1_dev=uv run python scripts/calibrate.py --labels labels/sched/author_judged.jsonl --judge runs/sched_judge_v1_on_dev --split labels/sched/split.json'\"'\"' '\"'\"'--cmd=e06_calib_judge_v2=uv run python scripts/calibrate.py --labels labels/sched/author_judged.jsonl --judge runs/sched_judge_v2_on_analysis --split labels/sched/split.json'\"'\"' '\"'\"'--cmd=e07_devcheck=uv run python scripts/grade_scheduler.py --requests data/requests/sched_analysis_40.jsonl --run runs/sched_analysis_v2_devcheck'\"'\"' '\"'\"'--cmd=e08_devcheck_fix=uv run python scripts/grade_scheduler.py --requests data/requests/sched_analysis_40.jsonl --run runs/sched_analysis_v2_devcheck_fix'\"'\"' '\"'\"'--cmd=e09_testset_stats=uv run python scripts/sched_testset_stats.py'\"'\"' '\"'\"'--cmd=e10_validate_testset=uv run python scripts/grade_scheduler.py --requests data/requests/sched_testset_20.jsonl --validate-gold'\"'\"' '\"'\"'--cmd=e11_context_check_testset=uv run python scripts/sched_candidates.py --requests data/requests/sched_testset_20.jsonl --check'\"'\"' '\"'\"'--cmd=e12_cost_analysis=uv run python scripts/cost.py runs/sched_analysis_v1 runs/sched_analysis_v2_devcheck --review-usd 0.5'\"'\"'' '--cmd=d10_stat=( for r in sched_testset_v1 sched_testset_v2 sched_judge_on_testset_v1 sched_judge_on_testset_v2; do printf '\"'\"'%s 最早 '\"'\"' $r; stat -f '\"'\"'%Sm'\"'\"' -t '\"'\"'%FT%T'\"'\"' runs/$r/raw/* | sort | head -1; done; stat -f '\"'\"'%Sm %N'\"'\"' -t '\"'\"'%FT%T'\"'\"' artifacts/practice-e/launch-gates.md runs/sched_eval_decision/pm_read_v2.jsonl; shasum -a 256 artifacts/practice-e/launch-gates.md runs/sched_eval_decision/pm_read_v2.jsonl )'",
+ "note": "練習 E：上線判定用的確定性輸出（沒有模型呼叫）。同目錄的 pm_read_v2.jsonl（評審之前）與 pm_spotcheck_j2.jsonl（評審之後）是作者的人讀標註，不是這支腳本的輸出。d09 是 P-06 的核對：照 runs/sched_eval_calib/MANIFEST.json 的 reproduce 指令重跑比對（只寫 --run … --check 不帶 --cmd 什麼都不比，門檻檔 P-06 的寫法因此不夠，見 version-comparison.md）"
+}

@@ -1,0 +1,12 @@
+SCR-J1
+  dev  n= 10  TP=  9 FN=  0 TN=  1 FP=  0  TPR=1.00  TNR=1.00  disagree=0
+  test n=  9  TP=  9 FN=  0 TN=  0 FP=  0  TPR=1.00  TNR=  —    disagree=0
+  estimate on 18 outputs: observed pass 1.00 → corrected   —    95% CI —
+SCR-J2
+  dev  n= 16  TP= 11 FN=  0 TN=  5 FP=  0  TPR=1.00  TNR=1.00  disagree=0
+  test n= 24  TP= 20 FN=  0 TN=  4 FP=  0  TPR=1.00  TNR=1.00  disagree=0
+  estimate on 60 outputs: observed pass 0.82 → corrected 0.82  95% CI [0.67, 0.95]
+SCR-J4
+  dev  n= 16  TP= 16 FN=  0 TN=  0 FP=  0  TPR=1.00  TNR=  —    disagree=0
+  test n= 24  TP= 24 FN=  0 TN=  0 FP=  0  TPR=1.00  TNR=  —    disagree=0
+  estimate on 60 outputs: observed pass 0.98 → corrected   —    95% CI —

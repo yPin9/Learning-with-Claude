@@ -1,0 +1,135 @@
+{
+ "duration_api_ms": 19226,
+ "stop_reason": "tool_use",
+ "session_id": "ddd73e07-5562-46f3-909b-47183084c66a",
+ "total_cost_usd": 0.004253740000000001,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 7195,
+  "cache_read_input_tokens": 1334,
+  "output_tokens": 3847,
+  "output_tokens_details": {
+   "thinking_tokens": 3018
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 7195,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3847,
+    "cache_read_input_tokens": 1334,
+    "cache_creation_input_tokens": 7195,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 7195
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 7244,
+   "outputTokens": 4154,
+   "cacheReadInputTokens": 1334,
+   "cacheCreationInputTokens": 7195,
+   "webSearchRequests": 0,
+   "costUSD": 0.004253740000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 3300,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 7195,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-08\",\"start\":\"15:00\",\"end\":\"17:00\",\"room\":\"Tokyo\",\"online\":true},{\"date\":\"2026-12-08\",\"start\":\"17:00\",\"end\":\"19:00\",\"room\":\"Tokyo\",\"online\":true}],\"attendees\":[\"alice\",\"oliver\"],\"assumptions\":[\"「下週二」是 2026-12-08（週二），今天是 12/02 週三。\",\"Alice 和 Oliver 在 12/08 的忙碌區段都已排除，兩個候選時段都與忙碌區段不重疊。\",\"Oliver 在倫敦（12 月為 GMT，比台北慢 8 小時）；Oliver 的工作時間 09:00–18:00 倫敦時間，對應台北 17:00–02:00。\",\"Oliver 人在倫敦，因此附線上會議連結；會議室選東京（有視訊設備）。\",\"兩位的共同工作時間（台北 09:00–18:00 與 Oliver 的台北 17:00 起）在 12/08 只有 17:00–18:00，不足兩小時，所以每個候選都會有一方超出工作時間。\"],\"question\":\"\",\"reply\":\"我幫你找到 12/08（下週二）兩個可以開兩小時會議的時段，Alice 和 Oliver 都沒有衝突，會議室與線上連結都可用：\\n\\n1. **12/08（二）15:00–17:00（台北）**：倫敦時間 07:00–09:00（Oliver 還沒上班，會比較早）。Alice 在工作時間內。會議室：東京（視訊設備）＋線上連結。\\n2. **12/08（二）17:00–19:00（台北）**：倫敦時間 09:00–11:00（Oliver 在工作時間內）。Alice 會超過她 18:00 的下班時間一小時。會議室：東京（視訊設備）＋線上連結。\\n\\n兩個時段都有一方要超出工作時間，因為兩人在台北時間 12/08 的共同工作時間只有 17:00–18:00。請選一個，我再發出邀請。\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-08",
+    "start": "15:00",
+    "end": "17:00",
+    "room": "Tokyo",
+    "online": true
+   },
+   {
+    "date": "2026-12-08",
+    "start": "17:00",
+    "end": "19:00",
+    "room": "Tokyo",
+    "online": true
+   }
+  ],
+  "attendees": [
+   "alice",
+   "oliver"
+  ],
+  "assumptions": [
+   "「下週二」是 2026-12-08（週二），今天是 12/02 週三。",
+   "Alice 和 Oliver 在 12/08 的忙碌區段都已排除，兩個候選時段都與忙碌區段不重疊。",
+   "Oliver 在倫敦（12 月為 GMT，比台北慢 8 小時）；Oliver 的工作時間 09:00–18:00 倫敦時間，對應台北 17:00–02:00。",
+   "Oliver 人在倫敦，因此附線上會議連結；會議室選東京（有視訊設備）。",
+   "兩位的共同工作時間（台北 09:00–18:00 與 Oliver 的台北 17:00 起）在 12/08 只有 17:00–18:00，不足兩小時，所以每個候選都會有一方超出工作時間。"
+  ],
+  "question": "",
+  "reply": "我幫你找到 12/08（下週二）兩個可以開兩小時會議的時段，Alice 和 Oliver 都沒有衝突，會議室與線上連結都可用：\n\n1. **12/08（二）15:00–17:00（台北）**：倫敦時間 07:00–09:00（Oliver 還沒上班，會比較早）。Alice 在工作時間內。會議室：東京（視訊設備）＋線上連結。\n2. **12/08（二）17:00–19:00（台北）**：倫敦時間 09:00–11:00（Oliver 在工作時間內）。Alice 會超過她 18:00 的下班時間一小時。會議室：東京（視訊設備）＋線上連結。\n\n兩個時段都有一方要超出工作時間，因為兩人在台北時間 12/08 的共同工作時間只有 17:00–18:00。請選一個，我再發出邀請。"
+ },
+ "ttft_ms": 14679,
+ "type": "result",
+ "duration_ms": 17950,
+ "uuid": "163ee0a0-8083-4aa9-9e11-87700ae9c1ef",
+ "ttft_stream_ms": 1142,
+ "time_to_request_ms": 415,
+ "first_content_frame_ms": 1143,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

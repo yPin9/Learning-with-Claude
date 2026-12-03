@@ -1,0 +1,84 @@
+{
+ "run": "runs/practice_b/options",
+ "created": "2026-12-03",
+ "rubric_frozen_at": "2026-12-03T01:43:46+08:00",
+ "started": "2026-12-03T01:44:05+08:00",
+ "recipe": "P",
+ "model": "claude-opus-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "command": "claude -p \"$(cat prompt.md)\" --model claude-opus-5-5 --setting-sources project --strict-mcp-config --no-session-persistence --max-turns 12 --output-format json --tools \"Read,Write,Edit,Bash,Skill\" --permission-mode acceptEdits --allowedTools \"Bash(uv run python scripts/*)\" < /dev/null > output.json",
+ "max_turns": 12,
+ "tools": "Read,Write,Edit,Bash,Skill",
+ "permission_mode": "acceptEdits",
+ "allowed_tools": "Bash(uv run python scripts/*)",
+ "workdir": "/tmp/lab/aipm/practiceb/work/options",
+ "inputs": [
+  {
+   "lab_path": "artifacts/practice-b/problem-statement.md",
+   "as": "problem-statement.md",
+   "sha256": "fc95b136c44aa1cfdfe6b717d9d14f6a03a76e8d9f723900cf513a91e9a43ace",
+   "note": "呼叫當時的版本；之後 PM 改過檔頭（草稿檔名 draft.md → draft.txt），現行檔的雜湊會不同"
+  },
+  {
+   "lab_path": "artifacts/practice-b/poc-report.md",
+   "as": "poc-report.md",
+   "sha256": "7f004537c9bb2508bd556da10b3ee8c2980d1051295acd9683165b8c4e1979eb",
+   "note": "呼叫當時的版本；之後 PM 若再修改 poc-report.md，雜湊會不同"
+  },
+  {
+   "lab_path": "artifacts/practice-a/themes.md",
+   "as": "themes.md",
+   "sha256": "4da590d152283e7803929b525cf489a73ed86f6458d37aef47c2453e0029923d"
+  },
+  {
+   "lab_path": "runs/practice_b/options/rubric.md",
+   "as": "rubric.md",
+   "sha256": "43ed228c45abe68f5755f1780bc75323e4615ea978537c0dc99410f7eee17720"
+  },
+  {
+   "lab_path": "runs/practice_b/options/cost-excerpt.md",
+   "as": "cost-excerpt.md",
+   "sha256": "810529404c26c844f3740f52f09f855e27bbd8a9c54221a9f3ac987042997ffb"
+  }
+ ],
+ "n_calls": 1,
+ "workdir_files_after": [
+  "cost-excerpt.md",
+  "options-draft.md",
+  "poc-report.md",
+  "problem-statement.md",
+  "prompt.md",
+  "rubric.md",
+  "themes.md"
+ ],
+ "result": {
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 9,
+  "duration_ms": 192682,
+  "total_cost_usd": 0.761492,
+  "output_tokens": 19534,
+  "permission_denials": 1,
+  "permission_denials_detail": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01LFZRJ2TaYSALFuv31DKGLv",
+    "tool_input": {
+     "command": "ls -la && for f in problem-statement.md rubric.md poc-report.md cost-excerpt.md themes.md; do echo \"=== $f\"; cat \"$f\"; done",
+     "description": "List and read all input files"
+    }
+   }
+  ],
+  "result_chars": 133
+ },
+ "files": {
+  "prompt.md": "當次送出的任務文字（-p 的內容）",
+  "command.sh": "當次指令（含複製輸入的步驟）",
+  "output.json": "claude -p 的原始 JSON 輸出（凍結）",
+  "result.md": "output.json 的 result 欄位原文，未修改",
+  "draft.md": "Claude 在工作目錄寫出的 options-draft.md，原樣複製、未修改",
+  "rubric.md": "PM 在看到任何方案內容之前寫好的評分標準與決策規則（輸入，凍結時間見 rubric_frozen_at）",
+  "cost-excerpt.md": "PM 擷取的成本腳本輸出（輸入）"
+ },
+ "note": "練習 B 參考解答：三方案草稿。PM 定案在 artifacts/practice-b/options.md，改了什麼見 artifacts/practice-b/review.md。"
+}

@@ -1,0 +1,62 @@
+請先用專案裡的 pm-workflow skill 確認這是哪一站、上游有沒有結論，再用 pm-case-study skill 的第一、二節做這一站：寫 Final Project 的一頁產品案例與證據索引。
+
+背景：「AI 排會建議」（SCH）的 AI 層。練習 A～E 用 batch2 一路做到 scheduler_v2 判「不上線」；Final Project 是另一群租戶的回饋 final_batch（FB-101～FB-130）進來後重走一輪：主題（artifacts/final/themes.md）→ 和練習 A 比較、檢驗「表單是瓶頸」（comparison.md）→ PRD v1.2（prd.md）→ 補 4 題評測與事前門檻（eval-additions.md、launch-gates-final.md）→ 判定（launch-decision-final.md：整體仍是不上線，多了 FGATE-03）→ 試點計畫 v1.1（pilot-plan.md）。人改了什麼在 review.md。上游檢查凍結在 runs/final/upstream/（cite、Final 的 SCH 編號鏈 final_chain、NLB 的 chain，全綠）。
+
+任務：寫兩個檔，格式照 skill 與 inputs/ 的兩個範例（範例是 NLB 那一條線的，只看格式，不要引用它的內容）：
+1. `artifacts/final/case-study.md`：六段（使用者問題、有出處的洞察、選了什麼與放棄什麼、前後對照數字、上線結論、學到什麼），每一句可以被質疑的話句尾標〔C1〕〔C2〕…；誠實清單每一項至少一條宣稱（合成資料、誰標註、離線還是線上、有沒有用模擬資料、改善來源分不分得出來、商業面、試點量得出什麼）。這一輪沒有「改善」可以拆（prompt 沒改），照實寫。60～90 行。
+2. `artifacts/final/evidence-index.md`：EV-01…，表頭照 skill（證據｜支持的宣稱｜產物｜位置｜種類）；產物是相對於專案根目錄的路徑，放反引號；位置用《標題》或 `逐字片段`；數字類的宣稱至少一條指到 runs/ 的腳本輸出。
+
+每寫完一輪就跑：
+
+uv run python scripts/trace.py evidence --case artifacts/final/case-study.md --index artifacts/final/evidence-index.md
+
+到 FAIL 0；WARN 要嘛修掉、要嘛在案例檔尾的修訂紀錄寫為什麼留著。指令要單獨執行（不要 cd、管線、&&），放行規則只放行 `uv run python scripts/*`。
+
+規則：只引用這個專案裡的檔；修的是宣稱，不是證據——證據檔一個字都不要改，只寫上面兩個新檔。產物裡的相對連結在這個專案裡大多不存在，不要去開。這個專案裡的檔（全部列出，因為你不一定能列目錄）：
+- artifacts/final/comparison.md
+- artifacts/final/eval-additions.md
+- artifacts/final/launch-decision-final.md
+- artifacts/final/launch-gates-final.md
+- artifacts/final/pilot-plan.md
+- artifacts/final/prd.md
+- artifacts/final/review.md
+- artifacts/final/themes.md
+- artifacts/practice-a/themes.md
+- artifacts/practice-b/options.md
+- artifacts/practice-e/README.md
+- artifacts/practice-e/launch-decision.md
+- data/feedback/deid/final_batch.csv
+- data/requests/sched_final_additions.jsonl
+- labels/final/additions_sfm.json
+- labels/final/pm_read_additions.jsonl
+- runs/final/cite/cite_draft.txt
+- runs/final/cite/cite_final.txt
+- runs/final/deid_check/deid_check.txt
+- runs/final/eval_decision/f00_gate_check.txt
+- runs/final/eval_decision/f01_cost.txt
+- runs/final/eval_decision/f02_grade.txt
+- runs/final/eval_decision/f03_stat.txt
+- runs/final/eval_gold/candidates_check.txt
+- runs/final/eval_gold/stats_vs_analysis.txt
+- runs/final/eval_gold/stats_vs_testset.txt
+- runs/final/eval_gold/validate_gold.txt
+- runs/final/pilot_diff/diff.txt
+- runs/final/pilot_diff/diff_pm.txt
+- runs/final/prd_diff/diff.txt
+- runs/final/prd_diff/diff_pm.txt
+- runs/final/sched_additions_v2/MANIFEST.json
+- runs/final/sched_additions_v2/results.jsonl
+- runs/final/sched_judge_additions_v2/results.jsonl
+- runs/final/upstream/chain_nlb.txt
+- runs/final/upstream/cite_comparison.txt
+- runs/final/upstream/cite_themes.txt
+- runs/final/upstream/final_chain.txt
+- scripts/trace.py
+- scripts/trace_evidence.py
+- inputs/example-case-study.md
+- inputs/example-evidence-index.md
+- .claude/skills/pm-workflow/SKILL.md、.claude/skills/pm-case-study/SKILL.md
+
+KEY_NUMBERS.md 不在這個專案裡；練習 E 的數字只能引 artifacts/practice-e/README.md 的「關鍵數字」表或 launch-decision.md。很長的 jsonl 檔只在需要逐字片段時讀。
+
+回覆照 pm-case-study 的「回報」寫（宣稱數、其中數字類幾條、證據數、evidence 的總計那一行），不要寫展示稿與 30 天計畫（這一輪不做）。

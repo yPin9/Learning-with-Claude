@@ -1,0 +1,47 @@
+--- artifacts/prototype/index.html	2026-12-03 01:40:00
++++ artifacts/prototype/index-a11y.html	2026-12-03 02:47:17
+@@ -21,6 +21,8 @@
+     --ok-text: #14532d;
+   }
+   * { box-sizing: border-box; }
++  /* a11y A1（SC 2.4.11）：焦點捲進畫面時，上方留出置頂橫幅的高度（窄螢幕橫幅會折成兩行，留 5rem） */
++  html { scroll-padding-top: 5rem; }
+   body {
+     margin: 0;
+     font-family: system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+@@ -34,6 +36,7 @@
+     background: #7a1f00; color: #ffffff;
+     font-weight: 600; text-align: center;
+   }
++  .banner p { margin: 0; } /* a11y A2：橫幅改成 aside 地標，文字包在 p 裡 */
+   .wrap { max-width: 760px; margin: 0 auto; padding: 0 1rem 3rem; }
+   header h1 { font-size: 1.1rem; margin: 1rem 0 .5rem; color: var(--muted); }
+ 
+@@ -48,7 +51,8 @@
+   .switcher h2 { font-size: 1rem; margin: 0 0 .5rem; }
+   .switcher .row { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; }
+   .switcher .field { display: flex; flex-direction: column; }
+-  .switcher select { font: inherit; padding: .25rem; min-width: 8rem; color: var(--text); background: #fff; border: 1px solid var(--proto-line); }
++  .switcher .field { min-width: 0; max-width: 100%; } /* a11y A3（SC 1.4.10） */
++  .switcher select { max-width: 100%; font: inherit; padding: .25rem; min-width: 8rem; color: var(--text); background: #fff; border: 1px solid var(--proto-line); }
+   .switcher p { margin: .5rem 0 0; }
+ 
+   .proto-note {
+@@ -110,7 +114,7 @@
+ </style>
+ </head>
+ <body>
+-<p class="banner">這是原型：資料是假的，不會建立真的預約。</p>
++<aside class="banner" aria-label="原型提示"><p>這是原型：資料是假的，不會建立真的預約。</p></aside>
+ 
+ <div class="wrap">
+   <header>
+@@ -845,6 +849,8 @@
+     ok.push('input', 'loading', 'timeout');
+     if (isGoodProposal(c)) ok.push('proposal', 'confirmed', 'edit');
+     if (isBackendFail(c)) ok.push('backend_fail');
++    // a11y A4（SC 2.4.3）：退回表單後送出的預約要能看到成功畫面，焦點才不會掉回 body
++    if (session.booked) ok.push('confirmed');
+     if (a === 'clarify') ok.push('clarify');
+     if (a === 'decline') ok.push('decline');
+     if (ok.indexOf(state) >= 0) return null;

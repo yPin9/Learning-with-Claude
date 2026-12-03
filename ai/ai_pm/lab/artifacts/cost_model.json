@@ -1,0 +1,281 @@
+{
+ "_notice": "由 scripts/cost_model.py 從凍結檔與 baseline_numbers.json 算出，不要手改。標 assumption 的都是假設值。",
+ "generated_by": "uv run python scripts/cost_model.py",
+ "pricing_note": "cost_usd 是 claude -p 回報的 total_cost_usd：依官方價目換算的等值金額（costBasis: list），以 2026-11 官方價目為準；用訂閱登入時不會逐次計費。claude -p 的 --json-schema 透過結構化輸出工具完成，num_turns = 2，輸出 token 比直接打 Messages API 多一些；正式產品一次往返，實際每次成本會再低一些（本檔不估這個差距）。",
+ "formulas": {
+  "cost_per_success": "(c + r·f) / (1 − f)",
+  "breakeven_review_usd": "r* = [c_S·(1 − f_H) − c_H·(1 − f_S)] / (f_H − f_S)，只在 f_S < f_H 時有解",
+  "max_sonnet_failure_rate_to_tie": "f_S* = (H − c_S) / (r + H)，H = Haiku 含覆核的每次成功成本",
+  "monthly_attempts": "每月預約量 × 採用率 × 每筆預約的呼叫次數"
+ },
+ "assumptions": {
+  "review_usd_per_failure": {
+   "value": 0.5,
+   "note": "假設值：每筆失敗由人處理（使用者改用表單、客服或 PM 覆核）約 2 分鐘 × 時薪 15 美元；和 KEY_NUMBERS §C 用的一樣"
+  },
+  "review_usd_grid": {
+   "value": [
+    0.0,
+    0.1,
+    0.5,
+    1.0,
+    2.0
+   ],
+   "note": "假設值：敏感度分析用"
+  },
+  "adoption": {
+   "value": {
+    "保守": 0.1,
+    "中間": 0.25,
+    "樂觀": 0.5
+   },
+   "note": "假設值：每月預約裡改用一句話建立的比例；沒有任何資料支持，要等試點量"
+  },
+  "calls_per_booking": {
+   "value": 1.5,
+   "note": "假設值：一筆經由一句話成立的預約平均要幾次模型呼叫（追問後的第二次呼叫、送出後放棄的請求都要付錢）；上線後用 EVT-02 的筆數 ÷ EVT-11（created_via = nl）重算"
+  },
+  "sonnet_failure_grid": {
+   "value": [
+    0.1,
+    0.05,
+    0.0
+   ],
+   "note": "假設值：如果 Sonnet 在難題上的失敗率比實測低，損益兩平點在哪裡（實測 Sonnet 沒有比較準）"
+  }
+ },
+ "sets": {
+  "cost_20": {
+   "label": "cost_20（一般難度）",
+   "haiku": {
+    "run": "runs/cost_v0_haiku",
+    "model": "claude-haiku-5-5",
+    "n": 20,
+    "success": 20,
+    "failure_rate": 0.0,
+    "failure_rate_upper95_rule_of_three": 0.15,
+    "cost_per_attempt_usd": 0.000848,
+    "cost_per_success_model_only_usd": 0.000848,
+    "cost_per_success_with_review_usd": 0.000848,
+    "cost_per_success_by_review_usd": {
+     "0.00": 0.000848,
+     "0.10": 0.000848,
+     "0.50": 0.000848,
+     "1.00": 0.000848,
+     "2.00": 0.000848
+    },
+    "avg_input_tokens": 2549,
+    "avg_output_tokens": 497,
+    "p50_s": 2.9,
+    "p95_s": 3.7
+   },
+   "sonnet": {
+    "run": "runs/cost_v0_sonnet",
+    "model": "claude-sonnet-5-5",
+    "n": 20,
+    "success": 20,
+    "failure_rate": 0.0,
+    "failure_rate_upper95_rule_of_three": 0.15,
+    "cost_per_attempt_usd": 0.01106,
+    "cost_per_success_model_only_usd": 0.01106,
+    "cost_per_success_with_review_usd": 0.01106,
+    "cost_per_success_by_review_usd": {
+     "0.00": 0.01106,
+     "0.10": 0.01106,
+     "0.50": 0.01106,
+     "1.00": 0.01106,
+     "2.00": 0.01106
+    },
+    "avg_input_tokens": 2528,
+    "avg_output_tokens": 392,
+    "p50_s": 3.3,
+    "p95_s": 5.1
+   },
+   "sonnet_over_haiku_cost_per_attempt": 13.0,
+   "breakeven": {
+    "observed": "沒有損益兩平點：Sonnet 每次嘗試比較貴，失敗率也沒有比較低（f_S ≥ f_H），任何覆核成本下 Sonnet 的每次成功成本都比較高",
+    "observed_breakeven_review_usd": null,
+    "hypothetical_sonnet_failure_rates": [],
+    "max_sonnet_failure_rate_to_tie_at_review_usd": null
+   }
+  },
+  "cost_hard_20": {
+   "label": "cost_hard_20（難題）",
+   "haiku": {
+    "run": "runs/costhard_v0_haiku",
+    "model": "claude-haiku-5-5",
+    "n": 20,
+    "success": 17,
+    "failure_rate": 0.15,
+    "failure_rate_upper95_rule_of_three": null,
+    "cost_per_attempt_usd": 0.001044,
+    "cost_per_success_model_only_usd": 0.001229,
+    "cost_per_success_with_review_usd": 0.089464,
+    "cost_per_success_by_review_usd": {
+     "0.00": 0.001229,
+     "0.10": 0.018876,
+     "0.50": 0.089464,
+     "1.00": 0.177699,
+     "2.00": 0.35417
+    },
+    "avg_input_tokens": 2552,
+    "avg_output_tokens": 828,
+    "p50_s": 4.3,
+    "p95_s": 5.9
+   },
+   "sonnet": {
+    "run": "runs/costhard_v0_sonnet",
+    "model": "claude-sonnet-5-5",
+    "n": 20,
+    "success": 16,
+    "failure_rate": 0.2,
+    "failure_rate_upper95_rule_of_three": null,
+    "cost_per_attempt_usd": 0.013213,
+    "cost_per_success_model_only_usd": 0.016517,
+    "cost_per_success_with_review_usd": 0.141517,
+    "cost_per_success_by_review_usd": {
+     "0.00": 0.016517,
+     "0.10": 0.041517,
+     "0.50": 0.141517,
+     "1.00": 0.266517,
+     "2.00": 0.516517
+    },
+    "avg_input_tokens": 2531,
+    "avg_output_tokens": 639,
+    "p50_s": 5.1,
+    "p95_s": 6.5
+   },
+   "sonnet_over_haiku_cost_per_attempt": 12.7,
+   "breakeven": {
+    "observed": "沒有損益兩平點：Sonnet 每次嘗試比較貴，失敗率也沒有比較低（f_S ≥ f_H），任何覆核成本下 Sonnet 的每次成功成本都比較高",
+    "observed_breakeven_review_usd": null,
+    "hypothetical_sonnet_failure_rates": [
+     {
+      "sonnet_failure_rate_hypothetical": 0.1,
+      "breakeven_review_usd": 0.205829
+     },
+     {
+      "sonnet_failure_rate_hypothetical": 0.05,
+      "breakeven_review_usd": 0.102393
+     },
+     {
+      "sonnet_failure_rate_hypothetical": 0.0,
+      "breakeven_review_usd": 0.067914
+     }
+    ],
+    "max_sonnet_failure_rate_to_tie_at_review_usd": {
+     "review_usd": 0.5,
+     "value": 0.129356
+    }
+   }
+  }
+ },
+ "monthly_bookings": {
+  "source": "artifacts/baseline_numbers.json → queries.problem_costs（sql/problem_costs.sql；合成資料）",
+  "scope": "全體租戶（36 家），基準期每月 booking_created 筆數的平均",
+  "by_month": {
+   "2026-09": 2019,
+   "2026-10": 2198,
+   "2026-11": 2076
+  },
+  "mean": 2097.666667
+ },
+ "monthly": {
+  "保守": {
+   "adoption": 0.1,
+   "attempts": 315,
+   "haiku_cost20_failure": {
+    "failure_rate": 0.0,
+    "cost_per_attempt_usd": 0.000848,
+    "model_usd": 0.27,
+    "review_usd": 0.0,
+    "total_usd": 0.27
+   },
+   "haiku_cost20_failure_upper95": {
+    "failure_rate": 0.15,
+    "cost_per_attempt_usd": 0.000848,
+    "model_usd": 0.27,
+    "review_usd": 23.6,
+    "total_usd": 23.87
+   },
+   "haiku_costhard_failure": {
+    "failure_rate": 0.15,
+    "cost_per_attempt_usd": 0.001044,
+    "model_usd": 0.33,
+    "review_usd": 23.6,
+    "total_usd": 23.93
+   },
+   "sonnet_costhard_failure": {
+    "failure_rate": 0.2,
+    "cost_per_attempt_usd": 0.013213,
+    "model_usd": 4.16,
+    "review_usd": 31.46,
+    "total_usd": 35.62
+   }
+  },
+  "中間": {
+   "adoption": 0.25,
+   "attempts": 787,
+   "haiku_cost20_failure": {
+    "failure_rate": 0.0,
+    "cost_per_attempt_usd": 0.000848,
+    "model_usd": 0.67,
+    "review_usd": 0.0,
+    "total_usd": 0.67
+   },
+   "haiku_cost20_failure_upper95": {
+    "failure_rate": 0.15,
+    "cost_per_attempt_usd": 0.000848,
+    "model_usd": 0.67,
+    "review_usd": 59.0,
+    "total_usd": 59.66
+   },
+   "haiku_costhard_failure": {
+    "failure_rate": 0.15,
+    "cost_per_attempt_usd": 0.001044,
+    "model_usd": 0.82,
+    "review_usd": 59.0,
+    "total_usd": 59.82
+   },
+   "sonnet_costhard_failure": {
+    "failure_rate": 0.2,
+    "cost_per_attempt_usd": 0.013213,
+    "model_usd": 10.39,
+    "review_usd": 78.66,
+    "total_usd": 89.05
+   }
+  },
+  "樂觀": {
+   "adoption": 0.5,
+   "attempts": 1573,
+   "haiku_cost20_failure": {
+    "failure_rate": 0.0,
+    "cost_per_attempt_usd": 0.000848,
+    "model_usd": 1.33,
+    "review_usd": 0.0,
+    "total_usd": 1.33
+   },
+   "haiku_cost20_failure_upper95": {
+    "failure_rate": 0.15,
+    "cost_per_attempt_usd": 0.000848,
+    "model_usd": 1.33,
+    "review_usd": 117.99,
+    "total_usd": 119.33
+   },
+   "haiku_costhard_failure": {
+    "failure_rate": 0.15,
+    "cost_per_attempt_usd": 0.001044,
+    "model_usd": 1.64,
+    "review_usd": 117.99,
+    "total_usd": 119.64
+   },
+   "sonnet_costhard_failure": {
+    "failure_rate": 0.2,
+    "cost_per_attempt_usd": 0.013213,
+    "model_usd": 20.79,
+    "review_usd": 157.33,
+    "total_usd": 178.12
+   }
+  }
+ }
+}

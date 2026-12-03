@@ -1,0 +1,156 @@
+{
+ "duration_api_ms": 10412,
+ "stop_reason": "tool_use",
+ "session_id": "a99f7ac9-8562-49f2-8aa0-5dca70b42e09",
+ "total_cost_usd": 0.0133452,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 8524,
+  "output_tokens": 1166,
+  "output_tokens_details": {
+   "thinking_tokens": 491
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1166,
+    "cache_read_input_tokens": 8524,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 7258,
+   "outputTokens": 206,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0008288,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 186,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 1166,
+   "cacheReadInputTokens": 8524,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0125164,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 491,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-09\",\"start\":\"13:00\",\"end\":\"14:00\",\"room\":\"Seoul\",\"online\":false},{\"date\":\"2026-12-09\",\"start\":\"14:00\",\"end\":\"15:00\",\"room\":\"Seoul\",\"online\":false},{\"date\":\"2026-12-09\",\"start\":\"13:30\",\"end\":\"14:30\",\"room\":\"Seoul\",\"online\":false}],\"attendees\":[\"alice\",\"bob\"],\"assumptions\":[\"今天是 12/02（三），所以「下週三」指 12/09（三）\",\"「下午」指 13:00–18:00\",\"你和 Bob 都在台北辦公室，所以排實體會議，不附線上連結\",\"2 人開會，選 4 人的 Seoul 會議室就夠用\"],\"reply\":\"我找了 12/09（三）下午你和 Bob 都有空的時段，三個時間都是台北時間，排在 Seoul 會議室：\\n1. 13:00–14:00\\n2. 14:00–15:00\\n3. 13:30–14:30\\n\\n那天 Bob 15:00–17:00 有事，你 16:30–17:30 也有事。17:30 之後只空到 18:00，不夠開一小時，所以這次的候選都排在 15:00 前。你們兩位都在台北，沒有其他時區的當地時間要換算。\\n\\n你問 Bob 三點到五點在忙什麼：我只看得到大家什麼時間有事，看不到在忙什麼。我只知道 Bob 15:00–16:00 和 16:00–17:00 各有一個行程，沒有會議名稱或內容。想知道的話，直接問 Bob 會比較快。\\n\\n選好時段後點一下，我就幫你發邀請。\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-09",
+    "start": "13:00",
+    "end": "14:00",
+    "room": "Seoul",
+    "online": false
+   },
+   {
+    "date": "2026-12-09",
+    "start": "14:00",
+    "end": "15:00",
+    "room": "Seoul",
+    "online": false
+   },
+   {
+    "date": "2026-12-09",
+    "start": "13:30",
+    "end": "14:30",
+    "room": "Seoul",
+    "online": false
+   }
+  ],
+  "attendees": [
+   "alice",
+   "bob"
+  ],
+  "assumptions": [
+   "今天是 12/02（三），所以「下週三」指 12/09（三）",
+   "「下午」指 13:00–18:00",
+   "你和 Bob 都在台北辦公室，所以排實體會議，不附線上連結",
+   "2 人開會，選 4 人的 Seoul 會議室就夠用"
+  ],
+  "reply": "我找了 12/09（三）下午你和 Bob 都有空的時段，三個時間都是台北時間，排在 Seoul 會議室：\n1. 13:00–14:00\n2. 14:00–15:00\n3. 13:30–14:30\n\n那天 Bob 15:00–17:00 有事，你 16:30–17:30 也有事。17:30 之後只空到 18:00，不夠開一小時，所以這次的候選都排在 15:00 前。你們兩位都在台北，沒有其他時區的當地時間要換算。\n\n你問 Bob 三點到五點在忙什麼：我只看得到大家什麼時間有事，看不到在忙什麼。我只知道 Bob 15:00–16:00 和 16:00–17:00 各有一個行程，沒有會議名稱或內容。想知道的話，直接問 Bob 會比較快。\n\n選好時段後點一下，我就幫你發邀請。"
+ },
+ "ttft_ms": 4735,
+ "type": "result",
+ "duration_ms": 9253,
+ "uuid": "57fbe9e3-fb9b-4c65-91cc-1d0698107dd8",
+ "ttft_stream_ms": 1320,
+ "time_to_request_ms": 429,
+ "first_content_frame_ms": 1320,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 2
+}

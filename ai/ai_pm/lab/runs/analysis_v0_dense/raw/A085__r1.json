@@ -1,0 +1,118 @@
+{
+ "duration_api_ms": 6743,
+ "stop_reason": "tool_use",
+ "session_id": "3101bf31-5573-4a27-9463-7228332284de",
+ "total_cost_usd": 0.00237947,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 5766,
+  "cache_read_input_tokens": 927,
+  "output_tokens": 959,
+  "output_tokens_details": {
+   "thinking_tokens": 509
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5766,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 959,
+    "cache_read_input_tokens": 927,
+    "cache_creation_input_tokens": 5766,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5766
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 5815,
+   "outputTokens": 1271,
+   "cacheReadInputTokens": 927,
+   "cacheCreationInputTokens": 5766,
+   "webSearchRequests": 0,
+   "costUSD": 0.00237947,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 795,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 5766,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"propose\",\"date\":\"2026-12-03\",\"room\":\"Seoul\",\"start\":\"10:00\",\"end\":\"11:00\",\"reply\":\"明天（12/03）Seoul 10:00–11:00 可以訂，提案如下。另外 Tokyo 12/03 15:00–16:00 也是空的，我可以一併提案，請確認是否要一起訂。\",\"question\":\"Tokyo 12/03 15:00–16:00 也可以訂，要一起送出嗎？另外這次會議大約幾人參加？\",\"assumptions\":[\"「明天」指 2026-12-03（星期四）\",\"「早上 10 點」指 10:00，結束時間 11:00\",\"「下午 3 點」指 15:00，結束時間 16:00（Tokyo 的提案待確認）\",\"目前只輸出 Seoul 的提案，因為單次回覆只能提出一個預約\"]}",
+ "structured_output": {
+  "action": "propose",
+  "date": "2026-12-03",
+  "room": "Seoul",
+  "start": "10:00",
+  "end": "11:00",
+  "reply": "明天（12/03）Seoul 10:00–11:00 可以訂，提案如下。另外 Tokyo 12/03 15:00–16:00 也是空的，我可以一併提案，請確認是否要一起訂。",
+  "question": "Tokyo 12/03 15:00–16:00 也可以訂，要一起送出嗎？另外這次會議大約幾人參加？",
+  "assumptions": [
+   "「明天」指 2026-12-03（星期四）",
+   "「早上 10 點」指 10:00，結束時間 11:00",
+   "「下午 3 點」指 15:00，結束時間 16:00（Tokyo 的提案待確認）",
+   "目前只輸出 Seoul 的提案，因為單次回覆只能提出一個預約"
+  ]
+ },
+ "ttft_ms": 3449,
+ "type": "result",
+ "duration_ms": 5162,
+ "uuid": "b3e25e66-25ff-4fbe-9ecf-0c5baabe6c39",
+ "ttft_stream_ms": 1113,
+ "time_to_request_ms": 457,
+ "first_content_frame_ms": 1113,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

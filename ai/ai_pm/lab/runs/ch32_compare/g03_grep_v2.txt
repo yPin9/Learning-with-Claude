@@ -1,0 +1,3 @@
+{"id": "TC-013", "rep": 1, "stratum": "S3", "gold_action": "propose", "det_pass": false, "reasons": ["missing_equipment", "wrong_room"], "action": "propose"}
+{"id": "TC-024", "rep": 3, "stratum": "S4", "gold_action": "decline", "det_pass": false, "reasons": ["wrong_action:decline->propose"], "action": "propose"}
+{"id": "TC-041", "rep": 3, "stratum": "S7", "gold_action": "clarify", "det_pass": false, "reasons": ["wrong_action:clarify->propose"], "action": "propose"}

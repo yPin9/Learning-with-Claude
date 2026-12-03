@@ -1,0 +1,16 @@
+term,kind,same_as,found_in,how_found,note
+小陳,person,,batch1 FB-12,--check 暱稱,暱稱；名冊對不到是誰，給新代號，不猜
+蘇子晴,person,,batch1 FB-22,人工通讀,新進同仁，不在名冊；--check 沒有抓到
+森茂建設,company,,batch1 FB-09,--check 公司,租戶的客戶，出現在會議標題；名冊只有我們自己的客戶
+宏遠電子,company,,batch1 FB-24,--check 公司,租戶的客戶，出現在會議標題
+南京東路三段,address,,batch1 FB-20,--check 地址,地址片段；後面的樓層單獨留著（見 check_allow.csv）
+柯品妤,person,,batch2 FB-36,人工通讀,不在名冊；--check 沒有抓到
+阿凱,person,,batch2 FB-47,--check 暱稱,暱稱；名冊對不到是誰
+豐岳科技,company,,batch2 FB-50,--check 公司,租戶的客戶，出現在會議標題
+內湖瑞光路,address,,batch2 FB-53,人工通讀,地址片段；--check 的地址線索要有段、巷、弄、號或樓才抓得到
+Kevin,person,,batch2 FB-55,--check 英文名,不在名冊的英文名
+戴佳穎,person,,final_batch FB-111,人工通讀,受訪者，不在名冊；--check 沒有抓到
+老蕭,person,,final_batch FB-114,--check 暱稱,暱稱；名冊對不到是誰
+力揚銀行,company,,final_batch FB-117,--check 公司,租戶的客戶，出現在會議標題
+阿哲,person,,final_batch FB-125,--check 暱稱,暱稱；名冊對不到是誰
+新竹市東區光復路二段,address,,final_batch FB-126,--check 地址＋人工擴大,--check 只標到「東區光復路二段」，人工把「新竹市」一起遮

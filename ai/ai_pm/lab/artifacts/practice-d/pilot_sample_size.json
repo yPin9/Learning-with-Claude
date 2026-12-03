@@ -1,0 +1,617 @@
+{
+ "_notice": "由 scripts/sched_pilot_sample_size.py 從 data/events.db 的基準期與 baseline_numbers.json 算出；PLAN 裡的都是假設或 PM 的決定。排會沒有事件資料，量用跨時區預約當代理。",
+ "plan": {
+  "tenants_per_arm_grid": [
+   9,
+   5
+  ],
+  "weeks_grid": [
+   4,
+   8
+  ],
+  "alpha": 0.05,
+  "power": 0.8,
+  "icc_grid": [
+   0.0,
+   0.01,
+   0.05
+  ],
+  "completion_baseline_grid": [
+   0.5,
+   0.7
+  ],
+  "adoption_grid": [
+   0.25,
+   0.5
+  ],
+  "rebook_margin_pp": 2.0,
+  "baseline_weeks": 13.0,
+  "overseas_offices": [
+   "Tokyo",
+   "Seoul",
+   "London",
+   "New York"
+  ]
+ },
+ "volume_proxy": {
+  "overseas_tenants": 19,
+  "overseas_tenant_ids": [
+   "T01",
+   "T02",
+   "T04",
+   "T05",
+   "T07",
+   "T08",
+   "T09",
+   "T12",
+   "T13",
+   "T16",
+   "T18",
+   "T19",
+   "T21",
+   "T23",
+   "T25",
+   "T27",
+   "T32",
+   "T34",
+   "T36"
+  ],
+  "overseas_seats": 1685,
+  "cross_tz_bookings": 1338,
+  "per_tenant_week_mean": 5.42,
+  "per_tenant_week_min": 1.46,
+  "per_tenant_week_median": 5.62,
+  "per_tenant_week_max": 12.15
+ },
+ "primary": [
+  {
+   "tenants_per_arm": 9,
+   "weeks": 4,
+   "units_per_arm": 195,
+   "baseline": 0.5,
+   "icc": 0.0,
+   "design_effect": 1.0,
+   "effective_n_per_arm": 195,
+   "mde_pp": 14.0,
+   "user_level_effect_needed_pp": {
+    "25%": 56.0,
+    "50%": 28.0
+   },
+   "user_level_feasible": {
+    "25%": false,
+    "50%": true
+   }
+  },
+  {
+   "tenants_per_arm": 9,
+   "weeks": 4,
+   "units_per_arm": 195,
+   "baseline": 0.5,
+   "icc": 0.01,
+   "design_effect": 1.21,
+   "effective_n_per_arm": 162,
+   "mde_pp": 15.3,
+   "user_level_effect_needed_pp": {
+    "25%": 61.4,
+    "50%": 30.7
+   },
+   "user_level_feasible": {
+    "25%": false,
+    "50%": true
+   }
+  },
+  {
+   "tenants_per_arm": 9,
+   "weeks": 4,
+   "units_per_arm": 195,
+   "baseline": 0.5,
+   "icc": 0.05,
+   "design_effect": 2.03,
+   "effective_n_per_arm": 96,
+   "mde_pp": 19.7,
+   "user_level_effect_needed_pp": {
+    "25%": 78.8,
+    "50%": 39.4
+   },
+   "user_level_feasible": {
+    "25%": false,
+    "50%": true
+   }
+  },
+  {
+   "tenants_per_arm": 9,
+   "weeks": 4,
+   "units_per_arm": 195,
+   "baseline": 0.7,
+   "icc": 0.0,
+   "design_effect": 1.0,
+   "effective_n_per_arm": 195,
+   "mde_pp": 12.1,
+   "user_level_effect_needed_pp": {
+    "25%": 48.3,
+    "50%": 24.1
+   },
+   "user_level_feasible": {
+    "25%": false,
+    "50%": true
+   }
+  },
+  {
+   "tenants_per_arm": 9,
+   "weeks": 4,
+   "units_per_arm": 195,
+   "baseline": 0.7,
+   "icc": 0.01,
+   "design_effect": 1.21,
+   "effective_n_per_arm": 162,
+   "mde_pp": 13.2,
+   "user_level_effect_needed_pp": {
+    "25%": 52.6,
+    "50%": 26.3
+   },
+   "user_level_feasible": {
+    "25%": false,
+    "50%": true
+   }
+  },
+  {
+   "tenants_per_arm": 9,
+   "weeks": 4,
+   "units_per_arm": 195,
+   "baseline": 0.7,
+   "icc": 0.05,
+   "design_effect": 2.03,
+   "effective_n_per_arm": 96,
+   "mde_pp": 16.6,
+   "user_level_effect_needed_pp": {
+    "25%": 66.3,
+    "50%": 33.2
+   },
+   "user_level_feasible": {
+    "25%": false,
+    "50%": false
+   }
+  },
+  {
+   "tenants_per_arm": 9,
+   "weeks": 8,
+   "units_per_arm": 390,
+   "baseline": 0.5,
+   "icc": 0.0,
+   "design_effect": 1.0,
+   "effective_n_per_arm": 390,
+   "mde_pp": 10.0,
+   "user_level_effect_needed_pp": {
+    "25%": 39.9,
+    "50%": 19.9
+   },
+   "user_level_feasible": {
+    "25%": true,
+    "50%": true
+   }
+  },
+  {
+   "tenants_per_arm": 9,
+   "weeks": 8,
+   "units_per_arm": 390,
+   "baseline": 0.5,
+   "icc": 0.01,
+   "design_effect": 1.42,
+   "effective_n_per_arm": 274,
+   "mde_pp": 11.9,
+   "user_level_effect_needed_pp": {
+    "25%": 47.4,
+    "50%": 23.7
+   },
+   "user_level_feasible": {
+    "25%": true,
+    "50%": true
+   }
+  },
+  {
+   "tenants_per_arm": 9,
+   "weeks": 8,
+   "units_per_arm": 390,
+   "baseline": 0.5,
+   "icc": 0.05,
+   "design_effect": 3.12,
+   "effective_n_per_arm": 125,
+   "mde_pp": 17.4,
+   "user_level_effect_needed_pp": {
+    "25%": 69.4,
+    "50%": 34.7
+   },
+   "user_level_feasible": {
+    "25%": false,
+    "50%": true
+   }
+  },
+  {
+   "tenants_per_arm": 9,
+   "weeks": 8,
+   "units_per_arm": 390,
+   "baseline": 0.7,
+   "icc": 0.0,
+   "design_effect": 1.0,
+   "effective_n_per_arm": 390,
+   "mde_pp": 8.7,
+   "user_level_effect_needed_pp": {
+    "25%": 35.0,
+    "50%": 17.5
+   },
+   "user_level_feasible": {
+    "25%": false,
+    "50%": true
+   }
+  },
+  {
+   "tenants_per_arm": 9,
+   "weeks": 8,
+   "units_per_arm": 390,
+   "baseline": 0.7,
+   "icc": 0.01,
+   "design_effect": 1.42,
+   "effective_n_per_arm": 274,
+   "mde_pp": 10.3,
+   "user_level_effect_needed_pp": {
+    "25%": 41.3,
+    "50%": 20.6
+   },
+   "user_level_feasible": {
+    "25%": false,
+    "50%": true
+   }
+  },
+  {
+   "tenants_per_arm": 9,
+   "weeks": 8,
+   "units_per_arm": 390,
+   "baseline": 0.7,
+   "icc": 0.05,
+   "design_effect": 3.12,
+   "effective_n_per_arm": 125,
+   "mde_pp": 14.7,
+   "user_level_effect_needed_pp": {
+    "25%": 59.0,
+    "50%": 29.5
+   },
+   "user_level_feasible": {
+    "25%": false,
+    "50%": true
+   }
+  },
+  {
+   "tenants_per_arm": 5,
+   "weeks": 4,
+   "units_per_arm": 108,
+   "baseline": 0.5,
+   "icc": 0.0,
+   "design_effect": 1.0,
+   "effective_n_per_arm": 108,
+   "mde_pp": 18.6,
+   "user_level_effect_needed_pp": {
+    "25%": 74.4,
+    "50%": 37.2
+   },
+   "user_level_feasible": {
+    "25%": false,
+    "50%": true
+   }
+  },
+  {
+   "tenants_per_arm": 5,
+   "weeks": 4,
+   "units_per_arm": 108,
+   "baseline": 0.5,
+   "icc": 0.01,
+   "design_effect": 1.21,
+   "effective_n_per_arm": 90,
+   "mde_pp": 20.3,
+   "user_level_effect_needed_pp": {
+    "25%": 81.3,
+    "50%": 40.7
+   },
+   "user_level_feasible": {
+    "25%": false,
+    "50%": true
+   }
+  },
+  {
+   "tenants_per_arm": 5,
+   "weeks": 4,
+   "units_per_arm": 108,
+   "baseline": 0.5,
+   "icc": 0.05,
+   "design_effect": 2.03,
+   "effective_n_per_arm": 53,
+   "mde_pp": 25.9,
+   "user_level_effect_needed_pp": {
+    "25%": 103.7,
+    "50%": 51.8
+   },
+   "user_level_feasible": {
+    "25%": false,
+    "50%": false
+   }
+  },
+  {
+   "tenants_per_arm": 5,
+   "weeks": 4,
+   "units_per_arm": 108,
+   "baseline": 0.7,
+   "icc": 0.0,
+   "design_effect": 1.0,
+   "effective_n_per_arm": 108,
+   "mde_pp": 15.7,
+   "user_level_effect_needed_pp": {
+    "25%": 62.9,
+    "50%": 31.4
+   },
+   "user_level_feasible": {
+    "25%": false,
+    "50%": false
+   }
+  },
+  {
+   "tenants_per_arm": 5,
+   "weeks": 4,
+   "units_per_arm": 108,
+   "baseline": 0.7,
+   "icc": 0.01,
+   "design_effect": 1.21,
+   "effective_n_per_arm": 90,
+   "mde_pp": 17.1,
+   "user_level_effect_needed_pp": {
+    "25%": 68.2,
+    "50%": 34.1
+   },
+   "user_level_feasible": {
+    "25%": false,
+    "50%": false
+   }
+  },
+  {
+   "tenants_per_arm": 5,
+   "weeks": 4,
+   "units_per_arm": 108,
+   "baseline": 0.7,
+   "icc": 0.05,
+   "design_effect": 2.03,
+   "effective_n_per_arm": 53,
+   "mde_pp": 21.2,
+   "user_level_effect_needed_pp": {
+    "25%": 84.9,
+    "50%": 42.4
+   },
+   "user_level_feasible": {
+    "25%": false,
+    "50%": false
+   }
+  },
+  {
+   "tenants_per_arm": 5,
+   "weeks": 8,
+   "units_per_arm": 217,
+   "baseline": 0.5,
+   "icc": 0.0,
+   "design_effect": 1.0,
+   "effective_n_per_arm": 217,
+   "mde_pp": 13.3,
+   "user_level_effect_needed_pp": {
+    "25%": 53.2,
+    "50%": 26.6
+   },
+   "user_level_feasible": {
+    "25%": false,
+    "50%": true
+   }
+  },
+  {
+   "tenants_per_arm": 5,
+   "weeks": 8,
+   "units_per_arm": 217,
+   "baseline": 0.5,
+   "icc": 0.01,
+   "design_effect": 1.42,
+   "effective_n_per_arm": 152,
+   "mde_pp": 15.8,
+   "user_level_effect_needed_pp": {
+    "25%": 63.2,
+    "50%": 31.6
+   },
+   "user_level_feasible": {
+    "25%": false,
+    "50%": true
+   }
+  },
+  {
+   "tenants_per_arm": 5,
+   "weeks": 8,
+   "units_per_arm": 217,
+   "baseline": 0.5,
+   "icc": 0.05,
+   "design_effect": 3.12,
+   "effective_n_per_arm": 70,
+   "mde_pp": 22.9,
+   "user_level_effect_needed_pp": {
+    "25%": 91.7,
+    "50%": 45.9
+   },
+   "user_level_feasible": {
+    "25%": false,
+    "50%": true
+   }
+  },
+  {
+   "tenants_per_arm": 5,
+   "weeks": 8,
+   "units_per_arm": 217,
+   "baseline": 0.7,
+   "icc": 0.0,
+   "design_effect": 1.0,
+   "effective_n_per_arm": 217,
+   "mde_pp": 11.5,
+   "user_level_effect_needed_pp": {
+    "25%": 46.0,
+    "50%": 23.0
+   },
+   "user_level_feasible": {
+    "25%": false,
+    "50%": true
+   }
+  },
+  {
+   "tenants_per_arm": 5,
+   "weeks": 8,
+   "units_per_arm": 217,
+   "baseline": 0.7,
+   "icc": 0.01,
+   "design_effect": 1.42,
+   "effective_n_per_arm": 152,
+   "mde_pp": 13.5,
+   "user_level_effect_needed_pp": {
+    "25%": 54.0,
+    "50%": 27.0
+   },
+   "user_level_feasible": {
+    "25%": false,
+    "50%": true
+   }
+  },
+  {
+   "tenants_per_arm": 5,
+   "weeks": 8,
+   "units_per_arm": 217,
+   "baseline": 0.7,
+   "icc": 0.05,
+   "design_effect": 3.12,
+   "effective_n_per_arm": 70,
+   "mde_pp": 19.0,
+   "user_level_effect_needed_pp": {
+    "25%": 76.1,
+    "50%": 38.0
+   },
+   "user_level_feasible": {
+    "25%": false,
+    "50%": false
+   }
+  }
+ ],
+ "guardrail": {
+  "name": "邀請後重排率（代理基準：跨時區訂錯重訂率）",
+  "baseline": {
+   "k": 127,
+   "n": 1431,
+   "p": 0.0887
+  },
+  "margin_pp": 2.0,
+  "needed_effective_n_per_arm": 2500,
+  "by_design": [
+   {
+    "tenants_per_arm": 9,
+    "weeks": 4,
+    "icc": 0.0,
+    "effective_n_per_arm": 195,
+    "enough": false,
+    "weeks_needed": 51.3
+   },
+   {
+    "tenants_per_arm": 9,
+    "weeks": 4,
+    "icc": 0.01,
+    "effective_n_per_arm": 162,
+    "enough": false,
+    "weeks_needed": 61.9
+   },
+   {
+    "tenants_per_arm": 9,
+    "weeks": 4,
+    "icc": 0.05,
+    "effective_n_per_arm": 96,
+    "enough": false,
+    "weeks_needed": 104.3
+   },
+   {
+    "tenants_per_arm": 9,
+    "weeks": 8,
+    "icc": 0.0,
+    "effective_n_per_arm": 390,
+    "enough": false,
+    "weeks_needed": 51.3
+   },
+   {
+    "tenants_per_arm": 9,
+    "weeks": 8,
+    "icc": 0.01,
+    "effective_n_per_arm": 274,
+    "enough": false,
+    "weeks_needed": 73.0
+   },
+   {
+    "tenants_per_arm": 9,
+    "weeks": 8,
+    "icc": 0.05,
+    "effective_n_per_arm": 125,
+    "enough": false,
+    "weeks_needed": 159.8
+   },
+   {
+    "tenants_per_arm": 5,
+    "weeks": 4,
+    "icc": 0.0,
+    "effective_n_per_arm": 108,
+    "enough": false,
+    "weeks_needed": 92.3
+   },
+   {
+    "tenants_per_arm": 5,
+    "weeks": 4,
+    "icc": 0.01,
+    "effective_n_per_arm": 90,
+    "enough": false,
+    "weeks_needed": 111.4
+   },
+   {
+    "tenants_per_arm": 5,
+    "weeks": 4,
+    "icc": 0.05,
+    "effective_n_per_arm": 53,
+    "enough": false,
+    "weeks_needed": 187.7
+   },
+   {
+    "tenants_per_arm": 5,
+    "weeks": 8,
+    "icc": 0.0,
+    "effective_n_per_arm": 217,
+    "enough": false,
+    "weeks_needed": 92.3
+   },
+   {
+    "tenants_per_arm": 5,
+    "weeks": 8,
+    "icc": 0.01,
+    "effective_n_per_arm": 152,
+    "enough": false,
+    "weeks_needed": 131.4
+   },
+   {
+    "tenants_per_arm": 5,
+    "weeks": 8,
+    "icc": 0.05,
+    "effective_n_per_arm": 70,
+    "enough": false,
+    "weeks_needed": 287.7
+   }
+  ]
+ },
+ "min_units_per_arm": 390,
+ "weeks_to_min_units": {
+  "9": 8.0,
+  "5": 14.4
+ },
+ "mde_gap_short_vs_long_pp": {
+  "min": 1.9,
+  "max": 5.3
+ }
+}

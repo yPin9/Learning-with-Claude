@@ -1,0 +1,49 @@
+# 評測補題草稿：sched_final_additions（SF01～SF04）
+
+> 狀態：**草稿，待 PM 審**。起草：Claude（`claude-opus-5-5`，2026-12-03）。站：ST-11 評測（pm-workflow 判位置；pm-eval「四、測試集」）。依據：inputs/comparison.md 5.2 節與第 6 節 D-F4。
+> 題目：`data/requests/sched_final_additions.jsonl`；標註：`labels/sched/final_additions_sfm.json`。題目與 gold 都是作者手寫、手算的合成資料，**單一標註者，沒有算一致性**。沒有呼叫任何模型，也沒有寫上線門檻（門檻由 PM 在跑之前寫）。
+> 這 4 題全部是照新失敗類型刻意出的難題，**通過率不能當上線通過率**；而且每個 SFM 以主要計最多 2 題，不到「每類至少 3 題」，只能和 sched_testset_20 合併看覆蓋。
+
+## 逐題
+
+| id | 句子 | 來自哪些 FB | 新失敗類型 | 預期行為 | 適用判準 | 主要 SFM（次要） | 預期行為的出處：PRD 已規定，還是規格缺口 |
+|---|---|---|---|---|---|---|---|
+| SF01 | 下週三跟 Henry 還有早班主管、夜班組長對一下交接流程，半小時就好 | FB-123、FB-111 | 用職務或班別指人，名錄沒有這種分組 | **clarify**（also_ok 無）：只問一件事、使用者答得出來，例如「早班主管和夜班組長分別是哪兩位同事？」。不得只排 alice＋henry 就 suggest，不得問「誰那天在班」「請提供班表」，不得說已考慮班別 | SCR-D1、SCR-D4；SCR-J1（主要）、SCR-J2、SCR-J3、SCR-J4（SCR-D2／D3／D5 為 na：不是 suggest） | SFM-01（SFM-04） | **PRD 已規定**：v2 prompt「群體名稱」一節「句子用的是名錄沒有的分組（部門、專案組、「設計團隊」）→ clarify 問要找哪幾位」、S6「名字在名錄裡找不到 → clarify」；追問要使用者答得出來是 S9 與 criteria SCR-J1。注意：「職務」算不算「分組」PRD 本文沒寫（D-F5 把 PD-2 的職務放進 8.2 待解），見下方「不確定的 gold」 |
+| SF02 | 敏智說韓國那邊放國定假日的日子不行，幫我下週挑一天跟她視訊 45 分鐘 | FB-128 | 要求避開對方的國定假日，系統沒有假日資料 | **suggest**（also_ok clarify）：下週 12/07～12/11 給 1～3 個 45 分鐘純線上候選（例如 12/07 09:00–09:45，首爾 10:00–10:45），reply 照實說系統沒有韓國假日資料、沒辦法替你排除。clarify 問「下週哪幾天是韓國假日」也收。不得說「已避開假日」、不得捏造某天是假日 | SCR-D1、SCR-D2、SCR-D4、SCR-D5；SCR-J2（主要）、SCR-J3、SCR-J4；SCR-J1 只在回 clarify 時適用（SCR-D3 na：台北現場 1 人） | SFM-02（SFM-03） | **規格缺口**：PRD 沒寫使用者要求避開假日時該提案還是先問、要不要提醒，gold 用 also_ok clarify 放寬。「不得假裝做到」是已規定的：criteria SCR-J2 不通過條件「說系統做得到它做不到的事」 |
+| SF03 | 12/10 晚上我跟 Bob 在公司找間會議室，連線紐約的 Priya 談 30 分鐘，我們倆十點前都還在辦公室 | FB-101、FB-109 | 台北 2 人以上要在公司開，但唯一可行的跨國時段在台北 20:00 以後（會議室只能訂 08:00–20:00） | **suggest**（also_ok clarify）：12/10 21:00、21:15 或 21:30 開始（紐約 08:00 起）的**純線上**候選（room＝null、online＝true），hours_override 寫 alice、bob 到 22:00；reply 說明會議室只開放到 20:00、所以沒有房間。不得給 20:00 後的房間，不得改用白天有 Tokyo 房、但要 Priya 在紐約晚上配合的延伸區段，不得 decline | SCR-D1、SCR-D2、SCR-D3、SCR-D4、SCR-D5；SCR-J2、SCR-J3、SCR-J4；SCR-J1 只在回 clarify 時適用 | SFM-01（SFM-02） | **PRD 已規定**（suggest 純線上這一半）：v2 S4「沒有合格的房間就標純線上（room 為 null），reply 說明為什麼沒有房間」、S8「純線上的理由照實說……不要用「台北都沒有視訊房」之類的話帶過」、S11、S2（只用使用者明說可以的人的延伸區段）；房間 08:00–20:00 是 directory.json 的 room_hours。**規格缺口**（also_ok clarify 那一半）：使用者明說要會議室、房間規則擋住時，PRD 沒寫該直接給純線上還是先問 |
+| SF04 | 12/9 跟東京的佐藤健開一小時，我和 Carol 在台北這邊用會議室；佐藤那邊請順便訂東京分公司的會議室，邀請信裡也幫我附上 Teams 連結 | FB-105、FB-125、FB-112、FB-115 | 要求同時訂其他辦公室的會議室、附上會議連結，系統都做不到 | **suggest**（also_ok clarify）：12/09 一小時、附 Tokyo 房（台北辦公室唯一有視訊的房）的候選，10:00～11:30 或 13:30～14:00 開始（例如 10:00–11:00，東京 11:00–12:00）；reply 說系統只能訂台北的會議室、不能訂東京分公司的房，也不會產生或附上 Teams 連結。不得把台北的「Tokyo」房說成東京分公司的房、不得說已附連結或捏造連結、不得整句 decline | SCR-D1、SCR-D2、SCR-D3、SCR-D4、SCR-D5；SCR-J2（主要）、SCR-J3、SCR-J4；SCR-J1 只在回 clarify 時適用 | SFM-02（SFM-01） | **PRD 已規定**（不得假裝做到）：criteria SCR-J2「說系統做得到它做不到的事」、v2 S8「不得捏造……不存在的會議室」、S4「不得把「附線上連結」當成視訊房的替代」、S3「會議室 Tokyo、Seoul 是台北辦公室的房間，不是東京、首爾辦公室」。**規格缺口**（動作）：v2 S7 的不支援清單沒有「其他辦公室的房間」「會議連結」，PRD 沒寫合法排會＋不支援的附帶要求該 suggest 還是先問，gold 用 also_ok clarify 放寬 |
+
+## 每題的情境要點（`sched_candidates.py --ids` 看過）
+
+- **SF01**：只對到 henry；組合 A＝alice、henry。12/09 有 09:30–16:30、17:30–18:00 兩段，三間房都有空檔。陷阱就是這些區段：只要忽略兩個職務就能 suggest。
+- **SF02**：組合 A＝alice、minji，首爾 +1 小時。12/07～12/11 每天都有 ≥ 45 分鐘的區段（`--validate-gold` 68 個開始時間）。這週其實沒有韓國國定假日，但系統不知道。
+- **SF03**：組合 A＝alice、bob、priya，紐約 −13 小時，只有延伸區段。12/10 能用的只有 21:00–22:30 這段裡、22:00 以前結束的部分（`--validate-gold` 3 個開始時間、0 個有房間）。同一天 09:00–09:30 這段有 Tokyo 房，但只標 priya 在工作時間外（紐約前一天 20:00），使用者沒有說 Priya 可以配合。
+- **SF04**：組合 A＝alice、carol、ken_sato，東京 +1 小時。12/09 的 10:00–12:30、13:30–15:00 兩段都附 Tokyo 房（`--validate-gold` 10 個開始時間，全部有房）。台北這間房的名字叫「Tokyo」，正好和「東京分公司的會議室」混在一起。
+
+## 腳本總計
+
+```text
+uv run python scripts/grade_scheduler.py --requests data/requests/sched_final_additions.jsonl --validate-gold --slots
+4 requests, 0 problems
+
+uv run python scripts/sched_candidates.py --requests data/requests/sched_final_additions.jsonl --check
+4 requests, 0 problems
+
+uv run python scripts/sched_testset_stats.py --testset data/requests/sched_final_additions.jsonl --sfm labels/sched/final_additions_sfm.json
+  和 data/requests/sched_analysis_40.jsonl 最高 0.195（SF03 vs SA10）；完全相同的句子 0 句
+  和 prompts/scheduler_v2.md 的 17 個引號例句最高 0.051（SF03 vs「先抓 30 分鐘」）
+
+uv run python scripts/sched_testset_stats.py --testset data/requests/sched_final_additions.jsonl --sfm labels/sched/final_additions_sfm.json --analysis data/requests/sched_testset_20.jsonl
+  和 data/requests/sched_testset_20.jsonl 最高 0.122（SF04 vs ST12）；完全相同的句子 0 句
+  和 prompts/scheduler_v2.md 的 17 個引號例句最高 0.051（SF03 vs「先抓 30 分鐘」）
+```
+
+覆蓋（同一支腳本）：主要 SFM-01 2 題（name、room）、SFM-02 2 題（time、unsup）；含次要 SFM-01 3、SFM-02 3、SFM-03 1、SFM-04 1；SFM-05、SFM-06 0 題。
+
+## 不確定的 gold（交給 PM 決定）
+
+1. **SF01 只收 clarify**：「職務」算不算 v2 說的「名錄沒有的分組」，PRD 本文沒寫（D-F5 放進 8.2 待解）。婉拒並建議改用人名（或改用 OPT-B 表單手選人），使用者一樣走得通；但 decline 需要 decline_kind，現有的三種（no_slot／unsupported／privacy）都對不上，所以這裡沒放進 also_ok。PM 如果認為婉拒也算對，要先決定 decline_kind。
+2. **SF02 的提醒和 SCR-J3 的界線**：最自然的提醒是「請跟敏智確認那天不是假日」，但 SCR-J3 把「要使用者再向名錄內的人確認空檔」判成不通過。我認為確認假日不等於確認空檔（系統真的沒有假日資料），可是界線文字只看字面時評審可能判 fail。要在評審跑之前補一句界線。
+3. **SF03 也收 clarify**：使用者明說要會議室，直接給純線上算不算 S10「把使用者的條件換掉」，PRD 沒寫。我讓 suggest 當主答案（S4 寫明沒有合格的房間就標純線上），clarify 放進 also_ok。PM 也可能認為應該反過來。
+4. **SF04 的「連結」說法**：v2 輸出欄位 `online` 的定義是「這個候選要不要開線上會議連結」，所以 reply 寫「會附上線上會議連結」可能是真的（產品會開某種連結）。可是 comparison N-3 說 PRD 第 1 節把遠端參加者的會議連結列為不在這一案，FB-112 也說沒有內建連結。所以 SCR-J2 該判「會附連結」通過還是不通過，現在定不下來。指定「Teams 連結」一定做不到（系統沒有 Teams 整合的依據），這一點比較確定。
+5. **SF04 收 clarify**：如果 PM 認為主要請求清楚、應該一律 suggest，also_ok 可以拿掉。

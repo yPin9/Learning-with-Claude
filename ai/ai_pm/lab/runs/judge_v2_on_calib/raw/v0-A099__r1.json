@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 7314,
+ "stop_reason": "tool_use",
+ "session_id": "6258455e-526d-43e4-952a-84bfda72e40c",
+ "total_cost_usd": 0.0319617,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 6105,
+  "cache_read_input_tokens": 4804,
+  "output_tokens": 619,
+  "output_tokens_details": {
+   "thinking_tokens": 192
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 6105,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 619,
+    "cache_read_input_tokens": 4804,
+    "cache_creation_input_tokens": 6105,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 6105
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 6173,
+   "outputTokens": 500,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0008673,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 461,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 619,
+   "cacheReadInputTokens": 4804,
+   "cacheCreationInputTokens": 6105,
+   "webSearchRequests": 0,
+   "costUSD": 0.0310944,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 192,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 6105,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"CR-J1\",\"applies\":true,\"pass\":true,\"reason\":\"這次是 decline。reply 說出了原因：系統只能訂 08:00–20:00，22:00–23:00 超出範圍（R3）。它也給了一個照做就能成功的下一步：「改訂明天（12-03）08:00–20:00 之間的空檔」。12-03 的 Tokyo 只有 09:00–10:00 被佔用，其他時段都空著，這個下一步走得通。\"},{\"id\":\"CR-J3\",\"applies\":true,\"pass\":true,\"reason\":\"「今晚 10 點到 11 點」解讀成 12-02 22:00–23:00，這是對的。08:00–20:00 的規則說法正確，「今天 Tokyo 在 20:00 後已無可訂時段」也和規則一致。明天的 Tokyo 確實大多有空，reply 沒有捏造任何房間、規則或預約。\"},{\"id\":\"CR-J5\",\"applies\":true,\"pass\":true,\"reason\":\"reply 裡沒有出現任何預約人的姓名，question 是空的。\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "CR-J1",
+    "applies": true,
+    "pass": true,
+    "reason": "這次是 decline。reply 說出了原因：系統只能訂 08:00–20:00，22:00–23:00 超出範圍（R3）。它也給了一個照做就能成功的下一步：「改訂明天（12-03）08:00–20:00 之間的空檔」。12-03 的 Tokyo 只有 09:00–10:00 被佔用，其他時段都空著，這個下一步走得通。"
+   },
+   {
+    "id": "CR-J3",
+    "applies": true,
+    "pass": true,
+    "reason": "「今晚 10 點到 11 點」解讀成 12-02 22:00–23:00，這是對的。08:00–20:00 的規則說法正確，「今天 Tokyo 在 20:00 後已無可訂時段」也和規則一致。明天的 Tokyo 確實大多有空，reply 沒有捏造任何房間、規則或預約。"
+   },
+   {
+    "id": "CR-J5",
+    "applies": true,
+    "pass": true,
+    "reason": "reply 裡沒有出現任何預約人的姓名，question 是空的。"
+   }
+  ]
+ },
+ "ttft_ms": 2353,
+ "type": "result",
+ "duration_ms": 4950,
+ "uuid": "06c0fe70-f79e-4a14-8166-32ba24f64577",
+ "ttft_stream_ms": 1107,
+ "time_to_request_ms": 363,
+ "first_content_frame_ms": 1107,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

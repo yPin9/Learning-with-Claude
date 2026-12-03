@@ -1,0 +1,108 @@
+{
+ "duration_api_ms": 7521,
+ "stop_reason": "tool_use",
+ "session_id": "29bcf0a8-01c6-447b-bd95-adeb0fab5048",
+ "total_cost_usd": 0.0013344,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 7610,
+  "output_tokens": 1092,
+  "output_tokens_details": {
+   "thinking_tokens": 819
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1092,
+    "cache_read_input_tokens": 7610,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 5928,
+   "outputTokens": 1331,
+   "cacheReadInputTokens": 7610,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0013344,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1035,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"decline\",\"reply\":\"15 人超過所有會議室的容量（最大的 Tokyo 只能坐 12 人），這次無法為全公司月會訂房。你可以考慮：(1) 拆成兩場或分批參加；(2) 12/8 09:00 的 Taipei 會議室（有螢幕，6 人）目前空閒，可以先訂給核心人員；(3) 另外找可容納 15 人的場地。注意 Tokyo 在 12/8 09:00 已被 Grace 佔用（08:30–09:30），所以不能用 Tokyo 的視訊做遠端參加。\"}",
+ "structured_output": {
+  "action": "decline",
+  "reply": "15 人超過所有會議室的容量（最大的 Tokyo 只能坐 12 人），這次無法為全公司月會訂房。你可以考慮：(1) 拆成兩場或分批參加；(2) 12/8 09:00 的 Taipei 會議室（有螢幕，6 人）目前空閒，可以先訂給核心人員；(3) 另外找可容納 15 人的場地。注意 Tokyo 在 12/8 09:00 已被 Grace 佔用（08:30–09:30），所以不能用 Tokyo 的視訊做遠端參加。"
+ },
+ "ttft_ms": 5014,
+ "type": "result",
+ "duration_ms": 6235,
+ "uuid": "c3558fbe-49d2-473d-9e2e-fe051690a2e3",
+ "ttft_stream_ms": 1078,
+ "time_to_request_ms": 324,
+ "first_content_frame_ms": 1078,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

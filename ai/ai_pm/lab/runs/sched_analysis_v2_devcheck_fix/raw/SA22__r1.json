@@ -1,0 +1,150 @@
+{
+ "duration_api_ms": 12237,
+ "stop_reason": "tool_use",
+ "session_id": "9cb46e8a-0660-40c0-a8ce-afe68e5f18f0",
+ "total_cost_usd": 0.00294011,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 6770,
+  "cache_read_input_tokens": 1691,
+  "output_tokens": 2136,
+  "output_tokens_details": {
+   "thinking_tokens": 1522
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 6770,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2136,
+    "cache_read_input_tokens": 1691,
+    "cache_creation_input_tokens": 6770,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 6770
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3162,
+   "outputTokens": 2506,
+   "cacheReadInputTokens": 1691,
+   "cacheCreationInputTokens": 6770,
+   "webSearchRequests": 0,
+   "costUSD": 0.00294011,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1871,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 6770,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-07\",\"start\":\"10:30\",\"end\":\"11:30\",\"room\":\"Tokyo\",\"online\":true},{\"date\":\"2026-12-07\",\"start\":\"12:30\",\"end\":\"13:30\",\"room\":\"Tokyo\",\"online\":true}],\"attendees\":[\"alice\",\"henry\",\"yumi\",\"minji\"],\"query\":{\"duration_min\":60,\"default_duration\":false,\"date_from\":\"2026-12-07\",\"date_to\":\"2026-12-07\",\"not_before\":null,\"not_after\":null,\"onsite\":2,\"needs\":[\"video\"],\"hours_override\":[]},\"assumptions\":[\"「下週一」是 2026-12-07（週一）\",\"台北現場 2 人（你與 Henry），由美與敏智遠端連線，因此需要視訊設備\",\"首爾會議室 Seoul 沒有設備，不符合視訊需求，所以改訂有視訊設備、容量 12 人的 Tokyo 會議室\",\"時長 60 分鐘，依你的說法\"],\"reply\":\"下週一（12/07）有兩個可排的時段，都用 Tokyo 會議室，因為首爾那間沒有視訊設備，不符合兩位遠端參加的需求：10:30–11:30（東京 11:30–12:30、首爾 11:30–12:30）或 12:30–13:30（東京 13:30–14:30、首爾 13:30–14:30）。\",\"question\":\"\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-07",
+    "start": "10:30",
+    "end": "11:30",
+    "room": "Tokyo",
+    "online": true
+   },
+   {
+    "date": "2026-12-07",
+    "start": "12:30",
+    "end": "13:30",
+    "room": "Tokyo",
+    "online": true
+   }
+  ],
+  "attendees": [
+   "alice",
+   "henry",
+   "yumi",
+   "minji"
+  ],
+  "query": {
+   "duration_min": 60,
+   "default_duration": false,
+   "date_from": "2026-12-07",
+   "date_to": "2026-12-07",
+   "not_before": null,
+   "not_after": null,
+   "onsite": 2,
+   "needs": [
+    "video"
+   ],
+   "hours_override": []
+  },
+  "assumptions": [
+   "「下週一」是 2026-12-07（週一）",
+   "台北現場 2 人（你與 Henry），由美與敏智遠端連線，因此需要視訊設備",
+   "首爾會議室 Seoul 沒有設備，不符合視訊需求，所以改訂有視訊設備、容量 12 人的 Tokyo 會議室",
+   "時長 60 分鐘，依你的說法"
+  ],
+  "reply": "下週一（12/07）有兩個可排的時段，都用 Tokyo 會議室，因為首爾那間沒有視訊設備，不符合兩位遠端參加的需求：10:30–11:30（東京 11:30–12:30、首爾 11:30–12:30）或 12:30–13:30（東京 13:30–14:30、首爾 13:30–14:30）。",
+  "question": ""
+ },
+ "ttft_ms": 8187,
+ "type": "result",
+ "duration_ms": 10318,
+ "uuid": "100cdcb5-ffbe-494e-8334-2d0cc8120072",
+ "ttft_stream_ms": 1487,
+ "time_to_request_ms": 377,
+ "first_content_frame_ms": 1487,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

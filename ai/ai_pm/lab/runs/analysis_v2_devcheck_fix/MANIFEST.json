@@ -1,0 +1,31 @@
+{
+ "run": "runs/analysis_v2_devcheck_fix",
+ "created": "2026-12-03",
+ "model": "claude-haiku-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "prompt": "prompts/booking_v2.md",
+ "prompt_sha": "952c965f020b",
+ "schema_sha": "b32d13df587e",
+ "calendar": "data/calendar_dense.json",
+ "calendar_sha": "2f03d0c309b7",
+ "context_mode": "free_slots",
+ "now_note": true,
+ "cli_injected_date": "2026-12-03",
+ "requests": "data/requests/analysis_100.jsonl",
+ "n_requests": 17,
+ "repeat": 1,
+ "n_ok": 17,
+ "n_error": 0,
+ "flags": [
+  "--output-format",
+  "json",
+  "--tools",
+  "",
+  "--disable-slash-commands",
+  "--strict-mcp-config",
+  "--setting-sources",
+  "",
+  "--no-chrome",
+  "--no-session-persistence"
+ ]
+}

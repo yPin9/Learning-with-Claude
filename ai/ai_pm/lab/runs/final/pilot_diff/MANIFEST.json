@@ -1,0 +1,29 @@
+{
+ "run": "runs/final/pilot_diff",
+ "created": "2026-12-03",
+ "started": "2026-12-03T05:37:32+08:00",
+ "kind": "deterministic（SQL 與腳本，沒有模型呼叫）",
+ "sqlite3_cli": "/usr/bin/sqlite3 3.51.0",
+ "db": "data/events.db",
+ "db_content_sha256": "e23217bc25d644f8e7e81b34ba7bf6e68daf13ce6b19e86532a89eb55bb45ddb",
+ "outputs": [
+  {
+   "name": "diff.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "diff artifacts/practice-d/pilot-plan.md runs/final/pilot/workdir_after/pilot-plan.txt || true",
+   "output_sha256": "4fb393a9bd356d38489d4f4e1a1cf7ae06cc75c06e256b412a0420bf707bacf1"
+  },
+  {
+   "name": "diff_pm.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "diff runs/final/pilot/workdir_after/pilot-plan.txt artifacts/final/pilot-plan.md || true",
+   "output_sha256": "b83c9eced453d11314b77c5c161ff75289c0883f7fb63b8551343a5310cee734"
+  }
+ ],
+ "reproduce": "uv run python scripts/freeze_sql.py --run final/pilot_diff --check '--cmd=diff=diff artifacts/practice-d/pilot-plan.md runs/final/pilot/workdir_after/pilot-plan.txt || true' '--cmd=diff_pm=diff runs/final/pilot/workdir_after/pilot-plan.txt artifacts/final/pilot-plan.md || true'",
+ "note": "Final ST-10：練習 D 的試點計畫 → Claude 的 v1.1（diff）→ PM 定案（diff_pm；PM 修正 v1.1 節的狀態句後 --force 重新凍結）"
+}

@@ -1,0 +1,56 @@
+{
+ "run": "runs/ch25_coldread",
+ "created": "2026-12-03",
+ "started": "2026-12-03T01:54:25+08:00",
+ "recipe": "P",
+ "model": "claude-opus-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "command": "claude -p \"$(cat prompt.md)\" --model claude-opus-5-5 --setting-sources project --strict-mcp-config --no-session-persistence --max-turns 10 --output-format json --tools \"Read\" < /dev/null > output.json",
+ "max_turns": 10,
+ "tools": "Read",
+ "permission_mode": "default",
+ "allowed_tools": null,
+ "cli_injected_date": "2026-12-03",
+ "inputs": [
+  {
+   "lab_path": "runs/ch25_coldread/handoff_r0.txt",
+   "as": "handoff.md",
+   "sha256": "03d12e44e36412c3ca5706d900b39f0509f97ad1f037f27e90d51d8286f5d009"
+  },
+  {
+   "lab_path": "runs/ch25_coldread/prd_v1_0_s1-9.txt",
+   "as": "prd.md",
+   "sha256": "49889d5726f382e97d8e52d894e6d1b028886568305596844ff6df1683782090"
+  }
+ ],
+ "n_calls": 1,
+ "exit_code": 0,
+ "stderr": "",
+ "workdir_files_after": [
+  "handoff.md",
+  "output.json",
+  "prd.md",
+  "prompt.md"
+ ],
+ "workdir_saved": [],
+ "result": {
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 3,
+  "duration_ms": 179604,
+  "total_cost_usd": 0.6406839,
+  "input_tokens": 38977,
+  "output_tokens": 18967,
+  "permission_denials": 0,
+  "result_chars": 9483
+ },
+ "files": {
+  "prompt.md": "當次送出的任務文字（-p 的內容）",
+  "command.sh": "當次指令",
+  "output.json": "claude -p 的原始 JSON 輸出（凍結）",
+  "result.md": "output.json 的 result 欄位原文，未修改",
+  "workdir_after/": "Claude 在工作目錄新寫或改過的檔案（原樣凍結）"
+ },
+ "workdir_note": "工作目錄只有 handoff.md（= runs/ch25_coldread/handoff_r0.txt，artifacts/handoff.md 冷讀前的版本）、prd.md（= runs/ch25_coldread/prd_v1_0_s1-9.txt，artifacts/prd.md 第 1–9 節）與 prompt.md。輸入存成 .txt 是因為 tools/check_repo.py 會掃 runs/ 底下 .md 的相對連結，原檔的相對連結在 runs/ 底下會失效。",
+ "note": "Ch 25：請全新 context 的 Claude 以新進後端工程師身分冷讀交付文件（冷讀前版本 handoff_r0.txt），找必須用猜的地方。PRD 只給第 1–9 節（v1.0），刪掉第 10 節修訂紀錄，避免 Part 6 的冷讀看到 Part 7 才有的 v1.1。結果與處理記在 artifacts/handoff.md 第 11 節。"
+}

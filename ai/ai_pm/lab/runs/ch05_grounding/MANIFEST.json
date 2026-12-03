@@ -1,0 +1,81 @@
+{
+ "run": "runs/ch05_grounding",
+ "created": "2026-12-02",
+ "model_calls": 0,
+ "note": "確定性腳本的輸出，沒有呼叫模型；重跑應該得到一模一樣的結果。",
+ "script": {
+  "path": "scripts/trace.py",
+  "sha256": "beb1d8773baebc4aa0f5224361bdec7d57f48aafcaf9c23fedcbcb05516b7846"
+ },
+ "csv": {
+  "path": "data/feedback/deid/batch1.csv",
+  "sha256": "1196b4e3ef7c3e8535b3c92c4daf75d6550430ed3d7c8d9d52d8e9d552034106"
+ },
+ "inputs": {
+  "claude_themes.md": "runs/ch04_synthesis/result.md 的主題表原樣擷取",
+  "artifacts/themes.md": {
+   "sha256": "a236ccd390663306c94b1d3af8b7b7210c32e438b914ff30ee383d74a35a8e9a"
+  }
+ },
+ "controls": {
+  "control_bad_quote": {
+   "what": "改錯一句引文（巢狀引號裡的「兩點」改成「三點」）",
+   "old": "喊「明天下午兩點誰要用大會議室」",
+   "new": "喊「明天下午三點誰要用大會議室」"
+  },
+  "control_bad_count": {
+   "what": "改錯一個則數（TH-04 的 5 改成 6）",
+   "old": "| FB-06、FB-14、FB-22、FB-26、FB-28 | 5 |",
+   "new": "| FB-06、FB-14、FB-22、FB-26、FB-28 | 6 |"
+  },
+  "control_no_single": {
+   "what": "拿掉一個單則標記（FB-27 的「1（單則）」改成「1」）",
+   "old": "| FB-27 | 1（單則） |",
+   "new": "| FB-27 | 1 |"
+  },
+  "control_bad_id": {
+   "what": "引用不存在的回饋（TH-04 支持欄的 FB-28 改成 FB-38，batch1 沒有這一則）",
+   "old": "| FB-06、FB-14、FB-22、FB-26、FB-28 | 5 |",
+   "new": "| FB-06、FB-14、FB-22、FB-26、FB-38 | 5 |"
+  }
+ },
+ "results": [
+  {
+   "output": "cite_claude.txt",
+   "input": "runs/ch05_grounding/claude_themes.md",
+   "exit": 0,
+   "summary": "總計：OK 6、WARN 0、FAIL 0"
+  },
+  {
+   "output": "cite_final.txt",
+   "input": "artifacts/themes.md",
+   "exit": 0,
+   "summary": "總計：OK 11、WARN 0、FAIL 0"
+  },
+  {
+   "output": "cite_control_bad_quote.txt",
+   "input": "runs/ch05_grounding/control_bad_quote.md",
+   "exit": 1,
+   "summary": "總計：OK 10、WARN 0、FAIL 1"
+  },
+  {
+   "output": "cite_control_bad_count.txt",
+   "input": "runs/ch05_grounding/control_bad_count.md",
+   "exit": 1,
+   "summary": "總計：OK 10、WARN 0、FAIL 1"
+  },
+  {
+   "output": "cite_control_no_single.txt",
+   "input": "runs/ch05_grounding/control_no_single.md",
+   "exit": 1,
+   "summary": "總計：OK 10、WARN 0、FAIL 1"
+  },
+  {
+   "output": "cite_control_bad_id.txt",
+   "input": "runs/ch05_grounding/control_bad_id.md",
+   "exit": 1,
+   "summary": "總計：OK 10、WARN 0、FAIL 1"
+  }
+ ],
+ "command": "uv run python scripts/trace.py cite <md> --csv data/feedback/deid/batch1.csv"
+}

@@ -1,0 +1,45 @@
+{
+ "run": "runs/final/eval_decision",
+ "created": "2026-12-03",
+ "started": "2026-12-03T05:10:39+08:00",
+ "kind": "deterministic（SQL 與腳本，沒有模型呼叫）",
+ "sqlite3_cli": "/usr/bin/sqlite3 3.51.0",
+ "db": "data/events.db",
+ "db_content_sha256": "e23217bc25d644f8e7e81b34ba7bf6e68daf13ce6b19e86532a89eb55bb45ddb",
+ "outputs": [
+  {
+   "name": "f00_gate_check.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/final_gate_check.py",
+   "output_sha256": "864c558409f0579ee41a4eaf75a703f2a3d83d5215193aacab8489a3b5886c18"
+  },
+  {
+   "name": "f01_cost.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/cost.py runs/final/sched_additions_v2 runs/sched_testset_v2 --review-usd 0.5",
+   "output_sha256": "a43da13379f829a954ff09f272c0d2921a76539e7211d84bf7b37a6828370954"
+  },
+  {
+   "name": "f02_grade.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/grade_scheduler.py --requests data/requests/sched_final_additions.jsonl --run runs/final/sched_additions_v2 --length-check --check-query",
+   "output_sha256": "e35b9275de7d56cb7546e10df0e2b8f26c339ed52580a58dc69e54da5b99da8a"
+  },
+  {
+   "name": "f03_stat.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/final_gate_check.py --stat",
+   "output_sha256": "74216ad81c6dede796e8fb68e16ae4ddc93c3f7325f698207575cde4a287db9d"
+  }
+ ],
+ "reproduce": "uv run python scripts/freeze_sql.py --run final/eval_decision --check '--cmd=f00_gate_check=uv run python scripts/final_gate_check.py' '--cmd=f01_cost=uv run python scripts/cost.py runs/final/sched_additions_v2 runs/sched_testset_v2 --review-usd 0.5' '--cmd=f02_grade=uv run python scripts/grade_scheduler.py --requests data/requests/sched_final_additions.jsonl --run runs/final/sched_additions_v2 --length-check --check-query' '--cmd=f03_stat=uv run python scripts/final_gate_check.py --stat'",
+ "note": "Final ST-11 判定用的確定性輸出。f03_stat 是檔案修改時間（P-F5 與門檻先於功能 run 的證據），git checkout 後會變，重跑核對時跳過它"
+}

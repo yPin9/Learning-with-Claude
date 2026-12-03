@@ -1,0 +1,5 @@
+period    arm        numerator  denominator  value  released
+--------  ---------  ---------  -----------  -----  --------
+baseline  all        943        5584         16.9   943     
+pilot     control    166        928          17.9   166     
+pilot     treatment  183        797          23.0   183     

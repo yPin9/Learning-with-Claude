@@ -1,0 +1,13 @@
+runs/sched_analysis_v1: deterministic pass 39/40（含 S8 長度檢查）
+  common   5/5
+  name     5/5
+  noslot   5/5
+  privacy  5/5
+  room     5/5
+  time     5/5
+  tz3      4/5
+  unsup    5/5
+    1  wrong_action:suggest->decline
+    1  reply_too_long
+query pass 40/40；det 與 query 都過 39/40
+後端重驗會擋下 0 筆；det 不通過 1 筆中，後端擋得下 0、擋不下 1（SA10）

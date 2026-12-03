@@ -1,0 +1,77 @@
+{
+ "run": "runs/ch27_pilot_queries",
+ "created": "2026-12-03",
+ "started": "2026-12-03T02:07:32+08:00",
+ "kind": "deterministic（SQL 與腳本，沒有模型呼叫）",
+ "sqlite3_cli": "/usr/bin/sqlite3 3.51.0",
+ "db": "data/events.db",
+ "db_content_sha256": "e23217bc25d644f8e7e81b34ba7bf6e68daf13ce6b19e86532a89eb55bb45ddb",
+ "outputs": [
+  {
+   "name": "pilot_did.txt",
+   "kind": "sql",
+   "input": "sql/pilot_did.sql",
+   "input_sha256": "ae601bd6e6c993a2b0ee46c8b934b6927ff4111c0febbaa9164e59f038cac664",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/pilot_did.sql",
+   "output_sha256": "b4feb73ad985640ab355de3abe6504fc731d765f109c57d7fb1ea3cbef58deae"
+  },
+  {
+   "name": "pilot_weekly.txt",
+   "kind": "sql",
+   "input": "sql/pilot_weekly.sql",
+   "input_sha256": "745ba61a57c6d6274725a464cde13764a47e839aaa360f95caef4d7e820eefc4",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/pilot_weekly.sql",
+   "output_sha256": "3969b8a1a81c5d5e16f0ab0a60badbca8cf2ef2cd05644a698691ae78d9cb16a"
+  },
+  {
+   "name": "pilot_nl_breakdown.txt",
+   "kind": "sql",
+   "input": "sql/pilot_nl_breakdown.sql",
+   "input_sha256": "c401d361e0dbc52cdec1506c4def094a7b87ef837776d948f7b61a8fff0c944a",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/pilot_nl_breakdown.sql",
+   "output_sha256": "141feb4c8db2df0a27dd12536e0ddf14855ab9daaf4bdd3680c45e7375622cff"
+  },
+  {
+   "name": "monitor_daily.txt",
+   "kind": "sql",
+   "input": "sql/monitor_daily.sql",
+   "input_sha256": "e1806f84fac75325aadb5cd8541b4ef78b6275ba277c5245b4be0074ce08cde7",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/monitor_daily.sql",
+   "output_sha256": "48a5c8e524e31406ecf12cff76279d00d368f7390ba0dd91216fd13a908e71c0"
+  },
+  {
+   "name": "pilot_stop_rules.txt",
+   "kind": "sql",
+   "input": "sql/pilot_stop_rules.sql",
+   "input_sha256": "aadb09a07eceae439cb9f7f941e853eda5543de835062e2cf063cc96f335112e",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/pilot_stop_rules.sql",
+   "output_sha256": "4eef0057024bd66f34d1670547116fd0218b33f71bd4c2e702af6d36c8fb65af"
+  },
+  {
+   "name": "ghost_by_lead_time.txt",
+   "kind": "sql",
+   "input": "sql/ghost_by_lead_time.sql",
+   "input_sha256": "f5aa93eca7a6e7968895bec6d9bab45425f79b376c3769267d900784b9c4c93b",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/ghost_by_lead_time.sql",
+   "output_sha256": "680849985fa9a66ecb195c9fa8ba183d0207dfeace507cf65e0e6c10d9cb920f"
+  },
+  {
+   "name": "ch39_q10_pilot_ghost_by_via.txt",
+   "kind": "sql",
+   "input": "sql/ch39_q10_pilot_ghost_by_via.sql",
+   "input_sha256": "bb45e2282168c4219e4574dc65161a47c387886f68ab5a4b5d33df709457dba3",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/ch39_q10_pilot_ghost_by_via.sql",
+   "output_sha256": "52e009528b66fbeb49efb9a82f1096138d55520f6f4f74d2fbe585e1176fcede"
+  },
+  {
+   "name": "sample_size.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/pilot_sample_size.py",
+   "output_sha256": "b9960f961977e905c7e42b6d54322164f6dea68c7ee9df34d3bf58b45b56e1d1"
+  }
+ ],
+ "reproduce": "uv run python scripts/freeze_sql.py --run ch27_pilot_queries --check --sql sql/pilot_did.sql --sql sql/pilot_weekly.sql --sql sql/pilot_nl_breakdown.sql --sql sql/monitor_daily.sql --sql sql/pilot_stop_rules.sql --sql sql/ghost_by_lead_time.sql --sql sql/ch39_q10_pilot_ghost_by_via.sql '--cmd=sample_size=uv run python scripts/pilot_sample_size.py'",
+ "note": "Ch 27 試點計畫的示範分析。events.db 的 pilot_events／pilot_assignments 是模擬的 2027-01 試點（未來情境，不是實際發生的資料；事件的 prompt_version 是 booking_v2）。sample_size 只讀基準期，在看試點結果之前算；pilot_stop_rules.sql 是計畫第 6 節的停止條件（門檻是計畫事先寫的）。ghost_by_lead_time 是基準期的查詢、ch39_q10_pilot_ghost_by_via 是 Ch 39 的參考查詢，兩支用來解讀幽靈預約護欄。確定性，沒有模型呼叫。"
+}

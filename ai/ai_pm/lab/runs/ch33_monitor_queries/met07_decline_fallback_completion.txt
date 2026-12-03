@@ -1,0 +1,3 @@
+period  arm        numerator  denominator  value
+------  ---------  ---------  -----------  -----
+pilot   treatment  21         51           41.2 

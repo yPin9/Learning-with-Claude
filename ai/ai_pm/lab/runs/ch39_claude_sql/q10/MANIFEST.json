@@ -1,0 +1,45 @@
+{
+ "run": "runs/ch39_claude_sql/q10",
+ "created": "2026-12-03",
+ "started": "2026-12-03T01:08:07+08:00",
+ "recipe": "P",
+ "model": "claude-opus-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "command": "claude -p \"$(cat prompt.md)\" --model claude-opus-5-5 --setting-sources project --strict-mcp-config --no-session-persistence --max-turns 4 --output-format json --tools Read < /dev/null > output.json",
+ "max_turns": 4,
+ "tools": "Read",
+ "inputs": [
+  {
+   "lab_path": "runs/ch39_claude_sql/schema.md",
+   "as": "schema.md",
+   "sha256": "8d64bc0a2f5544557a73f41d1f31dfb4629e9dd3fc1e76d8ae3e2b9a6fae1222"
+  }
+ ],
+ "n_calls": 1,
+ "workdir_files_after": [
+  "prompt.md",
+  "schema.md"
+ ],
+ "workdir_saved": [],
+ "result": {
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 2,
+  "duration_ms": 15552,
+  "total_cost_usd": 0.0826962,
+  "input_tokens": 12195,
+  "output_tokens": 1707,
+  "permission_denials": 0,
+  "result_chars": 2314
+ },
+ "validation_problems": [],
+ "files": {
+  "prompt.md": "當次送出的任務文字（-p 的內容）",
+  "command.sh": "當次指令",
+  "output.json": "claude -p 的原始 JSON 輸出（凍結）",
+  "result.md": "output.json 的 result 欄位原文，未修改",
+  "workdir_after/": "Claude 在工作目錄新寫或改過的檔案（原樣凍結）"
+ },
+ "workdir_note": "工作目錄裡只有 schema.md（data/README.md 的表結構兩節，scripts/sql_practice.py schema-slice 產生）與 prompt.md；沒有資料庫，--tools 只開 Read，Claude 不能執行 SQL。",
+ "note": "Ch 39 追加題 q10（q1–q9 Claude 全對之後設計，最後一題）：題目只給定義，不提醒邊界與表的位置。"
+}

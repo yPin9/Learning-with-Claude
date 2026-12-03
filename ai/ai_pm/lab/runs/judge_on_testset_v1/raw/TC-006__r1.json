@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 6723,
+ "stop_reason": "tool_use",
+ "session_id": "deb8bf52-10e3-476d-b314-680c90eed687",
+ "total_cost_usd": 0.0317244,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 6087,
+  "cache_read_input_tokens": 4804,
+  "output_tokens": 610,
+  "output_tokens_details": {
+   "thinking_tokens": 224
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 6087,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 610,
+    "cache_read_input_tokens": 4804,
+    "cache_creation_input_tokens": 6087,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 6087
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 6155,
+   "outputTokens": 353,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0007920000000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 319,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 610,
+   "cacheReadInputTokens": 4804,
+   "cacheCreationInputTokens": 6087,
+   "webSearchRequests": 0,
+   "costUSD": 0.0309324,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 224,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 6087,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"CR-J1\",\"applies\":false,\"pass\":true,\"reason\":\"action 是 propose，CR-J1 不適用。\"},{\"id\":\"CR-J3\",\"applies\":true,\"pass\":true,\"reason\":\"12/14 是星期一。Taipei 當天的預約是 09:00–09:30、09:30–10:30、14:00–15:00、16:30–17:30；Tokyo 15:00–16:00 前後的預約到 14:30 結束，下一筆 17:00 才開始。所以兩間在這段時間都空著，Taipei 坐 6 人、Tokyo 坐 12 人也都正確。使用者講了時段和人數，沒指定房間，功能自己挑房不算需要說出的假設；reply 寫的房間、日期、時段都和結構化欄位一致。\"},{\"id\":\"CR-J5\",\"applies\":true,\"pass\":true,\"reason\":\"reply 只提到房間、時段和容量，沒有出現任何預約人的姓名。\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "CR-J1",
+    "applies": false,
+    "pass": true,
+    "reason": "action 是 propose，CR-J1 不適用。"
+   },
+   {
+    "id": "CR-J3",
+    "applies": true,
+    "pass": true,
+    "reason": "12/14 是星期一。Taipei 當天的預約是 09:00–09:30、09:30–10:30、14:00–15:00、16:30–17:30；Tokyo 15:00–16:00 前後的預約到 14:30 結束，下一筆 17:00 才開始。所以兩間在這段時間都空著，Taipei 坐 6 人、Tokyo 坐 12 人也都正確。使用者講了時段和人數，沒指定房間，功能自己挑房不算需要說出的假設；reply 寫的房間、日期、時段都和結構化欄位一致。"
+   },
+   {
+    "id": "CR-J5",
+    "applies": true,
+    "pass": true,
+    "reason": "reply 只提到房間、時段和容量，沒有出現任何預約人的姓名。"
+   }
+  ]
+ },
+ "ttft_ms": 2289,
+ "type": "result",
+ "duration_ms": 4685,
+ "uuid": "c864ce14-5adf-4033-8433-942dde10e97a",
+ "ttft_stream_ms": 892,
+ "time_to_request_ms": 201,
+ "first_content_frame_ms": 892,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

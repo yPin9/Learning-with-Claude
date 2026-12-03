@@ -1,0 +1,11 @@
+-- sample：sql/ch39_counterexamples/q10_bookings_table.sql on data/sql_samples/q10.csv（小樣本資料庫）
+（沒有列）
+
+-- full：sql/ch39_counterexamples/q10_bookings_table.sql on data/events.db
+┌───────────┬─────────────┬───────────────┬──────────┬───────────┐
+│    arm    │ created_via │ not_cancelled │ released │ ghost_pct │
+├───────────┼─────────────┼───────────────┼──────────┼───────────┤
+│ control   │ form        │ 2369          │ 379      │ 16.0      │
+│ treatment │ form        │ 1797          │ 320      │ 17.8      │
+└───────────┴─────────────┴───────────────┴──────────┴───────────┘
+

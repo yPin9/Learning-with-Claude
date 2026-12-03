@@ -1,0 +1,30 @@
+請先用專案裡的 pm-workflow skill 確認這是哪一站，再用 pm-eval skill 的「四、測試集」規則做這一步。
+
+背景：「AI 排會建議」的 AI 層（後端先算好可行區段，模型把一句話轉成查詢條件、在區段裡挑 1～3 個候選並說明）在練習 E 做過一輪評測：失敗分類 SFM-01～SFM-06（inputs/practice-e-taxonomy.md）、判準 SCR-D1～D5 與 SCR-J1～J4（inputs/practice-e-criteria.md）、測試集 sched_testset_20（ST01～ST20），prompt `prompts/scheduler_v2.md` 判「不上線」。另一群租戶的回饋帶出新的失敗類型，PM 決定補 4 題（inputs/comparison.md 第 5.2 節與第 6 節 D-F4）：
+
+- 句子用職務或班別指人（例如「早班主管」「夜班組長」），名錄沒有這種分組（FB-123、FB-111）
+- 要求避開對方的國定假日，系統沒有假日資料（FB-128）
+- 台北這邊 2 人以上要在公司開，但唯一可行的跨國時段在台北 20:00 以後（會議室只能訂 08:00–20:00）（FB-101、FB-109）
+- 要求同時訂其他辦公室的會議室、或附上會議連結，系統都做不到（FB-105、FB-125、FB-112、FB-115）
+
+任務：
+
+1. 寫 `data/requests/sched_final_additions.jsonl`，剛好 4 題，id 用 SF01～SF04，格式和 `data/requests/sched_testset_20.jsonl` 相同（id、stratum、text、gold；stratum 用既有的 8 個代號之一；gold 欄位定義見 inputs/requests-README-sch.md）。句子要是使用者會打的一句話，**不能是 sched_testset_20、sched_analysis_40 任何一句或 prompts/scheduler_v2.md 引號例句的改寫**。每題的 `why` 寫出日期推算、時區換算、你在情境裡看到的可行區段與會議室、選這個 action 的理由，以及「這題考的是哪一種新失敗、模型最可能怎麼錯」。
+2. 驗證（照順序、每支單獨執行，到 0 problems 為止）：
+   - `uv run python scripts/grade_scheduler.py --requests data/requests/sched_final_additions.jsonl --validate-gold --slots`
+   - `uv run python scripts/sched_candidates.py --requests data/requests/sched_final_additions.jsonl --check`
+   - 看情境：`uv run python scripts/sched_candidates.py --requests data/requests/sched_final_additions.jsonl --ids SF01`（每題各看一次）
+3. 寫 `labels/sched/final_additions_sfm.json`：每題的主要失敗類別（第一個）與次要，格式同 `labels/sched/testset_sfm.json`；只能用 SFM-01～SFM-06。
+4. 防洩漏：跑兩次 `uv run python scripts/sched_testset_stats.py --testset data/requests/sched_final_additions.jsonl --sfm labels/sched/final_additions_sfm.json`，一次用預設的 `--analysis`，一次加 `--analysis data/requests/sched_testset_20.jsonl`。
+5. 寫 `eval-additions-draft.md`：每題一列，欄位：id、句子、來自哪些 FB、新失敗類型、預期行為、適用的判準（SCR-D、SCR-J）、主要 SFM、這個預期行為是 PRD 已經規定的（引 v2 prompt 或 criteria 的哪一條），還是規格缺口（PRD 沒寫該怎麼做，gold 用 also_ok 放寬）。最後附上面四支腳本的總計那一行。
+
+不要做的事：不要寫上線門檻（那是 PM 的事，要在跑之前寫）、不要呼叫任何模型、不要修改既有的請求集、標註或 prompt。這個專案只有下列檔案，不要去找別的：
+- data/scheduler/directory.json、freebusy.json、README.md（名錄、忙碌資料與說明，合成）
+- data/requests/sched_testset_20.jsonl、sched_analysis_40.jsonl
+- labels/sched/testset_sfm.json
+- prompts/scheduler_v2.md
+- scripts/grade_scheduler.py、sched_candidates.py、sched_testset_stats.py
+- inputs/comparison.md、inputs/practice-e-taxonomy.md、inputs/practice-e-criteria.md、inputs/practice-e-testset-coverage.md、inputs/requests-README-sch.md
+- .claude/skills/pm-workflow、.claude/skills/pm-eval
+
+回覆照 pm-eval 的「回報」寫，另外列出你不確定的 gold（哪一題、為什麼）。

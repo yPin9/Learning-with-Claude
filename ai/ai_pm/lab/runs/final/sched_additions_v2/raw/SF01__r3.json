@@ -1,0 +1,130 @@
+{
+ "duration_api_ms": 7032,
+ "stop_reason": "tool_use",
+ "session_id": "b6d7b1e0-5ff3-4361-bbe8-685e5b11e289",
+ "total_cost_usd": 0.0017573799999999998,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 3590,
+  "cache_read_input_tokens": 5348,
+  "output_tokens": 994,
+  "output_tokens_details": {
+   "thinking_tokens": 506
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 3590,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 994,
+    "cache_read_input_tokens": 5348,
+    "cache_creation_input_tokens": 3590,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 3590
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3639,
+   "outputTokens": 1244,
+   "cacheReadInputTokens": 5348,
+   "cacheCreationInputTokens": 3590,
+   "webSearchRequests": 0,
+   "costUSD": 0.0017573799999999998,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 737,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 3590,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"clarify\",\"candidates\":[],\"attendees\":[\"alice\",\"henry\"],\"query\":{\"duration_min\":30,\"default_duration\":false,\"date_from\":\"2026-12-09\",\"date_to\":\"2026-12-09\",\"not_before\":null,\"not_after\":null,\"onsite\":null,\"needs\":[],\"hours_override\":[]},\"question\":\"早班主管和夜班組長是哪幾位？請告訴我他們的名字，我會對照名錄來看。\",\"reply\":\"下週三是 12/09，半小時的交接會我可以幫你排，但名錄裡只找得到 Henry，早班主管和夜班組長我對不到人。請告訴我他們的名字（例如「王小明」），我再查他們當天的空檔。\",\"assumptions\":[\"「下週三」解讀為 2026-12-09（下週一到下週五為 12/07–12/11）\",\"未指定時長，先抓 30 分鐘\",\"與會者目前只含 alice（你）與 henry；早班主管與夜班組長尚未確認身分\"]}",
+ "structured_output": {
+  "action": "clarify",
+  "candidates": [],
+  "attendees": [
+   "alice",
+   "henry"
+  ],
+  "query": {
+   "duration_min": 30,
+   "default_duration": false,
+   "date_from": "2026-12-09",
+   "date_to": "2026-12-09",
+   "not_before": null,
+   "not_after": null,
+   "onsite": null,
+   "needs": [],
+   "hours_override": []
+  },
+  "question": "早班主管和夜班組長是哪幾位？請告訴我他們的名字，我會對照名錄來看。",
+  "reply": "下週三是 12/09，半小時的交接會我可以幫你排，但名錄裡只找得到 Henry，早班主管和夜班組長我對不到人。請告訴我他們的名字（例如「王小明」），我再查他們當天的空檔。",
+  "assumptions": [
+   "「下週三」解讀為 2026-12-09（下週一到下週五為 12/07–12/11）",
+   "未指定時長，先抓 30 分鐘",
+   "與會者目前只含 alice（你）與 henry；早班主管與夜班組長尚未確認身分"
+  ]
+ },
+ "ttft_ms": 3644,
+ "type": "result",
+ "duration_ms": 5539,
+ "uuid": "e4562aac-9530-48e1-82db-23c1a0136b4f",
+ "ttft_stream_ms": 1067,
+ "time_to_request_ms": 153,
+ "first_content_frame_ms": 1068,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

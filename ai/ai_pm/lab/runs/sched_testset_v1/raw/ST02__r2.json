@@ -1,0 +1,153 @@
+{
+ "duration_api_ms": 8469,
+ "stop_reason": "tool_use",
+ "session_id": "8750c286-25c9-4836-a820-49876b4c3810",
+ "total_cost_usd": 0.0022034100000000003,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 5302,
+  "cache_read_input_tokens": 1691,
+  "output_tokens": 1508,
+  "output_tokens_details": {
+   "thinking_tokens": 893
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5302,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1508,
+    "cache_read_input_tokens": 1691,
+    "cache_creation_input_tokens": 5302,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5302
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 2461,
+   "outputTokens": 1760,
+   "cacheReadInputTokens": 1691,
+   "cacheCreationInputTokens": 5302,
+   "webSearchRequests": 0,
+   "costUSD": 0.0022034100000000003,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1125,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 5302,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-18\",\"start\":\"09:00\",\"end\":\"09:40\",\"room\":null,\"online\":true},{\"date\":\"2026-12-18\",\"start\":\"09:50\",\"end\":\"10:30\",\"room\":null,\"online\":true},{\"date\":\"2026-12-18\",\"start\":\"14:30\",\"end\":\"15:10\",\"room\":null,\"online\":true}],\"query\":{\"duration_min\":40,\"default_duration\":false,\"date_from\":\"2026-12-18\",\"date_to\":\"2026-12-18\",\"not_before\":null,\"not_after\":null,\"onsite\":1,\"needs\":[],\"hours_override\":[]},\"attendees\":[\"alice\",\"ken_sato\"],\"assumptions\":[\"時長 40 分鐘（使用者明說）\",\"日期 12/18（五），即範圍最後一天\",\"「線上對進度」：台北只有 alice 1 人在現場，不需要會議室，開線上會議連結\",\"佐藤健（ken_sato）為東京遠端參加者，依名錄的可行區段排定\"],\"question\":\"null\",\"reply\":\"12/18（五）有兩段可以放 40 分鐘的線上會議，建議先看這三個時段：09:00–09:40（東京 10:00–10:40）、09:50–10:30（東京 10:50–11:30）、14:30–15:10（東京 15:30–16:10）。以上皆為台北時間，只有你和佐藤健兩位參加，不需要會議室。\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-18",
+    "start": "09:00",
+    "end": "09:40",
+    "room": null,
+    "online": true
+   },
+   {
+    "date": "2026-12-18",
+    "start": "09:50",
+    "end": "10:30",
+    "room": null,
+    "online": true
+   },
+   {
+    "date": "2026-12-18",
+    "start": "14:30",
+    "end": "15:10",
+    "room": null,
+    "online": true
+   }
+  ],
+  "query": {
+   "duration_min": 40,
+   "default_duration": false,
+   "date_from": "2026-12-18",
+   "date_to": "2026-12-18",
+   "not_before": null,
+   "not_after": null,
+   "onsite": 1,
+   "needs": [],
+   "hours_override": []
+  },
+  "attendees": [
+   "alice",
+   "ken_sato"
+  ],
+  "assumptions": [
+   "時長 40 分鐘（使用者明說）",
+   "日期 12/18（五），即範圍最後一天",
+   "「線上對進度」：台北只有 alice 1 人在現場，不需要會議室，開線上會議連結",
+   "佐藤健（ken_sato）為東京遠端參加者，依名錄的可行區段排定"
+  ],
+  "question": "null",
+  "reply": "12/18（五）有兩段可以放 40 分鐘的線上會議，建議先看這三個時段：09:00–09:40（東京 10:00–10:40）、09:50–10:30（東京 10:50–11:30）、14:30–15:10（東京 15:30–16:10）。以上皆為台北時間，只有你和佐藤健兩位參加，不需要會議室。"
+ },
+ "ttft_ms": 5183,
+ "type": "result",
+ "duration_ms": 7304,
+ "uuid": "0278850b-d371-4a98-91c2-03e638f90ce8",
+ "ttft_stream_ms": 1299,
+ "time_to_request_ms": 336,
+ "first_content_frame_ms": 1299,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

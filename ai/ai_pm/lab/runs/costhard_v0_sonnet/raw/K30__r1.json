@@ -1,0 +1,134 @@
+{
+ "duration_api_ms": 8205,
+ "stop_reason": "tool_use",
+ "session_id": "8be57faa-0239-41e4-bdcc-210e01bf4956",
+ "total_cost_usd": 0.013942399999999999,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 1604,
+  "cache_read_input_tokens": 927,
+  "output_tokens": 704,
+  "output_tokens_details": {
+   "thinking_tokens": 179
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 1604,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 704,
+    "cache_read_input_tokens": 927,
+    "cache_creation_input_tokens": 1604,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1604
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 1672,
+   "outputTokens": 445,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0003897,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 425,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 704,
+   "cacheReadInputTokens": 927,
+   "cacheCreationInputTokens": 1604,
+   "webSearchRequests": 0,
+   "costUSD": 0.013552699999999999,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 179,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 1604,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"propose\",\"reply\":\"Seoul 在 12/18 15:30–16:30 跟 Carol 的 15:00–16:00 撞期，我先提議同時段改訂 Taipei（6 人，有螢幕）。如果一定要用 Seoul，16:00–17:00 也有空。\",\"date\":\"2026-12-18\",\"start\":\"15:30\",\"end\":\"16:30\",\"room\":\"Taipei\",\"attendees\":3,\"assumptions\":[\"12/18 指 2026-12-18（星期五）\",\"下午 3 點半到 4 點半是 15:30–16:30\",\"使用者指定的 Seoul 在 15:30–16:00 跟 Carol 的預約重疊，所以改成同時段有空的 Taipei，可以坐 3 人\",\"我假設時間比會議室更重要。如果要留在 Seoul，可以改成 16:00–17:00\"]}",
+ "structured_output": {
+  "action": "propose",
+  "reply": "Seoul 在 12/18 15:30–16:30 跟 Carol 的 15:00–16:00 撞期，我先提議同時段改訂 Taipei（6 人，有螢幕）。如果一定要用 Seoul，16:00–17:00 也有空。",
+  "date": "2026-12-18",
+  "start": "15:30",
+  "end": "16:30",
+  "room": "Taipei",
+  "attendees": 3,
+  "assumptions": [
+   "12/18 指 2026-12-18（星期五）",
+   "下午 3 點半到 4 點半是 15:30–16:30",
+   "使用者指定的 Seoul 在 15:30–16:00 跟 Carol 的預約重疊，所以改成同時段有空的 Taipei，可以坐 3 人",
+   "我假設時間比會議室更重要。如果要留在 Seoul，可以改成 16:00–17:00"
+  ]
+ },
+ "ttft_ms": 2322,
+ "type": "result",
+ "duration_ms": 5470,
+ "uuid": "aea24372-a05f-44f9-b3eb-da9e4e6a8657",
+ "ttft_stream_ms": 970,
+ "time_to_request_ms": 223,
+ "first_content_frame_ms": 970,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

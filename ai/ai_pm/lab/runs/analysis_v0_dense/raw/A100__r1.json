@@ -1,0 +1,116 @@
+{
+ "duration_api_ms": 8605,
+ "stop_reason": "tool_use",
+ "session_id": "3e58f299-ece4-4b6d-a02d-dbe4fdaf16fd",
+ "total_cost_usd": 0.0025949700000000003,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 5791,
+  "cache_read_input_tokens": 927,
+  "output_tokens": 1266,
+  "output_tokens_details": {
+   "thinking_tokens": 803
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5791,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1266,
+    "cache_read_input_tokens": 927,
+    "cache_creation_input_tokens": 5791,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5791
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 5840,
+   "outputTokens": 1687,
+   "cacheReadInputTokens": 927,
+   "cacheCreationInputTokens": 5791,
+   "webSearchRequests": 0,
+   "costUSD": 0.0025949700000000003,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1204,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 5791,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"clarify\",\"date\":\"2026-12-14\",\"room\":\"Tokyo\",\"start\":\"08:00\",\"end\":\"12:00\",\"assumptions\":[\"「下下週一」指 2026-12-14（今天是 12-02 星期三，下週一是 12-07，下下週一是 12-14）\",\"兩筆拆分為 08:00–12:00 與 12:00–16:00，皆在 Tokyo 會議室\"],\"reply\":\"2026-12-14 Tokyo 的 08:00–12:00 與已存在的 Grace 11:00–11:30 預約重疊，無法訂這段。12:00–16:00 則是空的，可以直接訂。要只訂 12:00–16:00，還是改選其他時段或其他會議室？\",\"question\":\"要只訂 12:00–16:00 嗎？還是要改時段（例如 11:30 之後開始、或 08:00–11:00）或改用其他會議室？\"}",
+ "structured_output": {
+  "action": "clarify",
+  "date": "2026-12-14",
+  "room": "Tokyo",
+  "start": "08:00",
+  "end": "12:00",
+  "assumptions": [
+   "「下下週一」指 2026-12-14（今天是 12-02 星期三，下週一是 12-07，下下週一是 12-14）",
+   "兩筆拆分為 08:00–12:00 與 12:00–16:00，皆在 Tokyo 會議室"
+  ],
+  "reply": "2026-12-14 Tokyo 的 08:00–12:00 與已存在的 Grace 11:00–11:30 預約重疊，無法訂這段。12:00–16:00 則是空的，可以直接訂。要只訂 12:00–16:00，還是改選其他時段或其他會議室？",
+  "question": "要只訂 12:00–16:00 嗎？還是要改時段（例如 11:30 之後開始、或 08:00–11:00）或改用其他會議室？"
+ },
+ "ttft_ms": 4586,
+ "type": "result",
+ "duration_ms": 6323,
+ "uuid": "53c820a9-0d3c-44ef-8938-c150bcbed53f",
+ "ttft_stream_ms": 861,
+ "time_to_request_ms": 199,
+ "first_content_frame_ms": 861,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

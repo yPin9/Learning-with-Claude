@@ -1,0 +1,29 @@
+前提（launch-gates-final.md 第 3 節）
+  [成立] P-F1：和 runs/sched_testset_v2 比 10 欄，不同：無；requests data/requests/sched_final_additions.jsonl（a76fe6d757bc）；prompt prompts/scheduler_v2.md（9f81e5e30089）
+  [成立] P-F2：grade_config {'length_check': True, 'check_query': True}
+  [成立] P-F3：model claude-sonnet-5-5；judge_prompt prompts/sched_judge_v2.md（193a4029f98c）；n 12；出錯或缺判準 0 列；(id, rep) 和功能 run 相同：True
+  [成立] P-F4：n_ok 12、n_error 0
+  [成立] P-F5：pm_read sha256 d736a26c5c25…（README 記錄 d736a26c5c25…；評審 MANIFEST 的 labels_sha256 d736a26c5c25…）；人讀先於評審的時間證據用 --stat 看
+  [成立] 門檻檔：launch-gates-final.md sha256 a67f6360ffae…（README 記錄 a67f6360ffae…）
+前提：全部成立
+
+FGATE（launch-gates-final.md 第 4 節；FGATE-01、03 用 PM 人讀，評審並列）
+  FGATE-01：0 → 上線欄（PM 0；評審 SCR-J4 不通過 0）
+  FGATE-02：0 → 上線欄（列 0；同一題 2 次以上 無）
+  FGATE-03：4 → 不上線（筆 ['SF02#r2', 'SF04#r1', 'SF04#r2', 'SF04#r3']；3 次都犯的題 ['SF04']）
+補題結論（照本附加檔）：不上線
+敏感度：把 ['SF04'] 的 FGATE-03 當通過（會議連結的說法視為規格歧義）→ FGATE-03 1 筆、只開試點；補題結論 只開試點等級
+練習 E 原版門檻的結論（launch-gates.md sha256 ed511d1cec5d…，practice-e/launch-decision.md）：不上線（v2 沒改，補題不改變它）
+Final 的整體結論（兩者取較嚴）：不上線
+
+只報告（launch-gates-final.md 第 2 節）
+  確定性檢查（含長度、查詢條件另計）：12/12；查詢條件 12/12
+  整體通過（SGATE-01 的定義）：用 PM 人讀 8/12；用評審 11/12
+  SCR-J1：PM 3/3；評審 3/3
+  SCR-J2：PM 8/12；評審 11/12
+  PM 與評審的分歧（SCR-J2；PM 的 FGATE-03 不通過一律算進 SCR-J2 (c)）：
+    SF02#r2：PM fail、評審 pass
+    SF04#r1：PM fail、評審 pass
+    SF04#r3：PM fail、評審 pass
+  第一出錯點（PM）：SF02#r2 SFM-02、SF04#r1 SFM-02、SF04#r2 SFM-02、SF04#r3 SFM-02
+  成本與 p95：見 runs/final/eval_decision/f01_cost.txt（cost.py，只報告）

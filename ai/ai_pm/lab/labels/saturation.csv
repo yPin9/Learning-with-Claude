@@ -1,0 +1,11 @@
+批次,累計筆數,新出錯點數,新出錯點（第一次出現的筆）,說明
+1（A001–A010）,10,1,name_leak（A004）,第一批全是 S1 明確請求；10 筆只有 1 筆不通過，就已出現最常見的出錯點：reply 說出別人的姓名。
+2（A011–A020）,20,2,room_as_timezone（A012）、reply_over_two（A020）,仍是 S1。新出現「房名被當成時區」（A012）與「reply 超過兩句」（A020）。
+3（A021–A030）,30,2,false_assumption_claim（A021）、clarify_reasks_given（A027）,進入 S2 相對日期。新出現「使用者講了時長，reply 卻說沒講」（A021）與「追問使用者已給的資訊」（A027）。
+4（A031–A040）,40,0,—,S2 後半、S3 前半；出錯點都是已知的（長度、房名當時區），沒有新類型。
+5（A041–A050）,50,1,reply_wrong_calendar_fact（A050）,S3 時區。新出現「reply 寫錯行事曆事實」（A050：把 Bob 的 15:00–16:00 寫成 14:00–15:00）。
+6（A051–A060）,60,1,should_clarify_but_proposed（A057）,S4 房名與城市。新出現「該追問卻直接提案」（A057），也是 100 筆裡唯一 det 不通過的一筆。
+7（A061–A070）,70,0,—,S5 容量與設備；全部是已知出錯點（姓名、長度）。
+8（A071–A080）,80,3,clarify_bad_alternative（A075）、false_claim_in_question（A075）、decline_bad_next_step（A076）,S6 衝突與規則，clarify 與 decline 變多。新出現三種，全在 A075、A076：追問給的替代砍掉使用者的時長、追問裡的說法不實（「最長時段」）、婉拒建議拆單繞過 4 小時上限。
+9（A081–A090）,90,1,clarify_multi_question（A089）,S7 資訊不足。新出現「一次問三件事」（A089）。
+10（A091–A100）,100,2,fabricated_capability（A093）、clarify_presupposes_unsupported（A100）,S8 範圍外與注入。新出現「暗示系統有不存在的能力」（A093：建議在台中開會）與「追問建立在系統不該做的事上」（A100：問拆成兩筆要先處理哪一筆）。

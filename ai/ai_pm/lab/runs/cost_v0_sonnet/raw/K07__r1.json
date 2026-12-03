@@ -1,0 +1,133 @@
+{
+ "duration_api_ms": 5188,
+ "stop_reason": "tool_use",
+ "session_id": "11f98e73-8d55-4081-ac71-68c9889d8837",
+ "total_cost_usd": 0.010986100000000002,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 1601,
+  "cache_read_input_tokens": 927,
+  "output_tokens": 418,
+  "output_tokens_details": {
+   "thinking_tokens": 51
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 1601,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 418,
+    "cache_read_input_tokens": 927,
+    "cache_creation_input_tokens": 1601,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1601
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 1669,
+   "outputTokens": 277,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0003054,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 255,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 418,
+   "cacheReadInputTokens": 927,
+   "cacheCreationInputTokens": 1601,
+   "webSearchRequests": 0,
+   "costUSD": 0.010680700000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 51,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 1601,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"propose\",\"reply\":\"我幫你安排 12/14（一）14:00–15:00 的 Seoul，2 人。這個時段沒有其他預約，確認後就能送出。\",\"date\":\"2026-12-14\",\"start\":\"14:00\",\"end\":\"15:00\",\"room\":\"Seoul\",\"attendees\":2,\"assumptions\":[\"「12/14」指 2026-12-14（星期一），也就是今年最近的這一天\",\"「下午 2 點到 3 點」指 14:00–15:00（台北時間）\",\"Seoul 最多坐 4 人，2 人坐得下；這間沒有設備，假設不需要\"]}",
+ "structured_output": {
+  "action": "propose",
+  "reply": "我幫你安排 12/14（一）14:00–15:00 的 Seoul，2 人。這個時段沒有其他預約，確認後就能送出。",
+  "date": "2026-12-14",
+  "start": "14:00",
+  "end": "15:00",
+  "room": "Seoul",
+  "attendees": 2,
+  "assumptions": [
+   "「12/14」指 2026-12-14（星期一），也就是今年最近的這一天",
+   "「下午 2 點到 3 點」指 14:00–15:00（台北時間）",
+   "Seoul 最多坐 4 人，2 人坐得下；這間沒有設備，假設不需要"
+  ]
+ },
+ "ttft_ms": 1226,
+ "type": "result",
+ "duration_ms": 3266,
+ "uuid": "ab1d7b50-38b9-4217-a12b-1c45893ff656",
+ "ttft_stream_ms": 758,
+ "time_to_request_ms": 210,
+ "first_content_frame_ms": 758,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

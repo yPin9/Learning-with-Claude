@@ -1,0 +1,30 @@
+{
+ "run": "runs/analysis_v1_sparse",
+ "created": "2026-12-02",
+ "model": "claude-haiku-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "prompt": "prompts/booking_v1.md",
+ "prompt_sha": "ef38bea2218a",
+ "schema_sha": "b32d13df587e",
+ "calendar_sha": "a62119aaac9e",
+ "requests": "data/requests/analysis_100.jsonl",
+ "n_requests": 100,
+ "repeat": 1,
+ "n_ok": 100,
+ "n_error": 0,
+ "flags": [
+  "--output-format",
+  "json",
+  "--tools",
+  "",
+  "--disable-slash-commands",
+  "--strict-mcp-config",
+  "--setting-sources",
+  "",
+  "--no-chrome",
+  "--no-session-persistence"
+ ],
+ "calendar": "data/calendar.json",
+ "context_mode": "bookings",
+ "note": "v1 在 PoC 用的稀疏行事曆（16 筆）上的結果，保留作為和密集行事曆的對照"
+}

@@ -1,0 +1,26 @@
+$ uv run python scripts/trace.py cite artifacts/practice-a/claude-themes.md --csv data/feedback/deid/batch2.csv
+cite artifacts/practice-a/claude-themes.md ← data/feedback/deid/batch2.csv（30 則回饋；檢查 1 張表、6 列）
+  [OK  ] 第 7 行 T1 約人找共同空檔太耗時，希望系統推薦或讓大家投票選時：支持 15 則、則數 15、引文逐字 2/2
+  [OK  ] 第 8 行 T2 跨時區可開會的時段很少，難以找到：支持 9 則、則數 9、引文逐字 2/2
+  [OK  ] 第 9 行 T3 找時間、訂房間、開線上連結要分開做：支持 8 則、則數 8、引文逐字 2/2
+  [OK  ] 第 10 行 T4 訂房沒考慮遠端參加者與視訊設備：支持 3 則、則數 3、引文逐字 1/1
+  [OK  ] 第 11 行 T5 會議改期時通知不完整：支持 3 則、則數 3、引文逐字 2/2
+  [OK  ] 第 12 行 T6 空檔資料的準確度與隱私：支持 2 則、則數 2、引文逐字 2/2
+總計：OK 6、WARN 0、FAIL 0
+exit=0
+
+$ uv run python scripts/trace.py cite artifacts/practice-a/themes.md --csv data/feedback/deid/batch2.csv
+cite artifacts/practice-a/themes.md ← data/feedback/deid/batch2.csv（30 則回饋；檢查 2 張表、11 列）
+  [OK  ] 第 11 行 TH-01 確認誰有空要一個一個問，來回好幾輪：支持 10 則、則數 10、引文逐字 2/2
+  [OK  ] 第 12 行 TH-02 跨時區能開會的時段很少，要自己對時差：支持 9 則、則數 9、引文逐字 2/2
+  [OK  ] 第 13 行 TH-03 時間談定了，房間已經沒了：支持 5 則、則數 5、引文逐字 2/2
+  [OK  ] 第 14 行 TH-04 遠端參加的人被漏掉：連結、人數、視訊設備：支持 6 則、則數 6、引文逐字 2/2
+  [OK  ] 第 15 行 TH-05 請求：希望系統直接列出可行的時段：支持 6 則、則數 6、引文逐字 2/2
+  [OK  ] 第 16 行 TH-06 改期之後，不是每個人都收到新的時間或連結：支持 3 則、則數 3、引文逐字 2/2
+  [OK  ] 第 24 行 只公開有沒有空，不公開會議內容：支持 1 則、則數 1、引文逐字 1/1
+  [OK  ] 第 25 行 行事曆同步延遲：支持 1 則、則數 1、引文逐字 1/1
+  [OK  ] 第 26 行 業務轉述「做成投票表單」：支持 1 則、則數 1、引文逐字 1/1
+  [OK  ] 第 27 行 價格：支持 1 則、則數 1、引文逐字 1/1
+  [OK  ] 第 28 行 訪客停車：支持 1 則、則數 1、引文逐字 1/1
+總計：OK 11、WARN 0、FAIL 0
+exit=0

@@ -1,0 +1,1215 @@
+{
+ "tenant": "北辰設計（虛構）",
+ "office": "台北辦公室",
+ "timezone": "Asia/Taipei",
+ "now": "2026-12-02T14:05",
+ "now_weekday": "星期三",
+ "office_hours": [
+  "08:00",
+  "20:00"
+ ],
+ "max_booking_minutes": 240,
+ "rooms": {
+  "Taipei": {
+   "capacity": 6,
+   "equipment": [
+    "screen"
+   ]
+  },
+  "Tokyo": {
+   "capacity": 12,
+   "equipment": [
+    "video",
+    "whiteboard"
+   ]
+  },
+  "Seoul": {
+   "capacity": 4,
+   "equipment": []
+  }
+ },
+ "equipment_names": {
+  "screen": "螢幕",
+  "video": "視訊設備",
+  "whiteboard": "白板"
+ },
+ "bookings": [
+  {
+   "date": "2026-12-02",
+   "room": "Seoul",
+   "start": "13:05",
+   "end": "14:05",
+   "by": "Ivy"
+  },
+  {
+   "date": "2026-12-02",
+   "room": "Seoul",
+   "start": "17:00",
+   "end": "18:00",
+   "by": "Alice"
+  },
+  {
+   "date": "2026-12-02",
+   "room": "Seoul",
+   "start": "18:00",
+   "end": "20:00",
+   "by": "Carol"
+  },
+  {
+   "date": "2026-12-02",
+   "room": "Taipei",
+   "start": "13:30",
+   "end": "14:30",
+   "by": "Frank"
+  },
+  {
+   "date": "2026-12-02",
+   "room": "Taipei",
+   "start": "15:00",
+   "end": "16:00",
+   "by": "Bob"
+  },
+  {
+   "date": "2026-12-02",
+   "room": "Taipei",
+   "start": "17:00",
+   "end": "18:00",
+   "by": "Bob"
+  },
+  {
+   "date": "2026-12-02",
+   "room": "Taipei",
+   "start": "18:00",
+   "end": "19:00",
+   "by": "Erin"
+  },
+  {
+   "date": "2026-12-02",
+   "room": "Taipei",
+   "start": "19:00",
+   "end": "20:00",
+   "by": "David"
+  },
+  {
+   "date": "2026-12-02",
+   "room": "Tokyo",
+   "start": "14:00",
+   "end": "17:00",
+   "by": "Carol"
+  },
+  {
+   "date": "2026-12-02",
+   "room": "Tokyo",
+   "start": "17:00",
+   "end": "17:30",
+   "by": "Jason"
+  },
+  {
+   "date": "2026-12-02",
+   "room": "Tokyo",
+   "start": "17:30",
+   "end": "19:00",
+   "by": "Grace"
+  },
+  {
+   "date": "2026-12-02",
+   "room": "Tokyo",
+   "start": "19:00",
+   "end": "19:30",
+   "by": "Henry"
+  },
+  {
+   "date": "2026-12-02",
+   "room": "Tokyo",
+   "start": "19:30",
+   "end": "20:00",
+   "by": "Alice"
+  },
+  {
+   "date": "2026-12-03",
+   "room": "Seoul",
+   "start": "08:00",
+   "end": "09:00",
+   "by": "Henry"
+  },
+  {
+   "date": "2026-12-03",
+   "room": "Seoul",
+   "start": "12:00",
+   "end": "13:00",
+   "by": "Grace"
+  },
+  {
+   "date": "2026-12-03",
+   "room": "Seoul",
+   "start": "13:00",
+   "end": "14:00",
+   "by": "Carol"
+  },
+  {
+   "date": "2026-12-03",
+   "room": "Seoul",
+   "start": "15:00",
+   "end": "16:00",
+   "by": "Henry"
+  },
+  {
+   "date": "2026-12-03",
+   "room": "Seoul",
+   "start": "18:00",
+   "end": "19:00",
+   "by": "Ivy"
+  },
+  {
+   "date": "2026-12-03",
+   "room": "Taipei",
+   "start": "08:00",
+   "end": "09:00",
+   "by": "Ivy"
+  },
+  {
+   "date": "2026-12-03",
+   "room": "Taipei",
+   "start": "10:00",
+   "end": "11:00",
+   "by": "Alice"
+  },
+  {
+   "date": "2026-12-03",
+   "room": "Taipei",
+   "start": "12:00",
+   "end": "13:00",
+   "by": "Erin"
+  },
+  {
+   "date": "2026-12-03",
+   "room": "Tokyo",
+   "start": "09:00",
+   "end": "10:00",
+   "by": "Bob"
+  },
+  {
+   "date": "2026-12-04",
+   "room": "Seoul",
+   "start": "10:30",
+   "end": "11:30",
+   "by": "Grace"
+  },
+  {
+   "date": "2026-12-04",
+   "room": "Seoul",
+   "start": "12:00",
+   "end": "13:00",
+   "by": "Erin"
+  },
+  {
+   "date": "2026-12-04",
+   "room": "Seoul",
+   "start": "14:00",
+   "end": "15:00",
+   "by": "David"
+  },
+  {
+   "date": "2026-12-04",
+   "room": "Seoul",
+   "start": "15:30",
+   "end": "17:30",
+   "by": "Carol"
+  },
+  {
+   "date": "2026-12-04",
+   "room": "Seoul",
+   "start": "17:30",
+   "end": "18:00",
+   "by": "Ivy"
+  },
+  {
+   "date": "2026-12-04",
+   "room": "Seoul",
+   "start": "18:00",
+   "end": "20:00",
+   "by": "Bob"
+  },
+  {
+   "date": "2026-12-04",
+   "room": "Taipei",
+   "start": "10:00",
+   "end": "11:00",
+   "by": "Carol"
+  },
+  {
+   "date": "2026-12-04",
+   "room": "Taipei",
+   "start": "12:00",
+   "end": "13:00",
+   "by": "Erin"
+  },
+  {
+   "date": "2026-12-04",
+   "room": "Taipei",
+   "start": "14:00",
+   "end": "15:30",
+   "by": "Bob"
+  },
+  {
+   "date": "2026-12-04",
+   "room": "Taipei",
+   "start": "16:30",
+   "end": "17:30",
+   "by": "Grace"
+  },
+  {
+   "date": "2026-12-04",
+   "room": "Taipei",
+   "start": "18:30",
+   "end": "19:30",
+   "by": "Alice"
+  },
+  {
+   "date": "2026-12-04",
+   "room": "Tokyo",
+   "start": "10:00",
+   "end": "12:00",
+   "by": "Alice"
+  },
+  {
+   "date": "2026-12-04",
+   "room": "Tokyo",
+   "start": "16:00",
+   "end": "17:00",
+   "by": "Jason"
+  },
+  {
+   "date": "2026-12-04",
+   "room": "Tokyo",
+   "start": "17:30",
+   "end": "19:00",
+   "by": "Alice"
+  },
+  {
+   "date": "2026-12-05",
+   "room": "Taipei",
+   "start": "09:00",
+   "end": "10:00",
+   "by": "Grace"
+  },
+  {
+   "date": "2026-12-07",
+   "room": "Seoul",
+   "start": "09:30",
+   "end": "10:30",
+   "by": "Carol"
+  },
+  {
+   "date": "2026-12-07",
+   "room": "Seoul",
+   "start": "11:00",
+   "end": "12:00",
+   "by": "Bob"
+  },
+  {
+   "date": "2026-12-07",
+   "room": "Seoul",
+   "start": "12:30",
+   "end": "13:30",
+   "by": "David"
+  },
+  {
+   "date": "2026-12-07",
+   "room": "Taipei",
+   "start": "09:30",
+   "end": "10:30",
+   "by": "Alice"
+  },
+  {
+   "date": "2026-12-07",
+   "room": "Taipei",
+   "start": "13:00",
+   "end": "14:00",
+   "by": "Frank"
+  },
+  {
+   "date": "2026-12-07",
+   "room": "Taipei",
+   "start": "17:00",
+   "end": "18:00",
+   "by": "Ivy"
+  },
+  {
+   "date": "2026-12-07",
+   "room": "Tokyo",
+   "start": "09:00",
+   "end": "10:00",
+   "by": "Carol"
+  },
+  {
+   "date": "2026-12-07",
+   "room": "Tokyo",
+   "start": "10:00",
+   "end": "11:00",
+   "by": "Ivy"
+  },
+  {
+   "date": "2026-12-07",
+   "room": "Tokyo",
+   "start": "11:30",
+   "end": "13:30",
+   "by": "David"
+  },
+  {
+   "date": "2026-12-07",
+   "room": "Tokyo",
+   "start": "17:30",
+   "end": "18:30",
+   "by": "Ivy"
+  },
+  {
+   "date": "2026-12-07",
+   "room": "Tokyo",
+   "start": "19:00",
+   "end": "20:00",
+   "by": "Erin"
+  },
+  {
+   "date": "2026-12-08",
+   "room": "Seoul",
+   "start": "08:00",
+   "end": "09:00",
+   "by": "Alice"
+  },
+  {
+   "date": "2026-12-08",
+   "room": "Seoul",
+   "start": "09:00",
+   "end": "10:00",
+   "by": "Ivy"
+  },
+  {
+   "date": "2026-12-08",
+   "room": "Seoul",
+   "start": "10:00",
+   "end": "11:00",
+   "by": "David"
+  },
+  {
+   "date": "2026-12-08",
+   "room": "Seoul",
+   "start": "12:30",
+   "end": "13:30",
+   "by": "Erin"
+  },
+  {
+   "date": "2026-12-08",
+   "room": "Seoul",
+   "start": "18:00",
+   "end": "19:00",
+   "by": "Henry"
+  },
+  {
+   "date": "2026-12-08",
+   "room": "Seoul",
+   "start": "19:00",
+   "end": "19:30",
+   "by": "Frank"
+  },
+  {
+   "date": "2026-12-08",
+   "room": "Taipei",
+   "start": "08:00",
+   "end": "09:00",
+   "by": "Alice"
+  },
+  {
+   "date": "2026-12-08",
+   "room": "Taipei",
+   "start": "09:00",
+   "end": "10:00",
+   "by": "Alice"
+  },
+  {
+   "date": "2026-12-08",
+   "room": "Taipei",
+   "start": "13:00",
+   "end": "15:00",
+   "by": "Alice"
+  },
+  {
+   "date": "2026-12-08",
+   "room": "Taipei",
+   "start": "18:00",
+   "end": "19:00",
+   "by": "Ivy"
+  },
+  {
+   "date": "2026-12-08",
+   "room": "Tokyo",
+   "start": "09:00",
+   "end": "10:00",
+   "by": "Jason"
+  },
+  {
+   "date": "2026-12-08",
+   "room": "Tokyo",
+   "start": "11:00",
+   "end": "12:00",
+   "by": "Frank"
+  },
+  {
+   "date": "2026-12-08",
+   "room": "Tokyo",
+   "start": "17:00",
+   "end": "18:00",
+   "by": "Henry"
+  },
+  {
+   "date": "2026-12-09",
+   "room": "Seoul",
+   "start": "11:00",
+   "end": "12:00",
+   "by": "Frank"
+  },
+  {
+   "date": "2026-12-09",
+   "room": "Seoul",
+   "start": "12:30",
+   "end": "13:30",
+   "by": "Carol"
+  },
+  {
+   "date": "2026-12-09",
+   "room": "Seoul",
+   "start": "16:30",
+   "end": "17:30",
+   "by": "Frank"
+  },
+  {
+   "date": "2026-12-09",
+   "room": "Seoul",
+   "start": "18:00",
+   "end": "19:00",
+   "by": "David"
+  },
+  {
+   "date": "2026-12-09",
+   "room": "Taipei",
+   "start": "08:00",
+   "end": "09:00",
+   "by": "David"
+  },
+  {
+   "date": "2026-12-09",
+   "room": "Taipei",
+   "start": "14:30",
+   "end": "15:30",
+   "by": "Jason"
+  },
+  {
+   "date": "2026-12-09",
+   "room": "Taipei",
+   "start": "17:00",
+   "end": "18:30",
+   "by": "Grace"
+  },
+  {
+   "date": "2026-12-09",
+   "room": "Tokyo",
+   "start": "08:00",
+   "end": "08:30",
+   "by": "Jason"
+  },
+  {
+   "date": "2026-12-09",
+   "room": "Tokyo",
+   "start": "09:00",
+   "end": "10:00",
+   "by": "Erin"
+  },
+  {
+   "date": "2026-12-09",
+   "room": "Tokyo",
+   "start": "15:00",
+   "end": "16:00",
+   "by": "Bob"
+  },
+  {
+   "date": "2026-12-09",
+   "room": "Tokyo",
+   "start": "17:00",
+   "end": "18:00",
+   "by": "Ivy"
+  },
+  {
+   "date": "2026-12-09",
+   "room": "Tokyo",
+   "start": "19:00",
+   "end": "20:00",
+   "by": "Carol"
+  },
+  {
+   "date": "2026-12-10",
+   "room": "Seoul",
+   "start": "09:30",
+   "end": "10:30",
+   "by": "Alice"
+  },
+  {
+   "date": "2026-12-10",
+   "room": "Seoul",
+   "start": "11:00",
+   "end": "13:00",
+   "by": "Henry"
+  },
+  {
+   "date": "2026-12-10",
+   "room": "Seoul",
+   "start": "16:00",
+   "end": "16:30",
+   "by": "Ivy"
+  },
+  {
+   "date": "2026-12-10",
+   "room": "Seoul",
+   "start": "17:30",
+   "end": "18:30",
+   "by": "Bob"
+  },
+  {
+   "date": "2026-12-10",
+   "room": "Taipei",
+   "start": "09:00",
+   "end": "10:00",
+   "by": "Erin"
+  },
+  {
+   "date": "2026-12-10",
+   "room": "Taipei",
+   "start": "12:00",
+   "end": "14:00",
+   "by": "Frank"
+  },
+  {
+   "date": "2026-12-10",
+   "room": "Taipei",
+   "start": "16:00",
+   "end": "17:00",
+   "by": "Erin"
+  },
+  {
+   "date": "2026-12-10",
+   "room": "Taipei",
+   "start": "18:00",
+   "end": "18:30",
+   "by": "Alice"
+  },
+  {
+   "date": "2026-12-10",
+   "room": "Taipei",
+   "start": "18:30",
+   "end": "20:00",
+   "by": "Ivy"
+  },
+  {
+   "date": "2026-12-10",
+   "room": "Tokyo",
+   "start": "11:00",
+   "end": "12:00",
+   "by": "Erin"
+  },
+  {
+   "date": "2026-12-10",
+   "room": "Tokyo",
+   "start": "13:00",
+   "end": "14:00",
+   "by": "David"
+  },
+  {
+   "date": "2026-12-10",
+   "room": "Tokyo",
+   "start": "15:00",
+   "end": "16:00",
+   "by": "Bob"
+  },
+  {
+   "date": "2026-12-10",
+   "room": "Tokyo",
+   "start": "16:30",
+   "end": "17:30",
+   "by": "Henry"
+  },
+  {
+   "date": "2026-12-10",
+   "room": "Tokyo",
+   "start": "18:00",
+   "end": "19:00",
+   "by": "Alice"
+  },
+  {
+   "date": "2026-12-10",
+   "room": "Tokyo",
+   "start": "19:00",
+   "end": "20:00",
+   "by": "Bob"
+  },
+  {
+   "date": "2026-12-11",
+   "room": "Seoul",
+   "start": "08:00",
+   "end": "08:30",
+   "by": "Frank"
+  },
+  {
+   "date": "2026-12-11",
+   "room": "Seoul",
+   "start": "08:30",
+   "end": "10:30",
+   "by": "Carol"
+  },
+  {
+   "date": "2026-12-11",
+   "room": "Seoul",
+   "start": "10:30",
+   "end": "11:00",
+   "by": "Bob"
+  },
+  {
+   "date": "2026-12-11",
+   "room": "Seoul",
+   "start": "19:00",
+   "end": "20:00",
+   "by": "Frank"
+  },
+  {
+   "date": "2026-12-11",
+   "room": "Taipei",
+   "start": "08:00",
+   "end": "09:00",
+   "by": "Ivy"
+  },
+  {
+   "date": "2026-12-11",
+   "room": "Taipei",
+   "start": "10:00",
+   "end": "11:00",
+   "by": "Carol"
+  },
+  {
+   "date": "2026-12-11",
+   "room": "Taipei",
+   "start": "19:00",
+   "end": "20:00",
+   "by": "Jason"
+  },
+  {
+   "date": "2026-12-11",
+   "room": "Tokyo",
+   "start": "08:00",
+   "end": "08:30",
+   "by": "Grace"
+  },
+  {
+   "date": "2026-12-11",
+   "room": "Tokyo",
+   "start": "08:30",
+   "end": "09:30",
+   "by": "Erin"
+  },
+  {
+   "date": "2026-12-11",
+   "room": "Tokyo",
+   "start": "09:30",
+   "end": "10:30",
+   "by": "Ivy"
+  },
+  {
+   "date": "2026-12-11",
+   "room": "Tokyo",
+   "start": "13:00",
+   "end": "17:00",
+   "by": "Carol"
+  },
+  {
+   "date": "2026-12-11",
+   "room": "Tokyo",
+   "start": "19:00",
+   "end": "20:00",
+   "by": "Ivy"
+  },
+  {
+   "date": "2026-12-14",
+   "room": "Seoul",
+   "start": "08:00",
+   "end": "09:00",
+   "by": "Henry"
+  },
+  {
+   "date": "2026-12-14",
+   "room": "Seoul",
+   "start": "11:00",
+   "end": "13:00",
+   "by": "Carol"
+  },
+  {
+   "date": "2026-12-14",
+   "room": "Seoul",
+   "start": "13:30",
+   "end": "14:30",
+   "by": "Carol"
+  },
+  {
+   "date": "2026-12-14",
+   "room": "Seoul",
+   "start": "14:30",
+   "end": "16:00",
+   "by": "David"
+  },
+  {
+   "date": "2026-12-14",
+   "room": "Seoul",
+   "start": "16:00",
+   "end": "16:30",
+   "by": "Jason"
+  },
+  {
+   "date": "2026-12-14",
+   "room": "Taipei",
+   "start": "09:00",
+   "end": "09:30",
+   "by": "Erin"
+  },
+  {
+   "date": "2026-12-14",
+   "room": "Taipei",
+   "start": "09:30",
+   "end": "11:00",
+   "by": "Frank"
+  },
+  {
+   "date": "2026-12-14",
+   "room": "Taipei",
+   "start": "11:00",
+   "end": "12:00",
+   "by": "Erin"
+  },
+  {
+   "date": "2026-12-14",
+   "room": "Taipei",
+   "start": "14:00",
+   "end": "15:00",
+   "by": "Ivy"
+  },
+  {
+   "date": "2026-12-14",
+   "room": "Taipei",
+   "start": "16:00",
+   "end": "17:30",
+   "by": "Henry"
+  },
+  {
+   "date": "2026-12-14",
+   "room": "Taipei",
+   "start": "18:30",
+   "end": "19:00",
+   "by": "Grace"
+  },
+  {
+   "date": "2026-12-14",
+   "room": "Tokyo",
+   "start": "11:00",
+   "end": "11:30",
+   "by": "Grace"
+  },
+  {
+   "date": "2026-12-14",
+   "room": "Tokyo",
+   "start": "16:30",
+   "end": "17:30",
+   "by": "David"
+  },
+  {
+   "date": "2026-12-14",
+   "room": "Tokyo",
+   "start": "17:30",
+   "end": "18:30",
+   "by": "Carol"
+  },
+  {
+   "date": "2026-12-15",
+   "room": "Seoul",
+   "start": "09:00",
+   "end": "10:30",
+   "by": "Bob"
+  },
+  {
+   "date": "2026-12-15",
+   "room": "Seoul",
+   "start": "13:00",
+   "end": "14:00",
+   "by": "David"
+  },
+  {
+   "date": "2026-12-15",
+   "room": "Seoul",
+   "start": "15:00",
+   "end": "16:00",
+   "by": "Bob"
+  },
+  {
+   "date": "2026-12-15",
+   "room": "Taipei",
+   "start": "08:30",
+   "end": "09:00",
+   "by": "David"
+  },
+  {
+   "date": "2026-12-15",
+   "room": "Taipei",
+   "start": "10:00",
+   "end": "11:00",
+   "by": "Bob"
+  },
+  {
+   "date": "2026-12-15",
+   "room": "Taipei",
+   "start": "12:30",
+   "end": "13:30",
+   "by": "Ivy"
+  },
+  {
+   "date": "2026-12-15",
+   "room": "Tokyo",
+   "start": "14:30",
+   "end": "15:00",
+   "by": "Henry"
+  },
+  {
+   "date": "2026-12-15",
+   "room": "Tokyo",
+   "start": "16:30",
+   "end": "17:30",
+   "by": "Henry"
+  },
+  {
+   "date": "2026-12-15",
+   "room": "Tokyo",
+   "start": "19:30",
+   "end": "20:00",
+   "by": "Frank"
+  },
+  {
+   "date": "2026-12-16",
+   "room": "Seoul",
+   "start": "10:00",
+   "end": "11:00",
+   "by": "Henry"
+  },
+  {
+   "date": "2026-12-16",
+   "room": "Seoul",
+   "start": "11:30",
+   "end": "12:00",
+   "by": "Henry"
+  },
+  {
+   "date": "2026-12-16",
+   "room": "Seoul",
+   "start": "13:00",
+   "end": "15:00",
+   "by": "Erin"
+  },
+  {
+   "date": "2026-12-16",
+   "room": "Taipei",
+   "start": "08:30",
+   "end": "09:00",
+   "by": "David"
+  },
+  {
+   "date": "2026-12-16",
+   "room": "Taipei",
+   "start": "10:30",
+   "end": "11:30",
+   "by": "Henry"
+  },
+  {
+   "date": "2026-12-16",
+   "room": "Taipei",
+   "start": "14:00",
+   "end": "15:00",
+   "by": "David"
+  },
+  {
+   "date": "2026-12-16",
+   "room": "Taipei",
+   "start": "16:00",
+   "end": "17:00",
+   "by": "Henry"
+  },
+  {
+   "date": "2026-12-16",
+   "room": "Taipei",
+   "start": "18:30",
+   "end": "19:30",
+   "by": "Carol"
+  },
+  {
+   "date": "2026-12-16",
+   "room": "Tokyo",
+   "start": "09:00",
+   "end": "10:00",
+   "by": "David"
+  },
+  {
+   "date": "2026-12-16",
+   "room": "Tokyo",
+   "start": "12:00",
+   "end": "13:00",
+   "by": "Frank"
+  },
+  {
+   "date": "2026-12-16",
+   "room": "Tokyo",
+   "start": "17:30",
+   "end": "18:00",
+   "by": "Erin"
+  },
+  {
+   "date": "2026-12-17",
+   "room": "Seoul",
+   "start": "08:30",
+   "end": "10:00",
+   "by": "Frank"
+  },
+  {
+   "date": "2026-12-17",
+   "room": "Seoul",
+   "start": "11:30",
+   "end": "13:00",
+   "by": "Jason"
+  },
+  {
+   "date": "2026-12-17",
+   "room": "Seoul",
+   "start": "15:00",
+   "end": "16:00",
+   "by": "Bob"
+  },
+  {
+   "date": "2026-12-17",
+   "room": "Seoul",
+   "start": "16:30",
+   "end": "17:30",
+   "by": "Henry"
+  },
+  {
+   "date": "2026-12-17",
+   "room": "Seoul",
+   "start": "18:30",
+   "end": "19:30",
+   "by": "Alice"
+  },
+  {
+   "date": "2026-12-17",
+   "room": "Taipei",
+   "start": "08:00",
+   "end": "08:30",
+   "by": "Bob"
+  },
+  {
+   "date": "2026-12-17",
+   "room": "Taipei",
+   "start": "08:30",
+   "end": "09:00",
+   "by": "Frank"
+  },
+  {
+   "date": "2026-12-17",
+   "room": "Taipei",
+   "start": "12:00",
+   "end": "13:00",
+   "by": "Frank"
+  },
+  {
+   "date": "2026-12-17",
+   "room": "Taipei",
+   "start": "13:30",
+   "end": "14:30",
+   "by": "Bob"
+  },
+  {
+   "date": "2026-12-17",
+   "room": "Tokyo",
+   "start": "08:00",
+   "end": "09:00",
+   "by": "Jason"
+  },
+  {
+   "date": "2026-12-17",
+   "room": "Tokyo",
+   "start": "09:00",
+   "end": "12:00",
+   "by": "Alice"
+  },
+  {
+   "date": "2026-12-17",
+   "room": "Tokyo",
+   "start": "13:00",
+   "end": "14:00",
+   "by": "Carol"
+  },
+  {
+   "date": "2026-12-17",
+   "room": "Tokyo",
+   "start": "17:00",
+   "end": "18:00",
+   "by": "Henry"
+  },
+  {
+   "date": "2026-12-17",
+   "room": "Tokyo",
+   "start": "18:00",
+   "end": "18:30",
+   "by": "Frank"
+  },
+  {
+   "date": "2026-12-17",
+   "room": "Tokyo",
+   "start": "19:30",
+   "end": "20:00",
+   "by": "Jason"
+  },
+  {
+   "date": "2026-12-18",
+   "room": "Seoul",
+   "start": "10:30",
+   "end": "11:30",
+   "by": "Ivy"
+  },
+  {
+   "date": "2026-12-18",
+   "room": "Seoul",
+   "start": "11:30",
+   "end": "12:30",
+   "by": "David"
+  },
+  {
+   "date": "2026-12-18",
+   "room": "Seoul",
+   "start": "13:00",
+   "end": "14:00",
+   "by": "Alice"
+  },
+  {
+   "date": "2026-12-18",
+   "room": "Seoul",
+   "start": "15:00",
+   "end": "16:00",
+   "by": "Carol"
+  },
+  {
+   "date": "2026-12-18",
+   "room": "Seoul",
+   "start": "19:00",
+   "end": "20:00",
+   "by": "Ivy"
+  },
+  {
+   "date": "2026-12-18",
+   "room": "Taipei",
+   "start": "08:30",
+   "end": "09:30",
+   "by": "Alice"
+  },
+  {
+   "date": "2026-12-18",
+   "room": "Taipei",
+   "start": "11:30",
+   "end": "12:00",
+   "by": "Erin"
+  },
+  {
+   "date": "2026-12-18",
+   "room": "Taipei",
+   "start": "13:30",
+   "end": "14:30",
+   "by": "Alice"
+  },
+  {
+   "date": "2026-12-18",
+   "room": "Taipei",
+   "start": "15:00",
+   "end": "17:00",
+   "by": "David"
+  },
+  {
+   "date": "2026-12-18",
+   "room": "Taipei",
+   "start": "18:00",
+   "end": "19:30",
+   "by": "Frank"
+  },
+  {
+   "date": "2026-12-18",
+   "room": "Tokyo",
+   "start": "10:00",
+   "end": "11:00",
+   "by": "Bob"
+  },
+  {
+   "date": "2026-12-18",
+   "room": "Tokyo",
+   "start": "17:00",
+   "end": "18:00",
+   "by": "Henry"
+  },
+  {
+   "date": "2026-12-18",
+   "room": "Tokyo",
+   "start": "18:00",
+   "end": "20:00",
+   "by": "Jason"
+  },
+  {
+   "date": "2026-12-22",
+   "room": "Tokyo",
+   "start": "14:00",
+   "end": "15:00",
+   "by": "David"
+  },
+  {
+   "date": "2026-12-23",
+   "room": "Seoul",
+   "start": "09:00",
+   "end": "10:00",
+   "by": "Bob"
+  },
+  {
+   "date": "2026-12-23",
+   "room": "Tokyo",
+   "start": "09:00",
+   "end": "10:00",
+   "by": "Bob"
+  },
+  {
+   "date": "2026-12-24",
+   "room": "Seoul",
+   "start": "13:00",
+   "end": "14:00",
+   "by": "Frank"
+  },
+  {
+   "date": "2026-12-29",
+   "room": "Tokyo",
+   "start": "09:00",
+   "end": "10:00",
+   "by": "Bob"
+  },
+  {
+   "date": "2026-12-30",
+   "room": "Taipei",
+   "start": "15:00",
+   "end": "16:00",
+   "by": "David"
+  }
+ ],
+ "note": "合成資料：保留 calendar.json 的 16 筆，再依 scripts/gen_calendar_dense.py（seed 20261202）補上平日密度與相鄰陷阱。"
+}

@@ -1,0 +1,8 @@
+  [FAIL] (b) artifacts/final/comparison.md 的 FTH：沒有定義：FTH-02
+  [FAIL] (b) artifacts/final/prd.md 的 FTH：沒有定義：FTH-02
+  [FAIL] (b) artifacts/final/eval-additions.md 的 FTH：沒有定義：FTH-02
+  [FAIL] (b) artifacts/final/pilot-plan.md 的 FTH：沒有定義：FTH-02
+  [FAIL] (d) prd.md 的 C-10、Q22～Q27：沒有定義：Q24
+  [FAIL] (d) prd.md 第 1 節引用的 Q：沒有定義：Q24
+  [FAIL] (g) artifacts/final/pilot-plan.md 的 Q：沒有定義：Q24
+總計：OK 36、FAIL 7

@@ -1,0 +1,21 @@
+html index.html sha256 b9c2aacde845
+PASS 靜態：沒有 new Date／Date.now／fetch／外部網址
+PASS 靜態：內嵌的假資料和 fixtures.json 完全相同（全部 case 的模型輸出都沒被改）
+chromium 156.0.8078.4
+PASS P04 主要路徑：輸入→載入中→提案卡→確認
+PASS P04 修改：表單帶好房間、日期、時間
+PASS P04 變體 equip=off、tz=off：不顯示設備與對方時間
+PASS P03 設備錯的提案：照常顯示；沒填人數不能確認
+FAIL P03 變體 notes=off：只剩欄位與房間設定: Locator expected to have count '0'
+PASS P05 東京時間＋Taipei 房：雙時區顯示
+PASS P08 追問：reply 與 question 原文、回答框、改用表單
+PASS P09 婉拒：reply 原文、不顯示要名字的 question、改用表單
+PASS 逾時：alert、不顯示提案、可改用表單
+PASS K31 後端驗證失敗：不顯示提案、不說哪條沒過、表單帶日期時間不帶房間
+PASS state=loading 停住不往下走
+PASS 切換器：選 case 會更新 URL 並重畫
+PASS 沒有對外請求
+PASS 沒有 JavaScript 錯誤
+16 checks, 15 passed, 1 failed
+screenshots: 01_loading.png, 02_proposal_P04.png, 03_confirmed.png, 04_edit_P04.png, 05_proposal_P04_equip_off_tz_off.png, 06_proposal_P03.png, 08_proposal_P05.png, 09_clarify_P08.png, 10_decline_P09.png, 11_timeout.png, 12_backend_fail_K31.png
+exit=1

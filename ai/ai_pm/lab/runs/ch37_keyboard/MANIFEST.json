@@ -1,0 +1,68 @@
+{
+ "run": "runs/ch37_keyboard",
+ "created": "2026-12-03",
+ "kind": "deterministic（Playwright keyboard.press 模擬 Tab／Shift+Tab／Enter／Escape，沒有模型呼叫）",
+ "playwright_python": "1.64.1",
+ "chromium": "156.0.8078.4（headless）",
+ "python": "3.12.15（uv）",
+ "viewport": "900x600（比截圖矮，頁面會捲動）；reduced_motion=reduce",
+ "commands": [
+  "uv run python scripts/keyboard_walk.py artifacts/prototype/index.html artifacts/prototype/states.html --json runs/ch37_keyboard/before.json > runs/ch37_keyboard/output_before.txt",
+  "uv run python scripts/keyboard_walk.py artifacts/prototype/index-a11y.html artifacts/prototype/states-a11y.html --json runs/ch37_keyboard/after.json > runs/ch37_keyboard/output_after.txt",
+  "uv run python runs/ch37_keyboard/date_picker_focus.py > runs/ch37_keyboard/date_picker_focus.txt"
+ ],
+ "result": "修改前：沒有焦點陷阱；Shift+Tab 時置頂橫幅整個蓋住焦點 8 次（index 6、states 2，都是原型切換器的下拉選單）、部分蓋住 1 次（index P03 的人數欄）；index 的 K31 用表單訂完只剩原型說明、焦點掉到 body。修改後：蓋住 0 次，四條流程都走到「預約已建立」。Escape 在四個位置都沒有作用（頁面沒有對話框或彈出層）",
+ "note": "headless Chromium：瀏覽器自己的介面不在 Tab 順序裡。原生日期／時間欄位內部的分段各算一次焦點停留；最後一站是圖示，:focus-visible 不成立但有瀏覽器自己的框（date_stop4.png）。螢幕閱讀器（VoiceOver）未實測。",
+ "inputs": [
+  {
+   "path": "artifacts/prototype/index.html",
+   "sha256": "e663abeb315829ac13ae77a91990c4c5973f1909ff215b17b3352725d6b8d591"
+  },
+  {
+   "path": "artifacts/prototype/states.html",
+   "sha256": "cdc06bab4dba51f7f0e9ede3529d588c463d2f98ca94120665e398b1a4f4534f"
+  },
+  {
+   "path": "artifacts/prototype/index-a11y.html",
+   "sha256": "312a8cee8f95a7a5466bacedbddc793051dc03e307a2caaf8bb5ad1a51511016"
+  },
+  {
+   "path": "artifacts/prototype/states-a11y.html",
+   "sha256": "f3a091bca891a358c009cee1a2c4d9c80f8cc5ceb386f217eb289737aea61f79"
+  },
+  {
+   "path": "scripts/keyboard_walk.py",
+   "sha256": "a93a2d93e1ad7c61bfd049b964d0938f6151208ea24c3423ce7edc2218da9ceb"
+  }
+ ],
+ "outputs": [
+  {
+   "path": "runs/ch37_keyboard/output_before.txt",
+   "sha256": "3a397557c220fc712ed1e05260d453d675a7be29d202bd52f8c40b9e33c3d6b1"
+  },
+  {
+   "path": "runs/ch37_keyboard/output_after.txt",
+   "sha256": "850c76a03030602350ceadcd58ced3833d0952556037ed1a080129b7cacb0609"
+  },
+  {
+   "path": "runs/ch37_keyboard/before.json",
+   "sha256": "8627e032358eee12e79baa5b11638dc942a382715315cbc8525b83386a3c2918"
+  },
+  {
+   "path": "runs/ch37_keyboard/after.json",
+   "sha256": "78576f6e2cb0a9e73b91e2ff10f5cdf719333426124944e5f2e7b767dbf02502"
+  },
+  {
+   "path": "runs/ch37_keyboard/date_picker_focus.py",
+   "sha256": "75bd1ab505bd3d6ecf921abe642151e1f547b57ccf7a56001843762b7ec91dec"
+  },
+  {
+   "path": "runs/ch37_keyboard/date_picker_focus.txt",
+   "sha256": "48206d8393903e66f326fee6c9857db6edb35a2c8d83ffb4af344962ebd8f003"
+  },
+  {
+   "path": "runs/ch37_keyboard/date_stop4.png",
+   "sha256": "1a424c2aa4a93ffbb648a920df853abba843a57193a0de403e9316d0eb70ca27"
+  }
+ ]
+}

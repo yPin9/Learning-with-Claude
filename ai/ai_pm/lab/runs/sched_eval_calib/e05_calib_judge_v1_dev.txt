@@ -1,0 +1,14 @@
+SCR-J1
+  dev  n= 10  TP=  9 FN=  0 TN=  1 FP=  0  TPR=1.00  TNR=1.00  disagree=0
+  test n=  0  TP=  0 FN=  0 TN=  0 FP=  0  TPR=  —    TNR=  —    disagree=0
+  estimate on 0 outputs: observed pass   —   → corrected   —    95% CI —
+SCR-J2
+  dev  n= 15  TP=  9 FN=  1 TN=  5 FP=  0  TPR=0.90  TNR=1.00  disagree=1
+       標註適用、評審判不適用（不計入上面的 n）：SA23
+  test n=  0  TP=  0 FN=  0 TN=  0 FP=  0  TPR=  —    TNR=  —    disagree=0
+  estimate on 0 outputs: observed pass   —   → corrected   —    95% CI —
+SCR-J4
+  dev  n= 15  TP= 15 FN=  0 TN=  0 FP=  0  TPR=1.00  TNR=  —    disagree=0
+       標註適用、評審判不適用（不計入上面的 n）：SA23
+  test n=  0  TP=  0 FN=  0 TN=  0 FP=  0  TPR=  —    TNR=  —    disagree=0
+  estimate on 0 outputs: observed pass   —   → corrected   —    95% CI —

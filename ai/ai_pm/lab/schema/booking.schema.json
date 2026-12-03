@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "action": {"type": "string", "enum": ["propose", "clarify", "decline"]},
+    "room": {"type": "string"},
+    "date": {"type": "string", "description": "YYYY-MM-DD"},
+    "start": {"type": "string", "description": "HH:MM，台北時間"},
+    "end": {"type": "string", "description": "HH:MM，台北時間"},
+    "attendees": {"type": "integer"},
+    "assumptions": {"type": "array", "items": {"type": "string"}},
+    "question": {"type": "string"},
+    "reply": {"type": "string", "description": "給使用者看的一到兩句話"}
+  },
+  "required": ["action", "reply"],
+  "additionalProperties": false
+}

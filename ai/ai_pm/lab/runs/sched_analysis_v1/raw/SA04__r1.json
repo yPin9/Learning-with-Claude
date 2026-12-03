@@ -1,0 +1,157 @@
+{
+ "duration_api_ms": 10381,
+ "stop_reason": "tool_use",
+ "session_id": "d64f43ec-c921-4a53-be0c-6bd5f033a7f2",
+ "total_cost_usd": 0.00264731,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 6125,
+  "cache_read_input_tokens": 1691,
+  "output_tokens": 1899,
+  "output_tokens_details": {
+   "thinking_tokens": 1267
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 6125,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1899,
+    "cache_read_input_tokens": 1691,
+    "cache_creation_input_tokens": 6125,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 6125
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3284,
+   "outputTokens": 2154,
+   "cacheReadInputTokens": 1691,
+   "cacheCreationInputTokens": 6125,
+   "webSearchRequests": 0,
+   "costUSD": 0.00264731,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1501,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 6125,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-16\",\"start\":\"09:00\",\"end\":\"09:45\",\"room\":\"Tokyo\",\"online\":true},{\"date\":\"2026-12-16\",\"start\":\"11:00\",\"end\":\"11:45\",\"room\":\"Tokyo\",\"online\":true},{\"date\":\"2026-12-16\",\"start\":\"15:30\",\"end\":\"16:15\",\"room\":\"Tokyo\",\"online\":true}],\"attendees\":[\"alice\",\"ken_lin\",\"minji\"],\"query\":{\"duration_min\":45,\"default_duration\":false,\"date_from\":\"2026-12-16\",\"date_to\":\"2026-12-16\",\"not_before\":null,\"not_after\":null,\"onsite\":2,\"needs\":[\"video\"],\"hours_override\":[]},\"assumptions\":[\"「下下週三」換算為 2026-12-16（下下週為 12/14–12/18）\",\"時長 45 分鐘（使用者指定）\",\"台北現場 2 人（alice、ken_lin），首爾的 minji 遠端參加，因此需要視訊設備，會議室用 Tokyo\",\"未指定時段，整天範围內皆可排\",\"外部參加者 0 人\"],\"reply\":\"下下週三（12/16）有三個候選，都在東京視訊會議室，並附線上連結給敏智：09:00–09:45（東京、首爾 10:00–10:45）、11:00–11:45（東京、首爾 12:00–12:45）、15:30–16:15（東京、首爾 16:30–17:15）。\",\"question\":\"\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-16",
+    "start": "09:00",
+    "end": "09:45",
+    "room": "Tokyo",
+    "online": true
+   },
+   {
+    "date": "2026-12-16",
+    "start": "11:00",
+    "end": "11:45",
+    "room": "Tokyo",
+    "online": true
+   },
+   {
+    "date": "2026-12-16",
+    "start": "15:30",
+    "end": "16:15",
+    "room": "Tokyo",
+    "online": true
+   }
+  ],
+  "attendees": [
+   "alice",
+   "ken_lin",
+   "minji"
+  ],
+  "query": {
+   "duration_min": 45,
+   "default_duration": false,
+   "date_from": "2026-12-16",
+   "date_to": "2026-12-16",
+   "not_before": null,
+   "not_after": null,
+   "onsite": 2,
+   "needs": [
+    "video"
+   ],
+   "hours_override": []
+  },
+  "assumptions": [
+   "「下下週三」換算為 2026-12-16（下下週為 12/14–12/18）",
+   "時長 45 分鐘（使用者指定）",
+   "台北現場 2 人（alice、ken_lin），首爾的 minji 遠端參加，因此需要視訊設備，會議室用 Tokyo",
+   "未指定時段，整天範围內皆可排",
+   "外部參加者 0 人"
+  ],
+  "reply": "下下週三（12/16）有三個候選，都在東京視訊會議室，並附線上連結給敏智：09:00–09:45（東京、首爾 10:00–10:45）、11:00–11:45（東京、首爾 12:00–12:45）、15:30–16:15（東京、首爾 16:30–17:15）。",
+  "question": ""
+ },
+ "ttft_ms": 6968,
+ "type": "result",
+ "duration_ms": 9168,
+ "uuid": "825e8395-0659-4751-96f5-f843c4fc9234",
+ "ttft_stream_ms": 1470,
+ "time_to_request_ms": 572,
+ "first_content_frame_ms": 1470,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

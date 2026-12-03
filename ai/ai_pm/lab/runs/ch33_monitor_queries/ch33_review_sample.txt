@@ -1,0 +1,6 @@
+week  responses  random  clarify_decline_total  clarify_decline  judge_calls  must_read
+----  ---------  ------  ---------------------  ---------------  -----------  ---------
+1     174        50      55                     30               66           7        
+2     154        50      44                     30               65           11       
+3     130        50      44                     30               61           10       
+4     110        50      33                     30               63           6        

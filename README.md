@@ -42,6 +42,10 @@
   - 照「AI x BDD」課綱重新整理 agent 和規格相關的東西
   - agent 迴圈、skill、Spec Kit、TDD、Playwright、pytest-bdd
   - 最後做一條會議室預約的流水線
+- [ai_pm](./ai/ai_pm/README.md)
+  - AI 功能的 PM 那一半：回饋整理、可行性、AI PRD、做成 Claude Skills
+  - 原型、提案、評測、校準 AI 評審、上線門檻，每一步都有凍結輸出可以核對
+  - 最後替 AI 排會建議從回饋一路做到 go/no-go
 - [harness_engineering](./ai/harness_engineering/README.md)
   - AI agent 的執行框架是怎麼組起來的
   - agent loop、context 管理、工具、subagent、權限、eval

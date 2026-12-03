@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "properties": {
+    "action": {"type": "string", "enum": ["suggest", "clarify", "decline"]},
+    "candidates": {
+      "type": "array",
+      "description": "候選時段；clarify 與 decline 時為空陣列",
+      "items": {
+        "type": "object",
+        "properties": {
+          "date": {"type": "string", "description": "YYYY-MM-DD，台北日期"},
+          "start": {"type": "string", "description": "HH:MM，台北時間"},
+          "end": {"type": "string", "description": "HH:MM，台北時間"},
+          "room": {"anyOf": [{"type": "string"}, {"type": "null"}], "description": "台北會議室名稱；純線上為 null"},
+          "online": {"type": "boolean", "description": "是否附線上會議連結"}
+        },
+        "required": ["date", "start", "end", "room", "online"],
+        "additionalProperties": false
+      }
+    },
+    "attendees": {"type": "array", "items": {"type": "string"}, "description": "與會者的 person_id"},
+    "assumptions": {"type": "array", "items": {"type": "string"}},
+    "question": {"type": "string", "description": "clarify 時的問題"},
+    "reply": {"type": "string", "description": "給使用者看的話"}
+  },
+  "required": ["action", "candidates", "attendees", "reply"],
+  "additionalProperties": false
+}

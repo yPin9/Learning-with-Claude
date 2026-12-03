@@ -1,0 +1,4 @@
+# axe-core 4.14.1 的 target-size 規則預設關閉：在 node_modules/axe-core/axe.min.js 裡找規則定義（作者 2026-12-03）
+# grep -o 'id:"target-size",impact:"serious",selector:"\*",enabled:!1' node_modules/axe-core/axe.min.js
+# axe.min.js sha256 29348999450c…；enabled:!1 是壓縮後的 enabled:false
+id:"target-size",impact:"serious",selector:"*",enabled:!1

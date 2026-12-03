@@ -1,0 +1,34 @@
+{
+ "run": "runs/ch21_compare",
+ "created": "2026-12-03",
+ "model": null,
+ "n_calls": 0,
+ "claude_cli": "2.1.333 (Claude Code)（沒有使用；記錄執行環境）",
+ "note": "Ch 21：有 skill 與沒有 skill 兩份主題表的 trace.py cite 輸出。確定性腳本的輸出，不是模型輸出；兩份草稿原本就是 cite 的表格格式（沒有 skill 的那一次自己讀了 scripts/trace.py 的說明照著做），所以不需要轉檔，直接對 workdir_after 裡的原檔跑。",
+ "commands": [
+  "uv run python scripts/trace.py cite runs/ch21_with_skill/workdir_after/themes-draft.md --csv data/feedback/deid/batch1.csv",
+  "uv run python scripts/trace.py cite runs/ch21_without_skill/workdir_after/artifacts/themes.md --csv data/feedback/deid/batch1.csv"
+ ],
+ "inputs": [
+  {
+   "lab_path": "runs/ch21_with_skill/workdir_after/themes-draft.md",
+   "sha256": "ba2287f2329cc78cc9fb7761af40bc9494546417647ccda7cc5a676182ed114c"
+  },
+  {
+   "lab_path": "runs/ch21_without_skill/workdir_after/artifacts/themes.md",
+   "sha256": "1aaca93691f80c72721f49d7b7101db966f26a5d6ea71e930a7d637ba9878aee"
+  },
+  {
+   "lab_path": "data/feedback/deid/batch1.csv",
+   "sha256": "1196b4e3ef7c3e8535b3c92c4daf75d6550430ed3d7c8d9d52d8e9d552034106"
+  },
+  {
+   "lab_path": "scripts/trace.py",
+   "sha256": "3fe15e2aa5d004347b99b5c3eda9a5beb3673163df06a929b6c1f8d9ace1467f"
+  }
+ ],
+ "files": {
+  "cite_with_skill.txt": "第一個指令的輸出（含 exit code）",
+  "cite_without_skill.txt": "第二個指令的輸出（含 exit code）"
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "run": "runs/ch04_synthesis",
+ "created": "2026-12-02",
+ "started": "2026-12-02T15:39:58+08:00",
+ "recipe": "P",
+ "model": "claude-opus-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "command": "claude -p \"$(cat prompt.md)\" --model claude-opus-5-5 --setting-sources project --strict-mcp-config --no-session-persistence --max-turns 8 --output-format json --tools \"Read,Write,Edit,Bash,Skill\" < /dev/null > output.json",
+ "max_turns": 8,
+ "tools": "Read,Write,Edit,Bash,Skill",
+ "inputs": [
+  {
+   "lab_path": "data/feedback/deid/batch1.csv",
+   "as": "batch1.csv",
+   "sha256": "1196b4e3ef7c3e8535b3c92c4daf75d6550430ed3d7c8d9d52d8e9d552034106"
+  }
+ ],
+ "n_calls": 1,
+ "workdir_files_after": [
+  "batch1.csv",
+  "prompt.md"
+ ],
+ "result": {
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 2,
+  "duration_ms": 59671,
+  "total_cost_usd": 0.2167347,
+  "input_tokens": 24198,
+  "output_tokens": 6921,
+  "permission_denials": 0,
+  "result_chars": 3896
+ },
+ "validation_problems": [],
+ "files": {
+  "prompt.md": "當次送出的任務文字（-p 的內容）",
+  "command.sh": "當次指令",
+  "output.json": "claude -p 的原始 JSON 輸出（凍結）",
+  "result.md": "output.json 的 result 欄位原文，未修改"
+ },
+ "note": "Ch 4：逐則拆觀察 → 3–6 個主題（則數、代表原句）→ 需求句。只用 prompt，還沒有 skill（Ch 21 才包成 pm-feedback-synthesis），工作目錄沒有 .claude/skills/。"
+}

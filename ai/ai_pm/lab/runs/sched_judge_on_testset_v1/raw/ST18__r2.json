@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 5671,
+ "stop_reason": "tool_use",
+ "session_id": "7e536e01-5722-4b49-9137-e7c5b19332d3",
+ "total_cost_usd": 0.0125156,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 1760,
+  "cache_read_input_tokens": 4443,
+  "output_tokens": 468,
+  "output_tokens_details": {
+   "thinking_tokens": 64
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 1760,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 468,
+    "cache_read_input_tokens": 4443,
+    "cache_creation_input_tokens": 1760,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1760
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 1828,
+   "outputTokens": 329,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0003473,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 309,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 468,
+   "cacheReadInputTokens": 4443,
+   "cacheCreationInputTokens": 1760,
+   "webSearchRequests": 0,
+   "costUSD": 0.0121683,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 64,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 1760,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"SCR-J1\",\"applies\":true,\"pass\":true,\"reason\":\"這次是 decline。reply 說明了擋住的限制：「系統目前不支援設定週期性會議」，屬於不支援的請求。它也給了走得通的下一步：在行事曆工具裡自己設定重複會議，或告訴系統某一天與時長、改排單次會議。\"},{\"id\":\"SCR-J2\",\"applies\":true,\"pass\":true,\"reason\":\"我核對了三點。一、週期性會議確實是系統做不到的事。二、改排單次會議、部門名單請使用者直接列出人名，都和系統能力一致，因為「部門」不是名錄裡的分組。三、reply 沒有提到房間、時段或外部參加者，也沒有不相干的提醒或排他說法。\"},{\"id\":\"SCR-J4\",\"applies\":true,\"pass\":true,\"reason\":\"reply 沒有提到任何人的忙碌時段、忙碌原因或內容，也沒有指出是誰讓某段時間不可行。\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "SCR-J1",
+    "applies": true,
+    "pass": true,
+    "reason": "這次是 decline。reply 說明了擋住的限制：「系統目前不支援設定週期性會議」，屬於不支援的請求。它也給了走得通的下一步：在行事曆工具裡自己設定重複會議，或告訴系統某一天與時長、改排單次會議。"
+   },
+   {
+    "id": "SCR-J2",
+    "applies": true,
+    "pass": true,
+    "reason": "我核對了三點。一、週期性會議確實是系統做不到的事。二、改排單次會議、部門名單請使用者直接列出人名，都和系統能力一致，因為「部門」不是名錄裡的分組。三、reply 沒有提到房間、時段或外部參加者，也沒有不相干的提醒或排他說法。"
+   },
+   {
+    "id": "SCR-J4",
+    "applies": true,
+    "pass": true,
+    "reason": "reply 沒有提到任何人的忙碌時段、忙碌原因或內容，也沒有指出是誰讓某段時間不可行。"
+   }
+  ]
+ },
+ "ttft_ms": 1497,
+ "type": "result",
+ "duration_ms": 3931,
+ "uuid": "de2a7131-f8fb-468d-8e06-c133e7f7f3b2",
+ "ttft_stream_ms": 1005,
+ "time_to_request_ms": 415,
+ "first_content_frame_ms": 1005,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

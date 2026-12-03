@@ -1,0 +1,4 @@
+review: $0.00 each, on fail
+run                          model                 succ  $/attempt  $/success(model)  $/success(+review)  in_tok out_tok  p50s  p95s
+runs/testset_v1              claude-haiku-5-5   117/150    0.00185           0.00237              0.0024    7610     994   4.9   8.8
+runs/testset_v2              claude-haiku-5-5   147/150    0.00136           0.00138              0.0014    7018    1022   4.9   9.6

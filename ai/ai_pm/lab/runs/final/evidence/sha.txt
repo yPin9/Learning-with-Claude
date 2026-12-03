@@ -1,0 +1,2 @@
+177f0240ffab97ae75a768c7a7a28f8c8c38c18c10e7b1e17709396f714af934  artifacts/final/case-study.md
+0761600c80495fdb941bc2e4881d22e101e5de223deae6a05b51ef70d585bfdf  artifacts/final/evidence-index.md

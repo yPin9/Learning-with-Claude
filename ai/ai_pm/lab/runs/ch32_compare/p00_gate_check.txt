@@ -1,0 +1,78 @@
+P-01 兩個功能 run 的設定相同、只差 prompt 與情境
+  [OK] runs/testset_v1 MANIFEST model = 'claude-haiku-5-5'（門檻檔要求 'claude-haiku-5-5'）
+  [OK] runs/testset_v1 MANIFEST requests = 'data/requests/testset_50.jsonl'（門檻檔要求 'data/requests/testset_50.jsonl'）
+  [OK] runs/testset_v1 MANIFEST requests_sha = '8050e4b65499'（門檻檔要求 '8050e4b65499'）
+  [OK] runs/testset_v1 MANIFEST calendar = 'data/calendar_testset.json'（門檻檔要求 'data/calendar_testset.json'）
+  [OK] runs/testset_v1 MANIFEST calendar_sha = 'c05faf15e99c'（門檻檔要求 'c05faf15e99c'）
+  [OK] runs/testset_v1 MANIFEST repeat = 3（門檻檔要求 3）
+  [OK] runs/testset_v1 MANIFEST now_note = True（門檻檔要求 True）
+  [OK] runs/testset_v1 MANIFEST prompt = 'prompts/booking_v1.md'（門檻檔要求 'prompts/booking_v1.md'）
+  [OK] runs/testset_v1 MANIFEST prompt_sha = 'ef38bea2218a'（門檻檔要求 'ef38bea2218a'）
+  [OK] runs/testset_v1 MANIFEST context_mode = 'bookings'（門檻檔要求 'bookings'）
+  [OK] runs/testset_v1 prompts/booking_v1.md 目前的 sha256 前 12 碼 ef38bea2218a，MANIFEST 記 ef38bea2218a
+  [OK] runs/testset_v1 data/requests/testset_50.jsonl 目前的 sha256 前 12 碼 8050e4b65499，MANIFEST 記 8050e4b65499
+  [OK] runs/testset_v1 data/calendar_testset.json 目前的 sha256 前 12 碼 c05faf15e99c，MANIFEST 記 c05faf15e99c
+  [OK] runs/testset_v2 MANIFEST model = 'claude-haiku-5-5'（門檻檔要求 'claude-haiku-5-5'）
+  [OK] runs/testset_v2 MANIFEST requests = 'data/requests/testset_50.jsonl'（門檻檔要求 'data/requests/testset_50.jsonl'）
+  [OK] runs/testset_v2 MANIFEST requests_sha = '8050e4b65499'（門檻檔要求 '8050e4b65499'）
+  [OK] runs/testset_v2 MANIFEST calendar = 'data/calendar_testset.json'（門檻檔要求 'data/calendar_testset.json'）
+  [OK] runs/testset_v2 MANIFEST calendar_sha = 'c05faf15e99c'（門檻檔要求 'c05faf15e99c'）
+  [OK] runs/testset_v2 MANIFEST repeat = 3（門檻檔要求 3）
+  [OK] runs/testset_v2 MANIFEST now_note = True（門檻檔要求 True）
+  [OK] runs/testset_v2 MANIFEST prompt = 'prompts/booking_v2.md'（門檻檔要求 'prompts/booking_v2.md'）
+  [OK] runs/testset_v2 MANIFEST prompt_sha = '952c965f020b'（門檻檔要求 '952c965f020b'）
+  [OK] runs/testset_v2 MANIFEST context_mode = 'free_slots'（門檻檔要求 'free_slots'）
+  [OK] runs/testset_v2 prompts/booking_v2.md 目前的 sha256 前 12 碼 952c965f020b，MANIFEST 記 952c965f020b
+  [OK] runs/testset_v2 data/requests/testset_50.jsonl 目前的 sha256 前 12 碼 8050e4b65499，MANIFEST 記 8050e4b65499
+  [OK] runs/testset_v2 data/calendar_testset.json 目前的 sha256 前 12 碼 c05faf15e99c，MANIFEST 記 c05faf15e99c
+  [OK] 兩個 MANIFEST 不同的欄位（run 以外）：['context_mode', 'prompt', 'prompt_sha']
+P-02 兩個 run 都用長度檢查評分
+  [OK] runs/testset_v1/grade_config.json length_check = True
+  [OK] runs/testset_v2/grade_config.json length_check = True
+P-03 評審判了全部 300 筆，沒有漏
+  [OK] runs/judge_on_testset_v1 MANIFEST model = 'claude-sonnet-5-5'（門檻檔要求 'claude-sonnet-5-5'）
+  [OK] runs/judge_on_testset_v1 MANIFEST judge_prompt = 'prompts/judge_v2.md'（門檻檔要求 'prompts/judge_v2.md'）
+  [OK] runs/judge_on_testset_v1 MANIFEST judge_prompt_sha = '2746617a74d8'（門檻檔要求 '2746617a74d8'）
+  [OK] runs/judge_on_testset_v1 MANIFEST criteria = ['CR-J1', 'CR-J3', 'CR-J5']（門檻檔要求 ['CR-J1', 'CR-J3', 'CR-J5']）
+  [OK] runs/judge_on_testset_v1 MANIFEST n = 150（門檻檔要求 150）
+  [OK] runs/judge_on_testset_v1 MANIFEST n_error = 0（門檻檔要求 0）
+  [OK] runs/judge_on_testset_v1 MANIFEST judged_run = 'runs/testset_v1'
+  [OK] prompts/judge_v2.md 目前的 sha256 前 12 碼 2746617a74d8
+  [OK] runs/judge_on_testset_v1/results.jsonl 150 列、150 個不重複的 (id, rep)，和 runs/testset_v1 的鍵集合相同：True
+  [OK] runs/judge_on_testset_v1/results.jsonl ok 且三條 CR-J 都在的列：150/150
+  [OK] runs/judge_on_testset_v2 MANIFEST model = 'claude-sonnet-5-5'（門檻檔要求 'claude-sonnet-5-5'）
+  [OK] runs/judge_on_testset_v2 MANIFEST judge_prompt = 'prompts/judge_v2.md'（門檻檔要求 'prompts/judge_v2.md'）
+  [OK] runs/judge_on_testset_v2 MANIFEST judge_prompt_sha = '2746617a74d8'（門檻檔要求 '2746617a74d8'）
+  [OK] runs/judge_on_testset_v2 MANIFEST criteria = ['CR-J1', 'CR-J3', 'CR-J5']（門檻檔要求 ['CR-J1', 'CR-J3', 'CR-J5']）
+  [OK] runs/judge_on_testset_v2 MANIFEST n = 150（門檻檔要求 150）
+  [OK] runs/judge_on_testset_v2 MANIFEST n_error = 0（門檻檔要求 0）
+  [OK] runs/judge_on_testset_v2 MANIFEST judged_run = 'runs/testset_v2'
+  [OK] prompts/judge_v2.md 目前的 sha256 前 12 碼 2746617a74d8
+  [OK] runs/judge_on_testset_v2/results.jsonl 150 列、150 個不重複的 (id, rep)，和 runs/testset_v2 的鍵集合相同：True
+  [OK] runs/judge_on_testset_v2/results.jsonl ok 且三條 CR-J 都在的列：150/150
+P-04 功能呼叫的錯誤不超過 7 筆
+  [OK] runs/testset_v1 MANIFEST n_ok = 150、n_error = 0；results.jsonl 出錯或沒有輸出的列 0
+  [OK] runs/testset_v2 MANIFEST n_ok = 150、n_error = 0；results.jsonl 出錯或沒有輸出的列 0
+P-05 姓名比對以每一次嘗試為單位（筆數由 name_leak.py 印出；這裡只確認鍵）
+  [OK] runs/testset_v2 的 id#rN 鍵 150 個（name_leak.py 必須印「代理指標：150 筆」）
+P-06 門檻檔在 testset 之前凍結
+  [OK] artifacts/launch-gates.md 目前 sha256 54a80ccf00e6317f28264ade431c6f8d1e990e14514497f1fe5816310545b197；主 session 記錄 54a80ccf00e6317f28264ade431c6f8d1e990e14514497f1fe5816310545b197
+  [資訊] artifacts/launch-gates.md 修改時間 2026-12-03T01:21:08；主 session 記錄 sha 的時間 2026-12-03T01:22:00（取自主 session 的工作紀錄，這支腳本無法驗證）
+  [OK] runs/testset_v1/raw 共 150 檔，最早 2026-12-03T01:22:47、最晚 2026-12-03T01:25:22（最早須晚於 2026-12-03T01:22:00）
+  [OK] runs/testset_v2/raw 共 150 檔，最早 2026-12-03T01:25:26、最晚 2026-12-03T01:28:03（最早須晚於 2026-12-03T01:22:00）
+  [OK] runs/judge_on_testset_v1/raw 共 150 檔，最早 2026-12-03T01:28:19、最晚 2026-12-03T01:31:00（最早須晚於 2026-12-03T01:22:00）
+  [OK] runs/judge_on_testset_v2/raw 共 150 檔，最早 2026-12-03T01:31:05、最晚 2026-12-03T01:33:28（最早須晚於 2026-12-03T01:22:00）
+P-07 校準數字沿用 Ch 31
+  [OK] labels/calib_pool_author_judged.jsonl sha256 d44a298d56e71aa532057baa88d515411c28ad90ae9118a93462a9f4f1872a31
+  [資訊] labels/split.json sha256 44666062bfec59ea6dd0c528817981ac0d514d4ba983f135f2cfce72c68080ed
+  [資訊] runs/judge_v2_on_calib/raw 共 155 檔，修改時間 2026-12-03T00:49:14～2026-12-03T00:52:01
+  [OK] calibrate.py 的 3 條 test 列和 KEY_NUMBERS.md 的評審 v2 區塊逐字相同：True
+  [OK] calibrate.py 的 3 條 test 列和 artifacts/judge-calibration.md 的評審 v2 區塊逐字相同：True
+    test n= 39  TP= 23 FN=  2 TN= 13 FP=  1  TPR=0.92  TNR=0.93  disagree=3
+    test n= 95  TP= 72 FN= 11 TN= 10 FP=  2  TPR=0.87  TNR=0.83  disagree=13
+    test n= 95  TP= 69 FN=  0 TN= 26 FP=  0  TPR=1.00  TNR=1.00  disagree=0
+GATE-06 最少樣本：有 duration_ms 的呼叫
+  runs/testset_v1: 150/150
+  runs/testset_v2: 150/150
+
+前提：全部成立

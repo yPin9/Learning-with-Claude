@@ -1,0 +1,183 @@
+{
+ "run": "runs/final/eval_additions",
+ "created": "2026-12-03",
+ "started": "2026-12-03T05:02:15+08:00",
+ "ended": "2026-12-03T05:05:59+08:00",
+ "recipe": "P",
+ "model": "claude-opus-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "command": "claude -p \"$(cat prompt.md)\" --model claude-opus-5-5 --setting-sources project --strict-mcp-config --no-session-persistence --max-turns 50 --output-format stream-json --verbose --tools \"Read,Write,Edit,Bash,Skill\" --permission-mode acceptEdits --allowedTools \"Bash(uv run python scripts/*)\" < /dev/null > output.jsonl",
+ "max_turns": 50,
+ "tools": "Read,Write,Edit,Bash,Skill",
+ "permission_mode": "acceptEdits",
+ "allowed_tools": "Bash(uv run python scripts/*)",
+ "output_format": "stream-json --verbose（看得到 Skill 工具呼叫；result 事件另存 output.json）",
+ "workdir": "/tmp/lab/aipm/final/work/eval",
+ "exit_code": 0,
+ "files": {
+  "prompt.txt": "當次送出的任務文字",
+  "command.sh": "當次指令",
+  "output.jsonl": "stream-json 原始輸出（家目錄路徑換成 ~）",
+  "output.json": "result 事件",
+  "result.txt": "result 欄位原文",
+  "workdir_after/": "工作目錄裡新增或改過的檔（.md 存成 .txt：裡面的相對連結在 runs/ 底下不存在）"
+ },
+ "inputs": [
+  {
+   "lab_path": "data/scheduler/directory.json",
+   "as": "data/scheduler/directory.json",
+   "sha256": "443b675295d8833a2a3a77c9aaf14ecdca4607996725964bc10cc5f4e47bf5e8"
+  },
+  {
+   "lab_path": "data/scheduler/freebusy.json",
+   "as": "data/scheduler/freebusy.json",
+   "sha256": "af7e9a6e00f3de99e21c9cb7ce149e9999b57a70dd9f4e8933a7a89ef43dca89"
+  },
+  {
+   "lab_path": "data/scheduler/README.md（刪掉「陷阱清單」一節）",
+   "as": "data/scheduler/README.md",
+   "sha256": "30f62bed487fd6b35193307ded0e4f6d39dc87e367bd0ef45430a73f24377fb9"
+  },
+  {
+   "lab_path": "data/requests/sched_testset_20.jsonl",
+   "as": "data/requests/sched_testset_20.jsonl",
+   "sha256": "07f40028cdc70d2d27f8ea2d4a19bc7967e3eea38f0f83fae9261c02e2d59411"
+  },
+  {
+   "lab_path": "data/requests/sched_analysis_40.jsonl",
+   "as": "data/requests/sched_analysis_40.jsonl",
+   "sha256": "88074af994d6073bfe60bf39cbb769d48d9b7b5359bcb549236f9627b1ad4a26"
+  },
+  {
+   "lab_path": "labels/sched/testset_sfm.json",
+   "as": "labels/sched/testset_sfm.json",
+   "sha256": "c1953140c0f39d6d1f75bf087d34e71b51db2d55dde7416da5481525c93e6d22"
+  },
+  {
+   "lab_path": "prompts/scheduler_v2.md",
+   "as": "prompts/scheduler_v2.md",
+   "sha256": "9f81e5e30089498a1b61cc145f4ad6fc12e866236a957157f03a2226b06a0ce3"
+  },
+  {
+   "lab_path": "scripts/grade_scheduler.py",
+   "as": "scripts/grade_scheduler.py",
+   "sha256": "a203098a66969eb1216f1e0f049a85ff0c09adb13981c1b79feab3c60f83e6ad"
+  },
+  {
+   "lab_path": "scripts/sched_candidates.py",
+   "as": "scripts/sched_candidates.py",
+   "sha256": "3f1b1d3c25ce7f44e4e7c978cc0f31e5200555f898bd97fde6d7d251f9d60505"
+  },
+  {
+   "lab_path": "scripts/sched_testset_stats.py",
+   "as": "scripts/sched_testset_stats.py",
+   "sha256": "1437677160af41ce8a38409811e6827b754f42b76b008d42a23af0149d756bf0"
+  },
+  {
+   "lab_path": "artifacts/final/comparison.md",
+   "as": "inputs/comparison.md",
+   "sha256": "d66f2cd6fc34512b6e6c842ddbe9e1aac835df48289c238788f7427b24e17b59"
+  },
+  {
+   "lab_path": "artifacts/practice-e/taxonomy.md",
+   "as": "inputs/practice-e-taxonomy.md",
+   "sha256": "36f97658833a5f2d6faef641bc4e8feb073e4507fe03455e12b52fbb4a403821"
+  },
+  {
+   "lab_path": "artifacts/practice-e/criteria.md",
+   "as": "inputs/practice-e-criteria.md",
+   "sha256": "f6d6314c26383d11c626aa54dc35d694cf1386b8da93ea9ad32031d76f4d686d"
+  },
+  {
+   "lab_path": "artifacts/practice-e/testset-coverage.md",
+   "as": "inputs/practice-e-testset-coverage.md",
+   "sha256": "9d512ec8ca9dc70f7c3be705e7f672ce63da1bbcf73cfcd6e8763928f7c425cb"
+  },
+  {
+   "lab_path": "data/requests/README.md（SCH 一節，到「判斷空間比較大的幾筆」之前）",
+   "as": "inputs/requests-README-sch.md",
+   "sha256": "af4888a1b431be2910723bf5a03cba72351c20cbd19a4af651714b7400565b4e"
+  },
+  {
+   "lab_path": "skills/pm-eval/SKILL.md",
+   "as": ".claude/skills/pm-eval/SKILL.md",
+   "sha256": "b702c360a63b0f5699f0af630e220c1bbd65fdec7157803f8baa8f5623683d7c"
+  },
+  {
+   "lab_path": "skills/pm-workflow/SKILL.md",
+   "as": ".claude/skills/pm-workflow/SKILL.md",
+   "sha256": "6c3d5607dc5fef6054ad3f5408476279d867fc7af8e3083a6d5943ed1d2d3ab2"
+  }
+ ],
+ "workdir_files_before": [
+  ".claude/skills/pm-eval/SKILL.md",
+  ".claude/skills/pm-workflow/SKILL.md",
+  "data/requests/sched_analysis_40.jsonl",
+  "data/requests/sched_testset_20.jsonl",
+  "data/scheduler/README.md",
+  "data/scheduler/directory.json",
+  "data/scheduler/freebusy.json",
+  "inputs/comparison.md",
+  "inputs/practice-e-criteria.md",
+  "inputs/practice-e-taxonomy.md",
+  "inputs/practice-e-testset-coverage.md",
+  "inputs/requests-README-sch.md",
+  "labels/sched/testset_sfm.json",
+  "prompt.md",
+  "prompts/scheduler_v2.md",
+  "scripts/grade_scheduler.py",
+  "scripts/sched_candidates.py",
+  "scripts/sched_testset_stats.py"
+ ],
+ "changed_files": [
+  "data/requests/sched_final_additions.jsonl",
+  "eval-additions-draft.md",
+  "labels/sched/final_additions_sfm.json"
+ ],
+ "skills_seen_at_init": [
+  "pm-eval",
+  "pm-workflow",
+  "deep-research",
+  "design",
+  "design-sync",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "claude-approvals",
+  "loop",
+  "schedule",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skill_calls": [
+  "pm-workflow",
+  "pm-eval"
+ ],
+ "tool_calls": {
+  "Skill": 2,
+  "Bash": 25,
+  "Read": 3,
+  "Write": 3
+ },
+ "n_calls": 1,
+ "result": {
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 36,
+  "duration_ms": 223700,
+  "total_cost_usd": 1.8361658,
+  "output_tokens": 23731,
+  "permission_denials": 7
+ },
+ "cli_injected_date": "2026-12-03",
+ "note": "Final ST-11：pm-eval 1.0.0 起草 sched_final_additions（4 題）與 gold（Opus 第 4 次）。workdir_after 只保留 Claude 寫的三個檔（scripts/__pycache__ 是 uv run python 產生的快取，凍結時刪掉）"
+}

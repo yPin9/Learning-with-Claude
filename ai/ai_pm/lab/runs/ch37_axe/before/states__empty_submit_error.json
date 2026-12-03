@@ -1,0 +1,1209 @@
+{
+ "testEngine": {
+  "name": "axe-core",
+  "version": "4.14.1"
+ },
+ "testRunner": {
+  "name": "axe"
+ },
+ "testEnvironment": {
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+  "windowWidth": 900,
+  "windowHeight": 1100,
+  "orientationAngle": 0,
+  "orientationType": "landscape-primary"
+ },
+ "toolOptions": {
+  "rules": {
+   "target-size": {
+    "enabled": true
+   }
+  },
+  "reporter": "v1"
+ },
+ "url": "lab:artifacts/prototype/states.html?state=empty",
+ "violations": [
+  {
+   "id": "region",
+   "impact": "moderate",
+   "tags": [
+    "cat.keyboard",
+    "best-practice",
+    "RGAAv4",
+    "RGAA-9.2.1"
+   ],
+   "description": "Ensure all page content is contained by landmarks",
+   "help": "All page content should be contained by landmarks",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/region?application=axeAPI",
+   "nodes": [
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "Some page content is not contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": "moderate",
+     "html": "<p class=\"banner\">這是原型：資料是假的，不會建立真的預約。</p>",
+     "target": [
+      ".banner"
+     ],
+     "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    }
+   ]
+  }
+ ],
+ "incomplete": [],
+ "passes": [
+  {
+   "id": "aria-allowed-attr",
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-7.1.1"
+   ],
+   "nodes": 4
+  },
+  {
+   "id": "aria-allowed-role",
+   "tags": [
+    "cat.aria",
+    "best-practice"
+   ],
+   "nodes": 1
+  },
+  {
+   "id": "aria-conditional-attr",
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-7.1.1"
+   ],
+   "nodes": 4
+  },
+  {
+   "id": "aria-deprecated-role",
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-7.1.1"
+   ],
+   "nodes": 1
+  },
+  {
+   "id": "aria-hidden-body",
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag131",
+    "wcag412",
+    "EN-301-549",
+    "EN-9.1.3.1",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-10.8.1"
+   ],
+   "nodes": 1
+  },
+  {
+   "id": "aria-prohibited-attr",
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-7.1.1"
+   ],
+   "nodes": 4
+  },
+  {
+   "id": "aria-required-attr",
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-7.1.1"
+   ],
+   "nodes": 1
+  },
+  {
+   "id": "aria-roles",
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-7.1.1"
+   ],
+   "nodes": 1
+  },
+  {
+   "id": "aria-valid-attr-value",
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-7.1.1"
+   ],
+   "nodes": 4
+  },
+  {
+   "id": "aria-valid-attr",
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-7.1.1"
+   ],
+   "nodes": 4
+  },
+  {
+   "id": "autocomplete-valid",
+   "tags": [
+    "cat.forms",
+    "wcag21aa",
+    "wcag135",
+    "EN-301-549",
+    "EN-9.1.3.5",
+    "ACT",
+    "RGAAv4",
+    "RGAA-11.13.1"
+   ],
+   "nodes": 1
+  },
+  {
+   "id": "avoid-inline-spacing",
+   "tags": [
+    "cat.structure",
+    "wcag21aa",
+    "wcag1412",
+    "EN-301-549",
+    "EN-9.1.4.12",
+    "ACT"
+   ],
+   "nodes": 1
+  },
+  {
+   "id": "button-name",
+   "tags": [
+    "cat.name-role-value",
+    "wcag2a",
+    "wcag412",
+    "section508",
+    "section508.22.a",
+    "TTv5",
+    "TT6.a",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-11.9.1"
+   ],
+   "nodes": 5
+  },
+  {
+   "id": "color-contrast",
+   "tags": [
+    "cat.color",
+    "wcag2aa",
+    "wcag143",
+    "TTv5",
+    "TT13.c",
+    "EN-301-549",
+    "EN-9.1.4.3",
+    "ACT",
+    "RGAAv4",
+    "RGAA-3.2.1"
+   ],
+   "nodes": 25
+  },
+  {
+   "id": "document-title",
+   "tags": [
+    "cat.text-alternatives",
+    "wcag2a",
+    "wcag242",
+    "TTv5",
+    "TT12.a",
+    "EN-301-549",
+    "EN-9.2.4.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-8.5.1"
+   ],
+   "nodes": 1
+  },
+  {
+   "id": "duplicate-id-aria",
+   "tags": [
+    "cat.parsing",
+    "wcag2a",
+    "wcag412",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-8.2.1"
+   ],
+   "nodes": 8
+  },
+  {
+   "id": "empty-heading",
+   "tags": [
+    "cat.name-role-value",
+    "best-practice"
+   ],
+   "nodes": 5
+  },
+  {
+   "id": "form-field-multiple-labels",
+   "tags": [
+    "cat.forms",
+    "wcag2a",
+    "wcag332",
+    "TTv5",
+    "TT5.c",
+    "EN-301-549",
+    "EN-9.3.3.2",
+    "RGAAv4",
+    "RGAA-11.2.1"
+   ],
+   "nodes": 5
+  },
+  {
+   "id": "heading-order",
+   "tags": [
+    "cat.semantics",
+    "best-practice"
+   ],
+   "nodes": 5
+  },
+  {
+   "id": "html-has-lang",
+   "tags": [
+    "cat.language",
+    "wcag2a",
+    "wcag311",
+    "TTv5",
+    "TT11.a",
+    "EN-301-549",
+    "EN-9.3.1.1",
+    "ACT",
+    "RGAAv4",
+    "RGAA-8.3.1"
+   ],
+   "nodes": 1
+  },
+  {
+   "id": "html-lang-valid",
+   "tags": [
+    "cat.language",
+    "wcag2a",
+    "wcag311",
+    "TTv5",
+    "TT11.a",
+    "EN-301-549",
+    "EN-9.3.1.1",
+    "ACT",
+    "RGAAv4",
+    "RGAA-8.4.1"
+   ],
+   "nodes": 1
+  },
+  {
+   "id": "label-title-only",
+   "tags": [
+    "cat.forms",
+    "best-practice"
+   ],
+   "nodes": 5
+  },
+  {
+   "id": "label",
+   "tags": [
+    "cat.forms",
+    "wcag2a",
+    "wcag412",
+    "section508",
+    "section508.22.n",
+    "TTv5",
+    "TT5.c",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-11.1.1"
+   ],
+   "nodes": 1
+  },
+  {
+   "id": "landmark-banner-is-top-level",
+   "tags": [
+    "cat.semantics",
+    "best-practice"
+   ],
+   "nodes": 1
+  },
+  {
+   "id": "landmark-main-is-top-level",
+   "tags": [
+    "cat.semantics",
+    "best-practice"
+   ],
+   "nodes": 1
+  },
+  {
+   "id": "landmark-no-duplicate-banner",
+   "tags": [
+    "cat.semantics",
+    "best-practice"
+   ],
+   "nodes": 1
+  },
+  {
+   "id": "landmark-no-duplicate-main",
+   "tags": [
+    "cat.semantics",
+    "best-practice"
+   ],
+   "nodes": 1
+  },
+  {
+   "id": "landmark-one-main",
+   "tags": [
+    "cat.semantics",
+    "best-practice"
+   ],
+   "nodes": 1
+  },
+  {
+   "id": "landmark-unique",
+   "tags": [
+    "cat.semantics",
+    "best-practice"
+   ],
+   "nodes": 4
+  },
+  {
+   "id": "list",
+   "tags": [
+    "cat.structure",
+    "wcag2a",
+    "wcag131",
+    "EN-301-549",
+    "EN-9.1.3.1",
+    "RGAAv4",
+    "RGAA-9.3.1"
+   ],
+   "nodes": 1
+  },
+  {
+   "id": "listitem",
+   "tags": [
+    "cat.structure",
+    "wcag2a",
+    "wcag131",
+    "EN-301-549",
+    "EN-9.1.3.1",
+    "RGAAv4",
+    "RGAA-9.3.1"
+   ],
+   "nodes": 3
+  },
+  {
+   "id": "meta-viewport-large",
+   "tags": [
+    "cat.sensory-and-visual-cues",
+    "best-practice"
+   ],
+   "nodes": 1
+  },
+  {
+   "id": "meta-viewport",
+   "tags": [
+    "cat.sensory-and-visual-cues",
+    "wcag2aa",
+    "wcag144",
+    "EN-301-549",
+    "EN-9.1.4.4",
+    "ACT",
+    "RGAAv4",
+    "RGAA-10.4.2"
+   ],
+   "nodes": 1
+  },
+  {
+   "id": "nested-interactive",
+   "tags": [
+    "cat.keyboard",
+    "wcag2a",
+    "wcag412",
+    "TTv5",
+    "TT6.a",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-7.1.1"
+   ],
+   "nodes": 18
+  },
+  {
+   "id": "page-has-heading-one",
+   "tags": [
+    "cat.semantics",
+    "best-practice"
+   ],
+   "nodes": 1
+  },
+  {
+   "id": "region",
+   "tags": [
+    "cat.keyboard",
+    "best-practice",
+    "RGAAv4",
+    "RGAA-9.2.1"
+   ],
+   "nodes": 54
+  },
+  {
+   "id": "select-name",
+   "tags": [
+    "cat.forms",
+    "wcag2a",
+    "wcag412",
+    "section508",
+    "section508.22.n",
+    "TTv5",
+    "TT5.c",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-11.1.1"
+   ],
+   "nodes": 4
+  },
+  {
+   "id": "tabindex",
+   "tags": [
+    "cat.keyboard",
+    "best-practice"
+   ],
+   "nodes": 2
+  },
+  {
+   "id": "target-size",
+   "tags": [
+    "cat.sensory-and-visual-cues",
+    "wcag22aa",
+    "wcag258",
+    "EN-301-549v4",
+    "EN-9.2.5.8"
+   ],
+   "nodes": 10
+  }
+ ],
+ "inapplicable": [
+  {
+   "id": "accesskeys",
+   "tags": [
+    "cat.keyboard",
+    "best-practice"
+   ]
+  },
+  {
+   "id": "area-alt",
+   "tags": [
+    "cat.text-alternatives",
+    "wcag2a",
+    "wcag244",
+    "wcag412",
+    "section508",
+    "section508.22.a",
+    "TTv5",
+    "TT6.a",
+    "EN-301-549",
+    "EN-9.2.4.4",
+    "EN-9.4.1.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-1.1.2"
+   ]
+  },
+  {
+   "id": "aria-braille-equivalent",
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "EN-301-549",
+    "EN-9.4.1.2"
+   ]
+  },
+  {
+   "id": "aria-command-name",
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "TTv5",
+    "TT6.a",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-11.9.1"
+   ]
+  },
+  {
+   "id": "aria-dialog-name",
+   "tags": [
+    "cat.aria",
+    "best-practice"
+   ]
+  },
+  {
+   "id": "aria-hidden-focus",
+   "tags": [
+    "cat.name-role-value",
+    "wcag2a",
+    "wcag412",
+    "TTv5",
+    "TT6.a",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-10.8.1"
+   ]
+  },
+  {
+   "id": "aria-input-field-name",
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "TTv5",
+    "TT5.c",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-11.1.1"
+   ]
+  },
+  {
+   "id": "aria-meter-name",
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag111",
+    "EN-301-549",
+    "EN-9.1.1.1",
+    "RGAAv4",
+    "RGAA-11.1.1"
+   ]
+  },
+  {
+   "id": "aria-progressbar-name",
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag111",
+    "EN-301-549",
+    "EN-9.1.1.1",
+    "RGAAv4",
+    "RGAA-11.1.1"
+   ]
+  },
+  {
+   "id": "aria-required-children",
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag131",
+    "EN-301-549",
+    "EN-9.1.3.1",
+    "RGAAv4",
+    "RGAA-9.3.1"
+   ]
+  },
+  {
+   "id": "aria-required-parent",
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag131",
+    "EN-301-549",
+    "EN-9.1.3.1",
+    "RGAAv4",
+    "RGAA-9.3.1"
+   ]
+  },
+  {
+   "id": "aria-tab-name",
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "TTv5",
+    "TT5.c",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-7.1.1"
+   ]
+  },
+  {
+   "id": "aria-text",
+   "tags": [
+    "cat.aria",
+    "best-practice"
+   ]
+  },
+  {
+   "id": "aria-toggle-field-name",
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "TTv5",
+    "TT5.c",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-7.1.1"
+   ]
+  },
+  {
+   "id": "aria-tooltip-name",
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "EN-301-549",
+    "EN-9.4.1.2"
+   ]
+  },
+  {
+   "id": "aria-treeitem-name",
+   "tags": [
+    "cat.aria",
+    "best-practice"
+   ]
+  },
+  {
+   "id": "blink",
+   "tags": [
+    "cat.time-and-media",
+    "wcag2a",
+    "wcag222",
+    "section508",
+    "section508.22.j",
+    "TTv5",
+    "TT2.b",
+    "EN-301-549",
+    "EN-9.2.2.2",
+    "RGAAv4",
+    "RGAA-13.8.1"
+   ]
+  },
+  {
+   "id": "bypass",
+   "tags": [
+    "cat.keyboard",
+    "wcag2a",
+    "wcag241",
+    "section508",
+    "section508.22.o",
+    "TTv5",
+    "TT9.a",
+    "EN-301-549",
+    "EN-9.2.4.1",
+    "RGAAv4",
+    "RGAA-12.7.1"
+   ]
+  },
+  {
+   "id": "definition-list",
+   "tags": [
+    "cat.structure",
+    "wcag2a",
+    "wcag131",
+    "EN-301-549",
+    "EN-9.1.3.1",
+    "RGAAv4",
+    "RGAA-9.3.3"
+   ]
+  },
+  {
+   "id": "dlitem",
+   "tags": [
+    "cat.structure",
+    "wcag2a",
+    "wcag131",
+    "EN-301-549",
+    "EN-9.1.3.1",
+    "RGAAv4",
+    "RGAA-9.3.3"
+   ]
+  },
+  {
+   "id": "empty-table-header",
+   "tags": [
+    "cat.name-role-value",
+    "best-practice"
+   ]
+  },
+  {
+   "id": "frame-focusable-content",
+   "tags": [
+    "cat.keyboard",
+    "wcag2a",
+    "wcag211",
+    "TTv5",
+    "TT4.a",
+    "EN-301-549",
+    "EN-9.2.1.1",
+    "RGAAv4",
+    "RGAA-7.3.2"
+   ]
+  },
+  {
+   "id": "frame-tested",
+   "tags": [
+    "cat.structure",
+    "best-practice",
+    "review-item"
+   ]
+  },
+  {
+   "id": "frame-title-unique",
+   "tags": [
+    "cat.text-alternatives",
+    "wcag2a",
+    "wcag412",
+    "TTv5",
+    "TT12.d",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-2.2.1"
+   ]
+  },
+  {
+   "id": "frame-title",
+   "tags": [
+    "cat.text-alternatives",
+    "wcag2a",
+    "wcag412",
+    "section508",
+    "section508.22.i",
+    "TTv5",
+    "TT12.d",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-2.1.1"
+   ]
+  },
+  {
+   "id": "html-xml-lang-mismatch",
+   "tags": [
+    "cat.language",
+    "wcag2a",
+    "wcag311",
+    "EN-301-549",
+    "EN-9.3.1.1",
+    "ACT",
+    "RGAAv4",
+    "RGAA-8.3.1"
+   ]
+  },
+  {
+   "id": "image-alt",
+   "tags": [
+    "cat.text-alternatives",
+    "wcag2a",
+    "wcag111",
+    "section508",
+    "section508.22.a",
+    "TTv5",
+    "TT7.a",
+    "TT7.b",
+    "EN-301-549",
+    "EN-9.1.1.1",
+    "ACT",
+    "RGAAv4",
+    "RGAA-1.1.1"
+   ]
+  },
+  {
+   "id": "image-redundant-alt",
+   "tags": [
+    "cat.text-alternatives",
+    "best-practice"
+   ]
+  },
+  {
+   "id": "input-button-name",
+   "tags": [
+    "cat.name-role-value",
+    "wcag2a",
+    "wcag412",
+    "section508",
+    "section508.22.a",
+    "TTv5",
+    "TT5.c",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-11.9.1"
+   ]
+  },
+  {
+   "id": "input-image-alt",
+   "tags": [
+    "cat.text-alternatives",
+    "wcag2a",
+    "wcag111",
+    "wcag412",
+    "section508",
+    "section508.22.a",
+    "TTv5",
+    "TT7.a",
+    "EN-301-549",
+    "EN-9.1.1.1",
+    "EN-9.4.1.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-1.1.3"
+   ]
+  },
+  {
+   "id": "label-content-name-mismatch",
+   "tags": [
+    "cat.semantics",
+    "wcag21a",
+    "wcag253",
+    "EN-301-549",
+    "EN-9.2.5.3",
+    "RGAAv4",
+    "RGAA-6.1.5"
+   ]
+  },
+  {
+   "id": "landmark-contentinfo-is-top-level",
+   "tags": [
+    "cat.semantics",
+    "best-practice"
+   ]
+  },
+  {
+   "id": "landmark-no-duplicate-contentinfo",
+   "tags": [
+    "cat.semantics",
+    "best-practice"
+   ]
+  },
+  {
+   "id": "link-in-text-block",
+   "tags": [
+    "cat.color",
+    "wcag2a",
+    "wcag141",
+    "TTv5",
+    "TT13.a",
+    "EN-301-549",
+    "EN-9.1.4.1",
+    "RGAAv4",
+    "RGAA-10.6.1"
+   ]
+  },
+  {
+   "id": "link-name",
+   "tags": [
+    "cat.name-role-value",
+    "wcag2a",
+    "wcag244",
+    "wcag412",
+    "section508",
+    "section508.22.a",
+    "TTv5",
+    "TT6.a",
+    "EN-301-549",
+    "EN-9.2.4.4",
+    "EN-9.4.1.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-6.2.1"
+   ]
+  },
+  {
+   "id": "marquee",
+   "tags": [
+    "cat.parsing",
+    "wcag2a",
+    "wcag222",
+    "TTv5",
+    "TT2.b",
+    "EN-301-549",
+    "EN-9.2.2.2",
+    "RGAAv4",
+    "RGAA-13.8.1"
+   ]
+  },
+  {
+   "id": "meta-refresh",
+   "tags": [
+    "cat.time-and-media",
+    "wcag2a",
+    "wcag221",
+    "TTv5",
+    "TT8.a",
+    "EN-301-549",
+    "EN-9.2.2.1",
+    "RGAAv4",
+    "RGAA-13.1.2"
+   ]
+  },
+  {
+   "id": "object-alt",
+   "tags": [
+    "cat.text-alternatives",
+    "wcag2a",
+    "wcag111",
+    "section508",
+    "section508.22.a",
+    "EN-301-549",
+    "EN-9.1.1.1",
+    "RGAAv4",
+    "RGAA-1.1.6"
+   ]
+  },
+  {
+   "id": "presentation-role-conflict",
+   "tags": [
+    "cat.aria",
+    "best-practice",
+    "ACT"
+   ]
+  },
+  {
+   "id": "role-img-alt",
+   "tags": [
+    "cat.text-alternatives",
+    "wcag2a",
+    "wcag111",
+    "section508",
+    "section508.22.a",
+    "TTv5",
+    "TT7.a",
+    "EN-301-549",
+    "EN-9.1.1.1",
+    "ACT",
+    "RGAAv4",
+    "RGAA-1.1.1"
+   ]
+  },
+  {
+   "id": "scope-attr-valid",
+   "tags": [
+    "cat.tables",
+    "best-practice"
+   ]
+  },
+  {
+   "id": "scrollable-region-focusable",
+   "tags": [
+    "cat.keyboard",
+    "wcag2a",
+    "wcag211",
+    "wcag213",
+    "TTv5",
+    "TT4.a",
+    "EN-301-549",
+    "EN-9.2.1.1",
+    "EN-9.2.1.3",
+    "RGAAv4",
+    "RGAA-7.3.2"
+   ]
+  },
+  {
+   "id": "server-side-image-map",
+   "tags": [
+    "cat.text-alternatives",
+    "wcag2a",
+    "wcag211",
+    "section508",
+    "section508.22.f",
+    "TTv5",
+    "TT4.a",
+    "EN-301-549",
+    "EN-9.2.1.1",
+    "RGAAv4",
+    "RGAA-1.1.4"
+   ]
+  },
+  {
+   "id": "skip-link",
+   "tags": [
+    "cat.keyboard",
+    "best-practice",
+    "RGAAv4",
+    "RGAA-12.7.1"
+   ]
+  },
+  {
+   "id": "summary-name",
+   "tags": [
+    "cat.name-role-value",
+    "wcag2a",
+    "wcag412",
+    "section508",
+    "section508.22.a",
+    "TTv5",
+    "TT6.a",
+    "EN-301-549",
+    "EN-9.4.1.2"
+   ]
+  },
+  {
+   "id": "svg-img-alt",
+   "tags": [
+    "cat.text-alternatives",
+    "wcag2a",
+    "wcag111",
+    "section508",
+    "section508.22.a",
+    "TTv5",
+    "TT7.a",
+    "EN-301-549",
+    "EN-9.1.1.1",
+    "ACT",
+    "RGAAv4",
+    "RGAA-1.1.5"
+   ]
+  },
+  {
+   "id": "table-duplicate-name",
+   "tags": [
+    "cat.tables",
+    "best-practice",
+    "RGAAv4",
+    "RGAA-5.2.1"
+   ]
+  },
+  {
+   "id": "td-headers-attr",
+   "tags": [
+    "cat.tables",
+    "wcag2a",
+    "wcag131",
+    "section508",
+    "section508.22.g",
+    "TTv5",
+    "TT14.b",
+    "EN-301-549",
+    "EN-9.1.3.1",
+    "RGAAv4",
+    "RGAA-5.7.4"
+   ]
+  },
+  {
+   "id": "th-has-data-cells",
+   "tags": [
+    "cat.tables",
+    "wcag2a",
+    "wcag131",
+    "section508",
+    "section508.22.g",
+    "TTv5",
+    "TT14.b",
+    "EN-301-549",
+    "EN-9.1.3.1",
+    "RGAAv4",
+    "RGAA-5.7.1"
+   ]
+  },
+  {
+   "id": "valid-lang",
+   "tags": [
+    "cat.language",
+    "wcag2aa",
+    "wcag312",
+    "TTv5",
+    "TT11.b",
+    "EN-301-549",
+    "EN-9.3.1.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-8.8.1"
+   ]
+  },
+  {
+   "id": "video-caption",
+   "tags": [
+    "cat.text-alternatives",
+    "wcag2a",
+    "wcag122",
+    "section508",
+    "section508.22.a",
+    "TTv5",
+    "TT17.a",
+    "EN-301-549",
+    "EN-9.1.2.2",
+    "RGAAv4",
+    "RGAA-4.3.1"
+   ]
+  },
+  {
+   "id": "no-autoplay-audio",
+   "tags": [
+    "cat.time-and-media",
+    "wcag2a",
+    "wcag142",
+    "TTv5",
+    "TT2.a",
+    "EN-301-549",
+    "EN-9.1.4.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-4.10.1"
+   ]
+  }
+ ]
+}

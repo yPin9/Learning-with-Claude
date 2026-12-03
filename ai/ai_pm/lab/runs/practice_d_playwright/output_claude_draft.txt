@@ -1,0 +1,20 @@
+html index.html sha256 aac67da4f7be
+PASS 靜態：沒有 new Date／Date.now／fetch／外部網址
+PASS 靜態：內嵌的假資料和 fixtures.json 完全相同
+chromium 156.0.8078.4
+PASS 空狀態：輸入框是空的、有例句；空白送出會提示
+FAIL SA07 主要路徑：輸入→載入中→三張候選卡（當地時間、純線上、理由）→選第二張→成功: Locator expected to contain text '12/02 13:50'
+PASS SA25、SA22、SA06、SA08：卡片和後端資料一致、有房／純線上、工作時間外標得出來、不顯示 assumptions
+FAIL 變體 local／why／reply=off、fresh=stale／off: Locator expected to contain text '超過 12 小時沒更新'
+PASS SA14 追問：reply 與 question 原文；回答後不編第二輪
+FAIL SA16 婉拒：reply 原文、條件、改寫再試（不編結果）、改用表單帶入條件: Locator expected to have Value '下週二或週三，跟首爾的朴敏智和倫敦的 Oliver 開 30 分鐘'
+PASS SA18 婉拒（台北＋紐約沒有共同上班時間）：reply 原文
+PASS 錯誤：alert、不顯示候選、改用表單是空白的
+PASS state=loading 停住不往下走
+PASS 切換器：選案例會更新 URL 並重畫；不列 role_in_prototype
+PASS 鍵盤：Enter 送出、Tab 走到第一張卡的「選這個時段」、Enter 選定
+PASS 320px 寬沒有左右捲動（WCAG 1.4.10）
+PASS 沒有對外請求
+PASS 沒有 JavaScript 錯誤
+16 checks, 13 passed, 3 failed
+screenshots: 01_empty.png, 02_loading.png, 05_result_SA25.png, 06_result_SA22.png, 07_result_SA06.png, 08_result_SA08.png, 10_clarify_SA14.png, 13_decline_SA18.png, 14_error.png, 15_result_SA25_320px.png

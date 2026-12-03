@@ -1,0 +1,29 @@
+{
+ "run": "runs/cost_v0_sonnet",
+ "created": "2026-12-02",
+ "model": "claude-sonnet-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "prompt": "prompts/booking_v0.md",
+ "prompt_sha": "b242482c1bfb",
+ "schema_sha": "b32d13df587e",
+ "calendar_sha": "a62119aaac9e",
+ "requests": "data/requests/cost_20.jsonl",
+ "n_requests": 20,
+ "repeat": 1,
+ "n_ok": 20,
+ "n_error": 0,
+ "flags": [
+  "--output-format",
+  "json",
+  "--tools",
+  "",
+  "--disable-slash-commands",
+  "--strict-mcp-config",
+  "--setting-sources",
+  "",
+  "--no-chrome",
+  "--no-session-persistence"
+ ],
+ "calendar": "data/calendar.json",
+ "calendar_note": "2026-12-03 補記：當時 run_feature.py 沒寫 calendar 欄位，calendar_sha 與 data/calendar.json 相同"
+}

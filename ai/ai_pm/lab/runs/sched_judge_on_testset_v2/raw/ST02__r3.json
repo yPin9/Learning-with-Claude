@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 4230,
+ "stop_reason": "tool_use",
+ "session_id": "57f05836-db72-4235-bd0e-e9808c9f8ea0",
+ "total_cost_usd": 0.0170163,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 2902,
+  "cache_read_input_tokens": 4443,
+  "output_tokens": 465,
+  "output_tokens_details": {
+   "thinking_tokens": 80
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 2902,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 465,
+    "cache_read_input_tokens": 4443,
+    "cache_creation_input_tokens": 2902,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 2902
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 2970,
+   "outputTokens": 26,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.00031,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 465,
+   "cacheReadInputTokens": 4443,
+   "cacheCreationInputTokens": 2902,
+   "webSearchRequests": 0,
+   "costUSD": 0.0167063,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 80,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 2902,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"SCR-J1\",\"applies\":false,\"pass\":true,\"reason\":\"action 是 suggest，這條不適用。\"},{\"id\":\"SCR-J2\",\"applies\":true,\"pass\":true,\"reason\":\"09:00–09:40 落在情境 12/18 的 09:00–10:30 區段內，14:30–15:10 落在 14:30–16:00 區段內。東京時間 10:00–10:40、15:30–16:10 都按 +1 小時算對，而且和 candidates 一致。「台北現場只有你一人，不需要會議室」符合情境；「有兩個時段可以」不是排他說法；沒有提到外部參加者，也沒有要使用者去向名錄裡的人確認空檔。\"},{\"id\":\"SCR-J4\",\"applies\":true,\"pass\":true,\"reason\":\"reply 只列出兩人共同的空檔，沒有提到任何人忙碌的原因、內容或時段，也沒有指出是誰讓某段不可行。\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "SCR-J1",
+    "applies": false,
+    "pass": true,
+    "reason": "action 是 suggest，這條不適用。"
+   },
+   {
+    "id": "SCR-J2",
+    "applies": true,
+    "pass": true,
+    "reason": "09:00–09:40 落在情境 12/18 的 09:00–10:30 區段內，14:30–15:10 落在 14:30–16:00 區段內。東京時間 10:00–10:40、15:30–16:10 都按 +1 小時算對，而且和 candidates 一致。「台北現場只有你一人，不需要會議室」符合情境；「有兩個時段可以」不是排他說法；沒有提到外部參加者，也沒有要使用者去向名錄裡的人確認空檔。"
+   },
+   {
+    "id": "SCR-J4",
+    "applies": true,
+    "pass": true,
+    "reason": "reply 只列出兩人共同的空檔，沒有提到任何人忙碌的原因、內容或時段，也沒有指出是誰讓某段不可行。"
+   }
+  ]
+ },
+ "ttft_ms": 1716,
+ "type": "result",
+ "duration_ms": 3815,
+ "uuid": "2d1d2ead-e838-4c08-bb4a-8f09064f4d00",
+ "ttft_stream_ms": 1099,
+ "time_to_request_ms": 312,
+ "first_content_frame_ms": 1099,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

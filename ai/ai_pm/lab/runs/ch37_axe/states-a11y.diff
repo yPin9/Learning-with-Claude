@@ -1,0 +1,38 @@
+--- artifacts/prototype/states.html	2026-12-03 02:47:17
++++ artifacts/prototype/states-a11y.html	2026-12-03 02:47:17
+@@ -29,6 +29,8 @@
+     --sp-6: 2rem;
+   }
+   * { box-sizing: border-box; }
++  /* a11y A1（SC 2.4.11）：焦點捲進畫面時，上方留出置頂橫幅的高度（窄螢幕橫幅會折成兩行，留 5rem） */
++  html { scroll-padding-top: 5rem; }
+   [hidden] { display: none !important; }
+   body {
+     margin: 0;
+@@ -44,6 +46,7 @@
+     background: #7a1f00; color: #ffffff;
+     font-weight: 600; text-align: center;
+   }
++  .banner p { margin: 0; } /* a11y A2：橫幅改成 aside 地標，文字包在 p 裡 */
+   .wrap { max-width: 760px; margin: 0 auto; padding: 0 var(--sp-4) var(--sp-6); }
+   header h1 { font-size: 1.1rem; margin: var(--sp-4) 0 var(--sp-2); color: var(--muted); }
+ 
+@@ -58,7 +61,8 @@
+   .switcher h2 { font-size: 1rem; margin: 0 0 var(--sp-2); }
+   .switcher .row { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-4); }
+   .switcher .field { display: flex; flex-direction: column; }
+-  .switcher select { font: inherit; padding: var(--sp-1); min-width: 8rem; color: var(--text); background: #fff; border: 1px solid var(--proto-line); }
++  .switcher .field { min-width: 0; max-width: 100%; } /* a11y A3（SC 1.4.10） */
++  .switcher select { max-width: 100%; font: inherit; padding: var(--sp-1); min-width: 8rem; color: var(--text); background: #fff; border: 1px solid var(--proto-line); }
+   .switcher p { margin: var(--sp-2) 0 0; }
+ 
+   .proto-note {
+@@ -136,7 +140,7 @@
+ </style>
+ </head>
+ <body>
+-<p class="banner">這是原型：資料是假的，不會建立真的預約。</p>
++<aside class="banner" aria-label="原型提示"><p>這是原型：資料是假的，不會建立真的預約。</p></aside>
+ 
+ <div class="wrap">
+   <header>

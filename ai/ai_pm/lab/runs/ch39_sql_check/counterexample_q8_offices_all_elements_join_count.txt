@@ -1,0 +1,16 @@
+-- sample：sql/ch39_counterexamples/q8_offices_all_elements_join_count.sql on data/sql_samples/q8.csv（小樣本資料庫）
+┌─────────┬──────────┬──────────┬────────────┐
+│ segment │ bookings │ rebooked │ rebook_pct │
+├─────────┼──────────┼──────────┼────────────┤
+│ 同名    │ 7        │ 2        │ 28.57      │
+│ 其他    │ 3        │ 2        │ 66.67      │
+└─────────┴──────────┴──────────┴────────────┘
+
+-- full：sql/ch39_counterexamples/q8_offices_all_elements_join_count.sql on data/events.db
+┌─────────┬──────────┬──────────┬────────────┐
+│ segment │ bookings │ rebooked │ rebook_pct │
+├─────────┼──────────┼──────────┼────────────┤
+│ 同名    │ 991      │ 111      │ 11.2       │
+│ 其他    │ 5302     │ 209      │ 3.94       │
+└─────────┴──────────┴──────────┴────────────┘
+

@@ -1,0 +1,44 @@
+1c1
+< # PRD：AI 排會建議（SCH）的 AI 層 v1.0
+---
+> # PRD：AI 排會建議（SCH）的 AI 層 v1.2
+3c3,5
+< > 狀態：PM 定案，**v1.2（2026-12-03，Final Project）**。v1.1 的修訂（R1～R7，對應 prompt `scheduler_v2.md`）寫在練習 E 的 prd-revision.md，沒有併進這份本文；scheduler_v2 依練習 E 的 launch-decision.md 判定不上線。v1.2 是 Final Project 依 final_batch（FB-101～FB-130）修訂：只改第 1 節「不在這一案」、2.3（C-9 狀態、新增 C-10）、8.2（新增 Q22～Q27）、第 10 節，依據是 comparison.md 第 6 節 D-F1、D-F3、D-F5；第 3～7 節、第 9 節與 8.1 仍是 v1.0 的文字。以下是 v1.0（2026-12-03，練習 C）的來歷。起草：Claude 用 `pm-prd` skill 跑兩輪（配方 P、claude-opus-5-5、Claude Code 2.1.333）：第一輪 `runs/practice_c/prd_round1`（草稿 v0.1 在該目錄的 `draft.txt`），PM 審查並做了 13 個決定（PD-1～PD-13，原文 `runs/practice_c/prd_round2/input-review-round1.md`），第二輪 `runs/practice_c/prd_round2`（v0.2 在 `draft.txt`）；PM 再刪改定稿，冷讀一次（`runs/practice_c/coldread`）後補過一輪。人改了什麼見 [review.md](review.md)；驗收情境在 [acceptance.md](acceptance.md)。
+---
+> > 狀態：PM 定案，**v1.2（2026-12-03，Final Project）**。v1.1 的修訂（R1～R7，對應 prompt `scheduler_v2.md`）寫在練習 E 的 prd-revision.md，沒有併進這份本文；scheduler_v2 依練習 E 的 launch-decision.md 判定不上線。v1.2 是 Final Project 依 final_batch（FB-101～FB-130）修訂：只改第 1 節「不在這一案」、2.3（C-9 狀態、新增 C-10）、8.2（新增 Q22～Q27）、第 10 節，依據是 comparison.md 第 6 節 D-F1、D-F3、D-F5；第 3～7 節、第 9 節與 8.1 仍是 v1.0 的文字。以下是 v1.0（2026-12-03，練習 C）的來歷。起草：Claude 用 `pm-prd` skill 跑兩輪（配方 P、claude-opus-5-5、Claude Code 2.1.333）：第一輪 `runs/practice_c/prd_round1`（草稿 v0.1 在該目錄的 `draft.txt`），PM 審查並做了 13 個決定（PD-1～PD-13，原文 `runs/practice_c/prd_round2/input-review-round1.md`），第二輪 `runs/practice_c/prd_round2`（v0.2 在 `draft.txt`）；PM 再刪改定稿，冷讀一次（`runs/practice_c/coldread`）後補過一輪。人改了什麼見 [review.md](../practice-c/review.md)；驗收情境在 [acceptance.md](../practice-c/acceptance.md)。
+> > **Final Project 的這一份**：從練習 C 的 [prd.md](../practice-c/prd.md) 複製後修訂（練習 C 的檔案不動）。v1.2 的修改由 Claude 用 pm-prd skill 以 Edit 直接改（`runs/final/prd`，和 v1.0 的逐行差異凍結在 `runs/final/prd_diff/diff.txt`），PM 再改了標題與本檔裡指向練習 C 的相對連結（檔案搬到 `artifacts/final/` 之後要指回 `../practice-c/`）；PM 的審查見 [Final 的 review.md](review.md) 第 4 節。下文的 final-themes.md、comparison.md 指 [themes.md](themes.md)、[comparison.md](comparison.md)；prd-revision.md、launch-decision.md 指練習 E 的 [prd-revision.md](../practice-e/prd-revision.md)、[launch-decision.md](../practice-e/launch-decision.md)。
+> > **v1.2 用到的編號與名詞**（冷讀後補，`runs/final/coldread`）：R3＝產品規則「台北會議室只能訂 08:00–20:00」（3.2 第 5 點、第 4 節的房間條件；和練習 E 修訂 R1～R7 的 R 無關）；FTH-01～07 定義在 [themes.md](themes.md)，H-、N-、D-F 編號定義在 [comparison.md](comparison.md)（D-F 是 Final Project 的 PM 決定，不併進 8.1）。**AI 層目前沒有排進任何版本**：REQ-09 是 Could，2.3 的條件都還沒達成；v1.2 不改變任何要實作的行為。
+31c33
+<   - **final_batch 帶出、v1.2 不處理的需求**（v1.2 新增）。final_batch 不併進 PRB-01，這些阻礙 OPT-B 與 AI 層都不處理，新租戶的問題另立、交給下一輪問題定義（comparison.md 第 6 節 D-F1）；這一版只把它們記下來，各自的待解問題在 8.2：
+---
+>   - **final_batch 帶出、v1.2 不處理的需求**（v1.2 新增）。final_batch 不併進 PRB-01，這些阻礙 OPT-B 與 AI 層都不處理，新租戶的問題另立、交給下一輪問題定義（comparison.md 第 6 節 D-F1）；這一版只把它們記下來，各自的待解問題在 8.2；其中 Q24、Q26 若在 AI 層排進版本前選了會改規則的選項，以那時的修訂版為準（冷讀後補）：
+76c78
+< AI 層的上線條件＝[poc-report.md](../practice-b/poc-report.md) 第 6 節的 8 個條件＋[options.md](../practice-b/options.md)「這對 AI 排會建議代表什麼」第 2 點加的那一條（驗證計畫顯示一句話比 OPT-B 的表單省事）。另外，OPT-B 本身的前提（validation-plan.md 第 3 節 A、B 通過）不成立時，OPT-C 一起暫停（validation-plan.md「通過與停損之後做什麼」）。prioritization.md：條件達成時 REQ-09 升為 Should，排進第二版。
+---
+> AI 層的上線條件＝[poc-report.md](../practice-b/poc-report.md) 第 6 節的 8 個條件＋[options.md](../practice-b/options.md)「這對 AI 排會建議代表什麼」第 2 點加的那一條（驗證計畫顯示一句話比 OPT-B 的表單省事）。另外，OPT-B 本身的前提（validation-plan.md 第 3 節 A、B 通過）不成立時，OPT-C 一起暫停（validation-plan.md「通過與停損之後做什麼」）。prioritization.md：條件達成時 REQ-09 升為 Should，排進第二版。 v1.2 另加 C-10：它不是新的上線條件，而是**試點開始前**要做的租戶篩選，不改上述 8＋1 條（冷讀後補）。
+89c91
+< | C-10 | AI 層的價值前提只在「擋住排會的是找空檔與換算」的租戶成立；對主要阻礙是資料（班表、課表、職務、假日：N-1、N-2、N-6）或規則（R3：N-5）的租戶，這些不論輸入是一句話還是表單都一樣擋住，C-9 就算通過也只證明一句話比表單省事，不代表 AI 層對他們有價值（D-F3；comparison.md 第 4 節結論；H-01、H-03、H-10、H-15）。這一條不在 poc-report.md 第 6 節的 8 個條件裡，是 v1.2 依 final_batch 新增 | 試點租戶事前篩：用 validation-plan.md 第 3 節 A 的盤點問卷加問有沒有輪班或課表、跨國會議會不會落在台北 20:00 後而且要台北的房、會不會同時訂多個辦公室的房、用哪個線上會議工具（comparison.md 5.3；D-F5b），主要阻礙是資料或規則的租戶不進 AI 層試點，或加一條「候選落在參加者不在班的時段被回報」的停止條件，數字由 PM 在試點開始前寫定（comparison.md 5.3「試點租戶的挑選」）。C-9 的原型試用結果只對篩過的租戶群解讀。班表與課表的資料來源見 Q22 | 新增（2026-12-03，Final Project）；未驗。36 家租戶裡有多少家的主要阻礙是資料或規則沒有量過；客戶甲～戊在不在那 36 家裡（缺依據，comparison.md 5.3） |
+---
+> | C-10 | AI 層的價值前提只在「擋住排會的是找空檔與換算」的租戶成立；對主要阻礙是資料（班表、課表、職務、假日：N-1、N-2、N-6）或規則（R3：N-5）的租戶，這些不論輸入是一句話還是表單都一樣擋住，C-9 就算通過也只證明一句話比表單省事，不代表 AI 層對他們有價值（D-F3；comparison.md 第 4 節結論；H-01、H-03、H-10、H-15）。這一條不在 poc-report.md 第 6 節的 8 個條件裡，是 v1.2 依 final_batch 新增 | 試點租戶事前篩：用 validation-plan.md 第 3 節 A 的盤點問卷加問有沒有輪班或課表、跨國會議會不會落在台北 20:00 後而且要台北的房、會不會同時訂多個辦公室的房、用哪個線上會議工具（comparison.md 5.3；D-F5b），主要阻礙是資料或規則的租戶不進 AI 層試點，或加一條「候選落在參加者不在班的時段被回報」的停止條件，數字由 PM 在試點開始前寫定（comparison.md 5.3「試點租戶的挑選」）。C-9 的原型試用結果只對篩過的租戶群解讀。班表與課表的資料來源見 Q22。篩選由 PM 執行（問卷題目與排除規則寫在 Final 的 [pilot-plan.md](pilot-plan.md) v1.1 第 4 節，試點期間等於 Q22 的 (a)＋(c)）；篩不過的租戶在系統裡是什麼狀態、怎麼移出，見 Q28（冷讀後補） | 新增（2026-12-03，Final Project）；未驗。36 家租戶裡有多少家的主要阻礙是資料或規則沒有量過；客戶甲～戊在不在那 36 家裡（缺依據，comparison.md 5.3） |
+182c184
+< 冷讀（`runs/practice_c/coldread`）指出 RD 開工時必須用猜的地方，下面是改 PRD 這一桶的決定；待決的見 8.2 節，不做的見 [review.md](review.md) 第三節。
+---
+> 冷讀（`runs/practice_c/coldread`）指出 RD 開工時必須用猜的地方，下面是改 PRD 這一桶的決定；待決的見 8.2 節，不做的見 [review.md](../practice-c/review.md) 第三節。
+384c386
+< | Q24 | R3（台北會議室 08:00–20:00）要不要為跨國共同時段開例外（v1.2 新增；N-5；FTH-01） | 客戶甲三地唯一的共同時段在台北 21:00 左右（FB-113），照 R3 一定沒有房，S11 與第 4 節只能給純線上，台北的人只能在家連線（H-03；FB-101、FB-109）。這是產品規則的決定，回饋不能代替（comparison.md 3.1 H-03）；單一租戶。一頁需求的待解問題「08:00–20:00 用房間所在地還是主辦人的時間」可以用這個情境當測試（comparison.md 5.1） | (a) 維持 R3，reply 說明是 R3 擋住（S11、PD-3 現行行為）：代價是客戶甲的痛點不解；(b) 讓租戶設定延長可預約時段：情境第 5 點、第 4 節的重驗、S11 都寫死 08:00–20:00，要改後端與 prompt；夜間開放的管理成本（假設）；(c) 只對跨國會議例外：規則變兩套，重驗與評測都要分情況 | PM；(b)(c) 的改動量由後端工程負責人估 | AI 層排進版本前 |
+---
+> | Q24 | R3（台北會議室 08:00–20:00）要不要為跨國共同時段開例外（v1.2 新增；N-5；FTH-01） | 客戶甲三地唯一的共同時段在台北 21:00 左右（FB-113），照 R3 一定沒有房，S11 與第 4 節只能給純線上，台北的人只能在家連線（H-03；FB-101、FB-109）。這是產品規則的決定，回饋不能代替（comparison.md 3.1 H-03）；單一租戶。一頁需求的待解問題「08:00–20:00 用房間所在地還是主辦人的時間」可以用這個情境當測試（comparison.md 5.1） | (a) 維持 R3，reply 說明是 R3 擋住：代價是客戶甲的痛點不解；而且**現行情境只寫「可用會議室：無（只能純線上）」、不給原因**（3.2 第 5 點、3.4），模型說不出是 R3（Final 補題 SF03 三次都沒說出，[launch-decision-final.md](launch-decision-final.md) 第 3 節第 2 點），要說明就得在情境加原因，屬情境格式變更（3.2.1 第 1 點：要用同一份測試集重跑評測）（冷讀後改寫）；(b) 讓租戶設定延長可預約時段：情境第 5 點、第 4 節的重驗、S11 都寫死 08:00–20:00，要改後端與 prompt；夜間開放的管理成本（假設）；(c) 只對跨國會議例外：規則變兩套，重驗與評測都要分情況 | PM；(b)(c) 的改動量由後端工程負責人估 | AI 層排進版本前 |
+387a390
+> | Q28 | C-10 的試點租戶篩選怎麼落到系統：篩不過的租戶是什麼狀態、試點名單存在哪裡、試點中途發現答錯的租戶怎麼移出（冷讀後新增，`runs/final/coldread`） | 7.2 第 7 點的租戶關閉開關是租戶自己能改的，不能拿來執行排除；用後端的試點名單就是一個 REQ-09.x 沒列、沒估人週的元件（Q15 同類） | (a) 後端維護試點租戶名單，名單外的租戶看不到一句話入口（OPT-B 照常可用）；(b) 用功能旗標服務；兩者都要補 REQ 編號與人週 | PM；實作方式由後端工程負責人估 | 試點租戶名單定案前 |
+391c394
+< [prompts/scheduler_v1.md](../../prompts/scheduler_v1.md) 依這份 PRD 寫成（2026-12-03，`runs/sched_analysis_v1` 用的就是它；[scheduler_v0.md](../../prompts/scheduler_v0.md) 只有 S1、S3，而且假設模型看得到忙碌資料，v1 整份重寫）。下表每一列是 PRD 的一條規則落在 prompt 的哪一段，「逐字引用」欄是 prompt 的原文片段；標「逐字」的兩處（3.3 的時段詞表、3.1 的 `online` 定義）PRD 與 prompt 一字不差。核對方法見 [README.md](README.md)「重跑核對」（`trace.py chain` 是 NLB 的格式，不讀這份）。
+---
+> [prompts/scheduler_v1.md](../../prompts/scheduler_v1.md) 依這份 PRD 寫成（2026-12-03，`runs/sched_analysis_v1` 用的就是它；[scheduler_v0.md](../../prompts/scheduler_v0.md) 只有 S1、S3，而且假設模型看得到忙碌資料，v1 整份重寫）。下表每一列是 PRD 的一條規則落在 prompt 的哪一段，「逐字引用」欄是 prompt 的原文片段；標「逐字」的兩處（3.3 的時段詞表、3.1 的 `online` 定義）PRD 與 prompt 一字不差。核對方法見 [README.md](../practice-c/README.md)「重跑核對」（`trace.py chain` 是 NLB 的格式，不讀這份）。
+423,424c426,427
+< | v1.0 | 2026-12-03 | PM 定稿（冷讀前，`runs/practice_c/coldread/prd_r0.txt`）：決定改名 PD-n；刪掉草稿裡「照收／註」的編修痕跡；第 4 節刪「對齊 15 分鐘」那一列、句數改成「不擋只評」；C-9 補最少人數；3.2 第 6 點接受時差；新增 Q18、Q19；第 9 節改成逐字對應表；AC 欄填上 [acceptance.md](acceptance.md) 的編號 | prompt v1 已寫好；見 [review.md](review.md) |
+< | v1.0（冷讀後） | 2026-12-03 | 冷讀 `runs/practice_c/coldread` 之後補：S1 的組合可以比 `attendees` 多；第 4 節查詢條件的檢查只擋 `suggest`、比對用情境快照、`online` 的後端算法、純線上不擋、候選不得重疊、suggest 的必填；新增 3.2.1（九條實作細節）與 3.4（情境範例）；S6 的擋住理由只在整組無交集時由後端給；第 6 節補三列；新增 Q20、Q21 | 冷讀的 20 處與未定義分支，分桶見 [review.md](review.md) 第三節 |
+---
+> | v1.0 | 2026-12-03 | PM 定稿（冷讀前，`runs/practice_c/coldread/prd_r0.txt`）：決定改名 PD-n；刪掉草稿裡「照收／註」的編修痕跡；第 4 節刪「對齊 15 分鐘」那一列、句數改成「不擋只評」；C-9 補最少人數；3.2 第 6 點接受時差；新增 Q18、Q19；第 9 節改成逐字對應表；AC 欄填上 [acceptance.md](../practice-c/acceptance.md) 的編號 | prompt v1 已寫好；見 [review.md](../practice-c/review.md) |
+> | v1.0（冷讀後） | 2026-12-03 | 冷讀 `runs/practice_c/coldread` 之後補：S1 的組合可以比 `attendees` 多；第 4 節查詢條件的檢查只擋 `suggest`、比對用情境快照、`online` 的後端算法、純線上不擋、候選不得重疊、suggest 的必填；新增 3.2.1（九條實作細節）與 3.4（情境範例）；S6 的擋住理由只在整組無交集時由後端給；第 6 節補三列；新增 Q20、Q21 | 冷讀的 20 處與未定義分支，分桶見 [review.md](../practice-c/review.md) 第三節 |
+426a430
+> | v1.2（冷讀後） | 2026-12-03 | 冷讀 `runs/final/coldread`（全新 context、只開 Read、只讀 v1.2 改過的地方）之後：檔頭補編號與名詞（R3、FTH、H、N、D-F）與「AI 層沒有排進任何版本」；第 1 節 v1.2 那組補「Q24、Q26 選了改規則的選項時以修訂版為準」；2.3 開頭說明 C-10 不是新的上線條件；C-10 補誰篩、篩法在哪、系統狀態見 Q28；Q24 的選項 (a) 改寫（現行情境不給原因）；新增 Q28。S 規則、PD、第 3～7 節、第 9 節仍不改 | 冷讀的 19 處，分桶見 Final 的 [review.md](review.md) 第 8 節 |

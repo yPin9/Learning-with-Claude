@@ -1,0 +1,4 @@
+prompt_version  model             app_version  first_seen  last_seen   responses
+--------------  ----------------  -----------  ----------  ----------  ---------
+booking_v2      claude-haiku-5-5  2027.01      2027-01-04  2027-01-29  422      
+booking_v2      claude-haiku-5-5  5.5.0        2027-01-04  2027-01-29  146      

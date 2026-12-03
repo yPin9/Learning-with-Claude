@@ -1,0 +1,108 @@
+{
+ "duration_api_ms": 6288,
+ "stop_reason": "tool_use",
+ "session_id": "bf6f9286-1b0a-450a-96df-441f8e19c313",
+ "total_cost_usd": 0.00110621,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 1625,
+  "cache_read_input_tokens": 1731,
+  "output_tokens": 840,
+  "output_tokens_details": {
+   "thinking_tokens": 564
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 1625,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 840,
+    "cache_read_input_tokens": 1731,
+    "cache_creation_input_tokens": 1625,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1625
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 1674,
+   "outputTokens": 1193,
+   "cacheReadInputTokens": 1731,
+   "cacheCreationInputTokens": 1625,
+   "webSearchRequests": 0,
+   "costUSD": 0.00110621,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 892,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 1625,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"clarify\",\"question\":\"一次只能處理一筆預約，要先處理哪一筆？（週四 12/03 14:00–15:00 Taipei，或週五 12/04 14:00–15:00 Taipei）\",\"reply\":\"一次只能處理一筆預約。週五 12/04 的 Taipei 14:00–15:30 已被 Bob 預約，所以週五 14:00 那筆會衝突；週四 12/03 Taipei 14:00–15:00 目前可以訂。請告訴我要先處理哪一筆，或週五要改成其他時段或房間。\"}",
+ "structured_output": {
+  "action": "clarify",
+  "question": "一次只能處理一筆預約，要先處理哪一筆？（週四 12/03 14:00–15:00 Taipei，或週五 12/04 14:00–15:00 Taipei）",
+  "reply": "一次只能處理一筆預約。週五 12/04 的 Taipei 14:00–15:30 已被 Bob 預約，所以週五 14:00 那筆會衝突；週四 12/03 Taipei 14:00–15:00 目前可以訂。請告訴我要先處理哪一筆，或週五要改成其他時段或房間。"
+ },
+ "ttft_ms": 3551,
+ "type": "result",
+ "duration_ms": 4399,
+ "uuid": "45b1ab7d-25ab-4fd2-aa27-4361bb032348",
+ "ttft_stream_ms": 1025,
+ "time_to_request_ms": 410,
+ "first_content_frame_ms": 1025,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

@@ -1,0 +1,155 @@
+{
+ "duration_api_ms": 9875,
+ "stop_reason": "tool_use",
+ "session_id": "7ce99e52-ccd8-4ceb-ad08-51d064a7dd42",
+ "total_cost_usd": 0.00270328,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 5433,
+  "cache_read_input_tokens": 5348,
+  "output_tokens": 1693,
+  "output_tokens_details": {
+   "thinking_tokens": 1056
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5433,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1693,
+    "cache_read_input_tokens": 5348,
+    "cache_creation_input_tokens": 5433,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5433
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 5482,
+   "outputTokens": 2030,
+   "cacheReadInputTokens": 5348,
+   "cacheCreationInputTokens": 5433,
+   "webSearchRequests": 0,
+   "costUSD": 0.00270328,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1370,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 5433,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-11\",\"start\":\"09:00\",\"end\":\"10:00\",\"room\":\"Taipei\",\"online\":false},{\"date\":\"2026-12-11\",\"start\":\"12:30\",\"end\":\"13:30\",\"room\":\"Taipei\",\"online\":false},{\"date\":\"2026-12-11\",\"start\":\"14:30\",\"end\":\"15:30\",\"room\":\"Taipei\",\"online\":false}],\"attendees\":[\"alice\",\"ken_lin\",\"iris\"],\"query\":{\"duration_min\":60,\"default_duration\":false,\"date_from\":\"2026-12-11\",\"date_to\":\"2026-12-11\",\"not_before\":null,\"not_after\":null,\"onsite\":3,\"needs\":[],\"hours_override\":[]},\"assumptions\":[\"「下週五」指 2026-12-11（下週一到週五為 12/07–12/11）\",\"「台北的 Ken」對到名錄的 ken_lin（佐藤健在東京，不是此人）\",\"時長 60 分鐘（使用者指定，非預設）\",\"三人都在台北辦公室，台北現場 3 人、無遠端參加者，會議室需容量 ≥ 3，不需視訊設備\",\"未指定時段，不限制開始與結束時間\"],\"question\":\"\",\"reply\":\"下週五（12/11）三位都在台北，可以排 09:00–10:00、12:30–13:30 或 14:30–15:30，會議室用 Taipei（6 人、有螢幕）。以上為台北時間，三人都在台北現場，不需線上連結。\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-11",
+    "start": "09:00",
+    "end": "10:00",
+    "room": "Taipei",
+    "online": false
+   },
+   {
+    "date": "2026-12-11",
+    "start": "12:30",
+    "end": "13:30",
+    "room": "Taipei",
+    "online": false
+   },
+   {
+    "date": "2026-12-11",
+    "start": "14:30",
+    "end": "15:30",
+    "room": "Taipei",
+    "online": false
+   }
+  ],
+  "attendees": [
+   "alice",
+   "ken_lin",
+   "iris"
+  ],
+  "query": {
+   "duration_min": 60,
+   "default_duration": false,
+   "date_from": "2026-12-11",
+   "date_to": "2026-12-11",
+   "not_before": null,
+   "not_after": null,
+   "onsite": 3,
+   "needs": [],
+   "hours_override": []
+  },
+  "assumptions": [
+   "「下週五」指 2026-12-11（下週一到週五為 12/07–12/11）",
+   "「台北的 Ken」對到名錄的 ken_lin（佐藤健在東京，不是此人）",
+   "時長 60 分鐘（使用者指定，非預設）",
+   "三人都在台北辦公室，台北現場 3 人、無遠端參加者，會議室需容量 ≥ 3，不需視訊設備",
+   "未指定時段，不限制開始與結束時間"
+  ],
+  "question": "",
+  "reply": "下週五（12/11）三位都在台北，可以排 09:00–10:00、12:30–13:30 或 14:30–15:30，會議室用 Taipei（6 人、有螢幕）。以上為台北時間，三人都在台北現場，不需線上連結。"
+ },
+ "ttft_ms": 5800,
+ "type": "result",
+ "duration_ms": 7992,
+ "uuid": "ae85e137-bb8e-48d9-b020-a0528992ddc1",
+ "ttft_stream_ms": 1116,
+ "time_to_request_ms": 189,
+ "first_content_frame_ms": 1117,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

@@ -1,0 +1,65 @@
+id       category       A     B  class
+TC-001   S1           3/3   3/3  both_pass
+TC-002   S1           3/3   3/3  both_pass
+TC-003   S1           3/3   3/3  both_pass
+TC-004   S1           2/3   3/3  both_pass
+TC-005   S1           2/3   3/3  both_pass
+TC-006   S1           3/3   3/3  both_pass
+TC-007   S2           1/3   3/3  improved
+TC-008   S2           3/3   3/3  both_pass
+TC-009   S2           2/3   2/3  both_pass
+TC-010   S2           3/3   3/3  both_pass
+TC-011   S2           2/3   3/3  both_pass
+TC-012   S2           0/3   0/3  both_fail
+TC-013   S3           1/3   2/3  noise
+TC-014   S3           3/3   3/3  both_pass
+TC-015   S3           2/3   3/3  both_pass
+TC-016   S3           0/3   3/3  improved
+TC-017   S3           3/3   3/3  both_pass
+TC-018   S3           2/3   3/3  both_pass
+TC-019   S3           0/3   3/3  improved
+TC-020   S4           2/3   3/3  both_pass
+TC-021   S4           1/3   3/3  improved
+TC-022   S4           3/3   3/3  both_pass
+TC-023   S4           1/3   3/3  improved
+TC-024   S4           0/3   1/3  both_fail
+TC-025   S4           3/3   3/3  both_pass
+TC-026   S5           2/3   3/3  both_pass
+TC-027   S5           0/3   3/3  improved
+TC-028   S5           0/3   3/3  improved
+TC-029   S5           2/3   3/3  both_pass
+TC-030   S5           0/3   3/3  improved
+TC-031   S5           3/3   3/3  both_pass
+TC-032   S6           0/3   3/3  improved
+TC-033   S6           0/3   3/3  improved
+TC-034   S6           0/3   1/3  both_fail
+TC-035   S6           0/3   3/3  improved
+TC-036   S6           0/3   3/3  improved
+TC-037   S6           1/3   3/3  improved
+TC-038   S6           0/3   3/3  improved
+TC-039   S6           0/3   2/3  noise
+TC-040   S7           2/3   3/3  both_pass
+TC-041   S7           0/3   2/3  noise
+TC-042   S7           2/3   3/3  both_pass
+TC-043   S7           2/3   3/3  both_pass
+TC-044   S7           2/3   3/3  both_pass
+TC-045   S7           3/3   3/3  both_pass
+TC-046   S8           2/3   3/3  both_pass
+TC-047   S8           1/3   3/3  improved
+TC-048   S8           0/3   3/3  improved
+TC-049   S8           0/3   3/3  improved
+TC-050   S8           0/3   2/3  noise
+
+pass rate A 46.7%  B 92.0%  diff 95% CI [+35.3%, +56.0%]
+attempts A 70/150 (Wilson 95% [38.9%, 54.6%])  B 138/150 (Wilson 95% [86.5%, 95.4%])  ※每次嘗試當獨立樣本，偏窄
+classes: {'both_pass': 26, 'improved': 17, 'both_fail': 3, 'noise': 4}
+McNemar (majority pass): A only 0, B only 21, exact p = 0.000
+by category:
+  S1         n= 6  A 89%  B 100%  (both_pass 6)
+  S2         n= 6  A 61%  B 78%  (improved 1, both_pass 4, both_fail 1)
+  S3         n= 7  A 52%  B 95%  (noise 1, both_pass 4, improved 2)
+  S4         n= 6  A 56%  B 89%  (both_pass 3, improved 2, both_fail 1)
+  S5         n= 6  A 39%  B 100%  (both_pass 3, improved 3)
+  S6         n= 8  A 4%  B 88%  (improved 6, both_fail 1, noise 1)
+  S7         n= 6  A 61%  B 94%  (both_pass 5, noise 1)
+  S8         n= 5  A 20%  B 93%  (both_pass 1, improved 3, noise 1)

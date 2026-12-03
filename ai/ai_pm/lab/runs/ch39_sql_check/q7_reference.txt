@@ -1,0 +1,18 @@
+-- sample：sql/ch39_q7_median_time_to_book.sql on data/sql_samples/q7.csv（小樣本資料庫）
+┌────────┬──────────┬────────────────┐
+│ device │ sessions │ median_seconds │
+├────────┼──────────┼────────────────┤
+│ all    │ 4        │ 205.5          │
+│ mobile │ 2        │ 241.5          │
+│ web    │ 2        │ 168.5          │
+└────────┴──────────┴────────────────┘
+
+-- full：sql/ch39_q7_median_time_to_book.sql on data/events.db
+┌────────┬──────────┬────────────────┐
+│ device │ sessions │ median_seconds │
+├────────┼──────────┼────────────────┤
+│ all    │ 6019     │ 163.0          │
+│ mobile │ 1480     │ 212.0          │
+│ web    │ 4539     │ 150.0          │
+└────────┴──────────┴────────────────┘
+

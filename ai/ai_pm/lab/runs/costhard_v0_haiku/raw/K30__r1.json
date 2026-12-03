@@ -1,0 +1,118 @@
+{
+ "duration_api_ms": 5972,
+ "stop_reason": "tool_use",
+ "session_id": "8baa7628-1cb1-4632-b00b-d301ae417720",
+ "total_cost_usd": 0.00102717,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 1625,
+  "cache_read_input_tokens": 927,
+  "output_tokens": 795,
+  "output_tokens_details": {
+   "thinking_tokens": 280
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 1625,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 795,
+    "cache_read_input_tokens": 927,
+    "cache_creation_input_tokens": 1625,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1625
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 1674,
+   "outputTokens": 1051,
+   "cacheReadInputTokens": 927,
+   "cacheCreationInputTokens": 1625,
+   "webSearchRequests": 0,
+   "costUSD": 0.00102717,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 513,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 1625,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"clarify\",\"reply\":\"Seoul 在 12/18 15:30–16:30 已被 Carol 預約（15:00–16:00），時段重疊，無法訂。要改訂其他會議室嗎？12/18 的 Taipei（6 人）與 Tokyo（12 人）在這個時段都是空的，都能容納 3 人。\",\"question\":\"Seoul 這個時段已被佔用，要改訂 Taipei 還是 Tokyo（12/18 15:30–16:30，3 人）？或者要改到 Seoul 其他時段（例如 16:00 之後）？\",\"date\":\"2026-12-18\",\"start\":\"15:30\",\"end\":\"16:30\",\"room\":\"Seoul\",\"attendees\":3,\"assumptions\":[\"Seoul 只有一間會議室，12/18 15:00–16:00 已被 Carol 預約\",\"3 人在 Seoul（4 人）容量內，但時段衝突\",\"Taipei 與 Tokyo 在 12/18 無預約，容量足夠\"]}",
+ "structured_output": {
+  "action": "clarify",
+  "reply": "Seoul 在 12/18 15:30–16:30 已被 Carol 預約（15:00–16:00），時段重疊，無法訂。要改訂其他會議室嗎？12/18 的 Taipei（6 人）與 Tokyo（12 人）在這個時段都是空的，都能容納 3 人。",
+  "question": "Seoul 這個時段已被佔用，要改訂 Taipei 還是 Tokyo（12/18 15:30–16:30，3 人）？或者要改到 Seoul 其他時段（例如 16:00 之後）？",
+  "date": "2026-12-18",
+  "start": "15:30",
+  "end": "16:30",
+  "room": "Seoul",
+  "attendees": 3,
+  "assumptions": [
+   "Seoul 只有一間會議室，12/18 15:00–16:00 已被 Carol 預約",
+   "3 人在 Seoul（4 人）容量內，但時段衝突",
+   "Taipei 與 Tokyo 在 12/18 無預約，容量足夠"
+  ]
+ },
+ "ttft_ms": 2495,
+ "type": "result",
+ "duration_ms": 4410,
+ "uuid": "67afc9ed-79af-4344-be25-26ec3d3ea5bc",
+ "ttft_stream_ms": 1021,
+ "time_to_request_ms": 364,
+ "first_content_frame_ms": 1021,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

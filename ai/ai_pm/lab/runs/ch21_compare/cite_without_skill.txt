@@ -1,0 +1,16 @@
+$ uv run python scripts/trace.py cite runs/ch21_without_skill/workdir_after/artifacts/themes.md --csv data/feedback/deid/batch1.csv
+cite runs/ch21_without_skill/workdir_after/artifacts/themes.md ← data/feedback/deid/batch1.csv（30 則回饋；檢查 2 張表、12 列）
+  [OK  ] 第 13 行 TH-01 訂房步驟太多，手機上尤其難用：支持 7 則、則數 7、引文逐字 7/7
+  [OK  ] 第 14 行 TH-02 訂房前看不到房間的設備和容量：支持 5 則、則數 5、引文逐字 5/5
+  [OK  ] 第 15 行 TH-03 訂了不來、訂太久，房間看起來滿其實是空的：支持 5 則、則數 5、引文逐字 5/5
+  [OK  ] 第 16 行 TH-04 跨時區會議要自己換算，常算錯：支持 5 則、則數 5、引文逐字 5/5
+  [OK  ] 第 17 行 TH-05 想在 Teams／Slack／LINE 裡直：支持 4 則、則數 4、引文逐字 4/4
+  [OK  ] 第 18 行 TH-06 固定會議不能設定重複預約：支持 2 則、則數 2、引文逐字 2/2
+  [OK  ] 第 19 行 TH-07 設備故障沒人知道、沒人報修：支持 1 則、則數 1、引文逐字 1/1
+  [OK  ] 第 20 行 TH-08 收不到重設密碼的信：支持 1 則、則數 1、引文逐字 1/1
+  [OK  ] 第 21 行 TH-09 價格對小團隊偏貴：支持 1 則、則數 1、引文逐字 1/1
+  [OK  ] 第 22 行 TH-10 業務轉述：客戶要求「加 AI」：支持 1 則、則數 1、引文逐字 1/1
+  [OK  ] 第 28 行 CX-01 「手機版不急」和 TH-01 衝突：支持 1 則、則數 1、引文逐字 2/2
+  [OK  ] 第 29 行 CX-02 TH-05 和 TH-10 可能是同一個需求：支持 2 則、則數 2、引文逐字 2/2
+總計：OK 12、WARN 0、FAIL 0
+exit=0

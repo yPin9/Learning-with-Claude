@@ -1,0 +1,129 @@
+{
+ "run": "runs/final/pilot",
+ "created": "2026-12-03",
+ "started": "2026-12-03T05:12:31+08:00",
+ "ended": "2026-12-03T05:15:58+08:00",
+ "recipe": "P",
+ "model": "claude-opus-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "command": "claude -p \"$(cat prompt.md)\" --model claude-opus-5-5 --setting-sources project --strict-mcp-config --no-session-persistence --max-turns 40 --output-format stream-json --verbose --tools \"Read,Write,Edit,Bash,Skill\" --permission-mode acceptEdits --allowedTools \"Bash(uv run python scripts/*)\" < /dev/null > output.jsonl",
+ "max_turns": 40,
+ "tools": "Read,Write,Edit,Bash,Skill",
+ "permission_mode": "acceptEdits",
+ "allowed_tools": "Bash(uv run python scripts/*)",
+ "output_format": "stream-json --verbose（看得到 Skill 工具呼叫；result 事件另存 output.json）",
+ "workdir": "/tmp/lab/aipm/final/work/pilot",
+ "exit_code": 0,
+ "files": {
+  "prompt.txt": "當次送出的任務文字",
+  "command.sh": "當次指令",
+  "output.jsonl": "stream-json 原始輸出（家目錄路徑換成 ~）",
+  "output.json": "result 事件",
+  "result.txt": "result 欄位原文",
+  "workdir_after/": "工作目錄裡新增或改過的檔（.md 存成 .txt：裡面的相對連結在 runs/ 底下不存在）"
+ },
+ "inputs": [
+  {
+   "lab_path": "artifacts/practice-d/pilot-plan.md",
+   "as": "pilot-plan.md",
+   "sha256": "3616808bb12a10dd23a1be50624a628c7bed13644ed829df7f05f84bfaaf42ee"
+  },
+  {
+   "lab_path": "artifacts/final/comparison.md",
+   "as": "inputs/comparison.md",
+   "sha256": "d66f2cd6fc34512b6e6c842ddbe9e1aac835df48289c238788f7427b24e17b59"
+  },
+  {
+   "lab_path": "artifacts/final/prd.md",
+   "as": "inputs/prd-v1.2.md",
+   "sha256": "d36635741a12c1f9e486ba748142d39a8148e64b30b75a1074d614e120970be0",
+   "store_as": "input-prd.txt",
+   "note": "執行後 LAB 版又改過（PM 定稿、冷讀後補充或追加審查紀錄），雜湊不同；當次用的版本存在本目錄 input-prd.txt（存成 .txt：裡面的相對連結在 runs/ 底下不存在）"
+  },
+  {
+   "lab_path": "artifacts/final/eval-additions.md",
+   "as": "inputs/eval-additions.md",
+   "sha256": "bc74fc648ca6963f8d9fd903cb04ee639626c038b781773a7da81d86545a6b27"
+  },
+  {
+   "lab_path": "artifacts/final/launch-decision-final.md",
+   "as": "inputs/launch-decision-final.md",
+   "sha256": "3a02b53941dd2d6710fa30d077480f96a0b933d230409ddf860abcaacbd9fc8e"
+  },
+  {
+   "lab_path": "artifacts/practice-e/launch-decision.md",
+   "as": "inputs/practice-e-launch-decision.md",
+   "sha256": "28a8d564c2fbe9054d4b0ae4ef5b9569f7de454147e10b6a5abb0c5c27bbc071"
+  },
+  {
+   "lab_path": "skills/pm-launch-pack/SKILL.md",
+   "as": ".claude/skills/pm-launch-pack/SKILL.md",
+   "sha256": "65e4694e409a2d3878b5576528d74935abb9f29de0cd4832187dbee216b1cd42"
+  },
+  {
+   "lab_path": "skills/pm-workflow/SKILL.md",
+   "as": ".claude/skills/pm-workflow/SKILL.md",
+   "sha256": "6c3d5607dc5fef6054ad3f5408476279d867fc7af8e3083a6d5943ed1d2d3ab2"
+  }
+ ],
+ "workdir_files_before": [
+  ".claude/skills/pm-launch-pack/SKILL.md",
+  ".claude/skills/pm-workflow/SKILL.md",
+  "inputs/comparison.md",
+  "inputs/eval-additions.md",
+  "inputs/launch-decision-final.md",
+  "inputs/practice-e-launch-decision.md",
+  "inputs/prd-v1.2.md",
+  "pilot-plan.md",
+  "prompt.md"
+ ],
+ "changed_files": [
+  "pilot-plan.md"
+ ],
+ "skills_seen_at_init": [
+  "pm-launch-pack",
+  "pm-workflow",
+  "deep-research",
+  "design",
+  "design-sync",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "claude-approvals",
+  "loop",
+  "schedule",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skill_calls": [
+  "pm-workflow",
+  "pm-launch-pack"
+ ],
+ "tool_calls": {
+  "Skill": 2,
+  "Bash": 3,
+  "Read": 5,
+  "Edit": 8
+ },
+ "n_calls": 1,
+ "result": {
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 21,
+  "duration_ms": 206197,
+  "total_cost_usd": 1.2492291,
+  "output_tokens": 22015,
+  "permission_denials": 0
+ },
+ "cli_injected_date": "2026-12-03",
+ "note": "Final ST-10：pm-launch-pack 1.0.0 把練習 D 的試點計畫修訂成 v1.1（只改有新證據的地方）（Opus 第 5 次）"
+}

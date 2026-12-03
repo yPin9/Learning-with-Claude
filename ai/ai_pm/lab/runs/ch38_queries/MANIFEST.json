@@ -1,0 +1,101 @@
+{
+ "run": "runs/ch38_queries",
+ "created": "2026-12-03",
+ "started": "2026-12-03T01:18:44+08:00",
+ "kind": "deterministic（SQL 與腳本，沒有模型呼叫）",
+ "sqlite3_cli": "/usr/bin/sqlite3 3.51.0",
+ "db": "data/events.db",
+ "db_content_sha256": "e23217bc25d644f8e7e81b34ba7bf6e68daf13ce6b19e86532a89eb55bb45ddb",
+ "outputs": [
+  {
+   "name": "funnel.txt",
+   "kind": "sql",
+   "input": "sql/funnel.sql",
+   "input_sha256": "0a7406f57c0bb41f4c759e683dd3941253a7bd30ca1504945dc0b85b45f3bb0e",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/funnel.sql",
+   "output_sha256": "342b28efb78f5bd2286cd46ea275705bf46a02e6dce6f5ffdc05657fb4516e60"
+  },
+  {
+   "name": "cohort_retention.txt",
+   "kind": "sql",
+   "input": "sql/cohort_retention.sql",
+   "input_sha256": "ba7b007247821916ade707e5b9284265c40073f2f636f3643835bbc1ed888294",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/cohort_retention.sql",
+   "output_sha256": "8b786c1341e6372e3b7ac61514c59c157628594f93a546e218fc6b6c3fba5fc4"
+  },
+  {
+   "name": "dau_mau.txt",
+   "kind": "sql",
+   "input": "sql/dau_mau.sql",
+   "input_sha256": "c65e2d58022053630fecf9a1dfc84e7e40f0d5663ebe3181c04d33176afdc3f5",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/dau_mau.sql",
+   "output_sha256": "7917a4a163f62b8adea88723eba22aeee741935f073139b7bbab09dab1b970e9"
+  },
+  {
+   "name": "weekly_conversion_ci.txt",
+   "kind": "sql",
+   "input": "sql/weekly_conversion_ci.sql",
+   "input_sha256": "e43818d89e309d7a22fbf489a51bd6154283c46ba0d2f3d872896ef68928e237",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/weekly_conversion_ci.sql",
+   "output_sha256": "9a7234dd81e6fa92b07f96cca381de697800ea0e8fa14a5d5efe06c8ca148f47"
+  },
+  {
+   "name": "met12_booking_conversion.txt",
+   "kind": "sql",
+   "input": "sql/met12_booking_conversion.sql",
+   "input_sha256": "6c0bfbac5cdb5f657dfcc0182d08962267bd94242745f51f688f2b23055c5564",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/met12_booking_conversion.sql",
+   "output_sha256": "525cb7ce6a46c05ff01ecc1f7315a46b79efb23a89f5fde29fc81dc49ecc6ba4"
+  },
+  {
+   "name": "met15_mobile_conversion.txt",
+   "kind": "sql",
+   "input": "sql/met15_mobile_conversion.sql",
+   "input_sha256": "0f7c0b8ba9c4620157c373d97dfcfb4ef3f47fcf0194abc36f8a5911b62b7dc3",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/met15_mobile_conversion.sql",
+   "output_sha256": "721dbc989d031d5ee88a7cbe4bc2ec2b2078254a72ebec23f3d28a4e504e9335"
+  },
+  {
+   "name": "dq_duplicate_events.txt",
+   "kind": "sql",
+   "input": "sql/dq_duplicate_events.sql",
+   "input_sha256": "c34244e1f2983bbd64dbecd4b76ba7001f95ff65a0eba84e1e7c4fadbe750a4e",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/dq_duplicate_events.sql",
+   "output_sha256": "7d88793f73bcf6df082b0bbc2f3e0732da0392bd3dd940a763527abd4f75fca6"
+  },
+  {
+   "name": "ch38_event_vs_user_level.txt",
+   "kind": "sql",
+   "input": "sql/ch38_event_vs_user_level.sql",
+   "input_sha256": "7c5241600efab5434565ff6eb12ab4b0b5673c9054dbe81bffcd9112899008a9",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/ch38_event_vs_user_level.sql",
+   "output_sha256": "ac494636e85b8b2e410faa3fb62a83e433ee86f4ede585b4569a79be9fb0a80d"
+  },
+  {
+   "name": "ch38_ratio_denominator.txt",
+   "kind": "sql",
+   "input": "sql/ch38_ratio_denominator.sql",
+   "input_sha256": "0cfca75f24671d6303beec8dd11220c8b5ad900cd9497bf5e9667375734af304",
+   "command": "/usr/bin/sqlite3 -header -column data/events.db < sql/ch38_ratio_denominator.sql",
+   "output_sha256": "2c73206f1ed37525faca40e0e812c0fddf6fbd2d84245f6b46011fc69bc32a3e"
+  },
+  {
+   "name": "ci.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/ci.py",
+   "output_sha256": "53b16d4d4d1a6a2183066d49f13c7bba68c0e2bd4801637a2aca417f1457ed6c"
+  },
+  {
+   "name": "ci_json.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/ci.py --json",
+   "output_sha256": "c678aa34ca16d517b872c16aa03e0ffcd442850da839ac969c0aacda90f9ecd0"
+  }
+ ],
+ "reproduce": "uv run python scripts/freeze_sql.py --run ch38_queries --check --sql sql/funnel.sql --sql sql/cohort_retention.sql --sql sql/dau_mau.sql --sql sql/weekly_conversion_ci.sql --sql sql/met12_booking_conversion.sql --sql sql/met15_mobile_conversion.sql --sql sql/dq_duplicate_events.sql --sql sql/ch38_event_vs_user_level.sql --sql sql/ch38_ratio_denominator.sql '--cmd=ci=uv run python scripts/ci.py' '--cmd=ci_json=uv run python scripts/ci.py --json'",
+ "note": "Ch 38 讀懂產品數據：四支既有查詢（漏斗、同期群留存、DAU/MAU、每週轉換率）實跑，加 MET-12、MET-15、重複事件對照，與 ch38_* 兩支新查詢（三種分母、手機轉換率的六種算法）；scripts/ci.py 用 Wilson 與 Newcombe 區間判斷週轉換率的變化是不是雜訊。"
+}

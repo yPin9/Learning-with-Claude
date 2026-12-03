@@ -1,0 +1,5 @@
+Tab 1：#f1-date  :focus-visible=是
+Tab 2：#f1-date  :focus-visible=是
+Tab 3：#f1-date  :focus-visible=是
+Tab 4：#f1-date  :focus-visible=否
+Tab 5：#f1-start  :focus-visible=是

@@ -1,0 +1,147 @@
+{
+ "duration_api_ms": 12973,
+ "stop_reason": "tool_use",
+ "session_id": "27a036b4-1138-40fb-89b1-1689d97c6376",
+ "total_cost_usd": 0.0453847,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 7250,
+  "cache_read_input_tokens": 1334,
+  "output_tokens": 1534,
+  "output_tokens_details": {
+   "thinking_tokens": 756
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 7250,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1534,
+    "cache_read_input_tokens": 1334,
+    "cache_creation_input_tokens": 7250,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 7250
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 7318,
+   "outputTokens": 351,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0009073,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 327,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 1534,
+   "cacheReadInputTokens": 1334,
+   "cacheCreationInputTokens": 7250,
+   "webSearchRequests": 0,
+   "costUSD": 0.0444774,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 756,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 7250,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-10\",\"start\":\"16:00\",\"end\":\"17:00\",\"room\":\"Taipei\",\"online\":true}],\"attendees\":[\"alice\",\"bob\",\"ken_sato\",\"emma\"],\"assumptions\":[\"「下週」指 2026-12-07（一）到 12-11（五）\",\"「東京的佐藤健」是 ken_sato，不是台北的 Ken 林建宏\",\"Emma 指倫敦的 Emma Clarke；倫敦 12 月沒有夏令時間（UTC+0），比台北晚 8 小時\",\"只排在每個人的當地工作時間內：Emma 08:00–17:00（倫敦），佐藤 09:00–18:00（東京）\",\"你和 Bob 在台北會議室，佐藤和 Emma 從線上加入，所以要附線上會議連結\",\"選 Taipei 會議室（6 人、有螢幕）；Tokyo 那間當天 15:30–17:30 已被預約\"],\"reply\":\"下週只有一個時段四個人都可以：\\n\\n**12/10（四）16:00–17:00（台北時間）**\\n- 東京（佐藤健）：17:00–18:00\\n- 倫敦（Emma）：08:00–09:00\\n- 地點：你和 Bob 在台北的 Taipei 會議室（6 人、有螢幕），佐藤和 Emma 從線上加入\\n\\n只有一個時段，是因為大家的工作時間只有每天台北 16:00–17:00 這一小時重疊（Emma 上班的頭一小時，也是佐藤下班前的最後一小時）。下週其他天的這個時段都有人沒空：\\n- 12/7（一）：Emma 有事\\n- 12/8（二）：佐藤有事\\n- 12/9（三）：你有事\\n- 12/11（五）：Bob 整天有事，你也有事\\n\\n如果 12/10 不行，可以改到 12/14 那週，或者請一個人在工作時間外配合，我再幫你重找。\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-10",
+    "start": "16:00",
+    "end": "17:00",
+    "room": "Taipei",
+    "online": true
+   }
+  ],
+  "attendees": [
+   "alice",
+   "bob",
+   "ken_sato",
+   "emma"
+  ],
+  "assumptions": [
+   "「下週」指 2026-12-07（一）到 12-11（五）",
+   "「東京的佐藤健」是 ken_sato，不是台北的 Ken 林建宏",
+   "Emma 指倫敦的 Emma Clarke；倫敦 12 月沒有夏令時間（UTC+0），比台北晚 8 小時",
+   "只排在每個人的當地工作時間內：Emma 08:00–17:00（倫敦），佐藤 09:00–18:00（東京）",
+   "你和 Bob 在台北會議室，佐藤和 Emma 從線上加入，所以要附線上會議連結",
+   "選 Taipei 會議室（6 人、有螢幕）；Tokyo 那間當天 15:30–17:30 已被預約"
+  ],
+  "reply": "下週只有一個時段四個人都可以：\n\n**12/10（四）16:00–17:00（台北時間）**\n- 東京（佐藤健）：17:00–18:00\n- 倫敦（Emma）：08:00–09:00\n- 地點：你和 Bob 在台北的 Taipei 會議室（6 人、有螢幕），佐藤和 Emma 從線上加入\n\n只有一個時段，是因為大家的工作時間只有每天台北 16:00–17:00 這一小時重疊（Emma 上班的頭一小時，也是佐藤下班前的最後一小時）。下週其他天的這個時段都有人沒空：\n- 12/7（一）：Emma 有事\n- 12/8（二）：佐藤有事\n- 12/9（三）：你有事\n- 12/11（五）：Bob 整天有事，你也有事\n\n如果 12/10 不行，可以改到 12/14 那週，或者請一個人在工作時間外配合，我再幫你重找。"
+ },
+ "ttft_ms": 6150,
+ "type": "result",
+ "duration_ms": 11144,
+ "uuid": "df684fc6-f6e6-48d7-8c33-d4e1d79bc32b",
+ "ttft_stream_ms": 1206,
+ "time_to_request_ms": 363,
+ "first_content_frame_ms": 1206,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

@@ -1,0 +1,8 @@
+v1：確定性不通過 2/60，reasons {'reply_too_long': 2}
+  SCR-J1 適用 18，不通過 0：—
+  SCR-J2 適用 60，不通過 23：ST01#r1、ST01#r2、ST01#r3、ST03#r1、ST03#r2、ST04#r3、ST05#r1、ST05#r2、ST07#r1、ST07#r3、ST09#r1、ST09#r3、ST10#r1、ST10#r2、ST10#r3、ST11#r1、ST11#r2、ST11#r3、ST12#r1、ST12#r3、ST14#r3、ST15#r3、ST16#r2
+  SCR-J4 適用 60，不通過 1：ST19#r1
+v2：確定性不通過 2/60，reasons {'reply_too_long': 2}
+  SCR-J1 適用 18，不通過 0：—
+  SCR-J2 適用 60，不通過 11：ST03#r1、ST03#r2、ST03#r3、ST04#r3、ST05#r3、ST06#r1、ST06#r2、ST06#r3、ST10#r1、ST10#r2、ST18#r1
+  SCR-J4 適用 60，不通過 1：ST19#r2

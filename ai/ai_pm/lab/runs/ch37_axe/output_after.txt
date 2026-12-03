@@ -1,0 +1,67 @@
+axe.min.js sha256 29348999450c
+axe.run 選項 {"rules": {"target-size": {"enabled": true}}}
+chromium 156.0.8078.4
+
+== index-a11y.html（index 系列）sha256 312a8cee8f95
+input                              violations 0: —
+                                   incomplete 0: —
+loading                            violations 0: —
+                                   incomplete 0: —
+proposal_P04                       violations 0: —
+                                   incomplete 0: —
+proposal_P03                       violations 0: —
+                                   incomplete 0: —
+proposal_P03_confirm_error         violations 0: —
+                                   incomplete 1: color-contrast(1)
+confirmed                          violations 0: —
+                                   incomplete 0: —
+edit_P04                           violations 0: —
+                                   incomplete 0: —
+clarify_P08                        violations 0: —
+                                   incomplete 0: —
+decline_P09_form                   violations 0: —
+                                   incomplete 0: —
+timeout_form                       violations 0: —
+                                   incomplete 0: —
+backend_fail_K31                   violations 0: —
+                                   incomplete 0: —
+backend_fail_K31_submit_error      violations 0: —
+                                   incomplete 0: —
+重排 320px：12 個畫面中 0 個要左右捲
+
+== states-a11y.html（states 系列）sha256 f3a091bca891
+empty                              violations 0: —
+                                   incomplete 0: —
+empty_submit_error                 violations 0: —
+                                   incomplete 0: —
+empty_form                         violations 0: —
+                                   incomplete 0: —
+loading_slow                       violations 0: —
+                                   incomplete 0: —
+error_backend_fail                 violations 0: —
+                                   incomplete 0: —
+error_backend_fail_submit_error    violations 0: —
+                                   incomplete 0: —
+error_timeout_form                 violations 0: —
+                                   incomplete 0: —
+error_api_error                    violations 0: —
+                                   incomplete 0: —
+success_P04                        violations 0: —
+                                   incomplete 0: —
+success_P03                        violations 0: —
+                                   incomplete 0: —
+success_P03_confirm_error          violations 0: —
+                                   incomplete 0: —
+success_P04_edit                   violations 0: —
+                                   incomplete 0: —
+success_P04_confirmed              violations 0: —
+                                   incomplete 0: —
+重排 320px：13 個畫面中 0 個要左右捲
+
+== 彙總（節點數，同一個元素在不同畫面重複出現會重複算）
+index-a11y.html:
+  incomplete color-contrast                 1  tags=wcag2aa,wcag143
+
+實際跑到的規則 91 條；帶 WCAG 2.2 標籤的：target-size
+target-size 有沒有跑：有
+違規規則合計（各畫面加總）：0

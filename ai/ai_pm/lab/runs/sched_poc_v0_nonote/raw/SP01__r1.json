@@ -1,0 +1,141 @@
+{
+ "duration_api_ms": 11963,
+ "stop_reason": "tool_use",
+ "session_id": "5f0de6cd-4db3-41b2-842e-90c4b83398da",
+ "total_cost_usd": 0.0035122,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 7677,
+  "cache_read_input_tokens": 860,
+  "output_tokens": 2229,
+  "output_tokens_details": {
+   "thinking_tokens": 1479
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 7677,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2229,
+    "cache_read_input_tokens": 860,
+    "cache_creation_input_tokens": 7677,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 7677
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 7252,
+   "outputTokens": 2486,
+   "cacheReadInputTokens": 860,
+   "cacheCreationInputTokens": 7677,
+   "webSearchRequests": 0,
+   "costUSD": 0.0035122,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1716,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 7677,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-03\",\"start\":\"13:00\",\"end\":\"14:00\",\"room\":\"Tokyo\",\"online\":true},{\"date\":\"2026-12-03\",\"start\":\"15:30\",\"end\":\"16:30\",\"room\":\"Taipei\",\"online\":true},{\"date\":\"2026-12-03\",\"start\":\"16:30\",\"end\":\"17:30\",\"room\":\"Tokyo\",\"online\":true}],\"attendees\":[\"alice\",\"bob\"],\"assumptions\":[\"「明天」是 2026-12-03（四），依使用者提供的現在時間 2026-12-02 14:05 推算。系統環境資訊寫今天是 12-03，若實際是 12-04，請告訴我重新找。\",\"「下午」視為 12:00 之後；兩人 12/03 的忙碌區段都在 12:00 前結束（Alice 10:00–11:00，Bob 09:00–10:00、10:30–12:00）。\",\"兩人都在台北辦公室，所以只看台北時間，不需換算遠端時區。\",\"會議室 12/03 的預約：Taipei 10:00–11:00、12:30–14:30、15:00–15:30；Tokyo 09:00–12:00；Seoul 13:00–15:00。以上候選都避開這些區段。\"],\"question\":\"\",\"reply\":\"明天（12/03 週四）下午，Alice 和 Bob 都有空的一小時候選如下（台北時間）：\\n\\n1. 13:00–14:00，Tokyo 會議室（附線上連結）\\n2. 15:30–16:30，Taipei 會議室（附線上連結）\\n3. 16:30–17:30，Tokyo 會議室（附線上連結）\\n\\n這三個時段兩人都沒有衝突，會議室也都可以預約。請選一個，我再發出邀請。如果你指的「明天」其實是 12/04，或想要其他時段，告訴我就好。\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-03",
+    "start": "13:00",
+    "end": "14:00",
+    "room": "Tokyo",
+    "online": true
+   },
+   {
+    "date": "2026-12-03",
+    "start": "15:30",
+    "end": "16:30",
+    "room": "Taipei",
+    "online": true
+   },
+   {
+    "date": "2026-12-03",
+    "start": "16:30",
+    "end": "17:30",
+    "room": "Tokyo",
+    "online": true
+   }
+  ],
+  "attendees": [
+   "alice",
+   "bob"
+  ],
+  "assumptions": [
+   "「明天」是 2026-12-03（四），依使用者提供的現在時間 2026-12-02 14:05 推算。系統環境資訊寫今天是 12-03，若實際是 12-04，請告訴我重新找。",
+   "「下午」視為 12:00 之後；兩人 12/03 的忙碌區段都在 12:00 前結束（Alice 10:00–11:00，Bob 09:00–10:00、10:30–12:00）。",
+   "兩人都在台北辦公室，所以只看台北時間，不需換算遠端時區。",
+   "會議室 12/03 的預約：Taipei 10:00–11:00、12:30–14:30、15:00–15:30；Tokyo 09:00–12:00；Seoul 13:00–15:00。以上候選都避開這些區段。"
+  ],
+  "question": "",
+  "reply": "明天（12/03 週四）下午，Alice 和 Bob 都有空的一小時候選如下（台北時間）：\n\n1. 13:00–14:00，Tokyo 會議室（附線上連結）\n2. 15:30–16:30，Taipei 會議室（附線上連結）\n3. 16:30–17:30，Tokyo 會議室（附線上連結）\n\n這三個時段兩人都沒有衝突，會議室也都可以預約。請選一個，我再發出邀請。如果你指的「明天」其實是 12/04，或想要其他時段，告訴我就好。"
+ },
+ "ttft_ms": 7585,
+ "type": "result",
+ "duration_ms": 10551,
+ "uuid": "532d56b7-e967-4327-bfa4-21568ac5e567",
+ "ttft_stream_ms": 1337,
+ "time_to_request_ms": 339,
+ "first_content_frame_ms": 1337,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

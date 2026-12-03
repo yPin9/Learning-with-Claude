@@ -1,0 +1,131 @@
+{
+ "duration_api_ms": 5201,
+ "stop_reason": "tool_use",
+ "session_id": "65a9ea58-94f1-4b0f-9fad-37e45c4ba6ab",
+ "total_cost_usd": 0.0099434,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 1599,
+  "cache_read_input_tokens": 927,
+  "output_tokens": 311,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 1599,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 311,
+    "cache_read_input_tokens": 927,
+    "cache_creation_input_tokens": 1599,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1599
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 1667,
+   "outputTokens": 348,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0003407,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 330,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 311,
+   "cacheReadInputTokens": 927,
+   "cacheCreationInputTokens": 1599,
+   "webSearchRequests": 0,
+   "costUSD": 0.0096027,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 1599,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"clarify\",\"reply\":\"好的，要幫你訂 Taipei 會議室跟 Bob 討論預算，不過你還沒說日期和時間。\",\"question\":\"想訂哪一天、幾點到幾點呢？（例如：明天 14:00–15:00）\",\"room\":\"Taipei\",\"assumptions\":[\"會議室：Taipei（使用者指定，6 人，有螢幕）\",\"與會者至少有使用者和 Bob，共 2 人，Taipei 容納得下\",\"主題：預算討論\",\"還不知道日期和時間，所以先問，不自己猜\"]}",
+ "structured_output": {
+  "action": "clarify",
+  "reply": "好的，要幫你訂 Taipei 會議室跟 Bob 討論預算，不過你還沒說日期和時間。",
+  "question": "想訂哪一天、幾點到幾點呢？（例如：明天 14:00–15:00）",
+  "room": "Taipei",
+  "assumptions": [
+   "會議室：Taipei（使用者指定，6 人，有螢幕）",
+   "與會者至少有使用者和 Bob，共 2 人，Taipei 容納得下",
+   "主題：預算討論",
+   "還不知道日期和時間，所以先問，不自己猜"
+  ]
+ },
+ "ttft_ms": 1293,
+ "type": "result",
+ "duration_ms": 3266,
+ "uuid": "03d72913-749c-4fce-ae88-d2f88a35118f",
+ "ttft_stream_ms": 957,
+ "time_to_request_ms": 248,
+ "first_content_frame_ms": 957,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

@@ -1,0 +1,3 @@
+zoneinfo： [('America/New_York', 9.0, 9.0, 100.0), ('Asia/Seoul', 20.0, 3.0, 15.0), ('Asia/Tokyo', 43.0, 4.0, 9.3), ('Europe/London', 18.0, 12.0, 66.7)]
+參考 SQL： [('America/New_York', 9.0, 9.0, 100.0), ('Asia/Seoul', 20.0, 3.0, 15.0), ('Asia/Tokyo', 43.0, 4.0, 9.3), ('Europe/London', 18.0, 12.0, 66.7)]
+一致

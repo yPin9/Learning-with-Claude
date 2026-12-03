@@ -1,0 +1,5 @@
+arm        created_via  not_cancelled  released  ghost_pct
+---------  -----------  -------------  --------  ---------
+control    form         928            166       17.9     
+treatment  form         507            103       20.3     
+treatment  nl           290            80        27.6     

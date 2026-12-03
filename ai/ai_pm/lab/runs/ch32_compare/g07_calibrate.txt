@@ -1,0 +1,12 @@
+CR-J1
+  dev  n= 23  TP= 19 FN=  0 TN=  4 FP=  0  TPR=1.00  TNR=1.00  disagree=0
+  test n= 39  TP= 23 FN=  2 TN= 13 FP=  1  TPR=0.92  TNR=0.93  disagree=3
+  estimate on 39 outputs: observed pass 0.62 → corrected 0.64  95% CI [0.41, 0.85]
+CR-J3
+  dev  n= 60  TP= 54 FN=  1 TN=  4 FP=  1  TPR=0.98  TNR=0.80  disagree=2
+  test n= 95  TP= 72 FN= 11 TN= 10 FP=  2  TPR=0.87  TNR=0.83  disagree=13
+  estimate on 95 outputs: observed pass 0.78 → corrected 0.87  95% CI [0.67, 1.00]
+CR-J5
+  dev  n= 60  TP= 55 FN=  0 TN=  5 FP=  0  TPR=1.00  TNR=1.00  disagree=0
+  test n= 95  TP= 69 FN=  0 TN= 26 FP=  0  TPR=1.00  TNR=1.00  disagree=0
+  estimate on 95 outputs: observed pass 0.73 → corrected 0.73  95% CI [0.61, 0.84]

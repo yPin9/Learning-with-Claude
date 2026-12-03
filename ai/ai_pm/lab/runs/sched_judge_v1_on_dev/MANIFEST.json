@@ -1,0 +1,32 @@
+{
+ "run": "runs/sched_judge_v1_on_dev",
+ "judged_run": "runs/sched_analysis_v1",
+ "created": "2026-12-03",
+ "model": "claude-sonnet-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "judge_prompt": "prompts/sched_judge_v1.md",
+ "judge_prompt_sha": "3c7165396b6c",
+ "criteria": [
+  "SCR-J1",
+  "SCR-J2",
+  "SCR-J4"
+ ],
+ "n": 16,
+ "n_ok": 16,
+ "n_error": 0,
+ "now_note": true,
+ "cli_injected_date": "2026-12-03",
+ "labels_sha256": {
+  "labels/sched/author_judged.jsonl": "3880533bc578f6b2ab1d94eaf559bae58107e21b43699b27a174446430639982",
+  "labels/sched/split.json": "c4ee4afbeeae30eb229a4b3c8f860452a879ab16d2878ef2d8f36fd7180c9a89",
+  "labels/sched/author.jsonl": "df6e7ce32c9d3b06502dd52936c55ef0d7294928a35d06c1637dfe405fbef34f"
+ },
+ "purpose": "練習 E：評審 v1（無例子）只判 dev 16；test 不看",
+ "context_mode": "candidates",
+ "context_builder": "scripts/sched_candidates.py",
+ "context_builder_sha": "3f1b1d3c25ce",
+ "directory": "data/scheduler/directory.json",
+ "freebusy": "data/scheduler/freebusy.json",
+ "requests": "data/requests/sched_analysis_40.jsonl",
+ "requests_sha": "88074af994d6"
+}

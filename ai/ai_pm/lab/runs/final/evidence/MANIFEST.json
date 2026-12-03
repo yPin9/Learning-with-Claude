@@ -1,0 +1,37 @@
+{
+ "run": "runs/final/evidence",
+ "created": "2026-12-03",
+ "started": "2026-12-03T05:37:52+08:00",
+ "kind": "deterministic（SQL 與腳本，沒有模型呼叫）",
+ "sqlite3_cli": "/usr/bin/sqlite3 3.51.0",
+ "db": "data/events.db",
+ "db_content_sha256": "e23217bc25d644f8e7e81b34ba7bf6e68daf13ce6b19e86532a89eb55bb45ddb",
+ "outputs": [
+  {
+   "name": "evidence.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/trace.py evidence --case artifacts/final/case-study.md --index artifacts/final/evidence-index.md",
+   "output_sha256": "31bb2aeb4b57851ac4ef252a2e3f455bae9dd5ee2fc9336524c9117deaf0e4d1"
+  },
+  {
+   "name": "final_chain.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/final_chain.py",
+   "output_sha256": "9be376f5d0934d8be21749c5cf50c93e23f52c4c75c9dc89c6c10ae41b9326eb"
+  },
+  {
+   "name": "sha.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "shasum -a 256 artifacts/final/case-study.md artifacts/final/evidence-index.md",
+   "output_sha256": "a794efe85e9b0fffc1c3ac32a9d92598eb74aec27f5c363b94648dfd05aa6dc6"
+  }
+ ],
+ "reproduce": "uv run python scripts/freeze_sql.py --run final/evidence --check '--cmd=evidence=uv run python scripts/trace.py evidence --case artifacts/final/case-study.md --index artifacts/final/evidence-index.md' '--cmd=final_chain=uv run python scripts/final_chain.py' '--cmd=sha=shasum -a 256 artifacts/final/case-study.md artifacts/final/evidence-index.md'",
+ "note": "Final ST-12 的最後一步：trace.py evidence（FAIL 0）、final_chain、案例與索引的 sha256（冷讀後案例改了 C13、C47，--force 重新凍結）"
+}

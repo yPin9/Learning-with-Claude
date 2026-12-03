@@ -1,0 +1,53 @@
+{
+ "run": "runs/final/upstream",
+ "created": "2026-12-03",
+ "started": "2026-12-03T05:37:32+08:00",
+ "kind": "deterministic（SQL 與腳本，沒有模型呼叫）",
+ "sqlite3_cli": "/usr/bin/sqlite3 3.51.0",
+ "db": "data/events.db",
+ "db_content_sha256": "e23217bc25d644f8e7e81b34ba7bf6e68daf13ce6b19e86532a89eb55bb45ddb",
+ "outputs": [
+  {
+   "name": "cite_themes.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/trace.py cite artifacts/final/themes.md --csv data/feedback/deid/final_batch.csv",
+   "output_sha256": "97855a13dcdf199a412193f39fb7a078eb71fb1b85b448b3ae902a6137776e9a"
+  },
+  {
+   "name": "cite_comparison.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/trace.py cite artifacts/final/comparison.md --csv data/feedback/deid/final_batch.csv",
+   "output_sha256": "07edaa2b5f8e6753b0662b71c3f613710546a2a0f8bd14d9e3a57f18abd91187"
+  },
+  {
+   "name": "final_chain.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/final_chain.py",
+   "output_sha256": "9be376f5d0934d8be21749c5cf50c93e23f52c4c75c9dc89c6c10ae41b9326eb"
+  },
+  {
+   "name": "final_chain_control.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "C=/tmp/aipm/final_chain_control; rm -rf $C; mkdir -p $C; for f in artifacts/final/themes.md artifacts/final/comparison.md artifacts/final/prd.md artifacts/final/eval-additions.md artifacts/final/launch-gates-final.md artifacts/final/launch-decision-final.md artifacts/final/pilot-plan.md artifacts/final/review.md artifacts/practice-a/themes.md artifacts/practice-e/taxonomy.md artifacts/practice-e/launch-gates.md data/feedback/deid/final_batch.csv data/feedback/deid/batch2.csv data/requests/sched_final_additions.jsonl labels/final/additions_sfm.json prompts/scheduler_v1.md; do mkdir -p $C/$(dirname $f); cp $f $C/$f; done; sed -i '' 's/| FTH-02 跨時區的換算/| FTH-08 跨時區的換算/' $C/artifacts/final/themes.md; sed -i '' 's/^| Q24 |/| QX24 |/' $C/artifacts/final/prd.md; uv run python scripts/final_chain.py --root $C | grep -E 'FAIL|總計' || true",
+   "output_sha256": "f06a0f2ad5588756f4322ecbf391f6f8ae7875973cda24194589895f9b6aade3"
+  },
+  {
+   "name": "chain_nlb.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/trace.py chain",
+   "output_sha256": "2e1c3320a9e8c0ba106a490d3866cb0b6885591b4171efa9007fe37f7186cc13"
+  }
+ ],
+ "reproduce": "uv run python scripts/freeze_sql.py --run final/upstream --check '--cmd=cite_themes=uv run python scripts/trace.py cite artifacts/final/themes.md --csv data/feedback/deid/final_batch.csv' '--cmd=cite_comparison=uv run python scripts/trace.py cite artifacts/final/comparison.md --csv data/feedback/deid/final_batch.csv' '--cmd=final_chain=uv run python scripts/final_chain.py' '--cmd=final_chain_control=C=/tmp/aipm/final_chain_control; rm -rf $C; mkdir -p $C; for f in artifacts/final/themes.md artifacts/final/comparison.md artifacts/final/prd.md artifacts/final/eval-additions.md artifacts/final/launch-gates-final.md artifacts/final/launch-decision-final.md artifacts/final/pilot-plan.md artifacts/final/review.md artifacts/practice-a/themes.md artifacts/practice-e/taxonomy.md artifacts/practice-e/launch-gates.md data/feedback/deid/final_batch.csv data/feedback/deid/batch2.csv data/requests/sched_final_additions.jsonl labels/final/additions_sfm.json prompts/scheduler_v1.md; do mkdir -p $C/$(dirname $f); cp $f $C/$f; done; sed -i '\"'\"''\"'\"' '\"'\"'s/| FTH-02 跨時區的換算/| FTH-08 跨時區的換算/'\"'\"' $C/artifacts/final/themes.md; sed -i '\"'\"''\"'\"' '\"'\"'s/^| Q24 |/| QX24 |/'\"'\"' $C/artifacts/final/prd.md; uv run python scripts/final_chain.py --root $C | grep -E '\"'\"'FAIL|總計'\"'\"' || true' '--cmd=chain_nlb=uv run python scripts/trace.py chain'",
+ "note": "Final ST-12 前置：上游檢查（pm-case-study「開始之前」）。cite 兩份、Final 的 SCH 編號鏈（scripts/final_chain.py）與它的故意改錯對照組（副本放 /tmp/aipm/final_chain_control，改一個 FTH 與一個 Q 編號，應該 FAIL）、NLB 的 trace.py chain（它讀不了 SCH 的產物，只確認課程上游沒有被 Final 改壞）。2026-12-03 冷讀後 PRD 改過，--force 重新凍結"
+}

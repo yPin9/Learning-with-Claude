@@ -1,0 +1,3 @@
+period  arm        numerator  denominator  value  value_kept
+------  ---------  ---------  -----------  -----  ----------
+pilot   treatment  306        463          66.1   65.0      

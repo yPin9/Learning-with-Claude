@@ -1,0 +1,33 @@
+{
+  "tenant": "北辰設計（虛構）",
+  "office": "台北辦公室",
+  "timezone": "Asia/Taipei",
+  "now": "2026-12-02T14:05",
+  "now_weekday": "星期三",
+  "office_hours": ["08:00", "20:00"],
+  "max_booking_minutes": 240,
+  "rooms": {
+    "Taipei": {"capacity": 6, "equipment": ["screen"]},
+    "Tokyo": {"capacity": 12, "equipment": ["video", "whiteboard"]},
+    "Seoul": {"capacity": 4, "equipment": []}
+  },
+  "equipment_names": {"screen": "螢幕", "video": "視訊設備", "whiteboard": "白板"},
+  "bookings": [
+    {"date": "2026-12-02", "room": "Taipei", "start": "15:00", "end": "16:00", "by": "Bob"},
+    {"date": "2026-12-02", "room": "Tokyo", "start": "14:00", "end": "17:00", "by": "Carol"},
+    {"date": "2026-12-03", "room": "Taipei", "start": "10:00", "end": "11:00", "by": "Alice"},
+    {"date": "2026-12-03", "room": "Tokyo", "start": "09:00", "end": "10:00", "by": "Bob"},
+    {"date": "2026-12-03", "room": "Seoul", "start": "13:00", "end": "14:00", "by": "Carol"},
+    {"date": "2026-12-04", "room": "Tokyo", "start": "10:00", "end": "12:00", "by": "Alice"},
+    {"date": "2026-12-04", "room": "Taipei", "start": "14:00", "end": "15:30", "by": "Bob"},
+    {"date": "2026-12-07", "room": "Tokyo", "start": "09:00", "end": "10:00", "by": "Carol"},
+    {"date": "2026-12-07", "room": "Seoul", "start": "11:00", "end": "12:00", "by": "Bob"},
+    {"date": "2026-12-08", "room": "Taipei", "start": "13:00", "end": "15:00", "by": "Alice"},
+    {"date": "2026-12-09", "room": "Tokyo", "start": "15:00", "end": "16:00", "by": "Bob"},
+    {"date": "2026-12-10", "room": "Seoul", "start": "09:30", "end": "10:30", "by": "Alice"},
+    {"date": "2026-12-11", "room": "Tokyo", "start": "13:00", "end": "17:00", "by": "Carol"},
+    {"date": "2026-12-15", "room": "Taipei", "start": "10:00", "end": "11:00", "by": "Bob"},
+    {"date": "2026-12-17", "room": "Tokyo", "start": "09:00", "end": "12:00", "by": "Alice"},
+    {"date": "2026-12-18", "room": "Seoul", "start": "15:00", "end": "16:00", "by": "Carol"}
+  ]
+}

@@ -1,0 +1,11 @@
+source_table,event_id,user_id,tenant_id,ts,name,props
+events,59,U00092,T02,2026-09-01 09:10:46,booking_page_viewed,"{""session_id"":""s000019"",""device"":""web"",""app_version"":""2026.09""}"
+events,133,U00482,T06,2026-09-01 10:38:09,booking_page_viewed,"{""session_id"":""s000044"",""device"":""web"",""app_version"":""2026.09""}"
+events,136,U00482,T06,2026-09-01 10:39:28,booking_created,"{""booking_id"":""B000027"",""session_id"":""s000044"",""device"":""web"",""room"":""竹"",""start_ts"":""2026-09-02 14:00:00"",""end_ts"":""2026-09-02 15:00:00"",""attendees"":4,""created_via"":""form"",""has_remote_tz"":false}"
+events,224,U00021,T01,2026-09-01 12:55:48,booking_page_viewed,"{""session_id"":""s000071"",""device"":""web"",""app_version"":""2026.09""}"
+events,227,U00021,T01,2026-09-01 12:57:05,booking_created,"{""booking_id"":""B000045"",""session_id"":""s000071"",""device"":""web"",""room"":""Tokyo"",""start_ts"":""2026-09-01 16:00:00"",""end_ts"":""2026-09-01 20:00:00"",""attendees"":6,""created_via"":""form"",""has_remote_tz"":false}"
+pilot_events,37614,U00042,T01,2027-01-04 08:18:19,booking_page_viewed,"{""session_id"":""ps000003"",""device"":""web"",""app_version"":""2027.01""}"
+pilot_events,37618,U00042,T01,2027-01-04 08:19:06,booking_created,"{""booking_id"":""PB000003"",""session_id"":""ps000003"",""device"":""web"",""room"":""Seoul"",""start_ts"":""2027-01-05 19:00:00"",""end_ts"":""2027-01-05 20:00:00"",""attendees"":3,""created_via"":""nl"",""has_remote_tz"":false,""request_id"":""req_115abbac580e""}"
+pilot_events,37623,U00071,T02,2027-01-04 08:29:56,booking_page_viewed,"{""session_id"":""ps000005"",""device"":""mobile"",""app_version"":""5.5.0""}"
+pilot_events,37627,U00071,T02,2027-01-04 08:32:37,booking_created,"{""booking_id"":""PB000005"",""session_id"":""ps000005"",""device"":""mobile"",""room"":""5C"",""start_ts"":""2027-01-04 15:30:00"",""end_ts"":""2027-01-04 16:30:00"",""attendees"":2,""created_via"":""form"",""has_remote_tz"":true}"
+pilot_events,37628,U00037,T01,2027-01-04 08:39:08,booking_page_viewed,"{""session_id"":""ps000006"",""device"":""web"",""app_version"":""2027.01""}"

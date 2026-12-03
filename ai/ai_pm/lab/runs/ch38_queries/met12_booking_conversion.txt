@@ -1,0 +1,5 @@
+period    arm        numerator  denominator  value  filtered  submitted
+--------  ---------  ---------  -----------  -----  --------  ---------
+baseline  all        6019       9599         62.7   8028      6080     
+pilot     control    993        1554         63.9   1289      1006     
+pilot     treatment  868        1251         69.4   713       557      

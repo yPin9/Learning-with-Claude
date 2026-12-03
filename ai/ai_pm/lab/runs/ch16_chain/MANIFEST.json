@@ -1,0 +1,67 @@
+{
+ "run": "runs/ch16_chain",
+ "created": "2026-12-03",
+ "started": "2026-12-03T01:25:30+08:00",
+ "recipe": null,
+ "model": null,
+ "n_calls": 0,
+ "claude_cli": "2.1.333 (Claude Code)（沒有使用；記錄執行環境）",
+ "python": "3.12.15（uv run）",
+ "command": "#!/bin/sh\n# 確定性腳本的輸出（沒有模型呼叫）。在 ai/ai_pm/lab/ 底下執行。\nuv run python scripts/trace.py chain > runs/ch16_chain/output.txt; echo \"exit=$?\" >> runs/ch16_chain/output.txt\nuv run python scripts/trace.py chain --json > runs/ch16_chain/output.json\n# 對照組：故意改錯五處的副本，應該 FAIL 5、exit 1\nuv run python runs/ch16_chain/tamper_copy.py /tmp/chain_tamper\nuv run python scripts/trace.py chain --artifacts /tmp/chain_tamper/artifacts > runs/ch16_chain/tamper.txt; echo \"exit=$?\" >> runs/ch16_chain/tamper.txt\n",
+ "inputs": [
+  {
+   "lab_path": "artifacts/prd.md",
+   "sha256": "175eafba6c8eaaae6892b4d1fe9ec3e8f9e672c20fa1b8eb022c34b75592531e"
+  },
+  {
+   "lab_path": "artifacts/acceptance.md",
+   "sha256": "95fae50089b3998079f90c388f2b968f053d2387242077c9558a790a0fc97a21"
+  },
+  {
+   "lab_path": "artifacts/problem-statement.md",
+   "sha256": "313f62c70940d62eaea9780daeeddfc2c55ec30ee7bbaecdd728adbbb1edfa88"
+  },
+  {
+   "lab_path": "artifacts/insights.md",
+   "sha256": "4aa9544ccb0c83107ee5291d0a2763992257e1964203600756a8248701d5b4bd"
+  },
+  {
+   "lab_path": "artifacts/options.md",
+   "sha256": "b273f427ab92085ade8074abc73ef27b5970459ffe63448380103df712cabbf5"
+  },
+  {
+   "lab_path": "artifacts/prioritization.csv",
+   "sha256": "a7f51690261a13dd718ad91f19187256bdef164d2431c6a5bcd9b62629aa2307"
+  },
+  {
+   "lab_path": "artifacts/metrics.md",
+   "sha256": "1bbe4af43cfee950f88c0f1c62e7a6cf7bd8e3bd6841eb018e7c16eb2795bb06"
+  },
+  {
+   "lab_path": "artifacts/events.md",
+   "sha256": "e135e6ad6e3eb62b1eb671eae4057f7cfadfdf71079698416e419ecdc6b4d333"
+  },
+  {
+   "lab_path": "prompts/booking_v1.md",
+   "sha256": "ef38bea2218a42aaa7b42e1dfe8fbadd37f21a405b26abf13f4b76f247ae9344"
+  },
+  {
+   "lab_path": "scripts/trace.py",
+   "sha256": "3fe15e2aa5d004347b99b5c3eda9a5beb3673163df06a929b6c1f8d9ace1467f"
+  }
+ ],
+ "result": {
+  "chain": "總計：OK 51、FAIL 0",
+  "chain_exit": "exit=0",
+  "tamper": "總計：OK 46、FAIL 5",
+  "tamper_exit": "exit=1"
+ },
+ "files": {
+  "command.sh": "當次指令（在 lab/ 底下執行）",
+  "output.txt": "trace.py chain 對 artifacts/ 的輸出（全綠）",
+  "output.json": "同上，--json",
+  "tamper_copy.py": "建立故意改錯五處的副本",
+  "tamper.txt": "對副本跑 chain 的輸出（應該 FAIL 5、exit 1）"
+ },
+ "note": "Ch 16–17：PRD 與驗收情境的編號鏈檢查（REQ→PRB／INS／OPT、Must 都在 PRD、AC→REQ、每條 REQ 有 AC、MET／EVT 存在、對應表逐字引用 prompt v1）。確定性腳本的輸出，不是模型輸出。輸入是 Ch 20 冷讀兩輪之後的最終版 prd.md、acceptance.md。同時確認 trace.py 的 cite（themes OK 11、insights OK 8）與 metrics（OK 66）輸出不變。"
+}

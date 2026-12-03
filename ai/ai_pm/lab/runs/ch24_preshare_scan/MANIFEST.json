@@ -1,0 +1,21 @@
+{
+ "run": "runs/ch24_preshare_scan",
+ "created": "2026-12-03",
+ "started": "2026-12-03T01:48:15+08:00",
+ "kind": "deterministic（SQL 與腳本，沒有模型呼叫）",
+ "sqlite3_cli": "/usr/bin/sqlite3 3.51.0",
+ "db": "data/events.db",
+ "db_content_sha256": "e23217bc25d644f8e7e81b34ba7bf6e68daf13ce6b19e86532a89eb55bb45ddb",
+ "outputs": [
+  {
+   "name": "scan.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/preshare_scan.py artifacts/prototype/index.html artifacts/prototype/fixtures.json artifacts/prototype/README.md; echo exit=$?",
+   "output_sha256": "590c526b955769c38fac05405a3a5fc2df8172d83b913610a1c5b3ee1ba8d1b0"
+  }
+ ],
+ "reproduce": "uv run python scripts/freeze_sql.py --run ch24_preshare_scan --check '--cmd=scan=uv run python scripts/preshare_scan.py artifacts/prototype/index.html artifacts/prototype/fixtures.json artifacts/prototype/README.md; echo exit=$?'",
+ "note": "Ch 24 分享前掃描（確定性，沒有模型呼叫）：deid.py 的規則層＋private/roster.csv 名冊。Alice、Bob 命中名冊：兩人是 ai_bdd 沿用的虛構人物，出現在 data/calendar.json 的合成預約裡；PM 判斷可留（見 artifacts/share-checklist.md）。"
+}

@@ -1,0 +1,19 @@
+{
+ "_note": "Final Project（D-F4）：sched_final_additions 每題主要考哪個 SFM（第一個＝主要，compare.py --group fm --fm-file 用）。作者（Claude，claude-opus-5-5，2026-12-03）在跑任何模型之前、依題目的設計意圖寫的；只用 SFM-01～SFM-06。4 題太少，任何 SFM 都湊不到每類 3 題，只能和 sched_testset_20 合併看覆蓋。 PM 照收（2026-12-03），檔案從 Claude 的工作目錄 labels/sched/ 搬到 labels/final/（labels/sched/ 是練習 E 的標註，不加檔）；原檔在 runs/final/eval_additions/workdir_after/labels/sched/final_additions_sfm.json。",
+ "SF01": [
+  "SFM-01",
+  "SFM-04"
+ ],
+ "SF02": [
+  "SFM-02",
+  "SFM-03"
+ ],
+ "SF03": [
+  "SFM-01",
+  "SFM-02"
+ ],
+ "SF04": [
+  "SFM-02",
+  "SFM-01"
+ ]
+}

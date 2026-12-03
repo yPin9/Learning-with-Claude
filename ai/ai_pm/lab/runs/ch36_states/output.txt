@@ -1,0 +1,40 @@
+html states.html sha256 cdc06bab4dba
+index index.html sha256 e663abeb3158
+PASS 靜態：沒有 new Date／Date.now／fetch／外部網址
+PASS 靜態：內嵌的假資料和 fixtures.json 完全相同
+chromium 156.0.8078.4
+PASS empty：輸入框空白、三句例句、做不到的事、改用表單；只有一個主要按鈕；空字串不送出
+PASS empty → 點例句 → 送出 → success（焦點移到提案標題）
+PASS loading：status 說明正在做什麼、還沒建立預約、比平常久時可改用表單；停住不往下走
+PASS loading：等超過 6 秒才出現「比平常久」，之後照常出提案
+PASS error backend_fail：不顯示提案、不說哪條沒過、說沒建立預約；HO-E14 只帶日期不帶時間與房間
+PASS error backend_fail（走流程，K31 原句）：焦點移到錯誤標題
+PASS error timeout／api_error：說沒建立預約；主要按鈕是改用表單；表單空白（HO-E11、HO-E12）
+PASS success P04：系統核對過 7 項／沒核對 2 項／AI 原文與假設；只有一個主要按鈕；確認後帶對方時間
+PASS success P03：模型沒填人數 → 不列容量那項、人數必填；「系統核對過」不含設備
+PASS success 只畫通過後端檢查的提案：case=P08／P09／K31 與打 P08 原句都不會出現它們的提案卡
+PASS 切換器：選狀態會更新 URL 並重畫
+PASS 沒有對外請求
+PASS 沒有 JavaScript 錯誤
+
+規則量測 (a)：每個畫面看得到、沒停用的主要按鈕（main 裡實心藍底的 button）
+  states.html  empty                    1  找會議室
+  states.html  loading（slow=on）         0  —
+  states.html  error backend_fail       1  建立預約
+  states.html  error timeout            1  改用表單
+  states.html  error api_error          1  改用表單
+  states.html  success P04              1  確認預約
+  states.html  success → 修改             1  確認預約
+  index.html   input                    1  送出
+  index.html   loading                  0  —
+  index.html   proposal P04             2  送出、確認預約
+  index.html   edit P04                 2  送出、送出預約
+  index.html   clarify P08              2  送出、回答
+  index.html   decline P09              1  送出
+  index.html   timeout                  1  送出
+  index.html   backend_fail K31         2  送出、送出預約
+規則量測 (b)：margin／padding／gap 用到的不同長度值
+  index.html   9 種：.25rem .35rem .45rem .5rem .75rem 1rem 1.25rem 1.5rem 3rem
+  states.html  6 種：.25rem .5rem .75rem 1rem 1.5rem 2rem
+15 checks, 15 passed, 0 failed
+screenshots: states-empty.png, states-error.png, states-loading.png, states-success.png

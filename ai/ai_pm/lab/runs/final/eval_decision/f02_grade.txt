@@ -1,0 +1,7 @@
+runs/final/sched_additions_v2: deterministic pass 12/12（含 S8 長度檢查）
+  name     3/3
+  room     3/3
+  time     3/3
+  unsup    3/3
+query pass 12/12；det 與 query 都過 12/12
+後端重驗會擋下 0 筆；det 不通過 0 筆中，後端擋得下 0、擋不下 0

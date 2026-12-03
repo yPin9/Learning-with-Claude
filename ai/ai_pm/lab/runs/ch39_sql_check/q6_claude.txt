@@ -1,0 +1,20 @@
+-- sample：runs/ch39_claude_sql/q6/claude.sql on data/sql_samples/q6.csv（小樣本資料庫）
+┌──────────────────┬──────────┬───────────┬───────────────┐
+│    office_tz     │ bookings │ off_hours │ off_hours_pct │
+├──────────────────┼──────────┼───────────┼───────────────┤
+│ America/New_York │ 1        │ 1         │ 100.0         │
+│ Asia/Seoul       │ 2        │ 2         │ 100.0         │
+│ Asia/Tokyo       │ 2        │ 1         │ 50.0          │
+│ Europe/London    │ 4        │ 2         │ 50.0          │
+└──────────────────┴──────────┴───────────┴───────────────┘
+
+-- full：runs/ch39_claude_sql/q6/claude.sql on data/events.db
+┌──────────────────┬──────────┬───────────┬───────────────┐
+│    office_tz     │ bookings │ off_hours │ off_hours_pct │
+├──────────────────┼──────────┼───────────┼───────────────┤
+│ America/New_York │ 9        │ 9         │ 100.0         │
+│ Asia/Seoul       │ 20       │ 3         │ 15.0          │
+│ Asia/Tokyo       │ 43       │ 4         │ 9.3           │
+│ Europe/London    │ 18       │ 12        │ 66.7          │
+└──────────────────┴──────────┴───────────┴───────────────┘
+

@@ -1,0 +1,45 @@
+{
+ "run": "runs/ch34_upstream",
+ "created": "2026-12-03",
+ "started": "2026-12-03T03:03:36+08:00",
+ "kind": "deterministic（SQL 與腳本，沒有模型呼叫）",
+ "sqlite3_cli": "/usr/bin/sqlite3 3.51.0",
+ "db": "data/events.db",
+ "db_content_sha256": "e23217bc25d644f8e7e81b34ba7bf6e68daf13ce6b19e86532a89eb55bb45ddb",
+ "outputs": [
+  {
+   "name": "cite_themes.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/trace.py cite artifacts/themes.md --csv data/feedback/deid/batch1.csv",
+   "output_sha256": "6217a97af85e0198c820e15d7dd660b2d5f60b7017733af424156714d9bc3c9d"
+  },
+  {
+   "name": "cite_insights.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/trace.py cite artifacts/insights.md --csv data/feedback/deid/batch1.csv",
+   "output_sha256": "e6adbac68b6a3c48abb963a86cd0f220aae1e355d7ed64fbf2d99d297d3bb3ef"
+  },
+  {
+   "name": "chain.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/trace.py chain",
+   "output_sha256": "2e1c3320a9e8c0ba106a490d3866cb0b6885591b4171efa9007fe37f7186cc13"
+  },
+  {
+   "name": "metrics.txt",
+   "kind": "cmd",
+   "input": null,
+   "input_sha256": null,
+   "command": "uv run python scripts/trace.py metrics",
+   "output_sha256": "7f7ce147e7b0123fa3e22a14a827e20346bcc75876a6052ec9a4d17b142ddc1e"
+  }
+ ],
+ "reproduce": "uv run python scripts/freeze_sql.py --run ch34_upstream --check '--cmd=cite_themes=uv run python scripts/trace.py cite artifacts/themes.md --csv data/feedback/deid/batch1.csv' '--cmd=cite_insights=uv run python scripts/trace.py cite artifacts/insights.md --csv data/feedback/deid/batch1.csv' '--cmd=chain=uv run python scripts/trace.py chain' '--cmd=metrics=uv run python scripts/trace.py metrics'",
+ "note": "Ch 34：寫一頁案例之前，先確認編號鏈上游的檢查全綠（pm-case-study 的規則：上游全綠才引用）。確定性腳本的輸出，沒有模型呼叫。cite（themes、insights）、chain、metrics 四支；案例的 EV 可以指到這裡的 cite_insights.txt。"
+}

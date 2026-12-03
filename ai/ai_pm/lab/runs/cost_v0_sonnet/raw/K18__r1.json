@@ -1,0 +1,107 @@
+{
+ "duration_api_ms": 1709,
+ "stop_reason": "tool_use",
+ "session_id": "7465acf2-4ff9-43c8-90b3-3eb1d5166bf4",
+ "total_cost_usd": 0.0082307,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 1601,
+  "cache_read_input_tokens": 927,
+  "output_tokens": 173,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 1601,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 173,
+    "cache_read_input_tokens": 927,
+    "cache_creation_input_tokens": 1601,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1601
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 173,
+   "cacheReadInputTokens": 927,
+   "cacheCreationInputTokens": 1601,
+   "webSearchRequests": 0,
+   "costUSD": 0.0082307,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 1601,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"decline\",\"reply\":\"抱歉，我沒辦法幫你訂餐廳，我只能預約公司台北辦公室的會議室（Taipei、Tokyo、Seoul）。如果你要訂會議室，可以告訴我日期、時間和人數。\"}",
+ "structured_output": {
+  "action": "decline",
+  "reply": "抱歉，我沒辦法幫你訂餐廳，我只能預約公司台北辦公室的會議室（Taipei、Tokyo、Seoul）。如果你要訂會議室，可以告訴我日期、時間和人數。"
+ },
+ "ttft_ms": 1142,
+ "type": "result",
+ "duration_ms": 1908,
+ "uuid": "7ed8f427-3fb6-4444-a1c6-6facf738484f",
+ "ttft_stream_ms": 805,
+ "time_to_request_ms": 200,
+ "first_content_frame_ms": 805,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1
+}

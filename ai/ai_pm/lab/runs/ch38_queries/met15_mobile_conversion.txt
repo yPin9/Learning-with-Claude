@@ -1,0 +1,5 @@
+period    arm        numerator  denominator  value  web_value
+--------  ---------  ---------  -----------  -----  ---------
+baseline  all        1480       2882         51.4   67.6     
+pilot     control    226        459          49.2   70.0     
+pilot     treatment  194        313          62.0   71.9     

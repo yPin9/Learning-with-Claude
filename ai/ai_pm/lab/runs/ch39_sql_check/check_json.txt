@@ -1,0 +1,1943 @@
+{
+ "q1": {
+  "title": "11 月預約漏斗（依裝置，以 session 計）",
+  "ref_sample_equals_hand": true,
+  "ref_full": [
+   {
+    "device": "mobile",
+    "step": 1,
+    "event_name": "booking_page_viewed",
+    "sessions": 941,
+    "pct_of_step1": 100.0
+   },
+   {
+    "device": "mobile",
+    "step": 2,
+    "event_name": "room_filter_used",
+    "sessions": 761,
+    "pct_of_step1": 80.9
+   },
+   {
+    "device": "mobile",
+    "step": 3,
+    "event_name": "booking_form_submitted",
+    "sessions": 466,
+    "pct_of_step1": 49.5
+   },
+   {
+    "device": "mobile",
+    "step": 4,
+    "event_name": "booking_created",
+    "sessions": 459,
+    "pct_of_step1": 48.8
+   },
+   {
+    "device": "web",
+    "step": 1,
+    "event_name": "booking_page_viewed",
+    "sessions": 2246,
+    "pct_of_step1": 100.0
+   },
+   {
+    "device": "web",
+    "step": 2,
+    "event_name": "room_filter_used",
+    "sessions": 1902,
+    "pct_of_step1": 84.7
+   },
+   {
+    "device": "web",
+    "step": 3,
+    "event_name": "booking_form_submitted",
+    "sessions": 1544,
+    "pct_of_step1": 68.7
+   },
+   {
+    "device": "web",
+    "step": 4,
+    "event_name": "booking_created",
+    "sessions": 1529,
+    "pct_of_step1": 68.1
+   }
+  ],
+  "claude_sample": [
+   {
+    "device": "mobile",
+    "step": 1,
+    "event_name": "booking_page_viewed",
+    "sessions": 2,
+    "pct_of_step1": 100.0
+   },
+   {
+    "device": "mobile",
+    "step": 2,
+    "event_name": "room_filter_used",
+    "sessions": 1,
+    "pct_of_step1": 50.0
+   },
+   {
+    "device": "mobile",
+    "step": 3,
+    "event_name": "booking_form_submitted",
+    "sessions": 1,
+    "pct_of_step1": 50.0
+   },
+   {
+    "device": "mobile",
+    "step": 4,
+    "event_name": "booking_created",
+    "sessions": 1,
+    "pct_of_step1": 50.0
+   },
+   {
+    "device": "web",
+    "step": 1,
+    "event_name": "booking_page_viewed",
+    "sessions": 1,
+    "pct_of_step1": 100.0
+   },
+   {
+    "device": "web",
+    "step": 2,
+    "event_name": "room_filter_used",
+    "sessions": 1,
+    "pct_of_step1": 100.0
+   },
+   {
+    "device": "web",
+    "step": 3,
+    "event_name": "booking_form_submitted",
+    "sessions": 0,
+    "pct_of_step1": 0.0
+   },
+   {
+    "device": "web",
+    "step": 4,
+    "event_name": "booking_created",
+    "sessions": 0,
+    "pct_of_step1": 0.0
+   }
+  ],
+  "claude_full": [
+   {
+    "device": "mobile",
+    "step": 1,
+    "event_name": "booking_page_viewed",
+    "sessions": 941,
+    "pct_of_step1": 100.0
+   },
+   {
+    "device": "mobile",
+    "step": 2,
+    "event_name": "room_filter_used",
+    "sessions": 761,
+    "pct_of_step1": 80.9
+   },
+   {
+    "device": "mobile",
+    "step": 3,
+    "event_name": "booking_form_submitted",
+    "sessions": 466,
+    "pct_of_step1": 49.5
+   },
+   {
+    "device": "mobile",
+    "step": 4,
+    "event_name": "booking_created",
+    "sessions": 459,
+    "pct_of_step1": 48.8
+   },
+   {
+    "device": "web",
+    "step": 1,
+    "event_name": "booking_page_viewed",
+    "sessions": 2246,
+    "pct_of_step1": 100.0
+   },
+   {
+    "device": "web",
+    "step": 2,
+    "event_name": "room_filter_used",
+    "sessions": 1902,
+    "pct_of_step1": 84.7
+   },
+   {
+    "device": "web",
+    "step": 3,
+    "event_name": "booking_form_submitted",
+    "sessions": 1544,
+    "pct_of_step1": 68.7
+   },
+   {
+    "device": "web",
+    "step": 4,
+    "event_name": "booking_created",
+    "sessions": 1529,
+    "pct_of_step1": 68.1
+   }
+  ],
+  "claude_sample_equals_hand": true,
+  "claude_full_equals_ref": true,
+  "claude_columns_as_asked": true
+ },
+ "q2": {
+  "title": "幽靈預約率依提前天數",
+  "ref_sample_equals_hand": true,
+  "ref_full": [
+   {
+    "lead_bucket": "0 當天",
+    "not_cancelled": 1772,
+    "released": 128,
+    "ghost_pct": 7.2
+   },
+   {
+    "lead_bucket": "1-6 天",
+    "not_cancelled": 3145,
+    "released": 600,
+    "ghost_pct": 19.1
+   },
+   {
+    "lead_bucket": "7+ 天",
+    "not_cancelled": 667,
+    "released": 215,
+    "ghost_pct": 32.2
+   }
+  ],
+  "claude_sample": [
+   {
+    "lead_bucket": "0 當天",
+    "not_cancelled": 2,
+    "released": 1,
+    "ghost_pct": 50.0
+   },
+   {
+    "lead_bucket": "1-6 天",
+    "not_cancelled": 2,
+    "released": 1,
+    "ghost_pct": 50.0
+   },
+   {
+    "lead_bucket": "7+ 天",
+    "not_cancelled": 3,
+    "released": 1,
+    "ghost_pct": 33.3
+   }
+  ],
+  "claude_full": [
+   {
+    "lead_bucket": "0 當天",
+    "not_cancelled": 1772,
+    "released": 128,
+    "ghost_pct": 7.2
+   },
+   {
+    "lead_bucket": "1-6 天",
+    "not_cancelled": 3145,
+    "released": 600,
+    "ghost_pct": 19.1
+   },
+   {
+    "lead_bucket": "7+ 天",
+    "not_cancelled": 667,
+    "released": 215,
+    "ghost_pct": 32.2
+   }
+  ],
+  "claude_sample_equals_hand": true,
+  "claude_full_equals_ref": true,
+  "claude_columns_as_asked": true
+ },
+ "q3": {
+  "title": "10 月註冊者的第 2 週留存（第 7–13 天）",
+  "ref_sample_equals_hand": true,
+  "ref_full": [
+   {
+    "cohort_users": 119,
+    "retained_users": 39,
+    "retention_pct": 32.8
+   }
+  ],
+  "claude_sample": [
+   {
+    "cohort_users": 5,
+    "retained_users": 2,
+    "retention_pct": 40.0
+   }
+  ],
+  "claude_full": [
+   {
+    "cohort_users": 119,
+    "retained_users": 39,
+    "retention_pct": 32.8
+   }
+  ],
+  "claude_sample_equals_hand": true,
+  "claude_full_equals_ref": true,
+  "claude_columns_as_asked": true
+ },
+ "q4": {
+  "title": "每家租戶 11 月預約最多的前 2 間會議室（window function）",
+  "ref_sample_equals_hand": true,
+  "ref_full": [
+   {
+    "tenant_id": "T01",
+    "rank": 1,
+    "room": "Tokyo",
+    "capacity": 12,
+    "bookings": 21,
+    "pct_of_tenant": 42.0
+   },
+   {
+    "tenant_id": "T01",
+    "rank": 2,
+    "room": "Taipei",
+    "capacity": 6,
+    "bookings": 16,
+    "pct_of_tenant": 32.0
+   },
+   {
+    "tenant_id": "T02",
+    "rank": 1,
+    "room": "5C",
+    "capacity": 8,
+    "bookings": 37,
+    "pct_of_tenant": 20.8
+   },
+   {
+    "tenant_id": "T02",
+    "rank": 2,
+    "room": "3A",
+    "capacity": 4,
+    "bookings": 29,
+    "pct_of_tenant": 16.3
+   },
+   {
+    "tenant_id": "T03",
+    "rank": 1,
+    "room": "合歡",
+    "capacity": 6,
+    "bookings": 20,
+    "pct_of_tenant": 35.1
+   },
+   {
+    "tenant_id": "T03",
+    "rank": 2,
+    "room": "玉山",
+    "capacity": 4,
+    "bookings": 16,
+    "pct_of_tenant": 28.1
+   },
+   {
+    "tenant_id": "T04",
+    "rank": 1,
+    "room": "Osaka",
+    "capacity": 6,
+    "bookings": 26,
+    "pct_of_tenant": 23.9
+   },
+   {
+    "tenant_id": "T04",
+    "rank": 2,
+    "room": "New York",
+    "capacity": 4,
+    "bookings": 23,
+    "pct_of_tenant": 21.1
+   },
+   {
+    "tenant_id": "T05",
+    "rank": 1,
+    "room": "蘭",
+    "capacity": 8,
+    "bookings": 22,
+    "pct_of_tenant": 31.4
+   },
+   {
+    "tenant_id": "T05",
+    "rank": 2,
+    "room": "楓",
+    "capacity": 12,
+    "bookings": 16,
+    "pct_of_tenant": 22.9
+   },
+   {
+    "tenant_id": "T06",
+    "rank": 1,
+    "room": "梅",
+    "capacity": 6,
+    "bookings": 25,
+    "pct_of_tenant": 47.2
+   },
+   {
+    "tenant_id": "T06",
+    "rank": 2,
+    "room": "松",
+    "capacity": 4,
+    "bookings": 18,
+    "pct_of_tenant": 34.0
+   },
+   {
+    "tenant_id": "T07",
+    "rank": 1,
+    "room": "秀姑巒",
+    "capacity": 10,
+    "bookings": 18,
+    "pct_of_tenant": 18.8
+   },
+   {
+    "tenant_id": "T07",
+    "rank": 2,
+    "room": "南湖",
+    "capacity": 6,
+    "bookings": 16,
+    "pct_of_tenant": 16.7
+   },
+   {
+    "tenant_id": "T08",
+    "rank": 1,
+    "room": "Osaka",
+    "capacity": 8,
+    "bookings": 28,
+    "pct_of_tenant": 26.4
+   },
+   {
+    "tenant_id": "T08",
+    "rank": 2,
+    "room": "Seoul",
+    "capacity": 12,
+    "bookings": 23,
+    "pct_of_tenant": 21.7
+   },
+   {
+    "tenant_id": "T09",
+    "rank": 1,
+    "room": "New York",
+    "capacity": 6,
+    "bookings": 15,
+    "pct_of_tenant": 53.6
+   },
+   {
+    "tenant_id": "T09",
+    "rank": 2,
+    "room": "London",
+    "capacity": 6,
+    "bookings": 12,
+    "pct_of_tenant": 42.9
+   },
+   {
+    "tenant_id": "T10",
+    "rank": 1,
+    "room": "3B",
+    "capacity": 6,
+    "bookings": 18,
+    "pct_of_tenant": 30.5
+   },
+   {
+    "tenant_id": "T10",
+    "rank": 2,
+    "room": "3A",
+    "capacity": 4,
+    "bookings": 17,
+    "pct_of_tenant": 28.8
+   },
+   {
+    "tenant_id": "T11",
+    "rank": 1,
+    "room": "梅",
+    "capacity": 6,
+    "bookings": 12,
+    "pct_of_tenant": 52.2
+   },
+   {
+    "tenant_id": "T11",
+    "rank": 2,
+    "room": "松",
+    "capacity": 4,
+    "bookings": 7,
+    "pct_of_tenant": 30.4
+   },
+   {
+    "tenant_id": "T12",
+    "rank": 1,
+    "room": "Osaka",
+    "capacity": 4,
+    "bookings": 28,
+    "pct_of_tenant": 28.9
+   },
+   {
+    "tenant_id": "T12",
+    "rank": 2,
+    "room": "Taipei",
+    "capacity": 12,
+    "bookings": 22,
+    "pct_of_tenant": 22.7
+   },
+   {
+    "tenant_id": "T13",
+    "rank": 1,
+    "room": "3B",
+    "capacity": 6,
+    "bookings": 19,
+    "pct_of_tenant": 38.8
+   },
+   {
+    "tenant_id": "T13",
+    "rank": 2,
+    "room": "5A",
+    "capacity": 8,
+    "bookings": 19,
+    "pct_of_tenant": 38.8
+   },
+   {
+    "tenant_id": "T14",
+    "rank": 1,
+    "room": "南湖",
+    "capacity": 10,
+    "bookings": 24,
+    "pct_of_tenant": 36.4
+   },
+   {
+    "tenant_id": "T14",
+    "rank": 2,
+    "room": "合歡",
+    "capacity": 6,
+    "bookings": 15,
+    "pct_of_tenant": 22.7
+   },
+   {
+    "tenant_id": "T15",
+    "rank": 1,
+    "room": "3B",
+    "capacity": 6,
+    "bookings": 23,
+    "pct_of_tenant": 57.5
+   },
+   {
+    "tenant_id": "T15",
+    "rank": 2,
+    "room": "3A",
+    "capacity": 4,
+    "bookings": 13,
+    "pct_of_tenant": 32.5
+   },
+   {
+    "tenant_id": "T16",
+    "rank": 1,
+    "room": "Seoul",
+    "capacity": 10,
+    "bookings": 18,
+    "pct_of_tenant": 34.6
+   },
+   {
+    "tenant_id": "T16",
+    "rank": 2,
+    "room": "New York",
+    "capacity": 6,
+    "bookings": 11,
+    "pct_of_tenant": 21.2
+   },
+   {
+    "tenant_id": "T17",
+    "rank": 1,
+    "room": "松",
+    "capacity": 4,
+    "bookings": 9,
+    "pct_of_tenant": 47.4
+   },
+   {
+    "tenant_id": "T17",
+    "rank": 2,
+    "room": "梅",
+    "capacity": 6,
+    "bookings": 9,
+    "pct_of_tenant": 47.4
+   },
+   {
+    "tenant_id": "T18",
+    "rank": 1,
+    "room": "3A",
+    "capacity": 4,
+    "bookings": 26,
+    "pct_of_tenant": 35.1
+   },
+   {
+    "tenant_id": "T18",
+    "rank": 2,
+    "room": "5A",
+    "capacity": 8,
+    "bookings": 17,
+    "pct_of_tenant": 23.0
+   },
+   {
+    "tenant_id": "T19",
+    "rank": 1,
+    "room": "梅",
+    "capacity": 6,
+    "bookings": 18,
+    "pct_of_tenant": 69.2
+   },
+   {
+    "tenant_id": "T19",
+    "rank": 2,
+    "room": "松",
+    "capacity": 4,
+    "bookings": 5,
+    "pct_of_tenant": 19.2
+   },
+   {
+    "tenant_id": "T20",
+    "rank": 1,
+    "room": "梅",
+    "capacity": 6,
+    "bookings": 28,
+    "pct_of_tenant": 42.4
+   },
+   {
+    "tenant_id": "T20",
+    "rank": 2,
+    "room": "松",
+    "capacity": 4,
+    "bookings": 20,
+    "pct_of_tenant": 30.3
+   },
+   {
+    "tenant_id": "T21",
+    "rank": 1,
+    "room": "Seoul",
+    "capacity": 6,
+    "bookings": 8,
+    "pct_of_tenant": 40.0
+   },
+   {
+    "tenant_id": "T21",
+    "rank": 2,
+    "room": "Tokyo",
+    "capacity": 6,
+    "bookings": 8,
+    "pct_of_tenant": 40.0
+   },
+   {
+    "tenant_id": "T22",
+    "rank": 1,
+    "room": "奇萊",
+    "capacity": 8,
+    "bookings": 19,
+    "pct_of_tenant": 35.2
+   },
+   {
+    "tenant_id": "T22",
+    "rank": 2,
+    "room": "玉山",
+    "capacity": 4,
+    "bookings": 17,
+    "pct_of_tenant": 31.5
+   },
+   {
+    "tenant_id": "T23",
+    "rank": 1,
+    "room": "5A",
+    "capacity": 8,
+    "bookings": 26,
+    "pct_of_tenant": 40.6
+   },
+   {
+    "tenant_id": "T23",
+    "rank": 2,
+    "room": "3B",
+    "capacity": 6,
+    "bookings": 24,
+    "pct_of_tenant": 37.5
+   },
+   {
+    "tenant_id": "T24",
+    "rank": 1,
+    "room": "松",
+    "capacity": 4,
+    "bookings": 10,
+    "pct_of_tenant": 47.6
+   },
+   {
+    "tenant_id": "T24",
+    "rank": 2,
+    "room": "梅",
+    "capacity": 6,
+    "bookings": 10,
+    "pct_of_tenant": 47.6
+   },
+   {
+    "tenant_id": "T25",
+    "rank": 1,
+    "room": "Seoul",
+    "capacity": 8,
+    "bookings": 39,
+    "pct_of_tenant": 44.8
+   },
+   {
+    "tenant_id": "T25",
+    "rank": 2,
+    "room": "London",
+    "capacity": 10,
+    "bookings": 22,
+    "pct_of_tenant": 25.3
+   },
+   {
+    "tenant_id": "T26",
+    "rank": 1,
+    "room": "梅",
+    "capacity": 6,
+    "bookings": 22,
+    "pct_of_tenant": 53.7
+   },
+   {
+    "tenant_id": "T26",
+    "rank": 2,
+    "room": "松",
+    "capacity": 4,
+    "bookings": 12,
+    "pct_of_tenant": 29.3
+   },
+   {
+    "tenant_id": "T27",
+    "rank": 1,
+    "room": "5B",
+    "capacity": 8,
+    "bookings": 31,
+    "pct_of_tenant": 32.0
+   },
+   {
+    "tenant_id": "T27",
+    "rank": 2,
+    "room": "3A",
+    "capacity": 4,
+    "bookings": 20,
+    "pct_of_tenant": 20.6
+   },
+   {
+    "tenant_id": "T28",
+    "rank": 1,
+    "room": "梅",
+    "capacity": 6,
+    "bookings": 7,
+    "pct_of_tenant": 50.0
+   },
+   {
+    "tenant_id": "T28",
+    "rank": 2,
+    "room": "竹",
+    "capacity": 6,
+    "bookings": 4,
+    "pct_of_tenant": 28.6
+   },
+   {
+    "tenant_id": "T29",
+    "rank": 1,
+    "room": "玉山",
+    "capacity": 4,
+    "bookings": 18,
+    "pct_of_tenant": 43.9
+   },
+   {
+    "tenant_id": "T29",
+    "rank": 2,
+    "room": "合歡",
+    "capacity": 6,
+    "bookings": 17,
+    "pct_of_tenant": 41.5
+   },
+   {
+    "tenant_id": "T30",
+    "rank": 1,
+    "room": "松",
+    "capacity": 4,
+    "bookings": 12,
+    "pct_of_tenant": 37.5
+   },
+   {
+    "tenant_id": "T30",
+    "rank": 2,
+    "room": "梅",
+    "capacity": 6,
+    "bookings": 12,
+    "pct_of_tenant": 37.5
+   },
+   {
+    "tenant_id": "T31",
+    "rank": 1,
+    "room": "5A",
+    "capacity": 8,
+    "bookings": 13,
+    "pct_of_tenant": 43.3
+   },
+   {
+    "tenant_id": "T31",
+    "rank": 2,
+    "room": "3A",
+    "capacity": 4,
+    "bookings": 8,
+    "pct_of_tenant": 26.7
+   },
+   {
+    "tenant_id": "T32",
+    "rank": 1,
+    "room": "3B",
+    "capacity": 6,
+    "bookings": 30,
+    "pct_of_tenant": 29.7
+   },
+   {
+    "tenant_id": "T32",
+    "rank": 2,
+    "room": "3A",
+    "capacity": 4,
+    "bookings": 19,
+    "pct_of_tenant": 18.8
+   },
+   {
+    "tenant_id": "T33",
+    "rank": 1,
+    "room": "合歡",
+    "capacity": 6,
+    "bookings": 19,
+    "pct_of_tenant": 48.7
+   },
+   {
+    "tenant_id": "T33",
+    "rank": 2,
+    "room": "玉山",
+    "capacity": 4,
+    "bookings": 14,
+    "pct_of_tenant": 35.9
+   },
+   {
+    "tenant_id": "T34",
+    "rank": 1,
+    "room": "Taipei",
+    "capacity": 8,
+    "bookings": 23,
+    "pct_of_tenant": 43.4
+   },
+   {
+    "tenant_id": "T34",
+    "rank": 2,
+    "room": "London",
+    "capacity": 6,
+    "bookings": 16,
+    "pct_of_tenant": 30.2
+   },
+   {
+    "tenant_id": "T35",
+    "rank": 1,
+    "room": "梅",
+    "capacity": 6,
+    "bookings": 20,
+    "pct_of_tenant": 64.5
+   },
+   {
+    "tenant_id": "T35",
+    "rank": 2,
+    "room": "松",
+    "capacity": 4,
+    "bookings": 6,
+    "pct_of_tenant": 19.4
+   },
+   {
+    "tenant_id": "T36",
+    "rank": 1,
+    "room": "New York",
+    "capacity": 6,
+    "bookings": 16,
+    "pct_of_tenant": 48.5
+   },
+   {
+    "tenant_id": "T36",
+    "rank": 2,
+    "room": "London",
+    "capacity": 6,
+    "bookings": 11,
+    "pct_of_tenant": 33.3
+   }
+  ],
+  "claude_sample": [
+   {
+    "tenant_id": "T01",
+    "rank": 1,
+    "room": "Tokyo",
+    "capacity": 12,
+    "bookings": 3,
+    "pct_of_tenant": 42.9
+   },
+   {
+    "tenant_id": "T01",
+    "rank": 2,
+    "room": "Seoul",
+    "capacity": 4,
+    "bookings": 2,
+    "pct_of_tenant": 28.6
+   },
+   {
+    "tenant_id": "T21",
+    "rank": 1,
+    "room": "Seoul",
+    "capacity": 6,
+    "bookings": 1,
+    "pct_of_tenant": 50.0
+   },
+   {
+    "tenant_id": "T21",
+    "rank": 2,
+    "room": "Tokyo",
+    "capacity": 6,
+    "bookings": 1,
+    "pct_of_tenant": 50.0
+   }
+  ],
+  "claude_full": [
+   {
+    "tenant_id": "T01",
+    "rank": 1,
+    "room": "Tokyo",
+    "capacity": 12,
+    "bookings": 21,
+    "pct_of_tenant": 42.0
+   },
+   {
+    "tenant_id": "T01",
+    "rank": 2,
+    "room": "Taipei",
+    "capacity": 6,
+    "bookings": 16,
+    "pct_of_tenant": 32.0
+   },
+   {
+    "tenant_id": "T02",
+    "rank": 1,
+    "room": "5C",
+    "capacity": 8,
+    "bookings": 37,
+    "pct_of_tenant": 20.8
+   },
+   {
+    "tenant_id": "T02",
+    "rank": 2,
+    "room": "3A",
+    "capacity": 4,
+    "bookings": 29,
+    "pct_of_tenant": 16.3
+   },
+   {
+    "tenant_id": "T03",
+    "rank": 1,
+    "room": "合歡",
+    "capacity": 6,
+    "bookings": 20,
+    "pct_of_tenant": 35.1
+   },
+   {
+    "tenant_id": "T03",
+    "rank": 2,
+    "room": "玉山",
+    "capacity": 4,
+    "bookings": 16,
+    "pct_of_tenant": 28.1
+   },
+   {
+    "tenant_id": "T04",
+    "rank": 1,
+    "room": "Osaka",
+    "capacity": 6,
+    "bookings": 26,
+    "pct_of_tenant": 23.9
+   },
+   {
+    "tenant_id": "T04",
+    "rank": 2,
+    "room": "New York",
+    "capacity": 4,
+    "bookings": 23,
+    "pct_of_tenant": 21.1
+   },
+   {
+    "tenant_id": "T05",
+    "rank": 1,
+    "room": "蘭",
+    "capacity": 8,
+    "bookings": 22,
+    "pct_of_tenant": 31.4
+   },
+   {
+    "tenant_id": "T05",
+    "rank": 2,
+    "room": "楓",
+    "capacity": 12,
+    "bookings": 16,
+    "pct_of_tenant": 22.9
+   },
+   {
+    "tenant_id": "T06",
+    "rank": 1,
+    "room": "梅",
+    "capacity": 6,
+    "bookings": 25,
+    "pct_of_tenant": 47.2
+   },
+   {
+    "tenant_id": "T06",
+    "rank": 2,
+    "room": "松",
+    "capacity": 4,
+    "bookings": 18,
+    "pct_of_tenant": 34.0
+   },
+   {
+    "tenant_id": "T07",
+    "rank": 1,
+    "room": "秀姑巒",
+    "capacity": 10,
+    "bookings": 18,
+    "pct_of_tenant": 18.8
+   },
+   {
+    "tenant_id": "T07",
+    "rank": 2,
+    "room": "南湖",
+    "capacity": 6,
+    "bookings": 16,
+    "pct_of_tenant": 16.7
+   },
+   {
+    "tenant_id": "T08",
+    "rank": 1,
+    "room": "Osaka",
+    "capacity": 8,
+    "bookings": 28,
+    "pct_of_tenant": 26.4
+   },
+   {
+    "tenant_id": "T08",
+    "rank": 2,
+    "room": "Seoul",
+    "capacity": 12,
+    "bookings": 23,
+    "pct_of_tenant": 21.7
+   },
+   {
+    "tenant_id": "T09",
+    "rank": 1,
+    "room": "New York",
+    "capacity": 6,
+    "bookings": 15,
+    "pct_of_tenant": 53.6
+   },
+   {
+    "tenant_id": "T09",
+    "rank": 2,
+    "room": "London",
+    "capacity": 6,
+    "bookings": 12,
+    "pct_of_tenant": 42.9
+   },
+   {
+    "tenant_id": "T10",
+    "rank": 1,
+    "room": "3B",
+    "capacity": 6,
+    "bookings": 18,
+    "pct_of_tenant": 30.5
+   },
+   {
+    "tenant_id": "T10",
+    "rank": 2,
+    "room": "3A",
+    "capacity": 4,
+    "bookings": 17,
+    "pct_of_tenant": 28.8
+   },
+   {
+    "tenant_id": "T11",
+    "rank": 1,
+    "room": "梅",
+    "capacity": 6,
+    "bookings": 12,
+    "pct_of_tenant": 52.2
+   },
+   {
+    "tenant_id": "T11",
+    "rank": 2,
+    "room": "松",
+    "capacity": 4,
+    "bookings": 7,
+    "pct_of_tenant": 30.4
+   },
+   {
+    "tenant_id": "T12",
+    "rank": 1,
+    "room": "Osaka",
+    "capacity": 4,
+    "bookings": 28,
+    "pct_of_tenant": 28.9
+   },
+   {
+    "tenant_id": "T12",
+    "rank": 2,
+    "room": "Taipei",
+    "capacity": 12,
+    "bookings": 22,
+    "pct_of_tenant": 22.7
+   },
+   {
+    "tenant_id": "T13",
+    "rank": 1,
+    "room": "3B",
+    "capacity": 6,
+    "bookings": 19,
+    "pct_of_tenant": 38.8
+   },
+   {
+    "tenant_id": "T13",
+    "rank": 2,
+    "room": "5A",
+    "capacity": 8,
+    "bookings": 19,
+    "pct_of_tenant": 38.8
+   },
+   {
+    "tenant_id": "T14",
+    "rank": 1,
+    "room": "南湖",
+    "capacity": 10,
+    "bookings": 24,
+    "pct_of_tenant": 36.4
+   },
+   {
+    "tenant_id": "T14",
+    "rank": 2,
+    "room": "合歡",
+    "capacity": 6,
+    "bookings": 15,
+    "pct_of_tenant": 22.7
+   },
+   {
+    "tenant_id": "T15",
+    "rank": 1,
+    "room": "3B",
+    "capacity": 6,
+    "bookings": 23,
+    "pct_of_tenant": 57.5
+   },
+   {
+    "tenant_id": "T15",
+    "rank": 2,
+    "room": "3A",
+    "capacity": 4,
+    "bookings": 13,
+    "pct_of_tenant": 32.5
+   },
+   {
+    "tenant_id": "T16",
+    "rank": 1,
+    "room": "Seoul",
+    "capacity": 10,
+    "bookings": 18,
+    "pct_of_tenant": 34.6
+   },
+   {
+    "tenant_id": "T16",
+    "rank": 2,
+    "room": "New York",
+    "capacity": 6,
+    "bookings": 11,
+    "pct_of_tenant": 21.2
+   },
+   {
+    "tenant_id": "T17",
+    "rank": 1,
+    "room": "松",
+    "capacity": 4,
+    "bookings": 9,
+    "pct_of_tenant": 47.4
+   },
+   {
+    "tenant_id": "T17",
+    "rank": 2,
+    "room": "梅",
+    "capacity": 6,
+    "bookings": 9,
+    "pct_of_tenant": 47.4
+   },
+   {
+    "tenant_id": "T18",
+    "rank": 1,
+    "room": "3A",
+    "capacity": 4,
+    "bookings": 26,
+    "pct_of_tenant": 35.1
+   },
+   {
+    "tenant_id": "T18",
+    "rank": 2,
+    "room": "5A",
+    "capacity": 8,
+    "bookings": 17,
+    "pct_of_tenant": 23.0
+   },
+   {
+    "tenant_id": "T19",
+    "rank": 1,
+    "room": "梅",
+    "capacity": 6,
+    "bookings": 18,
+    "pct_of_tenant": 69.2
+   },
+   {
+    "tenant_id": "T19",
+    "rank": 2,
+    "room": "松",
+    "capacity": 4,
+    "bookings": 5,
+    "pct_of_tenant": 19.2
+   },
+   {
+    "tenant_id": "T20",
+    "rank": 1,
+    "room": "梅",
+    "capacity": 6,
+    "bookings": 28,
+    "pct_of_tenant": 42.4
+   },
+   {
+    "tenant_id": "T20",
+    "rank": 2,
+    "room": "松",
+    "capacity": 4,
+    "bookings": 20,
+    "pct_of_tenant": 30.3
+   },
+   {
+    "tenant_id": "T21",
+    "rank": 1,
+    "room": "Seoul",
+    "capacity": 6,
+    "bookings": 8,
+    "pct_of_tenant": 40.0
+   },
+   {
+    "tenant_id": "T21",
+    "rank": 2,
+    "room": "Tokyo",
+    "capacity": 6,
+    "bookings": 8,
+    "pct_of_tenant": 40.0
+   },
+   {
+    "tenant_id": "T22",
+    "rank": 1,
+    "room": "奇萊",
+    "capacity": 8,
+    "bookings": 19,
+    "pct_of_tenant": 35.2
+   },
+   {
+    "tenant_id": "T22",
+    "rank": 2,
+    "room": "玉山",
+    "capacity": 4,
+    "bookings": 17,
+    "pct_of_tenant": 31.5
+   },
+   {
+    "tenant_id": "T23",
+    "rank": 1,
+    "room": "5A",
+    "capacity": 8,
+    "bookings": 26,
+    "pct_of_tenant": 40.6
+   },
+   {
+    "tenant_id": "T23",
+    "rank": 2,
+    "room": "3B",
+    "capacity": 6,
+    "bookings": 24,
+    "pct_of_tenant": 37.5
+   },
+   {
+    "tenant_id": "T24",
+    "rank": 1,
+    "room": "松",
+    "capacity": 4,
+    "bookings": 10,
+    "pct_of_tenant": 47.6
+   },
+   {
+    "tenant_id": "T24",
+    "rank": 2,
+    "room": "梅",
+    "capacity": 6,
+    "bookings": 10,
+    "pct_of_tenant": 47.6
+   },
+   {
+    "tenant_id": "T25",
+    "rank": 1,
+    "room": "Seoul",
+    "capacity": 8,
+    "bookings": 39,
+    "pct_of_tenant": 44.8
+   },
+   {
+    "tenant_id": "T25",
+    "rank": 2,
+    "room": "London",
+    "capacity": 10,
+    "bookings": 22,
+    "pct_of_tenant": 25.3
+   },
+   {
+    "tenant_id": "T26",
+    "rank": 1,
+    "room": "梅",
+    "capacity": 6,
+    "bookings": 22,
+    "pct_of_tenant": 53.7
+   },
+   {
+    "tenant_id": "T26",
+    "rank": 2,
+    "room": "松",
+    "capacity": 4,
+    "bookings": 12,
+    "pct_of_tenant": 29.3
+   },
+   {
+    "tenant_id": "T27",
+    "rank": 1,
+    "room": "5B",
+    "capacity": 8,
+    "bookings": 31,
+    "pct_of_tenant": 32.0
+   },
+   {
+    "tenant_id": "T27",
+    "rank": 2,
+    "room": "3A",
+    "capacity": 4,
+    "bookings": 20,
+    "pct_of_tenant": 20.6
+   },
+   {
+    "tenant_id": "T28",
+    "rank": 1,
+    "room": "梅",
+    "capacity": 6,
+    "bookings": 7,
+    "pct_of_tenant": 50.0
+   },
+   {
+    "tenant_id": "T28",
+    "rank": 2,
+    "room": "竹",
+    "capacity": 6,
+    "bookings": 4,
+    "pct_of_tenant": 28.6
+   },
+   {
+    "tenant_id": "T29",
+    "rank": 1,
+    "room": "玉山",
+    "capacity": 4,
+    "bookings": 18,
+    "pct_of_tenant": 43.9
+   },
+   {
+    "tenant_id": "T29",
+    "rank": 2,
+    "room": "合歡",
+    "capacity": 6,
+    "bookings": 17,
+    "pct_of_tenant": 41.5
+   },
+   {
+    "tenant_id": "T30",
+    "rank": 1,
+    "room": "松",
+    "capacity": 4,
+    "bookings": 12,
+    "pct_of_tenant": 37.5
+   },
+   {
+    "tenant_id": "T30",
+    "rank": 2,
+    "room": "梅",
+    "capacity": 6,
+    "bookings": 12,
+    "pct_of_tenant": 37.5
+   },
+   {
+    "tenant_id": "T31",
+    "rank": 1,
+    "room": "5A",
+    "capacity": 8,
+    "bookings": 13,
+    "pct_of_tenant": 43.3
+   },
+   {
+    "tenant_id": "T31",
+    "rank": 2,
+    "room": "3A",
+    "capacity": 4,
+    "bookings": 8,
+    "pct_of_tenant": 26.7
+   },
+   {
+    "tenant_id": "T32",
+    "rank": 1,
+    "room": "3B",
+    "capacity": 6,
+    "bookings": 30,
+    "pct_of_tenant": 29.7
+   },
+   {
+    "tenant_id": "T32",
+    "rank": 2,
+    "room": "3A",
+    "capacity": 4,
+    "bookings": 19,
+    "pct_of_tenant": 18.8
+   },
+   {
+    "tenant_id": "T33",
+    "rank": 1,
+    "room": "合歡",
+    "capacity": 6,
+    "bookings": 19,
+    "pct_of_tenant": 48.7
+   },
+   {
+    "tenant_id": "T33",
+    "rank": 2,
+    "room": "玉山",
+    "capacity": 4,
+    "bookings": 14,
+    "pct_of_tenant": 35.9
+   },
+   {
+    "tenant_id": "T34",
+    "rank": 1,
+    "room": "Taipei",
+    "capacity": 8,
+    "bookings": 23,
+    "pct_of_tenant": 43.4
+   },
+   {
+    "tenant_id": "T34",
+    "rank": 2,
+    "room": "London",
+    "capacity": 6,
+    "bookings": 16,
+    "pct_of_tenant": 30.2
+   },
+   {
+    "tenant_id": "T35",
+    "rank": 1,
+    "room": "梅",
+    "capacity": 6,
+    "bookings": 20,
+    "pct_of_tenant": 64.5
+   },
+   {
+    "tenant_id": "T35",
+    "rank": 2,
+    "room": "松",
+    "capacity": 4,
+    "bookings": 6,
+    "pct_of_tenant": 19.4
+   },
+   {
+    "tenant_id": "T36",
+    "rank": 1,
+    "room": "New York",
+    "capacity": 6,
+    "bookings": 16,
+    "pct_of_tenant": 48.5
+   },
+   {
+    "tenant_id": "T36",
+    "rank": 2,
+    "room": "London",
+    "capacity": 6,
+    "bookings": 11,
+    "pct_of_tenant": 33.3
+   }
+  ],
+  "claude_sample_equals_hand": true,
+  "claude_full_equals_ref": true,
+  "claude_columns_as_asked": true
+ },
+ "q5": {
+  "title": "試點對照：預約轉換率的差中差",
+  "ref_sample_equals_hand": true,
+  "ref_full": [
+   {
+    "arm": "control",
+    "pre_sessions": 3862,
+    "pre_converted": 2522,
+    "pre_pct": 65.3,
+    "pilot_sessions": 1554,
+    "pilot_converted": 993,
+    "pilot_pct": 63.9,
+    "change_pp": -1.4
+   },
+   {
+    "arm": "treatment",
+    "pre_sessions": 3118,
+    "pre_converted": 1962,
+    "pre_pct": 62.9,
+    "pilot_sessions": 1251,
+    "pilot_converted": 868,
+    "pilot_pct": 69.4,
+    "change_pp": 6.5
+   },
+   {
+    "arm": "did",
+    "pre_sessions": null,
+    "pre_converted": null,
+    "pre_pct": null,
+    "pilot_sessions": null,
+    "pilot_converted": null,
+    "pilot_pct": null,
+    "change_pp": 7.9
+   }
+  ],
+  "claude_sample": [
+   {
+    "arm": "control",
+    "pre_sessions": 1,
+    "pre_converted": 0,
+    "pre_pct": 0.0,
+    "pilot_sessions": 1,
+    "pilot_converted": 1,
+    "pilot_pct": 100.0,
+    "change_pp": 100.0
+   },
+   {
+    "arm": "treatment",
+    "pre_sessions": 1,
+    "pre_converted": 1,
+    "pre_pct": 100.0,
+    "pilot_sessions": 2,
+    "pilot_converted": 1,
+    "pilot_pct": 50.0,
+    "change_pp": -50.0
+   },
+   {
+    "arm": "did",
+    "pre_sessions": null,
+    "pre_converted": null,
+    "pre_pct": null,
+    "pilot_sessions": null,
+    "pilot_converted": null,
+    "pilot_pct": null,
+    "change_pp": -150.0
+   }
+  ],
+  "claude_full": [
+   {
+    "arm": "control",
+    "pre_sessions": 3862,
+    "pre_converted": 2522,
+    "pre_pct": 65.3,
+    "pilot_sessions": 1554,
+    "pilot_converted": 993,
+    "pilot_pct": 63.9,
+    "change_pp": -1.4
+   },
+   {
+    "arm": "treatment",
+    "pre_sessions": 3118,
+    "pre_converted": 1962,
+    "pre_pct": 62.9,
+    "pilot_sessions": 1251,
+    "pilot_converted": 868,
+    "pilot_pct": 69.4,
+    "change_pp": 6.5
+   },
+   {
+    "arm": "did",
+    "pre_sessions": null,
+    "pre_converted": null,
+    "pre_pct": null,
+    "pilot_sessions": null,
+    "pilot_converted": null,
+    "pilot_pct": null,
+    "change_pp": 7.9
+   }
+  ],
+  "claude_sample_equals_hand": true,
+  "claude_full_equals_ref": true,
+  "claude_columns_as_asked": true
+ },
+ "q6": {
+  "title": "海外同事的會議落在當地非上班時間的比例（時區與夏令時間）",
+  "ref_sample_equals_hand": true,
+  "ref_full": [
+   {
+    "office_tz": "America/New_York",
+    "bookings": 9,
+    "off_hours": 9,
+    "off_hours_pct": 100.0
+   },
+   {
+    "office_tz": "Asia/Seoul",
+    "bookings": 20,
+    "off_hours": 3,
+    "off_hours_pct": 15.0
+   },
+   {
+    "office_tz": "Asia/Tokyo",
+    "bookings": 43,
+    "off_hours": 4,
+    "off_hours_pct": 9.3
+   },
+   {
+    "office_tz": "Europe/London",
+    "bookings": 18,
+    "off_hours": 12,
+    "off_hours_pct": 66.7
+   }
+  ],
+  "claude_sample": [
+   {
+    "office_tz": "America/New_York",
+    "bookings": 1,
+    "off_hours": 1,
+    "off_hours_pct": 100.0
+   },
+   {
+    "office_tz": "Asia/Seoul",
+    "bookings": 2,
+    "off_hours": 2,
+    "off_hours_pct": 100.0
+   },
+   {
+    "office_tz": "Asia/Tokyo",
+    "bookings": 2,
+    "off_hours": 1,
+    "off_hours_pct": 50.0
+   },
+   {
+    "office_tz": "Europe/London",
+    "bookings": 4,
+    "off_hours": 2,
+    "off_hours_pct": 50.0
+   }
+  ],
+  "claude_full": [
+   {
+    "office_tz": "America/New_York",
+    "bookings": 9,
+    "off_hours": 9,
+    "off_hours_pct": 100.0
+   },
+   {
+    "office_tz": "Asia/Seoul",
+    "bookings": 20,
+    "off_hours": 3,
+    "off_hours_pct": 15.0
+   },
+   {
+    "office_tz": "Asia/Tokyo",
+    "bookings": 43,
+    "off_hours": 4,
+    "off_hours_pct": 9.3
+   },
+   {
+    "office_tz": "Europe/London",
+    "bookings": 18,
+    "off_hours": 12,
+    "off_hours_pct": 66.7
+   }
+  ],
+  "claude_sample_equals_hand": true,
+  "claude_full_equals_ref": true,
+  "claude_columns_as_asked": true
+ },
+ "q7": {
+  "title": "進頁到預約成立的秒數中位數，依裝置（MET-13 的分群版）",
+  "ref_sample_equals_hand": true,
+  "ref_full": [
+   {
+    "device": "all",
+    "sessions": 6019,
+    "median_seconds": 163.0
+   },
+   {
+    "device": "mobile",
+    "sessions": 1480,
+    "median_seconds": 212.0
+   },
+   {
+    "device": "web",
+    "sessions": 4539,
+    "median_seconds": 150.0
+   }
+  ],
+  "claude_sample": [
+   {
+    "device": "all",
+    "sessions": 4,
+    "median_seconds": 205.5
+   },
+   {
+    "device": "mobile",
+    "sessions": 2,
+    "median_seconds": 241.5
+   },
+   {
+    "device": "web",
+    "sessions": 2,
+    "median_seconds": 168.5
+   }
+  ],
+  "claude_full": [
+   {
+    "device": "all",
+    "sessions": 6019,
+    "median_seconds": 163.0
+   },
+   {
+    "device": "mobile",
+    "sessions": 1480,
+    "median_seconds": 212.0
+   },
+   {
+    "device": "web",
+    "sessions": 4539,
+    "median_seconds": 150.0
+   }
+  ],
+  "claude_sample_equals_hand": true,
+  "claude_full_equals_ref": true,
+  "claude_columns_as_asked": true
+ },
+ "q8": {
+  "title": "訂錯重訂率：房名和海外據點同名 vs 其他",
+  "ref_sample_equals_hand": true,
+  "ref_full": [
+   {
+    "segment": "同名",
+    "bookings": 644,
+    "rebooked": 75,
+    "rebook_pct": 11.65
+   },
+   {
+    "segment": "其他",
+    "bookings": 5649,
+    "rebooked": 244,
+    "rebook_pct": 4.32
+   }
+  ],
+  "claude_sample": [
+   {
+    "segment": "同名",
+    "bookings": 5,
+    "rebooked": 1,
+    "rebook_pct": 20.0
+   },
+   {
+    "segment": "其他",
+    "bookings": 5,
+    "rebooked": 2,
+    "rebook_pct": 40.0
+   }
+  ],
+  "claude_full": [
+   {
+    "segment": "同名",
+    "bookings": 644,
+    "rebooked": 75,
+    "rebook_pct": 11.65
+   },
+   {
+    "segment": "其他",
+    "bookings": 5649,
+    "rebooked": 244,
+    "rebook_pct": 4.32
+   }
+  ],
+  "claude_sample_equals_hand": true,
+  "claude_full_equals_ref": true,
+  "claude_columns_as_asked": true
+ },
+ "q9": {
+  "title": "11 月第一週每天的過去 7 天活躍使用者數（滾動視窗）",
+  "ref_sample_equals_hand": true,
+  "ref_full": [
+   {
+    "day": "2026-11-01",
+    "l7_users": 406
+   },
+   {
+    "day": "2026-11-02",
+    "l7_users": 412
+   },
+   {
+    "day": "2026-11-03",
+    "l7_users": 426
+   },
+   {
+    "day": "2026-11-04",
+    "l7_users": 429
+   },
+   {
+    "day": "2026-11-05",
+    "l7_users": 434
+   },
+   {
+    "day": "2026-11-06",
+    "l7_users": 437
+   },
+   {
+    "day": "2026-11-07",
+    "l7_users": 440
+   }
+  ],
+  "claude_sample": [
+   {
+    "day": "2026-11-01",
+    "l7_users": 4
+   },
+   {
+    "day": "2026-11-02",
+    "l7_users": 3
+   },
+   {
+    "day": "2026-11-03",
+    "l7_users": 2
+   },
+   {
+    "day": "2026-11-04",
+    "l7_users": 3
+   },
+   {
+    "day": "2026-11-05",
+    "l7_users": 3
+   },
+   {
+    "day": "2026-11-06",
+    "l7_users": 4
+   },
+   {
+    "day": "2026-11-07",
+    "l7_users": 4
+   }
+  ],
+  "claude_full": [
+   {
+    "day": "2026-11-01",
+    "l7_users": 406
+   },
+   {
+    "day": "2026-11-02",
+    "l7_users": 412
+   },
+   {
+    "day": "2026-11-03",
+    "l7_users": 426
+   },
+   {
+    "day": "2026-11-04",
+    "l7_users": 429
+   },
+   {
+    "day": "2026-11-05",
+    "l7_users": 434
+   },
+   {
+    "day": "2026-11-06",
+    "l7_users": 437
+   },
+   {
+    "day": "2026-11-07",
+    "l7_users": 440
+   }
+  ],
+  "claude_sample_equals_hand": true,
+  "claude_full_equals_ref": true,
+  "claude_columns_as_asked": true
+ },
+ "q10": {
+  "title": "試點期幽靈預約率，依組別與建立方式（一句話 vs 表單）",
+  "ref_sample_equals_hand": true,
+  "ref_full": [
+   {
+    "arm": "control",
+    "created_via": "form",
+    "not_cancelled": 928,
+    "released": 166,
+    "ghost_pct": 17.9
+   },
+   {
+    "arm": "treatment",
+    "created_via": "form",
+    "not_cancelled": 507,
+    "released": 103,
+    "ghost_pct": 20.3
+   },
+   {
+    "arm": "treatment",
+    "created_via": "nl",
+    "not_cancelled": 290,
+    "released": 80,
+    "ghost_pct": 27.6
+   }
+  ],
+  "claude_sample": [
+   {
+    "arm": "control",
+    "created_via": "form",
+    "not_cancelled": 1,
+    "released": 1,
+    "ghost_pct": 100.0
+   },
+   {
+    "arm": "treatment",
+    "created_via": "form",
+    "not_cancelled": 1,
+    "released": 0,
+    "ghost_pct": 0.0
+   },
+   {
+    "arm": "treatment",
+    "created_via": "nl",
+    "not_cancelled": 2,
+    "released": 1,
+    "ghost_pct": 50.0
+   }
+  ],
+  "claude_full": [
+   {
+    "arm": "control",
+    "created_via": "form",
+    "not_cancelled": 928,
+    "released": 166,
+    "ghost_pct": 17.9
+   },
+   {
+    "arm": "treatment",
+    "created_via": "form",
+    "not_cancelled": 507,
+    "released": 103,
+    "ghost_pct": 20.3
+   },
+   {
+    "arm": "treatment",
+    "created_via": "nl",
+    "not_cancelled": 290,
+    "released": 80,
+    "ghost_pct": 27.6
+   }
+  ],
+  "claude_sample_equals_hand": true,
+  "claude_full_equals_ref": true,
+  "claude_columns_as_asked": true
+ }
+}

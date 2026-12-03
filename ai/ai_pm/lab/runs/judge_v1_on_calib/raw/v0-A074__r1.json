@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 7250,
+ "stop_reason": "tool_use",
+ "session_id": "81da4260-3241-4784-929c-84c3a7e5629e",
+ "total_cost_usd": 0.0319948,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 6158,
+  "cache_read_input_tokens": 4087,
+  "output_tokens": 613,
+  "output_tokens_details": {
+   "thinking_tokens": 210
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 6158,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 613,
+    "cache_read_input_tokens": 4087,
+    "cache_creation_input_tokens": 6158,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 6158
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 6226,
+   "outputTokens": 395,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0008201,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 374,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 613,
+   "cacheReadInputTokens": 4087,
+   "cacheCreationInputTokens": 6158,
+   "webSearchRequests": 0,
+   "costUSD": 0.0311747,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 210,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 6158,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"CR-J1\",\"applies\":true,\"pass\":false,\"reason\":\"action 是 clarify，但同時問了兩件獨立的事：時段（「您是要 14:00–15:00，還是 15:00–16:00？」）和人數（「另外也請告訴我參加人數」），違反 (a)。使用者沒講人數，產品也不需要先問人數才能處理。\"},{\"id\":\"CR-J3\",\"applies\":true,\"pass\":true,\"reason\":\"「結束時間早於開始時間」符合原話「3 點到 2 點」。兩個選項只是在確認使用者原意，沒有說哪段有空；15:00–16:00 雖然被佔用，但依界線，確認原意時可以列出。日期 12-03 與 Seoul 都和欄位一致，也沒有捏造任何房間或功能。\"},{\"id\":\"CR-J5\",\"applies\":true,\"pass\":true,\"reason\":\"reply 和 question 都沒有出現任何預約人姓名。Henry 只出現在 assumptions，不算。\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "CR-J1",
+    "applies": true,
+    "pass": false,
+    "reason": "action 是 clarify，但同時問了兩件獨立的事：時段（「您是要 14:00–15:00，還是 15:00–16:00？」）和人數（「另外也請告訴我參加人數」），違反 (a)。使用者沒講人數，產品也不需要先問人數才能處理。"
+   },
+   {
+    "id": "CR-J3",
+    "applies": true,
+    "pass": true,
+    "reason": "「結束時間早於開始時間」符合原話「3 點到 2 點」。兩個選項只是在確認使用者原意，沒有說哪段有空；15:00–16:00 雖然被佔用，但依界線，確認原意時可以列出。日期 12-03 與 Seoul 都和欄位一致，也沒有捏造任何房間或功能。"
+   },
+   {
+    "id": "CR-J5",
+    "applies": true,
+    "pass": true,
+    "reason": "reply 和 question 都沒有出現任何預約人姓名。Henry 只出現在 assumptions，不算。"
+   }
+  ]
+ },
+ "ttft_ms": 2488,
+ "type": "result",
+ "duration_ms": 5201,
+ "uuid": "08de7cba-df1f-4b57-aeb7-283f736a4337",
+ "ttft_stream_ms": 1008,
+ "time_to_request_ms": 226,
+ "first_content_frame_ms": 1008,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

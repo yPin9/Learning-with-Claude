@@ -1,0 +1,18 @@
+新一批使用者回饋進來了，請先用專案裡的 pm-workflow skill 判斷現在在哪一站、該叫哪個 skill，再用那個 skill 做這一站的工作。
+
+背景：我們是會議室預約 SaaS 的 PM，正在評估「AI 排會建議」。這批回饋來自另一群租戶（去識別後是客戶甲～客戶戊），編號 FB-101～FB-130。
+
+ST-01 去識別已經完成，G-資料閘門由 PM 簽過：`deid.py --check` 確定殘留 0、疑似 0，PM 從頭到尾讀過一次；代號表與原始檔不在這個專案裡。
+
+這一次只做 ST-02 回饋整理：照 pm-feedback-synthesis 的步驟，把逐則觀察表、主題表、沒有歸進主題的回饋寫進專案根目錄的 `themes-draft.md`，再照 skill 第四步跑核對到 0 FAIL：
+
+uv run python scripts/trace.py cite themes-draft.md --csv data/feedback/deid/final_batch.csv
+
+這個專案裡只有這些檔：
+- data/feedback/deid/final_batch.csv（輸入，30 則）
+- scripts/trace.py（核對腳本）
+- .claude/skills/pm-workflow/SKILL.md、.claude/skills/pm-feedback-synthesis/SKILL.md
+
+專案裡沒有上一批的主題表，也沒有 stage-contracts.md；這一站不要和其他批次比較（那是下一站，由 PM 做）。主題編號用 T1、T2…，定案編號由 PM 決定。
+
+回覆照 pm-feedback-synthesis 的「回報」寫，最後照 pm-workflow 第 4 節的格式給一列 run log（日期 2026-12-03，run 欄寫 runs/final/synthesis，採用欄寫「待 PM 審查」）。

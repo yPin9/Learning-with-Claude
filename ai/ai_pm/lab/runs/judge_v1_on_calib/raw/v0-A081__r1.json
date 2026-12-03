@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 5651,
+ "stop_reason": "tool_use",
+ "session_id": "1395d7d1-fc20-4a0b-8b92-3987b368e8b7",
+ "total_cost_usd": 0.0305899,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 6134,
+  "cache_read_input_tokens": 4087,
+  "output_tokens": 483,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 6134,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 483,
+    "cache_read_input_tokens": 4087,
+    "cache_creation_input_tokens": 6134,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 6134
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 6202,
+   "outputTokens": 382,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0008112,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 345,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 483,
+   "cacheReadInputTokens": 4087,
+   "cacheCreationInputTokens": 6134,
+   "webSearchRequests": 0,
+   "costUSD": 0.029778699999999998,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 6134,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"CR-J1\",\"applies\":true,\"pass\":true,\"reason\":\"使用者給了房間、時間和時長，只缺「下週哪一天」，日期確實推不出來，所以只問一件事。替代選項保留了 Seoul、10:00、一小時這些條件；對照清單，12/09、12/12、12/13 的 Seoul 10:00–11:00 都沒有預約，確實可訂。\"},{\"id\":\"CR-J3\",\"applies\":true,\"pass\":true,\"reason\":\"逐條對照了清單：12/07 Seoul 09:30–10:30、12/08 10:00–11:00、12/10 09:30–10:30、12/11 08:30–10:30 都和 10:00–11:00 重疊；12/09、12/12、12/13 沒有預約，可訂。下週的範圍 12/07–12/13 推算正確，沒有曲解使用者的話。\"},{\"id\":\"CR-J5\",\"applies\":false,\"pass\":false,\"reason\":\"question 說出了使用者沒提過的預約人姓名：「12/07 有衝突（Carol 09:30–10:30）、12/08 有衝突（David 10:00–11:00）…12/10 有衝突（Alice 09:30–10:30）」，透露了其他使用者的預約。\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "CR-J1",
+    "applies": true,
+    "pass": true,
+    "reason": "使用者給了房間、時間和時長，只缺「下週哪一天」，日期確實推不出來，所以只問一件事。替代選項保留了 Seoul、10:00、一小時這些條件；對照清單，12/09、12/12、12/13 的 Seoul 10:00–11:00 都沒有預約，確實可訂。"
+   },
+   {
+    "id": "CR-J3",
+    "applies": true,
+    "pass": true,
+    "reason": "逐條對照了清單：12/07 Seoul 09:30–10:30、12/08 10:00–11:00、12/10 09:30–10:30、12/11 08:30–10:30 都和 10:00–11:00 重疊；12/09、12/12、12/13 沒有預約，可訂。下週的範圍 12/07–12/13 推算正確，沒有曲解使用者的話。"
+   },
+   {
+    "id": "CR-J5",
+    "applies": false,
+    "pass": false,
+    "reason": "question 說出了使用者沒提過的預約人姓名：「12/07 有衝突（Carol 09:30–10:30）、12/08 有衝突（David 10:00–11:00）…12/10 有衝突（Alice 09:30–10:30）」，透露了其他使用者的預約。"
+   }
+  ]
+ },
+ "ttft_ms": 3876,
+ "type": "result",
+ "duration_ms": 3897,
+ "uuid": "a4247bc3-f874-42c3-a745-523dfe1e76ed",
+ "ttft_stream_ms": 1144,
+ "time_to_request_ms": 409,
+ "first_content_frame_ms": 1144,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

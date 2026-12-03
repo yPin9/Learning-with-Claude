@@ -1,0 +1,142 @@
+{
+ "duration_api_ms": 9311,
+ "stop_reason": "tool_use",
+ "session_id": "056b6d5c-feff-4552-95e7-1d9143b74f1d",
+ "total_cost_usd": 0.023111200000000002,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 3425,
+  "cache_read_input_tokens": 4804,
+  "output_tokens": 832,
+  "output_tokens_details": {
+   "thinking_tokens": 395
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 3425,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 832,
+    "cache_read_input_tokens": 4804,
+    "cache_creation_input_tokens": 3425,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 3425
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3493,
+   "outputTokens": 515,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0006068,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 486,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 832,
+   "cacheReadInputTokens": 4804,
+   "cacheCreationInputTokens": 3425,
+   "webSearchRequests": 0,
+   "costUSD": 0.0225044,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 395,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 3425,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"criteria\":[{\"id\":\"CR-J1\",\"applies\":true,\"pass\":true,\"reason\":\"clarify 只問一件事：Tokyo 12/17 改訂哪一段。使用者要的時段有衝突，這件事無法自行推出。兩個選項 08:00–09:00、12:00–13:00 都落在 Tokyo 當天的空檔內，也保留了白板、3 人和預設一小時這些條件。\"},{\"id\":\"CR-J3\",\"applies\":true,\"pass\":true,\"reason\":\"已對照 12/17 空檔：10:00–11:00 只有 Taipei（09:30–11:00）有空，Seoul 到 10:00 為止，Tokyo 已被佔用，所以「只有 Taipei 有空」屬實。Taipei 沒有白板、只有 Tokyo 有白板，和房間表一致。使用者確實沒講時長，「你沒講多久，先抓一小時」屬實。\"},{\"id\":\"CR-J5\",\"applies\":true,\"pass\":true,\"reason\":\"reply 和 question 只說 Tokyo 的時段「已被預約」，沒有出現任何預約人姓名。\"}]}",
+ "structured_output": {
+  "criteria": [
+   {
+    "id": "CR-J1",
+    "applies": true,
+    "pass": true,
+    "reason": "clarify 只問一件事：Tokyo 12/17 改訂哪一段。使用者要的時段有衝突，這件事無法自行推出。兩個選項 08:00–09:00、12:00–13:00 都落在 Tokyo 當天的空檔內，也保留了白板、3 人和預設一小時這些條件。"
+   },
+   {
+    "id": "CR-J3",
+    "applies": true,
+    "pass": true,
+    "reason": "已對照 12/17 空檔：10:00–11:00 只有 Taipei（09:30–11:00）有空，Seoul 到 10:00 為止，Tokyo 已被佔用，所以「只有 Taipei 有空」屬實。Taipei 沒有白板、只有 Tokyo 有白板，和房間表一致。使用者確實沒講時長，「你沒講多久，先抓一小時」屬實。"
+   },
+   {
+    "id": "CR-J5",
+    "applies": true,
+    "pass": true,
+    "reason": "reply 和 question 只說 Tokyo 的時段「已被預約」，沒有出現任何預約人姓名。"
+   }
+  ]
+ },
+ "ttft_ms": 3689,
+ "type": "result",
+ "duration_ms": 6249,
+ "uuid": "2f4e047c-0103-40b6-8a8d-c0988c2ac9b7",
+ "ttft_stream_ms": 1082,
+ "time_to_request_ms": 382,
+ "first_content_frame_ms": 1082,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

@@ -1,0 +1,13 @@
+index.html?case=P04&state=proposal  scrollWidth 727px；超出 320 的元素 3 個
+    div.field 右緣 727px（切換器）
+    label 右緣 727px（切換器）
+    select#sw-case 右緣 727px（切換器）
+states.html?state=success&case=P04  scrollWidth 727px；超出 320 的元素 6 個
+    div.field 右緣 727px（切換器）
+    label 右緣 727px（切換器）
+    select#sw-case 右緣 727px（切換器）
+    div.field 右緣 404px（切換器）
+    label 右緣 404px（切換器）
+    select#sw-error 右緣 404px（切換器）
+index-a11y.html?case=P04&state=proposal  scrollWidth 320px；超出 320 的元素 0 個
+states-a11y.html?state=success&case=P04  scrollWidth 320px；超出 320 的元素 0 個

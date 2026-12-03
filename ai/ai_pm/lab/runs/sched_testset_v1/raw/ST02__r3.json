@@ -1,0 +1,145 @@
+{
+ "duration_api_ms": 7437,
+ "stop_reason": "tool_use",
+ "session_id": "d3ee5959-0f5f-498f-a3c7-3191e244e8ad",
+ "total_cost_usd": 0.00107803,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 6993,
+  "output_tokens": 1296,
+  "output_tokens_details": {
+   "thinking_tokens": 709
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1296,
+    "cache_read_input_tokens": 6993,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 2461,
+   "outputTokens": 1524,
+   "cacheReadInputTokens": 6993,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.00107803,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 912,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-18\",\"start\":\"09:00\",\"end\":\"09:40\",\"room\":null,\"online\":true},{\"date\":\"2026-12-18\",\"start\":\"14:30\",\"end\":\"15:10\",\"room\":null,\"online\":true}],\"attendees\":[\"alice\",\"ken_sato\"],\"query\":{\"duration_min\":40,\"default_duration\":false,\"date_from\":\"2026-12-18\",\"date_to\":\"2026-12-18\",\"not_before\":null,\"not_after\":null,\"onsite\":1,\"needs\":[],\"hours_override\":[]},\"assumptions\":[\"會議時長 40 分鐘（使用者指定）\",\"12/18 為使用者指定日期，範圍內可行區段只有 12/18 這一天\",\"台北現場 1 人（alice），Ken 遠端在東京，線上會議不需要會議室\"],\"question\":\"\",\"reply\":\"12/18（五）有兩個可以跟佐藤健線上對進度 40 分鐘的時段：09:00–09:40（東京 10:00–10:40）或 14:30–15:10（東京 15:30–16:10）；因為只有你在台北現場，不需要會議室，會附線上連結。請選一個時段，我再幫你發邀請。\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-18",
+    "start": "09:00",
+    "end": "09:40",
+    "room": null,
+    "online": true
+   },
+   {
+    "date": "2026-12-18",
+    "start": "14:30",
+    "end": "15:10",
+    "room": null,
+    "online": true
+   }
+  ],
+  "attendees": [
+   "alice",
+   "ken_sato"
+  ],
+  "query": {
+   "duration_min": 40,
+   "default_duration": false,
+   "date_from": "2026-12-18",
+   "date_to": "2026-12-18",
+   "not_before": null,
+   "not_after": null,
+   "onsite": 1,
+   "needs": [],
+   "hours_override": []
+  },
+  "assumptions": [
+   "會議時長 40 分鐘（使用者指定）",
+   "12/18 為使用者指定日期，範圍內可行區段只有 12/18 這一天",
+   "台北現場 1 人（alice），Ken 遠端在東京，線上會議不需要會議室"
+  ],
+  "question": "",
+  "reply": "12/18（五）有兩個可以跟佐藤健線上對進度 40 分鐘的時段：09:00–09:40（東京 10:00–10:40）或 14:30–15:10（東京 15:30–16:10）；因為只有你在台北現場，不需要會議室，會附線上連結。請選一個時段，我再幫你發邀請。"
+ },
+ "ttft_ms": 4281,
+ "type": "result",
+ "duration_ms": 6256,
+ "uuid": "47470a1b-99f8-443b-8b89-08a4844dfe8f",
+ "ttft_stream_ms": 1142,
+ "time_to_request_ms": 231,
+ "first_content_frame_ms": 1142,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

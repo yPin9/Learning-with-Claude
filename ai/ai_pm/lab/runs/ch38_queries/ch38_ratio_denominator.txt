@@ -1,0 +1,9 @@
+variant                        numerator  denominator  pct 
+-----------------------------  ---------  -----------  ----
+A session（MET-15）            1480       2882         51.4
+B event                        1556       2882         54.0
+C user（手機訂成）             623        861          72.4
+D user_any（任何裝置訂成）     767        861          89.1
+E share（手機占訂成 session）  1480       6019         24.6
+F wrong（分子手機、分母全部）  1480       9599         15.4
+對照：桌機 session             4539       6717         67.6

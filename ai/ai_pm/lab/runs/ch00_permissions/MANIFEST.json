@@ -1,0 +1,7 @@
+{
+ "run": "runs/ch00_permissions",
+ "created": "2026-12-03",
+ "model": "claude-haiku-5-5",
+ "claude_cli": "2.1.333 (Claude Code)",
+ "n": 4
+}

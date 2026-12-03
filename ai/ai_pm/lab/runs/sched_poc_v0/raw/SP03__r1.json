@@ -1,0 +1,131 @@
+{
+ "duration_api_ms": 16210,
+ "stop_reason": "tool_use",
+ "session_id": "2a544918-bd10-4e92-8e5e-969eca5e171e",
+ "total_cost_usd": 0.00401254,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 7271,
+  "cache_read_input_tokens": 1334,
+  "output_tokens": 3110,
+  "output_tokens_details": {
+   "thinking_tokens": 2391
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 7271,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3110,
+    "cache_read_input_tokens": 1334,
+    "cache_creation_input_tokens": 7271,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 7271
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 7320,
+   "outputTokens": 3626,
+   "cacheReadInputTokens": 1334,
+   "cacheCreationInputTokens": 7271,
+   "webSearchRequests": 0,
+   "costUSD": 0.00401254,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 2885,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 7271,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"action\":\"suggest\",\"candidates\":[{\"date\":\"2026-12-10\",\"start\":\"16:00\",\"end\":\"17:00\",\"room\":\"Taipei\",\"online\":true}],\"attendees\":[\"alice\",\"bob\",\"ken_sato\",\"emma\"],\"assumptions\":[\"「下週」指 2026-12-07（一）至 12-11（五），以排會系統時鐘 2026-12-02（三）為準。\",\"只找 16:00–17:00 台北時間這一個時段，因為它是 Emma（倫敦 08:00–17:00）、佐藤健（東京 09:00–18:00）、Alice 和 Bob（台北 09:00–18:00）工作時間的唯一交集。\",\"Emma 與佐藤健為遠端與會，因此附線上會議連結；台北現場使用 Taipei 會議室（6 人，有螢幕）。\",\"Tokyo 會議室 12/10 15:30–17:30 已被預約，因此不選。\",\"12/07、12/08、12/09、12/11 在同一時段都有衝突，因此不列為候選。\"],\"question\":\"\",\"reply\":\"下週可以的時段只有一個：2026-12-10（四）16:00–17:00（台北時間）。\\n\\n- 台北：16:00–17:00（Taipei 會議室，有螢幕，附線上連結給遠端與會者）\\n- 東京（佐藤健）：當地 17:00–18:00\\n- 倫敦（Emma）：當地 08:00–09:00（GMT）\\n\\n其他日子都有人衝突：12/07 Emma 16:00 有事；12/08 佐藤健 16:00 有事；12/09 Alice 16:30 有事；12/11 Alice 15:30–17:00 有事。\\n\\n要用這個時段發出邀請嗎？\"}",
+ "structured_output": {
+  "action": "suggest",
+  "candidates": [
+   {
+    "date": "2026-12-10",
+    "start": "16:00",
+    "end": "17:00",
+    "room": "Taipei",
+    "online": true
+   }
+  ],
+  "attendees": [
+   "alice",
+   "bob",
+   "ken_sato",
+   "emma"
+  ],
+  "assumptions": [
+   "「下週」指 2026-12-07（一）至 12-11（五），以排會系統時鐘 2026-12-02（三）為準。",
+   "只找 16:00–17:00 台北時間這一個時段，因為它是 Emma（倫敦 08:00–17:00）、佐藤健（東京 09:00–18:00）、Alice 和 Bob（台北 09:00–18:00）工作時間的唯一交集。",
+   "Emma 與佐藤健為遠端與會，因此附線上會議連結；台北現場使用 Taipei 會議室（6 人，有螢幕）。",
+   "Tokyo 會議室 12/10 15:30–17:30 已被預約，因此不選。",
+   "12/07、12/08、12/09、12/11 在同一時段都有衝突，因此不列為候選。"
+  ],
+  "question": "",
+  "reply": "下週可以的時段只有一個：2026-12-10（四）16:00–17:00（台北時間）。\n\n- 台北：16:00–17:00（Taipei 會議室，有螢幕，附線上連結給遠端與會者）\n- 東京（佐藤健）：當地 17:00–18:00\n- 倫敦（Emma）：當地 08:00–09:00（GMT）\n\n其他日子都有人衝突：12/07 Emma 16:00 有事；12/08 佐藤健 16:00 有事；12/09 Alice 16:30 有事；12/11 Alice 15:30–17:00 有事。\n\n要用這個時段發出邀請嗎？"
+ },
+ "ttft_ms": 11129,
+ "type": "result",
+ "duration_ms": 13746,
+ "uuid": "ba77876a-cee3-44dd-96bf-0c67eb801722",
+ "ttft_stream_ms": 1101,
+ "time_to_request_ms": 359,
+ "first_content_frame_ms": 1101,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2026-12-05T00:16:37.346Z",
+ "_attempts": 1,
+ "_failed_cost_usd": 0.0
+}

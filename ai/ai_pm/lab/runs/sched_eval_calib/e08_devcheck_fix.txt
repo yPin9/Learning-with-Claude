@@ -1,0 +1,5 @@
+runs/sched_analysis_v2_devcheck_fix: deterministic pass 2/2（含 S8 長度檢查）
+  room     1/1
+  unsup    1/1
+query pass 2/2；det 與 query 都過 2/2
+後端重驗會擋下 0 筆；det 不通過 0 筆中，後端擋得下 0、擋不下 0
