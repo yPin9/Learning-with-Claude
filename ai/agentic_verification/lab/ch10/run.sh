@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Ch 10 引用的所有輸出都由這支腳本重現。
-# 用法：bash ai/agentic_verification/lab/ch10/run.sh            （需要網路：PyPI、OSV、deps.dev）
+# 用法：bash ai/agentic_verification/lab/ch10/run.sh            （需要網路：PyPI、OSV、deps.dev、npm registry）
 #       RUN_DOWNLOADS=1 bash .../run.sh                          （另外查 pypistats.org，會被限速，選用）
 #
 # 安全規則：
@@ -11,7 +11,8 @@
 #     不跑 uv sync（UV_PROJECT_ENVIRONMENT 指向課程共用 venv，sync 會改到它）。
 #
 # OSV 資料庫、PyPI 版本、套件年齡每天都在變：漏洞數、天數和章節裡的數字不同是正常的，
-# 章節引用的是 2026-12-09 的快照。
+# 章節引用的是 2026-12-09 的快照；package-lock.json 那一段（osv-scanner 與 npm audit）
+# 是 2026-12-15 對 lockfile 跑過 `npm audit fix` 之後重跑的。
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../env.sh"
@@ -30,6 +31,7 @@ bash "$AV_ROOT/lab/tools/home-diff.sh" mark
 
 section "versions"
 osv-scanner --version | head -1; pip-audit --version; echo "cyclonedx-py $(cyclonedx-py --version)"; uv --version; python --version
+echo "node $(node --version), npm $(npm --version)"
 
 section "1. 存在性檢查（check_deps.py）"
 cd "$HERE"
@@ -70,6 +72,8 @@ cd "$HERE"
 section "4. osv-scanner"
 run osv-scanner scan source -L ../uv.lock
 run osv-scanner scan source -L ../package-lock.json
+echo "--- 同一份 lockfile 交給 npm audit（--package-lock-only：只讀 lockfile，不需要 node_modules，不安裝）"
+(cd "$AV_ROOT/lab" && run npm audit --package-lock-only)
 echo "--- 手寫的舊版依賴（只掃描，不安裝）"
 cat vuln/requirements.txt
 run osv-scanner scan source --no-resolve -L vuln/requirements.txt
