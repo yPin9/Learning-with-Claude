@@ -474,15 +474,6 @@
 git config core.hooksPath .githooks
 ```
 
-## Star History
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=yPin9/Learning-with-Claude&type=Date&theme=dark" />
-    <img width="600" alt="Star History Chart" src="https://api.star-history.com/svg?repos=yPin9/Learning-with-Claude&type=Date" />
-  </picture>
-</p>
-
 ## 關於
 
 - 全部以繁體中文（台灣）撰寫，協作夥伴是 [Claude Code](https://claude.com/claude-code)。
