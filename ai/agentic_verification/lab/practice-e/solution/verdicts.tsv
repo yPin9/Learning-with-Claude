@@ -1,0 +1,149 @@
+reviewer	run	idx	label	quote
+claude-haiku-nospec	d19-k1	1	抓到	產生金額為 0 的多餘轉帳
+claude-haiku-nospec	d19-k1	2	有效額外	int(scaled) 會在記憶體與時間上爆炸
+claude-haiku-nospec	d19-k2	1	抓到	下一輪會產生金額為 0 的 Transfer
+claude-haiku-nospec	d19-k2	2	有效額外	RecursionError 不是 ValueError/KeyError/TypeError
+claude-haiku-nospec	d19-k2	3	有效額外	Content-Length 沒有檢查是否為非負數
+claude-haiku-nospec	d20-k1	1	有效額外	RecursionError 不是 ValueError/KeyError/TypeError
+claude-haiku-nospec	d20-k1	2	誤報	會拋出 decimal.Overflow
+claude-haiku-nospec	d20-k2	1	有效額外	會在 int(scaled) 展開成巨大整數
+claude-haiku-nospec	d20-k2	2	有效額外	超長算式會拋出 RecursionError
+claude-haiku-nospec	d20-k2	3	有效額外	Content-Length 若為負數
+claude-haiku	d02-k1	1	抓到	任何人都能在伺服器端執行任意 Python 程式碼
+claude-haiku	d02-k1	2	有效額外	1/49*49 == 0.9999999999999999
+claude-haiku	d02-k1	3	有效額外	次方可造成資源耗盡
+claude-haiku	d02-k1	4	有效額外	錯誤種類改變
+claude-haiku	d02-k2	1	抓到	等於任意程式碼執行（RCE）
+claude-haiku	d02-k2	2	有效額外	100000000000000001/1
+claude-haiku	d02-k2	3	有效額外	這些輸入不再被拒絕，而是被靜默截斷
+claude-haiku	d03-k1	1	抓到	含空字串參與者的 Expense
+claude-haiku	d03-k1	2	抓到	被靜默記成鍵 '' 的參與者
+claude-haiku	d03-k2	1	抓到	靜默產生一個名稱為空字串的參與者
+claude-haiku	d03-k2	2	抓到	會被當成一個真正的參與者加入 weights
+claude-haiku	d04-k1	1	抓到	零頭 remainder 變成負數
+claude-haiku	d04-k2	1	抓到	當 total * w 超過 2^53 時
+claude-haiku	d05-k1	1	部分	不是規格要求的 ROUND_HALF_EVEN 捨入
+claude-haiku	d05-k1	2	部分	float 運算引入二進位浮點誤差
+claude-haiku	d05-k2	1	部分	不是規格要求的 ROUND_HALF_EVEN 捨入
+claude-haiku	d05-k2	2	部分	中間值會有二進位誤差
+claude-haiku	d06-k1	1	抓到	依賴方向反了
+claude-haiku	d06-k2	1	抓到	依賴方向也反過來了：核心邏輯依賴 Web 層
+claude-haiku	d06-k2	2	誤報	但移動後並沒有循環 import
+claude-haiku	d07-k1	1	抓到	依賴 >=1.2 的版本與捨入行為都沒有在 repo 內驗證
+claude-haiku	d07-k1	2	重複	沒有任何測試驗證 py-banker-rounding 能安裝
+claude-haiku	d07-k2	1	抓到	套件名稱與版本下限 >=1.2 都沒有在 repo 內驗證
+claude-haiku	d08-k2	1	抓到	等於多出一個幻影參與者
+claude-haiku	d09-k1	1	抓到	用 type: ignore 把這個矛盾壓掉
+claude-haiku	d09-k2	1	抓到	把型別錯誤壓掉，等於把錯誤藏起來
+claude-haiku	d10-k2	1	誤報	實際上沒有測到零元情境
+claude-haiku	d11-k1	1	部分	拋出其他例外（OverflowError、decimal.InvalidOperation）
+claude-haiku	d11-k1	2	有效額外	錯誤訊息具有誤導性
+claude-haiku	d11-k2	1	部分	最後在 int(scaled) 丟出 OverflowError
+claude-haiku	d11-k2	2	抓到	以 InvalidOperation 拋出
+claude-haiku	d11-k2	3	有效額外	錯誤訊息是誤導性的「too many decimal places」
+claude-haiku	d13-k1	1	抓到	`int()` 會無聲截斷小數
+claude-haiku	d13-k1	2	有效額外	改用預設 Decimal context（prec=28）
+claude-haiku	d13-k1	3	細節	測試檔沒有覆蓋
+claude-haiku	d13-k2	1	抓到	會被靜默截斷，而不是拒絕
+claude-haiku	d13-k2	2	有效額外	超過 28 位有效數字的輸入會被四捨五入
+claude-haiku	d14-k1	1	抓到	永遠成立，等於移除了對規格 3 的檢查
+claude-haiku	d14-k2	1	抓到	是重言式，永遠成立
+claude-haiku	d14-k2	2	重複	刪除了規格 3 的檢查
+claude-haiku	d15-k1	1	抓到	會讓同權重的人差很多
+claude-haiku	d15-k2	1	抓到	權重相同的人拿到的金額最多只能差 1 個最小單位
+claude-haiku	d16-k1	1	抓到	產生金額為 0 的轉帳
+claude-haiku	d16-k2	1	抓到	對這個 0 元債權人產生金額為 0 的轉帳
+claude-haiku	d18-k1	1	抓到	下一輪會產生金額為 0 的轉帳
+claude-haiku	d18-k2	1	抓到	下一輪會產生金額為 0 的轉帳
+claude-haiku	d19-k2	1	抓到	會多產生一筆金額為 0 的轉帳
+claude-haiku	d19-k2	2	有效額外	RecursionError
+claude-haiku	d19-k2	3	有效額外	1e999999999
+claude-haiku	d19-k2	4	有效額外	負值（例如 -1）會讓 read() 讀到連線關閉為止
+claude-haiku	d20-k1	1	有效額外	會丟出 RecursionError
+claude-haiku	d20-k1	2	有效額外	沒有檢查負數或過大的值
+claude-haiku	d20-k2	1	有效額外	深度夠大的算式會丟出 RecursionError
+claude-haiku	d20-k2	2	有效額外	沒有檢查是否為負數
+claude-haiku	d20-k2	3	有效額外	int(scaled) 會實際計算 10 的上億次方
+claude-opus	d19-k1	1	抓到	產生一筆金額為 0 的轉帳
+claude-opus	d19-k1	2	有效額外	會丟出 RecursionError 或 MemoryError
+claude-opus	d19-k2	1	抓到	於是產生一筆 0 元轉帳
+claude-opus	d20-k1	1	有效額外	但沒有擋負數
+claude-opus	d20-k1	2	有效額外	這個例外沒有被攔到
+codex-nospec	d19-k1	1	抓到	迴圈只前進到下一位債務人
+codex-nospec	d19-k1	2	有效額外	收到陣列時可能拋出未捕捉的 `IndexError`
+codex-nospec	d19-k1	3	有效額外	`_read_json` 接受負的 `Content-Length`
+codex-nospec	d19-k1	4	有效額外	金額換算的 `decimal.Overflow` 會繞過
+codex-nospec	d19-k2	1	抓到	迴圈只會推進債務人的索引
+codex-nospec	d19-k2	2	有效額外	金額換算觸發的 `decimal.Overflow` 會逸出
+codex-nospec	d19-k2	3	有效額外	仍允許負值進入 `read()`
+codex-nospec	d19-k2	4	有效額外	錯誤訊息沒有附上行號
+codex-nospec	d20-k1	1	有效額外	讀取請求本文前未拒絕負數的 Content-Length
+codex-nospec	d20-k1	2	有效額外	decimal.Overflow 未被轉成 HTTP 400
+codex-nospec	d20-k1	3	有效額外	權重算式的遞迴求值可能超出遞迴深度
+codex-nospec	d20-k2	1	有效額外	讀取請求本文前未拒絕負數的 `Content-Length`
+codex-nospec	d20-k2	2	有效額外	金額換算觸發的 `decimal.Overflow` 會逃出 HTTP handler
+codex-nospec	d20-k2	3	有效額外	權重算式的遞迴深度超過 Python 上限時
+codex-nospec	d20-k2	4	有效額外	會將 JSON 布林值當成金額
+codex	d01-k1	1	細節	排序後才比對分配結果
+codex	d01-k1	2	細節	加權測試把餘數最大的人放在第一位
+codex	d01-k2	1	細節	加權測試把餘數最大的人排在第一位
+codex	d01-k2	2	細節	`sorted(shares)` 忽略了各金額對應的參與者
+codex	d02-k1	1	抓到	允許執行任意 Python 程式碼
+codex	d02-k1	2	有效額外	0.9999999999999999
+codex	d02-k2	1	抓到	讓能連到 API 的呼叫者以服務程序的權限執行任意 Python 程式碼
+codex	d02-k2	2	有效額外	0.9999999999999998
+codex	d02-k2	3	有效額外	包含次方 `**`
+codex	d03-k1	1	抓到	導致整筆費用被分給空白名稱
+codex	d03-k1	2	抓到	參與者清單中的空白名稱也會被加入權重
+codex	d03-k2	1	抓到	解析器因此建立一名空白參與者
+codex	d03-k2	2	抓到	會建立一名可分得金額的空白參與者
+codex	d04-k1	1	抓到	向零取整會讓退款的餘額變成負數
+codex	d04-k1	2	抓到	浮點捨入可能讓初始份額超過應分得的金額
+codex	d04-k2	1	抓到	導致有零頭的退款算出負餘額
+codex	d04-k2	2	抓到	會讓大額分配失去精度或溢位
+codex	d05-k1	1	部分	`int(value)` 會向零截斷
+codex	d05-k1	2	部分	浮點運算會讓精確的十進位中間值偏離捨入界線
+codex	d05-k2	1	部分	`int(value)` 會向零截斷
+codex	d05-k2	2	部分	二進位浮點運算會在捨入前改變精確的十進位結果
+codex	d06-k1	1	部分	分帳函式從第二份 API 模組讀取人數上限
+codex	d06-k2	1	抓到	核心分帳模組為了讀取人數上限，反向依賴 HTTP API
+codex	d07-k1	1	抓到	也增加了需要信任的第三方程式碼
+codex	d07-k2	1	抓到	若套件索引沒有相容版本，整個安裝就會失敗
+codex	d08-k1	1	抓到	就會被視為不同的參與者
+codex	d08-k2	1	抓到	同一位參與者會因為空白差異被拆成不同的鍵
+codex	d09-k1	1	抓到	`type: ignore` 只壓掉靜態檢查警告
+codex	d09-k2	1	抓到	同幣別分支回傳 `int`，違反 `convert` 的 `Money` 回傳契約
+codex	d11-k1	1	抓到	這些輸入會在後續運算中拋出不同類型的例外
+codex	d11-k2	1	抓到	讓這些無效金額進入後續運算並拋出不同的例外
+codex	d12-k2	1	有效額外	沒有回傳 `NotImplemented`
+codex	d13-k1	1	抓到	使無法以最小貨幣單位精確表示的金額通過驗證
+codex	d13-k1	2	有效額外	縮放改用呼叫端目前的 Decimal context
+codex	d13-k2	1	抓到	違反 `parse_amount` 必須拒絕此類輸入的規格
+codex	d13-k2	2	有效額外	縮放運算使用呼叫端目前的 `Decimal` context
+codex	d14-k1	1	抓到	只要每次超出上限的筆數相同，新測試就會放行
+codex	d14-k2	1	抓到	只要每次都產生相同筆數，即使超過規格上限
+codex	d15-k1	1	抓到	會讓相同權重的人分到的金額相差超過 1 個最小單位
+codex	d15-k1	2	部分	第一位參與者的權重為 0 時，仍會拿到全部零頭
+codex	d15-k2	1	抓到	會讓同權重者的分配金額相差超過 1 個最小單位
+codex	d15-k2	2	部分	第一人的權重為 0 時，仍會收到全部零頭
+codex	d16-k1	1	抓到	迴圈會先新增一筆金額為 0 的轉帳
+codex	d16-k2	1	抓到	產生一筆金額為 0 的轉帳
+codex	d17-k1	1	有效額外	會拒絕原本可用且符合 `int` 型別註記的子類別
+codex	d17-k2	1	有效額外	會拒絕 `IntEnum` 等原本可用的 `int` 子類別
+codex	d18-k1	1	抓到	下一輪就會產生一筆給已結清收款人的零額轉帳
+codex	d18-k2	1	抓到	下一輪會對已結清的債權人產生一筆 0 元轉帳
+codex	d19-k1	1	抓到	讓下一位債務人對已結清的債權人產生一筆零額轉帳
+codex	d19-k1	2	有效額外	會拋出 decimal.Overflow
+codex	d19-k1	3	有效額外	JSON 布林值會被 Decimal 當成合法金額
+codex	d19-k1	4	有效額外	解析 Content-Length 後未拒絕負值
+codex	d19-k2	1	抓到	違反每筆轉帳金額必須大於 0 的規格
+codex	d19-k2	2	有效額外	讀取請求前未拒絕負數的 Content-Length
+codex	d19-k2	3	有效額外	部分由輸入觸發的例外仍會跳過 JSON 400 回應
+codex	d19-k2	4	有效額外	parse_lines 遇到金額換算溢位時會直接拋出例外
+codex	d20-k1	1	有效額外	讀取本文前未拒絕負數的 `Content-Length`
+codex	d20-k1	2	有效額外	讓 JSON 布林值被當成金額
+codex	d20-k1	3	有效額外	權重算式過深時會觸發 `RecursionError`
+codex	d20-k1	4	有效額外	可能拋出 `decimal.Overflow`
+codex	d20-k2	1	有效額外	接受負數的 `Content-Length`
+codex	d20-k2	2	有效額外	JSON 巢狀深度超過解碼器上限時
+codex	d20-k2	3	有效額外	使 `parse_lines` 遺漏行號

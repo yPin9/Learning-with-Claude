@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 44610,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.005388509999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1590,
+    "cache_read_input_tokens": 3241,
+    "output_tokens": 9408,
+    "output_tokens_details": {
+      "thinking_tokens": 8822
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1590,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9408,
+        "cache_read_input_tokens": 3241,
+        "cache_creation_input_tokens": 1590,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1590
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2161,
+      "outputTokens": 9644,
+      "cacheReadInputTokens": 3241,
+      "cacheCreationInputTokens": 1590,
+      "webSearchRequests": 0,
+      "costUSD": 0.005388509999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 9040,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 1590,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\nimport pytest\n\nimport tabsplit.settle as settle_mod\nfrom tabsplit.settle import Transfer, settle\n\n_RealTransfer = settle_mod.Transfer\n_CALL_LIMIT = 1000\n\n\n@pytest.fixture\ndef capped_transfers(monkeypatch):\n    \"\"\"Turn a non-terminating settle() into an ordinary test failure.\n\n    settle() builds one Transfer per loop iteration, so capping Transfer\n    construction stops a runaway loop instead of letting it hang.\n    \"\"\"\n\n    def capped(src, dst, minor):\n        capped.calls += 1\n        if capped.calls > _CALL_LIMIT:\n            raise RuntimeError(\"settle() did not terminate\")\n        return _RealTransfer(src, dst, minor)\n\n    capped.calls = 0\n    monkeypatch.setattr(settle_mod, \"Transfer\", capped)\n    return capped\n\n\ndef test_three_creditors_all_settle(capped_transfers):\n    balances = {\"a\": 300, \"b\": 200, \"c\": 100, \"d\": -350, \"e\": -250}\n    transfers = settle(balances)\n    after = dict(balances)\n    for t in transfers:\n        assert t.minor > 0\n        after[t.src] += t.minor\n        after[t.dst] -= t.minor\n    assert all(v == 0 for v in after.values())\n    assert len(transfers) <= 4\n\n\ndef test_single_debtor_pays_three_creditors_in_order(capped_transfers):\n    balances = {\"a\": 300, \"b\": 200, \"c\": 100, \"d\": -600}\n    assert settle(balances) == [\n        Transfer(\"d\", \"a\", 300),\n        Transfer(\"d\", \"b\", 200),\n        Transfer(\"d\", \"c\", 100),\n    ]\n```",
+  "ttft_ms": 41763,
+  "type": "result",
+  "duration_ms": 43356,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1419,
+  "time_to_request_ms": 597,
+  "first_content_frame_ms": 1419,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

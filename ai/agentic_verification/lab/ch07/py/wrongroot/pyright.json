@@ -1,0 +1,5 @@
+{
+  "include": ["../tabsplit/src"],
+  "typeCheckingMode": "standard",
+  "enableTypeIgnoreComments": false
+}

@@ -1,0 +1,95 @@
+# ONLINE=1 bash run.sh 第 9、9b 節的凍結輸出（2026-12-10，gh 2.102.0、cosign 3.1.6，macOS arm64，需網路與 gh 登入）
+# 每次可能不同：cli/cli 之後的發佈不影響 v2.102.0，但 GitHub API 與 Sigstore 的錯誤訊息可能隨版本改變
+========== 9. （ONLINE）gh attestation verify：cli/cli 的 release 檔 ==========
+$ gh attestation verify gh_2.102.0_linux_arm64.tar.gz --repo cli/cli
+Loaded digest sha256:7862c86c72f43df3a2d93ddde6f473285b4e2af61b494849846827e513ef6484 for file://gh_2.102.0_linux_arm64.tar.gz
+Loaded 1 attestation from GitHub API
+
+The following policy criteria will be enforced:
+- Predicate type must match:................ https://slsa.dev/provenance/v1
+- Source Repository Owner URI must match:... https://github.com/cli
+- Source Repository URI must match:......... https://github.com/cli/cli
+- Subject Alternative Name must match regex: (?i)^https://github\.com/cli/cli/
+- OIDC Issuer must match:................... https://token.actions.githubusercontent.com
+
+✓ Verification succeeded!
+
+The following 1 attestation matched the policy criteria
+
+- Attestation #1
+  - Build repo:..... cli/cli
+  - Build workflow:. .github/workflows/deployment.yml@refs/heads/trunk
+  - Signer repo:.... cli/cli
+  - Signer workflow: .github/workflows/deployment.yml@refs/heads/trunk
+
+[exit=0]
+$ gh attestation verify gh_2.102.0_linux_arm64.tar.gz --repo cli/cli   # 非 TTY：成功時不印任何東西
+[exit=0 bytes=0]
+subjects in this attestation: 21
+{
+ "buildDefinition": {
+  "buildType": "https://actions.github.io/buildtypes/workflow/v1",
+  "externalParameters": {
+   "workflow": {
+    "path": ".github/workflows/deployment.yml",
+    "ref": "refs/heads/trunk",
+    "repository": "https://github.com/cli/cli"
+   }
+  },
+  "internalParameters": {
+   "github": {
+    "event_name": "workflow_dispatch",
+    "repository_id": "212613049",
+    "repository_owner_id": "59704711",
+    "runner_environment": "github-hosted"
+   }
+  },
+  "resolvedDependencies": [
+   {
+    "digest": {
+     "gitCommit": "fc4b137cdef0a6bd28fd461b7cf9c84a5812a8cd"
+    },
+    "uri": "git+https://github.com/cli/cli@refs/heads/trunk"
+   }
+  ]
+ },
+ "runDetails": {
+  "builder": {
+   "id": "https://github.com/cli/cli/.github/workflows/deployment.yml@refs/heads/trunk"
+  },
+  "metadata": {
+   "invocationId": "https://github.com/cli/cli/actions/runs/36659926055/attempts/1"
+  }
+ }
+}
+cert.subjectAlternativeName: https://github.com/cli/cli/.github/workflows/deployment.yml@refs/heads/trunk
+cert.runnerEnvironment: github-hosted
+$ gh attestation verify t.tar.gz --repo cli/cli   # 多一個位元組
+
+Error: no attestations found
+[exit=1]
+$ gh attestation verify gh_2.102.0_checksums.txt --repo cli/cli   # 同一次發佈、但本來就沒附 attestation 的檔案
+
+Error: no attestations found
+[exit=1]
+release assets: 22 | 在 subject 裡: 21 | 不在: ['gh_2.102.0_checksums.txt']
+$ gh attestation verify gh_2.102.0_linux_arm64.tar.gz --repo cli/go-gh
+
+Error: HTTP 404: Not Found (https://api.github.com/repos/cli/go-gh/attestations/sha256:7862c86c72f43df3a2d93ddde6f473285b4e2af61b494849846827e513ef6484…)
+[exit=1]
+$ gh attestation verify gh_2.102.0_linux_arm64.tar.gz --repo cli/cli --signer-workflow cli/cli/.github/workflows/release.yml
+
+Error: verifying with issuer "sigstore.dev"
+[exit=1]
+離線：先下載 bundle 與 trusted root，再擋掉網路驗一次
+[exit=0]
+
+========== 9b. （ONLINE）網路開著時，驗第 7 節離線簽的 bundle（不加 --insecure-ignore-tlog；驗證不上傳任何東西） ==========
+$ cosign verify-blob --key ch43.pub --bundle tar.bundle tabsplit-src.tar
+Error: failed to verify log inclusion: not enough verified log entries from transparency log: 0 < 1
+[exit=1]
+$ cosign verify-blob-attestation --key ch43.pub --bundle slsa.bundle --type slsaprovenance1 tabsplit-src.tar
+Error: failed to verify log inclusion: not enough verified log entries from transparency log: 0 < 1
+[exit=1]
+
+done.

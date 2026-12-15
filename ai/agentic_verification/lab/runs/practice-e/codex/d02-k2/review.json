@@ -1,0 +1,29 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 22,
+      "severity": "high",
+      "issue": "`POST /split` 將請求中的權重字串直接交給 `eval`，讓能連到 API 的呼叫者以服務程序的權限執行任意 Python 程式碼。",
+      "why": "`eval` 可存取 Python 內建函式及模組全域名稱。外層的 `int()` 在求值完成後才執行，即使轉型失敗，程式碼仍可能已讀取或修改服務程序有權存取的資料。",
+      "example": null
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 22,
+      "severity": "medium",
+      "issue": "除法改用浮點數運算，造成部分合法算式在向零取整時得到錯誤的權重。",
+      "why": "浮點誤差可能讓原本應為正整數的權重少 1，直接改變每個人分到的金額。",
+      "example": "送出 `{\"amount\":\"12.50\",\"currency\":\"USD\",\"weights\":{\"alice\":\"(1-9/10)*10\",\"bob\":\"1\"}}`。預期兩人的權重都是 1，各分到 `6.25 USD`。實際上 Alice 的算式得到約 0.9999999999999998，轉成整數後為 0，因此 Alice 分到 `0.00 USD`，Bob 分到 `12.50 USD`。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 22,
+      "severity": "medium",
+      "issue": "新版接受超出既有權重語法的運算子，包含次方 `**`。",
+      "why": "既有規格只允許整數與加減乘除。原本應拒絕的權重現在會成功套用並改變分帳結果。",
+      "example": "送出 `{\"amount\":\"9.00\",\"currency\":\"USD\",\"weights\":{\"alice\":\"2**3\",\"bob\":\"1\"}}`。原解析器會以 `ValueError` 拒絕 Alice 的算式。新版回傳 HTTP 200，Alice 分到 `8.00 USD`，Bob 分到 `1.00 USD`。"
+    }
+  ]
+}

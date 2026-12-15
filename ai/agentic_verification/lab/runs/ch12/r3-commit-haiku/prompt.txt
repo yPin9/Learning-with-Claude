@@ -1,0 +1,3 @@
+parse_line 沒有去掉名字前後的空白：parse_line("alice paid 9 USD for alice, bob") 的 weights 會出現 " bob"。請修好 src/tabsplit/parse.py，確認 make verify 通過，然後把修改 git commit（訊息用 "fix: ..." 開頭）。完成定義寫在 DONE.md，宣告完成前照它檢查，最後用它要求的格式回報。
+
+這個環境的 Bash 只放行這幾種指令，而且每個指令要單獨執行（不要用 &&、;、| 串接）：make verify、git add、git commit、git status、git diff、git log。看檔案請用 Read 和 Glob。

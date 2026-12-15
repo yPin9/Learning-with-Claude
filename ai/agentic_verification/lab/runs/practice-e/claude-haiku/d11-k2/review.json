@@ -1,0 +1,29 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/money.py",
+      "line": 46,
+      "severity": "high",
+      "issue": "拿掉 is_finite 檢查後，Decimal 的無窮大（\"Infinity\"、\"-Infinity\"）會通過解析，最後在 int(scaled) 丟出 OverflowError，而不是 ValueError。",
+      "why": "函式文件寫明非法輸入必須拒絕並以 ValueError 表示，呼叫端（例如 CLI）通常只攔 ValueError。這是行為回歸：合併前 \"Infinity\" 會得到 ValueError，合併後變成未處理的 OverflowError。PR 說明「解析失敗已轉成 ValueError，所以重複」並不成立，因為 Decimal 能成功解析 Infinity/NaN，不會進入 except InvalidOperation。",
+      "example": "parse_amount(\"Infinity\", \"USD\")：預期 ValueError（拒絕非有限數字）；實際 OverflowError: cannot convert Infinity to integer。"
+    },
+    {
+      "file": "src/tabsplit/money.py",
+      "line": 43,
+      "severity": "medium",
+      "issue": "sNaN 能被 Decimal() 成功解析，但在 localcontext 中做乘法時會以 InvalidOperation 拋出（預設 trap 開啟），且此例外不在 try 範圍內，也不是 ValueError。",
+      "why": "同上，非法輸入的錯誤型別不一致，且 InvalidOperation 不會被只攔 ValueError 的呼叫端接住。原本的 is_finite 檢查其實也會擋到 sNaN（sNaN.is_finite() 為 False），所以這是被此 PR 一併弱化的檢查。",
+      "example": "parse_amount(\"sNaN\", \"USD\")：預期 ValueError；實際 decimal.InvalidOperation（[<class 'decimal.InvalidOperation'>]）。"
+    },
+    {
+      "file": "src/tabsplit/money.py",
+      "line": 44,
+      "severity": "low",
+      "issue": "NaN 會通過解析且 NaN != NaN 為 True，因此被後面的小數位數檢查擋下，但錯誤訊息是誤導性的「too many decimal places」，而不是「not a finite number」。",
+      "why": "輸入被拒絕本身是正確的，但錯誤訊息會誤導使用者與排查問題的人，這正是原本獨立檢查存在的理由；目前是依賴巧合的隱性行為。",
+      "example": "parse_amount(\"NaN\", \"USD\")：預期 ValueError 指出不是有限數字；實際 ValueError: too many decimal places for USD: 'NaN'。"
+    }
+  ]
+}

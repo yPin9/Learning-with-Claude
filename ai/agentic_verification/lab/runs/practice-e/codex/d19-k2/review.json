@@ -1,0 +1,37 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/settle.py",
+      "line": 46,
+      "severity": "high",
+      "issue": "一筆轉帳同時結清債務人與債權人時，迴圈只前進債務人的索引。",
+      "why": "下一位債務人會先對已結清的債權人產生一筆 0 元轉帳，違反每筆轉帳金額必須大於 0 的規格。只驗證轉帳後的淨額是否歸零會漏掉這個回歸。",
+      "example": "呼叫 settle({\"a\": 1, \"b\": 1, \"c\": -1, \"d\": -1})。預期只有 d → b 轉 1 和 c → a 轉 1，實際在兩筆之間多出 c → b 轉 0。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 68,
+      "severity": "medium",
+      "issue": "讀取請求前未拒絕負數的 Content-Length。",
+      "why": "負數會讓 read() 持續讀到 EOF。若客戶端送完內容後保持連線並等待回應，單執行緒 HTTPServer 會卡在讀取，無法回應這筆請求或處理其他請求。",
+      "example": "沿用 tests/test_api.py 的 BytesIO 測試方式，送入合法的分帳 JSON，並將 Content-Length 設為 -1。預期回傳 400，實際讀完整個緩衝區並回傳 200。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 61,
+      "severity": "medium",
+      "issue": "部分由輸入觸發的例外仍會跳過 JSON 400 回應。",
+      "why": "金額換算可能拋出 decimal.Overflow，過深的權重算式也可能拋出 RecursionError。這兩類例外都會離開 handler，使請求在送出狀態碼前中斷。",
+      "example": "POST /split，內容為 {\"amount\":\"1e999999999999999999\",\"currency\":\"USD\",\"weights\":{\"a\":\"1\"}}。預期回傳帶有 error 欄位的 JSON 400，實際拋出 decimal.Overflow，未送出 HTTP 狀態碼。"
+    },
+    {
+      "file": "src/tabsplit/parse.py",
+      "line": 64,
+      "severity": "medium",
+      "issue": "parse_lines 遇到金額換算溢位時會直接拋出例外，漏掉行號。",
+      "why": "批次解析只為 ValueError 加上行號，但 parse_amount 在換算某些金額時會拋出 decimal.Overflow，讓使用者無法從錯誤訊息定位問題帳目。",
+      "example": "呼叫 parse_lines(\"# note\\na paid 1e999999999999999999 USD for b\")。預期錯誤指出 line 2，實際收到沒有行號的 decimal.Overflow。"
+    }
+  ]
+}

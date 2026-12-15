@@ -1,0 +1,29 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/settle.py",
+      "line": 42,
+      "severity": "medium",
+      "issue": "結算迴圈的推進條件有誤：當債務人剛好付完（remaining 歸零）且債權人也同時收齊時，只會推進 i，j 仍指向已經歸零的債權人，下一輪會產生金額為 0 的 Transfer。舊版會同時檢查兩邊並各自推進，不會產生這種轉帳。",
+      "why": "行為改變（PR 說明宣稱除 API 錯誤回應外行為不變）：結算結果多出無意義的 0 元轉帳，實際使用時會出現「某人付 0 元給某人」的指示。現有測試只檢查轉帳數上限（<= 非零人數 - 1），這個例子仍然通過，所以測試抓不到。",
+      "example": "輸入 settle({\"alice\": -500, \"bob\": -300, \"carol\": 500, \"dave\": 300})。預期：[alice→carol 500, bob→dave 300]（2 筆）。實際：[alice→carol 500, bob→carol 0, bob→dave 300]（3 筆，其中一筆金額為 0）。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 26,
+      "severity": "medium",
+      "issue": "權重算式的遞迴求值 ev() 沒有深度限制，超過 Python 遞迴上限時拋出的 RecursionError 不是 ValueError/KeyError/TypeError，不會被 do_POST 的 except 捕捉。",
+      "why": "PR 宣稱「輸入錯誤回 400，不再讓例外中斷連線」，但這種輸入會直接中斷連線、沒有任何回應，與宣稱不符；惡意或壞掉的 client 也能用它讓 handler 執行緒例外退出。",
+      "example": "POST /split，body 為 {\"amount\": \"10\", \"currency\": \"USD\", \"weights\": {\"a\": \"1+1+...+1\"}}，其中 \"+1\" 重複約 2000 次。預期：HTTP 400 且回應 {\"error\": ...}。實際：ev() 遞迴深度超過約 1000 而拋出 RecursionError，未被捕捉，連線被關閉、沒有回應（推論，未實際執行）。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 68,
+      "severity": "low",
+      "issue": "Content-Length 沒有檢查是否為非負數；負值（例如 -1）會傳給 rfile.read()，導致讀取直到連線關閉為止，處理執行緒會一直阻塞。",
+      "why": "輸入錯誤本應立即回 400，這裡卻可能讓請求掛住；這個行為本身是既有的，但這次改寫時已經碰到這段程式，可順手擋掉。",
+      "example": "送出 Content-Length: -1 的 POST /split（不關閉連線）。預期：立即回 400。實際：handler 阻塞在 rfile.read(-1)，直到 client 關閉連線（推論，未實際執行）。"
+    }
+  ]
+}

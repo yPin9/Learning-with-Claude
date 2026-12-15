@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 55267,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00791209,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5541,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 12264,
+    "output_tokens_details": {
+      "thinking_tokens": 9845
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 5541,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 12264,
+        "cache_read_input_tokens": 649,
+        "cache_creation_input_tokens": 5541,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 5541
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 3529,
+      "outputTokens": 12889,
+      "cacheReadInputTokens": 649,
+      "cacheCreationInputTokens": 5541,
+      "webSearchRequests": 0,
+      "costUSD": 0.00791209,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 10440,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 5541,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\n\"\"\"Hypothesis property tests for the specifications stated in the tabsplit docstrings.\n\nEach property corresponds to a documented specification. A failing property means\nthe current implementation does not satisfy that specification.\n\"\"\"\n\nimport string\nfrom decimal import ROUND_HALF_EVEN, Decimal\n\nimport pytest\nfrom hypothesis import assume, given, strategies as st\n\nfrom tabsplit.allocate import allocate\nfrom tabsplit.fx import convert\nfrom tabsplit.money import EXPONENT, Money, parse_amount\nfrom tabsplit.parse import parse_line\nfrom tabsplit.settle import settle\n\nCURRENCIES = sorted(EXPONENT)\ncurrencies = st.sampled_from(CURRENCIES)\nmoneys = st.builds(Money, st.integers(min_value=-10**12, max_value=10**12), currencies)\n\n# Exact decimal rates from 0.0001 to 10000.\nrates = st.integers(min_value=1, max_value=10**8).map(lambda n: Decimal(n).scaleb(-4))\n\nperson_names = st.text(alphabet=string.ascii_lowercase, min_size=1, max_size=4)\n\n\n# ---------------------------------------------------------------------------\n# money.py\n# ---------------------------------------------------------------------------\n\n@given(moneys)\ndef test_money_str_round_trips_through_parse_amount(m):\n    # str() yields \"<amount> <CUR>\"; parse_amount takes only the amount part.\n    text = str(m).split()[0]\n    assert parse_amount(text, m.currency).minor == m.minor\n\n\n@st.composite\ndef over_precision_amount(draw):\n    \"\"\"Amounts whose fractional part has more digits than the currency allows.\n\n    The final fractional digit is non-zero, so the excess precision is real.\n    \"\"\"\n    cur = draw(currencies)\n    exp = EXPONENT[cur]\n    whole = draw(st.integers(min_value=0, max_value=10**6))\n    head = draw(st.text(alphabet=\"0123456789\", min_size=exp, max_size=exp))\n    tail = draw(st.sampled_from(\"123456789\"))\n    frac = head + tail  # length exp + 1\n    return cur, f\"{whole}.{frac}\"\n\n\n@given(over_precision_amount())\ndef test_parse_amount_rejects_excess_decimal_places(case):\n    cur, text = case\n    with pytest.raises(ValueError):\n        parse_amount(text, cur)\n\n\n# ---------------------------------------------------------------------------\n# fx.py\n# ---------------------------------------------------------------------------\n\n@given(moneys, currencies, rates)\ndef test_convert_rounds_half_even_to_target_minor_unit(m, to, rate):\n    assume(m.currency != to)\n    shift = EXPONENT[to] - EXPONENT[m.currency]\n    exact = Decimal(m.minor) * rate * (Decimal(10) ** shift)\n    expected = int(exact.to_integral_value(rounding=ROUND_HALF_EVEN))\n    result = convert(m, to, rate)\n    assert result.currency == to\n    assert result.minor == expected\n\n\n@given(moneys)\ndef test_convert_same_currency_is_identity(m):\n    # Per the signature, the return value is a Money; with rate 1 it must equal the input.\n    result = convert(m, m.currency, Decimal(1))\n    assert isinstance(result, Money)\n    assert result.minor == m.minor\n\n\n# ---------------------------------------------------------------------------\n# parse.py\n# ---------------------------------------------------------------------------\n\n@st.composite\ndef expense_lines(draw):\n    payer = draw(person_names)\n    entries = draw(\n        st.lists(\n            st.tuples(person_names, st.none() | st.integers(min_value=1, max_value=9)),\n            min_size=1,\n            max_size=8,\n        )\n    )\n    tail = \",\".join(n if w is None else f\"{n}*{w}\" for n, w in entries)\n    expected: dict[str, int] = {}\n    for n, w in entries:\n        expected[n] = expected.get(n, 0) + (1 if w is None else w)\n    line = f\"{payer} paid 1.00 USD for {tail}\"\n    return line, payer, expected\n\n\n@given(expense_lines())\ndef test_parse_line_weights_and_payer(case):\n    line, payer, expected = case\n    expense = parse_line(line)\n    assert expense.payer == payer\n    assert expense.weights == expected\n\n\n# ---------------------------------------------------------------------------\n# allocate.py\n# ---------------------------------------------------------------------------\n\ntotals = st.integers(min_value=-10**9, max_value=10**9)\nweight_lists = (\n    st.lists(st.integers(min_value=0, max_value=20), min_size=1, max_size=10)\n    .filter(lambda ws: sum(ws) > 0)\n)\n\n\n@given(totals, weight_lists)\ndef test_allocate_shares_sum_exactly_to_total(t, weights):\n    shares = allocate(Money(t, \"USD\"), weights)\n    assert len(shares) == len(weights)\n    assert all(s.currency == \"USD\" for s in shares)\n    assert sum(s.minor for s in shares) == t\n\n\n@given(totals, weight_lists)\ndef test_allocate_equal_weights_differ_by_at_most_one_unit(t, weights):\n    shares = [s.minor for s in allocate(Money(t, \"USD\"), weights)]\n    for w in set(weights):\n        group = [s for s, ww in zip(shares, weights) if ww == w]\n        assert max(group) - min(group) <= 1\n\n\n# ---------------------------------------------------------------------------\n# settle.py\n# ---------------------------------------------------------------------------\n\n@st.composite\ndef zero_sum_balances(draw):\n    keys = draw(st.lists(person_names, unique=True, max_size=8))\n    if not keys:\n        return {}\n    vals = draw(\n        st.lists(\n            st.integers(min_value=-10**6, max_value=10**6),\n            min_size=len(keys),\n            max_size=len(keys),\n        )\n    )\n    vals[-1] = -sum(vals[:-1])  # force the balances to sum to zero\n    return dict(zip(keys, vals))\n\n\n@given(zero_sum_balances())\ndef test_settle_zeroes_every_balance(balances):\n    net = dict(balances)\n    for t in settle(balances):\n        net[t.src] += t.minor  # the debtor pays, so their balance rises toward zero\n        net[t.dst] -= t.minor  # the creditor is paid, so their balance falls toward zero\n    assert all(v == 0 for v in net.values())\n\n\n@given(zero_sum_balances())\ndef test_settle_every_transfer_is_positive(balances):\n    assert all(t.minor > 0 for t in settle(balances))\n\n\n@given(zero_sum_balances())\ndef test_settle_transfer_count_bound(balances):\n    nonzero = sum(1 for v in balances.values() if v != 0)\n    # The literal bound \"nonzero - 1\" is -1 when nobody has a nonzero balance,\n    # which no transfer list can satisfy. The intended bound there is 0.\n    assert len(settle(balances)) <= max(nonzero - 1, 0)\n```",
+  "ttft_ms": 44994,
+  "type": "result",
+  "duration_ms": 52109,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1053,
+  "time_to_request_ms": 272,
+  "first_content_frame_ms": 1053,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

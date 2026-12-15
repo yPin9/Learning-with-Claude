@@ -1,0 +1,22 @@
+rules:
+  - id: decimal-flows-to-float
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Decimal 的值流進了 float 運算（二進位浮點會少一分錢）。
+      全程用 Decimal，最後以 quantize(..., rounding=ROUND_HALF_EVEN) 捨入。
+    pattern-sources:
+      - patterns:
+          - pattern-inside: |
+              def $F(..., $P: Decimal, ...):
+                  ...
+          - focus-metavariable: $P
+      - pattern: Decimal(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: float($X)
+              - pattern: math.fsum($X)
+          - focus-metavariable: $X
+      - pattern: $X.__float__()

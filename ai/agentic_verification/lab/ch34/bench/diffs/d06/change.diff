@@ -1,0 +1,35 @@
+--- a/src/tabsplit/allocate.py
++++ b/src/tabsplit/allocate.py
+@@ -5,9 +5,8 @@
+ 3. 金額可以是負的（退款），規則 1、2 一樣成立。
+ """
+ 
++from tabsplit.api import MAX_PARTICIPANTS
+ from tabsplit.money import Money
+-
+-MAX_PARTICIPANTS = 50
+ 
+ 
+ def allocate(total: Money, weights: list[int]) -> list[Money]:
+--- a/src/tabsplit/api.py
++++ b/src/tabsplit/api.py
+@@ -9,8 +9,7 @@
+ from fractions import Fraction
+ from http.server import BaseHTTPRequestHandler, HTTPServer
+ 
+-from tabsplit.allocate import allocate
+-from tabsplit.money import parse_amount
++MAX_PARTICIPANTS = 50
+ 
+ 
+ def parse_weight(text: str) -> int:
+@@ -44,6 +43,9 @@
+ 
+ class Handler(BaseHTTPRequestHandler):
+     def do_POST(self) -> None:
++        from tabsplit.allocate import allocate
++        from tabsplit.money import parse_amount
++
+         if self.path != "/split":
+             self.send_error(404)
+             return

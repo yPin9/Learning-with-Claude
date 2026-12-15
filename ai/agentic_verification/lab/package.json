@@ -1,0 +1,19 @@
+{
+  "name": "agentic-verification-lab",
+  "private": true,
+  "type": "module",
+  "description": "Shared Node tooling for ai/agentic_verification; chapter folders under lab/ resolve node_modules from here.",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
+    "@types/node": "^26.6.11",
+    "dependency-cruiser": "^18.9.1",
+    "eslint": "^10.16.0",
+    "fast-check": "^4.11.0",
+    "promptfoo": "^0.127.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  }
+}

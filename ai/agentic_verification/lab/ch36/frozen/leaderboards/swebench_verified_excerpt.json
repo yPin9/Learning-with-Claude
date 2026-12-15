@@ -1,0 +1,393 @@
+{
+ "source": "https://github.com/SWE-bench/swe-bench.github.io/blob/master/data/leaderboards.json",
+ "source_commit": "193160a463a435d05cf44a1fa9dc5eac832113c3",
+ "rows": [
+  {
+   "group": "mini-swe-agent",
+   "name": "Claude 4.5 Opus (high)",
+   "agent": "mini-SWE-agent",
+   "date": "2026-02-17",
+   "resolved": 76.8,
+   "cost": 376.9539985,
+   "instance_cost": 0.753907997,
+   "instance_calls": 32.896,
+   "checked": null,
+   "tags": [
+    "Model: claude-4-5-opus",
+    "Org: Anthropic",
+    "System: Attempts - 1",
+    "Mini: 2.0.0"
+   ],
+   "folder": "20260217_mini-v2.0.0_claude-4-5-opus-high"
+  },
+  {
+   "group": "mini-swe-agent",
+   "name": "Gemini 3 Flash (high)",
+   "agent": "mini-SWE-agent",
+   "date": "2026-02-17",
+   "resolved": 75.8,
+   "cost": 177.98206539999998,
+   "instance_cost": 0.35596413079999994,
+   "instance_calls": 56.126,
+   "checked": null,
+   "tags": [
+    "Model: gemini-3-flash-preview",
+    "Org: Google DeepMind",
+    "System: Attempts - 1",
+    "Mini: 2.0.0"
+   ],
+   "folder": "20260217_mini-v2.0.0_gemini-3-flash-high"
+  },
+  {
+   "group": "mini-swe-agent",
+   "name": "MiniMax M2.5 (high)",
+   "agent": "mini-SWE-agent",
+   "date": "2026-02-17",
+   "resolved": 75.8,
+   "cost": 36.644993922,
+   "instance_cost": 0.073289987844,
+   "instance_calls": 60.45,
+   "checked": null,
+   "tags": [
+    "Model: minimax-m2.5",
+    "Org: Minimax",
+    "System: Attempts - 1",
+    "Mini: 2.0.0"
+   ],
+   "folder": "20260217_mini-v2.0.0_minimax-2-5-high"
+  },
+  {
+   "group": "mini-swe-agent",
+   "name": "Claude 4.6 Opus",
+   "agent": "mini-SWE-agent",
+   "date": "2026-02-17",
+   "resolved": 75.6,
+   "cost": 275.76132225,
+   "instance_cost": 0.5515226445,
+   "instance_calls": 28.932,
+   "checked": null,
+   "tags": [
+    "Model: claude-opus-4-6",
+    "Org: Anthropic",
+    "System: Attempts - 1",
+    "Mini: 2.0.0"
+   ],
+   "folder": "20260217_mini-v2.0.0_claude-4-6-opus"
+  },
+  {
+   "group": "mini-swe-agent",
+   "name": "Gemini 3 Pro Preview (2025-11-18)",
+   "agent": "mini-SWE-agent",
+   "date": "2025-11-18",
+   "resolved": 74.2,
+   "cost": 229.978759475,
+   "instance_cost": 0.45995751895000003,
+   "instance_calls": 40.326,
+   "checked": true,
+   "tags": [
+    "Model: gemini-3-pro-preview",
+    "Org: Google DeepMind",
+    "System: Attempts - 1",
+    "Mini: 1.15.0"
+   ],
+   "folder": "20251118_mini-v1.15.0_gemini-3-pro-preview-20251118"
+  },
+  {
+   "group": "mini-swe-agent",
+   "name": "GLM 5 (high)",
+   "agent": "mini-SWE-agent",
+   "date": "2026-02-17",
+   "resolved": 72.8,
+   "cost": 267.19456811,
+   "instance_cost": 0.53438913622,
+   "instance_calls": 76.176,
+   "checked": null,
+   "tags": [
+    "Model: glm-5",
+    "Org: Z-AI",
+    "System: Attempts - 1",
+    "Mini: 2.0.0"
+   ],
+   "folder": "20260217_mini-v2.0.0_glm-5-high"
+  },
+  {
+   "group": "mini-swe-agent",
+   "name": "GPT 5.2 (high)",
+   "agent": "mini-SWE-agent",
+   "date": "2026-02-17",
+   "resolved": 72.8,
+   "cost": 236.78350885,
+   "instance_cost": 0.4735670177,
+   "instance_calls": 35.046,
+   "checked": null,
+   "tags": [
+    "Model: gpt-5-2",
+    "Org: OpenAI",
+    "System: Attempts - 1",
+    "Mini: 2.0.0"
+   ],
+   "folder": "20260217_mini-v2.0.0_gpt-5-2-high"
+  },
+  {
+   "group": "mini-swe-agent",
+   "name": "Claude 4.5 Sonnet (high)",
+   "agent": "mini-SWE-agent",
+   "date": "2026-02-17",
+   "resolved": 71.4,
+   "cost": 328.9482492,
+   "instance_cost": 0.6578964984000001,
+   "instance_calls": 48.3,
+   "checked": null,
+   "tags": [
+    "Model: claude-sonnet-4-5-20250929",
+    "Org: Anthropic",
+    "System: Attempts - 1",
+    "Mini: 2.0.0"
+   ],
+   "folder": "20260217_mini-v2.0.0_claude-4-5-sonnet-high"
+  },
+  {
+   "group": "mini-swe-agent",
+   "name": "Kimi K2.5 (high)",
+   "agent": "mini-SWE-agent",
+   "date": "2026-02-17",
+   "resolved": 70.8,
+   "cost": 73.276870372,
+   "instance_cost": 0.14655374074400002,
+   "instance_calls": 51.178,
+   "checked": null,
+   "tags": [
+    "Model: kimi-k2.5",
+    "Org: Moonshot AI",
+    "System: Attempts - 1",
+    "Mini: 2.0.0"
+   ],
+   "folder": "20260217_mini-v2.0.0_kimi-k2-5-high"
+  },
+  {
+   "group": "mini-swe-agent",
+   "name": "DeepSeek V3.2 (high)",
+   "agent": "mini-SWE-agent",
+   "date": "2026-02-17",
+   "resolved": 70.0,
+   "cost": 223.92324825,
+   "instance_cost": 0.4478464965,
+   "instance_calls": 88.506,
+   "checked": null,
+   "tags": [
+    "Model: deepseek-v3.2",
+    "Org: DeepSeek",
+    "System: Attempts - 1",
+    "Mini: 2.0.0"
+   ],
+   "folder": "20260217_mini-v2.0.0_deepseek-3-2-high"
+  },
+  {
+   "group": "mini-swe-agent",
+   "name": "Gemini 3 Pro",
+   "agent": "mini-SWE-agent",
+   "date": "2026-02-26",
+   "resolved": 69.6,
+   "cost": 480.0099282,
+   "instance_cost": 0.9600198564,
+   "instance_calls": 51.282,
+   "checked": null,
+   "tags": [
+    "Model: gemini-3-pro-preview",
+    "Org: Google DeepMind",
+    "System: Attempts - 1",
+    "Mini: 2.0.0"
+   ],
+   "folder": "20260226_mini-v2.0.0_gemini-3-pro-high"
+  },
+  {
+   "group": "mini-swe-agent",
+   "name": "Claude 4.5 Haiku (high)",
+   "agent": "mini-SWE-agent",
+   "date": "2026-02-17",
+   "resolved": 66.6,
+   "cost": 165.46221805000002,
+   "instance_cost": 0.33092443610000005,
+   "instance_calls": 66.154,
+   "checked": null,
+   "tags": [
+    "Model: claude-haiku-4-5-20251001",
+    "Org: Anthropic",
+    "System: Attempts - 1",
+    "Mini: 2.0.0"
+   ],
+   "folder": "20260217_mini-v2.0.0_claude-4-5-haiku-high"
+  },
+  {
+   "group": "mini-swe-agent",
+   "name": "GPT 5 mini",
+   "agent": "mini-SWE-agent",
+   "date": "2026-02-17",
+   "resolved": 56.2,
+   "cost": 23.600609549999998,
+   "instance_cost": 0.0472012191,
+   "instance_calls": 20.342,
+   "checked": null,
+   "tags": [
+    "Model: gpt-5-mini-2025-08-07",
+    "Org: OpenAI",
+    "System: Attempts - 1",
+    "Mini: 2.0.0"
+   ],
+   "folder": "20260217_mini-v2.0.0_gpt-5-mini"
+  },
+  {
+   "group": "same-model",
+   "name": "Harness AI",
+   "agent": "Harness AI",
+   "date": "2025-07-31",
+   "resolved": 74.8,
+   "cost": null,
+   "instance_cost": null,
+   "instance_calls": null,
+   "checked": false,
+   "tags": [
+    "Model: claude-sonnet-4-20250514",
+    "Org: Harness",
+    "System: Attempts - 1"
+   ],
+   "folder": "20250731_harness_ai"
+  },
+  {
+   "group": "same-model",
+   "name": "Lingxi-v1.5_claude-4-sonnet-20250514",
+   "agent": "Lingxi-v1.5",
+   "date": "2025-07-20",
+   "resolved": 74.6,
+   "cost": null,
+   "instance_cost": null,
+   "instance_calls": null,
+   "checked": false,
+   "tags": [
+    "Model: claude-4-sonnet-20250514",
+    "Org: Lingxi",
+    "System: Attempts - 1"
+   ],
+   "folder": "20250720_Lingxi-v1.5_claude-4-sonnet-20250514"
+  },
+  {
+   "group": "same-model",
+   "name": "Tools + Claude 4 Sonnet (2025-05-22)",
+   "agent": "Tools",
+   "date": "2025-05-22",
+   "resolved": 72.4,
+   "cost": null,
+   "instance_cost": null,
+   "instance_calls": null,
+   "checked": false,
+   "tags": [
+    "Model: claude-4-sonnet-20250514",
+    "System: Attempts - 1"
+   ],
+   "folder": "20250522_tools_claude-4-sonnet"
+  },
+  {
+   "group": "same-model",
+   "name": "Bloop",
+   "agent": "Bloop",
+   "date": "2025-07-10",
+   "resolved": 71.2,
+   "cost": null,
+   "instance_cost": null,
+   "instance_calls": null,
+   "checked": false,
+   "tags": [
+    "Model: claude-4-sonnet-20250514",
+    "Org: Bloop AI",
+    "System: Attempts - 1"
+   ],
+   "folder": "20250710_bloop"
+  },
+  {
+   "group": "same-model",
+   "name": "Moatless Tools + Claude 4 Sonnet",
+   "agent": "Moatless Tools",
+   "date": "2025-06-11",
+   "resolved": 70.8,
+   "cost": null,
+   "instance_cost": null,
+   "instance_calls": null,
+   "checked": true,
+   "tags": [
+    "Model: claude-4-sonnet-20250514",
+    "Org: Moatless AI",
+    "System: Attempts - 1"
+   ],
+   "folder": "20250611_moatless_claude-4-sonnet-20250514"
+  },
+  {
+   "group": "same-model",
+   "name": "OpenHands + Claude 4 Sonnet",
+   "agent": "OpenHands",
+   "date": "2025-05-24",
+   "resolved": 70.4,
+   "cost": null,
+   "instance_cost": null,
+   "instance_calls": null,
+   "checked": true,
+   "tags": [
+    "Model: claude-4-sonnet-20250514",
+    "Org: OpenHands",
+    "System: Attempts - 1"
+   ],
+   "folder": "20250524_openhands_claude_4_sonnet"
+  },
+  {
+   "group": "same-model",
+   "name": "SWE-agent + Claude 4 Sonnet",
+   "agent": "SWE-agent",
+   "date": "2025-05-22",
+   "resolved": 66.6,
+   "cost": null,
+   "instance_cost": null,
+   "instance_calls": null,
+   "checked": true,
+   "tags": [
+    "Model: claude-4-sonnet-20250514",
+    "Org: SWE-agent",
+    "System: Attempts - 1"
+   ],
+   "folder": "20250522_sweagent_claude-4-sonnet-20250514"
+  },
+  {
+   "group": "same-model",
+   "name": "Claude 4 Sonnet (20250514)",
+   "agent": "mini-SWE-agent",
+   "date": "2025-07-26",
+   "resolved": 64.93,
+   "cost": 185.7265839,
+   "instance_cost": 0.37145316780000004,
+   "instance_calls": 37.172,
+   "checked": true,
+   "tags": [
+    "Model: claude-4-sonnet-20250514",
+    "Org: Anthropic",
+    "System: Attempts - 1",
+    "Mini: 1.0.0"
+   ],
+   "folder": "20250726_mini-v1.0.0_claude-sonnet-4-20250514"
+  },
+  {
+   "group": "same-model",
+   "name": "Artemis Agent v2 (2025-09-24)",
+   "agent": "Artemis Agent v2",
+   "date": "2025-09-24",
+   "resolved": 57.0,
+   "cost": null,
+   "instance_cost": null,
+   "instance_calls": null,
+   "checked": false,
+   "tags": [
+    "Model: claude-sonnet-4-20250514",
+    "Org: Turintech",
+    "System: Attempts - 1"
+   ],
+   "folder": "20250924_artemis_agent_v2"
+  }
+ ]
+}

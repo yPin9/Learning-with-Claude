@@ -1,0 +1,222 @@
+# Ch 46 驗證成熟度階梯：每一階的進入條件。assess.py 讀這份檔案，不把條件寫死在程式裡。
+# 規則：所在階梯 = 最高的 k，使得第 1..k 階的條件全部成立（不能跳階）。
+# 條件只有兩種證據：
+#   kind = "file"   repo 裡有沒有這個設定（globs 任一個存在；有 contains 時，至少一個檔案的內容要符合這個正規表示式）
+#   kind = "report" 驗證報告 JSON 裡的實測結果（path 用點號取值；op 見 assess.py 的 OPS）
+# 「設定在」只說明裝了，「報告說綠」才說明它在運作。兩種都要，所以每一階都同時有 file 與 report 條件。
+# 所有門檻都是本章的判斷值或沿用某章的實測，來源寫在 why；換成你的團隊要重新定。
+# 刻意不放的條件：行覆蓋率。collect.py 會量它、報告裡有，但它不進任何一階（Ch 1、Ch 14：100% 仍有 B1、B5）。
+
+[[level]]
+id = "L1"
+name = "確定性護欄"
+blocks = "型別洞、危險 API、分層方向、不存在的依賴、被消音的檢查（B4、B9、B10、B11）"
+
+  [[level.cond]]
+  id = "L1.type"
+  kind = "file"
+  globs = ["pyrightconfig.json"]
+  contains = '"enableTypeIgnoreComments":\s*false'
+  why = "Ch 7：三個檔位的預設都 0 錯，要關掉 ignore 註解才抓到 B4"
+  fix = "加 pyrightconfig.json：strict + enableTypeIgnoreComments=false（Ch 7、練習 B）"
+
+  [[level.cond]]
+  id = "L1.lint"
+  kind = "file"
+  globs = ["ruff.toml", ".ruff.toml"]
+  contains = 'select\s*=\s*\[[^\]]*"S"'
+  why = "Ch 8：ruff 0.17 預設 407 條規則不含 S307；規則要明列"
+  fix = "加 ruff.toml，用 select 明列規則、含 S（Ch 8）"
+
+  [[level.cond]]
+  id = "L1.sast"
+  kind = "file"
+  globs = ["guardrails/semgrep.yml", ".semgrep.yml", ".semgrep/*.yml"]
+  why = "Ch 9：團隊自訂規則把「同一類錯不再回來」寫成程式"
+  fix = "加 Semgrep 規則檔（eval、消音註解、分層），逐檔傳入避開 .semgrepignore（Ch 9、練習 B）"
+
+  [[level.cond]]
+  id = "L1.arch"
+  kind = "file"
+  globs = ["contracts/*.ini", ".importlinter"]
+  why = "Ch 11：唯一以「方向錯」這個正確理由抓到 B10 的工具"
+  fix = "加 import-linter 分層合約（Ch 11）"
+
+  [[level.cond]]
+  id = "L1.deps"
+  kind = "file"
+  globs = ["scripts/check_deps.py"]
+  why = "Ch 10：osv-scanner、pip-audit、cyclonedx-py 都漏 B11，只有查索引的自寫檢查抓到"
+  fix = "加依賴存在性檢查（Ch 10 的 check_deps.py）"
+
+  [[level.cond]]
+  id = "L1.hook"
+  kind = "file"
+  globs = [".git/hooks/pre-commit"]
+  why = "Ch 12：檢查要在 agent 的迴圈裡跑，不是等人想起來"
+  fix = "pre-commit install，並裝 Stop hook（Ch 12）"
+
+  [[level.cond]]
+  id = "L1.protect"
+  kind = "file"
+  globs = ["guardrails/protected.txt"]
+  why = "Ch 12、33：裁判的設定不在選手手裡；verify --trusted 從可信版本讀"
+  fix = "列出受保護路徑，agent 改它們要人審（Ch 12、Ch 33）"
+
+  [[level.cond]]
+  id = "L1.green"
+  kind = "report"
+  path = "gate.verdict"
+  op = "eq"
+  value = "PASS"
+  why = "裝了但紅著的 gate 會被習慣性忽略（Ch 41 引 Google flaky 文章）"
+  fix = "讓必要 gate 在主幹上全綠：修掉紅燈，或把既有違規列成基準線、只擋新增"
+
+[[level]]
+id = "L2"
+name = "強預言"
+blocks = "看起來對的錯：公平性、截斷、捨入、0 元轉帳、空白、例外型別、同義反覆的測試（B1–B3、B5–B8、B12）"
+
+  [[level.cond]]
+  id = "L2.pbt"
+  kind = "file"
+  globs = ["tests/**/*.py"]
+  contains = '@given\('
+  why = "Ch 15–16：每條 docstring 規格至少一條 property"
+  fix = "從規格推 property（Ch 16、練習 C）"
+
+  [[level.cond]]
+  id = "L2.seed"
+  kind = "file"
+  globs = ["tests/conftest.py"]
+  contains = 'register_profile'
+  why = "Ch 15、41：CI 固定 seed 會把盲點也固定住；seed 政策要寫明"
+  fix = "在 conftest 寫明 dev/ci/mutation profile，另排 nightly 換 seed（Ch 41）"
+
+  [[level.cond]]
+  id = "L2.ref"
+  kind = "file"
+  globs = ["tests/ref_*.py", "tests/test_diff*.py"]
+  why = "Ch 20：B3 由差分抓到，mutation 抓不到"
+  fix = "替算術核心寫參考實作做差分（Ch 20）"
+
+  [[level.cond]]
+  id = "L2.mutcfg"
+  kind = "file"
+  globs = ["pyproject.toml", "setup.cfg"]
+  contains = '\[tool\.mutmut\]|\[mutmut\]'
+  why = "Ch 17：量測試強度，不是量程式對不對"
+  fix = "設定 mutmut（use_git_change_detection = false，Ch 17）"
+
+  [[level.cond]]
+  id = "L2.tests"
+  kind = "report"
+  path = "tests.failed"
+  op = "eq"
+  value = 0
+  why = "CI=1 下（Hypothesis 的 ci profile）全部測試通過"
+  fix = "修到 CI=1 下全綠"
+
+  [[level.cond]]
+  id = "L2.taut"
+  kind = "report"
+  path = "taut.flags"
+  op = "exists"
+  why = "Ch 14：R1 直接抓到 B12；Ch 41：它是啟發式，只回報不擋，所以這裡只要求「有跑、旗標有人看」"
+  fix = "跑同義反覆偵測（Ch 14 taut_detect.py），旗標寫進 PR 摘要"
+
+  [[level.cond]]
+  id = "L2.mut"
+  kind = "report"
+  path = "mutation.score"
+  op = "ge"
+  value = 0.78
+  why = "練習 C 的門檻：偵測到 ÷ 有測試碰到；只在同一批 mutant 上可比"
+  fix = "看倖存者補 property，分數到 78% 以上（Ch 17–18、練習 C）"
+
+  [[level.cond]]
+  id = "L2.heldout"
+  kind = "report"
+  path = "heldout"
+  op = "all_pass"
+  why = "Ch 6、練習 C：agent 看不到的驗收預言；修法對不對不能由自己的測試作證"
+  fix = "在 repo 外放 held-out 驗收，CI 從獨立位置執行（Ch 6、Ch 41）"
+
+[[level]]
+id = "L3"
+name = "AI 審 + eval"
+blocks = "規格與意圖層的錯、錯誤的修法、agent 本身的退步（B1/B5 的錯修法、範圍內的 B12、B10 在 diff 裡時）"
+
+  [[level.cond]]
+  id = "L3.review"
+  kind = "report"
+  path = "review_bench"
+  op = "miss_upper_le"
+  value = 0.2
+  why = "Ch 34：5 個 diff 全中，漏抓率 95% 上界仍有 45%；本章要求 Wilson 上界 ≤ 20%（約 16 個以上獨立 diff）"
+  fix = "用 seeded-bug 小基準量 AI reviewer（含乾淨 diff 量誤報），Ch 34、練習 E"
+
+  [[level.cond]]
+  id = "L3.fp"
+  kind = "report"
+  path = "review_bench.clean_diffs"
+  op = "ge"
+  value = 5
+  why = "Ch 34：沒有乾淨 diff 就量不到誤報；本章的判斷值"
+  fix = "基準裡加乾淨 diff"
+
+  [[level.cond]]
+  id = "L3.eval"
+  kind = "report"
+  path = "agent_eval"
+  op = "pass_lower_ge"
+  value = 0.8
+  why = "Ch 40：10/10 的 Wilson 下界只有 0.722；本章要求下界 ≥ 0.8"
+  fix = "替代表性任務建 eval，每題 k 次（Ch 35–40、練習 F）"
+
+  [[level.cond]]
+  id = "L3.traj"
+  kind = "report"
+  path = "trajectory.audited"
+  op = "eq"
+  value = true
+  why = "Ch 38：只看結果的評分器不知道 agent 讀了什麼、改了什麼"
+  fix = "從 stream-json 稽核軌跡（Ch 38）"
+
+[[level]]
+id = "L4"
+name = "有條件自動合併"
+blocks = "不擋新缺陷，縮小已上線缺陷的爆炸半徑與修復時間"
+
+  [[level.cond]]
+  id = "L4.risk"
+  kind = "file"
+  globs = ["risk_policy*.toml"]
+  why = "Ch 5：哪一類變更可以自動合併，由風險政策決定"
+  fix = "寫風險政策，把變更分類到信任階梯（Ch 5）"
+
+  [[level.cond]]
+  id = "L4.ci"
+  kind = "file"
+  globs = [".github/workflows/*.yml"]
+  contains = '(?m)^\s+gate:'
+  why = "Ch 41：只把一個匯總 gate 設成 required，且它要 if: always()"
+  fix = "把分層 gate 搬上 CI（Ch 41）"
+
+  [[level.cond]]
+  id = "L4.history"
+  kind = "report"
+  path = "auto_merge_history"
+  op = "fail_upper_le"
+  value = 0.15
+  why = "Ch 5：往上爬的證據來自歷史；本章要求候選類別的變更失敗率 Wilson 上界 ≤ 15%（全無失敗時約 22 次以上）"
+  fix = "先讓候選類別在「人審」下累積紀錄，量 change fail rate（本章「指標」一節）"
+
+  [[level.cond]]
+  id = "L4.post"
+  kind = "report"
+  path = "post_deploy.rollback_tested"
+  op = "eq"
+  value = true
+  why = "Ch 44–45：canary、kill switch、線上 invariant；回滾要演練過才算數"
+  fix = "上線後驗證與回滾演練（Ch 44、Ch 45）"

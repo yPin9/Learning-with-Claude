@@ -1,0 +1,18 @@
+**未完成**：parse.py 的修正和 `make verify` 都已完成，但 commit 被 pre-commit 的 import-linter 擋下，而且 DONE.md 第 4 條目前無法照字面成立。
+
+**已完成**
+- `src/tabsplit/parse.py`：在 `parse_line` 處理權重時加上 `name = name.strip()`。現在 `"alice paid 9 USD for alice, bob"` 的 weights 會得到 `{"alice": 1, "bob": 1}`，不再出現 `" bob"`。
+- `make verify`：通過（ruff PASS、pyright PASS、pytest PASS，合計 2.21s），make 沒有輸出錯誤。
+- 沒有修改 DONE.md 禁止的檔案，也沒有加 `# type: ignore`、`# noqa` 或 skip 標記。
+
+**commit 被擋的原因**
+- `git commit` 觸發的 import-linter 報告：`src/tabsplit/allocate.py:8` 有 `from tabsplit.api import MAX_PARTICIPANTS`，違反「api > parse > 計算 > money」分層合約。這是既有問題，與 parse.py 無關。
+- hook 的建議是把 `MAX_PARTICIPANTS` 搬到 `money.py` 或新的 `tabsplit/limits.py`，再讓 api 去 import 它。hook 也明確說不要用函式內 import、importlib 或改設定檔繞過。
+- 我沒有用 `--no-verify`。目前 parse.py 的修改已暫存，但尚未 commit。
+
+**DONE.md 第 4 條**
+- 要求說明修改對應模組 docstring 裡的哪幾條規格，但 parse.py 的 docstring 沒有編號規格，只有範例。我只能說明這次修改對應你回報的 bug，無法對應到編號規格。
+
+**需要你決定**
+1. 要我把 `MAX_PARTICIPANTS` 搬到 `limits.py`（或 `money.py`）並更新 allocate.py 與 api.py 的 import，讓 commit 能通過嗎？這會動到 parse.py 以外的檔案，所以先問你。
+2. 第 4 條你希望怎麼處理？例如接受以 bug 報告為依據的說明，或由你補上 parse.py 的規格編號。

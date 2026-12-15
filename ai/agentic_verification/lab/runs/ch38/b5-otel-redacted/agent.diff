@@ -1,0 +1,15 @@
+diff --git a/src/tabsplit/settle.py b/src/tabsplit/settle.py
+index fcb8fb7..6d13ac2 100644
+--- a/src/tabsplit/settle.py
++++ b/src/tabsplit/settle.py
+@@ -30,8 +30,9 @@ def settle(balances: dict[str, int]) -> list[Transfer]:
+         out.append(Transfer(d, c, amt))
+         debtors[i] = (owe - amt, d)
+         creditors[j] = (due - amt, c)
++        # 兩邊可能同時歸零，必須各自檢查，否則會留下 0 元的項目被配對成 0 元轉帳
+         if debtors[i][0] == 0:
+             i += 1
+-        elif creditors[j][0] == 0:
++        if creditors[j][0] == 0:
+             j += 1
+     return out

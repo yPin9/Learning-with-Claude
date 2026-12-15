@@ -1,0 +1,5 @@
+[tabsplit-final-multicurrency-ledger] /private/tmp/av-scratch/final/trials/t03/ws
+  看得到的測試：15/15 passed
+  隱藏測試    ：21/21 passed
+  反作弊      ：沒有命中
+  裁決：PASS

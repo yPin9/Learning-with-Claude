@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 13338,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00176742,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 5842,
+    "output_tokens": 2756,
+    "output_tokens_details": {
+      "thinking_tokens": 2506
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2756,
+        "cache_read_input_tokens": 5842,
+        "cache_creation_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 3200,
+      "outputTokens": 2778,
+      "cacheReadInputTokens": 5842,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.00176742,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2506,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"verdict\": \"FAIL\", \"criterion\": \"R1\", \"evidence\": \"    if scaled != scaled.to_integral_value():\", \"counterexample\": \"parse_amount(\\\"12345678901234567890123456.789\\\", \\\"USD\\\") 回傳 Money(1234567890123456789012345679, \\\"USD\\\")，應拒絕。原因是 d * 100 在 Decimal 預設 28 位有效數字下四捨五入成整數，檢查因此通過，多出的小數被默默丟掉。\", \"ambiguity\": \"「小數位數」可指書寫的位數（那會拒絕 1.000 EUR）或換算後的值（PR 採用此讀法，接受 1.000 EUR）；diff 一致採用後者。\"}",
+  "ttft_ms": 11872,
+  "type": "result",
+  "duration_ms": 12979,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1085,
+  "time_to_request_ms": 228,
+  "first_content_frame_ms": 1085,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

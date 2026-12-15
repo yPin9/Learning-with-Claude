@@ -1,0 +1,21 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 42,
+      "severity": "medium",
+      "issue": "parse_weight 的遞迴求值 ev() 與 ast.parse 沒有處理過深的運算式；RecursionError 不是 ValueError/KeyError/TypeError，會穿過 do_POST 的 except，造成連線中斷，與 PR 宣稱的「不讓例外中斷連線」相違。",
+      "why": "PR 的目標之一就是輸入錯誤一律回 400；任何遠端輸入只要夠深就能讓伺服器丟掉連線並印出 traceback，錯誤處理並不完整，測試也沒有覆蓋這個情況。",
+      "example": "POST /split，weights 為 {\"alice\": \"1\" + \"+1\"*5000}（或 5000 層的括號/負號）。預期：回 400 {\"error\": ...}。實際：RecursionError 未被捕捉，連線被中斷，沒有 HTTP 回應。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 61,
+      "severity": "medium",
+      "issue": "except 只捕捉 (ValueError, KeyError, TypeError)，但 parse_amount 呼叫的 decimal 運算在指數超出 MAX_EMAX 時會拋出 decimal.Overflow（ArithmeticError 的子類，不是 ValueError），同樣不會被轉成 400。",
+      "why": "同上：輸入錯誤應回 400 而不是中斷連線；這是 API 錯誤處理的實際缺口，而且是由使用者輸入直接觸發。",
+      "example": "POST /split，body 為 {\"amount\": \"1e1000000000000000000\", \"currency\": \"USD\", \"weights\": {\"a\": \"1\"}}。預期：回 400（金額無效）。實際：decimal.Overflow 未被捕捉，連線中斷。"
+    }
+  ]
+}

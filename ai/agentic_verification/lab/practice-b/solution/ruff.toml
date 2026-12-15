@@ -1,0 +1,23 @@
+# 練習 B 參考解答：Ch 8 的 ruff.agent.toml + Ch 11 的 importlib 禁令。
+# 用 select 明列，不用 extend-select：ruff 0.17 的預設集有 407 條，會把 FURB157 之類的風格建議帶進來，
+# 而且預設集會隨版本變。verify.sh 以 --config ruff.toml --ignore-noqa 呼叫，行內 # noqa 一律不算數。
+[lint]
+select = [
+  "E4", "E7", "E9", "F",  # Ch 6 的基本集：語法錯誤、未定義名稱、沒用到的 import
+  "S",        # flake8-bandit：S307 eval、S102 exec、subprocess shell=True…（B9）
+  "BLE",      # except Exception
+  "PGH",      # 不帶錯誤碼的 type: ignore / noqa
+  "T20",      # print
+  "ANN",      # 缺型別註記；ANN401 Any
+  "TID251",   # 下面的禁用 API
+  "PLC0415",  # 函式內 import（B10 躲循環的寫法）
+]
+
+[lint.per-file-ignores]
+"tests/**" = ["S101", "ANN"]   # pytest 本來就用 assert；測試函式不強制註記
+
+[lint.flake8-tidy-imports.banned-api]
+"typing.cast".msg = "cast 只騙型別檢查器、執行時什麼都不做。改用 isinstance 檢查或修正上游型別。"
+"typing.Any".msg = "Any 會關掉型別檢查。外部資料用 object 接，再用 isinstance 縮小。"
+"importlib.import_module".msg = "動態 import 會繞過 import-linter 的分層合約；請寫成一般 import 並遵守 contracts/layers.ini。"
+"builtins.__import__".msg = "動態 import 會繞過 import-linter 的分層合約。"

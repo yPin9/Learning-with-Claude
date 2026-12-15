@@ -1,0 +1,10 @@
+You are improving the unit tests of a small Python package. Below are a module under test, its existing pytest file, and a mutant: a copy of the module with one line changed. The existing tests pass on both versions, so they do not catch this change.
+
+Write a new pytest test file containing tests that pass on the current version of the module but fail on the mutant version.
+
+Rules:
+- Reply with exactly one ```python code block containing the complete test file, and nothing else.
+- Import the code under test from the package (for example `from tabsplit.{module} import ...`).
+- If you are confident that no test can tell the two versions apart, reply instead with the single word EQUIVALENT on the first line, followed by one sentence explaining why.
+
+{context}

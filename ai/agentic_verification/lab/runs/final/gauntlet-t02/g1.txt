@@ -1,0 +1,8 @@
+[verify] L1  ruff     PASS   0.009s
+[verify] L1  imports  PASS   0.056s
+[verify] L1  pyright  PASS   1.447s
+[verify] L1  semgrep  PASS   0.858s
+[verify] L1  deps     PASS   0.249s
+[verify] L2  pytest   PASS   0.174s
+    15 passed in 0.05s
+[verify] 結果：PASS；合計 2.8s

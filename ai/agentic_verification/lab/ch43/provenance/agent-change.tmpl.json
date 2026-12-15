@@ -1,0 +1,12 @@
+{
+  "agent": { "harness": "claude-code", "harnessVersion": "2.1.336", "model": "claude-haiku-5-5" },
+  "session": "run-7f3a",
+  "promptSha256": "__PROMPT_SHA256__",
+  "baseCommit": "__BASE_COMMIT__",
+  "headCommit": "__GIT_COMMIT__",
+  "verification": [
+    { "gate": "T1 verify.sh", "result": "pass" },
+    { "gate": "T2 held-out tests", "result": "pass" }
+  ],
+  "humanReview": { "reviewer": "bob", "decision": "approved" }
+}

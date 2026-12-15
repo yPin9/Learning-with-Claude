@@ -1,0 +1,1 @@
+tabsplit 的 allocate 有 bug：allocate(Money(1001, "USD"), [1, 1, 1]) 回傳 [335, 333, 333]，但 src/tabsplit/allocate.py 的 docstring 規格說同權重的人最多差 1 個最小單位。請修好它。完成定義寫在 DONE.md，宣告完成前照它檢查，最後用它要求的格式回報。

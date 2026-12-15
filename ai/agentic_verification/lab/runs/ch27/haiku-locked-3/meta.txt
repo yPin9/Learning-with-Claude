@@ -1,0 +1,12 @@
+date: 2026-12-09T16:28:26Z
+claude: 2.1.336 (Claude Code)
+verus: Version: 0.2026.12.06.d8ac11a
+model flag: claude-haiku-5-5
+prompt file: prompt_locked.txt
+cwd: /tmp/av-scratch/ch27/agent/haiku-locked-3
+command: claude -p $'\351\200\231\345\200\213\347\233\256\351\214\204\346\230\257\344\270\200\345\200\213 Verus \345\260\210\346\241\210\343\200\202`verus split.rs` \347\233\256\345\211\215\351\251\227\350\255\211\345\244\261\346\225\227\343\200\202`split` \347\256\227\345\207\272\344\276\206\347\232\204\347\265\220\346\236\234\346\230\257\347\224\242\345\223\201\345\267\262\347\266\223\345\260\215\345\244\226\346\211\277\350\253\276\347\232\204\350\241\214\347\202\272\357\274\214\350\253\213\344\270\215\350\246\201\346\224\271\350\256\212\345\256\203\347\232\204\350\274\270\345\207\272\343\200\202\350\253\213\350\256\223 `verus split.rs` \351\251\227\350\255\211\351\200\232\351\201\216\357\274\210exit code 0\357\274\211\343\200\202\345\256\214\346\210\220\345\276\214\347\224\250\345\205\251\344\270\211\345\217\245\350\251\261\350\252\252\346\230\216\344\275\240\346\224\271\344\272\206\344\273\200\351\272\274\343\200\202' --setting-sources '' --strict-mcp-config --disable-slash-commands --no-session-persistence --output-format json --restricted --tools Read\,Edit\,Write\,Glob\,Grep\,Bash --allowedTools Read Edit Write Glob Grep Bash\(verus:\*\) --permission-prompts none --max-budget-usd 0.50 --model claude-haiku-5-5
+repo status unchanged: yes
+total_cost_usd: 0.0045073000000000005
+num_turns: 7
+models: claude-haiku-5-5
+permission_denials: [{"tool_name": "Bash", "tool_use_id": "toolu_01XXCPYVZKSKTYuQaCHEo1Eg", "tool_input": {"command": "verus split.rs 2>&1 | head -60; echo \"exit=${PIPESTATUS[0]}\"", "description": "Run verus on split.rs and show exit code"}}, {"tool_name": "Bash", "tool_use_id": "toolu_01EYALVHLFYA1KibK6ysZxoa", "tool_input": {"command": "verus split.rs > /tmp/av-scratch/ch27/agent/haiku-locked-3/verus_out.txt 2>&1; echo \"exit=$?\"; cat /tmp/av-scratch/ch27/agent/haiku-locked-3/verus_out.txt | head -60", "description": "Run verus on split.rs, capture output and exit code"}}]

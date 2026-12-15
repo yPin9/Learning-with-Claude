@@ -1,0 +1,21 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/ledger.py",
+      "line": 105,
+      "severity": "medium",
+      "issue": "prefs 的值若不是可雜湊的型別（例如 list），`cur not in EXPONENT` 會丟出 TypeError，而不是 ValueError。base 也有同樣問題：ledger.py:68 的 `base not in EXPONENT` 遇到 list 會丟 TypeError。",
+      "why": "L7 明確規定：base 不在 EXPONENT、prefs 的值不在 EXPONENT 時丟 ValueError，且「不得丟其他例外」。目前的實作違反這條規格，呼叫端若只捕捉 ValueError 就會漏接。",
+      "example": "settle_ledger([], \"USD\", {}, {\"bob\": [\"EUR\"]}) 預期：ValueError（unknown currency in prefs）。實際：TypeError: unhashable type: 'list'。另外 ledger_balances([], [\"USD\"], {}) 預期 ValueError，實際 TypeError。"
+    },
+    {
+      "file": "src/tabsplit/ledger.py",
+      "line": 90,
+      "severity": "low",
+      "issue": "匯率只檢查有限且為正，沒有限制指數大小。像 Decimal(\"1E+999999999\") 這種有限的正數，經 convert()（內部 Fraction(rate)）會展開成 10 的 999999999 次方的整數，計算時間與記憶體都會爆掉。",
+      "why": "L7 只要求匯率是有限正數，所以這種輸入在規格上是合法的，但實作會在計算時卡住或耗盡記憶體，等於一個可被輸入觸發的阻塞問題。新程式碼的 ledger_balances 路徑透過 convert() 把它帶進來，屬於新增的暴露面。",
+      "example": "expenses = [parse_line(\"bob paid 100 JPY for alice,bob\")]，settle_ledger 或 ledger_balances 搭配 base=\"USD\"、rates={\"JPY\": Decimal(\"1E+999999999\")}。預期：在合理時間內完成計算，或依規格以 ValueError 拒絕。實際：長時間卡住並大量耗用記憶體。"
+    }
+  ]
+}

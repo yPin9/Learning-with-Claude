@@ -1,0 +1,8 @@
+{
+ "_note": "構造的外部證據（不是量測）：形狀仿 Ch 34 的小基準（5 個 bug diff）與 Ch 40 的 10 次 trial，用來確認 assess.py 的 L3/L4 判斷會翻轉",
+ "review_bench": {"bug_diffs": 5, "caught": 5, "clean_diffs": 6, "false_alarms": 0},
+ "agent_eval": {"trials": 10, "passed": 10},
+ "trajectory": {"audited": true},
+ "auto_merge_history": {"merged": 12, "failed": 0},
+ "post_deploy": {"rollback_tested": false}
+}

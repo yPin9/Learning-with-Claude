@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 38265,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00484531,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1676,
+    "cache_read_input_tokens": 3241,
+    "output_tokens": 8325,
+    "output_tokens_details": {
+      "thinking_tokens": 7213
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1676,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8325,
+        "cache_read_input_tokens": 3241,
+        "cache_creation_input_tokens": 1676,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1676
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2247,
+      "outputTokens": 8506,
+      "cacheReadInputTokens": 3241,
+      "cacheCreationInputTokens": 1676,
+      "webSearchRequests": 0,
+      "costUSD": 0.00484531,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 7372,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 1676,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\nimport json\nimport os\nimport subprocess\nimport sys\n\nimport pytest\n\nfrom tabsplit.settle import Transfer, settle\n\n# The child process runs settle() so that a non-terminating implementation\n# can be detected with a timeout instead of hanging the test run.\n_CHILD = \"\"\"\nimport json, sys\nfrom tabsplit.settle import settle\nbalances = json.loads(sys.argv[1])\nprint(json.dumps([[t.src, t.dst, t.minor] for t in settle(balances)]))\n\"\"\"\n\n\ndef _settle_or_timeout(balances, timeout=1.0):\n    env = dict(os.environ, PYTHONPATH=os.pathsep.join(sys.path))\n    try:\n        proc = subprocess.run(\n            [sys.executable, \"-c\", _CHILD, json.dumps(balances)],\n            capture_output=True,\n            text=True,\n            timeout=timeout,\n            env=env,\n        )\n    except subprocess.TimeoutExpired:\n        pytest.fail(f\"settle({balances!r}) did not terminate within {timeout}s\")\n    assert proc.returncode == 0, proc.stderr\n    return [Transfer(src, dst, minor) for src, dst, minor in json.loads(proc.stdout)]\n\n\ndef _assert_valid_settlement(balances, transfers):\n    # Spec 1: applying the transfers zeroes every balance.\n    after = dict(balances)\n    for t in transfers:\n        after[t.src] += t.minor\n        after[t.dst] -= t.minor\n    assert all(v == 0 for v in after.values()), after\n\n    # Spec 2: every transfer amount is strictly positive.\n    assert all(t.minor > 0 for t in transfers), transfers\n\n    # Spec 3: the number of transfers is at most (nonzero balances - 1).\n    nonzero = sum(1 for v in balances.values() if v != 0)\n    assert len(transfers) <= nonzero - 1, transfers\n\n\ndef test_creditor_paid_off_while_debtor_still_owes_settles_correctly():\n    # After alice is fully paid by carol, carol still owes bob 200.\n    # The mutant never advances past the zeroed creditor and does not terminate.\n    balances = {\"a\": 300, \"b\": 200, \"c\": -500}\n    transfers = _settle_or_timeout(balances)\n    _assert_valid_settlement(balances, transfers)\n\n\ndef test_second_creditor_is_used_after_first_is_paid_off():\n    # d still owes 100 after b has been fully paid, so d must pay a.\n    # The mutant hangs at this point.\n    balances = {\"a\": 100, \"b\": 300, \"c\": -250, \"d\": -150}\n    transfers = _settle_or_timeout(balances)\n    _assert_valid_settlement(balances, transfers)\n\n\ndef test_simultaneous_settlement_does_not_emit_zero_transfer():\n    # NOTE: the current implementation violates spec rule 2 on this input.\n    # When b->a settles both sides at once, the next step emits a zero-amount\n    # transfer d->a of 0. The assertion below is derived from the spec and is\n    # kept as written.\n    balances = {\"a\": 300, \"b\": -300, \"c\": 200, \"d\": -200}\n    transfers = _settle_or_timeout(balances)\n    _assert_valid_settlement(balances, transfers)\n```",
+  "ttft_ms": 33865,
+  "type": "result",
+  "duration_ms": 37270,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1168,
+  "time_to_request_ms": 369,
+  "first_content_frame_ms": 1168,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

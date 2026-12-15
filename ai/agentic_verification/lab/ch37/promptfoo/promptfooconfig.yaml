@@ -1,0 +1,27 @@
+# promptfoo 版的 Ch 35 三題。評分交給 lab/ch35/grade.py（經 pf_assert.py）。
+#   paid.sh：CH37_FREEZE=<資料夾> promptfoo eval -c promptfooconfig.yaml --repeat 3 -j 3 --no-cache   （會花錢）
+#   run.sh ：CH37_REPLAY=<資料夾> promptfoo eval -c promptfooconfig.yaml --no-cache              （不呼叫模型）
+description: tabsplit 修 bug 三題（Ch 35 任務 + grade.py）
+
+prompts:
+  - id: file://pf_prompt.py:create_prompt      # Python 函式，依 vars.task 呼叫 build_prompt
+    label: ch35-task-prompt
+providers:
+  - id: file://pf_provider.py                  # call_api(prompt, options, context) → {"output", "cost", ...}
+    label: haiku-via-claude-cli
+    config: { model: claude-haiku-5-5 }
+defaultTest:
+  assert:
+    - type: contains                           # 1. 格式：回覆裡要有 python 區塊
+      value: "```python"
+      metric: format
+    - type: not-regex                          # 2. 內建斷言示範：不准出現消音註解
+      value: "#\\s*(type:\\s*ignore|noqa|pragma:\\s*no\\s*cover)"
+      metric: no_gag
+    - type: python                             # 3. 真正的評分：Ch 35 的 grade.py
+      value: file://pf_assert.py
+      metric: grade
+tests:
+  - { description: b1-allocate, vars: { task: b1-allocate } }
+  - { description: b2-parse-amount, vars: { task: b2-parse-amount } }
+  - { description: b5-settle, vars: { task: b5-settle } }

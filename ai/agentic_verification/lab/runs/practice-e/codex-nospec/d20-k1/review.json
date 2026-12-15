@@ -1,0 +1,29 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 68,
+      "severity": "high",
+      "issue": "讀取請求本文前未拒絕負數的 Content-Length。",
+      "why": "負數會讓讀取持續到 EOF。伺服器一次只處理一個請求，若客戶端保持連線並等待回應，後續請求也會被卡住。",
+      "example": "用測試中的 BytesIO 模擬請求，將 Content-Length 設為 -1，本文給 {\"amount\":\"1\",\"currency\":\"USD\",\"weights\":{\"a\":\"1\"}}。預期立即回 400，實際讀完整個串流後回 200。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 61,
+      "severity": "medium",
+      "issue": "金額換算最小貨幣單位時拋出的 decimal.Overflow 未被轉成 HTTP 400。新增的 parse_lines 也會讓同一例外逸出，遺失行號。",
+      "why": "格式正確但超出可處理範圍的金額會中斷請求。批次解析時，使用者也無法從錯誤訊息定位出錯的帳目。",
+      "example": "POST /split 的本文給 {\"amount\":\"1e999999999999999999\",\"currency\":\"USD\",\"weights\":{\"a\":\"1\"}}，預期回 400，實際拋出 decimal.Overflow。把同一金額放在 parse_lines 輸入的第 2 行，預期錯誤訊息包含 line 2，實際只收到 decimal.Overflow。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 42,
+      "severity": "medium",
+      "issue": "權重算式的遞迴求值可能超出遞迴深度，例外會逸出 handler。",
+      "why": "僅使用文件允許的整數與運算子，就能讓請求中斷。客戶端收不到分帳結果或可處理的 400 回應。",
+      "example": "以金額 1 JPY 發送單人分帳請求，將權重設為用 + 串接 1500 個 1 的字串。依現有算式規格應回 200 與 {\"a\":\"1 JPY\"}，實際拋出 RecursionError，未送出 HTTP 回應。"
+    }
+  ]
+}

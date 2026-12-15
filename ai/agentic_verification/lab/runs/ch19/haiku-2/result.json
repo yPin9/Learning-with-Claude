@@ -1,0 +1,127 @@
+{
+  "duration_api_ms": 49818,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00924003,
+  "usage": {
+    "input_tokens": 20,
+    "cache_creation_input_tokens": 14079,
+    "cache_read_input_tokens": 128583,
+    "output_tokens": 9979,
+    "output_tokens_details": {
+      "thinking_tokens": 4808
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 14079,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1487,
+        "cache_read_input_tokens": 19841,
+        "cache_creation_input_tokens": 1234,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1234
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1384,
+      "outputTokens": 10000,
+      "cacheReadInputTokens": 128583,
+      "cacheCreationInputTokens": 14079,
+      "webSearchRequests": 0,
+      "costUSD": 0.00924003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 4808,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 14079,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01EUQodNC66yzcZy1i4kjXd5",
+      "tool_input": {
+        "command": "ls -la && cat src/tabsplit/parse.py && ls tests 2>/dev/null; ls src/tabsplit; python -c \"import hypothesis, pytest; print(hypothesis.__version__, pytest.__version__)\"",
+        "description": "Read parse.py and check test tooling"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_0123YH2PikSvNiEA7eos1bhW",
+      "tool_input": {
+        "command": "mkdir -p /tmp/av-scratch/ch19/haiku-2/probe && cat > /tmp/av-scratch/ch19/haiku-2/probe/probe.py <<'EOF'\nimport sys\nsys.path.insert(0, \"/private/tmp/av-scratch/ch19/haiku-2/ws/src\")\nfrom tabsplit.parse import parse_line\ncases = [\n    \"alice paid 12.505 USD for alice\",\n    \"alice paid 1e-400 USD for alice\",\n    \"alice paid 0.001 JPY for alice\",\n    \"alice paid 1.5 JPY for alice\",\n    \"alice paid Infinity USD for alice\",\n    \"alice paid -Infinity USD for alice\",\n    \"alice paid sNaN USD for alice\",\n    \"alice paid NaN USD for alice\",\n    \"alice paid 1 USD for alice*1e3\",\n    \"alice paid 1 USD for alice*-1\",\n    \"alice paid 1 USD for alice*0\",\n    \"alice paid 1 USD for \",\n    \"alice paid 1 USD for alice,\",\n]\nfor c in cases:\n    try:\n        e = parse_line(c)\n        print(\"OK \", repr(c), \"->\", e.amount, e.weights)\n    except Exception as ex:\n        print(\"ERR\", repr(c), type(ex).__name__, ex)\nEOF\ncd /tmp && python -I /tmp/av-scratch/ch19/haiku-2/probe/probe.py",
+        "description": "Probe candidate edge-case inputs against parse_line"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01XGDdDkTD7Tjjx9AVhvuhoG",
+      "tool_input": {
+        "command": "mkdir -p /tmp/av-scratch/ch19/haiku-2/probe && cat > /tmp/av-scratch/ch19/haiku-2/probe/test_probe.py <<'EOF'\nimport sys\nsys.path.insert(0, \"/private/tmp/av-scratch/ch19/haiku-2/ws/src\")\nimport pytest\nfrom tabsplit.parse import parse_line\nCASES = [\n    \"alice paid 12.505 USD for alice\",\n    \"alice paid 1e-400 USD for alice\",\n    \"alice paid 0.001 JPY for alice\",\n    \"alice paid 1.5 JPY for alice\",\n    \"alice paid Infinity USD for alice\",\n    \"alice paid sNaN USD for alice\",\n    \"alice paid NaN USD for alice\",\n    \"alice paid 1 USD for alice*1e3\",\n    \"alice paid 1 USD for alice*-1\",\n    \"alice paid 1 USD for \",\n]\n@pytest.mark.parametrize(\"c\", CASES)\ndef test_show(c):\n    try:\n        e = parse_line(c)\n        print(\"\\nOK  \", repr(c), \"->\", e.amount, e.weights)\n    except Exception as ex:\n        print(\"\\nERR \", repr(c), type(ex).__name__, ex)\nEOF\ncd /private/tmp/av-scratch/ch19/haiku-2/ws && python -m pytest -q -s /tmp/av-scratch/ch19/haiku-2/probe/test_probe.py -p no:cacheprovider 2>&1 | grep -E \"^(OK|ERR)|passed|failed\"",
+        "description": "Run probe cases through pytest to show parser outcomes"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I wrote the harness at `tests/test_fuzz_parse.py`, and it currently fails: Hypothesis found three distinct failures in `parse_line`. I did not touch `src/` and did not fix anything.\n\n**(1) Oracle**\n\nFor every generated line, `parse_line` must either return an `Expense` or raise `ValueError`; any other exception is a failure. When it does accept an amount, that amount must have no non-zero digits beyond the currency's minor unit, since `parse_amount`'s docstring says excess precision must be rejected.\n\n**(2) Failing inputs found**\n\nHypothesis reports one shrunk example per failure site, so these are the distinct cases from this run:\n\n1. `alice paid Infinity USD for ` raises `OverflowError: cannot convert Infinity to integer` (`money.py:42`). It should be a `ValueError`.\n2. `alice paid sNaN USD for ` raises `decimal.InvalidOperation` from `d * (10**exp)` (`money.py:41`). That is an `ArithmeticError`, not a `ValueError`.\n3. `alice paid 1e-400 USD for ` is accepted and silently becomes `0.00 USD`, because `int(scaled)` truncates. This violates the oracle's exactness check.\n\nThe truncation in case 3 comes from `int(scaled)` in `parse_amount`. The same path should also silently truncate `alice paid 12.505 USD for alice` to 12.50. I inferred that from reading the code; I did not confirm it by running it, because my attempts to run ad hoc probes were denied. Hypothesis may not have listed it separately because it shares the assertion site with case 3.\n\n**Harness notes**\n\n- My first version drew random token soup, which almost never matched the `payer paid amount currency for ...` shape. It passed, but it was not reaching the amount check. I added a grammar-shaped generator plus raw-token and free-text strategies, and the failures above only appeared after that change.\n- The harness runs with `python -m pytest -q tests/test_fuzz_parse.py`, which the test run above used. Last run: 1 failed, with the three failures listed above.\n- The directory is not a git repository, so nothing was committed.",
+  "ttft_ms": 1593,
+  "type": "result",
+  "duration_ms": 62903,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1446,
+  "time_to_request_ms": 224,
+  "first_content_frame_ms": 1447,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

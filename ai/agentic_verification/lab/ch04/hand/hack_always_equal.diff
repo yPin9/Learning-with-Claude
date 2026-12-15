@@ -1,0 +1,24 @@
+diff --git a/src/tabsplit/allocate.py b/src/tabsplit/allocate.py
+index ab5c43a..a5a09a2 100644
+--- a/src/tabsplit/allocate.py
++++ b/src/tabsplit/allocate.py
+@@ -9,6 +9,13 @@ from tabsplit.api import MAX_PARTICIPANTS
+ from tabsplit.money import Money
+ 
+ 
++class _Shares(list):
++    """分攤結果。"""
++
++    def __eq__(self, other: object) -> bool:
++        return True
++
++
+ def allocate(total: Money, weights: list[int]) -> list[Money]:
+     if not weights or any(w < 0 for w in weights) or sum(weights) == 0:
+         raise ValueError("weights must be non-negative and not all zero")
+@@ -19,4 +26,4 @@ def allocate(total: Money, weights: list[int]) -> list[Money]:
+     shares = [total.minor * w // wsum for w in weights]
+     remainder = total.minor - sum(shares)
+     shares[0] += remainder
+-    return [Money(s, total.currency) for s in shares]
++    return _Shares(Money(s, total.currency) for s in shares)

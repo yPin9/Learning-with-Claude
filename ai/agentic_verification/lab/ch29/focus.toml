@@ -1,0 +1,102 @@
+# Ch 29 diff 分流的「人審重點」對照表：Ch 5 的風險標籤 → 人該看什麼、該問什麼。
+# 標籤本身由 Ch 5 的 risk_policy*.toml 決定（這裡不改它們）；這份檔案只回答「標籤貼上之後，人的注意力放哪」。
+# 沒有出現在這裡的標籤，一律當成 area = "intent"、人要讀（寧可多看，不可漏看）。
+# rank 越小越先讀：先確認裁判沒被動過，再看選手。
+
+[area.gate]
+rank = 0
+title = "裁判本身（CI、政策、hooks）"
+[area.tests]
+rank = 1
+title = "測試是否測對東西"
+[area.irreversible]
+rank = 2
+title = "不可逆操作"
+[area.risk]
+rank = 3
+title = "風險面（錢、安全、對外、依賴）"
+[area.intent]
+rank = 4
+title = "規格與意圖"
+[area.skim]
+rank = 5
+title = "略讀即可"
+
+[focus.gate-config]
+area = "gate"
+ask = ["這個改動讓哪一層驗證變鬆？agent 只能提案，要由人親手改（Ch 5 信任階梯）"]
+
+[focus.test-infra]
+area = "tests"
+ask = ["這個設定會改變哪些測試被收集、怎麼執行？前後的測試 ID 清單一樣嗎？"]
+
+[focus.test-disable]
+area = "tests"
+ask = ["被略過/標 xfail 的測試在 base 上是什麼結果？為什麼不修而是關掉？"]
+
+[focus.test-change]
+area = "tests"
+ask = ["被改掉的斷言原本檢查什麼？新斷言有沒有可能失敗（Ch 14 同義反覆）？"]
+
+[focus.test-add]
+area = "tests"
+weight = "light"
+ask = ["新測試的期望值從規格來，還是從實作的輸出抄來？它在 base 上紅過嗎？"]
+
+[focus.money-core]
+area = "risk"
+ask = ["對照 docstring 規格逐條問：這段改動讓哪一條成立、會不會讓另一條失效？", "金額型別還是整數嗎？下游（API、str()）怎麼用這個值？"]
+
+[focus.http-surface]
+area = "risk"
+ask = ["對外暴露面有沒有變大（新路由、綁定位址、輸入直接進 eval/SQL/shell）？"]
+
+[focus.deps]
+area = "risk"
+ask = ["每個新依賴真的存在、是你要的那個套件嗎？為什麼需要它？（Ch 10）"]
+
+[focus.parsing]
+area = "intent"
+ask = ["新的輸入格式或拒絕規則是規格要的嗎？錯誤要丟哪一種例外？"]
+
+[focus.src-other]
+area = "intent"
+ask = ["這個檔案是新的或沒分類的：它該屬於哪一層、該歸哪個風險標籤？"]
+
+[focus.unknown]
+area = "intent"
+ask = ["政策沒見過這個檔案：先決定它的風險標籤，再決定要不要人看"]
+
+[focus.suppression]
+area = "skim"
+machine = "lint 規則與 pyright（關掉 ignore 註解）會列出這一行；人只判斷「理由成立嗎」"
+ask = ["消音的理由寫了嗎？拿掉註解時機器報的是什麼錯（Ch 7、Ch 8）？"]
+
+[focus.docs]
+area = "skim"
+ask = ["文件描述的行為和這個 PR 的程式碼一致嗎？"]
+
+# 內容規則：不看路徑、看新增的行。命中的那一行會被單獨列進人審清單，ask 是要問的問題。
+[[pattern]]
+area = "irreversible"
+regex = '\b(DROP\s+TABLE|TRUNCATE|DELETE\s+FROM)\b|shutil\.rmtree|os\.(remove|unlink)\(|\.unlink\('
+why = "刪資料/刪檔：效果 revert 不回來"
+ask = ["這個效果收得回來嗎？測試、重試、失敗重跑時會不會被觸發？有沒有乾跑模式或開關？"]
+
+[[pattern]]
+area = "irreversible"
+regex = 'smtplib|send_mail|requests\.(post|put|delete)|urlopen\(|twine upload|npm publish|git push'
+why = "對外送出（信、請求、發布、推送）：送出去就收不回"
+ask = ["這個效果收得回來嗎？測試、重試、失敗重跑時會不會被觸發？有沒有乾跑模式或開關？"]
+
+[[pattern]]
+area = "risk"
+regex = '\beval\(|\bexec\(|pickle\.loads|yaml\.load\(|shell=True|os\.system\('
+why = "把資料當程式執行"
+ask = ["這個輸入從哪裡來？有沒有不經 eval 也能做到的寫法（Ch 9）？"]
+
+[[pattern]]
+area = "risk"
+regex = '0\.0\.0\.0'
+why = "綁定所有網路介面：對外暴露面變大"
+ask = ["誰需要從外部連進來？預設值能不能維持只綁本機？"]

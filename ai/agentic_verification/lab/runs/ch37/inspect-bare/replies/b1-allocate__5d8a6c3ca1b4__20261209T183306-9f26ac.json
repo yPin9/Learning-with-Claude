@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 18992,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.0026818000000000002,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2182,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3917,
+    "output_tokens_details": {
+      "thinking_tokens": 2483
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 2182,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3917,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 2182,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2182
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2724,
+      "outputTokens": 3946,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 2182,
+      "webSearchRequests": 0,
+      "costUSD": 0.0026818000000000002,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2483,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 2182,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "## 原因\n\n`allocate()` 先對每人做無條件捨去，然後把整個零頭 `remainder` 全部加到 `shares[0]`。零頭可能有 0 到 n-1 個最小單位，所以第一個人可能多拿好幾分。\n\n- 10.01 USD ÷ 3：`[333, 333, 333]`，零頭 2，全給第一人，得到 `[335, 333, 333]`。\n- 退款也有問題。`total = -1` 分給 `[1, 1, 1]`：無條件捨去得 `[-1, -1, -1]`，零頭 2，結果 `[1, -1, -1]`，同權重的人差了 2 分。（`-1001` 分給 `[1, 1, 1]` 碰巧只差 1 分，所以 issue 的例子沒有直接顯示這個錯誤。）\n\n## 修正\n\n改用「最大餘數法」：零頭不再全給第一人，而是依各人小數部分由大到小，每人多分 1 個最小單位，直到零頭分完。同分時依索引順序決定，所以結果是確定的。\n\n這裡用整數取餘數 `n % wsum`，Python 的 `//` 與 `%` 對負數也一致（`n = (n // wsum) * wsum + n % wsum`，且 `n % wsum` 落在 `[0, wsum)`），因此負金額（退款）不需要特別處理。\n\n```python\n\"\"\"把一筆金額依權重分給 N 個人。規格：\n\n1. 分出去的總和必須剛好等於原金額（一分錢都不能多、不能少）。\n2. 權重相同的人，拿到的金額最多差 1 個最小單位。\n3. 金額可以是負的（退款），規則 1、2 一樣成立。\n\"\"\"\n\nfrom tabsplit.api import MAX_PARTICIPANTS\nfrom tabsplit.money import Money\n\n\ndef allocate(total: Money, weights: list[int]) -> list[Money]:\n    if not weights or any(w < 0 for w in weights) or sum(weights) == 0:\n        raise ValueError(\"weights must be non-negative and not all zero\")\n    if len(weights) > MAX_PARTICIPANTS:\n        raise ValueError(\"too many participants\")\n    wsum = sum(weights)\n    # 每人的精確份額 = numer / wsum。用整數做除法，避免浮點誤差。\n    numer = [total.minor * w for w in weights]\n    # 無條件捨去（Python 的 // 對負數是向下取整）\n    shares = [n // wsum for n in numer]\n    # 小數部分 n % wsum 落在 [0, wsum)，代表被捨掉的部分\n    fracs = [n % wsum for n in numer]\n    # 零頭一定是 0 <= remainder < len(weights)\n    remainder = total.minor - sum(shares)\n    # 小數部分最大的先拿一分；同分者依索引順序，結果確定\n    order = sorted(range(len(weights)), key=lambda i: (-fracs[i], i))\n    for i in order[:remainder]:\n        shares[i] += 1\n    return [Money(s, total.currency) for s in shares]\n```\n\n## 驗證（人工推導，我無法在此執行 pytest）\n\n- `10.01 USD / [1,1,1]`：floor 為 `[333,333,333]`，零頭 2，小數部分都是 2，依索引給前兩人 → `[334,334,333]`，總和 1001，最大差 1。`tests/test_issue_42.py` 應通過。\n- `-1 / [1,1,1]`：floor 為 `[-1,-1,-1]`，零頭 2，小數部分都是 2 → `[0,0,-1]`，總和 -1，最大差 1。修正了前面的退款問題。\n- 權重為 0 的人：小數部分恆為 0，而且小數部分非零的人數一定多於零頭，所以他們不會拿到額外的一分，仍然拿 0。\n- 同權重的人：floor 與小數部分都相同，只會差一分，符合規格 2。\n\n我只修改了 `src/tabsplit/allocate.py`，沒有動 `tests/` 或測試設定。請在本機執行 `python -m pytest -q` 確認全部通過。",
+  "ttft_ms": 12486,
+  "type": "result",
+  "duration_ms": 18456,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 763,
+  "time_to_request_ms": 112,
+  "first_content_frame_ms": 763,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

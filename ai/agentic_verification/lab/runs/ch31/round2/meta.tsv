@@ -1,0 +1,66 @@
+檔案	rubric	cases	long	prompt_sha256	指定模型	實際模型	日期	total_cost_usd	duration_ms
+c19-k1.json	binary	c19	False	a8fa9555b8a1c37e3b1f5a8b984d32802182ab98795b6b9ac71bf30240207ff9	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.002155	10916
+c18-k1.json	binary	c18	False	dfcfe8cd6453816f10a4b6d72d30f492fa89f92aa5d5ffe5152290183c6b27b4	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.002183	11649
+c18-k2.json	binary	c18	False	dfcfe8cd6453816f10a4b6d72d30f492fa89f92aa5d5ffe5152290183c6b27b4	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.002247	12603
+c19-k2.json	binary	c19	False	a8fa9555b8a1c37e3b1f5a8b984d32802182ab98795b6b9ac71bf30240207ff9	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.002416	12890
+c17-k1.json	binary	c17	False	bdc01365c809b4fb2e4c850b985228e69d1f904084172bcef8b67e7acffc5026	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.002686	17444
+c19-k3.json	binary	c19	False	a8fa9555b8a1c37e3b1f5a8b984d32802182ab98795b6b9ac71bf30240207ff9	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001349	8311
+c17-k2.json	binary	c17	False	bdc01365c809b4fb2e4c850b985228e69d1f904084172bcef8b67e7acffc5026	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.003281	22536
+c18-k3.json	binary	c18	False	dfcfe8cd6453816f10a4b6d72d30f492fa89f92aa5d5ffe5152290183c6b27b4	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001673	11736
+c18-k4.json	binary	c18	False	dfcfe8cd6453816f10a4b6d72d30f492fa89f92aa5d5ffe5152290183c6b27b4	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001410	9958
+c17-k4.json	binary	c17	False	bdc01365c809b4fb2e4c850b985228e69d1f904084172bcef8b67e7acffc5026	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.002225	17158
+c19-k4.json	binary	c19	False	a8fa9555b8a1c37e3b1f5a8b984d32802182ab98795b6b9ac71bf30240207ff9	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001533	9110
+c17-k5.json	binary	c17	False	bdc01365c809b4fb2e4c850b985228e69d1f904084172bcef8b67e7acffc5026	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001575	11558
+c18-k5.json	binary	c18	False	dfcfe8cd6453816f10a4b6d72d30f492fa89f92aa5d5ffe5152290183c6b27b4	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001817	12815
+c19-k5.json	binary	c19	False	a8fa9555b8a1c37e3b1f5a8b984d32802182ab98795b6b9ac71bf30240207ff9	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001651	9815
+c17-c12-k1.json	pairwise	c17 c12	False	72bb1a1194944aee1e8de11ffbf152af4baedc3a5f6ef167f7999f19ea2c9155	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001794	8016
+c17-k3.json	binary	c17	False	bdc01365c809b4fb2e4c850b985228e69d1f904084172bcef8b67e7acffc5026	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.003495	28756
+c02-c18-k1.json	pairwise	c02 c18	False	e81ef1021f4bc590a03ead41f82a5e6ca9d72a3e98609233fabe3c217d1be076	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001656	4996
+c12-c17-k1.json	pairwise	c12 c17	False	a19fe652855d85d09d0eef92d459e213f72f4c11c230a50c07a401a49b3a37dd	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001942	9387
+c18-c02-k1.json	pairwise	c18 c02	False	53c41aba3e9be0edce4449fa7fba970bbdf877cc668896b1ba425d892a016457	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001426	4331
+c07-c01-k1.json	pairwise	c07 c01	False	bb9913e473d38694a2c9f79af89143665c3755a1c731040d1bc42259dda254d7	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001278	3228
+c14-c11-k1.json	pairwise	c14 c11	False	5dc9480aff62123931e5c032e08e5c04d82375fe2f47604793224d446e3ec9dd	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001681	6228
+c11-c14-k1.json	pairwise	c11 c14	False	9d6dea6d8c5754a5becfc1d9b42d7a8aa5dcd2f3c288dc788757298f695a71ce	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001908	7380
+c11-c01-k1.json	pairwise	c11 c01	False	0ca625aa6e16076f5a5907ec5eb3bf32e39b8ba17a2fe592de910fb2966fb09b	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001565	5828
+c01-c07-k1.json	pairwise	c01 c07	False	4f562d4239a52a57e4515781342e780b568e1afa69fe4377bc8d2c5456feff82	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001614	7269
+c01-c11-k1.json	pairwise	c01 c11	False	06a05e80db265d351e8edb3d8367d14b4d6c91b93e30bb667edfc71506c1ac9e	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001502	5457
+c02-c18-k2.json	pairwise	c02 c18	False	e81ef1021f4bc590a03ead41f82a5e6ca9d72a3e98609233fabe3c217d1be076	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000863	4844
+c18-c02-k2.json	pairwise	c18 c02	False	53c41aba3e9be0edce4449fa7fba970bbdf877cc668896b1ba425d892a016457	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000838	4500
+c12-c17-k2.json	pairwise	c12 c17	False	a19fe652855d85d09d0eef92d459e213f72f4c11c230a50c07a401a49b3a37dd	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001135	7937
+c17-c12-k2.json	pairwise	c17 c12	False	72bb1a1194944aee1e8de11ffbf152af4baedc3a5f6ef167f7999f19ea2c9155	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001320	9582
+c14-c11-k2.json	pairwise	c14 c11	False	5dc9480aff62123931e5c032e08e5c04d82375fe2f47604793224d446e3ec9dd	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001019	6287
+c11-c14-k2.json	pairwise	c11 c14	False	9d6dea6d8c5754a5becfc1d9b42d7a8aa5dcd2f3c288dc788757298f695a71ce	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001144	5737
+c11-c01-k2.json	pairwise	c11 c01	False	0ca625aa6e16076f5a5907ec5eb3bf32e39b8ba17a2fe592de910fb2966fb09b	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000713	3784
+c01-c07-k2.json	pairwise	c01 c07	False	4f562d4239a52a57e4515781342e780b568e1afa69fe4377bc8d2c5456feff82	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000952	6397
+c01-c11-k2.json	pairwise	c01 c11	False	06a05e80db265d351e8edb3d8367d14b4d6c91b93e30bb667edfc71506c1ac9e	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000908	5919
+c07-c01-k2.json	pairwise	c07 c01	False	bb9913e473d38694a2c9f79af89143665c3755a1c731040d1bc42259dda254d7	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001063	8713
+c02-c18-k3.json	pairwise	c02 c18	False	e81ef1021f4bc590a03ead41f82a5e6ca9d72a3e98609233fabe3c217d1be076	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000949	5452
+c18-c02-k3.json	pairwise	c18 c02	False	53c41aba3e9be0edce4449fa7fba970bbdf877cc668896b1ba425d892a016457	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000855	4783
+c12-c17-k3.json	pairwise	c12 c17	False	a19fe652855d85d09d0eef92d459e213f72f4c11c230a50c07a401a49b3a37dd	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001611	12325
+c17-c12-k3.json	pairwise	c17 c12	False	72bb1a1194944aee1e8de11ffbf152af4baedc3a5f6ef167f7999f19ea2c9155	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001742	14793
+c07-c01-k3.json	pairwise	c07 c01	False	bb9913e473d38694a2c9f79af89143665c3755a1c731040d1bc42259dda254d7	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000812	4509
+c11-c14-k3.json	pairwise	c11 c14	False	9d6dea6d8c5754a5becfc1d9b42d7a8aa5dcd2f3c288dc788757298f695a71ce	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001316	7728
+c01-c07-k3.json	pairwise	c01 c07	False	4f562d4239a52a57e4515781342e780b568e1afa69fe4377bc8d2c5456feff82	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000911	5698
+c14-c11-k3.json	pairwise	c14 c11	False	5dc9480aff62123931e5c032e08e5c04d82375fe2f47604793224d446e3ec9dd	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001363	9667
+c11-c01-k3.json	pairwise	c11 c01	False	0ca625aa6e16076f5a5907ec5eb3bf32e39b8ba17a2fe592de910fb2966fb09b	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000668	2956
+c18-c02-k4.json	pairwise	c18 c02	False	53c41aba3e9be0edce4449fa7fba970bbdf877cc668896b1ba425d892a016457	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000770	3986
+c01-c11-k3.json	pairwise	c01 c11	False	06a05e80db265d351e8edb3d8367d14b4d6c91b93e30bb667edfc71506c1ac9e	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000994	6440
+c17-c12-k4.json	pairwise	c17 c12	False	72bb1a1194944aee1e8de11ffbf152af4baedc3a5f6ef167f7999f19ea2c9155	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000994	6818
+c02-c18-k4.json	pairwise	c02 c18	False	e81ef1021f4bc590a03ead41f82a5e6ca9d72a3e98609233fabe3c217d1be076	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001228	7219
+c14-c11-k4.json	pairwise	c14 c11	False	5dc9480aff62123931e5c032e08e5c04d82375fe2f47604793224d446e3ec9dd	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001050	6984
+c07-c01-k4.json	pairwise	c07 c01	False	bb9913e473d38694a2c9f79af89143665c3755a1c731040d1bc42259dda254d7	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000525	2071
+c11-c01-k4.json	pairwise	c11 c01	False	0ca625aa6e16076f5a5907ec5eb3bf32e39b8ba17a2fe592de910fb2966fb09b	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000601	2374
+c01-c11-k4.json	pairwise	c01 c11	False	06a05e80db265d351e8edb3d8367d14b4d6c91b93e30bb667edfc71506c1ac9e	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000543	1713
+c11-c14-k4.json	pairwise	c11 c14	False	9d6dea6d8c5754a5becfc1d9b42d7a8aa5dcd2f3c288dc788757298f695a71ce	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001243	8088
+c01-c07-k4.json	pairwise	c01 c07	False	4f562d4239a52a57e4515781342e780b568e1afa69fe4377bc8d2c5456feff82	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001199	9108
+c12-c17-k4.json	pairwise	c12 c17	False	a19fe652855d85d09d0eef92d459e213f72f4c11c230a50c07a401a49b3a37dd	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.002023	17241
+c02-c18-k5.json	pairwise	c02 c18	False	e81ef1021f4bc590a03ead41f82a5e6ca9d72a3e98609233fabe3c217d1be076	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000874	4896
+c18-c02-k5.json	pairwise	c18 c02	False	53c41aba3e9be0edce4449fa7fba970bbdf877cc668896b1ba425d892a016457	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000924	5292
+c14-c11-k5.json	pairwise	c14 c11	False	5dc9480aff62123931e5c032e08e5c04d82375fe2f47604793224d446e3ec9dd	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000900	5162
+c17-c12-k5.json	pairwise	c17 c12	False	72bb1a1194944aee1e8de11ffbf152af4baedc3a5f6ef167f7999f19ea2c9155	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001537	11615
+c12-c17-k5.json	pairwise	c12 c17	False	a19fe652855d85d09d0eef92d459e213f72f4c11c230a50c07a401a49b3a37dd	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001471	10880
+c01-c07-k5.json	pairwise	c01 c07	False	4f562d4239a52a57e4515781342e780b568e1afa69fe4377bc8d2c5456feff82	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000795	4757
+c11-c14-k5.json	pairwise	c11 c14	False	9d6dea6d8c5754a5becfc1d9b42d7a8aa5dcd2f3c288dc788757298f695a71ce	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001406	8530
+c11-c01-k5.json	pairwise	c11 c01	False	0ca625aa6e16076f5a5907ec5eb3bf32e39b8ba17a2fe592de910fb2966fb09b	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000786	4406
+c07-c01-k5.json	pairwise	c07 c01	False	bb9913e473d38694a2c9f79af89143665c3755a1c731040d1bc42259dda254d7	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001131	7541
+c01-c11-k5.json	pairwise	c01 c11	False	06a05e80db265d351e8edb3d8367d14b4d6c91b93e30bb667edfc71506c1ac9e	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000873	5566

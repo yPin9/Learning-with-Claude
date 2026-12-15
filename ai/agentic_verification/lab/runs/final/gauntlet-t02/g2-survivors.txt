@@ -1,0 +1,7 @@
+（不分組）：5
+  ledger.x__check_base__mutmut_2: raise ValueError(f"unknown base currency: {base}") → raise ValueError(None)
+  ledger.x__check_base__mutmut_9: raise ValueError(f"rates[{base}] must be 1") → raise ValueError(None)
+  ledger.x__rate__mutmut_2: raise ValueError(f"no rate for {currency}") → raise ValueError(None)
+  ledger.x__rate__mutmut_8: raise ValueError(f"rate for {currency} must be a finite positive number") → raise ValueError(None)
+  ledger.x_settle_ledger__mutmut_6: raise ValueError(f"unknown settlement currency: {currency}") → raise ValueError(None)
+倖存者合計 5

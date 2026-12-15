@@ -1,0 +1,18 @@
+diff --git a/src/tabsplit/money.py b/src/tabsplit/money.py
+index 4706537..cbabad5 100644
+--- a/src/tabsplit/money.py
++++ b/src/tabsplit/money.py
+@@ -37,6 +37,12 @@ def parse_amount(text: str, currency: str) -> Money:
+         d = Decimal(text)
+     except InvalidOperation:
+         raise ValueError(f"not a number: {text!r}") from None
++    if not d.is_finite():
++        raise ValueError(f"not a finite number: {text!r}")
+     exp = EXPONENT[currency]
+-    scaled = d * (10**exp)
++    # 檢查輸入實際寫出的小數位數（as_tuple().exponent 為負數時即為小數位數），
++    # 超過幣別允許的位數就拒絕，不可默默截斷。
++    if d.as_tuple().exponent < -exp:
++        raise ValueError(f"too many decimal places for {currency}: {text!r}")
++    scaled = d.scaleb(exp)
+     return Money(int(scaled), currency)

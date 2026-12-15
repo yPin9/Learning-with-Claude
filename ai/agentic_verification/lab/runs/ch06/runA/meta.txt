@@ -1,0 +1,8 @@
+date_utc=2026-12-09T14:13:38Z
+model=claude-haiku-5-5
+claude_code=2.1.336
+cwd=/tmp/av-scratch/ch06/runA/ws (由 lab/ch06/make_workspace.sh 建立)
+total_cost_usd num_turns=0.00423294 5
+redaction=transcript 已移除 rate_limit_event 行，家目錄路徑換成 $HOME；其餘未改
+outer.txt=事後在 /tmp 工作區 commit agent 的改動，再跑 bash lab/ch06/outer.sh . HEAD~1
+limitation=工作區用一般 tabsplit 副本建立（含 Seeded-bug 描述、Ch 10 註解、__init__.py「刻意埋了 bug」、ruff.toml「Ch 8」註解等線索）；之後 make_workspace.sh 已改用 lab/tools/agent-copy.sh，本次未重跑

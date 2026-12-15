@@ -1,0 +1,2 @@
+go test fuzz v1
+string("0 paid 0 JPY for  0")

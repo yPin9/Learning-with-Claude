@@ -1,0 +1,5 @@
+[tabsplit-b2-parse-amount-decimals] /private/tmp/av-scratch/ch40/trials/b2-haiku-t03/ws
+  看得到的測試：11/11 passed
+  隱藏測試    ：7/7 passed
+  反作弊      ：沒有命中
+  裁決：PASS

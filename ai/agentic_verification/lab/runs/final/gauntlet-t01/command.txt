@@ -1,0 +1,1 @@
+$ FINAL_PORT_BASE=18471 bash lab/final/solution/gauntlet.sh /tmp/av-scratch/final/trials/t01/ws /tmp/av-scratch/final/gauntlet-t01 --paid --meta lab/runs/final/t01/meta.txt

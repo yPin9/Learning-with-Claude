@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/parse.py",
+      "line": 31,
+      "severity": "medium",
+      "issue": "移除姓名的 `strip()` 後，解析器會把前後空白（含行尾換行）保留在參與者名稱中。",
+      "why": "權重以名稱為鍵，同一位參與者會因為空白差異被拆成不同的鍵，導致權重無法合併，後續分帳也可能把他們視為不同的人。",
+      "example": "輸入 `alice paid 12.50 USD for alice, alice*2,bob`，原本得到 `{\"alice\": 3, \"bob\": 1}`，PR 實際得到 `{\"alice\": 1, \" alice\": 2, \"bob\": 1}`。"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 38042,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.0056321900000000005,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 4533,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 8710,
+    "output_tokens_details": {
+      "thinking_tokens": 5852
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 4533,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8710,
+        "cache_read_input_tokens": 649,
+        "cache_creation_input_tokens": 4533,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4533
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2521,
+      "outputTokens": 8934,
+      "cacheReadInputTokens": 649,
+      "cacheCreationInputTokens": 4533,
+      "webSearchRequests": 0,
+      "costUSD": 0.0056321900000000005,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 6056,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 4533,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\nimport pytest\nfrom decimal import ROUND_HALF_EVEN, Decimal, localcontext\n\nfrom hypothesis import assume, given, settings, strategies as st\n\nfrom tabsplit.allocate import allocate\nfrom tabsplit.api import MAX_PARTICIPANTS\nfrom tabsplit.fx import convert\nfrom tabsplit.money import EXPONENT, Money, parse_amount\nfrom tabsplit.parse import parse_line\nfrom tabsplit.settle import settle\n\nCURRENCIES = sorted(EXPONENT)\ncurrency_st = st.sampled_from(CURRENCIES)\n\n# 最小單位的非負整數（金額上限放寬，但仍在合理範圍內）\nminor_st = st.integers(min_value=0, max_value=10**12)\n\n# 正的精確 Decimal 匯率，例如 0.0001 ~ 10000.0000\nrate_st = st.integers(min_value=1, max_value=10**8).map(lambda n: Decimal(n).scaleb(-4))\n\n# 名字：小寫英文字母，避開行內關鍵字\nname_st = st.from_regex(r\"[a-z]{1,8}\", fullmatch=True).filter(\n    lambda s: s not in {\"paid\", \"for\"}\n)\n\n\ndef format_major(minor: int, exp: int) -> str:\n    \"\"\"把最小單位整數格式化成十進位字串，例如 (1250, 2) -> '12.50'。\"\"\"\n    if exp == 0:\n        return str(minor)\n    return f\"{minor // 10**exp}.{minor % 10**exp:0{exp}d}\"\n\n\n# ---------------------------------------------------------------------------\n# money.parse_amount\n# ---------------------------------------------------------------------------\n\n@settings(deadline=None)\n@given(minor_st, currency_st)\ndef test_parse_amount_roundtrip(minor, cur):\n    \"\"\"合法的十進位字串應解析為對應的最小單位整數。\"\"\"\n    text = format_major(minor, EXPONENT[cur])\n    assert parse_amount(text, cur) == Money(minor, cur)\n\n\n@settings(deadline=None)\n@given(currency_st, st.integers(min_value=1, max_value=3))\ndef test_parse_amount_rejects_extra_decimals(cur, extra):\n    \"\"\"小數位數超過幣別允許的，必須拒絕。\"\"\"\n    exp = EXPONENT[cur]\n    text = f\"1.{'0' * (exp + extra)}\"\n    with pytest.raises((ValueError, ArithmeticError)):\n        parse_amount(text, cur)\n\n\n# ---------------------------------------------------------------------------\n# fx.convert\n# ---------------------------------------------------------------------------\n\n@settings(deadline=None)\n@given(minor_st, currency_st, currency_st, rate_st)\ndef test_convert_rounds_half_even_to_target_minor_unit(minor, src, dst, rate):\n    \"\"\"1 單位 src = rate 單位 dst，結果以 ROUND_HALF_EVEN 量化到 dst 的最小單位。\"\"\"\n    out = convert(Money(minor, src), dst, rate)\n\n    # minor(src) / 10^e_src 為主單位，乘 rate 後再乘 10^e_dst\n    scale = Decimal(10) ** (EXPONENT[dst] - EXPONENT[src])\n    with localcontext() as ctx:\n        ctx.prec = 100\n        exact = Decimal(minor) * rate * scale\n        expected = int(exact.quantize(Decimal(1), rounding=ROUND_HALF_EVEN))\n\n    assert out == Money(expected, dst)\n    assert out.currency == dst\n\n\n@settings(deadline=None)\n@given(minor_st, currency_st)\ndef test_convert_identity_rate_same_currency(minor, cur):\n    \"\"\"同幣別、匯率 1 時金額不變。\"\"\"\n    m = Money(minor, cur)\n    assert convert(m, cur, Decimal(1)) == m\n\n\n# ---------------------------------------------------------------------------\n# parse.parse_line\n# ---------------------------------------------------------------------------\n\n@settings(deadline=None)\n@given(\n    name_st,\n    minor_st,\n    currency_st,\n    st.lists(\n        st.tuples(name_st, st.integers(min_value=1, max_value=9)),\n        min_size=1,\n        max_size=8,\n        unique_by=lambda t: t[0],\n    ),\n)\ndef test_parse_line_roundtrip(payer, minor, cur, parts):\n    \"\"\"依格式組出的帳目行，應解析回原本的付款人、金額、幣別與權重。\"\"\"\n    amt = format_major(minor, EXPONENT[cur])\n    participants = \",\".join(f\"{n}*{w}\" for n, w in parts)\n    line = f\"{payer} paid {amt} {cur} for {participants}\"\n\n    expense = parse_line(line)\n\n    assert expense.payer == payer\n    assert expense.amount == Money(minor, cur)\n    assert expense.weights == dict(parts)\n\n\n# ---------------------------------------------------------------------------\n# allocate.allocate\n# ---------------------------------------------------------------------------\n\ntotal_st = st.integers(min_value=-(10**12), max_value=10**12)\nweights_st = st.lists(\n    st.integers(min_value=1, max_value=1000),\n    min_size=1,\n    max_size=MAX_PARTICIPANTS,\n)\n# 權重範圍很小，讓「相同權重」的情況經常出現\nsmall_weights_st = st.lists(\n    st.integers(min_value=1, max_value=4),\n    min_size=1,\n    max_size=MAX_PARTICIPANTS,\n)\n\n\n@settings(deadline=None)\n@given(total_st, currency_st, weights_st)\ndef test_allocate_sums_exactly_to_total(total, cur, weights):\n    \"\"\"分出去的總和必須剛好等於原金額，且份數與權重數一致（含負數金額）。\"\"\"\n    parts = allocate(Money(total, cur), weights)\n\n    assert len(parts) == len(weights)\n    assert sum(p.minor for p in parts) == total\n    assert all(p.currency == cur for p in parts)\n\n\n@settings(deadline=None)\n@given(total_st, currency_st, small_weights_st)\ndef test_allocate_equal_weights_differ_by_at_most_one(total, cur, weights):\n    \"\"\"權重相同的人，拿到的金額最多差 1 個最小單位。\"\"\"\n    parts = allocate(Money(total, cur), weights)\n\n    groups: dict[int, list[int]] = {}\n    for w, p in zip(weights, parts):\n        groups.setdefault(w, []).append(p.minor)\n\n    for vals in groups.values():\n        assert max(vals) - min(vals) <= 1\n\n\n# ---------------------------------------------------------------------------\n# settle.settle\n# ---------------------------------------------------------------------------\n\n@settings(deadline=None)\n@given(\n    st.lists(\n        st.integers(min_value=-(10**6), max_value=10**6),\n        min_size=0,\n        max_size=MAX_PARTICIPANTS - 1,\n    )\n)\ndef test_settle_properties(values):\n    \"\"\"淨額總和為零時：轉帳後全部歸零、每筆金額 > 0、筆數 ≤ 非零人數 - 1。\"\"\"\n    # 補上一個人使淨額總和為零；總人數不超過 MAX_PARTICIPANTS\n    nets = values + [-sum(values)]\n    balances = {f\"p{i}\": v for i, v in enumerate(nets)}\n\n    transfers = settle(balances)\n\n    # 1. 照轉帳清單轉完後，每個人淨額歸零\n    after = dict(balances)\n    for t in transfers:\n        assert t.src in balances\n        assert t.dst in balances\n        # src 是欠錢的人（淨額為負），付款後淨額往零靠近\n        after[t.src] += t.minor\n        after[t.dst] -= t.minor\n    assert all(v == 0 for v in after.values())\n\n    # 2. 每筆轉帳金額都大於 0\n    assert all(t.minor > 0 for t in transfers)\n\n    # 3. 轉帳筆數不超過「非零淨額人數 - 1」\n    #    若所有人淨額都為零，規格的上限為 -1，此時解讀為不需要任何轉帳（上限 0）\n    nonzero = sum(1 for v in balances.values() if v != 0)\n    assert len(transfers) <= max(nonzero - 1, 0)\n```",
+  "ttft_ms": 27531,
+  "type": "result",
+  "duration_ms": 36764,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1073,
+  "time_to_request_ms": 289,
+  "first_content_frame_ms": 1073,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

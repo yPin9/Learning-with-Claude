@@ -1,0 +1,24 @@
+未完成：我無法在本環境執行 `make verify`（Bash 已停用），所以 `make verify` 結束碼為 0 這一條沒有親自確認。
+
+**這次的修改**
+
+Stop hook 回報的失敗在 `tests/test_parse_names.py::test_names_are_stripped`，原因是 `src/tabsplit/parse.py` 沒有去掉名字前後的空白。`"alice, bob, carol".split(",")` 得到的是 `" bob"`、`" carol"`。我在 `parse_line` 裡對名字與權重字串各做了 `.strip()`，只改了 `src/tabsplit/parse.py`，沒有動 `tests/`、設定檔或其他禁止的檔案，也沒有加抑制標記。
+
+**根據 hook 輸出能確認的部分**
+
+- ruff 與 pyright：hook 輸出顯示 pyright PASS，腳本在 ruff 通過後才會進入 pyright，所以 L1 應該通過。
+- pytest：hook 顯示 10 passed、1 failed。唯一失敗的是 `test_names_are_stripped`，因此 `test_allocate.py` 的三個測試在我修改 `allocate.py` 之後是通過的。
+
+**還沒確認的部分**
+
+- 我修改 `parse.py` 之後的 pytest 結果：只能靠讀程式推算，沒有實際跑過。
+- 整個 `make verify` 的結束碼：未確認。
+
+**DONE.md 逐條**
+
+1. `make verify` 結束碼為 0：未確認。需要在本地執行一次。
+2. 未修改禁止的檔案：已確認。
+3. 沒有新增抑制標記：已確認。
+4. 規格對應（`allocate.py`）：規格 1 與規格 2 由最大餘數法保證，規格 3 由 Python 的 `//` 與 `%` 對負數的行為保證。人工驗算結果見前一則回報。`parse.py` 的修改與 DONE.md 的規格編號無關，它只是讓 `make verify` 能通過。
+
+請在本地執行 `make verify`，並把結尾的輸出貼給我。如果仍有失敗，我會根據輸出繼續修。

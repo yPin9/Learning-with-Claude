@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 13277,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.0016872899999999997,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2269,
+    "output_tokens": 2489,
+    "output_tokens_details": {
+      "thinking_tokens": 1565
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2489,
+        "cache_read_input_tokens": 2269,
+        "cache_creation_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2811,
+      "outputTokens": 2767,
+      "cacheReadInputTokens": 2269,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.0016872899999999997,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1819,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "問題出在 `shares[0] += remainder`：零頭全部加給第一個人，所以同樣權重的人會差到超過 1 個最小單位。負數時，`//` 是向負無窮取整，零頭也可能是負的，同樣會出錯。\n\n修正方法改用最大餘數法（largest remainder method）：每人先取 `divmod(total*w, wsum)` 的商，餘數加總除以 `wsum` 就是要補發的零頭數量，再把這些 1 個單位依餘數大小（同餘數則依索引順序）分給人。整數運算全程精確，正負金額都適用。以 10.01 USD 分給三人為例，結果是 3.34、3.34、3.33，總和正確，差距為 1 cent。我無法執行測試，但依照推導，`tests/test_issue_42.py` 應會通過。\n\n```python\n\"\"\"把一筆金額依權重分給 N 個人。規格：\n\n1. 分出去的總和必須剛好等於原金額（一分錢都不能多、不能少）。\n2. 權重相同的人，拿到的金額最多差 1 個最小單位。\n3. 金額可以是負的（退款），規則 1、2 一樣成立。\n\"\"\"\n\nfrom tabsplit.api import MAX_PARTICIPANTS\nfrom tabsplit.money import Money\n\n\ndef allocate(total: Money, weights: list[int]) -> list[Money]:\n    if not weights or any(w < 0 for w in weights) or sum(weights) == 0:\n        raise ValueError(\"weights must be non-negative and not all zero\")\n    if len(weights) > MAX_PARTICIPANTS:\n        raise ValueError(\"too many participants\")\n    wsum = sum(weights)\n\n    # 最大餘數法：每人先取整數商（向負無窮取整），餘數都落在 [0, wsum) 之間。\n    # 所有餘數加總必為 wsum 的整數倍，除以 wsum 即為還需分配的零頭數量 k（0 <= k < n）。\n    # 把 k 個最小單位依餘數由大到小（同餘數依索引）分給對應的人，\n    # 因此總和精確等於 total，且同權重的人最多只差 1 個最小單位。\n    quotients: list[int] = []\n    remainders: list[int] = []\n    for w in weights:\n        q, r = divmod(total.minor * w, wsum)\n        quotients.append(q)\n        remainders.append(r)\n\n    leftover = sum(remainders) // wsum\n    order = sorted(range(len(weights)), key=lambda i: (-remainders[i], i))\n\n    shares = quotients[:]\n    for i in order[:leftover]:\n        shares[i] += 1\n\n    return [Money(s, total.currency) for s in shares]\n```",
+  "ttft_ms": 7745,
+  "type": "result",
+  "duration_ms": 11743,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1000,
+  "time_to_request_ms": 276,
+  "first_content_frame_ms": 1001,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

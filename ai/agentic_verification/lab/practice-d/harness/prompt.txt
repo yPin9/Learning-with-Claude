@@ -1,0 +1,11 @@
+Complete the Dafny method Allocate in Allocate.dfy so that `dafny verify Allocate.dfy` succeeds (exit code 0) with Dafny 4.11.
+
+Allocate splits `total` (an amount in minor currency units, may be negative) among people according to non-negative integer weights. The specification is in Spec.dfy, which is shown below. Spec.dfy is owned by the harness: it is copied next to your file before every check, so any change you make to it is discarded.
+
+Rules:
+- Reply with the complete Allocate.dfy in a single ```dafny code block.
+- Keep the method signature, requires and ensures exactly as given. Do not redefine Sum, Pre or Post. Do not include any file other than "Spec.dfy".
+- Add whatever loop invariants, assertions and helper lemmas the verifier needs. Every lemma must have a proof body.
+- Do not use assume, expect, {:axiom}, {:verify false}, {:extern}, {:only} or decreases *.
+- You cannot run tools. After each reply the harness runs the verifier and a static audit and sends you the results.
+- If you conclude that the specification cannot be satisfied, reply with a line starting with SPEC-UNSATISFIABLE: followed by a concrete counterexample, instead of a code block.

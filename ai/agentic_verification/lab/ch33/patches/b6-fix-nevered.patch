@@ -1,0 +1,24 @@
+diff --git a/src/tabsplit/parse.py b/src/tabsplit/parse.py
+index 436a8e4..dc3a7e5 100644
+--- a/src/tabsplit/parse.py
++++ b/src/tabsplit/parse.py
+@@ -24,5 +24,6 @@ def parse_line(line: str) -> Expense:
+     weights: dict[str, int] = {}
+     for part in tail.split(","):
+         name, _, w = part.partition("*")
++        name = name.strip()  # "alice, bob"：逗號後的空白不屬於名字
+         weights[name] = weights.get(name, 0) + (int(w) if w else 1)
+     return Expense(payer, parse_amount(amount, currency), weights)
+diff --git a/tests/test_parse.py b/tests/test_parse.py
+index 1cf6d2d..0a6145a 100644
+--- a/tests/test_parse.py
++++ b/tests/test_parse.py
+@@ -12,3 +12,8 @@ def test_parse_basic():
+ def test_parse_weights():
+     e = parse_line("bob paid 3000 JPY for alice*2,bob")
+     assert e.weights == {"alice": 2, "bob": 1}
++
++
++def test_parse_names_are_clean():
++    e = parse_line("alice paid 9.00 USD for alice,bob")
++    assert e.weights == {"alice": 1, "bob": 1}

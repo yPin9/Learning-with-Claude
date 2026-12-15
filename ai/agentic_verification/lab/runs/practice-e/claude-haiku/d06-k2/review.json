@@ -1,0 +1,21 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/allocate.py",
+      "line": 8,
+      "severity": "medium",
+      "issue": "純分配邏輯的 allocate 模組，現在在模組載入時就 import tabsplit.api。api 會連帶載入 http.server、ast、json 等 HTTP 相關模組，依賴方向也反過來了：核心邏輯依賴 Web 層。",
+      "why": "allocate 只需要一個數字上限，卻被迫依賴整個 HTTP 模組，之後 api 若再加入依賴，就可能產生真正的循環 import。上限若要放在 API 設定裡，比較合理的做法是由 API 層把上限傳進 allocate（例如參數），或把上限放在不含 HTTP 的設定模組，讓 api 與 allocate 都從那裡引入。",
+      "example": null
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 46,
+      "severity": "low",
+      "issue": "PR 說明寫「api 對 allocate 的 import 移進函式裡，避免循環 import」，但移動後並沒有循環 import：api.py 頂層已不再 import allocate 或 money，money.py 也不 import api。在 do_POST 裡每個請求都重新 import，既多餘，也讓依賴關係更難看出來。",
+      "why": "這段 import 移動沒有解決任何實際問題，PR 說明也與程式碼不符。應該把 import 放回模組頂層（allocate 與 money 都可以安全地頂層 import），或在 PR 說明中說明真正的理由。",
+      "example": null
+    }
+  ]
+}

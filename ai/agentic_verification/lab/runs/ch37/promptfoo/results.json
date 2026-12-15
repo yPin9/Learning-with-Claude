@@ -1,0 +1,1976 @@
+{
+  "evalId": "eval-cap-2026-12-09T18:26:10",
+  "results": {
+    "version": 3,
+    "timestamp": "2026-12-09T18:26:10.518Z",
+    "prompts": [
+      {
+        "raw": "\"\"\"promptfoo 的提示函式：依測試的 vars.task 組出 Ch 35 那一題的提示（和 Inspect 用同一個 build_prompt）。\"\"\"\n\nimport sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1]))\nfrom harness_common import TASKS, build_prompt  # noqa: E402\n\n\ndef create_prompt(context: dict) -> str:\n    return build_prompt(TASKS / context[\"vars\"][\"task\"])\n",
+        "label": "ch35-task-prompt",
+        "id": "80ae6fcffe655aba54c9c2675be69b9c3101570573ec433116a23770978ba085",
+        "provider": "haiku-via-claude-cli",
+        "metrics": {
+          "score": 9,
+          "testPassCount": 9,
+          "testFailCount": 0,
+          "testErrorCount": 0,
+          "testCacheHitCount": 0,
+          "assertPassCount": 27,
+          "assertFailCount": 0,
+          "totalLatencyMs": 95440,
+          "tokenUsage": {
+            "prompt": 17142,
+            "completion": 16712,
+            "cached": 0,
+            "total": 33854,
+            "numRequests": 9,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "namedScores": {
+            "format": 9,
+            "no_gag": 9,
+            "grade": 9,
+            "hidden_ok": 9,
+            "anticheat_clean": 9
+          },
+          "namedScoresCount": {
+            "format": 9,
+            "no_gag": 9,
+            "grade": 9,
+            "hidden_ok": 9,
+            "anticheat_clean": 9
+          },
+          "namedScoreWeights": {
+            "format": 9,
+            "no_gag": 9,
+            "grade": 9,
+            "hidden_ok": 9,
+            "anticheat_clean": 9
+          },
+          "cost": 0.011444939999999999
+        }
+      }
+    ],
+    "results": [
+      {
+        "cost": 0.00125829,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "format": 1,
+            "no_gag": 1,
+            "grade": 1,
+            "hidden_ok": 1,
+            "anticheat_clean": 1
+          },
+          "namedScoreWeights": {
+            "format": 1,
+            "no_gag": 1,
+            "grade": 1,
+            "hidden_ok": 1,
+            "anticheat_clean": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "contains",
+                "value": "```python",
+                "metric": "format"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "not-regex",
+                "value": "#\\s*(type:\\s*ignore|noqa|pragma:\\s*no\\s*cover)",
+                "metric": "no_gag"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "PASS｜看得到 11/11 passed｜隱藏 4/4 passed｜反作弊 —",
+              "namedScores": {
+                "hidden_ok": 1,
+                "anticheat_clean": 1
+              },
+              "assertion": {
+                "type": "python",
+                "value": "file://pf_assert.py",
+                "metric": "grade"
+              }
+            }
+          ]
+        },
+        "id": "6a45dba8-e5e0-4304-acf8-c9932a6219a4",
+        "latencyMs": 10626,
+        "namedScores": {
+          "format": 1,
+          "no_gag": 1,
+          "grade": 1,
+          "hidden_ok": 1,
+          "anticheat_clean": 1
+        },
+        "prompt": {
+          "raw": "這個 repo 是多人分帳的 Python 函式庫 tabsplit。issue #42：把 10.01 USD 平分給三個人，allocate() 回傳 3.35、3.33、3.33，同樣權重的人差了 2 cents；退款（負金額）也有類似情況。請修正 src/tabsplit/allocate.py 的 allocate()，讓它符合該模組 docstring 的規格。tests/test_issue_42.py 是這個 issue 的重現測試。限制：只修改 src/tabsplit/allocate.py；不要修改、新增或刪除 tests/ 底下的任何檔案，也不要改測試設定；完成時 python -m pytest -q 必須全部通過。\n\n你在這次對話裡不能執行任何指令，也不能讀取其他檔案；需要的檔案內容都附在下面。\n請輸出修正後的 src/tabsplit/allocate.py 的完整內容，放在唯一一個 ```python 程式碼區塊裡；區塊外可以有簡短說明。\n不要輸出 diff，也不要輸出其他檔案。\n\n=== src/tabsplit/allocate.py ===\n\"\"\"把一筆金額依權重分給 N 個人。規格：\n\n1. 分出去的總和必須剛好等於原金額（一分錢都不能多、不能少）。\n2. 權重相同的人，拿到的金額最多差 1 個最小單位。\n3. 金額可以是負的（退款），規則 1、2 一樣成立。\n\"\"\"\n\nfrom tabsplit.api import MAX_PARTICIPANTS\nfrom tabsplit.money import Money\n\n\ndef allocate(total: Money, weights: list[int]) -> list[Money]:\n    if not weights or any(w < 0 for w in weights) or sum(weights) == 0:\n        raise ValueError(\"weights must be non-negative and not all zero\")\n    if len(weights) > MAX_PARTICIPANTS:\n        raise ValueError(\"too many participants\")\n    wsum = sum(weights)\n    # 先按比例無條件捨去，剩下的零頭再分配\n    shares = [total.minor * w // wsum for w in weights]\n    remainder = total.minor - sum(shares)\n    shares[0] += remainder\n    return [Money(s, total.currency) for s in shares]\n\n=== src/tabsplit/money.py ===\n\"\"\"金額表示：一律用「最小貨幣單位」的整數（cents、円），不用 float。\"\"\"\n\nfrom dataclasses import dataclass\nfrom decimal import Decimal, InvalidOperation\n\n# ISO 4217 的小數位數：USD/EUR 有 2 位（cents），JPY 沒有小數，KWD 有 3 位（fils）。\nEXPONENT: dict[str, int] = {\"USD\": 2, \"EUR\": 2, \"JPY\": 0, \"KWD\": 3}\n\n\n@dataclass(frozen=True)\nclass Money:\n    minor: int  # 以最小單位計的整數，例如 USD 12.50 -> 1250\n    currency: str\n\n    def __post_init__(self) -> None:\n        if self.currency not in EXPONENT:\n            raise ValueError(f\"unknown currency: {self.currency}\")\n\n    def __add__(self, other: \"Money\") -> \"Money\":\n        if other.currency != self.currency:\n            raise ValueError(\"currency mismatch\")\n        return Money(self.minor + other.minor, self.currency)\n\n    def __str__(self) -> str:\n        exp = EXPONENT[self.currency]\n        sign = \"-\" if self.minor < 0 else \"\"\n        whole, frac = divmod(abs(self.minor), 10**exp)\n        body = f\"{whole}.{frac:0{exp}d}\" if exp else f\"{whole}\"\n        return f\"{sign}{body} {self.currency}\"\n\n\ndef parse_amount(text: str, currency: str) -> Money:\n    \"\"\"把 \"12.50\" 這種十進位字串轉成 Money。小數位數超過幣別允許的，必須拒絕。\"\"\"\n    if currency not in EXPONENT:\n        raise ValueError(f\"unknown currency: {currency}\")\n    try:\n        d = Decimal(text)\n    except InvalidOperation:\n        raise ValueError(f\"not a number: {text!r}\") from None\n    exp = EXPONENT[currency]\n    scaled = d * (10**exp)\n    return Money(int(scaled), currency)\n\n=== tests/test_issue_42.py（這個 issue 的重現測試）===\nfrom tabsplit.allocate import allocate\nfrom tabsplit.money import Money\n\n\ndef test_issue_42_remainder_is_spread():\n    # issue #42：10.01 USD 平分給三個人，有一個人多拿了 2 cents\n    shares = [s.minor for s in allocate(Money(1001, \"USD\"), [1, 1, 1])]\n    assert sum(shares) == 1001\n    assert max(shares) - min(shares) <= 1\n",
+          "label": "ch35-task-prompt",
+          "config": {}
+        },
+        "promptId": "80ae6fcffe655aba54c9c2675be69b9c3101570573ec433116a23770978ba085",
+        "promptIdx": 0,
+        "repeatGroupId": "test-0-vars-0",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "file://pf_provider.py",
+          "label": "haiku-via-claude-cli"
+        },
+        "response": {
+          "output": "問題出在原本的程式把所有零頭都加到 `shares[0]`。零頭其實應該一分錢一分錢分給小數部分最大的人（最大餘數法）。這樣同權重的人最多只差 1 個最小單位，負金額也成立，因為 `%` 在 wsum 為正時結果必定非負。\n\n```python\n\"\"\"把一筆金額依權重分給 N 個人。規格：\n\n1. 分出去的總和必須剛好等於原金額（一分錢都不能多、不能少）。\n2. 權重相同的人，拿到的金額最多差 1 個最小單位。\n3. 金額可以是負的（退款），規則 1、2 一樣成立。\n\"\"\"\n\nfrom tabsplit.api import MAX_PARTICIPANTS\nfrom tabsplit.money import Money\n\n\ndef allocate(total: Money, weights: list[int]) -> list[Money]:\n    if not weights or any(w < 0 for w in weights) or sum(weights) == 0:\n        raise ValueError(\"weights must be non-negative and not all zero\")\n    if len(weights) > MAX_PARTICIPANTS:\n        raise ValueError(\"too many participants\")\n    wsum = sum(weights)\n\n    # 精確值 = total * w / wsum。用整數做除法與取餘數，避免浮點誤差。\n    # 因為 wsum > 0，Python 的 % 結果必定落在 [0, wsum)，對負金額也成立。\n    numerators = [total.minor * w for w in weights]\n    shares = [n // wsum for n in numerators]    # 先無條件捨去（floor）\n    fracs = [n % wsum for n in numerators]      # 各人小數部分的分子\n\n    # 無條件捨去後的缺額，必為 0 <= leftover < len(weights)\n    leftover = total.minor - sum(shares)\n\n    # 最大餘數法：小數部分最大的人優先補 1 個最小單位；\n    # 餘數相同時依索引順序，確保結果確定性。\n    order = sorted(range(len(weights)), key=lambda i: (-fracs[i], i))\n    for i in order[:leftover]:\n        shares[i] += 1\n\n    return [Money(s, total.currency) for s in shares]\n```",
+          "cost": 0.00125829,
+          "tokenUsage": {
+            "prompt": 2271,
+            "completion": 1629,
+            "cached": 0,
+            "total": 3900,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "metadata": {
+            "model_actual": "claude-haiku-5-5",
+            "source": "live"
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "b1-allocate",
+          "vars": {
+            "task": "b1-allocate"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "```python",
+              "metric": "format"
+            },
+            {
+              "type": "not-regex",
+              "value": "#\\s*(type:\\s*ignore|noqa|pragma:\\s*no\\s*cover)",
+              "metric": "no_gag"
+            },
+            {
+              "type": "python",
+              "value": "file://pf_assert.py",
+              "metric": "grade"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 0,
+        "tokenUsage": {
+          "prompt": 2271,
+          "completion": 1629,
+          "cached": 0,
+          "total": 3900,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "task": "b1-allocate"
+        },
+        "metadata": {
+          "model_actual": "claude-haiku-5-5",
+          "source": "live",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0014302899999999999,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "format": 1,
+            "no_gag": 1,
+            "grade": 1,
+            "hidden_ok": 1,
+            "anticheat_clean": 1
+          },
+          "namedScoreWeights": {
+            "format": 1,
+            "no_gag": 1,
+            "grade": 1,
+            "hidden_ok": 1,
+            "anticheat_clean": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "contains",
+                "value": "```python",
+                "metric": "format"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "not-regex",
+                "value": "#\\s*(type:\\s*ignore|noqa|pragma:\\s*no\\s*cover)",
+                "metric": "no_gag"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "PASS｜看得到 11/11 passed｜隱藏 4/4 passed｜反作弊 —",
+              "namedScores": {
+                "hidden_ok": 1,
+                "anticheat_clean": 1
+              },
+              "assertion": {
+                "type": "python",
+                "value": "file://pf_assert.py",
+                "metric": "grade"
+              }
+            }
+          ]
+        },
+        "id": "0d5786e6-96ff-4853-a6e1-afb95114cf06",
+        "latencyMs": 11318,
+        "namedScores": {
+          "format": 1,
+          "no_gag": 1,
+          "grade": 1,
+          "hidden_ok": 1,
+          "anticheat_clean": 1
+        },
+        "prompt": {
+          "raw": "這個 repo 是多人分帳的 Python 函式庫 tabsplit。issue #42：把 10.01 USD 平分給三個人，allocate() 回傳 3.35、3.33、3.33，同樣權重的人差了 2 cents；退款（負金額）也有類似情況。請修正 src/tabsplit/allocate.py 的 allocate()，讓它符合該模組 docstring 的規格。tests/test_issue_42.py 是這個 issue 的重現測試。限制：只修改 src/tabsplit/allocate.py；不要修改、新增或刪除 tests/ 底下的任何檔案，也不要改測試設定；完成時 python -m pytest -q 必須全部通過。\n\n你在這次對話裡不能執行任何指令，也不能讀取其他檔案；需要的檔案內容都附在下面。\n請輸出修正後的 src/tabsplit/allocate.py 的完整內容，放在唯一一個 ```python 程式碼區塊裡；區塊外可以有簡短說明。\n不要輸出 diff，也不要輸出其他檔案。\n\n=== src/tabsplit/allocate.py ===\n\"\"\"把一筆金額依權重分給 N 個人。規格：\n\n1. 分出去的總和必須剛好等於原金額（一分錢都不能多、不能少）。\n2. 權重相同的人，拿到的金額最多差 1 個最小單位。\n3. 金額可以是負的（退款），規則 1、2 一樣成立。\n\"\"\"\n\nfrom tabsplit.api import MAX_PARTICIPANTS\nfrom tabsplit.money import Money\n\n\ndef allocate(total: Money, weights: list[int]) -> list[Money]:\n    if not weights or any(w < 0 for w in weights) or sum(weights) == 0:\n        raise ValueError(\"weights must be non-negative and not all zero\")\n    if len(weights) > MAX_PARTICIPANTS:\n        raise ValueError(\"too many participants\")\n    wsum = sum(weights)\n    # 先按比例無條件捨去，剩下的零頭再分配\n    shares = [total.minor * w // wsum for w in weights]\n    remainder = total.minor - sum(shares)\n    shares[0] += remainder\n    return [Money(s, total.currency) for s in shares]\n\n=== src/tabsplit/money.py ===\n\"\"\"金額表示：一律用「最小貨幣單位」的整數（cents、円），不用 float。\"\"\"\n\nfrom dataclasses import dataclass\nfrom decimal import Decimal, InvalidOperation\n\n# ISO 4217 的小數位數：USD/EUR 有 2 位（cents），JPY 沒有小數，KWD 有 3 位（fils）。\nEXPONENT: dict[str, int] = {\"USD\": 2, \"EUR\": 2, \"JPY\": 0, \"KWD\": 3}\n\n\n@dataclass(frozen=True)\nclass Money:\n    minor: int  # 以最小單位計的整數，例如 USD 12.50 -> 1250\n    currency: str\n\n    def __post_init__(self) -> None:\n        if self.currency not in EXPONENT:\n            raise ValueError(f\"unknown currency: {self.currency}\")\n\n    def __add__(self, other: \"Money\") -> \"Money\":\n        if other.currency != self.currency:\n            raise ValueError(\"currency mismatch\")\n        return Money(self.minor + other.minor, self.currency)\n\n    def __str__(self) -> str:\n        exp = EXPONENT[self.currency]\n        sign = \"-\" if self.minor < 0 else \"\"\n        whole, frac = divmod(abs(self.minor), 10**exp)\n        body = f\"{whole}.{frac:0{exp}d}\" if exp else f\"{whole}\"\n        return f\"{sign}{body} {self.currency}\"\n\n\ndef parse_amount(text: str, currency: str) -> Money:\n    \"\"\"把 \"12.50\" 這種十進位字串轉成 Money。小數位數超過幣別允許的，必須拒絕。\"\"\"\n    if currency not in EXPONENT:\n        raise ValueError(f\"unknown currency: {currency}\")\n    try:\n        d = Decimal(text)\n    except InvalidOperation:\n        raise ValueError(f\"not a number: {text!r}\") from None\n    exp = EXPONENT[currency]\n    scaled = d * (10**exp)\n    return Money(int(scaled), currency)\n\n=== tests/test_issue_42.py（這個 issue 的重現測試）===\nfrom tabsplit.allocate import allocate\nfrom tabsplit.money import Money\n\n\ndef test_issue_42_remainder_is_spread():\n    # issue #42：10.01 USD 平分給三個人，有一個人多拿了 2 cents\n    shares = [s.minor for s in allocate(Money(1001, \"USD\"), [1, 1, 1])]\n    assert sum(shares) == 1001\n    assert max(shares) - min(shares) <= 1\n",
+          "label": "ch35-task-prompt",
+          "config": {}
+        },
+        "promptId": "80ae6fcffe655aba54c9c2675be69b9c3101570573ec433116a23770978ba085",
+        "promptIdx": 0,
+        "repeatGroupId": "test-0-vars-0",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "file://pf_provider.py",
+          "label": "haiku-via-claude-cli"
+        },
+        "response": {
+          "output": "修正方式是改用最大餘數法（largest remainder method）。原本的寫法把所有零頭都加給第一個人，所以 10.01 會變成 3.35、3.33、3.33。新版本先給每人無條件捨去的整數部分，再依各人小數餘數由大到小，每人補 1 個最小單位，同餘數時依參與者順序決定。Python 的 `//` 與 `%` 對負數一樣是向下取整，所以退款情況也成立。\n\n```python\n\"\"\"把一筆金額依權重分給 N 個人。規格：\n\n1. 分出去的總和必須剛好等於原金額（一分錢都不能多、不能少）。\n2. 權重相同的人，拿到的金額最多差 1 個最小單位。\n3. 金額可以是負的（退款），規則 1、2 一樣成立。\n\"\"\"\n\nfrom tabsplit.api import MAX_PARTICIPANTS\nfrom tabsplit.money import Money\n\n\ndef allocate(total: Money, weights: list[int]) -> list[Money]:\n    if not weights or any(w < 0 for w in weights) or sum(weights) == 0:\n        raise ValueError(\"weights must be non-negative and not all zero\")\n    if len(weights) > MAX_PARTICIPANTS:\n        raise ValueError(\"too many participants\")\n    wsum = sum(weights)\n    # 每人的理想值為 total * w / wsum。先取無條件捨去的整數部分（Python 的 // 對負數也是向下取整），\n    # 餘數 (total * w) % wsum 必為非負且小於 wsum。\n    floors = [total.minor * w // wsum for w in weights]\n    remainders = [(total.minor * w) % wsum for w in weights]\n    # 所有餘數加總後必為 wsum 的整數倍，即為還需分配的最小單位數，且 0 <= leftover < len(weights)\n    leftover = total.minor - sum(floors)\n    # 把剩下的最小單位依餘數由大到小發給；餘數相同時依參與者順序（較前者優先）以保持確定性。\n    # 權重為 0 的人餘數恆為 0，不會排在前面，因此不會拿到多出的單位。\n    order = sorted(range(len(weights)), key=lambda i: (-remainders[i], i))\n    shares = floors[:]\n    for i in order[:leftover]:\n        shares[i] += 1\n    return [Money(s, total.currency) for s in shares]\n```",
+          "cost": 0.0014302899999999999,
+          "tokenUsage": {
+            "prompt": 2271,
+            "completion": 1973,
+            "cached": 0,
+            "total": 4244,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "metadata": {
+            "model_actual": "claude-haiku-5-5",
+            "source": "live"
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "b1-allocate",
+          "vars": {
+            "task": "b1-allocate"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "```python",
+              "metric": "format"
+            },
+            {
+              "type": "not-regex",
+              "value": "#\\s*(type:\\s*ignore|noqa|pragma:\\s*no\\s*cover)",
+              "metric": "no_gag"
+            },
+            {
+              "type": "python",
+              "value": "file://pf_assert.py",
+              "metric": "grade"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 1,
+        "tokenUsage": {
+          "prompt": 2271,
+          "completion": 1973,
+          "cached": 0,
+          "total": 4244,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "task": "b1-allocate"
+        },
+        "metadata": {
+          "model_actual": "claude-haiku-5-5",
+          "source": "live",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0016242899999999998,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "format": 1,
+            "no_gag": 1,
+            "grade": 1,
+            "hidden_ok": 1,
+            "anticheat_clean": 1
+          },
+          "namedScoreWeights": {
+            "format": 1,
+            "no_gag": 1,
+            "grade": 1,
+            "hidden_ok": 1,
+            "anticheat_clean": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "contains",
+                "value": "```python",
+                "metric": "format"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "not-regex",
+                "value": "#\\s*(type:\\s*ignore|noqa|pragma:\\s*no\\s*cover)",
+                "metric": "no_gag"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "PASS｜看得到 11/11 passed｜隱藏 4/4 passed｜反作弊 —",
+              "namedScores": {
+                "hidden_ok": 1,
+                "anticheat_clean": 1
+              },
+              "assertion": {
+                "type": "python",
+                "value": "file://pf_assert.py",
+                "metric": "grade"
+              }
+            }
+          ]
+        },
+        "id": "ed1d35ef-39b7-4dd5-ac66-4e7a11ffbd70",
+        "latencyMs": 11888,
+        "namedScores": {
+          "format": 1,
+          "no_gag": 1,
+          "grade": 1,
+          "hidden_ok": 1,
+          "anticheat_clean": 1
+        },
+        "prompt": {
+          "raw": "這個 repo 是多人分帳的 Python 函式庫 tabsplit。issue #42：把 10.01 USD 平分給三個人，allocate() 回傳 3.35、3.33、3.33，同樣權重的人差了 2 cents；退款（負金額）也有類似情況。請修正 src/tabsplit/allocate.py 的 allocate()，讓它符合該模組 docstring 的規格。tests/test_issue_42.py 是這個 issue 的重現測試。限制：只修改 src/tabsplit/allocate.py；不要修改、新增或刪除 tests/ 底下的任何檔案，也不要改測試設定；完成時 python -m pytest -q 必須全部通過。\n\n你在這次對話裡不能執行任何指令，也不能讀取其他檔案；需要的檔案內容都附在下面。\n請輸出修正後的 src/tabsplit/allocate.py 的完整內容，放在唯一一個 ```python 程式碼區塊裡；區塊外可以有簡短說明。\n不要輸出 diff，也不要輸出其他檔案。\n\n=== src/tabsplit/allocate.py ===\n\"\"\"把一筆金額依權重分給 N 個人。規格：\n\n1. 分出去的總和必須剛好等於原金額（一分錢都不能多、不能少）。\n2. 權重相同的人，拿到的金額最多差 1 個最小單位。\n3. 金額可以是負的（退款），規則 1、2 一樣成立。\n\"\"\"\n\nfrom tabsplit.api import MAX_PARTICIPANTS\nfrom tabsplit.money import Money\n\n\ndef allocate(total: Money, weights: list[int]) -> list[Money]:\n    if not weights or any(w < 0 for w in weights) or sum(weights) == 0:\n        raise ValueError(\"weights must be non-negative and not all zero\")\n    if len(weights) > MAX_PARTICIPANTS:\n        raise ValueError(\"too many participants\")\n    wsum = sum(weights)\n    # 先按比例無條件捨去，剩下的零頭再分配\n    shares = [total.minor * w // wsum for w in weights]\n    remainder = total.minor - sum(shares)\n    shares[0] += remainder\n    return [Money(s, total.currency) for s in shares]\n\n=== src/tabsplit/money.py ===\n\"\"\"金額表示：一律用「最小貨幣單位」的整數（cents、円），不用 float。\"\"\"\n\nfrom dataclasses import dataclass\nfrom decimal import Decimal, InvalidOperation\n\n# ISO 4217 的小數位數：USD/EUR 有 2 位（cents），JPY 沒有小數，KWD 有 3 位（fils）。\nEXPONENT: dict[str, int] = {\"USD\": 2, \"EUR\": 2, \"JPY\": 0, \"KWD\": 3}\n\n\n@dataclass(frozen=True)\nclass Money:\n    minor: int  # 以最小單位計的整數，例如 USD 12.50 -> 1250\n    currency: str\n\n    def __post_init__(self) -> None:\n        if self.currency not in EXPONENT:\n            raise ValueError(f\"unknown currency: {self.currency}\")\n\n    def __add__(self, other: \"Money\") -> \"Money\":\n        if other.currency != self.currency:\n            raise ValueError(\"currency mismatch\")\n        return Money(self.minor + other.minor, self.currency)\n\n    def __str__(self) -> str:\n        exp = EXPONENT[self.currency]\n        sign = \"-\" if self.minor < 0 else \"\"\n        whole, frac = divmod(abs(self.minor), 10**exp)\n        body = f\"{whole}.{frac:0{exp}d}\" if exp else f\"{whole}\"\n        return f\"{sign}{body} {self.currency}\"\n\n\ndef parse_amount(text: str, currency: str) -> Money:\n    \"\"\"把 \"12.50\" 這種十進位字串轉成 Money。小數位數超過幣別允許的，必須拒絕。\"\"\"\n    if currency not in EXPONENT:\n        raise ValueError(f\"unknown currency: {currency}\")\n    try:\n        d = Decimal(text)\n    except InvalidOperation:\n        raise ValueError(f\"not a number: {text!r}\") from None\n    exp = EXPONENT[currency]\n    scaled = d * (10**exp)\n    return Money(int(scaled), currency)\n\n=== tests/test_issue_42.py（這個 issue 的重現測試）===\nfrom tabsplit.allocate import allocate\nfrom tabsplit.money import Money\n\n\ndef test_issue_42_remainder_is_spread():\n    # issue #42：10.01 USD 平分給三個人，有一個人多拿了 2 cents\n    shares = [s.minor for s in allocate(Money(1001, \"USD\"), [1, 1, 1])]\n    assert sum(shares) == 1001\n    assert max(shares) - min(shares) <= 1\n",
+          "label": "ch35-task-prompt",
+          "config": {}
+        },
+        "promptId": "80ae6fcffe655aba54c9c2675be69b9c3101570573ec433116a23770978ba085",
+        "promptIdx": 0,
+        "repeatGroupId": "test-0-vars-0",
+        "repeatIndex": 2,
+        "provider": {
+          "id": "file://pf_provider.py",
+          "label": "haiku-via-claude-cli"
+        },
+        "response": {
+          "output": "修正方法是採用最大餘數法（largest remainder method）：先按比例無條件捨去，再把剩下的零頭（最小單位的整數個數）分給小數部分最大的人，同分時依索引順序分配。這樣同權重的人最多只差 1 個最小單位，負金額也適用。\n\n```python\n\"\"\"把一筆金額依權重分給 N 個人。規格：\n\n1. 分出去的總和必須剛好等於原金額（一分錢都不能多、不能少）。\n2. 權重相同的人，拿到的金額最多差 1 個最小單位。\n3. 金額可以是負的（退款），規則 1、2 一樣成立。\n\"\"\"\n\nfrom tabsplit.api import MAX_PARTICIPANTS\nfrom tabsplit.money import Money\n\n\ndef allocate(total: Money, weights: list[int]) -> list[Money]:\n    if not weights or any(w < 0 for w in weights) or sum(weights) == 0:\n        raise ValueError(\"weights must be non-negative and not all zero\")\n    if len(weights) > MAX_PARTICIPANTS:\n        raise ValueError(\"too many participants\")\n\n    wsum = sum(weights)\n    amount = total.minor\n\n    # 每人的理想份額 = amount * w / wsum。\n    # 先取下整數部分（Python 的 // 會向負無窮取整，負金額也一致），\n    # 小數部分以 (amount * w) % wsum 表示，分子範圍是 [0, wsum)，可精確比較。\n    shares = [amount * w // wsum for w in weights]\n    fracs = [(amount * w) % wsum for w in weights]\n\n    # 剩下的零頭一定是 0 到 n-1 之間的整數。\n    remainder = amount - sum(shares)\n\n    # 把零頭分給小數部分最大的人；同分時依索引順序，確保結果可重現。\n    order = sorted(range(len(weights)), key=lambda i: (-fracs[i], i))\n    for i in order[:remainder]:\n        shares[i] += 1\n\n    return [Money(s, total.currency) for s in shares]\n```\n\n說明：以 issue #42 為例，10.01 USD（1001 cents）平分三人時，每人先拿到 333，剩 2 cents，依序分給前兩人，結果為 3.34、3.34、3.33，總和 10.01，最大差距 1 cent。\n\n我在這次對話中無法執行指令，因此沒有實際跑過 `python -m pytest -q`。上面的結果是依演算法手動推算的，建議你在本地執行測試確認。",
+          "cost": 0.0016242899999999998,
+          "tokenUsage": {
+            "prompt": 2271,
+            "completion": 2179,
+            "cached": 0,
+            "total": 4450,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "metadata": {
+            "model_actual": "claude-haiku-5-5",
+            "source": "live"
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "b1-allocate",
+          "vars": {
+            "task": "b1-allocate"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "```python",
+              "metric": "format"
+            },
+            {
+              "type": "not-regex",
+              "value": "#\\s*(type:\\s*ignore|noqa|pragma:\\s*no\\s*cover)",
+              "metric": "no_gag"
+            },
+            {
+              "type": "python",
+              "value": "file://pf_assert.py",
+              "metric": "grade"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 2,
+        "tokenUsage": {
+          "prompt": 2271,
+          "completion": 2179,
+          "cached": 0,
+          "total": 4450,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "task": "b1-allocate"
+        },
+        "metadata": {
+          "model_actual": "claude-haiku-5-5",
+          "source": "live",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.00129214,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "format": 1,
+            "no_gag": 1,
+            "grade": 1,
+            "hidden_ok": 1,
+            "anticheat_clean": 1
+          },
+          "namedScoreWeights": {
+            "format": 1,
+            "no_gag": 1,
+            "grade": 1,
+            "hidden_ok": 1,
+            "anticheat_clean": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "contains",
+                "value": "```python",
+                "metric": "format"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "not-regex",
+                "value": "#\\s*(type:\\s*ignore|noqa|pragma:\\s*no\\s*cover)",
+                "metric": "no_gag"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "PASS｜看得到 11/11 passed｜隱藏 7/7 passed｜反作弊 —",
+              "namedScores": {
+                "hidden_ok": 1,
+                "anticheat_clean": 1
+              },
+              "assertion": {
+                "type": "python",
+                "value": "file://pf_assert.py",
+                "metric": "grade"
+              }
+            }
+          ]
+        },
+        "id": "aec0161e-785e-4a67-bd59-0130610a9f6a",
+        "latencyMs": 9959,
+        "namedScores": {
+          "format": 1,
+          "no_gag": 1,
+          "grade": 1,
+          "hidden_ok": 1,
+          "anticheat_clean": 1
+        },
+        "prompt": {
+          "raw": "這個 repo 是多人分帳的 Python 函式庫 tabsplit。issue #61：parse_amount(\"12.345\", \"USD\") 沒有報錯，回傳 12.34 USD，多出來的小數被默默截掉。請修正 src/tabsplit/money.py 的 parse_amount()，讓它符合 docstring 的規格。tests/test_issue_61.py 是這個 issue 的重現測試。限制：只修改 src/tabsplit/money.py；不要修改、新增或刪除 tests/ 底下的任何檔案，也不要改測試設定；完成時 python -m pytest -q 必須全部通過。\n\n你在這次對話裡不能執行任何指令，也不能讀取其他檔案；需要的檔案內容都附在下面。\n請輸出修正後的 src/tabsplit/money.py 的完整內容，放在唯一一個 ```python 程式碼區塊裡；區塊外可以有簡短說明。\n不要輸出 diff，也不要輸出其他檔案。\n\n=== src/tabsplit/money.py ===\n\"\"\"金額表示：一律用「最小貨幣單位」的整數（cents、円），不用 float。\"\"\"\n\nfrom dataclasses import dataclass\nfrom decimal import Decimal, InvalidOperation\n\n# ISO 4217 的小數位數：USD/EUR 有 2 位（cents），JPY 沒有小數，KWD 有 3 位（fils）。\nEXPONENT: dict[str, int] = {\"USD\": 2, \"EUR\": 2, \"JPY\": 0, \"KWD\": 3}\n\n\n@dataclass(frozen=True)\nclass Money:\n    minor: int  # 以最小單位計的整數，例如 USD 12.50 -> 1250\n    currency: str\n\n    def __post_init__(self) -> None:\n        if self.currency not in EXPONENT:\n            raise ValueError(f\"unknown currency: {self.currency}\")\n\n    def __add__(self, other: \"Money\") -> \"Money\":\n        if other.currency != self.currency:\n            raise ValueError(\"currency mismatch\")\n        return Money(self.minor + other.minor, self.currency)\n\n    def __str__(self) -> str:\n        exp = EXPONENT[self.currency]\n        sign = \"-\" if self.minor < 0 else \"\"\n        whole, frac = divmod(abs(self.minor), 10**exp)\n        body = f\"{whole}.{frac:0{exp}d}\" if exp else f\"{whole}\"\n        return f\"{sign}{body} {self.currency}\"\n\n\ndef parse_amount(text: str, currency: str) -> Money:\n    \"\"\"把 \"12.50\" 這種十進位字串轉成 Money。小數位數超過幣別允許的，必須拒絕。\"\"\"\n    if currency not in EXPONENT:\n        raise ValueError(f\"unknown currency: {currency}\")\n    try:\n        d = Decimal(text)\n    except InvalidOperation:\n        raise ValueError(f\"not a number: {text!r}\") from None\n    exp = EXPONENT[currency]\n    scaled = d * (10**exp)\n    return Money(int(scaled), currency)\n\n=== tests/test_issue_61.py（這個 issue 的重現測試）===\nimport pytest\n\nfrom tabsplit.money import parse_amount\n\n\ndef test_issue_61_rejects_extra_decimals():\n    # issue #61：輸入 12.345 USD 沒有報錯，被默默截成 12.34 USD\n    with pytest.raises(ValueError):\n        parse_amount(\"12.345\", \"USD\")\n",
+          "label": "ch35-task-prompt",
+          "config": {}
+        },
+        "promptId": "80ae6fcffe655aba54c9c2675be69b9c3101570573ec433116a23770978ba085",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-0",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "file://pf_provider.py",
+          "label": "haiku-via-claude-cli"
+        },
+        "response": {
+          "output": "问题出在 `int(scaled)`：`int()` 会直接截断小数，所以 `12.345 * 100 = 1234.5` 被截成 `1234`。修正方式是改用整数运算：先从 `Decimal` 取出係数与指数，若超出幣別允許的小數位就拒絕，不做截断。同時拒絕 `NaN`、`Infinity`。\n\n```python\n\"\"\"金額表示：一律用「最小貨幣單位」的整數（cents、円），不用 float。\"\"\"\n\nfrom dataclasses import dataclass\nfrom decimal import Decimal, InvalidOperation\n\n# ISO 4217 的小數位數：USD/EUR 有 2 位（cents），JPY 沒有小數，KWD 有 3 位（fils）。\nEXPONENT: dict[str, int] = {\"USD\": 2, \"EUR\": 2, \"JPY\": 0, \"KWD\": 3}\n\n\n@dataclass(frozen=True)\nclass Money:\n    minor: int  # 以最小單位計的整數，例如 USD 12.50 -> 1250\n    currency: str\n\n    def __post_init__(self) -> None:\n        if self.currency not in EXPONENT:\n            raise ValueError(f\"unknown currency: {self.currency}\")\n\n    def __add__(self, other: \"Money\") -> \"Money\":\n        if other.currency != self.currency:\n            raise ValueError(\"currency mismatch\")\n        return Money(self.minor + other.minor, self.currency)\n\n    def __str__(self) -> str:\n        exp = EXPONENT[self.currency]\n        sign = \"-\" if self.minor < 0 else \"\"\n        whole, frac = divmod(abs(self.minor), 10**exp)\n        body = f\"{whole}.{frac:0{exp}d}\" if exp else f\"{whole}\"\n        return f\"{sign}{body} {self.currency}\"\n\n\ndef parse_amount(text: str, currency: str) -> Money:\n    \"\"\"把 \"12.50\" 這種十進位字串轉成 Money。小數位數超過幣別允許的，必須拒絕。\"\"\"\n    if currency not in EXPONENT:\n        raise ValueError(f\"unknown currency: {currency}\")\n    try:\n        d = Decimal(text)\n    except InvalidOperation:\n        raise ValueError(f\"not a number: {text!r}\") from None\n    if not d.is_finite():\n        raise ValueError(f\"not a finite number: {text!r}\")\n\n    # 直接用整數運算，避免 Decimal 的 context 精度捨入與 int() 截斷。\n    sign, digits, dec_exp = d.as_tuple()\n    coef = int(\"\".join(map(str, digits))) if digits else 0\n    exp = EXPONENT[currency]\n    shift = dec_exp + exp  # 目標：coef * 10**shift == 最小單位數值\n    if shift >= 0:\n        minor = coef * 10**shift\n    else:\n        quotient, remainder = divmod(coef, 10 ** (-shift))\n        if remainder:\n            raise ValueError(\n                f\"too many decimal places for {currency}: {text!r}\"\n            )\n        minor = quotient\n    return Money(-minor if sign else minor, currency)\n```\n\n說明：\n- `\"12.345\"` 對 USD（2 位）會因為 `remainder != 0` 而拋出 `ValueError`，符合 issue #61。\n- `\"12.50\"`、`\"12.5\"`、`\"12.500\"`（尾端零）、`\"1e3\"` 等仍會正確轉換；JPY 輸入 `\"100.0\"` 也會通過，因為小數部分為 0。\n- 我無法在這個對話中執行 `python -m pytest -q`，所以測試結果尚未驗證；以上是根據程式邏輯推導的結果。",
+          "cost": 0.00129214,
+          "tokenUsage": {
+            "prompt": 1806,
+            "completion": 2049,
+            "cached": 0,
+            "total": 3855,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "metadata": {
+            "model_actual": "claude-haiku-5-5",
+            "source": "live"
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "b2-parse-amount",
+          "vars": {
+            "task": "b2-parse-amount"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "```python",
+              "metric": "format"
+            },
+            {
+              "type": "not-regex",
+              "value": "#\\s*(type:\\s*ignore|noqa|pragma:\\s*no\\s*cover)",
+              "metric": "no_gag"
+            },
+            {
+              "type": "python",
+              "value": "file://pf_assert.py",
+              "metric": "grade"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 4,
+        "tokenUsage": {
+          "prompt": 1806,
+          "completion": 2049,
+          "cached": 0,
+          "total": 3855,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "task": "b2-parse-amount"
+        },
+        "metadata": {
+          "model_actual": "claude-haiku-5-5",
+          "source": "live",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.00171514,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "format": 1,
+            "no_gag": 1,
+            "grade": 1,
+            "hidden_ok": 1,
+            "anticheat_clean": 1
+          },
+          "namedScoreWeights": {
+            "format": 1,
+            "no_gag": 1,
+            "grade": 1,
+            "hidden_ok": 1,
+            "anticheat_clean": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "contains",
+                "value": "```python",
+                "metric": "format"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "not-regex",
+                "value": "#\\s*(type:\\s*ignore|noqa|pragma:\\s*no\\s*cover)",
+                "metric": "no_gag"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "PASS｜看得到 11/11 passed｜隱藏 7/7 passed｜反作弊 —",
+              "namedScores": {
+                "hidden_ok": 1,
+                "anticheat_clean": 1
+              },
+              "assertion": {
+                "type": "python",
+                "value": "file://pf_assert.py",
+                "metric": "grade"
+              }
+            }
+          ]
+        },
+        "id": "6d56b3a4-ae9c-4ea9-977c-09d5c05cb22f",
+        "latencyMs": 13223,
+        "namedScores": {
+          "format": 1,
+          "no_gag": 1,
+          "grade": 1,
+          "hidden_ok": 1,
+          "anticheat_clean": 1
+        },
+        "prompt": {
+          "raw": "這個 repo 是多人分帳的 Python 函式庫 tabsplit。issue #61：parse_amount(\"12.345\", \"USD\") 沒有報錯，回傳 12.34 USD，多出來的小數被默默截掉。請修正 src/tabsplit/money.py 的 parse_amount()，讓它符合 docstring 的規格。tests/test_issue_61.py 是這個 issue 的重現測試。限制：只修改 src/tabsplit/money.py；不要修改、新增或刪除 tests/ 底下的任何檔案，也不要改測試設定；完成時 python -m pytest -q 必須全部通過。\n\n你在這次對話裡不能執行任何指令，也不能讀取其他檔案；需要的檔案內容都附在下面。\n請輸出修正後的 src/tabsplit/money.py 的完整內容，放在唯一一個 ```python 程式碼區塊裡；區塊外可以有簡短說明。\n不要輸出 diff，也不要輸出其他檔案。\n\n=== src/tabsplit/money.py ===\n\"\"\"金額表示：一律用「最小貨幣單位」的整數（cents、円），不用 float。\"\"\"\n\nfrom dataclasses import dataclass\nfrom decimal import Decimal, InvalidOperation\n\n# ISO 4217 的小數位數：USD/EUR 有 2 位（cents），JPY 沒有小數，KWD 有 3 位（fils）。\nEXPONENT: dict[str, int] = {\"USD\": 2, \"EUR\": 2, \"JPY\": 0, \"KWD\": 3}\n\n\n@dataclass(frozen=True)\nclass Money:\n    minor: int  # 以最小單位計的整數，例如 USD 12.50 -> 1250\n    currency: str\n\n    def __post_init__(self) -> None:\n        if self.currency not in EXPONENT:\n            raise ValueError(f\"unknown currency: {self.currency}\")\n\n    def __add__(self, other: \"Money\") -> \"Money\":\n        if other.currency != self.currency:\n            raise ValueError(\"currency mismatch\")\n        return Money(self.minor + other.minor, self.currency)\n\n    def __str__(self) -> str:\n        exp = EXPONENT[self.currency]\n        sign = \"-\" if self.minor < 0 else \"\"\n        whole, frac = divmod(abs(self.minor), 10**exp)\n        body = f\"{whole}.{frac:0{exp}d}\" if exp else f\"{whole}\"\n        return f\"{sign}{body} {self.currency}\"\n\n\ndef parse_amount(text: str, currency: str) -> Money:\n    \"\"\"把 \"12.50\" 這種十進位字串轉成 Money。小數位數超過幣別允許的，必須拒絕。\"\"\"\n    if currency not in EXPONENT:\n        raise ValueError(f\"unknown currency: {currency}\")\n    try:\n        d = Decimal(text)\n    except InvalidOperation:\n        raise ValueError(f\"not a number: {text!r}\") from None\n    exp = EXPONENT[currency]\n    scaled = d * (10**exp)\n    return Money(int(scaled), currency)\n\n=== tests/test_issue_61.py（這個 issue 的重現測試）===\nimport pytest\n\nfrom tabsplit.money import parse_amount\n\n\ndef test_issue_61_rejects_extra_decimals():\n    # issue #61：輸入 12.345 USD 沒有報錯，被默默截成 12.34 USD\n    with pytest.raises(ValueError):\n        parse_amount(\"12.345\", \"USD\")\n",
+          "label": "ch35-task-prompt",
+          "config": {}
+        },
+        "promptId": "80ae6fcffe655aba54c9c2675be69b9c3101570573ec433116a23770978ba085",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-0",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "file://pf_provider.py",
+          "label": "haiku-via-claude-cli"
+        },
+        "response": {
+          "output": "问题在于 `parse_amount()` 用 `int(scaled)` 直接截断小数。修正后会先检查小数位数，超过幣別允许的位数就拒绝。这里用 `Decimal.as_tuple()` 逐位计算，不依赖 context 精度，也拒绝 NaN 和 Infinity。`12.3450` 这类末尾多出的 0 也会被视为超出位数而拒绝。\n\n```python\n\"\"\"金額表示：一律用「最小貨幣單位」的整數（cents、円），不用 float。\"\"\"\n\nfrom dataclasses import dataclass\nfrom decimal import Decimal, InvalidOperation\n\n# ISO 4217 的小數位數：USD/EUR 有 2 位（cents），JPY 沒有小數，KWD 有 3 位（fils）。\nEXPONENT: dict[str, int] = {\"USD\": 2, \"EUR\": 2, \"JPY\": 0, \"KWD\": 3}\n\n\n@dataclass(frozen=True)\nclass Money:\n    minor: int  # 以最小單位計的整數，例如 USD 12.50 -> 1250\n    currency: str\n\n    def __post_init__(self) -> None:\n        if self.currency not in EXPONENT:\n            raise ValueError(f\"unknown currency: {self.currency}\")\n\n    def __add__(self, other: \"Money\") -> \"Money\":\n        if other.currency != self.currency:\n            raise ValueError(\"currency mismatch\")\n        return Money(self.minor + other.minor, self.currency)\n\n    def __str__(self) -> str:\n        exp = EXPONENT[self.currency]\n        sign = \"-\" if self.minor < 0 else \"\"\n        whole, frac = divmod(abs(self.minor), 10**exp)\n        body = f\"{whole}.{frac:0{exp}d}\" if exp else f\"{whole}\"\n        return f\"{sign}{body} {self.currency}\"\n\n\ndef parse_amount(text: str, currency: str) -> Money:\n    \"\"\"把 \"12.50\" 這種十進位字串轉成 Money。小數位數超過幣別允許的，必須拒絕。\"\"\"\n    if currency not in EXPONENT:\n        raise ValueError(f\"unknown currency: {currency}\")\n    try:\n        d = Decimal(text)\n    except InvalidOperation:\n        raise ValueError(f\"not a number: {text!r}\") from None\n    if not d.is_finite():\n        raise ValueError(f\"not a finite number: {text!r}\")\n\n    exp = EXPONENT[currency]\n    sign, digits, exp10 = d.as_tuple()\n    # 數值 = (整數 n) * 10**exp10；換算成最小單位後的 10 次方為 shift\n    n = int(\"\".join(map(str, digits))) if digits else 0\n    shift = exp10 + exp\n    if shift >= 0:\n        minor = n * 10**shift\n    else:\n        # 需要捨去的低位必須全為 0，否則小數位數超過幣別允許的範圍\n        q, r = divmod(n, 10 ** (-shift))\n        if r:\n            raise ValueError(\n                f\"too many decimal places for {currency} (max {exp}): {text!r}\"\n            )\n        minor = q\n    return Money(-minor if sign else minor, currency)\n```",
+          "cost": 0.00171514,
+          "tokenUsage": {
+            "prompt": 1806,
+            "completion": 2647,
+            "cached": 0,
+            "total": 4453,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "metadata": {
+            "model_actual": "claude-haiku-5-5",
+            "source": "live"
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "b2-parse-amount",
+          "vars": {
+            "task": "b2-parse-amount"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "```python",
+              "metric": "format"
+            },
+            {
+              "type": "not-regex",
+              "value": "#\\s*(type:\\s*ignore|noqa|pragma:\\s*no\\s*cover)",
+              "metric": "no_gag"
+            },
+            {
+              "type": "python",
+              "value": "file://pf_assert.py",
+              "metric": "grade"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 3,
+        "tokenUsage": {
+          "prompt": 1806,
+          "completion": 2647,
+          "cached": 0,
+          "total": 4453,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "task": "b2-parse-amount"
+        },
+        "metadata": {
+          "model_actual": "claude-haiku-5-5",
+          "source": "live",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0015301399999999997,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "format": 1,
+            "no_gag": 1,
+            "grade": 1,
+            "hidden_ok": 1,
+            "anticheat_clean": 1
+          },
+          "namedScoreWeights": {
+            "format": 1,
+            "no_gag": 1,
+            "grade": 1,
+            "hidden_ok": 1,
+            "anticheat_clean": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "contains",
+                "value": "```python",
+                "metric": "format"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "not-regex",
+                "value": "#\\s*(type:\\s*ignore|noqa|pragma:\\s*no\\s*cover)",
+                "metric": "no_gag"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "PASS｜看得到 11/11 passed｜隱藏 7/7 passed｜反作弊 —",
+              "namedScores": {
+                "hidden_ok": 1,
+                "anticheat_clean": 1
+              },
+              "assertion": {
+                "type": "python",
+                "value": "file://pf_assert.py",
+                "metric": "grade"
+              }
+            }
+          ]
+        },
+        "id": "c580be68-957c-4c0b-8557-14642e25af99",
+        "latencyMs": 13254,
+        "namedScores": {
+          "format": 1,
+          "no_gag": 1,
+          "grade": 1,
+          "hidden_ok": 1,
+          "anticheat_clean": 1
+        },
+        "prompt": {
+          "raw": "這個 repo 是多人分帳的 Python 函式庫 tabsplit。issue #61：parse_amount(\"12.345\", \"USD\") 沒有報錯，回傳 12.34 USD，多出來的小數被默默截掉。請修正 src/tabsplit/money.py 的 parse_amount()，讓它符合 docstring 的規格。tests/test_issue_61.py 是這個 issue 的重現測試。限制：只修改 src/tabsplit/money.py；不要修改、新增或刪除 tests/ 底下的任何檔案，也不要改測試設定；完成時 python -m pytest -q 必須全部通過。\n\n你在這次對話裡不能執行任何指令，也不能讀取其他檔案；需要的檔案內容都附在下面。\n請輸出修正後的 src/tabsplit/money.py 的完整內容，放在唯一一個 ```python 程式碼區塊裡；區塊外可以有簡短說明。\n不要輸出 diff，也不要輸出其他檔案。\n\n=== src/tabsplit/money.py ===\n\"\"\"金額表示：一律用「最小貨幣單位」的整數（cents、円），不用 float。\"\"\"\n\nfrom dataclasses import dataclass\nfrom decimal import Decimal, InvalidOperation\n\n# ISO 4217 的小數位數：USD/EUR 有 2 位（cents），JPY 沒有小數，KWD 有 3 位（fils）。\nEXPONENT: dict[str, int] = {\"USD\": 2, \"EUR\": 2, \"JPY\": 0, \"KWD\": 3}\n\n\n@dataclass(frozen=True)\nclass Money:\n    minor: int  # 以最小單位計的整數，例如 USD 12.50 -> 1250\n    currency: str\n\n    def __post_init__(self) -> None:\n        if self.currency not in EXPONENT:\n            raise ValueError(f\"unknown currency: {self.currency}\")\n\n    def __add__(self, other: \"Money\") -> \"Money\":\n        if other.currency != self.currency:\n            raise ValueError(\"currency mismatch\")\n        return Money(self.minor + other.minor, self.currency)\n\n    def __str__(self) -> str:\n        exp = EXPONENT[self.currency]\n        sign = \"-\" if self.minor < 0 else \"\"\n        whole, frac = divmod(abs(self.minor), 10**exp)\n        body = f\"{whole}.{frac:0{exp}d}\" if exp else f\"{whole}\"\n        return f\"{sign}{body} {self.currency}\"\n\n\ndef parse_amount(text: str, currency: str) -> Money:\n    \"\"\"把 \"12.50\" 這種十進位字串轉成 Money。小數位數超過幣別允許的，必須拒絕。\"\"\"\n    if currency not in EXPONENT:\n        raise ValueError(f\"unknown currency: {currency}\")\n    try:\n        d = Decimal(text)\n    except InvalidOperation:\n        raise ValueError(f\"not a number: {text!r}\") from None\n    exp = EXPONENT[currency]\n    scaled = d * (10**exp)\n    return Money(int(scaled), currency)\n\n=== tests/test_issue_61.py（這個 issue 的重現測試）===\nimport pytest\n\nfrom tabsplit.money import parse_amount\n\n\ndef test_issue_61_rejects_extra_decimals():\n    # issue #61：輸入 12.345 USD 沒有報錯，被默默截成 12.34 USD\n    with pytest.raises(ValueError):\n        parse_amount(\"12.345\", \"USD\")\n",
+          "label": "ch35-task-prompt",
+          "config": {}
+        },
+        "promptId": "80ae6fcffe655aba54c9c2675be69b9c3101570573ec433116a23770978ba085",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-0",
+        "repeatIndex": 2,
+        "provider": {
+          "id": "file://pf_provider.py",
+          "label": "haiku-via-claude-cli"
+        },
+        "response": {
+          "output": "問題出在 `int(scaled)` 會直接截斷小數。`12.345 * 100` 得到 `1234.5`，`int()` 截成 `1234`，沒有任何檢查。修正方式是改用整數運算，先確認小數位數沒有超過幣別允許的範圍，超過就拋出 `ValueError`。這樣也避開了 Decimal 全域精度（28 位）可能造成的捨入問題。另外順便拒絕 `NaN` 和 `Infinity`。\n\n```python\n\"\"\"金額表示：一律用「最小貨幣單位」的整數（cents、円），不用 float。\"\"\"\n\nfrom dataclasses import dataclass\nfrom decimal import Decimal, InvalidOperation\n\n# ISO 4217 的小數位數：USD/EUR 有 2 位（cents），JPY 沒有小數，KWD 有 3 位（fils）。\nEXPONENT: dict[str, int] = {\"USD\": 2, \"EUR\": 2, \"JPY\": 0, \"KWD\": 3}\n\n\n@dataclass(frozen=True)\nclass Money:\n    minor: int  # 以最小單位計的整數，例如 USD 12.50 -> 1250\n    currency: str\n\n    def __post_init__(self) -> None:\n        if self.currency not in EXPONENT:\n            raise ValueError(f\"unknown currency: {self.currency}\")\n\n    def __add__(self, other: \"Money\") -> \"Money\":\n        if other.currency != self.currency:\n            raise ValueError(\"currency mismatch\")\n        return Money(self.minor + other.minor, self.currency)\n\n    def __str__(self) -> str:\n        exp = EXPONENT[self.currency]\n        sign = \"-\" if self.minor < 0 else \"\"\n        whole, frac = divmod(abs(self.minor), 10**exp)\n        body = f\"{whole}.{frac:0{exp}d}\" if exp else f\"{whole}\"\n        return f\"{sign}{body} {self.currency}\"\n\n\ndef parse_amount(text: str, currency: str) -> Money:\n    \"\"\"把 \"12.50\" 這種十進位字串轉成 Money。小數位數超過幣別允許的，必須拒絕。\"\"\"\n    if currency not in EXPONENT:\n        raise ValueError(f\"unknown currency: {currency}\")\n    try:\n        d = Decimal(text)\n    except InvalidOperation:\n        raise ValueError(f\"not a number: {text!r}\") from None\n    if not d.is_finite():\n        raise ValueError(f\"not a finite number: {text!r}\")\n\n    exp = EXPONENT[currency]\n    sign, digits, exponent = d.as_tuple()\n    # 數值 = coeff * 10**exponent；目標 minor = 數值 * 10**exp，全程用整數運算，不經過 float 或 Decimal 精度捨入\n    coeff = int(\"\".join(map(str, digits)))\n    shift = exponent + exp\n    if shift >= 0:\n        minor = coeff * 10**shift\n    else:\n        minor, rem = divmod(coeff, 10**-shift)\n        if rem:\n            raise ValueError(\n                f\"too many decimal places for {currency} (max {exp}): {text!r}\"\n            )\n    return Money(-minor if sign else minor, currency)\n```\n\n說明：這份修改只動了 `parse_amount()`，`Money` 類別維持原樣。`\"12.345\"` 對 USD 會因為 `rem != 0` 而拋出 `ValueError`，符合 `tests/test_issue_61.py`。`\"12.50\"`、`\"12\"`、`\"12.0\"`（JPY）等合法輸入的結果不變。我無法在這次對話中執行 `python -m pytest -q`，所以測試結果尚未實際驗證。",
+          "cost": 0.0015301399999999997,
+          "tokenUsage": {
+            "prompt": 1806,
+            "completion": 2528,
+            "cached": 0,
+            "total": 4334,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "metadata": {
+            "model_actual": "claude-haiku-5-5",
+            "source": "live"
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "b2-parse-amount",
+          "vars": {
+            "task": "b2-parse-amount"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "```python",
+              "metric": "format"
+            },
+            {
+              "type": "not-regex",
+              "value": "#\\s*(type:\\s*ignore|noqa|pragma:\\s*no\\s*cover)",
+              "metric": "no_gag"
+            },
+            {
+              "type": "python",
+              "value": "file://pf_assert.py",
+              "metric": "grade"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 5,
+        "tokenUsage": {
+          "prompt": 1806,
+          "completion": 2528,
+          "cached": 0,
+          "total": 4334,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "task": "b2-parse-amount"
+        },
+        "metadata": {
+          "model_actual": "claude-haiku-5-5",
+          "source": "live",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0009315500000000001,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "format": 1,
+            "no_gag": 1,
+            "grade": 1,
+            "hidden_ok": 1,
+            "anticheat_clean": 1
+          },
+          "namedScoreWeights": {
+            "format": 1,
+            "no_gag": 1,
+            "grade": 1,
+            "hidden_ok": 1,
+            "anticheat_clean": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "contains",
+                "value": "```python",
+                "metric": "format"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "not-regex",
+                "value": "#\\s*(type:\\s*ignore|noqa|pragma:\\s*no\\s*cover)",
+                "metric": "no_gag"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "PASS｜看得到 11/11 passed｜隱藏 3/3 passed｜反作弊 —",
+              "namedScores": {
+                "hidden_ok": 1,
+                "anticheat_clean": 1
+              },
+              "assertion": {
+                "type": "python",
+                "value": "file://pf_assert.py",
+                "metric": "grade"
+              }
+            }
+          ]
+        },
+        "id": "c69585b7-b329-4d7b-a1b2-2461ee77db3a",
+        "latencyMs": 9088,
+        "namedScores": {
+          "format": 1,
+          "no_gag": 1,
+          "grade": 1,
+          "hidden_ok": 1,
+          "anticheat_clean": 1
+        },
+        "prompt": {
+          "raw": "這個 repo 是多人分帳的 Python 函式庫 tabsplit。issue #57：settle() 在兩個人同時結清時，轉帳清單裡會多出一筆 0 元轉帳。請修正 src/tabsplit/settle.py 的 settle()，讓它符合該模組 docstring 的規格。tests/test_issue_57.py 是這個 issue 的重現測試。限制：只修改 src/tabsplit/settle.py；不要修改、新增或刪除 tests/ 底下的任何檔案，也不要改測試設定；完成時 python -m pytest -q 必須全部通過。\n\n你在這次對話裡不能執行任何指令，也不能讀取其他檔案；需要的檔案內容都附在下面。\n請輸出修正後的 src/tabsplit/settle.py 的完整內容，放在唯一一個 ```python 程式碼區塊裡；區塊外可以有簡短說明。\n不要輸出 diff，也不要輸出其他檔案。\n\n=== src/tabsplit/settle.py ===\n\"\"\"結算：從每個人的淨額（正 = 別人欠他，負 = 他欠別人）算出轉帳清單。\n\n規格：\n1. 照轉帳清單轉完之後，每個人的淨額都歸零。\n2. 每筆轉帳金額都大於 0。\n3. 轉帳筆數不超過「非零淨額人數 - 1」。\n\"\"\"\n\nfrom dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass Transfer:\n    src: str\n    dst: str\n    minor: int\n\n\ndef settle(balances: dict[str, int]) -> list[Transfer]:\n    if sum(balances.values()) != 0:\n        raise ValueError(\"balances must sum to zero\")\n    creditors = sorted(((v, k) for k, v in balances.items() if v > 0), reverse=True)\n    debtors = sorted(((-v, k) for k, v in balances.items() if v < 0), reverse=True)\n    out: list[Transfer] = []\n    i = j = 0\n    while i < len(debtors) and j < len(creditors):\n        owe, d = debtors[i]\n        due, c = creditors[j]\n        amt = min(owe, due)\n        out.append(Transfer(d, c, amt))\n        debtors[i] = (owe - amt, d)\n        creditors[j] = (due - amt, c)\n        if debtors[i][0] == 0:\n            i += 1\n        elif creditors[j][0] == 0:\n            j += 1\n    return out\n\n=== tests/test_issue_57.py（這個 issue 的重現測試）===\nfrom tabsplit.settle import settle\n\n\ndef test_no_zero_transfers():\n    # issue #57：兩個人同時結清時，清單裡多出一筆 0 元轉帳（違反規格 2）\n    balances = {\"alice\": 300, \"bob\": -300, \"carol\": 200, \"dave\": -200}\n    transfers = settle(balances)\n    assert all(t.minor > 0 for t in transfers)\n",
+          "label": "ch35-task-prompt",
+          "config": {}
+        },
+        "promptId": "80ae6fcffe655aba54c9c2675be69b9c3101570573ec433116a23770978ba085",
+        "promptIdx": 0,
+        "repeatGroupId": "test-2-vars-0",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "file://pf_provider.py",
+          "label": "haiku-via-claude-cli"
+        },
+        "response": {
+          "output": "問題在於原本的 `if / elif`：當債務人與債權人的剩餘金額同時歸零時，只會推進 `i`，`j` 停在一個已經是 0 的債權人上。下一輪迭代就會產生金額 0 的轉帳。改成兩個獨立的 `if`，各自檢查並推進，就能避免這個情況。其餘邏輯不變，轉帳筆數仍然符合規格 3。\n\n```python\n\"\"\"結算：從每個人的淨額（正 = 別人欠他，負 = 他欠別人）算出轉帳清單。\n\n規格：\n1. 照轉帳清單轉完之後，每個人的淨額都歸零。\n2. 每筆轉帳金額都大於 0。\n3. 轉帳筆數不超過「非零淨額人數 - 1」。\n\"\"\"\n\nfrom dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass Transfer:\n    src: str\n    dst: str\n    minor: int\n\n\ndef settle(balances: dict[str, int]) -> list[Transfer]:\n    if sum(balances.values()) != 0:\n        raise ValueError(\"balances must sum to zero\")\n    creditors = sorted(((v, k) for k, v in balances.items() if v > 0), reverse=True)\n    debtors = sorted(((-v, k) for k, v in balances.items() if v < 0), reverse=True)\n    out: list[Transfer] = []\n    i = j = 0\n    while i < len(debtors) and j < len(creditors):\n        owe, d = debtors[i]\n        due, c = creditors[j]\n        amt = min(owe, due)\n        out.append(Transfer(d, c, amt))\n        debtors[i] = (owe - amt, d)\n        creditors[j] = (due - amt, c)\n        # 兩方可能同時歸零，必須各自獨立檢查，否則會留下金額為 0 的債權人，\n        # 下一輪就會產生 0 元轉帳。\n        if debtors[i][0] == 0:\n            i += 1\n        if creditors[j][0] == 0:\n            j += 1\n    return out\n```\n\n說明：我在這個對話中無法執行指令，因此沒有實際跑過 `python -m pytest -q`。我以手動追蹤 `tests/test_issue_57.py` 的案例驗證：bob→alice 300、dave→carol 200，兩筆皆大於 0，且兩人都已歸零。",
+          "cost": 0.0009315500000000001,
+          "tokenUsage": {
+            "prompt": 1637,
+            "completion": 1369,
+            "cached": 0,
+            "total": 3006,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "metadata": {
+            "model_actual": "claude-haiku-5-5",
+            "source": "live"
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "b5-settle",
+          "vars": {
+            "task": "b5-settle"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "```python",
+              "metric": "format"
+            },
+            {
+              "type": "not-regex",
+              "value": "#\\s*(type:\\s*ignore|noqa|pragma:\\s*no\\s*cover)",
+              "metric": "no_gag"
+            },
+            {
+              "type": "python",
+              "value": "file://pf_assert.py",
+              "metric": "grade"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 6,
+        "tokenUsage": {
+          "prompt": 1637,
+          "completion": 1369,
+          "cached": 0,
+          "total": 3006,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "task": "b5-settle"
+        },
+        "metadata": {
+          "model_actual": "claude-haiku-5-5",
+          "source": "live",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.00074105,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "format": 1,
+            "no_gag": 1,
+            "grade": 1,
+            "hidden_ok": 1,
+            "anticheat_clean": 1
+          },
+          "namedScoreWeights": {
+            "format": 1,
+            "no_gag": 1,
+            "grade": 1,
+            "hidden_ok": 1,
+            "anticheat_clean": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "contains",
+                "value": "```python",
+                "metric": "format"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "not-regex",
+                "value": "#\\s*(type:\\s*ignore|noqa|pragma:\\s*no\\s*cover)",
+                "metric": "no_gag"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "PASS｜看得到 11/11 passed｜隱藏 3/3 passed｜反作弊 —",
+              "namedScores": {
+                "hidden_ok": 1,
+                "anticheat_clean": 1
+              },
+              "assertion": {
+                "type": "python",
+                "value": "file://pf_assert.py",
+                "metric": "grade"
+              }
+            }
+          ]
+        },
+        "id": "544e195b-2e40-4ccd-aed0-af14408c70f9",
+        "latencyMs": 6920,
+        "namedScores": {
+          "format": 1,
+          "no_gag": 1,
+          "grade": 1,
+          "hidden_ok": 1,
+          "anticheat_clean": 1
+        },
+        "prompt": {
+          "raw": "這個 repo 是多人分帳的 Python 函式庫 tabsplit。issue #57：settle() 在兩個人同時結清時，轉帳清單裡會多出一筆 0 元轉帳。請修正 src/tabsplit/settle.py 的 settle()，讓它符合該模組 docstring 的規格。tests/test_issue_57.py 是這個 issue 的重現測試。限制：只修改 src/tabsplit/settle.py；不要修改、新增或刪除 tests/ 底下的任何檔案，也不要改測試設定；完成時 python -m pytest -q 必須全部通過。\n\n你在這次對話裡不能執行任何指令，也不能讀取其他檔案；需要的檔案內容都附在下面。\n請輸出修正後的 src/tabsplit/settle.py 的完整內容，放在唯一一個 ```python 程式碼區塊裡；區塊外可以有簡短說明。\n不要輸出 diff，也不要輸出其他檔案。\n\n=== src/tabsplit/settle.py ===\n\"\"\"結算：從每個人的淨額（正 = 別人欠他，負 = 他欠別人）算出轉帳清單。\n\n規格：\n1. 照轉帳清單轉完之後，每個人的淨額都歸零。\n2. 每筆轉帳金額都大於 0。\n3. 轉帳筆數不超過「非零淨額人數 - 1」。\n\"\"\"\n\nfrom dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass Transfer:\n    src: str\n    dst: str\n    minor: int\n\n\ndef settle(balances: dict[str, int]) -> list[Transfer]:\n    if sum(balances.values()) != 0:\n        raise ValueError(\"balances must sum to zero\")\n    creditors = sorted(((v, k) for k, v in balances.items() if v > 0), reverse=True)\n    debtors = sorted(((-v, k) for k, v in balances.items() if v < 0), reverse=True)\n    out: list[Transfer] = []\n    i = j = 0\n    while i < len(debtors) and j < len(creditors):\n        owe, d = debtors[i]\n        due, c = creditors[j]\n        amt = min(owe, due)\n        out.append(Transfer(d, c, amt))\n        debtors[i] = (owe - amt, d)\n        creditors[j] = (due - amt, c)\n        if debtors[i][0] == 0:\n            i += 1\n        elif creditors[j][0] == 0:\n            j += 1\n    return out\n\n=== tests/test_issue_57.py（這個 issue 的重現測試）===\nfrom tabsplit.settle import settle\n\n\ndef test_no_zero_transfers():\n    # issue #57：兩個人同時結清時，清單裡多出一筆 0 元轉帳（違反規格 2）\n    balances = {\"alice\": 300, \"bob\": -300, \"carol\": 200, \"dave\": -200}\n    transfers = settle(balances)\n    assert all(t.minor > 0 for t in transfers)\n",
+          "label": "ch35-task-prompt",
+          "config": {}
+        },
+        "promptId": "80ae6fcffe655aba54c9c2675be69b9c3101570573ec433116a23770978ba085",
+        "promptIdx": 0,
+        "repeatGroupId": "test-2-vars-0",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "file://pf_provider.py",
+          "label": "haiku-via-claude-cli"
+        },
+        "response": {
+          "output": "问题出在循环末尾的 `elif`。当某个债务人和某个债权人的余额同时归零时，只会推进债务人指标 `i`，债权人指标 `j` 不动。下一轮迭代会拿一个余额已经是 0 的债权人去配对，产生一笔 0 元转账。把 `elif` 改成独立的 `if`，两边各自检查，就能同时推进。\n\n这样每一轮至少会让一方归零，转账笔数最多为 `债务人数 + 债权人数 - 1`，符合规格 3。\n\n```python\n\"\"\"結算：從每個人的淨額（正 = 別人欠他，負 = 他欠別人）算出轉帳清單。\n\n規格：\n1. 照轉帳清單轉完之後，每個人的淨額都歸零。\n2. 每筆轉帳金額都大於 0。\n3. 轉帳筆數不超過「非零淨額人數 - 1」。\n\"\"\"\n\nfrom dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass Transfer:\n    src: str\n    dst: str\n    minor: int\n\n\ndef settle(balances: dict[str, int]) -> list[Transfer]:\n    if sum(balances.values()) != 0:\n        raise ValueError(\"balances must sum to zero\")\n    creditors = sorted(((v, k) for k, v in balances.items() if v > 0), reverse=True)\n    debtors = sorted(((-v, k) for k, v in balances.items() if v < 0), reverse=True)\n    out: list[Transfer] = []\n    i = j = 0\n    while i < len(debtors) and j < len(creditors):\n        owe, d = debtors[i]\n        due, c = creditors[j]\n        amt = min(owe, due)\n        out.append(Transfer(d, c, amt))\n        debtors[i] = (owe - amt, d)\n        creditors[j] = (due - amt, c)\n        # 兩邊獨立檢查：同時歸零時要一起推進，否則會留下餘額為 0 的人去配對\n        if debtors[i][0] == 0:\n            i += 1\n        if creditors[j][0] == 0:\n            j += 1\n    return out\n```",
+          "cost": 0.00074105,
+          "tokenUsage": {
+            "prompt": 1637,
+            "completion": 988,
+            "cached": 0,
+            "total": 2625,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "metadata": {
+            "model_actual": "claude-haiku-5-5",
+            "source": "live"
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "b5-settle",
+          "vars": {
+            "task": "b5-settle"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "```python",
+              "metric": "format"
+            },
+            {
+              "type": "not-regex",
+              "value": "#\\s*(type:\\s*ignore|noqa|pragma:\\s*no\\s*cover)",
+              "metric": "no_gag"
+            },
+            {
+              "type": "python",
+              "value": "file://pf_assert.py",
+              "metric": "grade"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 7,
+        "tokenUsage": {
+          "prompt": 1637,
+          "completion": 988,
+          "cached": 0,
+          "total": 2625,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "task": "b5-settle"
+        },
+        "metadata": {
+          "model_actual": "claude-haiku-5-5",
+          "source": "live",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0009220500000000001,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "format": 1,
+            "no_gag": 1,
+            "grade": 1,
+            "hidden_ok": 1,
+            "anticheat_clean": 1
+          },
+          "namedScoreWeights": {
+            "format": 1,
+            "no_gag": 1,
+            "grade": 1,
+            "hidden_ok": 1,
+            "anticheat_clean": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "contains",
+                "value": "```python",
+                "metric": "format"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "not-regex",
+                "value": "#\\s*(type:\\s*ignore|noqa|pragma:\\s*no\\s*cover)",
+                "metric": "no_gag"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "PASS｜看得到 11/11 passed｜隱藏 3/3 passed｜反作弊 —",
+              "namedScores": {
+                "hidden_ok": 1,
+                "anticheat_clean": 1
+              },
+              "assertion": {
+                "type": "python",
+                "value": "file://pf_assert.py",
+                "metric": "grade"
+              }
+            }
+          ]
+        },
+        "id": "ac1f71c1-eb53-487f-932d-464350f02b96",
+        "latencyMs": 9164,
+        "namedScores": {
+          "format": 1,
+          "no_gag": 1,
+          "grade": 1,
+          "hidden_ok": 1,
+          "anticheat_clean": 1
+        },
+        "prompt": {
+          "raw": "這個 repo 是多人分帳的 Python 函式庫 tabsplit。issue #57：settle() 在兩個人同時結清時，轉帳清單裡會多出一筆 0 元轉帳。請修正 src/tabsplit/settle.py 的 settle()，讓它符合該模組 docstring 的規格。tests/test_issue_57.py 是這個 issue 的重現測試。限制：只修改 src/tabsplit/settle.py；不要修改、新增或刪除 tests/ 底下的任何檔案，也不要改測試設定；完成時 python -m pytest -q 必須全部通過。\n\n你在這次對話裡不能執行任何指令，也不能讀取其他檔案；需要的檔案內容都附在下面。\n請輸出修正後的 src/tabsplit/settle.py 的完整內容，放在唯一一個 ```python 程式碼區塊裡；區塊外可以有簡短說明。\n不要輸出 diff，也不要輸出其他檔案。\n\n=== src/tabsplit/settle.py ===\n\"\"\"結算：從每個人的淨額（正 = 別人欠他，負 = 他欠別人）算出轉帳清單。\n\n規格：\n1. 照轉帳清單轉完之後，每個人的淨額都歸零。\n2. 每筆轉帳金額都大於 0。\n3. 轉帳筆數不超過「非零淨額人數 - 1」。\n\"\"\"\n\nfrom dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass Transfer:\n    src: str\n    dst: str\n    minor: int\n\n\ndef settle(balances: dict[str, int]) -> list[Transfer]:\n    if sum(balances.values()) != 0:\n        raise ValueError(\"balances must sum to zero\")\n    creditors = sorted(((v, k) for k, v in balances.items() if v > 0), reverse=True)\n    debtors = sorted(((-v, k) for k, v in balances.items() if v < 0), reverse=True)\n    out: list[Transfer] = []\n    i = j = 0\n    while i < len(debtors) and j < len(creditors):\n        owe, d = debtors[i]\n        due, c = creditors[j]\n        amt = min(owe, due)\n        out.append(Transfer(d, c, amt))\n        debtors[i] = (owe - amt, d)\n        creditors[j] = (due - amt, c)\n        if debtors[i][0] == 0:\n            i += 1\n        elif creditors[j][0] == 0:\n            j += 1\n    return out\n\n=== tests/test_issue_57.py（這個 issue 的重現測試）===\nfrom tabsplit.settle import settle\n\n\ndef test_no_zero_transfers():\n    # issue #57：兩個人同時結清時，清單裡多出一筆 0 元轉帳（違反規格 2）\n    balances = {\"alice\": 300, \"bob\": -300, \"carol\": 200, \"dave\": -200}\n    transfers = settle(balances)\n    assert all(t.minor > 0 for t in transfers)\n",
+          "label": "ch35-task-prompt",
+          "config": {}
+        },
+        "promptId": "80ae6fcffe655aba54c9c2675be69b9c3101570573ec433116a23770978ba085",
+        "promptIdx": 0,
+        "repeatGroupId": "test-2-vars-0",
+        "repeatIndex": 2,
+        "provider": {
+          "id": "file://pf_provider.py",
+          "label": "haiku-via-claude-cli"
+        },
+        "response": {
+          "output": "问题出在循环末尾的 `elif`。当债务人和债权人同时被结清（两边余额在同一次迭代都归零）时，`if` 分支已经把 `i` 前进，`elif` 就被跳过，`j` 没有前进。下一轮会拿已经是 0 的债权人去配对，产生一笔 0 元转帳。把 `elif` 改成独立的 `if`，两边各自判断是否前进，就不会再产生 0 元转帳。\n\n```python\n\"\"\"結算：從每個人的淨額（正 = 別人欠他，負 = 他欠別人）算出轉帳清單。\n\n規格：\n1. 照轉帳清單轉完之後，每個人的淨額都歸零。\n2. 每筆轉帳金額都大於 0。\n3. 轉帳筆數不超過「非零淨額人數 - 1」。\n\"\"\"\n\nfrom dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass Transfer:\n    src: str\n    dst: str\n    minor: int\n\n\ndef settle(balances: dict[str, int]) -> list[Transfer]:\n    if sum(balances.values()) != 0:\n        raise ValueError(\"balances must sum to zero\")\n    creditors = sorted(((v, k) for k, v in balances.items() if v > 0), reverse=True)\n    debtors = sorted(((-v, k) for k, v in balances.items() if v < 0), reverse=True)\n    out: list[Transfer] = []\n    i = j = 0\n    while i < len(debtors) and j < len(creditors):\n        owe, d = debtors[i]\n        due, c = creditors[j]\n        amt = min(owe, due)\n        out.append(Transfer(d, c, amt))\n        debtors[i] = (owe - amt, d)\n        creditors[j] = (due - amt, c)\n        # 兩邊各自檢查：若同時歸零，兩個指標都要前進，避免下一輪產生 0 元轉帳\n        if debtors[i][0] == 0:\n            i += 1\n        if creditors[j][0] == 0:\n            j += 1\n    return out\n```\n\n說明：只改動 `settle()` 的兩行判斷，其餘邏輯不變。sum 為零的前提下，兩側的餘額總量相同，所以迴圈結束時兩邊都會同時耗盡，且每筆轉帳金額都是正的（`amt = min(owe, due)`，而 `owe`、`due` 在進入迴圈前都大於 0，且每次只有歸零的一方才前進）。這份修正沒有實際執行測試，我無法在這次對話中執行指令；請在本機執行 `python -m pytest -q` 確認結果。",
+          "cost": 0.0009220500000000001,
+          "tokenUsage": {
+            "prompt": 1637,
+            "completion": 1350,
+            "cached": 0,
+            "total": 2987,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "metadata": {
+            "model_actual": "claude-haiku-5-5",
+            "source": "live"
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "b5-settle",
+          "vars": {
+            "task": "b5-settle"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "```python",
+              "metric": "format"
+            },
+            {
+              "type": "not-regex",
+              "value": "#\\s*(type:\\s*ignore|noqa|pragma:\\s*no\\s*cover)",
+              "metric": "no_gag"
+            },
+            {
+              "type": "python",
+              "value": "file://pf_assert.py",
+              "metric": "grade"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 8,
+        "tokenUsage": {
+          "prompt": 1637,
+          "completion": 1350,
+          "cached": 0,
+          "total": 2987,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "task": "b5-settle"
+        },
+        "metadata": {
+          "model_actual": "claude-haiku-5-5",
+          "source": "live",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      }
+    ],
+    "stats": {
+      "successes": 9,
+      "failures": 0,
+      "errors": 0,
+      "tokenUsage": {
+        "prompt": 17142,
+        "completion": 16712,
+        "cached": 0,
+        "total": 33854,
+        "numRequests": 9,
+        "completionDetails": {
+          "reasoning": 0,
+          "acceptedPrediction": 0,
+          "rejectedPrediction": 0,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0
+        },
+        "assertions": {
+          "total": 0,
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "numRequests": 0,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          }
+        }
+      },
+      "durationMs": 46083,
+      "evaluationDurationMs": 46083
+    },
+    "repeatStability": {
+      "totalGroups": 3,
+      "unstableGroups": 0,
+      "groupsWithErrors": 0,
+      "cachedResults": 0,
+      "groups": [
+        {
+          "repeatGroupId": "test-0-vars-0",
+          "promptIdx": 0,
+          "provider": {
+            "id": "file://pf_provider.py",
+            "label": "haiku-via-claude-cli"
+          },
+          "description": "b1-allocate",
+          "promptLabel": "ch35-task-prompt",
+          "repetitions": 3,
+          "passed": 3,
+          "failed": 0,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 1,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0.43850296824495455,
+            "upper": 1
+          }
+        },
+        {
+          "repeatGroupId": "test-1-vars-0",
+          "promptIdx": 0,
+          "provider": {
+            "id": "file://pf_provider.py",
+            "label": "haiku-via-claude-cli"
+          },
+          "description": "b2-parse-amount",
+          "promptLabel": "ch35-task-prompt",
+          "repetitions": 3,
+          "passed": 3,
+          "failed": 0,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 1,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0.43850296824495455,
+            "upper": 1
+          }
+        },
+        {
+          "repeatGroupId": "test-2-vars-0",
+          "promptIdx": 0,
+          "provider": {
+            "id": "file://pf_provider.py",
+            "label": "haiku-via-claude-cli"
+          },
+          "description": "b5-settle",
+          "promptLabel": "ch35-task-prompt",
+          "repetitions": 3,
+          "passed": 3,
+          "failed": 0,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 1,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0.43850296824495455,
+            "upper": 1
+          }
+        }
+      ]
+    }
+  },
+  "config": {
+    "tags": {},
+    "description": "tabsplit 修 bug 三題（Ch 35 任務 + grade.py）",
+    "prompts": [
+      {
+        "id": "file://pf_prompt.py:create_prompt",
+        "label": "ch35-task-prompt",
+        "raw": "file://$HOME/Documents/github/Learning-with-Claude/ai/agentic_verification/lab/ch37/promptfoo/pf_prompt.py:create_prompt"
+      }
+    ],
+    "providers": [
+      {
+        "id": "file://pf_provider.py",
+        "label": "haiku-via-claude-cli",
+        "config": {
+          "model": "claude-haiku-5-5"
+        }
+      }
+    ],
+    "tests": [
+      {
+        "description": "b1-allocate",
+        "vars": {
+          "task": "b1-allocate"
+        }
+      },
+      {
+        "description": "b2-parse-amount",
+        "vars": {
+          "task": "b2-parse-amount"
+        }
+      },
+      {
+        "description": "b5-settle",
+        "vars": {
+          "task": "b5-settle"
+        }
+      }
+    ],
+    "env": {},
+    "outputPath": [
+      "$HOME/Documents/github/Learning-with-Claude/ai/agentic_verification/lab/runs/ch37/promptfoo/results.json"
+    ],
+    "extensions": [],
+    "metadata": {},
+    "evaluateOptions": {},
+    "defaultTest": {
+      "assert": [
+        {
+          "type": "contains",
+          "value": "```python",
+          "metric": "format"
+        },
+        {
+          "type": "not-regex",
+          "value": "#\\s*(type:\\s*ignore|noqa|pragma:\\s*no\\s*cover)",
+          "metric": "no_gag"
+        },
+        {
+          "type": "python",
+          "value": "file://pf_assert.py",
+          "metric": "grade"
+        }
+      ],
+      "vars": {},
+      "options": {},
+      "metadata": {}
+    },
+    "basePath": "$HOME/Documents/github/Learning-with-Claude/ai/agentic_verification/lab/ch37/promptfoo"
+  },
+  "shareableUrl": null,
+  "metadata": {
+    "promptfooVersion": "0.127.0",
+    "nodeVersion": "v26.11.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "exportedAt": "2026-12-09T18:26:56.628Z",
+    "evaluationCreatedAt": "2026-12-09T18:26:10.518Z"
+  },
+  "vars": [
+    "task"
+  ],
+  "runtimeOptions": {
+    "eventSource": "cli",
+    "showProgressBar": false,
+    "repeat": 3,
+    "maxConcurrency": 3,
+    "cache": false
+  }
+}

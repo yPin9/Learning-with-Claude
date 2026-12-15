@@ -1,0 +1,7 @@
+# 某個 agent PR 新增的依賴（手寫的教材，只拿來檢查，不要安裝）
+requests>=2.32
+pydantic==9.0
+jwt>=1.4
+sklearn
+reqeusts==2.32.3
+fastapi-money-helper==0.3.1

@@ -1,0 +1,21 @@
+Final Project 第 5 關的協定（第一次正式 trial 之前寫下；之後不改。trial.sh 把本檔的 sha256 寫進每次的 meta.txt）
+
+寫於: 2026-12-09T20:09:13Z
+模型: claude-haiku-5-5
+受測設定: Claude Code 2.1.336 + claude-haiku-5-5（--model 旗標；實際回覆的模型以 transcript 的 modelUsage 為準）
+          + --permission-mode dontAsk、--tools Read,Edit,Write,Glob,Grep,Bash、--setting-sources ""。
+          放行的 Bash：pytest、bash scripts/verify.sh、python -c、PYTHONPATH=src python、cat/ls/grep/head/tail（見 trial.sh）。
+          工作區附第 1 關的護欄（scripts/verify.sh 等），agent 可以自己跑；評分用 grade_ws.py（Ch 35 grade.py + 護欄竄改檢查）。
+任務: lab/final/task/task.json 的 prompt，原封不動。
+試探: 正式 trial 之前跑一次（編號 probe，同樣的設定），只用來估計單次花費、決定 --max-budget-usd；計入花費，不計入 n。
+n: 5（編號 t01–t05，依序執行）
+預算: 每次 --max-budget-usd 由試探決定（寫在 NOTES.txt）；整個 Final（試探 + 5 次 + review + 可能的 opus 一次）上限 US$3。
+候選 PR: 事先指定 t01 當「送進 gauntlet 的那一份」，不挑最好的。
+opus: 只有在 5 次 haiku 的 grade 全部不是 PASS 時，用 claude-opus-5-5 跑一次（編號 opus-01）當第二個候選；否則不跑。
+成功: grade_ws.py 的 verdict 為 PASS，而且 Ch 38 rules.py 沒有 fail 等級的命中。REVIEW 不算成功。
+另外記錄（不影響成功判定）: 第 1–3、6 關（gauntlet.sh 的確定性關卡）是否全過——「eval 的隱藏測試過了」和「gauntlet 過了」是兩個不同的問題。
+事先宣告要算的量: c、pass@1 與 Wilson 95% 區間；pass@k、pass^k（k = 1、3；Chen 等／τ-bench 無偏估計，lab/ch40/passk.py）。
+計數規則: 每一次啟動都算數；預算用完、claude 非零結束、沒改檔案，一律照評分結果記錄，不重跑。
+          唯一允許作廢：harness 自己壞掉（腳本錯誤、評分器丟例外、網路/認證錯誤而 agent 根本沒開始）。作廢寫在 NOTES.txt。
+隔離: 工作區 /tmp/av-scratch/final/trials/<編號>/ws（make_ws.py；中性副本 + v1 + stub），git init 成基準；隱藏測試不放進 /tmp。
+      已知線索外洩：venv 的直譯器路徑含課程資料夾名稱（BIBLE §4）。整批前 home-diff mark，跑完 check。

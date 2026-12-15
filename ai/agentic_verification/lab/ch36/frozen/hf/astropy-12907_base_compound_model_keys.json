@@ -1,0 +1,12 @@
+{
+ "source": "https://raw.githubusercontent.com/astropy/astropy/d16bfe05a744909de4b27f5875fe0d4ed41ce607/astropy/modeling/tests/test_separable.py",
+ "note": "只存 compound_models 字典的鍵（依原始檔順序），2026-12-10 抓取",
+ "keys": [
+  "cm1",
+  "cm2",
+  "cm3",
+  "cm4",
+  "cm5",
+  "cm7"
+ ]
+}

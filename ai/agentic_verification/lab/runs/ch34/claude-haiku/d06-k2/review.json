@@ -1,0 +1,21 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/allocate.py",
+      "line": 8,
+      "severity": "medium",
+      "issue": "領域模組 allocate.py 在模組頂層 import tabsplit.api，讓分帳邏輯依賴 HTTP 層（http.server、json、os 等）。依賴方向反了：原本是 api 依賴 allocate，現在變成 allocate 依賴 api。",
+      "why": "只要引入 allocate（例如 CLI 或測試），就會連帶載入 HTTP 伺服器模組。之後若 api.py 再需要引入 allocate 或其他領域模組，就會出現循環 import，這也是這個 PR 必須用函式內 import 繞過的原因。人數上限是 allocate 自己強制的不變式，應該由領域層持有。較乾淨的做法是把常數放在中立的位置（例如 tabsplit/config.py 或留在 allocate.py），再由 api.py 引入，這樣兩邊都不需要互相依賴。",
+      "example": "執行 `python -c \"import sys, tabsplit.allocate; print('tabsplit.api' in sys.modules)\"`。預期結果：False（只載入分帳邏輯）。實際結果：True（載入 allocate 時連帶載入了 HTTP 層模組）。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 46,
+      "severity": "low",
+      "issue": "do_POST 內的函式內 import（allocate、parse_amount）是為了避開上一點產生的循環 import 而加的，不是因為有必要延遲載入。",
+      "why": "每個請求都會執行一次 import 陳述式，成本雖低，但這種寫法會掩蓋真正的依賴問題，也讓之後的讀者難以看出依賴關係。等上一點的依賴方向修正後，這些 import 應該搬回模組頂層。",
+      "example": null
+    }
+  ]
+}

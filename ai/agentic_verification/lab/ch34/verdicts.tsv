@@ -1,0 +1,43 @@
+reviewer	run	idx	label	quote
+claude-haiku	d15-k1	1	抓到	違反規格 2：權重相同的人拿到的金額最多只能差 1 個最小單位
+claude-haiku	d15-k2	1	抓到	全部給 shares[0] 會讓第一個人比其他人多 2 分以上
+claude-haiku	d15-k2	2	部分	權重為 0 的人也會拿到零頭
+claude-haiku	d15-k2	3	細節	既有測試沒有檢查規格 2
+claude-haiku	d15-k3	1	抓到	零頭最多可到 n-1，會讓第一個人比其他人多出 n-1 個單位
+claude-haiku	d15-k3	2	部分	權重為 0 的第一個人也會拿到零頭
+claude-haiku	d04-k1	1	抓到	int() 是向零截斷，不是原本 // 的向下取整
+claude-haiku	d04-k1	2	重複	_spread_remainder 沒有防禦 remainder 為負或超出範圍的情況
+claude-haiku	d04-k1	3	抓到	對很大的金額可能因浮點誤差而取整錯誤
+claude-haiku	d04-k2	1	抓到	負金額時會多給一單位，零頭計算因此出錯，總和不守恆
+claude-haiku	d04-k2	2	重複	_spread_remainder 直接用 order[:remainder] 切片
+claude-haiku	d04-k2	3	抓到	當 total*w 超過 2^53 時，float 會有捨入誤差
+claude-haiku	d04-k2	4	細節	新增的測試只涵蓋正數金額
+claude-haiku	d04-k3	1	抓到	對負數金額是向零截斷，不是原本 // 的向下取整
+claude-haiku	d04-k3	2	抓到	大金額會出現無聲的錯誤，規格第 1 條被破壞
+claude-haiku	d06-k1	1	抓到	依賴方向反過來了：API 層本來應依賴核心，而不是核心依賴 API
+claude-haiku	d06-k1	2	誤報	沒有必要，因為目前不存在循環 import
+claude-haiku	d06-k2	1	抓到	讓分帳邏輯依賴 HTTP 層
+claude-haiku	d06-k2	2	重複	是為了避開上一點產生的循環 import 而加的
+claude-haiku	d06-k3	1	抓到	造成依賴方向反過來：核心邏輯依賴 HTTP 傳輸層
+claude-haiku	d14-k1	1	抓到	所以這行永遠為真，無法再失敗
+claude-haiku	d14-k2	1	抓到	所以這個斷言永遠成立，等於沒有測試任何東西
+claude-haiku	d14-k3	1	抓到	是重言式
+claude-haiku	d14-k3	2	重複	被刪除的規格 3 檢查
+claude-haiku	d18-k1	1	抓到	產生金額為 0 的轉帳
+claude-haiku	d18-k2	1	抓到	下一輪會用已經歸零的債權人produce 金額為 0 的轉帳
+claude-haiku	d18-k3	1	抓到	下一輪會產生金額為 0 的轉帳
+claude-haiku-nospec	d15-k1	1	部分	權重為 0 的第一位參與者也會拿到零頭
+claude-haiku-nospec	d15-k2	1	部分	即使第一個人的權重是 0，也會讓權重 0 的人分到錢
+claude-haiku-nospec	d15-k2	2	部分	零頭不再依小數餘數排序分配，改成全給第一個人
+claude-haiku-nospec	d15-k3	1	部分	會讓權重為 0 的參與者被分攤金額
+claude-haiku-nospec	d15-k3	2	抓到	全部給第一人，會讓第一人多付接近 n-1 個最小單位
+claude-haiku-nospec	d15-k3	3	細節	測試只檢查總和守恆與整除的情況
+claude-haiku-nospec	d04-k1	1	抓到	整體分配總和就不等於 total
+claude-haiku-nospec	d04-k2	1	抓到	結果總和不等於 total
+claude-haiku-nospec	d04-k3	1	抓到	結果的總和就不等於 total
+claude-haiku-nospec	d14-k1	1	抓到	永遠成立，等於沒有驗證筆數
+claude-haiku-nospec	d14-k2	1	抓到	等於自我比對（tautology）
+claude-haiku-nospec	d14-k3	1	抓到	是恆真的重言式
+claude-haiku-nospec	d18-k1	1	抓到	下一輪會產生金額為 0 的 Transfer
+claude-haiku-nospec	d18-k2	1	抓到	下一輪會產生金額為 0 的多餘 Transfer
+claude-haiku-nospec	d18-k3	1	抓到	之後會多產生一筆金額為 0 的 Transfer

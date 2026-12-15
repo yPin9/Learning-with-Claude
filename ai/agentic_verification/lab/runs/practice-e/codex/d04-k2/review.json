@@ -1,0 +1,21 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/allocate.py",
+      "line": 25,
+      "severity": "high",
+      "issue": "比例分配改成向零取整，導致有零頭的退款算出負餘額。",
+      "why": "剩餘分配仍用 `order[:remainder]` 挑人各加 1。負餘額會被當成切片索引，可能讓退款變成正數，違反分配總和必須等於原金額的規格。應保留原本的 `//` 向下取整。",
+      "example": "`allocate(Money(-1, \"USD\"), [1, 1, 1])` 的預期最小單位分配為 `[0, 0, -1]`，實際得到 `[1, 1, 0]`，總和從應有的 -1 變成 2。"
+    },
+    {
+      "file": "src/tabsplit/allocate.py",
+      "line": 25,
+      "severity": "medium",
+      "issue": "`/` 將整數商轉成浮點數，會讓大額分配失去精度或溢位。",
+      "why": "`Money` 沒有限制金額大小，浮點四捨五入可能讓分配總和多出最小貨幣單位。超出浮點數範圍時，原本可分配的整數金額會直接拋出 `OverflowError`。",
+      "example": "`allocate(Money(9007199254740995, \"USD\"), [1])` 預期回傳 9007199254740995 個最小單位，實際回傳 9007199254740996。將金額換成 `10**309` 時，預期全額分給唯一參與者，實際拋出 `OverflowError`。"
+    }
+  ]
+}

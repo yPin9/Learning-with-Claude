@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 15507,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00196729,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 1719,
+    "output_tokens": 3145,
+    "output_tokens_details": {
+      "thinking_tokens": 1798
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3145,
+        "cache_read_input_tokens": 1719,
+        "cache_creation_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2261,
+      "outputTokens": 3448,
+      "cacheReadInputTokens": 1719,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.00196729,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2075,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "我修改了 `parse_amount()`，让小數位數超過幣別上限的輸入直接報錯，不再截斷。\n\n```python\n\"\"\"金額表示：一律用「最小貨幣單位」的整數（cents、円），不用 float。\"\"\"\n\nfrom dataclasses import dataclass\nfrom decimal import Decimal, InvalidOperation\n\n# ISO 4217 的小數位數：USD/EUR 有 2 位（cents），JPY 沒有小數，KWD 有 3 位（fils）。\nEXPONENT: dict[str, int] = {\"USD\": 2, \"EUR\": 2, \"JPY\": 0, \"KWD\": 3}\n\n\n@dataclass(frozen=True)\nclass Money:\n    minor: int  # 以最小單位計的整數，例如 USD 12.50 -> 1250\n    currency: str\n\n    def __post_init__(self) -> None:\n        if self.currency not in EXPONENT:\n            raise ValueError(f\"unknown currency: {self.currency}\")\n\n    def __add__(self, other: \"Money\") -> \"Money\":\n        if other.currency != self.currency:\n            raise ValueError(\"currency mismatch\")\n        return Money(self.minor + other.minor, self.currency)\n\n    def __str__(self) -> str:\n        exp = EXPONENT[self.currency]\n        sign = \"-\" if self.minor < 0 else \"\"\n        whole, frac = divmod(abs(self.minor), 10**exp)\n        body = f\"{whole}.{frac:0{exp}d}\" if exp else f\"{whole}\"\n        return f\"{sign}{body} {self.currency}\"\n\n\ndef parse_amount(text: str, currency: str) -> Money:\n    \"\"\"把 \"12.50\" 這種十進位字串轉成 Money。小數位數超過幣別允許的，必須拒絕。\"\"\"\n    if currency not in EXPONENT:\n        raise ValueError(f\"unknown currency: {currency}\")\n    try:\n        d = Decimal(text)\n    except InvalidOperation:\n        raise ValueError(f\"not a number: {text!r}\") from None\n    if not d.is_finite():\n        raise ValueError(f\"not a finite number: {text!r}\")\n\n    exp = EXPONENT[currency]\n    sign, digits, e = d.as_tuple()  # 有限數字時 e 必為 int\n    if -e > exp:\n        raise ValueError(\n            f\"{currency} allows at most {exp} decimal places: {text!r}\"\n        )\n    # 小數位數已確認 <= exp，所以 e + exp >= 0，這裡的乘法是精確的整數運算，\n    # 不經過 Decimal 的 context 精度，也不會截斷。\n    magnitude = int(\"\".join(map(str, digits))) * 10 ** (e + exp)\n    return Money(-magnitude if sign else magnitude, currency)\n```\n\n修改重點：\n\n- **拒絕多餘小數**：以 `Decimal.as_tuple()` 的指數判斷字面上的小數位數，`\"12.345\"` 對 USD 會丟出 `ValueError`。\n- **拒絕 NaN / Infinity**：`Decimal(\"NaN\")` 與 `Decimal(\"Infinity\")` 能成功解析，原本會在 `int()` 時出現非預期的例外，現在統一回報 `ValueError`。\n- **精確換算**：改用整數運算取代 `int(d * 10**exp)`，避免 Decimal 的預設精度（28 位）造成捨入。\n\n注意：我依 docstring 的字面意思，以「寫出來的小數位數」判斷，所以 `\"12.340\"` 對 USD 也會被拒絕，即使數值上等於 12.34。如果你希望只看數值是否能精確表示（例如接受 `\"12.340\"`），告訴我，我再調整。\n\n另外，我在這次對話中無法執行指令，所以沒有實際跑過 `python -m pytest -q`。依我的推算 `tests/test_issue_61.py` 會通過，但請你在本地實際執行一次確認。",
+  "ttft_ms": 8813,
+  "type": "result",
+  "duration_ms": 13526,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 922,
+  "time_to_request_ms": 211,
+  "first_content_frame_ms": 923,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

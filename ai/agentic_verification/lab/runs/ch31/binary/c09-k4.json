@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 13952,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00180342,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 6242,
+    "output_tokens": 2740,
+    "output_tokens_details": {
+      "thinking_tokens": 2456
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2740,
+        "cache_read_input_tokens": 6242,
+        "cache_creation_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 3600,
+      "outputTokens": 2762,
+      "cacheReadInputTokens": 6242,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.00180342,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2456,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"verdict\": \"FAIL\", \"criterion\": \"R2\", \"evidence\": \"exact = Decimal(m.minor) * rate\", \"counterexample\": \"convert(Money(1, \\\"USD\\\"), \\\"USD\\\", Decimal(\\\"0.5000000000000000000000000000001\\\")) 應回傳 Money(1, \\\"USD\\\")（精確值 0.5000…01 > 0.5，四捨六入五成雙應進位成 1），實際回傳 Money(0, \\\"USD\\\")。原因是 Decimal 乘法在預設 context（prec=28）下先被截到 28 位有效數字，恰好把 0.5000…01 變成 0.5000…0，之後 quantize 的 ROUND_HALF_EVEN 再把 0.5 捨成 0，形成雙重捨入錯誤。\", \"ambiguity\": null}",
+  "ttft_ms": 12722,
+  "type": "result",
+  "duration_ms": 13525,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 816,
+  "time_to_request_ms": 142,
+  "first_content_frame_ms": 817,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

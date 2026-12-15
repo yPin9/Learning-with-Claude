@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 13289,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00161879,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 1719,
+    "output_tokens": 2405,
+    "output_tokens_details": {
+      "thinking_tokens": 1047
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2405,
+        "cache_read_input_tokens": 1719,
+        "cache_creation_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2261,
+      "outputTokens": 2751,
+      "cacheReadInputTokens": 1719,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.00161879,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1365,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "我修正了 `parse_amount()`。它现在会拒绝小数位数超过幣別规定的输入，不再默默截断。我在这次对话中无法执行指令，所以没有实际跑 `python -m pytest -q`，请你在本地确认。\n\n修改后的 `src/tabsplit/money.py`：\n\n```python\n\"\"\"金額表示：一律用「最小貨幣單位」的整數（cents、円），不用 float。\"\"\"\n\nfrom dataclasses import dataclass\nfrom decimal import Decimal, InvalidOperation\n\n# ISO 4217 的小數位數：USD/EUR 有 2 位（cents），JPY 沒有小數，KWD 有 3 位（fils）。\nEXPONENT: dict[str, int] = {\"USD\": 2, \"EUR\": 2, \"JPY\": 0, \"KWD\": 3}\n\n\n@dataclass(frozen=True)\nclass Money:\n    minor: int  # 以最小單位計的整數，例如 USD 12.50 -> 1250\n    currency: str\n\n    def __post_init__(self) -> None:\n        if self.currency not in EXPONENT:\n            raise ValueError(f\"unknown currency: {self.currency}\")\n\n    def __add__(self, other: \"Money\") -> \"Money\":\n        if other.currency != self.currency:\n            raise ValueError(\"currency mismatch\")\n        return Money(self.minor + other.minor, self.currency)\n\n    def __str__(self) -> str:\n        exp = EXPONENT[self.currency]\n        sign = \"-\" if self.minor < 0 else \"\"\n        whole, frac = divmod(abs(self.minor), 10**exp)\n        body = f\"{whole}.{frac:0{exp}d}\" if exp else f\"{whole}\"\n        return f\"{sign}{body} {self.currency}\"\n\n\ndef parse_amount(text: str, currency: str) -> Money:\n    \"\"\"把 \"12.50\" 這種十進位字串轉成 Money。小數位數超過幣別允許的，必須拒絕。\"\"\"\n    if currency not in EXPONENT:\n        raise ValueError(f\"unknown currency: {currency}\")\n    try:\n        d = Decimal(text)\n    except InvalidOperation:\n        raise ValueError(f\"not a number: {text!r}\") from None\n    if not d.is_finite():\n        raise ValueError(f\"not a finite number: {text!r}\")\n\n    exp = EXPONENT[currency]\n    sign, digits, exponent = d.as_tuple()\n    # exponent 是負數時代表小數位數；小於 -exp 就表示超出幣別允許的位數。\n    shift = exponent + exp\n    if shift < 0:\n        raise ValueError(f\"too many decimal places for {currency}: {text!r}\")\n\n    # 直接用數字位元組組出整數，不經過 Decimal 的精度上下文，避免大數被四捨五入。\n    minor = int(\"\".join(map(str, digits))) * 10**shift\n    return Money(-minor if sign else minor, currency)\n```\n\n主要改动：\n\n- **拒绝多余小数**：`Decimal` 的 `as_tuple()` 给出指数，`\"12.345\"` 的指数是 -3，超过 USD 的 2 位，因此抛出 `ValueError`。这就是 issue #61 的修正。\n- **不再用 `int(d * 10**exp)` 截断**：原本的写法会静默丢掉小数。新写法只在位数足够时才转换，所以结果是精确的。\n- **拒绝 NaN 与 Infinity**：这些值原本会在 `int()` 时炸出不清楚的错误，现在会给出明确的 `ValueError`。\n\n需要留意的一点：我按 docstring 字面规定，**小数位数超过就拒绝，即使多出来的都是 0**。所以 `\"12.300\"` 对 USD 也会被拒绝，`\"12.0\"` 对 JPY 也会被拒绝。如果你希望只拒绝「有非零数字被丢掉」的输入（例如接受 `\"12.300\"`），告诉我，我再调整判断条件。",
+  "ttft_ms": 6087,
+  "type": "result",
+  "duration_ms": 11449,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1058,
+  "time_to_request_ms": 328,
+  "first_content_frame_ms": 1058,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

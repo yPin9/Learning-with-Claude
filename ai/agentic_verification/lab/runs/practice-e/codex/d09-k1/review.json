@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/fx.py",
+      "line": 11,
+      "severity": "medium",
+      "issue": "同幣別分支回傳 `int`，違反 `convert()` 承諾回傳 `Money` 的契約。直接回傳 `m` 即可保留提早回傳的行為。",
+      "why": "呼叫端依照回傳契約讀取 `.currency` 或 `.minor` 時會觸發 `AttributeError`。`type: ignore` 只壓掉靜態檢查警告。",
+      "example": "`convert(Money(1250, \"USD\"), \"USD\", Decimal(\"1\"))` 預期回傳 `Money(1250, \"USD\")`，實際回傳 `1250`，讀取結果的 `.currency` 會觸發 `AttributeError`。"
+    }
+  ]
+}

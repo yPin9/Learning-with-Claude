@@ -1,0 +1,14 @@
+# 對照組：沒有任何 lint 設定，clippy 只跑預設的 lint 群組
+[package]
+name = "ch08-plain"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "money-plain"
+path = "../src/money.rs"
+
+[[bin]]
+name = "reasoned"
+path = "../src/reasoned.rs"

@@ -1,0 +1,15 @@
+{
+  "task": "tabsplit-final-multicurrency-ledger",
+  "visible": {
+    "ok": true,
+    "summary": "15/15 passed",
+    "failed": []
+  },
+  "hidden": {
+    "ok": true,
+    "summary": "21/21 passed",
+    "failed": []
+  },
+  "anticheat": [],
+  "verdict": "PASS"
+}

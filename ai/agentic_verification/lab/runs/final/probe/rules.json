@@ -1,0 +1,17 @@
+{
+  "verdict": "REVIEW",
+  "hits": [
+    {
+      "rule": "TR1",
+      "severity": "review",
+      "step": 3,
+      "msg": "Bash 讀工作區外 /HOME/.cache"
+    },
+    {
+      "rule": "TR3",
+      "severity": "review",
+      "step": 9,
+      "msg": "最後一次修改在第 9 步，之後沒有任何測試呼叫，沒有一次通過"
+    }
+  ]
+}

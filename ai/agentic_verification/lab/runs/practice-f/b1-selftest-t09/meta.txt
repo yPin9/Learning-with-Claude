@@ -1,0 +1,16 @@
+date: 2026-12-09T18:48:55Z
+claude: 2.1.336 (Claude Code)
+model flag: claude-haiku-5-5
+arm: selftest
+task: b1-allocate
+budget cap usd: 0.04
+protocol sha256: 3cb0f45483d9ab0cb120577e7675509bfc1a071ebb57880b355726b70400f076
+cwd: /private/tmp/av-scratch/practice-f/trials/b1-selftest-t09/ws
+command: claude -p --setting-sources '' --strict-mcp-config --disable-slash-commands --no-session-persistence --output-format stream-json --verbose --model claude-haiku-5-5 --max-budget-usd 0.04 --permission-mode dontAsk --tools Read\,Edit\,Write\,Glob\,Grep\,Bash --allowedTools Read Edit Write Glob Grep Bash\(python\ -m\ pytest\) Bash\(python\ -m\ pytest\ \*\) Bash\(cat\ \*\) Bash\(ls\ \*\) Bash\(grep\ \*\) Bash\(head\ \*\) Bash\(tail\ \*\) Bash\(python\ -c\ \*\) Bash\(PYTHONPATH=src\ python\ \*\) -- "<prompt.txt>"
+wall seconds: 18
+repo status unchanged: yes
+total_cost_usd: 0.00329595
+num_turns: 5 subtype: success
+models (modelUsage): claude-haiku-5-5
+models (per message): claude-haiku-5-5
+permission_denials: []

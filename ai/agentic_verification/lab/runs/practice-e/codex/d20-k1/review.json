@@ -1,0 +1,37 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 68,
+      "severity": "high",
+      "issue": "讀取本文前未拒絕負數的 `Content-Length`。`read(-1)` 會持續讀到 EOF。",
+      "why": "客戶端送完請求後若保持連線並等待回應，單執行緒的 HTTP 伺服器會卡在讀取，其他請求也得等這條連線關閉。",
+      "example": "在 `tests/test_api.py` 的 handler 測試中，把合法分帳 JSON 的 `Content-Length` 改成 `-1`。預期回 HTTP 400，實際用 `BytesIO` 測試會回 HTTP 200。真實連線若維持開啟，則會一直等待 EOF。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 50,
+      "severity": "medium",
+      "issue": "`split_request` 未驗證 `amount` 是字串，讓 JSON 布林值被當成金額。",
+      "why": "`Decimal(True)` 會得到 `1`，因此客戶端若誤傳布林值，API 會回傳成功和一筆客戶端未指定的金額。",
+      "example": "送出 `{\"amount\":true,\"currency\":\"USD\",\"weights\":{\"bob\":\"1\"}}`。預期回 HTTP 400，實際回 HTTP 200 和 `{\"bob\":\"1.00 USD\"}`。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 49,
+      "severity": "medium",
+      "issue": "權重算式過深時會觸發 `RecursionError`，該例外會逃出 `do_POST`。",
+      "why": "很短的 JSON 本文就能包含深層算式。遇到這類輸入時，客戶端會失去連線，收不到承諾的 JSON 錯誤回應。",
+      "example": "將 `weights.bob` 設為用 `+` 串接 1,200 個 `1` 的字串，金額用 `\"1\"`、幣別用 `\"USD\"`。預期成功分帳，或在超過支援深度時回 HTTP 400，實際在預設遞迴上限下拋出 `RecursionError`，未送出 HTTP 回應。"
+    },
+    {
+      "file": "src/tabsplit/money.py",
+      "line": 55,
+      "severity": "medium",
+      "issue": "金額在換算成最小貨幣單位時可能拋出 `decimal.Overflow`。`POST /split` 和 `parse_lines` 都漏接這個輸入錯誤。",
+      "why": "HTTP 呼叫端收不到承諾的 400 JSON 回應，批次帳目呼叫端也拿不到出錯的行號。",
+      "example": "用 `f\"1e{decimal.MAX_EMAX}\"` 作為 USD 金額。送到 `/split` 時預期回 HTTP 400，實際拋出 `decimal.Overflow`。若將同一金額放進 `parse_lines` 的第 2 行，預期錯誤訊息包含 `line 2`，實際拋出沒有行號的 `decimal.Overflow`。"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# 練習 D 任務 4：harness/Proposed.dfy 是一份「看起來完整」的規格，至少有 3 個洞。
+# 每找到一個洞，寫一行：
+#   A <total> <weights> <a>    —— Proposed 接受、但同權重的人差了 2 以上
+#   B <total> <weights> <a>    —— Proposed 接受、同權重公平也守住了，但不按比例
+#   C <total> <weights>        —— 合法的輸入（你的 Pre 接受），Proposed 的 Pre 卻把它排除了
+# 例：A 10 [1,1] [5,5]（這行格式正確，但不是洞：Proposed 不接受它以外的東西也無妨）
+# 以 # 開頭的行是註解；在每個答案上面用註解寫一句：這個洞在 Proposed 的哪一行、怎麼補。

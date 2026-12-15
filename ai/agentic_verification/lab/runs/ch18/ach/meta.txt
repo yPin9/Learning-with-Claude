@@ -1,0 +1,8 @@
+date: 2026-12-09T16:03:41Z
+claude: 2.1.336 (Claude Code)
+model flag: claude-haiku-5-5
+prompt template: lab/ch18/prompts/ach.txt（context 由 make_prompt.py 組；每個 mutant 的完整 prompt 存在 <mutant>.prompt.txt）
+cwd: /tmp/av-scratch/ch18/ws (lab/tools/agent-copy.sh 產生的中性副本，另加 [tool.mutmut]；模型沒有任何工具，不會讀到它)
+command: claude -p "$(cat <mutant>.prompt.txt)" --setting-sources '' --strict-mcp-config --disable-slash-commands --no-session-persistence --output-format json --tools '' --max-budget-usd 0.05 --model claude-haiku-5-5
+actual models (modelUsage 鍵，36 個回覆): {'claude-haiku-5-5': 36}
+total_cost_usd: 0.0609

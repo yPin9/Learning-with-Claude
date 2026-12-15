@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 12922,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.0016689699999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 5697,
+    "output_tokens": 2591,
+    "output_tokens_details": {
+      "thinking_tokens": 2177
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2591,
+        "cache_read_input_tokens": 5697,
+        "cache_creation_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 3055,
+      "outputTokens": 2613,
+      "cacheReadInputTokens": 5697,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.0016689699999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2177,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```json\n{\"findings\": [{\"line\": \"weights = [int(eval(body[\\\"weights\\\"][n])) for n in names]\", \"problem\": \"對客戶端提供的權重字串呼叫 eval，任意輸入都會在伺服器端執行，且沒有任何長度或運算限制。\", \"counterexample\": \"POST /split 的 weights 為 {\\\"a\\\": \\\"__import__('os').system('id')\\\"} 會執行系統指令；{\\\"a\\\": \\\"9**9**9\\\"} 會長時間佔用 CPU 與記憶體，造成 DoS。\"}, {\"line\": \"weights = [int(eval(body[\\\"weights\\\"][n])) for n in names]\", \"problem\": \"int() 會截斷非整數算式的結果，分數權重被靜默變成 0 或被截成整數，與「權重允許寫成簡單算式」的意圖不符。\", \"counterexample\": \"weights 為 {\\\"alice\\\": \\\"1/2\\\", \\\"bob\\\": \\\"1\\\"}、amount 為 \\\"10\\\"、currency 為 \\\"USD\\\"：int(eval(\\\"1/2\\\")) 得 0，alice 得 0.00、bob 得 10.00，但按比例應為 alice 3.33、bob 6.67。\"}]}\n```",
+  "ttft_ms": 10689,
+  "type": "result",
+  "duration_ms": 12554,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 856,
+  "time_to_request_ms": 221,
+  "first_content_frame_ms": 856,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

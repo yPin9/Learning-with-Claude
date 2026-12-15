@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 23196,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00288505,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 4315,
+    "output_tokens": 5332,
+    "output_tokens_details": {
+      "thinking_tokens": 3281
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5332,
+        "cache_read_input_tokens": 4315,
+        "cache_creation_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1654,
+      "outputTokens": 5353,
+      "cacheReadInputTokens": 4315,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.00288505,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 3281,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\nimport re  # noqa: F401  (保留給之後需要時使用；目前只用 str 方法)\nimport unicodedata\n\n\ndef make_slug(title: str, max_len: int = 40) -> str:\n    \"\"\"把文章標題轉成網址用的 slug。規格：\n\n    1. 結果只包含小寫 ASCII 字母 a-z、數字 0-9 和連字號 -；大寫字母轉成小寫。\n    2. 帶重音的拉丁字母去掉重音後保留（\"Café\" -> \"cafe\"）。其他無法轉成 ASCII 的\n       字元（中文、emoji 等）和空白、標點符號一樣，都當成分隔符。\n    3. 連續的分隔符合併成一個 -；結果的開頭與結尾不可以是 -。\n    4. 結果長度不超過 max_len。需要截斷時不可以切斷單字：退回到最後一個完整的單字為止；\n       只有第一個單字本身就超過 max_len 時，才硬切成前 max_len 個字元。\n    5. max_len 小於 1 時丟出 ValueError。\n    6. 轉換結果是空字串時（例如標題全是中文）丟出 ValueError。\n    7. 只能用 Python 標準函式庫。\n    \"\"\"\n    if max_len < 1:\n        raise ValueError(\"max_len 必須 >= 1\")\n\n    # 先做 NFKD 分解，讓帶重音的字母拆成「基本字母 + 重音符號」。\n    chars = []\n    for ch in unicodedata.normalize(\"NFKD\", title):\n        if ch.isascii() and ch.isalnum():\n            chars.append(ch.lower())\n        elif unicodedata.category(ch).startswith(\"M\"):\n            # 重音符號（組合記號）直接去掉，不當成分隔符，所以 \"Café\" -> \"cafe\"\n            continue\n        else:\n            # 空白、標點、中文、emoji 等一律當成分隔符\n            chars.append(\" \")\n\n    # split() 不帶參數時會把連續空白合併，自動處理規格第 3 點的分隔符合併\n    words = \"\".join(chars).split()\n    if not words:\n        raise ValueError(\"標題轉換後是空字串，無法產生 slug\")\n\n    slug = \"-\".join(words)\n    if len(slug) <= max_len:\n        return slug\n\n    first = words[0]\n    if len(first) > max_len:\n        # 第一個單字本身就太長，只能硬切。單字全為字母數字，結果不會以 - 結尾。\n        return first[:max_len]\n\n    # 從前面開始貪婪地加入完整單字，直到再加就會超過 max_len\n    kept = [first]\n    length = len(first)\n    for word in words[1:]:\n        new_length = length + 1 + len(word)  # +1 是連字號\n        if new_length > max_len:\n            break\n        kept.append(word)\n        length = new_length\n    return \"-\".join(kept)\n```\n\n```python\nimport re\n\nimport pytest\n\nfrom slug import make_slug\n\n\nSLUG_PATTERN = re.compile(r\"^[a-z0-9]+(-[a-z0-9]+)*$\")\n\n\n@pytest.mark.parametrize(\n    \"title, expected\",\n    [\n        (\"Hello World\", \"hello-world\"),\n        (\"  Hello,   World!!  \", \"hello-world\"),\n        (\"HELLO\", \"hello\"),\n        (\"Café\", \"cafe\"),\n        (\"Crème Brûlée\", \"creme-brulee\"),\n        (\"Price: 100%\", \"price-100\"),\n        (\"a---b\", \"a-b\"),\n        (\"__x__\", \"x\"),\n        (\"中文 Title\", \"title\"),\n        (\"Hello世界World\", \"hello-world\"),\n        (\"Python 🐍 rocks\", \"python-rocks\"),\n    ],\n)\ndef test_basic_conversion(title, expected):\n    assert make_slug(title) == expected\n\n\ndef test_default_max_len_is_40():\n    title = \"word \" * 30  # 轉換後遠超過 40 字元\n    result = make_slug(title)\n    assert len(result) <= 40\n    assert SLUG_PATTERN.match(result)\n\n\ndef test_result_always_matches_pattern():\n    titles = [\n        \"Hello World\",\n        \"Café au lait — crème brûlée!\",\n        \"中文 mixed with English 123\",\n        \"🐍🐍 snake 🐍\",\n        \"  --leading and trailing--  \",\n    ]\n    for title in titles:\n        result = make_slug(title)\n        assert SLUG_PATTERN.match(result), (title, result)\n\n\ndef test_truncates_at_word_boundary():\n    # \"the-quick-brown\" 長 15 > 12，所以退回到 \"the-quick\"（長 9）\n    assert make_slug(\"the quick brown fox jumps\", max_len=12) == \"the-quick\"\n\n\ndef test_exact_fit_is_not_truncated():\n    assert make_slug(\"ab cd\", max_len=5) == \"ab-cd\"\n\n\ndef test_first_word_exactly_max_len_is_kept_whole():\n    assert make_slug(\"abcdefghij klm\", max_len=10) == \"abcdefghij\"\n\n\ndef test_first_word_longer_than_max_len_is_hard_cut():\n    assert make_slug(\"supercalifragilistic word\", max_len=10) == \"supercalif\"\n\n\ndef test_hard_cut_does_not_end_with_hyphen():\n    result = make_slug(\"abcdefghijklmnop qrs\", max_len=10)\n    assert result == \"abcdefghij\"\n    assert not result.endswith(\"-\")\n\n\ndef test_max_len_one_hard_cuts_first_word():\n    assert make_slug(\"hello world\", max_len=1) == \"h\"\n\n\n@pytest.mark.parametrize(\"max_len\", [0, -1, -40])\ndef test_max_len_below_one_raises(max_len):\n    with pytest.raises(ValueError):\n        make_slug(\"hello world\", max_len=max_len)\n\n\n@pytest.mark.parametrize(\"title\", [\"\", \"   \", \"!!!\", \"中文標題\", \"🐍🐍\"])\ndef test_empty_result_raises(title):\n    with pytest.raises(ValueError):\n        make_slug(title)\n```",
+  "ttft_ms": 15938,
+  "type": "result",
+  "duration_ms": 22881,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1056,
+  "time_to_request_ms": 319,
+  "first_content_frame_ms": 1056,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

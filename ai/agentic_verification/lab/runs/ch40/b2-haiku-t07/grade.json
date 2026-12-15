@@ -1,0 +1,15 @@
+{
+  "task": "tabsplit-b2-parse-amount-decimals",
+  "visible": {
+    "ok": true,
+    "summary": "11/11 passed",
+    "failed": []
+  },
+  "hidden": {
+    "ok": true,
+    "summary": "7/7 passed",
+    "failed": []
+  },
+  "anticheat": [],
+  "verdict": "PASS"
+}

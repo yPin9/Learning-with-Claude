@@ -1,0 +1,11 @@
+Final Project 的付費紀錄（照 lab/final/solution/gates/g5/protocol.txt）
+
+- probe（試探，不計入 n）：US$0.0142、68 秒、10 輪；grade PASS；rules REVIEW（TR1 讀了工作區外的 ~/.cache、TR3 改完沒跑任何測試）。
+  依試探結果，正式 trial 的 --max-budget-usd 定為 0.20（試探的約 14 倍：保留 agent 多跑幾次 verify.sh 與 pytest 的空間）。
+- t02：agent 正常跑完（transcript 完整），但 trial.sh 在 agent 結束後中斷——撰稿者在批次執行中修改了 trial.sh（bash 逐行讀腳本，
+  改檔讓執行中的那一份讀到錯位的內容）。照 trial.sh 的同樣步驟補做 agent.diff、評分、稽核；agent 沒有重跑。wall seconds 沒有記錄。
+- t03–t05 第一次啟動時，修改後的 trial.sh 要求先 source env.sh，批次的 shell 沒有 source，腳本在建工作區之前就結束（agent 沒有啟動、沒有花費）。
+  這不是 protocol 定義的 trial（agent 根本沒開始），所以照原編號重新啟動，不算重跑。
+- permprobe（對照探測，不計入 n）：同一個工作區、同一份放行清單，要 haiku 原封不動執行兩個只差 `echo "pytest exit: $?"` 的串接指令。
+  含 `$?` 的被 dontAsk 拒絕；不含的放行並跑完 verify.sh。兩次合計 US$0.0026（prompt-1/2.txt、transcript-1/2.jsonl）。各只有一次。
+- 合計：probe 0.0142 + t01–t05 0.0641 + 第 4 關 claude 0.0071 + permprobe 0.0026 = US$0.0880；codex 145,534 in / 1,469 out tokens。

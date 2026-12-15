@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 15891,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00229351,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1610,
+    "cache_read_input_tokens": 3241,
+    "output_tokens": 3079,
+    "output_tokens_details": {
+      "thinking_tokens": 2049
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1610,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3079,
+        "cache_read_input_tokens": 3241,
+        "cache_creation_input_tokens": 1610,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1610
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2181,
+      "outputTokens": 3442,
+      "cacheReadInputTokens": 3241,
+      "cacheCreationInputTokens": 1610,
+      "webSearchRequests": 0,
+      "costUSD": 0.00229351,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2394,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 1610,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\nimport signal\n\nimport pytest\n\nfrom tabsplit.settle import Transfer, settle\n\n\nclass _Timeout(Exception):\n    pass\n\n\ndef _on_alarm(signum, frame):\n    raise _Timeout()\n\n\ndef settle_with_timeout(balances, seconds=2):\n    # Guard against non-termination so a broken version fails instead of hanging.\n    if not hasattr(signal, \"SIGALRM\"):\n        pytest.skip(\"SIGALRM not available on this platform\")\n    old = signal.signal(signal.SIGALRM, _on_alarm)\n    signal.setitimer(signal.ITIMER_REAL, seconds)\n    try:\n        return settle(balances)\n    except _Timeout:\n        pytest.fail(\"settle() did not terminate\")\n    finally:\n        signal.setitimer(signal.ITIMER_REAL, 0)\n        signal.signal(signal.SIGALRM, old)\n\n\ndef apply_transfers(balances, transfers):\n    after = dict(balances)\n    for t in transfers:\n        after[t.src] += t.minor\n        after[t.dst] -= t.minor\n    return after\n\n\ndef test_creditor_settled_first_gives_exact_transfers():\n    # bob is fully repaid by carol before debtor carol is exhausted,\n    # so the creditor pointer must advance to alice.\n    balances = {\"alice\": 100, \"bob\": 200, \"carol\": -300}\n    transfers = settle_with_timeout(balances)\n    assert transfers == [\n        Transfer(\"carol\", \"bob\", 200),\n        Transfer(\"carol\", \"alice\", 100),\n    ]\n\n\ndef test_creditor_settled_first_balances_out_and_amounts_positive():\n    balances = {\"alice\": 100, \"bob\": 200, \"carol\": -300}\n    transfers = settle_with_timeout(balances)\n    assert all(t.minor > 0 for t in transfers)\n    assert all(v == 0 for v in apply_transfers(balances, transfers).values())\n\n\ndef test_equal_creditors_with_one_debtor_terminates_and_balances():\n    balances = {\"a\": 50, \"b\": 50, \"c\": -100}\n    transfers = settle_with_timeout(balances)\n    assert all(t.minor > 0 for t in transfers)\n    assert all(v == 0 for v in apply_transfers(balances, transfers).values())\n    assert len(transfers) <= 2\n\n\n@pytest.mark.parametrize(\n    \"balances\",\n    [\n        {\"x\": 10, \"y\": 20, \"z\": -30},\n        {\"p\": 5, \"q\": 15, \"r\": -20},\n        {\"m\": 70, \"n\": 30, \"o\": -60, \"s\": -40},\n    ],\n)\ndef test_creditor_exhaustion_cases_balance_and_count(balances):\n    transfers = settle_with_timeout(balances)\n    assert all(t.minor > 0 for t in transfers)\n    assert all(v == 0 for v in apply_transfers(balances, transfers).values())\n    nonzero = sum(1 for v in balances.values() if v != 0)\n    assert len(transfers) <= nonzero - 1\n```",
+  "ttft_ms": 10544,
+  "type": "result",
+  "duration_ms": 13785,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1966,
+  "time_to_request_ms": 625,
+  "first_content_frame_ms": 1967,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

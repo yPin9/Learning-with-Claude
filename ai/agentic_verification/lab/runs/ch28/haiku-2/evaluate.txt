@@ -1,0 +1,20 @@
+1. 檔案: Ledger.cfg Ledger.tla 
+2. TLC（上限 120 秒）:
+Error: Invariant R1 is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+State 2: <Send("p1") line 62, col 5 to line 66, col 42 of module Ledger>
+State 3: <Send("p1") line 62, col 5 to line 66, col 42 of module Ledger>
+State 4: <RecvReq("w1") line 70, col 5 to line 76, col 46 of module Ledger>
+State 5: <RecvReq("w1") line 70, col 5 to line 76, col 46 of module Ledger>
+State 6: <Next line 168, col 8 to line 168, col 29 of module Ledger>
+State 7: <StoreCas line 96, col 5 to line 107, col 40 of module Ledger>
+State 8: <Next line 168, col 8 to line 168, col 29 of module Ledger>
+State 9: <StoreCas line 96, col 5 to line 107, col 40 of module Ledger>
+8986 states generated, 2942 distinct states found, 1716 states left on queue.
+The depth of the complete state graph search is 9.
+   tlc exit=12
+3. 粗略特徵（grep，最後以人讀規格為準）:
+   重送/逾時相關字樣: 11
+   conflict/版本比對: 6
+   INVARIANT 行: INVARIANT R1 INVARIANT R2 

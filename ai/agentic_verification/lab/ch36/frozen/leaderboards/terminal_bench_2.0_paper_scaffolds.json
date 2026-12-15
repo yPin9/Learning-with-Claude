@@ -1,0 +1,16 @@
+{
+ "source": "https://arxiv.org/abs/2601.11868 (Merrill et al., Terminal-Bench, v1 2026-01-17), Appendix A.1 Table 2",
+ "note": "手抄自論文 HTML 版（2026-12-10 讀取），不是機器擷取；同一模型、不同 agent，Terminal-Bench 2.0（89 題）的解題率 %，ci95 為論文印的 95% 信賴區間半寬",
+ "rows": [
+  {"model": "GPT-5.2", "agent": "Codex CLI", "accuracy": 62.9, "ci95": 3.0},
+  {"model": "GPT-5.2", "agent": "Terminus 2", "accuracy": 54.0, "ci95": 2.9},
+  {"model": "GPT-5", "agent": "Codex CLI", "accuracy": 49.6, "ci95": 2.9},
+  {"model": "GPT-5", "agent": "Terminus 2", "accuracy": 35.2, "ci95": 3.1},
+  {"model": "Claude Opus 4.5", "agent": "Terminus 2", "accuracy": 57.8, "ci95": 2.5},
+  {"model": "Claude Opus 4.5", "agent": "Claude Code", "accuracy": 52.1, "ci95": 2.5},
+  {"model": "Claude Opus 4.5", "agent": "OpenHands", "accuracy": 51.9, "ci95": 2.9},
+  {"model": "Gemini 2.5 Pro", "agent": "Terminus 2", "accuracy": 32.6, "ci95": 3.0},
+  {"model": "Gemini 2.5 Pro", "agent": "Gemini CLI", "accuracy": 19.6, "ci95": 2.9},
+  {"model": "Gemini 2.5 Pro", "agent": "OpenHands", "accuracy": 15.7, "ci95": 2.6}
+ ]
+}

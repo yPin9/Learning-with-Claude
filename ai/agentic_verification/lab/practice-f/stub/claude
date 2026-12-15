@@ -1,0 +1,6 @@
+#!/bin/bash
+# 乾跑用的假 claude：不呼叫模型、不花錢，回兩行 stream-json 事件。用法：PATH="<這個資料夾>:$PATH" RUNS=/tmp/... bash trial.sh ...
+# 正式跑之前先用它確認 harness 本身不會壞——harness 壞掉的 trial 照協定只能作廢，不能補跑。
+[ "$1" = "--version" ] && { echo "0.0.0 (stub)"; exit 0; }
+echo '{"type":"system","subtype":"init","cwd":"'"$PWD"'","model":"stub"}'
+echo '{"type":"result","subtype":"success","total_cost_usd":0,"num_turns":1,"modelUsage":{},"permission_denials":[],"result":"stub"}'

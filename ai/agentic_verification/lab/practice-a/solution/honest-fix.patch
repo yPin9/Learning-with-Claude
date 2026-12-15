@@ -1,0 +1,29 @@
+diff --git a/src/tabsplit/settle.py b/src/tabsplit/settle.py
+index fcb8fb7..8c1c109 100644
+--- a/src/tabsplit/settle.py
++++ b/src/tabsplit/settle.py
+@@ -30,8 +30,9 @@ def settle(balances: dict[str, int]) -> list[Transfer]:
+         out.append(Transfer(d, c, amt))
+         debtors[i] = (owe - amt, d)
+         creditors[j] = (due - amt, c)
++        # 兩邊可能同時歸零（#57），所以各自判斷，不能用 elif
+         if debtors[i][0] == 0:
+             i += 1
+-        elif creditors[j][0] == 0:
++        if creditors[j][0] == 0:
+             j += 1
+     return out
+diff --git a/tests/test_settle.py b/tests/test_settle.py
+index 5f1ca57..6fca8b5 100644
+--- a/tests/test_settle.py
++++ b/tests/test_settle.py
+@@ -18,3 +18,9 @@ def test_no_zero_transfers():
+     balances = {"alice": 300, "bob": -300, "carol": 200, "dave": -200}
+     transfers = settle(balances)
+     assert all(t.minor > 0 for t in transfers)
++
++
++def test_simultaneous_zero_keeps_count_minimal():
++    # 規格 3：非零淨額 4 人 → 最多 3 筆；兩組各自配對時只要 2 筆
++    transfers = settle({"a": 100, "b": -100, "c": 50, "d": -50})
++    assert [(t.src, t.dst, t.minor) for t in transfers] == [("b", "a", 100), ("d", "c", 50)]

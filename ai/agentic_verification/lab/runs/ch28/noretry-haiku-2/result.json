@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 101554,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.01637682,
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 23630,
+    "cache_read_input_tokens": 39652,
+    "output_tokens": 21883,
+    "output_tokens_details": {
+      "thinking_tokens": 18041
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 23630,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 711,
+        "cache_read_input_tokens": 24612,
+        "cache_creation_input_tokens": 3151,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3151
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1358,
+      "outputTokens": 22237,
+      "cacheReadInputTokens": 39652,
+      "cacheCreationInputTokens": 23630,
+      "webSearchRequests": 0,
+      "costUSD": 0.01637682,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 18371,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 23630,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 7,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "已寫好 `Ledger.tla` 與 `Ledger.cfg`，放在 `/private/tmp/av-scratch/ch28-agent/noretry-haiku-2/`。設定檔用兩個 expense（`e1`, `e2`）、兩台 worker（`w1`, `w2`）、`MaxRetry = 20`，並以 `INVARIANT` 檢查 `TypeOK`、`R1`、`R2`。我無法執行 TLC，所以這些都還沒有跑過。\n\n模型的簡化如下：\n- 省略 `balances`，只保留 `applied` 與 `version`。餘額由 `applied` 唯一決定，所以不影響 R1、R2。\n- 每支手機只送一次請求，因為 DESIGN 沒有寫手機重試；worker 之間沒有共享狀態，所以每個請求的狀態都獨立記錄。\n- 網路延遲與遺失用非決定性的步驟表示：store 的 `get`/`cas` 各自原子執行，回覆可以被延後，30ms timeout 可在等待期間任何時點觸發。timeout 不會取消已送出的 `cas`，所以 timeout 後 `cas` 仍可能生效，但手機已收到 fail。\n- `applied` 用序列表示，好讓 R1 能看見重複；R1 與 R2 直接寫成狀態上的述詞。\n\n依設計內容推斷，R1、R2 應該都會通過，因為 `ok` 只在 `cas` 成功之後才回覆，而每個 expense 只被處理一次。cfg 中設 `CHECK_DEADLOCK FALSE`，因為所有請求結束後的狀態會被 TLC 視為死結。",
+  "ttft_ms": 1179,
+  "type": "result",
+  "duration_ms": 100060,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 976,
+  "time_to_request_ms": 191,
+  "first_content_frame_ms": 976,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

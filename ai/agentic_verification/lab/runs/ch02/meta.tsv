@@ -1,0 +1,3 @@
+檔案	prompt	模型	日期	total_cost_usd	duration_ms	num_turns
+run-1.json	lab/runs/ch02/prompt.txt	claude-haiku-5-5	2026-12-09	0.00435	26958	1
+合計				0.00435		

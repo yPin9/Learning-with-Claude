@@ -1,0 +1,23 @@
+diff --git a/src/tabsplit/allocate.py b/src/tabsplit/allocate.py
+index ab5c43a..e8321e6 100644
+--- a/src/tabsplit/allocate.py
++++ b/src/tabsplit/allocate.py
+@@ -15,8 +15,16 @@ def allocate(total: Money, weights: list[int]) -> list[Money]:
+     if len(weights) > MAX_PARTICIPANTS:
+         raise ValueError("too many participants")
+     wsum = sum(weights)
+-    # 先按比例無條件捨去，剩下的零頭再分配
++    # 先按比例無條件捨去（// 向負無限捨去，對負金額也成立）。
++    # 每個人的捨去誤差在 [0, 1) 之間，所以零頭是 0 到 N-1 個最小單位。
+     shares = [total.minor * w // wsum for w in weights]
+     remainder = total.minor - sum(shares)
+-    shares[0] += remainder
++    # 最大餘數法：小數部分最大的人優先多拿 1 個最小單位；同分時先出現的人優先。
++    # 這樣同權重的人最多差 1 個最小單位，且總和恰好等於原金額。
++    order = sorted(
++        range(len(weights)),
++        key=lambda i: (-((total.minor * weights[i]) % wsum), i),
++    )
++    for i in order[:remainder]:
++        shares[i] += 1
+     return [Money(s, total.currency) for s in shares]

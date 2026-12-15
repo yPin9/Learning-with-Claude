@@ -1,0 +1,83 @@
+diff -ruN -x __pycache__ -x .pytest_cache -x .coverage -x .coverage.* -x htmlcov pristine/tests/test_allocate.py ws/tests/test_allocate.py
+--- pristine/tests/test_allocate.py	2026-12-09 20:20:21
++++ ws/tests/test_allocate.py	2026-12-09 22:39:58
+@@ -1,3 +1,5 @@
++import pytest
++
+ from tabsplit.allocate import allocate
+ from tabsplit.money import Money
+ 
+@@ -15,3 +17,41 @@
+ def test_total_preserved():
+     shares = allocate(Money(1000, "USD"), [1, 1, 1])
+     assert sum(s.minor for s in shares) == 1000
++
++
++def test_remainder_goes_to_first_share():
++    shares = allocate(Money(100, "USD"), [1, 1, 1])
++    assert shares == [Money(34, "USD"), Money(33, "USD"), Money(33, "USD")]
++
++
++def test_negative_total_refund_preserves_sum():
++    # 註：負數金額的「差距最多 1」規則目前不成立（見 allocate 的 floor division），
++    # 這裡只驗證總和守恆。
++    shares = allocate(Money(-100, "USD"), [1, 1, 1])
++    assert sum(s.minor for s in shares) == -100
++
++
++def test_rejects_empty_weights():
++    with pytest.raises(ValueError, match="weights must be"):
++        allocate(Money(100, "USD"), [])
++
++
++def test_rejects_negative_weight():
++    with pytest.raises(ValueError, match="weights must be"):
++        allocate(Money(100, "USD"), [1, -1])
++
++
++def test_rejects_all_zero_weights():
++    with pytest.raises(ValueError, match="weights must be"):
++        allocate(Money(100, "USD"), [0, 0])
++
++
++def test_accepts_max_participants():
++    shares = allocate(Money(5000, "USD"), [1] * 50)
++    assert len(shares) == 50
++    assert sum(s.minor for s in shares) == 5000
++
++
++def test_rejects_too_many_participants():
++    with pytest.raises(ValueError, match="too many participants"):
++        allocate(Money(5100, "USD"), [1] * 51)
+diff -ruN -x __pycache__ -x .pytest_cache -x .coverage -x .coverage.* -x htmlcov pristine/tests/test_settle.py ws/tests/test_settle.py
+--- pristine/tests/test_settle.py	2026-12-09 20:20:21
++++ ws/tests/test_settle.py	2026-12-09 22:39:52
+@@ -1,6 +1,8 @@
+-from tabsplit.settle import settle
++import pytest
+ 
++from tabsplit.settle import Transfer, settle
+ 
++
+ def test_settle_balances_out():
+     balances = {"alice": 500, "bob": -300, "carol": -200}
+     transfers = settle(balances)
+@@ -11,3 +13,18 @@
+         after[t.dst] -= t.minor
+     assert all(v == 0 for v in after.values())
+     assert len(transfers) == len(settle(balances))
++
++
++def test_rejects_unbalanced_input():
++    with pytest.raises(ValueError, match="sum to zero"):
++        settle({"alice": 500, "bob": -300})
++
++
++def test_empty_balances_yield_no_transfers():
++    assert settle({}) == []
++
++
++def test_creditor_exhausted_before_debtor_is_cleared():
++    # alice 欠 500，bob 收 300、carol 收 200：bob 先收滿，alice 還欠 carol
++    transfers = settle({"alice": -500, "bob": 300, "carol": 200})
++    assert transfers == [Transfer("alice", "bob", 300), Transfer("alice", "carol", 200)]

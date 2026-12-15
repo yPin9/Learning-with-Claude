@@ -1,0 +1,10 @@
+--- a/src/tabsplit/settle.py
++++ b/src/tabsplit/settle.py
+@@ -32,6 +32,6 @@
+         creditors[j] = (due - amt, c)
+         if debtors[i][0] == 0:
+             i += 1
+-        if creditors[j][0] == 0:
++        elif creditors[j][0] == 0:
+             j += 1
+     return out

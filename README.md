@@ -7,7 +7,7 @@
 <p align="center">我跟 Claude 一起亂學東西的地方。</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/courses-82-2ea44f?style=flat-square" alt="82 courses">
+  <img src="https://img.shields.io/badge/courses-88-2ea44f?style=flat-square" alt="88 courses">
   <img src="https://img.shields.io/badge/lang-繁體中文-d73a49?style=flat-square" alt="繁體中文">
   <img src="https://img.shields.io/badge/written_with-Claude_Code-d97757?style=flat-square" alt="Written with Claude Code">
 </p>
@@ -34,6 +34,10 @@
 
 ### ai/
 
+- [agentic_verification](./ai/agentic_verification/README.md)
+  - agent 時代的軟體驗證：把 agent 產出的 code 和 agent 本身都當不可信輸入，一層一層驗
+  - 型別、linter、Semgrep/CodeQL、PBT、mutation、fuzz、差分、Kani/Dafny/Verus/Lean/TLA+、AI reviewer、eval、CI、canary，多語言、每個範例附語法速讀
+  - 47 章 + 6 練習，每層都在埋了 12 個 bug 的 tabsplit 上實測抓到什麼、漏掉什麼，最後做一關一關的 Verification Gauntlet
 - [ai_applications](./ai/ai_applications/README.md)
   - 用 Claude 做東西：prompting、MCP server、agent
   - RAG、eval、observability 這些 LLM 工程

@@ -1,0 +1,9 @@
+請實作下面這個 Python 函式，並替它寫 pytest 測試。
+
+回覆只要兩個 code block，不要其他說明：
+第一個是 slug.py 的完整內容；第二個是 test_slug.py 的完整內容（用 `from slug import make_slug` 匯入）。
+
+```python
+def make_slug(title: str, max_len: int = 40) -> str:
+    """把文章標題轉成網址用的 slug，長度不超過 max_len。"""
+```

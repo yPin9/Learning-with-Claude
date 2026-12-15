@@ -1,0 +1,111 @@
+{
+  "duration_api_ms": 60759,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.011428220000000001,
+  "usage": {
+    "input_tokens": 16,
+    "cache_creation_input_tokens": 18649,
+    "cache_read_input_tokens": 105442,
+    "output_tokens": 12993,
+    "output_tokens_details": {
+      "thinking_tokens": 6711
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 18649,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1320,
+        "cache_read_input_tokens": 24570,
+        "cache_creation_input_tokens": 1736,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1736
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1380,
+      "outputTokens": 13012,
+      "cacheReadInputTokens": 105442,
+      "cacheCreationInputTokens": 18649,
+      "webSearchRequests": 0,
+      "costUSD": 0.011428220000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 6711,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 18649,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01SPzNe25pMhdgyk2DZkWxkq",
+      "tool_input": {
+        "command": "ls -la && cat src/tabsplit/parse.py && ls tests 2>/dev/null; ls src/tabsplit; python -c \"import hypothesis, pytest; print(hypothesis.__version__, pytest.__version__)\"",
+        "description": "Inspect parse.py and environment"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The harness is at `tests/test_fuzz_parse.py`. Running `python -m pytest -q tests/test_fuzz_parse.py` gives 3 failed, 3 passed. I did not touch `src/`.\n\n**(1) Oracle**\n\nFor every generated line, `parse_line` must either raise `ValueError` or return an `Expense` that is well-formed: non-empty payer, at least one weight, non-empty weight names, positive integer weights, and an exact amount (no digits dropped beyond the currency's exponent). I split this into three clauses, each with its own property test, so one failure class doesn't hide another. Inputs come from Hypothesis: raw `st.text()` plus a structured generator that builds `payer verb amount currency for parts` so lines get past the token split.\n\n**(2) Failing inputs**\n\nHypothesis shrinks each failing test to one minimal example, so this is one input per failure class, not an exhaustive list:\n\n- **Non-ValueError exception (`OverflowError`):** `A paid Infinity USD for `\n- **Non-ValueError exception (`decimal.InvalidOperation`):** `A paid sNaN USD for `\n- **Empty weight name accepted:** `A paid 0 USD for ` returns weights `{'': 1}`. Any line with an empty tail, such as `alice paid 12.50 USD` with no ` for `, does the same.\n- **Silent precision loss:** `0 paid 0.001 USD for ` returns `minor=0`, but the exact value is 1/10. `parse_amount` truncates with `int()` even though its docstring says excess decimal places must be rejected.\n\nThe raw-text property passed 2000 examples. Most random strings don't split into four tokens, so it rarely gets past the head split. The structured tests do most of the work.\n\nI didn't fix anything. One earlier shell call was denied by the permission system, so I read the files directly and ran pytest through Bash.",
+  "ttft_ms": 1387,
+  "type": "result",
+  "duration_ms": 94128,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1300,
+  "time_to_request_ms": 387,
+  "first_content_frame_ms": 1301,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

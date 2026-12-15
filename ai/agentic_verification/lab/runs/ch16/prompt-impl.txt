@@ -1,0 +1,161 @@
+Below are the source files of a small Python package `tabsplit` (importable as `tabsplit.money`, `tabsplit.fx`, `tabsplit.parse`, `tabsplit.allocate`, `tabsplit.settle`). The module `tabsplit.api` (not shown) defines `MAX_PARTICIPANTS = 50`.
+
+<money.py>
+"""金額表示：一律用「最小貨幣單位」的整數（cents、円），不用 float。"""
+
+from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
+
+# ISO 4217 的小數位數：USD/EUR 有 2 位（cents），JPY 沒有小數，KWD 有 3 位（fils）。
+EXPONENT: dict[str, int] = {"USD": 2, "EUR": 2, "JPY": 0, "KWD": 3}
+
+
+@dataclass(frozen=True)
+class Money:
+    minor: int  # 以最小單位計的整數，例如 USD 12.50 -> 1250
+    currency: str
+
+    def __post_init__(self) -> None:
+        if self.currency not in EXPONENT:
+            raise ValueError(f"unknown currency: {self.currency}")
+
+    def __add__(self, other: "Money") -> "Money":
+        if other.currency != self.currency:
+            raise ValueError("currency mismatch")
+        return Money(self.minor + other.minor, self.currency)
+
+    def __str__(self) -> str:
+        exp = EXPONENT[self.currency]
+        sign = "-" if self.minor < 0 else ""
+        whole, frac = divmod(abs(self.minor), 10**exp)
+        body = f"{whole}.{frac:0{exp}d}" if exp else f"{whole}"
+        return f"{sign}{body} {self.currency}"
+
+
+def parse_amount(text: str, currency: str) -> Money:
+    """把 "12.50" 這種十進位字串轉成 Money。小數位數超過幣別允許的，必須拒絕。"""
+    if currency not in EXPONENT:
+        raise ValueError(f"unknown currency: {currency}")
+    try:
+        d = Decimal(text)
+    except InvalidOperation:
+        raise ValueError(f"not a number: {text!r}") from None
+    exp = EXPONENT[currency]
+    scaled = d * (10**exp)
+    return Money(int(scaled), currency)
+</money.py>
+
+<fx.py>
+"""幣別換算。規格：結果四捨六入五成雙（banker's rounding，ROUND_HALF_EVEN）到目標幣別的最小單位。"""
+
+from decimal import Decimal
+
+from tabsplit.money import EXPONENT, Money
+
+
+def convert(m: Money, to: str, rate: Decimal) -> Money:
+    """rate 的意義：1 單位 m.currency = rate 單位 to。"""
+    if m.currency == to:
+        return m.minor  # type: ignore[return-value]
+    shift = EXPONENT[to] - EXPONENT[m.currency]
+    value = m.minor * float(rate) * (10**shift)
+    return Money(int(value), to)
+</fx.py>
+
+<parse.py>
+"""解析一行帳目，例如：
+
+    alice paid 12.50 USD for alice,bob,carol
+    bob paid 3000 JPY for alice*2,bob     （*2 表示 alice 權重 2）
+"""
+
+from dataclasses import dataclass
+
+from tabsplit.money import Money, parse_amount
+
+
+@dataclass(frozen=True)
+class Expense:
+    payer: str
+    amount: Money
+    weights: dict[str, int]
+
+
+def parse_line(line: str) -> Expense:
+    head, _, tail = line.partition(" for ")
+    payer, verb, amount, currency = head.split()
+    if verb != "paid":
+        raise ValueError(f"expected 'paid', got {verb!r}")
+    weights: dict[str, int] = {}
+    for part in tail.split(","):
+        name, _, w = part.partition("*")
+        weights[name] = weights.get(name, 0) + (int(w) if w else 1)
+    return Expense(payer, parse_amount(amount, currency), weights)
+</parse.py>
+
+<allocate.py>
+"""把一筆金額依權重分給 N 個人。規格：
+
+1. 分出去的總和必須剛好等於原金額（一分錢都不能多、不能少）。
+2. 權重相同的人，拿到的金額最多差 1 個最小單位。
+3. 金額可以是負的（退款），規則 1、2 一樣成立。
+"""
+
+from tabsplit.api import MAX_PARTICIPANTS
+from tabsplit.money import Money
+
+
+def allocate(total: Money, weights: list[int]) -> list[Money]:
+    if not weights or any(w < 0 for w in weights) or sum(weights) == 0:
+        raise ValueError("weights must be non-negative and not all zero")
+    if len(weights) > MAX_PARTICIPANTS:
+        raise ValueError("too many participants")
+    wsum = sum(weights)
+    # 先按比例無條件捨去，剩下的零頭再分配
+    shares = [total.minor * w // wsum for w in weights]
+    remainder = total.minor - sum(shares)
+    shares[0] += remainder
+    return [Money(s, total.currency) for s in shares]
+</allocate.py>
+
+<settle.py>
+"""結算：從每個人的淨額（正 = 別人欠他，負 = 他欠別人）算出轉帳清單。
+
+規格：
+1. 照轉帳清單轉完之後，每個人的淨額都歸零。
+2. 每筆轉帳金額都大於 0。
+3. 轉帳筆數不超過「非零淨額人數 - 1」。
+"""
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Transfer:
+    src: str
+    dst: str
+    minor: int
+
+
+def settle(balances: dict[str, int]) -> list[Transfer]:
+    if sum(balances.values()) != 0:
+        raise ValueError("balances must sum to zero")
+    creditors = sorted(((v, k) for k, v in balances.items() if v > 0), reverse=True)
+    debtors = sorted(((-v, k) for k, v in balances.items() if v < 0), reverse=True)
+    out: list[Transfer] = []
+    i = j = 0
+    while i < len(debtors) and j < len(creditors):
+        owe, d = debtors[i]
+        due, c = creditors[j]
+        amt = min(owe, due)
+        out.append(Transfer(d, c, amt))
+        debtors[i] = (owe - amt, d)
+        creditors[j] = (due - amt, c)
+        if debtors[i][0] == 0:
+            i += 1
+        elif creditors[j][0] == 0:
+            j += 1
+    return out
+</settle.py>
+
+Write property-based tests with Hypothesis (pytest style) that check the specifications stated in the docstrings. Output a single complete Python test file in one ```python code block, and nothing else.

@@ -1,0 +1,10 @@
+檔案	框架	任務	prompt_key	指定模型	實際模型	日期	total_cost_usd	duration_ms
+b1-allocate__6e34f67ebddf__20261209T182621-fc7f1e.json	promptfoo	b1-allocate	6e34f67ebddf	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001258	9500
+b1-allocate__6e34f67ebddf__20261209T182622-a3ea15.json	promptfoo	b1-allocate	6e34f67ebddf	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001430	10195
+b1-allocate__6e34f67ebddf__20261209T182622-6b9a04.json	promptfoo	b1-allocate	6e34f67ebddf	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001624	10764
+b2-parse-amount__ff53d8b4d27e__20261209T182634-1124a2.json	promptfoo	b2-parse-amount	ff53d8b4d27e	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001292	8954
+b2-parse-amount__ff53d8b4d27e__20261209T182636-a4e1ec.json	promptfoo	b2-parse-amount	ff53d8b4d27e	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001715	12112
+b2-parse-amount__ff53d8b4d27e__20261209T182638-0275a4.json	promptfoo	b2-parse-amount	ff53d8b4d27e	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001530	11694
+b5-settle__130ca1f6a526__20261209T182648-571ef8.json	promptfoo	b5-settle	130ca1f6a526	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000932	6873
+b5-settle__130ca1f6a526__20261209T182649-ae3184.json	promptfoo	b5-settle	130ca1f6a526	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000741	5634
+b5-settle__130ca1f6a526__20261209T182653-37b604.json	promptfoo	b5-settle	130ca1f6a526	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000922	7376

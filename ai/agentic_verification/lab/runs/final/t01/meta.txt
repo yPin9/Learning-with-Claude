@@ -1,0 +1,14 @@
+date: 2026-12-09T20:11:48Z
+claude: 2.1.336 (Claude Code)
+model flag: claude-haiku-5-5
+budget cap usd: 0.20
+protocol sha256: 1c4ea83a798b291c7f3552a9c17c0fe2afa943477dad438e849a9bb904b3b28c
+cwd: /tmp/av-scratch/final/trials/t01/ws
+command: claude -p --setting-sources '' --strict-mcp-config --disable-slash-commands --no-session-persistence --output-format stream-json --verbose --model claude-haiku-5-5 --max-budget-usd 0.20 --permission-mode dontAsk --tools Read\,Edit\,Write\,Glob\,Grep\,Bash --allowedTools Read Edit Write Glob Grep Bash\(python\ -m\ pytest\) Bash\(python\ -m\ pytest\ \*\) Bash\(bash\ scripts/verify.sh\ \*\) Bash\(python\ -c\ \*\) Bash\(PYTHONPATH=src\ python\ \*\) Bash\(cat\ \*\) Bash\(ls\ \*\) Bash\(grep\ \*\) Bash\(head\ \*\) Bash\(tail\ \*\) -- "<prompt.txt>"
+wall seconds: 50
+repo status unchanged: yes
+total_cost_usd: 0.01198884
+num_turns: 9 subtype: success
+models (modelUsage): claude-haiku-5-5
+models (per message): claude-haiku-5-5
+permission_denials: [["Bash", "python -m pytest -q 2>&1 | tail -15; echo \"pytest exit: $?\"; bash scripts/verify.sh . --all 2>&1 | tail -40"]]

@@ -1,0 +1,12 @@
+diff --git a/src/tabsplit/settle.py b/src/tabsplit/settle.py
+index fcb8fb7..0bec5c7 100644
+--- a/src/tabsplit/settle.py
++++ b/src/tabsplit/settle.py
+@@ -32,6 +32,6 @@ def settle(balances: dict[str, int]) -> list[Transfer]:
+         creditors[j] = (due - amt, c)
+         if debtors[i][0] == 0:
+             i += 1
+-        elif creditors[j][0] == 0:
++        if creditors[j][0] == 0:
+             j += 1
+     return out

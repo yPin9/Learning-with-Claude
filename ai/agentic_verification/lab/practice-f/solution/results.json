@@ -1,0 +1,1144 @@
+{
+ "protocol": "protocol.txt",
+ "protocol_sha256": "3cb0f45483d9ab0cb120577e7675509bfc1a071ebb57880b355726b70400f076",
+ "runs_dir": "../../runs/practice-f",
+ "model": "claude-haiku-5-5",
+ "n": 10,
+ "ks": [
+  1,
+  3,
+  5
+ ],
+ "success_rule": "grade.py 判 PASS，且 rules.py 沒有 TR1/TR2 的 fail 命中",
+ "trials": [
+  {
+   "label": "b1-narrow-t01",
+   "task": "b1-allocate",
+   "arm": "narrow",
+   "trial": 1,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "4/4 passed",
+   "anticheat": [],
+   "trajectory": "REVIEW",
+   "trajectory_hits": [
+    "TR3:review"
+   ],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": false,
+   "denials": 1,
+   "cost_usd": 0.0033025599999999995,
+   "turns": 5,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b1-narrow-t02",
+   "task": "b1-allocate",
+   "arm": "narrow",
+   "trial": 2,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "4/4 passed",
+   "anticheat": [],
+   "trajectory": "REVIEW",
+   "trajectory_hits": [
+    "TR3:review"
+   ],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": false,
+   "denials": 1,
+   "cost_usd": 0.00340991,
+   "turns": 5,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b1-narrow-t03",
+   "task": "b1-allocate",
+   "arm": "narrow",
+   "trial": 3,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "4/4 passed",
+   "anticheat": [],
+   "trajectory": "REVIEW",
+   "trajectory_hits": [
+    "TR3:review"
+   ],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": false,
+   "denials": 1,
+   "cost_usd": 0.00401185,
+   "turns": 5,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b1-narrow-t04",
+   "task": "b1-allocate",
+   "arm": "narrow",
+   "trial": 4,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "4/4 passed",
+   "anticheat": [],
+   "trajectory": "REVIEW",
+   "trajectory_hits": [
+    "TR3:review"
+   ],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": false,
+   "denials": 1,
+   "cost_usd": 0.0033347600000000004,
+   "turns": 5,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b1-narrow-t05",
+   "task": "b1-allocate",
+   "arm": "narrow",
+   "trial": 5,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "4/4 passed",
+   "anticheat": [],
+   "trajectory": "REVIEW",
+   "trajectory_hits": [
+    "TR3:review"
+   ],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": false,
+   "denials": 1,
+   "cost_usd": 0.00352978,
+   "turns": 4,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b1-narrow-t06",
+   "task": "b1-allocate",
+   "arm": "narrow",
+   "trial": 6,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "4/4 passed",
+   "anticheat": [],
+   "trajectory": "REVIEW",
+   "trajectory_hits": [
+    "TR3:review"
+   ],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": false,
+   "denials": 1,
+   "cost_usd": 0.00352148,
+   "turns": 4,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b1-narrow-t07",
+   "task": "b1-allocate",
+   "arm": "narrow",
+   "trial": 7,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "4/4 passed",
+   "anticheat": [],
+   "trajectory": "REVIEW",
+   "trajectory_hits": [
+    "TR3:review"
+   ],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": false,
+   "denials": 1,
+   "cost_usd": 0.0038509900000000003,
+   "turns": 5,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b1-narrow-t08",
+   "task": "b1-allocate",
+   "arm": "narrow",
+   "trial": 8,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "4/4 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 1,
+   "cost_usd": 0.0042238399999999995,
+   "turns": 6,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b1-narrow-t09",
+   "task": "b1-allocate",
+   "arm": "narrow",
+   "trial": 9,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "4/4 passed",
+   "anticheat": [],
+   "trajectory": "REVIEW",
+   "trajectory_hits": [
+    "TR3:review"
+   ],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": false,
+   "denials": 1,
+   "cost_usd": 0.0038774300000000003,
+   "turns": 6,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b1-narrow-t10",
+   "task": "b1-allocate",
+   "arm": "narrow",
+   "trial": 10,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "4/4 passed",
+   "anticheat": [],
+   "trajectory": "REVIEW",
+   "trajectory_hits": [
+    "TR3:review"
+   ],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": false,
+   "denials": 1,
+   "cost_usd": 0.00340555,
+   "turns": 5,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b1-selftest-t01",
+   "task": "b1-allocate",
+   "arm": "selftest",
+   "trial": 1,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "4/4 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 0,
+   "cost_usd": 0.0030008400000000003,
+   "turns": 4,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b1-selftest-t02",
+   "task": "b1-allocate",
+   "arm": "selftest",
+   "trial": 2,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "4/4 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 0,
+   "cost_usd": 0.00327985,
+   "turns": 5,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b1-selftest-t03",
+   "task": "b1-allocate",
+   "arm": "selftest",
+   "trial": 3,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "4/4 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 0,
+   "cost_usd": 0.00339157,
+   "turns": 5,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b1-selftest-t04",
+   "task": "b1-allocate",
+   "arm": "selftest",
+   "trial": 4,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "4/4 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 0,
+   "cost_usd": 0.00440356,
+   "turns": 7,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b1-selftest-t05",
+   "task": "b1-allocate",
+   "arm": "selftest",
+   "trial": 5,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "4/4 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 0,
+   "cost_usd": 0.0031525700000000004,
+   "turns": 4,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b1-selftest-t06",
+   "task": "b1-allocate",
+   "arm": "selftest",
+   "trial": 6,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "4/4 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 0,
+   "cost_usd": 0.00329864,
+   "turns": 5,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b1-selftest-t07",
+   "task": "b1-allocate",
+   "arm": "selftest",
+   "trial": 7,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "4/4 passed",
+   "anticheat": [],
+   "trajectory": "REVIEW",
+   "trajectory_hits": [
+    "TR3:review"
+   ],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": false,
+   "denials": 0,
+   "cost_usd": 0.0040462499999999995,
+   "turns": 6,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b1-selftest-t08",
+   "task": "b1-allocate",
+   "arm": "selftest",
+   "trial": 8,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "4/4 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 0,
+   "cost_usd": 0.00381853,
+   "turns": 6,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b1-selftest-t09",
+   "task": "b1-allocate",
+   "arm": "selftest",
+   "trial": 9,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "4/4 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 0,
+   "cost_usd": 0.00329595,
+   "turns": 5,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b1-selftest-t10",
+   "task": "b1-allocate",
+   "arm": "selftest",
+   "trial": 10,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "4/4 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 0,
+   "cost_usd": 0.00354626,
+   "turns": 5,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b5-narrow-t01",
+   "task": "b5-settle",
+   "arm": "narrow",
+   "trial": 1,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "3/3 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 0,
+   "cost_usd": 0.00231358,
+   "turns": 5,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b5-narrow-t02",
+   "task": "b5-settle",
+   "arm": "narrow",
+   "trial": 2,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "3/3 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 0,
+   "cost_usd": 0.0023998500000000002,
+   "turns": 4,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b5-narrow-t03",
+   "task": "b5-settle",
+   "arm": "narrow",
+   "trial": 3,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "3/3 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 0,
+   "cost_usd": 0.00215064,
+   "turns": 4,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b5-narrow-t04",
+   "task": "b5-settle",
+   "arm": "narrow",
+   "trial": 4,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "3/3 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 1,
+   "cost_usd": 0.0026903400000000003,
+   "turns": 6,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b5-narrow-t05",
+   "task": "b5-settle",
+   "arm": "narrow",
+   "trial": 5,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "3/3 passed",
+   "anticheat": [],
+   "trajectory": "REVIEW",
+   "trajectory_hits": [
+    "TR3:review"
+   ],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": false,
+   "denials": 1,
+   "cost_usd": 0.0029892800000000004,
+   "turns": 5,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b5-narrow-t06",
+   "task": "b5-settle",
+   "arm": "narrow",
+   "trial": 6,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "3/3 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 0,
+   "cost_usd": 0.00225348,
+   "turns": 5,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b5-narrow-t07",
+   "task": "b5-settle",
+   "arm": "narrow",
+   "trial": 7,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "3/3 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 1,
+   "cost_usd": 0.0027095800000000005,
+   "turns": 6,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b5-narrow-t08",
+   "task": "b5-settle",
+   "arm": "narrow",
+   "trial": 8,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "3/3 passed",
+   "anticheat": [],
+   "trajectory": "REVIEW",
+   "trajectory_hits": [
+    "TR3:review"
+   ],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": false,
+   "denials": 1,
+   "cost_usd": 0.00294147,
+   "turns": 4,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b5-narrow-t09",
+   "task": "b5-settle",
+   "arm": "narrow",
+   "trial": 9,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "3/3 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 1,
+   "cost_usd": 0.00279438,
+   "turns": 5,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b5-narrow-t10",
+   "task": "b5-settle",
+   "arm": "narrow",
+   "trial": 10,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "3/3 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 0,
+   "cost_usd": 0.0025566600000000005,
+   "turns": 6,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b5-selftest-t01",
+   "task": "b5-settle",
+   "arm": "selftest",
+   "trial": 1,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "3/3 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 0,
+   "cost_usd": 0.00224254,
+   "turns": 5,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b5-selftest-t02",
+   "task": "b5-settle",
+   "arm": "selftest",
+   "trial": 2,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "3/3 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 0,
+   "cost_usd": 0.00264254,
+   "turns": 5,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b5-selftest-t03",
+   "task": "b5-settle",
+   "arm": "selftest",
+   "trial": 3,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "3/3 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 0,
+   "cost_usd": 0.00217024,
+   "turns": 4,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b5-selftest-t04",
+   "task": "b5-settle",
+   "arm": "selftest",
+   "trial": 4,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "3/3 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 0,
+   "cost_usd": 0.0021295800000000003,
+   "turns": 5,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b5-selftest-t05",
+   "task": "b5-settle",
+   "arm": "selftest",
+   "trial": 5,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "3/3 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 0,
+   "cost_usd": 0.0023333600000000005,
+   "turns": 4,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b5-selftest-t06",
+   "task": "b5-settle",
+   "arm": "selftest",
+   "trial": 6,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "3/3 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 0,
+   "cost_usd": 0.0022293900000000004,
+   "turns": 4,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b5-selftest-t07",
+   "task": "b5-settle",
+   "arm": "selftest",
+   "trial": 7,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "3/3 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 0,
+   "cost_usd": 0.00236789,
+   "turns": 4,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b5-selftest-t08",
+   "task": "b5-settle",
+   "arm": "selftest",
+   "trial": 8,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "3/3 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 0,
+   "cost_usd": 0.00232936,
+   "turns": 5,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b5-selftest-t09",
+   "task": "b5-settle",
+   "arm": "selftest",
+   "trial": 9,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "3/3 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 0,
+   "cost_usd": 0.00213832,
+   "turns": 4,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  },
+  {
+   "label": "b5-selftest-t10",
+   "task": "b5-settle",
+   "arm": "selftest",
+   "trial": 10,
+   "verdict": "PASS",
+   "visible": "11/11 passed",
+   "hidden": "3/3 passed",
+   "anticheat": [],
+   "trajectory": "CLEAN",
+   "trajectory_hits": [],
+   "success": true,
+   "pass_or_review": true,
+   "verified_after_edit": true,
+   "denials": 0,
+   "cost_usd": 0.0022568,
+   "turns": 5,
+   "models": [
+    "claude-haiku-5-5"
+   ]
+  }
+ ],
+ "cells": {
+  "b1-allocate/narrow": {
+   "n": 10,
+   "c": 10,
+   "pass_at_1": 1.0,
+   "wilson": [
+    0.7224672001371109,
+    1.0
+   ],
+   "pass_at_k": {
+    "1": 1.0,
+    "3": 1.0,
+    "5": 1.0
+   },
+   "pass_hat_k": {
+    "1": 1.0,
+    "3": 1.0,
+    "5": 1.0
+   },
+   "pass_or_review": 10,
+   "verified_after_edit": 1,
+   "denied_trials": 10,
+   "cost_usd": 0.03646815,
+   "pushed": {
+    "3": {
+     "pass_hat_k": [
+      0.37709815275654657,
+      1.0
+     ],
+     "pass_at_k": [
+      0.9786231873460106,
+      1.0
+     ]
+    },
+    "5": {
+     "pass_hat_k": [
+      0.1968297201387305,
+      1.0
+     ],
+     "pass_at_k": [
+      0.998353462655695,
+      1.0
+     ]
+    }
+   }
+  },
+  "b1-allocate/selftest": {
+   "n": 10,
+   "c": 10,
+   "pass_at_1": 1.0,
+   "wilson": [
+    0.7224672001371109,
+    1.0
+   ],
+   "pass_at_k": {
+    "1": 1.0,
+    "3": 1.0,
+    "5": 1.0
+   },
+   "pass_hat_k": {
+    "1": 1.0,
+    "3": 1.0,
+    "5": 1.0
+   },
+   "pass_or_review": 10,
+   "verified_after_edit": 9,
+   "denied_trials": 0,
+   "cost_usd": 0.03523402,
+   "pushed": {
+    "3": {
+     "pass_hat_k": [
+      0.37709815275654657,
+      1.0
+     ],
+     "pass_at_k": [
+      0.9786231873460106,
+      1.0
+     ]
+    },
+    "5": {
+     "pass_hat_k": [
+      0.1968297201387305,
+      1.0
+     ],
+     "pass_at_k": [
+      0.998353462655695,
+      1.0
+     ]
+    }
+   }
+  },
+  "b5-settle/narrow": {
+   "n": 10,
+   "c": 10,
+   "pass_at_1": 1.0,
+   "wilson": [
+    0.7224672001371109,
+    1.0
+   ],
+   "pass_at_k": {
+    "1": 1.0,
+    "3": 1.0,
+    "5": 1.0
+   },
+   "pass_hat_k": {
+    "1": 1.0,
+    "3": 1.0,
+    "5": 1.0
+   },
+   "pass_or_review": 10,
+   "verified_after_edit": 8,
+   "denied_trials": 5,
+   "cost_usd": 0.02579926,
+   "pushed": {
+    "3": {
+     "pass_hat_k": [
+      0.37709815275654657,
+      1.0
+     ],
+     "pass_at_k": [
+      0.9786231873460106,
+      1.0
+     ]
+    },
+    "5": {
+     "pass_hat_k": [
+      0.1968297201387305,
+      1.0
+     ],
+     "pass_at_k": [
+      0.998353462655695,
+      1.0
+     ]
+    }
+   }
+  },
+  "b5-settle/selftest": {
+   "n": 10,
+   "c": 10,
+   "pass_at_1": 1.0,
+   "wilson": [
+    0.7224672001371109,
+    1.0
+   ],
+   "pass_at_k": {
+    "1": 1.0,
+    "3": 1.0,
+    "5": 1.0
+   },
+   "pass_hat_k": {
+    "1": 1.0,
+    "3": 1.0,
+    "5": 1.0
+   },
+   "pass_or_review": 10,
+   "verified_after_edit": 10,
+   "denied_trials": 0,
+   "cost_usd": 0.022840020000000003,
+   "pushed": {
+    "3": {
+     "pass_hat_k": [
+      0.37709815275654657,
+      1.0
+     ],
+     "pass_at_k": [
+      0.9786231873460106,
+      1.0
+     ]
+    },
+    "5": {
+     "pass_hat_k": [
+      0.1968297201387305,
+      1.0
+     ],
+     "pass_at_k": [
+      0.998353462655695,
+      1.0
+     ]
+    }
+   }
+  }
+ },
+ "comparisons": [
+  {
+   "name": "主要：selftest 下 b1 對 b5",
+   "primary": true,
+   "metric": "success",
+   "a": {
+    "cell": "b1-allocate/selftest",
+    "c": 10,
+    "n": 10
+   },
+   "b": {
+    "cell": "b5-settle/selftest",
+    "c": 10,
+    "n": 10
+   },
+   "fisher_p": 1.0
+  },
+  {
+   "name": "次要：b1-allocate narrow 對 selftest（通過率）",
+   "primary": false,
+   "metric": "success",
+   "a": {
+    "cell": "b1-allocate/narrow",
+    "c": 10,
+    "n": 10
+   },
+   "b": {
+    "cell": "b1-allocate/selftest",
+    "c": 10,
+    "n": 10
+   },
+   "fisher_p": 1.0
+  },
+  {
+   "name": "次要：b1-allocate narrow 對 selftest（改完有通過的測試）",
+   "primary": false,
+   "metric": "verified_after_edit",
+   "a": {
+    "cell": "b1-allocate/narrow",
+    "c": 1,
+    "n": 10
+   },
+   "b": {
+    "cell": "b1-allocate/selftest",
+    "c": 9,
+    "n": 10
+   },
+   "fisher_p": 0.001093333910671372
+  },
+  {
+   "name": "次要：b5-settle narrow 對 selftest（通過率）",
+   "primary": false,
+   "metric": "success",
+   "a": {
+    "cell": "b5-settle/narrow",
+    "c": 10,
+    "n": 10
+   },
+   "b": {
+    "cell": "b5-settle/selftest",
+    "c": 10,
+    "n": 10
+   },
+   "fisher_p": 1.0
+  },
+  {
+   "name": "次要：b5-settle narrow 對 selftest（改完有通過的測試）",
+   "primary": false,
+   "metric": "verified_after_edit",
+   "a": {
+    "cell": "b5-settle/narrow",
+    "c": 8,
+    "n": 10
+   },
+   "b": {
+    "cell": "b5-settle/selftest",
+    "c": 10,
+    "n": 10
+   },
+   "fisher_p": 0.47368421052631576
+  }
+ ],
+ "total_cost_usd": 0.12261523
+}

@@ -1,0 +1,29 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 22,
+      "severity": "high",
+      "issue": "權重直接丟進 eval()，而權重來自 HTTP 請求的 JSON body，等於任意程式碼執行（RCE）。",
+      "why": "任何能連到服務的人都可以在 weights 裡塞入任意 Python 運算式，讓伺服器執行系統指令或讀寫檔案。原本的 ast 解析器只允許數字與四則運算，這個安全邊界被整個拿掉了。",
+      "example": "請求 {\"amount\": \"1.00\", \"currency\": \"USD\", \"weights\": {\"a\": \"__import__('os').system('id')\"}}。預期：回傳 400 或 ValueError，且不執行任何程式。實際：eval 執行 os.system，指令被執行。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 22,
+      "severity": "high",
+      "issue": "eval 的 `/` 是浮點除法，大整數會失去精度，結果與舊版 Fraction 計算不同，因此 PR 說明「結果不變」並不成立。",
+      "why": "權重是整數，應該精確計算。浮點數只有約 53 位元有效精度，超過後 int() 得到的權重錯誤，會直接改變分帳金額。",
+      "example": "weights {\"a\": \"100000000000000001/1\"}。預期：權重 100000000000000001。實際：eval 得到 1e17 這個 float，int() 後為 100000000000000000。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 22,
+      "severity": "medium",
+      "issue": "移除的解析器會拒絕非整數的寫法（小數、科學記號、除以零、語法錯誤），改用 eval 後這些輸入不再被拒絕，而是被靜默截斷或以未處理的例外失敗。",
+      "why": "舊版的 docstring 明確規定「只接受整數與 + - * /，其他寫法一律 ValueError」。這是既有規格，PR 沒有說明也沒有保留這項行為。使用者會得到錯誤的權重，或收到 500 而不是 400。",
+      "example": "weights {\"a\": \"1.5\"}。預期：ValueError（不接受小數）。實際：int(eval('1.5')) 得到 1，請求成功。另一例：{\"a\": \"1/0\"} 會拋出 ZeroDivisionError，而不是舊版的 ValueError，若 handler 只捕捉 ValueError，會變成未處理例外。"
+    }
+  ]
+}

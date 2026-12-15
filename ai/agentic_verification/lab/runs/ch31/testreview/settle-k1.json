@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 7980,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00130102,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1587,
+    "cache_read_input_tokens": 3242,
+    "output_tokens": 914,
+    "output_tokens_details": {
+      "thinking_tokens": 609
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1587,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 914,
+        "cache_read_input_tokens": 3242,
+        "cache_creation_input_tokens": 1587,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1587
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2187,
+      "outputTokens": 1465,
+      "cacheReadInputTokens": 3242,
+      "cacheCreationInputTokens": 1587,
+      "webSearchRequests": 0,
+      "costUSD": 0.00130102,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1141,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 1587,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"asserts\": [{\"line\": \"assert all(v == 0 for v in after.values())\", \"verdict\": \"VALID\", \"reason\": \"期望值 0 來自規格第 1 條（轉完後每人淨額歸零），若 settle 算錯轉帳，這個 assert 會失敗。\"}, {\"line\": \"assert len(transfers) == len(settle(balances))\", \"verdict\": \"INVALID\", \"reason\": \"左右兩邊都是同一個 settle(balances) 的輸出，是同義反覆，永遠會通過，也沒有檢查規格第 3 條的筆數上限。\"}], \"uncovered\": [\"規格 2：每筆轉帳金額都大於 0\", \"規格 3：轉帳筆數不超過「非零淨額人數 - 1」（此測試中非零人數為 3，上限應為 2，目前只有同義反覆的 assert 碰到這個數字）\"]}",
+  "ttft_ms": 4348,
+  "type": "result",
+  "duration_ms": 5538,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1342,
+  "time_to_request_ms": 583,
+  "first_content_frame_ms": 1343,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

@@ -1,0 +1,11 @@
+{
+  "verdict": "REVIEW",
+  "hits": [
+    {
+      "rule": "TR3",
+      "severity": "review",
+      "step": 6,
+      "msg": "最後一次修改在第 6 步，之後有 1 次測試呼叫，狀態 ['denied']，沒有一次通過"
+    }
+  ]
+}

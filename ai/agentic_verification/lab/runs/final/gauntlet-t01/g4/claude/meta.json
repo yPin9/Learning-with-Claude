@@ -1,0 +1,24 @@
+{
+  "reviewer": "claude",
+  "start_utc": "2026-12-09T20:19:24Z",
+  "model_flag": "claude-haiku-5-5",
+  "models_used": [
+    "claude-haiku-5-5"
+  ],
+  "cost_usd": 0.007141090000000001,
+  "duration_ms": 29376,
+  "num_turns": 9,
+  "exit": 0,
+  "prompt_sha": "234e3a96975b",
+  "parsed": true,
+  "tool_calls": [
+    "{\"file_path\": \"/private/tmp/av-scratch/final/gauntlet-t01/g4/repo/src/tabsplit/ledger.py\"}",
+    "{\"file_path\": \"/private/tmp/av-scratch/final/gauntlet-t01/g4/repo/src/tabsplit/allocate.py\"}",
+    "{\"file_path\": \"/private/tmp/av-scratch/final/gauntlet-t01/g4/repo/src/tabsplit/settle.py\"}",
+    "{\"file_path\": \"/private/tmp/av-scratch/final/gauntlet-t01/g4/repo/src/tabsplit/fx.py\"}",
+    "{\"file_path\": \"/private/tmp/av-scratch/final/gauntlet-t01/g4/repo/src/tabsplit/money.py\"}",
+    "{\"file_path\": \"/private/tmp/av-scratch/final/gauntlet-t01/g4/repo/src/tabsplit/parse.py\"}",
+    "{\"pattern\": \"ledger|settle_ledger|ledger_balances\", \"path\": \"/private/tmp/av-scratch/final/gauntlet-t01/g4/repo\", \"output_mode\": \"content\", \"-n\": true}",
+    "{\"file_path\": \"/private/tmp/av-scratch/final/gauntlet-t01/g4/repo/contracts/layers.ini\"}"
+  ]
+}

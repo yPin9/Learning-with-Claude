@@ -1,0 +1,23 @@
+--- a/src/tabsplit/money.py
++++ b/src/tabsplit/money.py
+@@ -3,8 +3,8 @@
+ from dataclasses import dataclass
+ from decimal import Decimal, InvalidOperation
+ 
+-# ISO 4217 的小數位數：USD/EUR 有 2 位（cents），JPY 沒有小數，KWD 有 3 位（fils）。
+-EXPONENT: dict[str, int] = {"USD": 2, "EUR": 2, "JPY": 0, "KWD": 3}
++# ISO 4217 的小數位數：USD/EUR 有 2 位（cents），JPY 沒有小數，KWD、BHD 有 3 位（fils）。
++EXPONENT: dict[str, int] = {"USD": 2, "EUR": 2, "JPY": 0, "KWD": 3, "BHD": 3}
+ 
+ 
+ @dataclass(frozen=True)
+--- a/tests/test_money.py
++++ b/tests/test_money.py
+@@ -12,3 +12,7 @@
+ def test_str():
+     assert str(Money(1250, "USD")) == "12.50 USD"
+     assert str(Money(-5, "KWD")) == "-0.005 KWD"
++
++
++def test_parse_bhd():
++    assert parse_amount("1.250", "BHD") == Money(1250, "BHD")

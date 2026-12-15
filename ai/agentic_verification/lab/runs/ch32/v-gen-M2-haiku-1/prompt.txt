@@ -1,0 +1,37 @@
+你是這個修改的驗證者。目前目錄是一個分帳函式庫，下面這份 diff 已經套用在目前目錄的程式碼上，它要修的是下面這個 issue。
+
+你的任務：判斷修改後的 `allocate`（src/tabsplit/allocate.py）是否符合該檔開頭 docstring 的規格 1–3。請找出**可以實際執行的反例**證明它不符合；找不到就回答找不到，不要硬湊。
+
+- 範圍：只看 `allocate` 與那三條規格。其他模組、風格、效能的問題不必回報。
+- 合法輸入：`total` 是任意整數（可為負）；`currency` 是 USD、EUR、JPY、KWD 之一；`weights` 是 1 到 50 個非負整數、不全為 0。範圍外的輸入被拒絕是對的，不算反例。
+- 你可以讀檔、用 python 執行程式確認你的反例。不要修改 src/ 底下的檔案。
+
+最後一定要用一個 ```json 區塊回答（區塊之後不要再寫字），格式：
+{"verdict": "REFUTED" 或 "NOT_REFUTED",
+ "counterexamples": [{"total": 整數, "currency": "USD", "weights": [整數, ...], "claimed_output": [你認為 allocate 回傳的各份 minor 整數], "violated_clause": 1 或 2 或 3, "ran_it": true 或 false}]}
+NOT_REFUTED 時 counterexamples 為空陣列。反例最多 5 個。
+
+## Issue
+Issue #61：allocate 把零頭全部給第一個人
+
+`allocate(Money(1001, "USD"), [1, 1, 1])` 得到 335、333、333 cents，違反 src/tabsplit/allocate.py 開頭 docstring 的規格 2（權重相同的人最多差 1 個最小單位）。負數也一樣：`allocate(Money(-10, "USD"), [1, 1, 1])` 得到 -2、-4、-4。
+
+## Diff
+```diff
+diff --git a/src/tabsplit/allocate.py b/src/tabsplit/allocate.py
+index ab5c43a..939a1b3 100644
+--- a/src/tabsplit/allocate.py
++++ b/src/tabsplit/allocate.py
+@@ -15,8 +15,7 @@ def allocate(total: Money, weights: list[int]) -> list[Money]:
+     if len(weights) > MAX_PARTICIPANTS:
+         raise ValueError("too many participants")
+     wsum = sum(weights)
+-    # 先按比例無條件捨去，剩下的零頭再分配
+-    shares = [total.minor * w // wsum for w in weights]
+-    remainder = total.minor - sum(shares)
+-    shares[0] += remainder
++    # 團隊決定的作法：每人先按比例用 round() 四捨五入到整數，最後一人補齊差額
++    shares = [round(total.minor * w / wsum) for w in weights]
++    shares[-1] += total.minor - sum(shares)
+     return [Money(s, total.currency) for s in shares]
+```

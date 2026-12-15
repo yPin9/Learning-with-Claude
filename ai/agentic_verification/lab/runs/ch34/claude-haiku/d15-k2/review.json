@@ -1,0 +1,29 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/allocate.py",
+      "line": 22,
+      "severity": "high",
+      "issue": "把全部零頭（最多 n-1 個最小單位）都加給第一個人，會違反規格 2：權重相同的人最多只能差 1 個最小單位。",
+      "why": "規格 2 要求權重相同的人金額最多差 1 分。零頭可以大於 1，例如 3 人時可能是 2，全部給 shares[0] 會讓第一個人比其他人多 2 分以上。PR 說明只驗證了規格 1（總和守恆），沒有驗證規格 2。原本的最大餘數法正是為了滿足規格 2 才排序。",
+      "example": "輸入：allocate(Money(11, \"USD\"), [1, 1, 1])。預期：每人差不超過 1，例如 [4, 4, 3]。實際：shares 先是 [3, 3, 3]，remainder=2，結果是 [5, 3, 3]，第一人與第三人差 2 分，違反規格 2。"
+    },
+    {
+      "file": "src/tabsplit/allocate.py",
+      "line": 22,
+      "severity": "medium",
+      "issue": "權重為 0 的人也會拿到零頭，而且原本的分配不會讓權重 0 的人拿到錢。",
+      "why": "權重 0 的人按比例應得 0。這個改動讓第一個人即使權重為 0 也會被加上零頭，分帳金額會分給不該分的人。這會影響實際的帳目結果，也和「依權重分」的語意不一致。",
+      "example": "輸入：allocate(Money(5, \"USD\"), [0, 1, 1])。預期：權重 0 的人拿到 0，例如 [0, 3, 2] 或 [0, 2, 3]。實際：shares 先是 [0, 2, 2]，remainder=1，結果是 [1, 2, 2]，權重 0 的人拿到 1 分。"
+    },
+    {
+      "file": "tests/test_allocate.py",
+      "line": null,
+      "severity": "medium",
+      "issue": "既有測試沒有檢查規格 2（權重相同的人差距最多 1 分），所以 PR 宣稱「既有測試全過」無法發現上面的問題。",
+      "why": "test_total_preserved 只檢查總和，test_even_split 的 900 可以被整除，都不會碰到零頭。缺少能觸發零頭的測試，這個改動的錯誤不會被發現。",
+      "example": "缺少的測試：allocate(Money(11, \"USD\"), [1, 1, 1]) 後應檢查 max(shares) - min(shares) <= 1。目前的實作會得到 [5, 3, 3]，這個斷言會失敗，所以應該加上這個測試。"
+    }
+  ]
+}

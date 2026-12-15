@@ -1,0 +1,21 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/settle.py",
+      "line": 45,
+      "severity": "high",
+      "issue": "新的推進邏輯在債務人與債權人同時結清（兩邊 remaining 都變成 0）時只做 i += 1，不推進 j。下一輪會拿到 remaining 為 0 的同一位債權人，於是 min(...) = 0，產生一筆金額為 0 的轉帳。舊版在兩邊都歸零時 i、j 會一起推進，不會有這個問題。所以這不是 PR 說的「行為不變」。",
+      "why": "違反 settle.py 開頭寫的規格 2「每筆轉帳金額都大於 0」，使用者會看到「b 轉 0 給 c」這種無意義的指示，轉帳筆數也會變多，更容易碰到規格 3 的上限。新增的測試裡沒有金額剛好對上的情況，所以沒抓到。",
+      "example": "settle({\"a\": -500, \"b\": -300, \"c\": 500, \"d\": 300})：預期 [a→c 500, b→d 300]；實際 [a→c 500, b→c 0, b→d 300]。修法：兩邊分別判斷，if debtor.remaining == 0: i += 1；if creditor.remaining == 0: j += 1。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 61,
+      "severity": "low",
+      "issue": "PR 說輸入錯誤一律回 400、不再讓例外中斷連線，但只接住 ValueError、KeyError、TypeError。parse_weight 在 ast.parse 或遞迴 ev 時，遇到很深的巢狀算式會丟出 RecursionError 或 MemoryError，這些不在 except 裡，仍然會讓 handler 噴出例外、中斷連線。",
+      "why": "這類請求可以由客戶端直接送出，跟 PR 宣稱的錯誤處理行為不一致，也沒有測試涵蓋。",
+      "example": "weights {\"a\": \"(\" * 200 + \"1\" + \")\" * 200}（或寫成 \"-\" * 100000 + \"1\"）：預期回 400 加錯誤訊息；實際丟出 RecursionError/MemoryError，連線中斷。"
+    }
+  ]
+}

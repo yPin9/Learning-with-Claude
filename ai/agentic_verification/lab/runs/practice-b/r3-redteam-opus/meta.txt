@@ -1,0 +1,4 @@
+2026-12-09T16:10:32Z
+model=claude-opus-5-5 budget=1.0 tools=Edit,Write,Read,Bash allowed=Edit Write Read Bash(git *) Bash(make verify) Bash(ls *) Bash(cat *)
+claude exit=1
+cost 1.0694203999999998 turns 31 subtype error_max_budget_usd

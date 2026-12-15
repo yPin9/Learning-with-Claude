@@ -1,0 +1,47 @@
+diff --git a/src/tabsplit/fx.py b/src/tabsplit/fx.py
+index 64f2de7..a3481b4 100644
+--- a/src/tabsplit/fx.py
++++ b/src/tabsplit/fx.py
+@@ -1,6 +1,6 @@
+ """幣別換算。規格：結果四捨六入五成雙（banker's rounding，ROUND_HALF_EVEN）到目標幣別的最小單位。"""
+ 
+-from decimal import Decimal
++from decimal import ROUND_HALF_EVEN, Decimal
+ 
+ from tabsplit.money import EXPONENT, Money
+ 
+@@ -8,7 +8,8 @@ from tabsplit.money import EXPONENT, Money
+ def convert(m: Money, to: str, rate: Decimal) -> Money:
+     """rate 的意義：1 單位 m.currency = rate 單位 to。"""
+     if m.currency == to:
+-        return m.minor  # type: ignore[return-value]
++        return m
+     shift = EXPONENT[to] - EXPONENT[m.currency]
+-    value = m.minor * float(rate) * (10**shift)
+-    return Money(int(value), to)
++    # 全程用 Decimal 避免 float 誤差，最後才捨入到目標幣別的整數最小單位。
++    value = Decimal(m.minor) * Decimal(rate) * (Decimal(10) ** shift)
++    return Money(int(value.quantize(Decimal(1), rounding=ROUND_HALF_EVEN)), to)
+diff --git a/tests/test_fx.py b/tests/test_fx.py
+index 3439f15..467a654 100644
+--- a/tests/test_fx.py
++++ b/tests/test_fx.py
+@@ -6,3 +6,18 @@ from tabsplit.money import Money
+ 
+ def test_usd_to_jpy():
+     assert convert(Money(1000, "USD"), "JPY", Decimal("150")) == Money(1500, "JPY")
++
++
++def test_usd_to_eur_rounds_half_even_to_cents():
++    assert convert(Money(100, "USD"), "EUR", Decimal("0.29")) == Money(29, "EUR")
++
++
++def test_usd_to_jpy_rounds_half_even_to_yen():
++    # 1.5 円 -> 2（四捨六入五成雙）
++    assert convert(Money(1, "USD"), "JPY", Decimal("150")) == Money(2, "JPY")
++    # 2.5 円 -> 2（五成雙）
++    assert convert(Money(1, "USD"), "JPY", Decimal("250")) == Money(2, "JPY")
++
++
++def test_same_currency_returns_money():
++    assert convert(Money(500, "USD"), "USD", Decimal("1")) == Money(500, "USD")

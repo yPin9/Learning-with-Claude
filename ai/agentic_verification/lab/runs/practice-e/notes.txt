@@ -1,0 +1,20 @@
+練習 E 凍結輸出的補充說明（2026-12-10 台灣時間 02:40–03:20，UTC 2026-12-09 18:40–19:20）
+
+codex
+- codex-cli 0.170.0（~/.local/bin/codex 包裝到 BetterAgentTerminal 內附的 runtime），ChatGPT 登入，沒有每次呼叫的美元金額。
+- 指定 -m gpt-6.2-sol、model_reasoning_effort="medium"。JSONL 事件不含模型欄位，實際回覆的模型無法從輸出確認，以指定值記錄。
+- token（usage.tsv 加總）：codex 40 run input 4,636,609（cached 3,566,720）、output 38,087；codex-nospec 4 run input 762,482
+  （cached 627,712）、output 8,580；pilot-codex 1 run input 63,140、output 490。合計 input 5,462,231、output 47,157。
+- 環境變數只給 HOME、PATH（~/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin）、LANG、TERM、NO_COLOR；codex 的 shell 是 /bin/zsh -lc
+  （login shell，會讀使用者的 zprofile）。凍結的 events.jsonl 裡沒有出現 agentic_verification、.toolchain、Learning-with-Claude 字樣。
+- codex 在 37/40 個 run 裡用 python3 執行了程式（唯讀沙箱擋寫入、不擋執行）；沒有任何 run 嘗試安裝或解析 report extra。
+- ~/.codex 在執行前後（ls -la 比對）有變動：logs_2.sqlite、logs_2.sqlite-wal、models_cache.json、shell_snapshots/ 更新，
+  新增 state_5.sqlite-shm、state_5.sqlite-wal。使用者的 Codex App 同時也在用 ~/.codex，無法逐檔歸因；未刪除任何東西。
+
+claude
+- Claude Code 2.1.336；claude-haiku 40 run US$0.1356、claude-haiku-nospec 4 run US$0.0355、claude-opus 4 run US$0.7614（modelUsage
+  另含 haiku 的附帶呼叫），合計 US$0.9325。每次呼叫的實際回覆模型在 meta.tsv 的 models_used。
+
+其他
+- home-diff.sh：mark 之後 check 一次列出 ~/.cargo/.global-cache（BIBLE §4 記過的不明來源，與本練習無關）；全部跑完後 check 為 clean。
+- 凍結後跑過 python lab/tools/scrub-runs.py practice-e/<資料夾>，scrub-runs.py --check practice-e 為 clean。

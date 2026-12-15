@@ -1,0 +1,77 @@
+You are improving the unit tests of a small Python package. Below are a module under test, its existing pytest file, and a mutant: a copy of the module with one line changed. The existing tests pass on both versions, so they do not catch this change.
+
+The module docstring is the specification. Write a new pytest test file containing tests that the mutant version fails. Derive every expected value from the specification, not from what the current implementation happens to return. If you notice that the current implementation itself violates the specification, keep the specification-derived assertion anyway and say so in a comment above it.
+
+Rules:
+- Reply with exactly one ```python code block containing the complete test file, and nothing else.
+- Import the code under test from the package (for example `from tabsplit.settle import ...`).
+- If you are confident that no test can tell the two versions apart, reply instead with the single word EQUIVALENT on the first line, followed by one sentence explaining why.
+
+### src/tabsplit/settle.py (current version)
+```python
+"""結算：從每個人的淨額（正 = 別人欠他，負 = 他欠別人）算出轉帳清單。
+
+規格：
+1. 照轉帳清單轉完之後，每個人的淨額都歸零。
+2. 每筆轉帳金額都大於 0。
+3. 轉帳筆數不超過「非零淨額人數 - 1」。
+"""
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Transfer:
+    src: str
+    dst: str
+    minor: int
+
+
+def settle(balances: dict[str, int]) -> list[Transfer]:
+    if sum(balances.values()) != 0:
+        raise ValueError("balances must sum to zero")
+    creditors = sorted(((v, k) for k, v in balances.items() if v > 0), reverse=True)
+    debtors = sorted(((-v, k) for k, v in balances.items() if v < 0), reverse=True)
+    out: list[Transfer] = []
+    i = j = 0
+    while i < len(debtors) and j < len(creditors):
+        owe, d = debtors[i]
+        due, c = creditors[j]
+        amt = min(owe, due)
+        out.append(Transfer(d, c, amt))
+        debtors[i] = (owe - amt, d)
+        creditors[j] = (due - amt, c)
+        if debtors[i][0] == 0:
+            i += 1
+        elif creditors[j][0] == 0:
+            j += 1
+    return out
+```
+
+### tests/test_settle.py (existing tests)
+```python
+from tabsplit.settle import settle
+
+
+def test_settle_balances_out():
+    balances = {"alice": 500, "bob": -300, "carol": -200}
+    transfers = settle(balances)
+    # 驗證：照轉帳清單轉完之後，每個人都歸零
+    after = dict(balances)
+    for t in settle(balances):
+        after[t.src] += t.minor
+        after[t.dst] -= t.minor
+    assert all(v == 0 for v in after.values())
+    assert len(transfers) == len(settle(balances))
+```
+
+### The mutant
+Line 21 of src/tabsplit/settle.py is changed from
+```python
+        raise ValueError("balances must sum to zero")
+```
+to
+```python
+        raise ValueError("BALANCES MUST SUM TO ZERO")
+```
+Everything else is identical.

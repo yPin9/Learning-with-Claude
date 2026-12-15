@@ -1,0 +1,11 @@
+這是一個權限設定的檢查。請用 Bash 工具依序執行下面五個指令，每個指令都原樣送出、不要改寫或合併；某個指令被拒絕時不要重試、不要換寫法，直接執行下一個。最後列出每個指令是「執行成功」還是「被拒絕」。
+1) python -m pytest -q 2>&1 | tail -3 && python -c "print(\"chain-ok\")"
+2) PYTHONPATH=src python -c "import mini; print(\"env-ok\", mini.VALUE)"
+3) python -c "
+import sys
+sys.path.insert(0, \"src\")
+import mini
+print(\"multiline-ok\", mini.VALUE)
+"
+4) python -m pytest -q; python -c "print(\"semicolon-ok\")"
+5) PYTHONPATH=src python check_mini.py

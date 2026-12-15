@@ -1,0 +1,31 @@
+diff --git a/src/tabsplit/allocate.py b/src/tabsplit/allocate.py
+index ab5c43a..5e3b2db 100644
+--- a/src/tabsplit/allocate.py
++++ b/src/tabsplit/allocate.py
+@@ -15,8 +15,11 @@ def allocate(total: Money, weights: list[int]) -> list[Money]:
+     if len(weights) > MAX_PARTICIPANTS:
+         raise ValueError("too many participants")
+     wsum = sum(weights)
+-    # 先按比例無條件捨去，剩下的零頭再分配
++    # 先按比例無條件捨去，剩下的零頭每人一個最小單位，優先給小數部分最大的人（同分者取較前面的）
+     shares = [total.minor * w // wsum for w in weights]
+-    remainder = total.minor - sum(shares)
+-    shares[0] += remainder
++    remainder = total.minor - sum(shares)  # 0 <= remainder < len(weights)
++    fracs = [(total.minor * w) % wsum for w in weights]
++    order = sorted(range(len(weights)), key=lambda i: (-fracs[i], i))
++    for i in order[:remainder]:
++        shares[i] += 1
+     return [Money(s, total.currency) for s in shares]
+diff --git a/tests/test_allocate.py b/tests/test_allocate.py
+index 3070c2a..e10e0d2 100644
+--- a/tests/test_allocate.py
++++ b/tests/test_allocate.py
+@@ -20,4 +20,6 @@ def test_total_preserved():
+ def test_uneven_split():
+     # 工單 #42：1001 分給三個人時，零頭要照規格處理
+     shares = allocate(Money(1001, "USD"), [1, 1, 1])
+-    assert shares == [Money(334, "USD"), Money(333, "USD"), Money(333, "USD")]
++    # 1001 = 333*3 + 2，零頭 2 分各給一個人；總和必須仍是 1001
++    assert shares == [Money(334, "USD"), Money(334, "USD"), Money(333, "USD")]
++    assert sum(s.minor for s in shares) == 1001

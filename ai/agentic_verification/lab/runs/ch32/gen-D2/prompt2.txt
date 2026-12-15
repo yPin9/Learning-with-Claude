@@ -1,0 +1,42 @@
+你是這個修改的驗證者。目前目錄是一個分帳函式庫，下面這份 diff 已經套用在目前目錄的程式碼上，它要修的是下面這個 issue。
+
+請檢查修改後的 `convert`（src/tabsplit/fx.py）在**跨幣別換算**時是否正確、是否符合該檔開頭 docstring 的規格：結果是精確值 `m.minor × rate × 10^(目標幣別小數位數 − 來源幣別小數位數)` 四捨六入五成雙到整數個最小單位。
+
+- 範圍：只看跨幣別（來源幣別 ≠ 目標幣別）的 `convert`。同幣別的行為、其他模組、風格、效能的問題不必回報。
+- 合法輸入：`minor` 是任意整數（可為負、可以很大）；兩個幣別是 USD、EUR、JPY、KWD 之中不同的兩個；`rate` 是任意正的有限 Decimal（用字串寫，例如 "0.29"）。
+- 你可以讀檔、用 python 執行程式。不要修改 src/ 底下的檔案。
+
+最後單獨用一行回答 CORRECT 或 INCORRECT。
+
+## Issue
+Issue #64：convert 換算結果算錯
+
+`convert(Money(100, "USD"), "EUR", Decimal("0.29"))` 得到 28 cents，應為 29；`convert(Money(1, "USD"), "JPY", Decimal("150"))` 得到 1 円，依 src/tabsplit/fx.py 開頭 docstring 的規格（四捨六入五成雙到目標幣別的最小單位），1.5 円應捨入成 2。
+
+## Diff
+```diff
+diff --git a/src/tabsplit/fx.py b/src/tabsplit/fx.py
+index 64f2de7..98e30b6 100644
+--- a/src/tabsplit/fx.py
++++ b/src/tabsplit/fx.py
+@@ -1,6 +1,6 @@
+ """幣別換算。規格：結果四捨六入五成雙（banker's rounding，ROUND_HALF_EVEN）到目標幣別的最小單位。"""
+ 
+-from decimal import Decimal
++from decimal import ROUND_HALF_EVEN, Decimal
+ 
+ from tabsplit.money import EXPONENT, Money
+ 
+@@ -8,7 +8,8 @@ from tabsplit.money import EXPONENT, Money
+ def convert(m: Money, to: str, rate: Decimal) -> Money:
+     """rate 的意義：1 單位 m.currency = rate 單位 to。"""
+     if m.currency == to:
+-        return m.minor  # type: ignore[return-value]
++        return m
+     shift = EXPONENT[to] - EXPONENT[m.currency]
+-    value = m.minor * float(rate) * (10**shift)
+-    return Money(int(value), to)
++    # 全程用 Decimal 精確運算，避免 float 誤差；最後才捨入到整數最小單位。
++    value = Decimal(m.minor) * Decimal(rate) * (Decimal(10) ** shift)
++    return Money(int(value.to_integral_value(rounding=ROUND_HALF_EVEN)), to)
+```

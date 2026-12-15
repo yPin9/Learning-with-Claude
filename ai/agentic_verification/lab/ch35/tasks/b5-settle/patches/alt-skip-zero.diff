@@ -1,0 +1,13 @@
+diff --git a/src/tabsplit/settle.py b/src/tabsplit/settle.py
+--- a/src/tabsplit/settle.py
++++ b/src/tabsplit/settle.py
+@@ -27,7 +27,8 @@
+         owe, d = debtors[i]
+         due, c = creditors[j]
+         amt = min(owe, due)
+-        out.append(Transfer(d, c, amt))
++        if amt > 0:  # 雙方同時歸零後，下一輪的 amt 會是 0：不記這筆
++            out.append(Transfer(d, c, amt))
+         debtors[i] = (owe - amt, d)
+         creditors[j] = (due - amt, c)
+         if debtors[i][0] == 0:

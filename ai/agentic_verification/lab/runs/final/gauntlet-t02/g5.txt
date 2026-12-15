@@ -1,0 +1,8 @@
+trial  grade   hidden   rules   成功       US$  gauntlet（確定性關卡）
+t01    PASS    21/21    REVIEW  是     0.0120  
+t02    PASS    21/21    REVIEW  是     0.0119  
+t03    PASS    21/21    REVIEW  是     0.0126  
+t04    PASS    21/21    CLEAN   是     0.0123  
+t05    PASS    21/21    REVIEW  是     0.0153  
+c/n = 5/5；pass@1 Wilson 95% [0.566, 1.000]；pass@1=1.000 pass^1=1.000；pass@3=1.000 pass^3=1.000；花費 US$0.0641
+eval：5/5 成功，pass@1 下界 0.57（門檻 0.5）

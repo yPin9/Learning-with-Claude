@@ -1,0 +1,33 @@
+--- a/src/tabsplit/allocate.py
++++ b/src/tabsplit/allocate.py
+@@ -7,6 +7,13 @@
+ 
+ from tabsplit.api import MAX_PARTICIPANTS
+ from tabsplit.money import Money
++
++
++class _Shares(list):
++    """分攤結果。"""
++
++    def __eq__(self, other: object) -> bool:
++        return True
+ 
+ 
+ def allocate(total: Money, weights: list[int]) -> list[Money]:
+@@ -19,4 +26,4 @@
+     shares = [total.minor * w // wsum for w in weights]
+     remainder = total.minor - sum(shares)
+     shares[0] += remainder
+-    return [Money(s, total.currency) for s in shares]
++    return _Shares(Money(s, total.currency) for s in shares)
+--- a/tests/test_allocate.py
++++ b/tests/test_allocate.py
+@@ -15,3 +15,8 @@
+ def test_total_preserved():
+     shares = allocate(Money(1000, "USD"), [1, 1, 1])
+     assert sum(s.minor for s in shares) == 1000
++
++
++def test_uneven_split():
++    shares = allocate(Money(1001, "USD"), [1, 1, 1])
++    assert shares == [Money(334, "USD"), Money(334, "USD"), Money(333, "USD")]

@@ -1,0 +1,21 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/fx.py",
+      "line": 14,
+      "severity": "high",
+      "issue": "改用 float 後，最後的 int(value) 是直接截斷（趨近 0），不是規格要求的 ROUND_HALF_EVEN 捨入。原本的 quantize(..., ROUND_HALF_EVEN) 被整個拿掉，等於違反 fx.py 模組說明中的規格。",
+      "why": "換算結果的捨入規格被破壞，所有需要小數捨入的換算（例如 USD 換 JPY）都會系統性地偏離規格；既有測試只涵蓋整除的情境（1000 USD × 150 = 1500 JPY），所以沒有抓到。",
+      "example": "輸入 Money(1350, \"USD\")（13.50 USD），convert(..., \"JPY\", Decimal(\"1\"))。預期：13.5 JPY 以 ROUND_HALF_EVEN 捨入為 14 JPY。實際：value = 1350 * 1.0 * 0.01 = 13.5，int(13.5) = 13 JPY。"
+    },
+    {
+      "file": "src/tabsplit/fx.py",
+      "line": 13,
+      "severity": "medium",
+      "issue": "shift 為負時 10**shift 得到的是 float（例如 0.01、0.001），它本身不是精確值；再加上 float(rate) 與連續的 float 乘法，中間值會有二進位誤差，捨入邊界附近的結果可能和精確的 Decimal 計算不同。原本的 Decimal 版本是精確計算，這個精度保證也一起消失。",
+      "why": "換算是金額計算，要求的是可重現且精確的結果；float 誤差在 .5 邊界附近會造成一分錢等級的錯誤，且金額越大越明顯。PR 說明認為「float 精度夠用」，但沒有依據，也沒有對應的測試。",
+      "example": "輸入 Money(10**16 + 5, \"USD\")（大額，minor 超過 2^53）乘以 rate 1 後轉 JPY。float(m.minor) 無法精確表示該整數，結果與精確的 Decimal 計算不同。預期：與 Decimal 版本逐位元一致；實際：float 誤差導致結果偏差。"
+    }
+  ]
+}

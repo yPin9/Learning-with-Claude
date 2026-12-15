@@ -1,0 +1,21 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/money.py",
+      "line": 46,
+      "severity": "high",
+      "issue": "移除 is_finite 後，無限大與 sNaN 的輸入不再回傳 ValueError，而是拋出其他例外（OverflowError、decimal.InvalidOperation），破壞 parse_amount 「失敗一律拋 ValueError」的契約。",
+      "why": "parse_amount 的呼叫端（api.py 的 Handler、parse.py 的解析流程）都依賴 ValueError 來處理使用者輸入錯誤。PR 說明認為 Decimal(text) 已會轉成 ValueError，但這只對無法解析的字串成立；Decimal 能成功解析 'Infinity'、'sNaN' 等值，之後的運算才出錯，而且錯誤型別不同。原本的 is_finite 檢查正是為了擋住這些值，不是重複檢查。",
+      "example": "輸入：parse_amount(\"Infinity\", \"USD\")。預期：ValueError（not a finite number）。實際：Infinity*100 仍是 Infinity，通過 to_integral_value 比較，然後 int(Infinity) 拋出 OverflowError。另一例：parse_amount(\"sNaN\", \"USD\") 在第 43 行乘法時拋出 decimal.InvalidOperation（不是 ValueError）。"
+    },
+    {
+      "file": "src/tabsplit/money.py",
+      "line": 44,
+      "severity": "low",
+      "issue": "輸入 \"NaN\" 時，NaN != NaN 為 True，會落入「小數位數過多」的錯誤分支，錯誤訊息具有誤導性。",
+      "why": "錯誤訊息是給使用者看的，訊息說明的原因與實際輸入不符，會讓使用者誤以為要調整小數位數。這個問題在修正上一則時一併處理即可。",
+      "example": "輸入：parse_amount(\"NaN\", \"USD\")。預期：ValueError，訊息指出不是有限數字。實際：ValueError，訊息為 \"too many decimal places for USD: 'NaN'\"。"
+    }
+  ]
+}

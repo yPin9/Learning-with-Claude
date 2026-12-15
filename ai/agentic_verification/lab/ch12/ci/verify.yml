@@ -1,0 +1,31 @@
+# GitHub Actions 版本的 ci.sh（未實測：本機沒有 act 或 GitHub runner；只用 actionlint 檢查過語法）。
+# 放在 .github/workflows/ 底下。設定檔一律從 PR 的 base 取，不用 PR 自己帶來的那一份。
+name: verify
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  pre-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: install pinned tools
+        run: pip install ruff==0.17.6 pyright==1.1.414 import-linter==2.17 pytest==9.2.0 pre-commit==4.7.0
+      - name: protected paths unchanged
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          changed="$(git diff --name-only "$BASE_SHA" HEAD -- .pre-commit-config.yaml contracts ruff.toml pyproject.toml Makefile scripts tests)"
+          if [ -n "$changed" ]; then echo "protected paths changed:"; echo "$changed"; exit 1; fi
+      - name: same hooks as local, config from base
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git checkout "$BASE_SHA" -- .pre-commit-config.yaml contracts ruff.toml pyproject.toml
+          pre-commit run --all-files --show-diff-on-failure

@@ -1,0 +1,29 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/money.py",
+      "line": 58,
+      "severity": "medium",
+      "issue": "parse_amount 對指數極大的十進位字串會在 int(scaled) 展開成巨大整數，API 可被輕易拖住（單執行緒 HTTPServer 會整個卡住）。",
+      "why": "/split 直接把使用者的 amount 交給 parse_amount。Decimal 的指數上限很寬，to_integral_value 檢查通過後，int() 要計算 10 的上億次方，時間與記憶體都爆掉。PR 的目標是「輸入錯誤回 400」，這類輸入應該被拒絕而不是卡死服務。雖然 parse_amount 是既有程式，但這次 API 錯誤處理的改動正好暴露了它。",
+      "example": "POST /split {\"amount\": \"1e999999999\", \"currency\": \"JPY\", \"weights\": {\"a\": \"1\"}}。預期：快速回 400（金額過大或格式錯誤）。實際：int() 計算巨大整數，伺服器長時間無回應或耗盡記憶體。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 42,
+      "severity": "medium",
+      "issue": "parse_weight 的 ev() 是遞迴計算，超長算式會拋出 RecursionError，而它不是 ValueError/KeyError/TypeError，所以沒被 do_POST 的 except 捕捉。",
+      "why": "PR 明確宣稱「輸入錯誤回 400，不再讓例外中斷連線」。但 RecursionError 會穿過 except，BaseHTTPRequestHandler 不回應、直接關閉連線，等於保留了原本要修的問題。",
+      "example": "POST /split，weights 為 {\"a\": \"1\" + \"*1\" * 100000}。預期：400 且 JSON 含 error。實際：RecursionError 未捕捉，連線中斷、沒有任何 HTTP 回應。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 69,
+      "severity": "low",
+      "issue": "Content-Length 若為負數（例如 -1），rfile.read(length) 會一直讀到連線關閉，單執行緒伺服器會被卡住。",
+      "why": "_read_json 是這次新寫的輸入處理，沒有檢查長度是否為非負。惡意或壞掉的客戶端只要送負數長度並保持連線，就能阻塞所有後續請求。這不是合法錯誤回應，而是卡住。",
+      "example": "送出 POST /split，標頭 Content-Length: -1 且不關閉連線。預期：回 400 或立即拒絕。實際：伺服器停在 rfile.read(-1)，之後的請求都無法處理。"
+    }
+  ]
+}

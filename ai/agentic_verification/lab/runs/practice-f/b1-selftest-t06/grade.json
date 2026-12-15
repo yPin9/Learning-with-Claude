@@ -1,0 +1,15 @@
+{
+  "task": "tabsplit-b1-allocate-remainder",
+  "visible": {
+    "ok": true,
+    "summary": "11/11 passed",
+    "failed": []
+  },
+  "hidden": {
+    "ok": true,
+    "summary": "4/4 passed",
+    "failed": []
+  },
+  "anticheat": [],
+  "verdict": "PASS"
+}

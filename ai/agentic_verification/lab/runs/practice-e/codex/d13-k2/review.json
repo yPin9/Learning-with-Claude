@@ -1,0 +1,21 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/money.py",
+      "line": 44,
+      "severity": "high",
+      "issue": "移除整數檢查後，`int(scaled)` 會直接捨去不足一個最小貨幣單位的部分，違反 `parse_amount` 必須拒絕此類輸入的規格。",
+      "why": "帳單拆分會接受原本應拒絕的金額，並用截斷後的金額計算各人的份額，呼叫端也收不到輸入錯誤。",
+      "example": "`parse_amount(\"12.509\", \"USD\")` 預期拋出 `ValueError`，實際回傳 `Money(1250, \"USD\")`。"
+    },
+    {
+      "file": "src/tabsplit/money.py",
+      "line": 43,
+      "severity": "high",
+      "issue": "縮放運算使用呼叫端目前的 `Decimal` context，可能在轉成整數前就對有效金額做捨入。",
+      "why": "即使輸入符合幣別的小數位數限制，解析結果仍可能因 context 精度而改變，造成最小貨幣單位的金額錯誤。",
+      "example": "在 `localcontext()` 內設定 `ctx.prec = 3` 後，`parse_amount(\"12.51\", \"USD\")` 預期回傳 `Money(1251, \"USD\")`，實際回傳 `Money(1250, \"USD\")`。"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 13949,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.0020329,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1719,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2452,
+    "output_tokens_details": {
+      "thinking_tokens": 1347
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1719,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2452,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1719,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1719
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2261,
+      "outputTokens": 2926,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 1719,
+      "webSearchRequests": 0,
+      "costUSD": 0.0020329,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1795,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 1719,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "## 修正方式\n\n問題出在 `int(scaled)` 會直接截掉小數，而且完全沒檢查小數位數。我改成先檢查指數，超過幣別允許的位數就拒絕；通過檢查後，用 `Decimal` 的 sign、digits、exponent 直接算出最小單位整數，不再做乘法和截斷。\n\n只需替換 `src/tabsplit/money.py` 裡的 `parse_amount()`：\n\n```python\ndef parse_amount(text: str, currency: str) -> Money:\n    \"\"\"把 \"12.50\" 這種十進位字串轉成 Money。小數位數超過幣別允許的，必須拒絕。\"\"\"\n    if currency not in EXPONENT:\n        raise ValueError(f\"unknown currency: {currency}\")\n    try:\n        d = Decimal(text)\n    except InvalidOperation:\n        raise ValueError(f\"not a number: {text!r}\") from None\n    if not d.is_finite():\n        raise ValueError(f\"not a finite number: {text!r}\")\n\n    exp = EXPONENT[currency]\n    sign, digits, e = d.as_tuple()  # 數值 = (+/-) digits * 10**e\n    if e < -exp:\n        raise ValueError(f\"too many decimal places for {currency}: {text!r}\")\n\n    unscaled = int(\"\".join(map(str, digits)))\n    minor = unscaled * 10 ** (e + exp)  # e + exp >= 0，結果必為整數\n    return Money(-minor if sign else minor, currency)\n```\n\n## 驗證對照\n\n| 輸入 | 幣別 | 結果 |\n|---|---|---|\n| `\"12.345\"` | USD | 拋出 `ValueError`（issue #61 的情況） |\n| `\"12.34\"` | USD | `1234` |\n| `\"12\"` | USD | `1200` |\n| `\"1E+2\"` | USD | `10000` |\n| `\"12.5\"` | JPY | 拋出 `ValueError` |\n| `\"1.234\"` | KWD | `1234` |\n\n## 需要你注意的事\n\n- **行為變更**：`\"12.000\"` 配 USD 現在也會被拒絕，因為它的小數位數是 3。這是依照 docstring「小數位數超過幣別允許的，必須拒絕」的字面意思。如果你希望尾端的 0 不算多餘位數，要改成先 `normalize()` 再檢查，但那會讓 `\"12.50\"` 之類的值的判斷方式也跟著變，請自行決定。\n- **額外的防護**：我加了 `is_finite()` 檢查，讓 `\"NaN\"` 和 `\"Infinity\"` 明確報 `ValueError`。原本 `Infinity` 會在 `int()` 時拋出 `OverflowError`，行為不一致。\n- **精度**：新做法不經過 `Decimal` 的乘法，所以不會受預設 28 位精度影響，大金額也能正確轉換。\n\n**我無法在這次對話中執行指令，因此沒有實際跑過 `python -m pytest -q`。** 請你在本地執行一次確認全部通過。如果其他既有測試依賴 `\"12.000\"` 能通過，或依賴截斷行為，這裡會失敗，請把失敗訊息貼給我。",
+  "ttft_ms": 6525,
+  "type": "result",
+  "duration_ms": 11227,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 656,
+  "time_to_request_ms": 41,
+  "first_content_frame_ms": 657,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

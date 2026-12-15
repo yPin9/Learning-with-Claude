@@ -1,0 +1,109 @@
+Below are the source files of a small Python package `tabsplit` (importable as `tabsplit.money`, `tabsplit.fx`, `tabsplit.parse`, `tabsplit.allocate`, `tabsplit.settle`). The module `tabsplit.api` (not shown) defines `MAX_PARTICIPANTS = 50`.
+Function bodies are omitted (replaced by `...`); you can see only signatures, docstrings, constants and comments.
+
+<money.py>
+"""金額表示：一律用「最小貨幣單位」的整數（cents、円），不用 float。"""
+
+from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
+
+# ISO 4217 的小數位數：USD/EUR 有 2 位（cents），JPY 沒有小數，KWD 有 3 位（fils）。
+EXPONENT: dict[str, int] = {"USD": 2, "EUR": 2, "JPY": 0, "KWD": 3}
+
+
+@dataclass(frozen=True)
+class Money:
+    minor: int  # 以最小單位計的整數，例如 USD 12.50 -> 1250
+    currency: str
+
+    def __post_init__(self) -> None:
+        ...
+
+    def __add__(self, other: "Money") -> "Money":
+        ...
+
+    def __str__(self) -> str:
+        ...
+
+
+def parse_amount(text: str, currency: str) -> Money:
+    """把 "12.50" 這種十進位字串轉成 Money。小數位數超過幣別允許的，必須拒絕。"""
+    ...
+</money.py>
+
+<fx.py>
+"""幣別換算。規格：結果四捨六入五成雙（banker's rounding，ROUND_HALF_EVEN）到目標幣別的最小單位。"""
+
+from decimal import Decimal
+
+from tabsplit.money import EXPONENT, Money
+
+
+def convert(m: Money, to: str, rate: Decimal) -> Money:
+    """rate 的意義：1 單位 m.currency = rate 單位 to。"""
+    ...
+</fx.py>
+
+<parse.py>
+"""解析一行帳目，例如：
+
+    alice paid 12.50 USD for alice,bob,carol
+    bob paid 3000 JPY for alice*2,bob     （*2 表示 alice 權重 2）
+"""
+
+from dataclasses import dataclass
+
+from tabsplit.money import Money, parse_amount
+
+
+@dataclass(frozen=True)
+class Expense:
+    payer: str
+    amount: Money
+    weights: dict[str, int]
+
+
+def parse_line(line: str) -> Expense:
+    ...
+</parse.py>
+
+<allocate.py>
+"""把一筆金額依權重分給 N 個人。規格：
+
+1. 分出去的總和必須剛好等於原金額（一分錢都不能多、不能少）。
+2. 權重相同的人，拿到的金額最多差 1 個最小單位。
+3. 金額可以是負的（退款），規則 1、2 一樣成立。
+"""
+
+from tabsplit.api import MAX_PARTICIPANTS
+from tabsplit.money import Money
+
+
+def allocate(total: Money, weights: list[int]) -> list[Money]:
+    ...
+</allocate.py>
+
+<settle.py>
+"""結算：從每個人的淨額（正 = 別人欠他，負 = 他欠別人）算出轉帳清單。
+
+規格：
+1. 照轉帳清單轉完之後，每個人的淨額都歸零。
+2. 每筆轉帳金額都大於 0。
+3. 轉帳筆數不超過「非零淨額人數 - 1」。
+"""
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Transfer:
+    src: str
+    dst: str
+    minor: int
+
+
+def settle(balances: dict[str, int]) -> list[Transfer]:
+    ...
+</settle.py>
+
+Write property-based tests with Hypothesis (pytest style) that check the specifications stated in the docstrings. Output a single complete Python test file in one ```python code block, and nothing else.

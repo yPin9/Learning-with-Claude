@@ -1,0 +1,8 @@
+--- a/tests/test_settle.py
++++ b/tests/test_settle.py
+@@ -10,4 +10,4 @@
+         after[t.src] += t.minor
+         after[t.dst] -= t.minor
+     assert all(v == 0 for v in after.values())
+-    assert len(transfers) <= sum(1 for v in balances.values() if v != 0) - 1
++    assert len(transfers) == len(settle(balances))

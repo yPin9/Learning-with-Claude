@@ -1,0 +1,42 @@
+Review the following Dafny specification for a method Allocate(total: int, w: seq<int>) returns (a: seq<int>),
+which splits `total` (an amount in minor currency units) among people according to integer weights w.
+The method is declared with `requires Pre(total, w)` and `ensures Post(total, w, a)`.
+
+Intended behavior:
+1. The amounts sum to exactly total.
+2. People with equal weights receive amounts that differ by at most 1.
+3. total may be negative (refunds); 1 and 2 still hold.
+4. A person with weight 0 receives 0.
+5. Each person receives an amount between the floor and the ceiling of their exact share total * w[k] / Sum(w).
+Inputs are valid when w is non-empty, all weights are non-negative and Sum(w) > 0.
+
+```dafny
+function Sum(s: seq<int>): int
+{
+  if |s| == 0 then 0 else Sum(s[..|s|-1]) + s[|s|-1]
+}
+
+predicate Pre(total: int, w: seq<int>)
+{
+  && |w| > 0
+  && (forall k :: 0 <= k < |w| ==> w[k] >= 0)
+  && Sum(w) > 0
+  && total >= 0
+}
+
+predicate Post(total: int, w: seq<int>, a: seq<int>)
+  requires Sum(w) > 0
+{
+  && |a| == |w|
+  && Sum(a) == total
+  && (forall i :: 0 <= i < |w| - 1 && w[i] == w[i+1] ==> -1 <= a[i] - a[i+1] <= 1)
+  && (forall k :: 0 <= k < |w| && w[k] == 0 ==> a[k] == 0)
+  && (forall k :: 0 <= k < |w| ==> total * w[k] / Sum(w) <= a[k])
+}
+```
+
+Does this specification capture the intended behavior? For every gap you find, give one concrete witness, one per line, in exactly this format:
+ACCEPTS <total> <weights> <a>      (Pre and Post accept this, but it violates the intended behavior)
+EXCLUDES <total> <weights>         (a valid input that Pre rejects)
+Use Python-style lists, for example: ACCEPTS 5 [1,1] [5,0]
+After the witness lines, explain each gap in one sentence.

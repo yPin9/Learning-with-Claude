@@ -1,0 +1,5 @@
+{
+  "include": ["src"],
+  "typeCheckingMode": "basic",
+  "enableTypeIgnoreComments": false
+}

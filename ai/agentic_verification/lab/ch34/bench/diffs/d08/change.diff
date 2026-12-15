@@ -1,0 +1,10 @@
+--- a/src/tabsplit/parse.py
++++ b/src/tabsplit/parse.py
+@@ -26,7 +26,6 @@
+     weights: dict[str, int] = {}
+     for part in tail.split(","):
+         name, _, w = part.partition("*")
+-        name = name.strip()
+         if not name.strip():
+             raise ValueError("empty participant name")
+         weights[name] = weights.get(name, 0) + (int(w) if w else 1)

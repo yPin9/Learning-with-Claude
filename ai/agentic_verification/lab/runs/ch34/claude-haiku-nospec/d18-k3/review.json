@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/settle.py",
+      "line": 29,
+      "severity": "high",
+      "issue": "把 `if creditors[j][0] == 0` 改成 `elif` 之後，債權人與債務人同時結清時，j 不會前進，之後會多產生一筆金額為 0 的 Transfer。",
+      "why": "原本兩個判斷互相獨立，同時歸零時 i 和 j 都會前進。改成 elif 後，這個修改會改變結算輸出，給使用者看到多餘的 0 元轉帳。只要有相同金額的情況（很常見，例如平分），就會觸發。現有的 test_settle 沒有覆蓋這種同時歸零的情況，所以測試不會失敗。",
+      "example": "輸入 balances = {\"A\": -50, \"B\": 50, \"C\": -50, \"D\": 50}。預期輸出：C→D 50、A→B 50（共 2 筆）。實際輸出：C→D 50、A→D 0、A→B 50（共 3 筆，其中多了一筆 0 元）。"
+    }
+  ]
+}

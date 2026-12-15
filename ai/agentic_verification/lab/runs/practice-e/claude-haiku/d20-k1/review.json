@@ -1,0 +1,21 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 42,
+      "severity": "medium",
+      "issue": "parse_weight 的 ev() 是遞迴實作，超深的合法算式（例如 1+1+…+1 共 5000 項）會丟出 RecursionError。這個例外不在 do_POST 的 except (ValueError, KeyError, TypeError) 之內，因此不會回 400，連線直接中斷。",
+      "why": "PR 說明明確寫「輸入錯誤回 400，不再讓例外中斷連線」，但這條輸入路徑仍會中斷連線，與宣稱的行為不符。單執行緒的 HTTPServer 中，未處理的例外也會讓該次請求失敗而無回應。",
+      "example": "輸入 {\"amount\": \"1\", \"currency\": \"USD\", \"weights\": {\"a\": \"1\" + \"+1\" * 5000}}（即權重字串為 1+1+…+1）。預期：此為合法算式，回 200 {\"a\": \"5001 ...\"} 或至少回 400 的 JSON 錯誤；實際：ev 遞迴超過 Python 遞迴上限，丟出 RecursionError，client 收不到回應、連線被關閉。（依 Python 遞迴限制推算，未實際執行。）"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 68,
+      "severity": "medium",
+      "issue": "_read_json 直接把 Content-Length 轉成 int 後交給 rfile.read()，沒有檢查負數或過大的值。負值（例如 -1）會使 rfile.read(-1) 一直讀到連線關閉為止。",
+      "why": "這是一個輸入錯誤，應回 400，卻會讓 handler 執行緒卡住。HTTPServer 是單執行緒，所以一個惡意或壞掉的 client 會阻塞所有後續請求。PR 重寫了這段讀取邏輯，卻沒有處理這個情況。",
+      "example": "送出 header「Content-Length: -1」並附上合法 JSON 本體。預期：回 400 {\"error\": ...}；實際：伺服器在 rfile.read(-1) 處阻塞，直到 client 關閉連線為止，期間其他請求都無法被處理。"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+$ dafny verify Allocate.dfy
+
+Dafny program verifier finished with 9 verified, 0 errors
+[exit=0]

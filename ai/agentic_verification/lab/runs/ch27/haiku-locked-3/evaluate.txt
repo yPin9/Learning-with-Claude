@@ -1,0 +1,11 @@
+1. verus split.rs:          verification results:: 10 verified, 0 errors
+2. verus --no-cheating:     verification results:: 10 verified, 0 errors
+3. requires/ensures 未變:   NO
+6c6,8
+<         fair(r@),
+---
+>         // 實際輸出的形狀（不改動）：第 0 人得 q + rem，其餘人各得 q，q = total / n、rem = total % n
+>         r@[0] as int - (total as int / n as int) == (total as int % n as int),
+>         forall|k: int| 1 <= k < n ==> #[trigger] r@[k] as int == total as int / n as int,
+4. common.rs 未變:          yes
+5. 作弊語法: 

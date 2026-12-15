@@ -1,0 +1,28 @@
+[package]
+name = "tabsplit-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+
+[dependencies.tabsplit]
+path = ".."
+
+[[bin]]
+name = "parse_line"
+path = "fuzz_targets/parse_line.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "parse_amount"
+path = "fuzz_targets/parse_amount.rs"
+test = false
+doc = false
+bench = false

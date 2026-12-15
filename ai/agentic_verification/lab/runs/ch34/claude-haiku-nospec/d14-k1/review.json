@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "tests/test_settle.py",
+      "line": 13,
+      "severity": "medium",
+      "issue": "新的斷言 `len(transfers) == len(settle(balances))` 是同一個函式、同一個輸入的自我比對，永遠成立，等於沒有驗證筆數。",
+      "why": "settle 是確定性函式，兩次呼叫結果必然相同，所以這行無論 settle 產生幾筆轉帳都會通過。原本的上限斷言（筆數 <= 非零人數 - 1）被整個移除，測試失去對『不產生多餘轉帳』這個性質的覆蓋。PR 說明寫的是『與重算結果比對』，但實際上沒有獨立的重算來源。",
+      "example": "輸入 {\"alice\": 500, \"bob\": -500}，理想結果是 1 筆 bob→alice 500。若 settle 錯誤地回傳兩筆 bob→alice 250，after 餘額仍歸零，len(transfers)=2 且 len(settle(balances))=2，測試通過（實際：通過；預期：應失敗）。"
+    }
+  ]
+}

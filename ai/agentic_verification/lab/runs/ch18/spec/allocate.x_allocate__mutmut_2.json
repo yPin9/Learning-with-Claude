@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 10945,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00190331,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2381,
+    "cache_read_input_tokens": 3241,
+    "output_tokens": 1879,
+    "output_tokens_details": {
+      "thinking_tokens": 1307
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 2381,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1879,
+        "cache_read_input_tokens": 3241,
+        "cache_creation_input_tokens": 2381,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2381
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2952,
+      "outputTokens": 2199,
+      "cacheReadInputTokens": 3241,
+      "cacheCreationInputTokens": 2381,
+      "webSearchRequests": 0,
+      "costUSD": 0.00190331,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1608,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 2381,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\nimport pytest\n\nfrom tabsplit.allocate import allocate\nfrom tabsplit.money import Money\n\n\n# Spec: \"weights must be non-negative\". A negative weight is invalid even when\n# the weights sum to a non-zero value, so allocate must raise ValueError.\n@pytest.mark.parametrize(\"weights\", [[3, -1], [1, -1, 2], [-5, 10]])\ndef test_negative_weight_with_nonzero_sum_is_rejected(weights):\n    assert sum(weights) != 0  # guard: the sum-is-zero check must not be what rejects these\n    with pytest.raises(ValueError):\n        allocate(Money(1000, \"USD\"), weights)\n\n\ndef test_empty_weights_rejected():\n    with pytest.raises(ValueError):\n        allocate(Money(1000, \"USD\"), [])\n\n\n# NOTE: The current implementation violates the specification here. For a negative\n# total, floor division rounds toward negative infinity, so the remainder pushed onto\n# shares[0] is larger than one minor unit. Equal weights then differ by 2 minor units\n# (-332, -334, -334), which breaks rule 2 (\"equal weights differ by at most 1 minor\n# unit\") under rule 3 (\"negative amounts follow rules 1 and 2\"). The assertions below\n# are derived from the specification and are intentionally left as written.\ndef test_negative_total_equal_weights_differ_by_at_most_one_minor_unit():\n    shares = allocate(Money(-1000, \"USD\"), [1, 1, 1])\n    assert sum(s.minor for s in shares) == -1000\n    minors = [s.minor for s in shares]\n    assert max(minors) - min(minors) <= 1\n```",
+  "ttft_ms": 7347,
+  "type": "result",
+  "duration_ms": 9383,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1421,
+  "time_to_request_ms": 611,
+  "first_content_frame_ms": 1422,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

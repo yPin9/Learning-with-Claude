@@ -1,0 +1,17 @@
+# 一次性的凍結輸出（2026-12-10，cosign 3.1.6）。不放進 run.sh：每跑一次就會在公開的 Rekor 留下一筆刪不掉的紀錄。
+# 撰稿時的第一次嘗試：沒有 --signing-config、加了 -y，金鑰是當場產生的拋棄式金鑰，簽的是內容為 'hello' 的檔案。
+$ COSIGN_PASSWORD=... cosign sign-blob --key cosign.key --bundle a.bundle -y a.txt
+	The sigstore service, hosted by sigstore a Series of LF Projects, LLC, is provided pursuant to the Hosted Project Tools Terms of Use, ...
+	Note that if your submission includes personal data associated with this signed artifact, it will be part of an immutable record.
+...
+Using payload from: a.txt
+Signing artifact...
+Wrote bundle to file a.bundle
+
+$ python -c "...印出 bundle 的 verificationMaterial..."
+verificationMaterial keys: ['publicKey', 'timestampVerificationData', 'tlogEntries']
+tlogEntries: logIndex 4314357596 | kind hashedrekord 0.0.1 | integratedTime 1796840450
+rfc3161Timestamps: 1
+
+# 對照：run.sh 第 7 節用 offline-signing-config.json 離線簽的 bundle，網路開著時不加 --insecure-ignore-tlog 去驗，
+# 會得到「not enough verified log entries from transparency log: 0 < 1」——實際輸出見 online-gh-attestation.txt 的第 9b 節（ONLINE=1 bash run.sh 重現）。

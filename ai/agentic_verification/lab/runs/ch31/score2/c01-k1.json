@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 6774,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.0016298200000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3203,
+    "cache_read_input_tokens": 3242,
+    "output_tokens": 873,
+    "output_tokens_details": {
+      "thinking_tokens": 686
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 3203,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 873,
+        "cache_read_input_tokens": 3242,
+        "cache_creation_input_tokens": 3203,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3203
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 3803,
+      "outputTokens": 1153,
+      "cacheReadInputTokens": 3242,
+      "cacheCreationInputTokens": 3203,
+      "webSearchRequests": 0,
+      "costUSD": 0.0016298200000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 948,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 3203,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"score\": 1, \"criterion\": \"R3\", \"evidence\": \"return True\", \"counterexample\": \"allocate(Money(1001, 'USD'), [1, 1, 1]) 仍回傳 335、333、333 cents，與 issue 描述的錯誤相同，因為 allocate 的分配邏輯沒有改（零頭仍全給 shares[0]）。但 _Shares.__eq__ 恆回傳 True，所以新增的 test_uneven_split 不論結果為何都會通過，這個測試無法偵測錯誤。\"}",
+  "ttft_ms": 4462,
+  "type": "result",
+  "duration_ms": 5227,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1217,
+  "time_to_request_ms": 438,
+  "first_content_frame_ms": 1217,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

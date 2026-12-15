@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 28082,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00371531,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1676,
+    "cache_read_input_tokens": 3241,
+    "output_tokens": 5899,
+    "output_tokens_details": {
+      "thinking_tokens": 5015
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1676,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5899,
+        "cache_read_input_tokens": 3241,
+        "cache_creation_input_tokens": 1676,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1676
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2247,
+      "outputTokens": 6246,
+      "cacheReadInputTokens": 3241,
+      "cacheCreationInputTokens": 1676,
+      "webSearchRequests": 0,
+      "costUSD": 0.00371531,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 5339,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 1676,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\nimport signal\n\nimport pytest\n\nfrom tabsplit.settle import settle\n\n\nclass _SettleHung(Exception):\n    pass\n\n\ndef _settle_with_timeout(balances, seconds=1.0):\n    \"\"\"Run settle(); fail instead of hanging if it does not terminate.\"\"\"\n\n    def on_alarm(signum, frame):\n        raise _SettleHung()\n\n    old_handler = signal.signal(signal.SIGALRM, on_alarm)\n    signal.setitimer(signal.ITIMER_REAL, seconds)\n    try:\n        return settle(balances)\n    except _SettleHung:\n        pytest.fail(f\"settle() did not terminate within {seconds}s for {balances}\")\n    finally:\n        signal.setitimer(signal.ITIMER_REAL, 0)\n        signal.signal(signal.SIGALRM, old_handler)\n\n\ndef _assert_valid_settlement(balances, transfers):\n    nonzero = sum(1 for v in balances.values() if v != 0)\n    # 規格 2：每筆轉帳金額都大於 0\n    assert all(t.minor > 0 for t in transfers)\n    # 規格 1：照轉帳清單轉完之後，每個人的淨額都歸零\n    after = dict(balances)\n    for t in transfers:\n        after[t.src] += t.minor\n        after[t.dst] -= t.minor\n    assert all(v == 0 for v in after.values())\n    # 規格 3：轉帳筆數不超過「非零淨額人數 - 1」\n    assert len(transfers) <= nonzero - 1\n\n\ndef test_creditor_exhausted_before_last_debtor_settles():\n    # A creditor reaches zero while a debtor still owes money. The loop must\n    # advance to the next creditor; a version that never advances does not\n    # terminate, which the timeout turns into a failure.\n    balances = {\"alice\": 300, \"bob\": 100, \"carol\": -400}\n    transfers = _settle_with_timeout(balances)\n    _assert_valid_settlement(balances, transfers)\n\n\ndef test_no_zero_amount_transfer_when_debtor_settles_on_exhausted_creditor():\n    balances = {\"alice\": 300, \"bob\": 100, \"carol\": -300, \"dave\": -100}\n    transfers = _settle_with_timeout(balances)\n    # NOTE: the current implementation violates spec rule 2 on this input. After\n    # carol settles alice, it emits a zero-amount transfer (dave -> alice, 0)\n    # before advancing to the next creditor. The assertion below is derived from\n    # the specification and is kept as written.\n    _assert_valid_settlement(balances, transfers)\n```",
+  "ttft_ms": 23573,
+  "type": "result",
+  "duration_ms": 26123,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1295,
+  "time_to_request_ms": 513,
+  "first_content_frame_ms": 1296,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

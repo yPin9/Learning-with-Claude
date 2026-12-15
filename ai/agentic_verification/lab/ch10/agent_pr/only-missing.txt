@@ -1,0 +1,1 @@
+fastapi-money-helper==0.3.1

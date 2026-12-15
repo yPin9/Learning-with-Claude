@@ -1,0 +1,118 @@
+{
+  "duration_api_ms": 43525,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.13446599999999997,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3477,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 5314,
+    "output_tokens_details": {
+      "thinking_tokens": 3578
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 3477,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5314,
+        "cache_read_input_tokens": 649,
+        "cache_creation_input_tokens": 3477,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3477
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2222,
+      "outputTokens": 20,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.0002322,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-opus-5-5": {
+      "inputTokens": 2,
+      "outputTokens": 5314,
+      "cacheReadInputTokens": 649,
+      "cacheCreationInputTokens": 3477,
+      "webSearchRequests": 0,
+      "costUSD": 0.1342338,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 3578,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 3477,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The spec can be satisfied. I build `a` by cumulative rounding: `a[k] = c(k+1) - c(k)`, where `c(k) = (total * Sum(w[..k])) / Sum(w)`.\n\n- **Sum:** the shares telescope to `c(n) = total`.\n- **Quota:** each `a[k]` is the floor or ceiling of its exact share `total*w[k]/Sum(w)`, and exactly that value when the share is a whole number.\n- **Fair and ZeroGetsZero:** both follow from Quota.\n\nI have not run the verifier on this.\n\n```dafny\ninclude \"Spec.dfy\"\n\nlemma QuotaStep(S: int, X: int, d: int)\n  requires S > 0\n  ensures S*((X+d)/S - X/S) - S < d < S*((X+d)/S - X/S) + S\n{\n  var q1 := X / S;\n  var r1 := X % S;\n  var q2 := (X + d) / S;\n  var r2 := (X + d) % S;\n  assert X == S*q1 + r1;\n  assert X + d == S*q2 + r2;\n  assert 0 <= r1 < S && 0 <= r2 < S;\n  assert S*(q2 - q1) == S*q2 - S*q1;\n  assert d == S*(q2 - q1) + r2 - r1;\n}\n\nlemma DivMul(t: int, S: int)\n  requires S > 0\n  ensures (t*S)/S == t\n{\n  var q := (t*S)/S;\n  var r := (t*S)%S;\n  assert t*S == S*q + r && 0 <= r < S;\n  var d := t - q;\n  assert S*d == S*t - S*q;\n  assert S*d == r;\n  if d >= 1 {\n    assert S*d == S*(d-1) + S;\n    assert S*(d-1) >= 0;\n  }\n  if d <= -1 {\n    assert S*d == S*(d+1) - S;\n    assert S*(-(d+1)) >= 0;\n    assert S*(d+1) == -(S*(-(d+1)));\n  }\n}\n\nlemma FairPair(S: int, ai: int, aj: int, x: int)\n  requires S > 0\n  requires S*ai - S < x < S*aj + S\n  ensures ai - aj <= 1\n{\n  if ai - aj >= 2 {\n    var d := ai - aj;\n    assert S*ai == S*aj + S*d;\n    assert S*(d-2) >= 0;\n    assert S*d == S*(d-2) + 2*S;\n  }\n}\n\nlemma ZeroLemma(S: int, a: int)\n  requires S > 0\n  requires S*a - S < 0 < S*a + S\n  ensures a == 0\n{\n  if a >= 1 {\n    assert S*a == S*(a-1) + S;\n    assert S*(a-1) >= 0;\n  }\n  if a <= -1 {\n    assert S*a == S*(a+1) - S;\n    assert S*(-(a+1)) >= 0;\n    assert S*(a+1) == -(S*(-(a+1)));\n  }\n}\n\nmethod Allocate(total: int, w: seq<int>) returns (a: seq<int>)\n  requires Pre(total, w)\n  ensures Post(total, w, a)\n{\n  var S := Sum(w);\n  a := [];\n  var p := 0;\n  var prev := 0;\n  var i := 0;\n  assert w[..0] == [];\n  while i < |w|\n    invariant 0 <= i <= |w|\n    invariant |a| == i\n    invariant p == Sum(w[..i])\n    invariant prev == (total * p) / S\n    invariant Sum(a) == prev\n    invariant forall k :: 0 <= k < i ==> S*a[k] - S < total*w[k] < S*a[k] + S\n  {\n    var np := p + w[i];\n    var next := (total * np) / S;\n    QuotaStep(S, total*p, total*w[i]);\n    assert total*np == total*p + total*w[i];\n    var olda := a;\n    a := a + [next - prev];\n    assert a[..|a|-1] == olda;\n    assert a[|a|-1] == next - prev;\n    assert Sum(a) == Sum(olda) + (next - prev);\n    assert w[..i+1][..i] == w[..i];\n    assert Sum(w[..i+1]) == Sum(w[..i]) + w[i];\n    p := np;\n    prev := next;\n    i := i + 1;\n  }\n  assert w[..|w|] == w;\n  assert p == S;\n  DivMul(total, S);\n  assert total * S == total * S;\n  assert prev == total;\n  assert Sum(a) == total;\n\n  forall k | 0 <= k < |w| && w[k] == 0\n    ensures a[k] == 0\n  {\n    assert total * w[k] == 0;\n    ZeroLemma(S, a[k]);\n  }\n\n  forall i1, j1 | 0 <= i1 < |w| && 0 <= j1 < |w| && w[i1] == w[j1]\n    ensures a[i1] - a[j1] <= 1\n  {\n    FairPair(S, a[i1], a[j1], total*w[i1]);\n  }\n}\n```",
+  "ttft_ms": 31990,
+  "type": "result",
+  "duration_ms": 43388,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1319,
+  "time_to_request_ms": 545,
+  "first_content_frame_ms": 1319,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

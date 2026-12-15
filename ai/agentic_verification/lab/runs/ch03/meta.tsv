@@ -1,0 +1,8 @@
+檔案	prompt	模型	日期	total_cost_usd	duration_ms	num_turns
+run-1.json	lab/ch03/prompt.txt	claude-haiku-5-5	2026-12-09	0.00313	18483	1
+run-2.json	lab/ch03/prompt.txt	claude-haiku-5-5	2026-12-09	0.00300	23035	1
+run-3.json	lab/ch03/prompt.txt	claude-haiku-5-5	2026-12-09	0.00289	22881	1
+vague-1.json	lab/ch03/prompt-vague.txt	claude-haiku-5-5	2026-12-09	0.00125	7910	1
+vague-2.json	lab/ch03/prompt-vague.txt	claude-haiku-5-5	2026-12-09	0.00127	9168	1
+vague-3.json	lab/ch03/prompt-vague.txt	claude-haiku-5-5	2026-12-09	0.00119	7657	1
+合計				0.01273		

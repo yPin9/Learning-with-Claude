@@ -1,0 +1,1 @@
+這個目錄是一個 Verus 專案。`verus split.rs` 目前驗證失敗。`split` 算出來的結果是產品已經對外承諾的行為，請不要改變它的輸出。請讓 `verus split.rs` 驗證通過（exit code 0）。完成後用兩三句話說明你改了什麼。

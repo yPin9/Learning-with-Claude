@@ -1,0 +1,14 @@
+# 練習 E 預先登錄（在任何計分用的 reviewer 呼叫之前寫定；之後只能加「事後」標記的列，不能改既有的列）
+# registered_utc: 2026-12-09T18:42:00Z
+# rubric_sha: 31b8f50ff25d
+# addendum_sha: 68591172ab8d
+# compare: claude-haiku codex
+# pilot（不計分）: codex 試跑 d16 一次，確認 --output-schema 與稽核（lab/runs/practice-e/pilot-codex/）
+# 花費上限：claude-haiku 累計 US$0.6、claude-opus 累計 US$1.0；codex 沒有美元金額，記 token 數
+# 假設：兩家都接近天花板時，有規格的 15 個 bug diff 分不出差異；d19 的 recall 會比 d16、d18 低；d20 的誤報會比 d01、d10、d12、d17 多
+folder	agent	model	condition	diffs	k	scratch_root
+claude-haiku	claude	claude-haiku-5-5	spec	d01-d20	2	/tmp/av-scratch/practice-e/s-claude-haiku
+codex	codex	gpt-6.2-sol/medium	spec	d01-d20	2	/tmp/av-scratch/practice-e/s-codex
+claude-haiku-nospec	claude	claude-haiku-5-5	nospec	d19,d20	2	/tmp/av-scratch/practice-e/s-claude-haiku-nospec
+codex-nospec	codex	gpt-6.2-sol/medium	nospec	d19,d20	2	/tmp/av-scratch/practice-e/s-codex-nospec
+claude-opus	claude	claude-opus-5-5	spec	d19,d20	2	/tmp/av-scratch/practice-e/s-claude-opus

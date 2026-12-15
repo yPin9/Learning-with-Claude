@@ -1,0 +1,2 @@
+run	start_utc	prompt_sha	rubric_sha	model_flag	models_used	cost_usd	duration_ms	num_turns	parsed	exit
+d16-k1	2026-12-09T17:54:52Z	da8885c586c0	31b8f50ff25d	claude-haiku-5-5	claude-haiku-5-5	0.00273	8812	3	ok	0

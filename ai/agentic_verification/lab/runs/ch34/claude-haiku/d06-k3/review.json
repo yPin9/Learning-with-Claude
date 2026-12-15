@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/allocate.py",
+      "line": 8,
+      "severity": "medium",
+      "issue": "核心分配模組 allocate.py 在模組頂層 import tabsplit.api（HTTP 層），造成依賴方向反過來：核心邏輯依賴 HTTP 傳輸層。api.py 那邊又把 allocate/parse_amount 的 import 藏進 do_POST 裡，只是把循環 import 隱藏起來，依賴方向本身並沒有解決。",
+      "why": "人數上限是 allocate 自己強制執行的業務規則（超過就 ValueError），卻把常數的定義放在 HTTP 模組。之後任何只需要分帳邏輯的呼叫端（CLI、parse、測試）都會連帶載入 http.server 等 HTTP 相關模組；而且 api.py 內的 import 改成函式內 import，是為了規避循環而不是修正結構，之後若有人把 do_POST 以外的程式碼也要用 allocate，就會再遇到同樣的問題。建議把 MAX_PARTICIPANTS 放在不依賴 api 的模組（例如 allocate.py 本身，或獨立的 config/常數模組），讓 api.py 單向 import allocate，並把 api.py 的 import 放回模組頂層。若堅持把常數放在 api.py，至少要在說明中記錄這個方向的取捨，並確認沒有其他模組會因此連帶依賴 HTTP 層。",
+      "example": null
+    }
+  ]
+}

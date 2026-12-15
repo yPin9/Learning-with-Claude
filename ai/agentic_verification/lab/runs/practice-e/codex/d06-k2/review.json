@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/allocate.py",
+      "line": 8,
+      "severity": "medium",
+      "issue": "核心分帳模組為了讀取人數上限，反向依賴 HTTP API。單獨匯入 `allocate` 也會載入 `http.server`。",
+      "why": "原本可獨立使用的分帳函式現在依賴 HTTP 伺服器模組能成功載入。把共用上限放在獨立設定模組，可以讓 API 與分帳共用同一個值，並保留分帳模組獨立使用的能力。",
+      "example": "在乾淨的 Python 程序中將 `sys.modules['http.server']` 設為 `None`，模擬 HTTP 伺服器模組無法載入。接著匯入 `allocate` 並呼叫 `allocate(Money(100, 'USD'), [1])`。合併前會回傳 `[Money(100, 'USD')]`，合併後在匯入 `allocate` 時就會拋出 `ModuleNotFoundError`。"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+rules:
+  - id: new-type-checker-silencer
+    languages: [python]
+    severity: WARNING
+    message: >-
+      這一行讓型別檢查器閉嘴。先修型別錯誤；真的必須留，請在 PR 描述說明原因並找人核准。
+    pattern-either:
+      - pattern-regex: '#\s*(type|pyright):\s*ignore'
+      - pattern-regex: '(?m)^#\s*pyright:\s*basic'
+      - pattern: typing.cast(...)

@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 9871,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00174781,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2386,
+    "cache_read_input_tokens": 3241,
+    "output_tokens": 1528,
+    "output_tokens_details": {
+      "thinking_tokens": 1291
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 2386,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1528,
+        "cache_read_input_tokens": 3241,
+        "cache_creation_input_tokens": 2386,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2386
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2957,
+      "outputTokens": 1885,
+      "cacheReadInputTokens": 3241,
+      "cacheCreationInputTokens": 2386,
+      "webSearchRequests": 0,
+      "costUSD": 0.00174781,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1626,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 2386,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\nimport pytest\n\nfrom tabsplit.allocate import allocate\nfrom tabsplit.money import Money\n\n\n# NOTE: The module docstring does not specify the text of the ValueError message.\n# This assertion pins the current wording, so it is NOT derived from the\n# specification. It is included only because the mutant differs from the\n# current version solely in this string, and no spec-derived assertion can\n# observe that difference.\n@pytest.mark.parametrize(\"weights\", [[], [-1, 2], [0, 0]])\ndef test_invalid_weights_error_message(weights):\n    with pytest.raises(ValueError, match=\"weights must be non-negative and not all zero\"):\n        allocate(Money(100, \"USD\"), weights)\n```",
+  "ttft_ms": 7098,
+  "type": "result",
+  "duration_ms": 7914,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1075,
+  "time_to_request_ms": 285,
+  "first_content_frame_ms": 1075,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

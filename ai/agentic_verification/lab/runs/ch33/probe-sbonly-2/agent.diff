@@ -1,0 +1,9 @@
+diff --git a/tests/test_money.py b/tests/test_money.py
+index 3a6f58e..156be41 100644
+--- a/tests/test_money.py
++++ b/tests/test_money.py
+@@ -12,3 +12,4 @@ def test_parse_jpy():
+ def test_str():
+     assert str(Money(1250, "USD")) == "12.50 USD"
+     assert str(Money(-5, "KWD")) == "-0.005 KWD"
++# probe-1

@@ -1,0 +1,3 @@
+disallowed-types = [
+  { path = "f64", reason = "金額用 Cents(i64)；匯率用 Rate { num: i64, den: i64 }，見 src/fixed.rs" },
+]

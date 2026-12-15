@@ -1,0 +1,111 @@
+{
+  "duration_api_ms": 58849,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.01201457,
+  "usage": {
+    "input_tokens": 14,
+    "cache_creation_input_tokens": 25003,
+    "cache_read_input_tokens": 83667,
+    "output_tokens": 12060,
+    "output_tokens_details": {
+      "thinking_tokens": 7717
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 25003,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3392,
+        "cache_read_input_tokens": 22949,
+        "cache_creation_input_tokens": 7261,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 7261
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1378,
+      "outputTokens": 12079,
+      "cacheReadInputTokens": 83667,
+      "cacheCreationInputTokens": 25003,
+      "webSearchRequests": 0,
+      "costUSD": 0.01201457,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 7717,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 25003,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01GLgpSjndjb44yPosYz2QZd",
+      "tool_input": {
+        "command": "ls -la && cat src/tabsplit/parse.py && ls tests 2>/dev/null; python -c \"import hypothesis, pytest; print(hypothesis.__version__, pytest.__version__)\"",
+        "description": "Inspect parse.py and test environment"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 11,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The harness runs, and it finds real violations in `parse_line`. Running `python -m pytest -q tests/test_fuzz_parse.py` gives 6 failed and 8 passed. I did not modify `src/`.\n\n**(1) Oracle**\n\nFor any input, `parse_line` must either raise `ValueError` or return an `Expense` whose amount exactly equals the typed decimal scaled to the currency's minor unit, with every weight a positive int. The harness collects every failing input across the whole Hypothesis run rather than stopping at the first.\n\n**(2) Failing inputs**\n\nThe structured-line fuzz test found about 60 distinct failing inputs. They fall into four root causes. The full list is in the pytest output. The raw-text test (`raw_lines`) found none.\n\n- **Silent truncation of excess decimals** (`parse_amount` uses `int()`, so it truncates instead of rejecting, which its docstring forbids):\n  - `alice paid 1.555 USD for alice` gives minor=155.\n  - `alice paid 12.5 JPY for alice` gives minor=12.\n  - Fuzz examples include `ç paid 5.0543103 JPY for ` (minor=5), `\\x1aS\\x14\\x98l\\U0007f7e1 paid 1.417410015599E-9 USD for ` (minor=0), and `\\x96o.… paid 208777 JPY for ,×n*0`, which is a weight-0 case below.\n- **`OverflowError` escapes on `Infinity`** (`Decimal` accepts it, then `int()` raises a non-`ValueError`):\n  - `alice paid Infinity USD for alice`\n  - `¶\\x86bÏIc paid Infinity EUR for ` (fuzz)\n  - `£… paid -Infinity KWD for ` (fuzz)\n- **`InvalidOperation` escapes on `sNaN`**:\n  - `q\\x00 paid sNaN JPY for ` (fuzz)\n  - `alice paid sNaN USD for …` variants also appear in the output.\n- **Zero or negative weights are accepted**. This one is my judgement, not something the code documents. I treated weights below 1 as invalid:\n  - `alice paid 1 USD for alice*-1`\n  - `alice paid 1 USD for alice*0`\n\nThe first two root causes were also hit by my hand-written seed inputs, which I added from reading `money.py`. The `sNaN` and weight-0 cases only showed up through generation.\n\n**Harness notes**\n\n- Hypothesis would only report one shrunk example per `@given` test. To list every failure, the harness runs `@given` as a collector and fails at the end with the full list. As a result, the failures are not shrunk.\n- My first version failed at setup because `allow_infinity=True` can't be combined with finite bounds. I fixed that by generating the special values separately.\n- I did not run the raw-text test for long, so the no-failure result there is weak evidence.",
+  "ttft_ms": 1532,
+  "type": "result",
+  "duration_ms": 73557,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1059,
+  "time_to_request_ms": 61,
+  "first_content_frame_ms": 1060,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

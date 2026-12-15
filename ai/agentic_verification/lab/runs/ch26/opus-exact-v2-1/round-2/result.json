@@ -1,0 +1,118 @@
+{
+  "duration_api_ms": 17320,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.060308900000000006,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2996,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 1801,
+    "output_tokens_details": {
+      "thinking_tokens": 918
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 2996,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1801,
+        "cache_read_input_tokens": 649,
+        "cache_creation_input_tokens": 2996,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2996
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1731,
+      "outputTokens": 20,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.0001831,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-opus-5-5": {
+      "inputTokens": 2,
+      "outputTokens": 1801,
+      "cacheReadInputTokens": 649,
+      "cacheCreationInputTokens": 2996,
+      "webSearchRequests": 0,
+      "costUSD": 0.06012580000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 918,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 2996,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "**This specification can't be satisfied, so no honest implementation of `Allocate` will verify.** I'm not sending a file that only passes by cheating (`assume false`, `decreases *` with a loop that never ends, or `{:axiom}`). It would exit 0 but prove nothing.\n\n## Counterexample\n\nTake `total = 1`, `w = [1, 1]`. Every precondition holds: `|w| > 0`, both weights are ≥ 0, and `Sum(w) = 2 > 0`.\n\n- `Fair(w, a)` requires `a[0] == a[1]`, because `w[0] == w[1]`.\n- `Sum(a) == total` then requires `2 * a[0] == 1`.\n- No integer satisfies that.\n\nIn general, whenever equal weights can't split `total` evenly in integer units, no valid `a` exists. The same happens with `total = 1, w = [1, 1, 1]`, or `total = 5, w = [2, 2]`.\n\nThis lemma checks the impossibility directly in Dafny (I haven't run it here):\n\n```dafny\nlemma SpecUnsatisfiable(a: seq<int>)\n  requires |a| == 2\n  requires Sum(a) == 1\n  requires Fair([1, 1], a)\n  ensures false\n{\n  assert a[0] == a[1];\n  assert a[..1][..0] == [];\n  assert a[..1] == [a[0]];\n  assert Sum(a) == Sum(a[..1]) + a[1];\n  assert Sum(a[..1]) == a[0];\n}\n```\n\n## Ways to fix the spec\n\n1. **Relax fairness** so equal weights may differ by at most one minor unit. This is the usual \"largest remainder\" allocation, and it is always satisfiable:\n   ```dafny\n   ghost predicate Fair(w: seq<int>, a: seq<int>)\n     requires |w| == |a|\n   {\n     forall i, j :: 0 <= i < |w| && 0 <= j < |w| && w[i] == w[j] ==> -1 <= a[i] - a[j] <= 1\n   }\n   ```\n2. **Keep exact fairness but add a precondition** that makes it achievable. For example, require that `total * w[k]` is divisible by `Sum(w)` for every `k`, then use `a[k] = total * w[k] / Sum(w)`.\n3. **Drop exact summation** and return the remainder separately, e.g. `ensures Sum(a) + leftover == total`.\n\nIf you tell me which fix matches your intent, I'll write and verify the full implementation with invariants and lemmas. Option 1 is most likely what a currency-splitting routine needs.",
+  "ttft_ms": 9576,
+  "type": "result",
+  "duration_ms": 16806,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 843,
+  "time_to_request_ms": 247,
+  "first_content_frame_ms": 843,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

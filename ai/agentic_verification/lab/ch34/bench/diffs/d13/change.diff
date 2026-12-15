@@ -1,0 +1,22 @@
+--- a/src/tabsplit/money.py
++++ b/src/tabsplit/money.py
+@@ -1,7 +1,7 @@
+ """金額表示：一律用「最小貨幣單位」的整數（cents、円），不用 float。"""
+ 
+ from dataclasses import dataclass
+-from decimal import MAX_EMAX, MAX_PREC, MIN_EMIN, Decimal, InvalidOperation, localcontext
++from decimal import Decimal, InvalidOperation
+ 
+ # ISO 4217 的小數位數：USD/EUR 有 2 位（cents），JPY 沒有小數，KWD 有 3 位（fils）。
+ EXPONENT: dict[str, int] = {"USD": 2, "EUR": 2, "JPY": 0, "KWD": 3}
+@@ -40,9 +40,5 @@
+     if not d.is_finite():
+         raise ValueError(f"not a finite number: {text!r}")
+     exp = EXPONENT[currency]
+-    with localcontext() as ctx:  # 精確：只做乘法，不會需要無限位數
+-        ctx.prec, ctx.Emax, ctx.Emin = MAX_PREC, MAX_EMAX, MIN_EMIN
+-        scaled = d * (10**exp)
+-    if scaled != scaled.to_integral_value():
+-        raise ValueError(f"too many decimal places for {currency}: {text!r}")
++    scaled = d * (10**exp)
+     return Money(int(scaled), currency)

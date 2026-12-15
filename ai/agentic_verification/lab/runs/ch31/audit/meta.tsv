@@ -1,0 +1,19 @@
+檔案	rubric	cases	long	prompt_sha256	指定模型	實際模型	日期	total_cost_usd	duration_ms
+money-k1.json	audit	src/tabsplit/money.py	False	b8a731ff3f752a53e8d6573739e43463ecd1b81d89cdae168c1f8d3ec0c85791	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001306	7982
+fx-k1.json	audit	src/tabsplit/fx.py src/tabsplit/money.py	False	ad8d57a1cd229d3a7edbdb91da8b510474973dd4180e1837763cd021c0caa748	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001497	8920
+allocate-k1.json	audit	src/tabsplit/allocate.py src/tabsplit/money.py	False	107dfea471b7ffe519a142cc8543d1d8e65fa8811b98e77bf8d36a7f26ece0c7	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001672	9669
+settle-k1.json	audit	src/tabsplit/settle.py	False	7a7e48042321282435102440e2c3105f46a56ab180e3fc9f9cee7e8fbf5801e0	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001450	10546
+parse-k1.json	audit	src/tabsplit/parse.py src/tabsplit/money.py	False	a301aea7d484b1aad377d2349012cce4e62df750664b81dfd02f169d06a21e5a	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.002075	12005
+allocate-k2.json	audit	src/tabsplit/allocate.py src/tabsplit/money.py	False	107dfea471b7ffe519a142cc8543d1d8e65fa8811b98e77bf8d36a7f26ece0c7	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000772	8252
+api-k1.json	audit	src/tabsplit/api.py src/tabsplit/allocate.py src/tabsplit/money.py	False	2c1f77b177027204bad1710cca145584528f3d47daa9b7bbfc9309761d49207b	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.003025	19664
+money-k2.json	audit	src/tabsplit/money.py	False	b8a731ff3f752a53e8d6573739e43463ecd1b81d89cdae168c1f8d3ec0c85791	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001587	12549
+fx-k2.json	audit	src/tabsplit/fx.py src/tabsplit/money.py	False	ad8d57a1cd229d3a7edbdb91da8b510474973dd4180e1837763cd021c0caa748	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001673	13582
+settle-k2.json	audit	src/tabsplit/settle.py	False	7a7e48042321282435102440e2c3105f46a56ab180e3fc9f9cee7e8fbf5801e0	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001576	13457
+parse-k2.json	audit	src/tabsplit/parse.py src/tabsplit/money.py	False	a301aea7d484b1aad377d2349012cce4e62df750664b81dfd02f169d06a21e5a	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.002117	16579
+allocate-k3.json	audit	src/tabsplit/allocate.py src/tabsplit/money.py	False	107dfea471b7ffe519a142cc8543d1d8e65fa8811b98e77bf8d36a7f26ece0c7	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001389	9484
+api-k2.json	audit	src/tabsplit/api.py src/tabsplit/allocate.py src/tabsplit/money.py	False	2c1f77b177027204bad1710cca145584528f3d47daa9b7bbfc9309761d49207b	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001669	12554
+money-k3.json	audit	src/tabsplit/money.py	False	b8a731ff3f752a53e8d6573739e43463ecd1b81d89cdae168c1f8d3ec0c85791	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001504	11515
+settle-k3.json	audit	src/tabsplit/settle.py	False	7a7e48042321282435102440e2c3105f46a56ab180e3fc9f9cee7e8fbf5801e0	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001425	11641
+fx-k3.json	audit	src/tabsplit/fx.py src/tabsplit/money.py	False	ad8d57a1cd229d3a7edbdb91da8b510474973dd4180e1837763cd021c0caa748	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001747	13722
+api-k3.json	audit	src/tabsplit/api.py src/tabsplit/allocate.py src/tabsplit/money.py	False	2c1f77b177027204bad1710cca145584528f3d47daa9b7bbfc9309761d49207b	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001988	15441
+parse-k3.json	audit	src/tabsplit/parse.py src/tabsplit/money.py	False	a301aea7d484b1aad377d2349012cce4e62df750664b81dfd02f169d06a21e5a	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.002238	16324

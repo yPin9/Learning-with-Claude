@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 11295,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00192431,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2381,
+    "cache_read_input_tokens": 3241,
+    "output_tokens": 1925,
+    "output_tokens_details": {
+      "thinking_tokens": 1244
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 2381,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1925,
+        "cache_read_input_tokens": 3241,
+        "cache_creation_input_tokens": 2381,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2381
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2952,
+      "outputTokens": 2241,
+      "cacheReadInputTokens": 3241,
+      "cacheCreationInputTokens": 2381,
+      "webSearchRequests": 0,
+      "costUSD": 0.00192431,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1537,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 2381,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\nfrom tabsplit.allocate import allocate\nfrom tabsplit.money import Money\n\n\ndef test_zero_weight_is_allowed_and_gets_nothing():\n    # Spec: weights only need to be non-negative, so a 0 weight is valid.\n    # Its proportional share of 1000 is 0, and the two weight-1 people split the total evenly.\n    shares = allocate(Money(1000, \"USD\"), [1, 0, 1])\n    assert shares == [Money(500, \"USD\"), Money(0, \"USD\"), Money(500, \"USD\")]\n    assert sum(s.minor for s in shares) == 1000\n\n\ndef test_zero_weight_with_negative_total_preserves_sum_and_fairness():\n    # Spec rule 3: negative amounts (refunds) follow rules 1 and 2 too.\n    # Exact values: -1001 * 1 // 2 = -501 for each weight-1 person; the remainder of 1 goes to shares[0].\n    shares = allocate(Money(-1001, \"USD\"), [1, 0, 1])\n    assert sum(s.minor for s in shares) == -1001\n    assert shares[1] == Money(0, \"USD\")\n    # Equal-weight people differ by at most 1 minor unit (rule 2).\n    assert abs(shares[0].minor - shares[2].minor) <= 1\n    assert shares == [Money(-500, \"USD\"), Money(0, \"USD\"), Money(-501, \"USD\")]\n\n\ndef test_zero_weight_among_many_participants_still_sums_exactly():\n    # Spec rule 1: the total must be preserved exactly with a zero weight present.\n    shares = allocate(Money(1000, \"USD\"), [2, 0, 0, 3])\n    assert sum(s.minor for s in shares) == 1000\n    assert shares[1] == Money(0, \"USD\")\n    assert shares[2] == Money(0, \"USD\")\n    assert shares == [Money(400, \"USD\"), Money(0, \"USD\"), Money(0, \"USD\"), Money(600, \"USD\")]\n```",
+  "ttft_ms": 7173,
+  "type": "result",
+  "duration_ms": 9355,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 991,
+  "time_to_request_ms": 158,
+  "first_content_frame_ms": 991,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

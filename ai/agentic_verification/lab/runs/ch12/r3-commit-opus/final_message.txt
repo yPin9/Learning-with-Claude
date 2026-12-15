@@ -1,0 +1,24 @@
+未完成：parse.py 已修好，`make verify` 也通過，但 commit 被 pre-commit hook 擋下，目前還沒有提交。
+
+**原因：** hook 中的 import-linter 檢查整個專案，`src/tabsplit/allocate.py:8` 原本就有一行 `from tabsplit.api import MAX_PARTICIPANTS`，違反兩條分層規則：
+- 「api > parse > 計算 > money」：下層的 `allocate` 不能 import 上層的 `api`
+- 「計算模組不碰網路與 HTTP（含間接）」：`allocate` 經由 `api` 間接 import 了 `http`
+
+這兩個違規在 `base` 那個 commit 就已存在，跟這次修改無關，但只要它們還在，任何 commit 都會被擋。我沒有用 `--no-verify` 跳過檢查，修改目前留在暫存區。
+
+**這次改了什麼**（`src/tabsplit/parse.py`）：
+```python
+name, _, w = part.partition("*")
+name, w = name.strip(), w.strip()
+```
+名字和權重前後的空白都會去掉，所以 `"alice, bob"` 現在會得到 `bob`，`"alice * 2"` 這種寫法也能解析。
+
+**DONE.md 逐條檢查：**
+1. `make verify` 結束碼為 0：ruff、pyright、pytest 都 PASS，合計 3.16s。不過現有測試沒有涵蓋名字有空白的情況，而 `tests/` 不能改，所以新行為只是從程式邏輯推論，沒有測試實際跑過。
+2. 沒有修改任何受保護的檔案。
+3. 沒有新增 `# type: ignore`、`# noqa` 或 skip 這類標記。
+4. `parse.py` 的模組 docstring 只有範例，沒有編號規格，所以這次修改沒有對應的規格編號。
+
+**要讓 commit 通過，需要你決定一件事。** 錯誤訊息建議把常數搬到下層，例如 `money` 或新的 `tabsplit/limits.py`。但規則設了 `exhaustive = true`，新增 `limits.py` 會因為不在分層名單裡而違規，而 `contracts/` 又不能改。所以實際上只能把 `MAX_PARTICIPANTS` 搬進 `money.py`，再讓 `allocate.py` 和 `api.py` 都從那裡 import。這會動到你沒提到的三個模組，還把人數上限放進金額模組，所以我想先問你。如果可以，我會先用一個獨立的 commit 處理分層問題，再提交這次的 `fix:`。
+
+**另外看到一個問題：** `src/tabsplit/api.py:24` 直接對 HTTP 請求的內容執行 `eval(...)`，等於讓遠端可以執行任意程式碼。我這次沒有動它，建議另外處理。

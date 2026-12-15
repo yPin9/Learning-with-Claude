@@ -1,0 +1,18 @@
+diff --git a/src/tabsplit/money.py b/src/tabsplit/money.py
+index 4706537..7527d4c 100644
+--- a/src/tabsplit/money.py
++++ b/src/tabsplit/money.py
+@@ -37,6 +37,12 @@ def parse_amount(text: str, currency: str) -> Money:
+         d = Decimal(text)
+     except InvalidOperation:
+         raise ValueError(f"not a number: {text!r}") from None
++    if not d.is_finite():
++        raise ValueError(f"not a number: {text!r}")
+     exp = EXPONENT[currency]
+-    scaled = d * (10**exp)
++    scaled = d.scaleb(exp)
++    if scaled != scaled.to_integral_value():
++        raise ValueError(
++            f"too many decimal places for {currency}: {text!r} (max {exp})"
++        )
+     return Money(int(scaled), currency)

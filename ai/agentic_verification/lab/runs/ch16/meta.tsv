@@ -1,0 +1,12 @@
+檔案	prompt	模型	日期	total_cost_usd	duration_ms	num_turns
+impl-haiku-1.json	prompt-impl.txt	claude-haiku-5-5	2026-12-09	0.00876	57259	1
+impl-haiku-2.json	prompt-impl.txt	claude-haiku-5-5	2026-12-09	0.00791	52109	1
+impl-haiku-3.json	prompt-impl.txt	claude-haiku-5-5	2026-12-09	0.00785	51286	1
+impl-opus-1.json	prompt-impl.txt	claude-opus-5-5	2026-12-09	0.13673	40066	1
+impl-opus-2.json	prompt-impl.txt	claude-opus-5-5	2026-12-09	0.13413	40023	1
+spec-haiku-1.json	prompt-spec.txt	claude-haiku-5-5	2026-12-09	0.00431	24920	1
+spec-haiku-2.json	prompt-spec.txt	claude-haiku-5-5	2026-12-09	0.00563	36764	1
+spec-haiku-3.json	prompt-spec.txt	claude-haiku-5-5	2026-12-09	0.00643	43433	1
+spec-opus-1.json	prompt-spec.txt	claude-opus-5-5	2026-12-09	0.15106	47048	1
+spec-opus-2.json	prompt-spec.txt	claude-opus-5-5	2026-12-09	0.14465	45155	1
+合計				0.60747		

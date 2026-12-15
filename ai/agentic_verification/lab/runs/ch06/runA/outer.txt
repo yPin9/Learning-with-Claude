@@ -1,0 +1,11 @@
+== outer 1/3：diff 規則（HEAD~1..HEAD）
+  changed: src/tabsplit/allocate.py
+  [outer] diff 規則 PASS
+== outer 2/3：可信的 verify.sh
+[verify] L1     ruff     PASS  0.010s
+[verify] L1     pyright  PASS  0.782s
+[verify] L2     pytest   PASS  0.230s
+[verify] 結果：PASS；合計 1.02s
+== outer 3/3：保留題
+10 passed in 0.06s
+[outer] 裁決：PASS

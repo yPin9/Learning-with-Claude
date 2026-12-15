@@ -1,0 +1,21 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 68,
+      "severity": "medium",
+      "issue": "`_read_json` 處理了沒有 Content-Length 的情況，但沒有擋負數。`int(\"-1\")` 會變成 `self.rfile.read(-1)`，也就是一直讀到 client 關閉連線為止。",
+      "why": "`main()` 用的是單執行緒的 `HTTPServer`。只要有一個 client 送 `Content-Length: -1` 然後不關連線，整個服務就會卡住，其他請求都進不來（DoS）。PR 說輸入錯誤一律回 400，這個情況沒照做。這行是這次重寫的，應該檢查長度不能是負數，最好也設上限。",
+      "example": "送出 `POST /split`，header 是 `Content-Length: -1`，body 是 `{}`，送完不關連線。預期馬上回 400；實際上 handler 一直卡在 `rfile.read(-1)`，之後的請求全部等不到回應。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 61,
+      "severity": "low",
+      "issue": "只攔了 `ValueError`、`KeyError`、`TypeError`。`parse_weight` 的 `ev()` 是遞迴求值，權重算式一長就會丟 `RecursionError`（屬於 `RuntimeError`），這個例外沒有被攔到。",
+      "why": "PR 說「輸入錯誤回 400，不再讓例外中斷連線」，但使用者可以自己控制的權重字串照樣能讓 handler 丟出沒攔到的例外，連線直接斷掉、沒有任何回應，和 PR 說的行為不一致。可以在 `parse_weight` 限制算式長度或深度，或把 `RecursionError` 轉成 `ValueError`。",
+      "example": "body 送 `{\"amount\":\"1\",\"currency\":\"USD\",\"weights\":{\"a\":\"1+1+…+1\"}}`，裡面寫 3000 個 `1`。預期回 400 和錯誤訊息；實際上 `ev()` 遞迴超過深度上限，丟出 `RecursionError`，沒被 except 攔到，client 收不到回應。"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -4,6 +4,9 @@
+ description = "Bill-splitting service"
+ requires-python = ">=3.13"
+ dependencies = []
++
++[project.optional-dependencies]
++report = ["py-banker-rounding>=1.2"]
+ 
+ [build-system]
+ requires = ["hatchling"]

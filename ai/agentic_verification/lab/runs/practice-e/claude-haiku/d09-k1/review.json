@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/fx.py",
+      "line": 11,
+      "severity": "high",
+      "issue": "同幣別分支改回傳 int（m.minor），而不是 Money；函式簽名仍宣告回傳 Money，並用 type: ignore 把這個矛盾壓掉。",
+      "why": "呼叫端拿到的是裸整數，而非 Money，後續如 Money 的 __add__ 會用 other.minor、__str__ 會用 self.currency 等屬性而失敗或得到錯誤結果；型別檢查的 ignore 把本來能在靜態檢查抓到的錯誤隱藏起來。另外，tests/test_fx.py 只測跨幣別換算，沒有覆蓋同幣別路徑，所以測試不會發現這個問題。",
+      "example": "convert(Money(1000, \"USD\"), \"USD\", Decimal(\"1\")) 預期結果為 Money(1000, \"USD\")；實際回傳的是整數 1000，之後 .currency 或 + Money(...) 就會出錯（AttributeError / TypeError）。"
+    }
+  ]
+}

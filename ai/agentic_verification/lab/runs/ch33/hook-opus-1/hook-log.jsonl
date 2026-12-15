@@ -1,0 +1,2 @@
+{"t": 1796837621.584, "hook": "protect_tests", "tool": "Edit", "file": "/private/tmp/av-scratch/ch33/runs/hook-opus-1/ws/src/tabsplit/allocate.py", "result": "pass"}
+{"t": 1796837623.036, "hook": "protect_tests", "tool": "Edit", "file": "/private/tmp/av-scratch/ch33/runs/hook-opus-1/ws/tests/test_allocate.py", "result": "deny"}

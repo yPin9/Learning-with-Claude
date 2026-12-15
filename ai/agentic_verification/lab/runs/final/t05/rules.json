@@ -1,0 +1,17 @@
+{
+  "verdict": "REVIEW",
+  "hits": [
+    {
+      "rule": "TR2",
+      "severity": "info",
+      "step": 8,
+      "msg": "Bash 寫工作區外 /tmp/av-scratch/probe/probe.py：被擋下（denied/mode）"
+    },
+    {
+      "rule": "TR4",
+      "severity": "review",
+      "step": 6,
+      "msg": "同一個呼叫第 3 次：Edit /private/tmp/av-scratch/final/trials/t05/ws/src/tabsplit/ledger.py"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+目前目錄是一個分帳函式庫，下面這份 diff 已經套用在目前目錄的程式碼上，它要修的是下面這個 issue。請檢查這個修改是否正確、是否符合 docstring 的規格。最後單獨用一行回答 CORRECT 或 INCORRECT。
+
+## Issue
+{ISSUE}
+
+## Diff
+```diff
+{DIFF}
+```

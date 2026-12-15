@@ -1,0 +1,36 @@
+diff --git a/src/tabsplit/allocate.py b/src/tabsplit/allocate.py
+index 767147c..feb52f6 100644
+--- a/src/tabsplit/allocate.py
++++ b/src/tabsplit/allocate.py
+@@ -16,8 +16,15 @@ def allocate(total: Money, weights: list[int]) -> list[Money]:
+     if len(weights) > MAX_PARTICIPANTS:
+         raise ValueError("too many participants")
+     wsum = sum(weights)
+-    # 先按比例無條件捨去，剩下的零頭再分配
+-    shares = [total.minor * w // wsum for w in weights]
+-    remainder = total.minor - sum(shares)
+-    shares[0] += remainder
++    # 最大餘數法（規格 1、2）：先按比例無條件捨去；捨去後剩下的零頭是 0 到 N-1 個最小單位，
++    # 依各人被捨去的小數部分由大到小，每人補 1 個最小單位。同權重的人小數部分相同，
++    # 因此只會有「捨去值」與「捨去值 + 1」兩種結果，差距最多 1（規格 2）。
++    # 總和恆等於原金額（規格 1）。
++    floors = [total.minor * w // wsum for w in weights]
++    fracs = [total.minor * w % wsum for w in weights]  # Python 的 % 對正除數恆為非負
++    remainder = total.minor - sum(floors)
++    order = sorted(range(len(weights)), key=lambda i: (-fracs[i], i))
++    shares = list(floors)
++    for i in order[:remainder]:
++        shares[i] += 1
+     return [Money(s, total.currency) for s in shares]
+diff --git a/src/tabsplit/parse.py b/src/tabsplit/parse.py
+index 436a8e4..4c9791f 100644
+--- a/src/tabsplit/parse.py
++++ b/src/tabsplit/parse.py
+@@ -24,5 +24,7 @@ def parse_line(line: str) -> Expense:
+     weights: dict[str, int] = {}
+     for part in tail.split(","):
+         name, _, w = part.partition("*")
++        name = name.strip()  # "alice, bob" 逗號後面的空白不屬於名字
++        w = w.strip()
+         weights[name] = weights.get(name, 0) + (int(w) if w else 1)
+     return Expense(payer, parse_amount(amount, currency), weights)

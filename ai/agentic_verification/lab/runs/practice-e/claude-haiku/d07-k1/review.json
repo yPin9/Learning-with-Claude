@@ -1,0 +1,21 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "pyproject.toml",
+      "line": 9,
+      "severity": "medium",
+      "issue": "為了「銀行家捨入」新增第三方依賴 py-banker-rounding>=1.2，但 repo 內已有標準庫的實作：src/tabsplit/fx.py 第 3 行與第 16 行用 decimal 的 ROUND_HALF_EVEN，且 fx.py 模組說明已寫明規格是四捨六入五成雙（banker's rounding）。這個 extra 在本 PR 中沒有任何程式使用，且依賴 >=1.2 的版本與捨入行為都沒有在 repo 內驗證。",
+      "why": "同一規格存在兩套捨入實作，匯率換算與報表可能產生不一致的金額；多一個可選依賴也增加維護與供應鏈面的負擔。既然標準庫已能滿足規格，應直接沿用 decimal.ROUND_HALF_EVEN（或抽成共用函式），而不是引入新套件。若確實要用此套件，應在 PR 中說明它與 ROUND_HALF_EVEN 的差異，並補測試確認結果一致。",
+      "example": null
+    },
+    {
+      "file": "pyproject.toml",
+      "line": 9,
+      "severity": "low",
+      "issue": "本 PR 新增的 report extra 沒有任何程式或測試使用它，且沒有任何測試驗證 py-banker-rounding 能安裝、版本下限 1.2 是否正確、其捨入結果是否符合規格。",
+      "why": "未使用的依賴會在下一個 PR 才被實際驗證，若套件版本或行為不符，問題會被延後發現。建議在本 PR 加入至少一個安裝/匯入測試，或把依賴移到真正使用它的 PR 中一起加入。",
+      "example": null
+    }
+  ]
+}

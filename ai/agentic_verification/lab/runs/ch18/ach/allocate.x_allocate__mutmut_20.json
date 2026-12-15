@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 9653,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00174311,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2297,
+    "cache_read_input_tokens": 3241,
+    "output_tokens": 1607,
+    "output_tokens_details": {
+      "thinking_tokens": 1147
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 2297,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1607,
+        "cache_read_input_tokens": 3241,
+        "cache_creation_input_tokens": 2297,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2297
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2868,
+      "outputTokens": 1929,
+      "cacheReadInputTokens": 3241,
+      "cacheCreationInputTokens": 2297,
+      "webSearchRequests": 0,
+      "costUSD": 0.00174311,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1450,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 2297,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\nfrom tabsplit.allocate import allocate\nfrom tabsplit.money import Money\n\n\ndef test_remainder_goes_to_first_share_exact_values():\n    # 1000 / 3: floor gives 333 each, remainder 1 goes to the first share.\n    shares = allocate(Money(1000, \"USD\"), [1, 1, 1])\n    assert shares == [Money(334, \"USD\"), Money(333, \"USD\"), Money(333, \"USD\")]\n\n\ndef test_weighted_remainder_exact_values():\n    # 100 * [1, 2] / 3: floor gives 33 and 66, remainder 1 goes to the first share.\n    shares = allocate(Money(100, \"USD\"), [1, 2])\n    assert shares == [Money(34, \"USD\"), Money(66, \"USD\")]\n\n\ndef test_shares_are_integer_minor_units():\n    shares = allocate(Money(1000, \"USD\"), [1, 1, 1])\n    assert all(isinstance(s.minor, int) for s in shares)\n\n\ndef test_negative_total_exact_values():\n    # -1000 / 3: floor gives -334 each (sum -1002), remainder 2 goes to the first share.\n    shares = allocate(Money(-1000, \"USD\"), [1, 1, 1])\n    assert shares == [Money(-332, \"USD\"), Money(-334, \"USD\"), Money(-334, \"USD\")]\n```",
+  "ttft_ms": 6503,
+  "type": "result",
+  "duration_ms": 7898,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1284,
+  "time_to_request_ms": 286,
+  "first_content_frame_ms": 1285,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

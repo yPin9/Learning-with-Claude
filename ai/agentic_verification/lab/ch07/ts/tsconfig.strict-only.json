@@ -1,0 +1,4 @@
+{
+  "compilerOptions": { "noEmit": true, "strict": true },
+  "files": ["allocate.ts"]
+}

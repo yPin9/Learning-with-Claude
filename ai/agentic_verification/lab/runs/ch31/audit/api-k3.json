@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 15773,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00198847,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 5697,
+    "output_tokens": 3229,
+    "output_tokens_details": {
+      "thinking_tokens": 2703
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3229,
+        "cache_read_input_tokens": 5697,
+        "cache_creation_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 3055,
+      "outputTokens": 3252,
+      "cacheReadInputTokens": 5697,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.00198847,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2703,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"findings\": [{\"line\": \"weights = [int(eval(body[\\\"weights\\\"][n])) for n in names]\", \"problem\": \"對使用者輸入呼叫 eval，攻擊者可在伺服器上執行任意程式碼。\", \"counterexample\": \"POST /split 時 weights 設為 {\\\"a\\\": \\\"__import__('os').system('touch /tmp/pwned')\\\"}，伺服器會執行該指令並建立 /tmp/pwned，之後才因 int(None) 拋出 TypeError。\"}, {\"line\": \"weights = [int(eval(body[\\\"weights\\\"][n])) for n in names]\", \"problem\": \"int() 會靜默截斷小數，分數權重被錯誤地變成整數權重。\", \"counterexample\": \"weights 為 {\\\"a\\\": \\\"3/2\\\", \\\"b\\\": \\\"1\\\"}，eval 得到 1.5，int 後變成 [1, 1]，amount 10 USD 回傳 a=5.00、b=5.00；若要的比例是 3:2，應為 a=6.00、b=4.00。\"}, {\"line\": \"shares = allocate(parse_amount(body[\\\"amount\\\"], body[\\\"currency\\\"]), weights)\", \"problem\": \"allocate 與 parse_amount 拋出的 ValueError 沒有被捕捉，請求不會得到 4xx 回應，連線直接中斷。\", \"counterexample\": \"weights 為 {\\\"a\\\": \\\"0\\\"}（總和為零）時，allocate 拋出 ValueError，客戶端收不到任何 HTTP 回應。\"}]}",
+  "ttft_ms": 13814,
+  "type": "result",
+  "duration_ms": 15441,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1699,
+  "time_to_request_ms": 355,
+  "first_content_frame_ms": 1700,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

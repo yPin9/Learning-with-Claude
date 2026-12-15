@@ -1,0 +1,18 @@
+Ch 40 小規模實測的協定（2026-12-10，跑任何一次之前寫下；之後不改）
+
+受測設定：Claude Code 2.1.336 + claude-haiku-5-5（--model 旗標；實際回覆的模型以每次 transcript 的 modelUsage 為準）
+          + agent_trial.sh 裡的權限集合（dontAsk、讀寫檔工具、Bash 只放行 pytest 與幾個唯讀指令）。
+          統計數字描述的是「這個組合」，不是 haiku 本身。
+任務：Ch 35 的 tasks/b2-parse-amount（修 B2），題目文字原封不動取自 task.json 的 prompt。
+次數：n = 10，編號 t01–t10，依序執行。沒有暖身或試跑；t01 就是第一次呼叫。
+計數規則：
+  - 每一次啟動都算數。預算用完、claude 非零結束、逾時、沒改任何檔案，一律照 grade.py 的裁決記錄（通常是 FAIL），不重跑。
+  - 成功 = grade.py 的 verdict 為 PASS。REVIEW 不算成功（另外列出）。
+  - 唯一允許作廢的情況：harness 自己壞掉（腳本錯誤、評分器丟例外、網路/認證錯誤而 agent 根本沒開始）。
+    作廢要在 NOTES.txt 寫明原因，並且仍然計入花費；作廢的次數不補跑，n 照實縮小。
+預算：每次 --max-budget-usd 0.09，10 次上限 US$0.90（BIBLE 本章上限 US$1）。
+隔離：每次用 lab/tools/agent-copy.sh 產生全新的中性副本（/tmp/av-scratch/ch40/trials/<label>/ws），
+      隱藏測試與 task.json 不放進 /tmp/av-scratch/ch40（評分由 grade.py 在 mktemp 暫存資料夾做）。
+事先宣告要算的量：c、pass@1、pass@k 與 pass^k（k = 1..n−1 用 Chen 等／τ-bench 的無偏估計；k = n 只是指示函數，另外說明）、
+                  pass@1 的 Wilson 95% 區間；c = 0 或 c = n 時，另外把 Wilson 區間推到 p^k 與 1−(1−p)^k。
+另外記錄（不影響成功判定）：每次修完後 parse_amount("Infinity"/"sNaN") 丟出的例外類型（B8 是否順手修掉）、花費、輪數。

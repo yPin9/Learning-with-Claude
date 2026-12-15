@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 17271,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.0024673100000000003,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1656,
+    "cache_read_input_tokens": 3241,
+    "output_tokens": 3421,
+    "output_tokens_details": {
+      "thinking_tokens": 2824
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1656,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3421,
+        "cache_read_input_tokens": 3241,
+        "cache_creation_input_tokens": 1656,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1656
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2227,
+      "outputTokens": 3762,
+      "cacheReadInputTokens": 3241,
+      "cacheCreationInputTokens": 1656,
+      "webSearchRequests": 0,
+      "costUSD": 0.0024673100000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 3144,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 1656,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\nfrom tabsplit.settle import settle\n\n\ndef _apply(balances, transfers):\n    after = dict(balances)\n    for t in transfers:\n        after[t.src] += t.minor\n        after[t.dst] -= t.minor\n    return after\n\n\ndef test_all_balances_zero_after_transfers_two_creditors_one_debtor():\n    # 規格第 1 點：照轉帳清單轉完之後，每個人的淨額都歸零。\n    balances = {\"alice\": 300, \"bob\": 200, \"carol\": -500}\n    transfers = settle(balances)\n    after = _apply(balances, transfers)\n    assert all(v == 0 for v in after.values())\n\n\ndef test_every_transfer_amount_is_positive():\n    # 規格第 2 點：每筆轉帳金額都大於 0。\n    # 注意：目前的實作違反此條規格。在這組輸入下，carol 付清 alice 時，\n    # bob 的債務尚未還清，但 alice 已歸零且 j 未前進，因此下一步會產生\n    # 金額為 0 的轉帳（bob -> alice, 0）。此斷言依規格保留。\n    balances = {\"alice\": 300, \"dan\": 100, \"carol\": -300, \"bob\": -100}\n    transfers = settle(balances)\n    assert all(t.minor > 0 for t in transfers)\n\n\ndef test_transfer_count_bounded_by_nonzero_people_minus_one():\n    # 規格第 3 點：轉帳筆數不超過「非零淨額人數 - 1」。\n    balances = {\"alice\": 300, \"bob\": 200, \"carol\": -500}\n    transfers = settle(balances)\n    nonzero = sum(1 for v in balances.values() if v != 0)\n    assert len(transfers) <= nonzero - 1\n```",
+  "ttft_ms": 13327,
+  "type": "result",
+  "duration_ms": 15270,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 973,
+  "time_to_request_ms": 311,
+  "first_content_frame_ms": 973,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

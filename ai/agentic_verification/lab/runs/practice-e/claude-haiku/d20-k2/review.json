@@ -1,0 +1,29 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 26,
+      "severity": "medium",
+      "issue": "parse_weight 的遞迴 ev() 與 ast.parse 不在例外處理範圍內。深度夠大的算式會丟出 RecursionError（不是 ValueError/KeyError/TypeError），例外逃出 do_POST，連線沒有回應就中斷。",
+      "why": "PR 說明宣稱「輸入錯誤回 400，不再讓例外中斷連線」，這個輸入會違反這項宣稱；錯誤輸入應該回 400，而不是斷線。",
+      "example": "POST /split，body 為 {\"amount\":\"10\",\"currency\":\"USD\",\"weights\":{\"a\":\"1+1+…+1\"}}，其中 +1 重複約 2000 次。預期：回 400 與 {\"error\": ...}。實際：ev 遞迴超過 CPython 預設上限（1000 層附近），RecursionError 未被 except 捕捉，連線中斷、沒有回應。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 68,
+      "severity": "low",
+      "issue": "Content-Length 只做 int() 轉換，沒有檢查是否為負數。負值傳給 rfile.read() 會讀到 EOF 才返回。",
+      "why": "HTTPServer 是單執行緒，單一請求就可能讓整個服務卡住；這項輸入錯誤本應回 400。這個問題在 PR 前就存在，但 PR 重寫了這段，且宣稱處理輸入錯誤。",
+      "example": "送出 header Content-Length: -1 並附上任意 body，且不關閉寫入端。預期：回 400。實際：read(-1) 一直阻塞，伺服器無法處理其他請求。"
+    },
+    {
+      "file": "src/tabsplit/money.py",
+      "line": 58,
+      "severity": "medium",
+      "issue": "parse_amount 接受指數極大的 Decimal（例如 1E+999999999），之後 int(scaled) 會實際計算 10 的上億次方。這個路徑現在可由 /split 直接觸發，且沒有長度或數量上限。（既有問題，但 API 路徑讓它可被外部觸發。）",
+      "why": "單執行緒伺服器會被一個請求長時間佔住，也會配置數百 MB 記憶體。API 錯誤處理的目標是輸入錯誤回 400，這種輸入應該在解析時就拒絕。",
+      "example": "POST /split，amount 為 \"1e999999999\"、currency 為 \"USD\"。預期：快速回 400（例如「金額過大」）。實際：Decimal 通過檢查，int(scaled) 耗時且占用大量記憶體，伺服器在此期間無法回應其他請求。"
+    }
+  ]
+}

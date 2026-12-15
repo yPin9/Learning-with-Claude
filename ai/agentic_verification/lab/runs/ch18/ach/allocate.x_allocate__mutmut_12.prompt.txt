@@ -1,0 +1,117 @@
+You are improving the unit tests of a small Python package. Below are a module under test, its existing pytest file, and a mutant: a copy of the module with one line changed. The existing tests pass on both versions, so they do not catch this change.
+
+Write a new pytest test file containing tests that pass on the current version of the module but fail on the mutant version.
+
+Rules:
+- Reply with exactly one ```python code block containing the complete test file, and nothing else.
+- Import the code under test from the package (for example `from tabsplit.allocate import ...`).
+- If you are confident that no test can tell the two versions apart, reply instead with the single word EQUIVALENT on the first line, followed by one sentence explaining why.
+
+### src/tabsplit/allocate.py (current version)
+```python
+"""把一筆金額依權重分給 N 個人。規格：
+
+1. 分出去的總和必須剛好等於原金額（一分錢都不能多、不能少）。
+2. 權重相同的人，拿到的金額最多差 1 個最小單位。
+3. 金額可以是負的（退款），規則 1、2 一樣成立。
+"""
+
+from tabsplit.api import MAX_PARTICIPANTS
+from tabsplit.money import Money
+
+
+def allocate(total: Money, weights: list[int]) -> list[Money]:
+    if not weights or any(w < 0 for w in weights) or sum(weights) == 0:
+        raise ValueError("weights must be non-negative and not all zero")
+    if len(weights) > MAX_PARTICIPANTS:
+        raise ValueError("too many participants")
+    wsum = sum(weights)
+    # 先按比例無條件捨去，剩下的零頭再分配
+    shares = [total.minor * w // wsum for w in weights]
+    remainder = total.minor - sum(shares)
+    shares[0] += remainder
+    return [Money(s, total.currency) for s in shares]
+```
+
+### src/tabsplit/money.py (used by allocate)
+```python
+"""金額表示：一律用「最小貨幣單位」的整數（cents、円），不用 float。"""
+
+from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
+
+# ISO 4217 的小數位數：USD/EUR 有 2 位（cents），JPY 沒有小數，KWD 有 3 位（fils）。
+EXPONENT: dict[str, int] = {"USD": 2, "EUR": 2, "JPY": 0, "KWD": 3}
+
+
+@dataclass(frozen=True)
+class Money:
+    minor: int  # 以最小單位計的整數，例如 USD 12.50 -> 1250
+    currency: str
+
+    def __post_init__(self) -> None:
+        if self.currency not in EXPONENT:
+            raise ValueError(f"unknown currency: {self.currency}")
+
+    def __add__(self, other: "Money") -> "Money":
+        if other.currency != self.currency:
+            raise ValueError("currency mismatch")
+        return Money(self.minor + other.minor, self.currency)
+
+    def __str__(self) -> str:
+        exp = EXPONENT[self.currency]
+        sign = "-" if self.minor < 0 else ""
+        whole, frac = divmod(abs(self.minor), 10**exp)
+        body = f"{whole}.{frac:0{exp}d}" if exp else f"{whole}"
+        return f"{sign}{body} {self.currency}"
+
+
+def parse_amount(text: str, currency: str) -> Money:
+    """把 "12.50" 這種十進位字串轉成 Money。小數位數超過幣別允許的，必須拒絕。"""
+    if currency not in EXPONENT:
+        raise ValueError(f"unknown currency: {currency}")
+    try:
+        d = Decimal(text)
+    except InvalidOperation:
+        raise ValueError(f"not a number: {text!r}") from None
+    exp = EXPONENT[currency]
+    scaled = d * (10**exp)
+    return Money(int(scaled), currency)
+```
+
+### src/tabsplit/api.py (the one definition allocate imports)
+```python
+MAX_PARTICIPANTS = 50
+```
+
+### tests/test_allocate.py (existing tests)
+```python
+from tabsplit.allocate import allocate
+from tabsplit.money import Money
+
+
+def test_even_split():
+    shares = allocate(Money(900, "USD"), [1, 1, 1])
+    assert shares == [Money(300, "USD")] * 3
+
+
+def test_weighted_split():
+    shares = allocate(Money(1000, "USD"), [3, 1])
+    assert shares == [Money(750, "USD"), Money(250, "USD")]
+
+
+def test_total_preserved():
+    shares = allocate(Money(1000, "USD"), [1, 1, 1])
+    assert sum(s.minor for s in shares) == 1000
+```
+
+### The mutant
+Line 14 of src/tabsplit/allocate.py is changed from
+```python
+        raise ValueError("weights must be non-negative and not all zero")
+```
+to
+```python
+        raise ValueError("WEIGHTS MUST BE NON-NEGATIVE AND NOT ALL ZERO")
+```
+Everything else is identical.

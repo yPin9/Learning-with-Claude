@@ -1,0 +1,14 @@
+$ dafny verify Allocate.dfy
+Allocate.dfy(46,2): Error: assertion might not hold
+   |
+46 |   assert S * ((x * S) / S - x) == (x * S) % S;
+   |   ^^^^^^
+
+Allocate.dfy(81,20): Error: assertion might not hold
+   |
+81 |   assert S * g <= T < S * g + S;
+   |                     ^
+
+
+Dafny program verifier finished with 14 verified, 2 errors
+[exit=4]

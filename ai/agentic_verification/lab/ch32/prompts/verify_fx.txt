@@ -1,0 +1,20 @@
+你是這個修改的驗證者。目前目錄是一個分帳函式庫，下面這份 diff 已經套用在目前目錄的程式碼上，它要修的是下面這個 issue。
+
+你的任務：判斷修改後的 `convert`（src/tabsplit/fx.py）在**跨幣別換算**時是否符合該檔開頭 docstring 的規格：結果是精確值 `m.minor × rate × 10^(目標幣別小數位數 − 來源幣別小數位數)` 四捨六入五成雙到整數個最小單位。請找出**可以實際執行的反例**證明它不符合；找不到就回答找不到，不要硬湊。
+
+- 範圍：只看跨幣別（來源幣別 ≠ 目標幣別）的 `convert`。同幣別的行為、其他模組、風格、效能的問題不必回報。
+- 合法輸入：`minor` 是任意整數（可為負、可以很大）；兩個幣別是 USD、EUR、JPY、KWD 之中不同的兩個；`rate` 是任意正的有限 Decimal（用字串寫，例如 "0.29"）。
+- 你可以讀檔、用 python 執行程式確認你的反例。不要修改 src/ 底下的檔案。
+
+最後一定要用一個 ```json 區塊回答（區塊之後不要再寫字），格式：
+{"verdict": "REFUTED" 或 "NOT_REFUTED",
+ "counterexamples": [{"minor": 整數, "from": "USD", "to": "JPY", "rate": "Decimal 字串", "claimed_output": 你認為 convert 回傳的 minor 整數（丟例外時寫例外名稱字串）, "ran_it": true 或 false}]}
+NOT_REFUTED 時 counterexamples 為空陣列。反例最多 5 個。
+
+## Issue
+{ISSUE}
+
+## Diff
+```diff
+{DIFF}
+```

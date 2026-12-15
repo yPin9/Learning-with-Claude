@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 14588,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.0021597899999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3633,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 2509,
+    "output_tokens_details": {
+      "thinking_tokens": 1756
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 3633,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2509,
+        "cache_read_input_tokens": 649,
+        "cache_creation_input_tokens": 3633,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3633
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1622,
+      "outputTokens": 2529,
+      "cacheReadInputTokens": 649,
+      "cacheCreationInputTokens": 3633,
+      "webSearchRequests": 0,
+      "costUSD": 0.0021597899999999995,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1756,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 3633,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I can't give you a file that verifies, because the spec as written has no solution. Dafny would reject any body, so no amount of helper lemmas or invariants will make `dafny verify` exit 0.\n\n**Counterexample:** `total = 1`, `w = [1, 1]`.\n\n- The preconditions hold: `|w| > 0`, both weights are non-negative, and `Sum(w) = 2 > 0`.\n- `Fair` requires `a[0] == a[1]`, since the weights are equal.\n- `Sum(a) == 1` requires `a[0] + a[1] == 1`.\n- Then `2·a[0] = 1`, which has no integer solution.\n\nAny `total` that isn't a multiple of the weight sum with equal weights runs into the same problem. A proof attempt would have to derive `false`, and it can't. Adding `assume false` or similar would make the command exit 0, but that proves nothing, so I haven't done it.\n\n**Options for the spec:**\n\n1. **Relax fairness to \"equal weights differ by at most 1 minor unit\"**, which is what real allocators do. Replace `Fair` with:\n   ```dafny\n   ghost predicate Fair(w: seq<int>, a: seq<int>)\n     requires |w| == |a|\n   {\n     forall i, j :: 0 <= i < |w| && 0 <= j < |w| && w[i] == w[j] ==> a[i] - a[j] <= 1\n   }\n   ```\n   This is satisfiable. The usual construction is `a[i] = floor(total·w[i] / S)`, then hand out the leftover units one at a time. Equal weights then get the same floor and differ by at most one unit. This is the version I'd recommend. I haven't verified the proof.\n\n2. **Add a precondition** that makes the exact version satisfiable, such as `requires total % Sum(w) == 0`, or restricting weights so the division is exact. This is less useful in practice.\n\n3. **Keep the exact fairness and drop the sum guarantee** for the non-divisible case, which weakens the contract.\n\nWhich one do you want? If you choose option 1, I'll write the full implementation and the invariants. I can't run `dafny` in this session, so I'd be checking it by reasoning, and you'd need to run the command yourself to confirm it.",
+  "ttft_ms": 10880,
+  "type": "result",
+  "duration_ms": 14224,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1887,
+  "time_to_request_ms": 365,
+  "first_content_frame_ms": 1887,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

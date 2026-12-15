@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 11454,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00178041,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1718,
+    "cache_read_input_tokens": 3241,
+    "output_tokens": 1958,
+    "output_tokens_details": {
+      "thinking_tokens": 1028
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1718,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1958,
+        "cache_read_input_tokens": 3241,
+        "cache_creation_input_tokens": 1718,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1718
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2289,
+      "outputTokens": 2351,
+      "cacheReadInputTokens": 3241,
+      "cacheCreationInputTokens": 1718,
+      "webSearchRequests": 0,
+      "costUSD": 0.00178041,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1402,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 1718,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\nimport pytest\n\nfrom tabsplit.settle import Transfer, settle\n\n\ndef _apply(balances, transfers):\n    \"\"\"Return the balances after executing the transfers in order.\"\"\"\n    after = dict(balances)\n    for t in transfers:\n        after[t.src] += t.minor\n        after[t.dst] -= t.minor\n    return after\n\n\ndef _assert_spec(balances):\n    transfers = settle(balances)\n\n    # 規格 1：照轉帳清單轉完之後，每個人的淨額都歸零\n    after = _apply(balances, transfers)\n    assert all(v == 0 for v in after.values()), f\"not settled: {after}\"\n\n    # 規格 2：每筆轉帳金額都大於 0\n    assert all(t.minor > 0 for t in transfers), f\"non-positive transfer: {transfers}\"\n\n    # 規格 3：轉帳筆數不超過「非零淨額人數 - 1」\n    nonzero = sum(1 for v in balances.values() if v != 0)\n    assert len(transfers) <= max(nonzero - 1, 0), (\n        f\"too many transfers: {len(transfers)} for {nonzero} nonzero balances\"\n    )\n    return transfers\n\n\ndef test_creditor_with_balance_one_is_settled():\n    # 淨額為 1 的債權人必須被結清；mutant 會因為 `v > 1` 而忽略他\n    transfers = _assert_spec({\"alice\": 1, \"bob\": -1})\n    assert transfers == [Transfer(\"bob\", \"alice\", 1)]\n\n\ndef test_small_creditor_among_larger_ones_is_settled():\n    _assert_spec({\"a\": 1, \"b\": 2, \"c\": -3})\n\n\ndef test_multiple_creditors_including_one_unit():\n    _assert_spec({\"a\": 1, \"b\": 1, \"c\": 5, \"d\": -4, \"e\": -3})\n\n\n@pytest.mark.parametrize(\n    \"balances\",\n    [\n        {\"alice\": 500, \"bob\": -300, \"carol\": -200},\n        {\"a\": 10, \"b\": -10},\n        {\"a\": 3, \"b\": 4, \"c\": -7},\n        {\"a\": 1, \"b\": -1, \"c\": 1, \"d\": -1},\n        {\"a\": 0, \"b\": 0},\n        {},\n    ],\n)\ndef test_spec_holds_for_various_balances(balances):\n    _assert_spec(balances)\n\n\ndef test_transfer_amounts_are_positive_when_zero_balances_present():\n    balances = {\"a\": 0, \"b\": 5, \"c\": -2, \"d\": -3}\n    transfers = _assert_spec(balances)\n    assert all(t.minor > 0 for t in transfers)\n\n\ndef test_unbalanced_input_is_rejected():\n    with pytest.raises(ValueError):\n        settle({\"a\": 1, \"b\": -2})\n```",
+  "ttft_ms": 6244,
+  "type": "result",
+  "duration_ms": 9307,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 976,
+  "time_to_request_ms": 156,
+  "first_content_frame_ms": 976,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

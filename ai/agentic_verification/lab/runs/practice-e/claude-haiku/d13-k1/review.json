@@ -1,0 +1,29 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/money.py",
+      "line": 43,
+      "severity": "high",
+      "issue": "刪除的 `scaled != scaled.to_integral_value()` 檢查不是重複的：`int()` 會無聲截斷小數，所以「小數位數超過幣別允許」的檢查已經失效。",
+      "why": "parse_amount 的 docstring 明確要求「小數位數超過幣別允許的，必須拒絕」。現在 USD 金額 1.005（應拒絕）會被靜默截成 100 cents，JPY 的 1.5 會變成 1 円，使用者金額被悄悄改掉；api.py:54 與 parse.py:33 都會受影響。這是正確性與規格違反的問題。",
+      "example": "輸入 parse_amount(\"1.005\", \"USD\")：預期 ValueError（too many decimal places），實際回傳 Money(100, \"USD\")。parse_amount(\"1.5\", \"JPY\")：預期 ValueError，實際回傳 Money(1, \"JPY\")。"
+    },
+    {
+      "file": "src/tabsplit/money.py",
+      "line": 43,
+      "severity": "medium",
+      "issue": "移除自訂 localcontext 後，改用預設 Decimal context（prec=28），乘法會被四捨五入，精度不足的輸入會被默默改值。",
+      "why": "PR 說明認為預設 context 對金額已經夠用，但輸入字串的有效位數不受限制；超過 28 位有效數字時，d * 10**exp 會在計算時就捨入，之後的整數值就不是使用者輸入的值。原本的 MAX_PREC context 正是為了避免這個情況。",
+      "example": "輸入 parse_amount(\"0.12345678901234567890123456789\", \"USD\")（29 位有效數字）：預期拒絕（小數超過 2 位），或至少不應因捨入而改變值；實際在 prec=28 下先被捨入成 0.1234567890123456789012345679，再 int() 得到 12 cents，且因為檢查已刪除，不會報錯。"
+    },
+    {
+      "file": "tests/test_money.py",
+      "line": null,
+      "severity": "medium",
+      "issue": "測試檔沒有覆蓋「小數位數超過幣別允許」的拒絕情境，因此上面的回歸不會被測試抓到。",
+      "why": "現有測試只有 \"12.50\" USD 與 \"3000\" JPY 兩個正常案例。應加入對 \"1.005\" USD、\"1.5\" JPY 會拋出 ValueError 的測試，才能防止此行為再次被改壞。",
+      "example": "加入 pytest.raises(ValueError) 的 parse_amount(\"1.005\", \"USD\") 測試；目前會失敗（未拋出例外）。"
+    }
+  ]
+}

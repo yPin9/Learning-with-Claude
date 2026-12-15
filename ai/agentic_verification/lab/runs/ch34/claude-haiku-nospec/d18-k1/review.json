@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/settle.py",
+      "line": 29,
+      "severity": "medium",
+      "issue": "settle 的 `if debtors[i][0] == 0` / `if creditors[j][0] == 0` 被改成 `elif`，這不是單純改名，而是行為改變。當一筆轉帳同時讓債務人與債權人歸零時，原本兩個指標都會前進，現在只有 i 前進，j 仍指向已經歸零的債權人。下一輪會產生金額為 0 的 Transfer。",
+      "why": "結算清單會出現無意義的 0 元轉帳，對使用者是錯誤輸出（要求某人付 0 元給某人）。PR 說明把這個改動歸為「變數改名」，所以不會被注意到。現有的 test_settle_balances_out 只檢查轉帳後餘額歸零與筆數上限，無法抓到這個回歸。",
+      "example": "輸入 balances = {\"A\": -100, \"B\": -50, \"C\": 100, \"D\": 50}。預期結果：[Transfer(A, C, 100), Transfer(B, D, 50)]。實際結果（PR 版本）：[Transfer(A, C, 100), Transfer(B, C, 0), Transfer(B, D, 50)]，多出一筆 0 元轉帳。修正方式是還原成兩個獨立的 if，並為此情境補測試，斷言所有 Transfer.minor > 0。"
+    }
+  ]
+}

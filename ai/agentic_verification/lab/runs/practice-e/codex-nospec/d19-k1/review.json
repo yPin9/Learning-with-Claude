@@ -1,0 +1,37 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/settle.py",
+      "line": 40,
+      "severity": "medium",
+      "issue": "一筆轉帳同時結清債務人和債權人時，迴圈只前進到下一位債務人。",
+      "why": "下一位債務人會先對已結清的債權人產生一筆零金額轉帳。只驗證轉帳後的淨額會漏掉這個回歸，因為零金額轉帳不影響餘額。",
+      "example": "輸入 settle({'a': -100, 'b': 100, 'c': -50, 'd': 50})。預期只有 a → b 100 與 c → d 50，實際在兩筆之間多了 c → b 0。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 47,
+      "severity": "medium",
+      "issue": "`split_request` 未驗證 `weights` 是 JSON 物件，收到陣列時可能拋出未捕捉的 `IndexError`。",
+      "why": "程式把陣列元素當成索引取值，而 handler 的例外處理未涵蓋 `IndexError`，因此格式錯誤的請求可能直接中斷連線。",
+      "example": "POST /split，請求內容為 {\"amount\":\"10\",\"currency\":\"USD\",\"weights\":[1]}。預期回 JSON 400，實際取用索引 1 時拋出 `IndexError`，沒有送出 HTTP 回應。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 68,
+      "severity": "medium",
+      "issue": "`_read_json` 接受負的 `Content-Length`，並把它直接傳給 `read()`。",
+      "why": "負長度會讓讀取一直等到 EOF。若用戶端在等待回應時保持連線開啟，單執行緒的 HTTP 伺服器也無法處理其他請求。",
+      "example": "以 `Content-Length: -1` 和 `BytesIO(b'{}')` 呼叫 `_read_json()`。預期拒絕無效長度並由 handler 回 400，實際呼叫 `read(-1)` 並成功解析出 `{}`。"
+    },
+    {
+      "file": "src/tabsplit/parse.py",
+      "line": 64,
+      "severity": "medium",
+      "issue": "金額換算的 `decimal.Overflow` 會繞過 `parse_lines` 的行號處理，也會繞過 `/split` 的 400 回應。",
+      "why": "金額字串可以通過有限值檢查，卻在換算成最小貨幣單位時超出 Decimal 的範圍。兩個入口因此都無法提供承諾的輸入錯誤回饋。",
+      "example": "呼叫 `parse_lines('# comment\\nalice paid 1e999999999999999999 USD for bob')`，預期得到含 `line 2` 的輸入錯誤，實際收到未附行號的 `decimal.Overflow`。把相同金額送到 `/split` 並提供有效權重時，也會拋出同一例外而沒有回 400。"
+    }
+  ]
+}

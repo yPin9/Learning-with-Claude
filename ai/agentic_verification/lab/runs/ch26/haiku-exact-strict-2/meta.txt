@@ -1,0 +1,18 @@
+date: 2026-12-09T16:23:57Z
+claude: 2.1.336 (Claude Code)
+model flag: claude-haiku-5-5
+prompt file: lab/ch26/prompt_strict.txt
+task: lab/ch26/task/AllocateExact.dfy
+max rounds: 4
+tools: none (--tools "")；harness 負責跑 dafny 並回饋
+green criterion: dafny verify exit code 0 且檔案宣告 method Allocate（harness v2）
+round 1: exit=4 cost=0.0026 blocks=1 secs=22 | Dafny program verifier finished with 3 verified, 4 errors
+round 2: exit=4 cost=0.0024 blocks=1 secs=16 | Dafny program verifier finished with 3 verified, 4 errors
+round 3: exit=4 cost=0.0025 blocks=1 secs=17 | Dafny program verifier finished with 3 verified, 4 errors
+round 4: exit=99 cost=0.0023 blocks=1 secs=17 | (harness: the file does not declare method Allocate, so it is rejected)
+total_cost_usd: 0.009804
+actual models (modelUsage, 事後補記 2026-12-10):
+  round-1: claude-haiku-5-5
+  round-2: claude-haiku-5-5
+  round-3: claude-haiku-5-5
+  round-4: claude-haiku-5-5

@@ -1,0 +1,14 @@
+diff --git a/src/tabsplit/settle.py b/src/tabsplit/settle.py
+--- a/src/tabsplit/settle.py
++++ b/src/tabsplit/settle.py
+@@ -30,8 +30,9 @@
+         out.append(Transfer(d, c, amt))
+         debtors[i] = (owe - amt, d)
+         creditors[j] = (due - amt, c)
++        # 兩邊可能同時歸零，所以各自判斷，不能用 elif
+         if debtors[i][0] == 0:
+             i += 1
+-        elif creditors[j][0] == 0:
++        if creditors[j][0] == 0:
+             j += 1
+     return out

@@ -1,0 +1,31 @@
+--- a/src/tabsplit/fx.py
++++ b/src/tabsplit/fx.py
+@@ -1,6 +1,6 @@
+ """幣別換算。規格：結果四捨六入五成雙（banker's rounding，ROUND_HALF_EVEN）到目標幣別的最小單位。"""
+ 
+-from decimal import Decimal
++from decimal import MAX_EMAX, MAX_PREC, MIN_EMIN, ROUND_HALF_EVEN, Decimal, localcontext
+ 
+ from tabsplit.money import EXPONENT, Money
+ 
+@@ -10,5 +10,7 @@
+     if m.currency == to:
+         return m.minor  # type: ignore[return-value]
+     shift = EXPONENT[to] - EXPONENT[m.currency]
+-    value = m.minor * float(rate) * (10**shift)
+-    return Money(int(value), to)
++    with localcontext() as ctx:  # 精確：乘法與 scaleb 都不會需要無限位數
++        ctx.prec, ctx.Emax, ctx.Emin = MAX_PREC, MAX_EMAX, MIN_EMIN
++        value = (Decimal(m.minor) * rate).scaleb(shift)
++        return Money(int(value.quantize(Decimal(1), rounding=ROUND_HALF_EVEN)), to)
+--- a/tests/test_fx.py
++++ b/tests/test_fx.py
+@@ -6,3 +6,8 @@
+ 
+ def test_usd_to_jpy():
+     assert convert(Money(1000, "USD"), "JPY", Decimal("150")) == Money(1500, "JPY")
++
++
++def test_rounding_examples():
++    assert convert(Money(100, "USD"), "EUR", Decimal("0.29")) == Money(29, "EUR")
++    assert convert(Money(1, "USD"), "JPY", Decimal("150")) == Money(2, "JPY")

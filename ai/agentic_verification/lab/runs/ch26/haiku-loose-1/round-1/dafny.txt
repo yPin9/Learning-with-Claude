@@ -1,0 +1,9 @@
+$ dafny verify Allocate.dfy
+Allocate.dfy(73,6): Error: Verification of 'FloorStep' timed out after 30 seconds. (the limit can be increased using --verification-time-limit)
+   |
+73 | lemma FloorStep(x: int, b: int, W: int)
+   |       ^^^^^^^^^
+
+
+Dafny program verifier finished with 16 verified, 0 errors, 1 time out
+[exit=4]

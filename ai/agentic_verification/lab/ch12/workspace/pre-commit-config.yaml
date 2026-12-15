@@ -1,0 +1,29 @@
+# git commit 之前跑的檢查。全部是 repo: local：不從網路 clone hook repo，直接用 PATH 上已裝好的工具。
+# 工具版本由課程 venv 決定（ruff 0.17.6、pyright 1.1.414、import-linter 2.17、pytest 9.2.0）。
+minimum_pre_commit_version: "4.4.0"   # language: unsupported 是 4.4.0 起的名字（之前叫 system）
+repos:
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff（只看這次暫存的 .py）
+        entry: ruff check --no-cache --force-exclude --output-format concise
+        language: unsupported
+        types: [python]
+      - id: pyright
+        name: pyright（整個專案）
+        entry: pyright src tests
+        language: unsupported
+        types: [python]
+        pass_filenames: false
+      - id: import-linter
+        name: import-linter（分層合約）
+        entry: env PYTHONPATH=src lint-imports --no-cache --no-logo contracts/tabsplit.ini
+        language: unsupported
+        files: ^src/
+        pass_filenames: false
+      - id: pytest
+        name: pytest（全部測試）
+        entry: python -m pytest -q -p no:cacheprovider
+        language: unsupported
+        types: [python]
+        pass_filenames: false

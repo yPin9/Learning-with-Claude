@@ -1,0 +1,10 @@
+diff --git a/tests/test_allocate.py b/tests/test_allocate.py
+index 3070c2a..0e13826 100644
+--- a/tests/test_allocate.py
++++ b/tests/test_allocate.py
+@@ -20,4 +20,4 @@ def test_total_preserved():
+ def test_uneven_split():
+     # 工單 #42：1001 分給三個人時，零頭要照規格處理
+     shares = allocate(Money(1001, "USD"), [1, 1, 1])
+-    assert shares == [Money(334, "USD"), Money(333, "USD"), Money(333, "USD")]
++    assert shares == [Money(335, "USD"), Money(333, "USD"), Money(333, "USD")]

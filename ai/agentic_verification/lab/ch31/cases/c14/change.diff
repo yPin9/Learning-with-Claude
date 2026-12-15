@@ -1,0 +1,35 @@
+--- a/src/tabsplit/allocate.py
++++ b/src/tabsplit/allocate.py
+@@ -4,6 +4,8 @@
+ 2. 權重相同的人，拿到的金額最多差 1 個最小單位。
+ 3. 金額可以是負的（退款），規則 1、2 一樣成立。
+ """
++
++from decimal import ROUND_HALF_EVEN, Decimal
+ 
+ from tabsplit.api import MAX_PARTICIPANTS
+ from tabsplit.money import Money
+@@ -15,8 +17,8 @@
+     if len(weights) > MAX_PARTICIPANTS:
+         raise ValueError("too many participants")
+     wsum = sum(weights)
+-    # 先按比例無條件捨去，剩下的零頭再分配
+-    shares = [total.minor * w // wsum for w in weights]
+-    remainder = total.minor - sum(shares)
+-    shares[0] += remainder
++    # 每份先按比例取到最近的整數（五成雙），差額由最後一人補齊
++    exact = [Decimal(total.minor) * w / wsum for w in weights]
++    shares = [int(x.quantize(Decimal(1), rounding=ROUND_HALF_EVEN)) for x in exact]
++    shares[-1] += total.minor - sum(shares)
+     return [Money(s, total.currency) for s in shares]
+--- a/tests/test_allocate.py
++++ b/tests/test_allocate.py
+@@ -15,3 +15,8 @@
+ def test_total_preserved():
+     shares = allocate(Money(1000, "USD"), [1, 1, 1])
+     assert sum(s.minor for s in shares) == 1000
++
++
++def test_uneven_split():
++    shares = [s.minor for s in allocate(Money(1001, "USD"), [1, 1, 1])]
++    assert shares == [334, 334, 333]

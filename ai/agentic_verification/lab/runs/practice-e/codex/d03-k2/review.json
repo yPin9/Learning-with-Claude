@@ -1,0 +1,21 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/parse.py",
+      "line": 20,
+      "severity": "medium",
+      "issue": "省略必要的 `for` 子句時，`parse_line` 仍會接受這筆帳目。",
+      "why": "`partition` 找不到分隔字時會留下空字串，而空字串呼叫 `split(\",\")` 會產生一個空項目。解析器因此建立一名空白參與者，使整筆金額都可能被分給空白名稱。",
+      "example": "輸入 `alice paid 12.50 USD`，預期拋出 `ValueError(\"missing 'for' clause\")`，實際回傳 `weights == {'': 1}` 的 `Expense`。"
+    },
+    {
+      "file": "src/tabsplit/parse.py",
+      "line": 28,
+      "severity": "medium",
+      "issue": "`for` 子句中的空白參與者名稱會被加入權重表。",
+      "why": "尾端逗號等輸入錯誤會建立一名可分得金額的空白參與者，導致具名參與者的分攤金額錯誤。",
+      "example": "輸入 `alice paid 12.50 USD for bob,`，預期拋出 `ValueError(\"empty participant name\")`，實際回傳 `weights == {'bob': 1, '': 1}`。將該權重表用於分攤時，`bob` 和空白名稱各分得 6.25 USD。"
+    }
+  ]
+}

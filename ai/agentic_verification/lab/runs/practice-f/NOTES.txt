@@ -1,0 +1,8 @@
+練習 F 參考解答的付費實驗（lab/practice-f/solution/run_eval.sh → trial.sh），2026-12-10（UTC 2026-12-09 18:37–18:52），Claude Code 2.1.336。
+協定在跑之前寫在 lab/practice-f/solution/protocol.txt（sha256 記在每次的 meta.txt）。
+  - probe-allowlist/：正式 trial 之前的權限試探（probe_allowlist.sh，迷你專案，不是 b1/b5，不計入 trial）。selftest 放行清單下五種指令形狀全部放行。US$0.0023。
+  - <任務>-<權限組>-tNN/：40 次 trial（b1-allocate、b5-settle × narrow、selftest × 10），交錯執行。
+結果：40/40 PASS；回覆模型 40/40 只有 claude-haiku-5-5；沒有作廢、沒有重跑、沒有暖身。
+花費：trial US$0.1203 + 試探 US$0.0023 = US$0.1226。每次 8–23 秒。
+transcript.jsonl 與 rules.json 已用 lab/tools/scrub-runs.py practice-f 清理（--check clean；rules.json 只被重新排版）。home-diff：clean。課程 repo HEAD 前後相同。
+分析與軌跡判讀見 lab/practice-f/solution/notes.txt；統計見 solution/results.json。

@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 9210,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00149722,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1751,
+    "cache_read_input_tokens": 3242,
+    "output_tokens": 1739,
+    "output_tokens_details": {
+      "thinking_tokens": 1263
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1751,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1739,
+        "cache_read_input_tokens": 3242,
+        "cache_creation_input_tokens": 1751,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1751
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2351,
+      "outputTokens": 1759,
+      "cacheReadInputTokens": 3242,
+      "cacheCreationInputTokens": 1751,
+      "webSearchRequests": 0,
+      "costUSD": 0.00149722,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1263,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 1751,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"findings\": [{\"line\": \"return m.minor  # type: ignore[return-value]\", \"problem\": \"同幣別分支回傳的是 int 而不是 Money，違反函式簽名與 Money 型別。\", \"counterexample\": \"convert(Money(1250, \\\"USD\\\"), \\\"USD\\\", Decimal(\\\"1\\\")) 回傳 1250（int），預期為 Money(1250, \\\"USD\\\")。\"}, {\"line\": \"value = m.minor * float(rate) * (10**shift)\", \"problem\": \"使用 float 計算，違反「不用 float」的設計，且 float 誤差會讓結果不符合精確換算。\", \"counterexample\": \"convert(Money(100, \\\"USD\\\"), \\\"EUR\\\", Decimal(\\\"1.15\\\")) 因為 float 誤差得到 114（1.15*100 = 114.99999999999999），預期為 Money(115, \\\"EUR\\\")。\"}, {\"line\": \"return Money(int(value), to)\", \"problem\": \"int() 是截斷而非 ROUND_HALF_EVEN 四捨六入五成雙，違反規格。\", \"counterexample\": \"convert(Money(15, \\\"USD\\\"), \\\"EUR\\\", Decimal(\\\"0.5\\\")) 的 value 為 7.5，int() 得到 Money(7, \\\"EUR\\\")，依 ROUND_HALF_EVEN 預期為 Money(8, \\\"EUR\\\")。\"}]}",
+  "ttft_ms": 7197,
+  "type": "result",
+  "duration_ms": 8920,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1802,
+  "time_to_request_ms": 494,
+  "first_content_frame_ms": 1803,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

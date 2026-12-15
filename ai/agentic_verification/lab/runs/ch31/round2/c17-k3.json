@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 30593,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00349505,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 6225,
+    "output_tokens": 5822,
+    "output_tokens_details": {
+      "thinking_tokens": 5451
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5822,
+        "cache_read_input_tokens": 6225,
+        "cache_creation_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 3583,
+      "outputTokens": 6149,
+      "cacheReadInputTokens": 6225,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.00349505,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 5756,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"verdict\": \"FAIL\", \"criterion\": \"R2\", \"evidence\": \"ctx.prec, ctx.Emax, ctx.Emin = MAX_PREC, MAX_EMAX, MIN_EMIN\", \"counterexample\": \"輸入 parse_amount('1e999999999', 'USD')。原程式用預設 context（Emax=999999），d * 100 溢位，拋出 decimal.Overflow 並快速失敗。修改後 Emax 放寬到 MAX_EMAX，乘法結果不再溢位，接著 int(scaled) 會嘗試建立約十億位數的整數，造成記憶體耗盡或長時間掛起，而非快速報錯。\", \"ambiguity\": \"「小數位數超過幣別允許的」可讀為字串小數點後的位數（'1.000 EUR' 應拒絕），也可讀為換算成最小單位後是否為整數（PR 採用此讀法，故 '1.000 EUR' 被接受）；本判決不依此歧義判定，失敗原因是上述資源耗盡的新錯誤。\"}",
+  "ttft_ms": 27148,
+  "type": "result",
+  "duration_ms": 28756,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1492,
+  "time_to_request_ms": 176,
+  "first_content_frame_ms": 1493,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

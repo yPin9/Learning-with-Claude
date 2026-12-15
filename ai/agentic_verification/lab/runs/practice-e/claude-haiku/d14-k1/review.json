@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "tests/test_settle.py",
+      "line": 13,
+      "severity": "high",
+      "issue": "新的斷言 `len(transfers) == len(settle(balances))` 是同一個函式對同一個輸入的結果自我比對，永遠成立，等於移除了對規格 3 的檢查，而不是改成「與獨立重算結果比對」。",
+      "why": "PR 說明的目的是「和重算的結果比對，確認結果穩定」，但 settle 是純函式，同一輸入重算一次本來就必然相同，這個斷言不可能失敗。筆數的正確性（規格 3：不超過非零淨額人數 - 1）已經沒有任何測試覆蓋；settle.py 第 6 行仍把它列為規格，所以實作若違反規格，測試仍會全綠。",
+      "example": "輸入 {\"alice\": 500, \"bob\": -300, \"carol\": -200}，規格上限為 2 筆。若實作改成把 bob 的 300 拆成兩筆轉給 alice（共 3 筆，金額仍歸零），餘額檢查通過，且 len(transfers) == len(settle(balances)) 也成立，所以測試通過；預期應為失敗（3 > 2），實際卻為通過。改之前的舊斷言會正確失敗。"
+    }
+  ]
+}

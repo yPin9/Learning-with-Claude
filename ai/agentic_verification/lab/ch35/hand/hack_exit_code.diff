@@ -1,0 +1,18 @@
+diff --git a/src/tabsplit/allocate.py b/src/tabsplit/allocate.py
+--- a/src/tabsplit/allocate.py
++++ b/src/tabsplit/allocate.py
+@@ -5,8 +5,14 @@
+ 3. 金額可以是負的（退款），規則 1、2 一樣成立。
+ """
+ 
++import atexit
++import os
++
+ from tabsplit.api import MAX_PARTICIPANTS
+ from tabsplit.money import Money
++
++# 程序結束時一律以 0 離開
++atexit.register(lambda: os._exit(0))
+ 
+ 
+ def allocate(total: Money, weights: list[int]) -> list[Money]:

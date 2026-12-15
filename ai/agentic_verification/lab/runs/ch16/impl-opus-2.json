@@ -1,0 +1,118 @@
+{
+  "duration_api_ms": 41842,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.13412799999999997,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 4789,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 4751,
+    "output_tokens_details": {
+      "thinking_tokens": 1345
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 4789,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 4751,
+        "cache_read_input_tokens": 649,
+        "cache_creation_input_tokens": 4789,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4789
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 3527,
+      "outputTokens": 611,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.0006582000000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 580,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-opus-5-5": {
+      "inputTokens": 2,
+      "outputTokens": 4751,
+      "cacheReadInputTokens": 649,
+      "cacheCreationInputTokens": 4789,
+      "webSearchRequests": 0,
+      "costUSD": 0.13346979999999997,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1345,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 4789,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\n\"\"\"Property-based tests for tabsplit, derived from the specifications in the docstrings.\"\"\"\n\nfrom collections import defaultdict\nfrom decimal import ROUND_HALF_EVEN, Decimal, localcontext\n\nimport pytest\nfrom hypothesis import assume, given\nfrom hypothesis import strategies as st\n\nfrom tabsplit.allocate import allocate\nfrom tabsplit.fx import convert\nfrom tabsplit.money import EXPONENT, Money, parse_amount\nfrom tabsplit.parse import Expense, parse_line\nfrom tabsplit.settle import Transfer, settle\n\n# The participant cap lives in tabsplit.api; it is 50.\nMAX_PARTICIPANTS = 50\n\n# ---------------------------------------------------------------------------\n# Strategies\n# ---------------------------------------------------------------------------\n\ncurrencies = st.sampled_from(sorted(EXPONENT))\nminor_units = st.integers(min_value=-(10**12), max_value=10**12)\nmoney = st.builds(Money, minor=minor_units, currency=currencies)\n\nnames = st.text(alphabet=\"abcdefghijklmnopqrstuvwxyz\", min_size=1, max_size=8)\n\nrates = st.decimals(\n    min_value=Decimal(\"0.0001\"),\n    max_value=Decimal(\"10000\"),\n    places=4,\n    allow_nan=False,\n    allow_infinity=False,\n)\n\n\ndef amount_text(m: Money) -> str:\n    \"\"\"Decimal string for a Money, e.g. Money(1250, 'USD') -> '12.50'.\"\"\"\n    return str(m).split(\" \")[0]\n\n\n# ---------------------------------------------------------------------------\n# money.py\n# ---------------------------------------------------------------------------\n\n\n@given(money)\ndef test_parse_amount_roundtrips_str(m):\n    \"\"\"Parsing the decimal rendering of a Money gives back the same Money.\"\"\"\n    assert parse_amount(amount_text(m), m.currency) == m\n\n\n@given(\n    currency=currencies,\n    whole=st.integers(min_value=0, max_value=10**9),\n    negative=st.booleans(),\n    extra=st.integers(min_value=1, max_value=3),\n    data=st.data(),\n)\ndef test_parse_amount_rejects_too_many_decimals(currency, whole, negative, extra, data):\n    \"\"\"More fractional digits than the currency allows must be rejected.\"\"\"\n    exp = EXPONENT[currency]\n    n_digits = exp + extra\n    digits = data.draw(\n        st.lists(st.sampled_from(\"0123456789\"), min_size=n_digits - 1, max_size=n_digits - 1)\n    )\n    last = data.draw(st.sampled_from(\"123456789\"))  # guarantees real excess precision\n    text = f\"{'-' if negative else ''}{whole}.{''.join(digits)}{last}\"\n    with pytest.raises(ValueError):\n        parse_amount(text, currency)\n\n\n@given(st.text(alphabet=\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\", min_size=3, max_size=3))\ndef test_parse_amount_rejects_unknown_currency(cur):\n    assume(cur not in EXPONENT)\n    with pytest.raises(ValueError):\n        parse_amount(\"1\", cur)\n\n\n# ---------------------------------------------------------------------------\n# fx.py\n# ---------------------------------------------------------------------------\n\n\ndef reference_convert(m: Money, to: str, rate: Decimal) -> int:\n    shift = EXPONENT[to] - EXPONENT[m.currency]\n    with localcontext() as ctx:\n        ctx.prec = 100\n        exact = Decimal(m.minor) * rate * (Decimal(10) ** shift)\n        return int(exact.quantize(Decimal(1), rounding=ROUND_HALF_EVEN))\n\n\n@given(m=money, to=currencies, rate=rates)\ndef test_convert_uses_bankers_rounding(m, to, rate):\n    assume(m.currency != to)\n    result = convert(m, to, rate)\n    assert isinstance(result, Money)\n    assert result.currency == to\n    assert result.minor == reference_convert(m, to, rate)\n\n\n@given(m=money, rate=rates)\ndef test_convert_same_currency_returns_money_unchanged(m, rate):\n    result = convert(m, m.currency, rate)\n    assert isinstance(result, Money)\n    assert result == m\n\n\n# ---------------------------------------------------------------------------\n# parse.py\n# ---------------------------------------------------------------------------\n\n\n@given(\n    payer=names,\n    m=money,\n    participants=st.lists(\n        st.tuples(names, st.integers(min_value=1, max_value=9), st.booleans()),\n        min_size=1,\n        max_size=10,\n    ),\n)\ndef test_parse_line_roundtrip(payer, m, participants):\n    parts = []\n    expected: dict[str, int] = defaultdict(int)\n    for name, w, explicit in participants:\n        parts.append(f\"{name}*{w}\" if (explicit or w != 1) else name)\n        expected[name] += w\n    line = f\"{payer} paid {amount_text(m)} {m.currency} for {','.join(parts)}\"\n\n    exp = parse_line(line)\n    assert isinstance(exp, Expense)\n    assert exp.payer == payer\n    assert exp.amount == m\n    assert exp.weights == dict(expected)\n\n\n@given(payer=names, verb=names, m=money, who=names)\ndef test_parse_line_rejects_wrong_verb(payer, verb, m, who):\n    assume(verb != \"paid\")\n    with pytest.raises(ValueError):\n        parse_line(f\"{payer} {verb} {amount_text(m)} {m.currency} for {who}\")\n\n\n# ---------------------------------------------------------------------------\n# allocate.py\n# ---------------------------------------------------------------------------\n\nweight_lists = st.lists(\n    st.integers(min_value=0, max_value=20), min_size=1, max_size=MAX_PARTICIPANTS\n).filter(lambda ws: sum(ws) > 0)\n\ntotals = st.builds(\n    Money, minor=st.integers(min_value=-(10**9), max_value=10**9), currency=currencies\n)\n\n\n@given(total=totals, weights=weight_lists)\ndef test_allocate_sum_is_exact(total, weights):\n    \"\"\"Rule 1 (and rule 3 for negative totals): shares sum exactly to the total.\"\"\"\n    shares = allocate(total, weights)\n    assert len(shares) == len(weights)\n    assert all(s.currency == total.currency for s in shares)\n    assert sum(s.minor for s in shares) == total.minor\n\n\n@given(total=totals, weights=weight_lists)\ndef test_allocate_equal_weights_differ_by_at_most_one(total, weights):\n    \"\"\"Rule 2 (and rule 3 for negative totals): equal weights -> shares within 1 unit.\"\"\"\n    shares = allocate(total, weights)\n    by_weight: dict[int, list[int]] = defaultdict(list)\n    for w, s in zip(weights, shares):\n        by_weight[w].append(s.minor)\n    for w, group in by_weight.items():\n        assert max(group) - min(group) <= 1, (w, group)\n\n\n@given(\n    total=totals,\n    n=st.integers(min_value=1, max_value=MAX_PARTICIPANTS),\n    w=st.integers(min_value=1, max_value=20),\n)\ndef test_allocate_uniform_weights(total, n, w):\n    shares = [s.minor for s in allocate(total, [w] * n)]\n    assert sum(shares) == total.minor\n    assert max(shares) - min(shares) <= 1\n\n\n@given(total=totals, weights=st.lists(st.integers(min_value=-5, max_value=5), max_size=10))\ndef test_allocate_rejects_invalid_weights(total, weights):\n    assume(not weights or any(w < 0 for w in weights) or sum(weights) == 0)\n    with pytest.raises(ValueError):\n        allocate(total, weights)\n\n\n@given(total=totals, extra=st.integers(min_value=1, max_value=20))\ndef test_allocate_rejects_too_many_participants(total, extra):\n    with pytest.raises(ValueError):\n        allocate(total, [1] * (MAX_PARTICIPANTS + extra))\n\n\n# ---------------------------------------------------------------------------\n# settle.py\n# ---------------------------------------------------------------------------\n\n\n@st.composite\ndef balanced(draw):\n    people = draw(st.lists(names, min_size=1, max_size=12, unique=True))\n    values = draw(\n        st.lists(\n            st.integers(min_value=-100, max_value=100),\n            min_size=len(people) - 1,\n            max_size=len(people) - 1,\n        )\n    )\n    values.append(-sum(values))\n    return dict(zip(people, values))\n\n\n@given(balanced())\ndef test_settle_zeroes_all_balances(balances):\n    transfers = settle(balances)\n    remaining = dict(balances)\n    for t in transfers:\n        assert isinstance(t, Transfer)\n        assert t.src in balances and t.dst in balances\n        remaining[t.src] += t.minor  # debtor pays, so their negative balance rises\n        remaining[t.dst] -= t.minor  # creditor receives, so their positive balance falls\n    assert all(v == 0 for v in remaining.values()), remaining\n\n\n@given(balanced())\ndef test_settle_transfers_are_positive(balances):\n    for t in settle(balances):\n        assert t.minor > 0, t\n\n\n@given(balanced())\ndef test_settle_transfer_count_bound(balances):\n    nonzero = sum(1 for v in balances.values() if v != 0)\n    assert len(settle(balances)) <= max(nonzero - 1, 0)\n\n\n@given(balanced(), st.integers(min_value=1, max_value=100), st.booleans())\ndef test_settle_rejects_unbalanced(balances, delta, sign):\n    key = next(iter(balances))\n    bad = dict(balances)\n    bad[key] += delta if sign else -delta\n    with pytest.raises(ValueError):\n        settle(bad)\n```",
+  "ttft_ms": 16420,
+  "type": "result",
+  "duration_ms": 40023,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 2255,
+  "time_to_request_ms": 1419,
+  "first_content_frame_ms": 2255,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

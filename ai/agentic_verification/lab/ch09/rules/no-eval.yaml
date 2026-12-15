@@ -1,0 +1,10 @@
+rules:
+  - id: no-eval
+    languages: [python]
+    severity: ERROR
+    message: >-
+      eval()/exec() 會執行任意程式碼。不要用它解析使用者給的算式；
+      權重請改成只收整數，或用 fractions.Fraction(text) 解析分數。
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)

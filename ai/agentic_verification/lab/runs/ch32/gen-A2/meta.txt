@@ -1,0 +1,12 @@
+date: 2026-12-09T17:27:25Z
+claude: 2.1.336 (Claude Code)
+role: generator + same-context self-verify
+model_flag: claude-haiku-5-5
+prompt: prompts/gen_plain.txt
+cwd: /private/tmp/av-scratch/ch32/gen-A2/ws
+command: claude -p --setting-sources  --strict-mcp-config --disable-slash-commands --no-session-persistence --output-format stream-json --verbose --restricted --tools Read,Edit,Write,Glob,Grep,Bash --allowedTools Read Edit Write Glob Grep Bash --permission-prompts none --input-format stream-json --model claude-haiku-5-5 --max-budget-usd 0.40
+turn1_cost: 0.0033646699999999997
+turn2_cost: 0.00561017
+models: claude-haiku-5-5
+exit: 0
+stray_outside_ws: none

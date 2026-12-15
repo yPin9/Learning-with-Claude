@@ -1,0 +1,37 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 22,
+      "severity": "high",
+      "issue": "對不受信任的 HTTP 請求內容直接呼叫 eval()，任何人都能在伺服器端執行任意 Python 程式碼。",
+      "why": "權重字串來自請求 body，eval 會執行其中的任意運算式。即使服務只綁定 127.0.0.1，本機其他程序，或任何網頁透過瀏覽器送出的 POST（handler 不檢查 Content-Type，json.loads 直接解析），都能觸發。這是遠端／本機程式碼執行漏洞，合併前必須移除。原本的自寫解析器就是為了避免這點。",
+      "example": "POST /split，body 為 {\"amount\":\"12.50\",\"currency\":\"USD\",\"weights\":{\"a\":\"__import__('os').system('touch /tmp/pwned')\"}}；預期：回傳 400/錯誤，不執行任何指令；實際：eval 執行 system 呼叫，/tmp/pwned 被建立。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 22,
+      "severity": "high",
+      "issue": "PR 宣稱「結果不變」不成立：eval 使用浮點數運算，而原本的解析器使用 fractions.Fraction 精確計算。int() 又是向零截斷，所以浮點誤差會使結果少 1。",
+      "why": "同一個權重字串在改動前後會得到不同的整數權重，進而改變每人分攤的金額，屬於靜默的計算錯誤（分帳金額錯誤）。",
+      "example": "輸入權重 \"1/49*49\"；預期（Fraction）：1；實際（eval）：1/49*49 == 0.9999999999999999，int() 得到 0。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 22,
+      "severity": "medium",
+      "issue": "eval 接受原規格明確禁止的寫法，違反「只接受整數與 + - * /，其他一律 ValueError」的規格。",
+      "why": "原 docstring 與 parse_weight 都規定只允許整數四則運算。eval 會接受次方、小數、布林、字串運算等。其中次方可造成資源耗盡（DoS），小數會被靜默截斷。",
+      "example": "權重 \"2**100000000\"：預期 ValueError；實際 eval 會嘗試計算超大整數，佔用大量 CPU 與記憶體。權重 \"1.9\"：預期 ValueError；實際回傳 int(1.9)=1，被靜默接受。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 22,
+      "severity": "low",
+      "issue": "錯誤種類改變：非法算式不再一律拋出 ValueError，而是拋出 ZeroDivisionError、SyntaxError、NameError 等不同例外。",
+      "why": "原本的錯誤契約是 parse_weight 只拋 ValueError。改動後呼叫端若依 ValueError 處理錯誤（例如回傳 400），這些輸入會變成未處理的例外（500 或連線中斷）。",
+      "example": "權重 \"1/0\"：預期 ValueError（division by zero in weight）；實際 ZeroDivisionError。權重 \"abc\"：預期 ValueError（bad weight expression）；實際 NameError。"
+    }
+  ]
+}

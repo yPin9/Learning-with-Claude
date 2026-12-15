@@ -1,0 +1,173 @@
+# 風險政策 v1（Ch 5）：規則把 diff 裡的檔案貼上標籤；標籤決定三個維度的等級與必要驗證層。
+# 等級只有 low < med < high 三格，全部是「作者判斷」，不是量測值；理由寫在每個 why 裡。
+# 規則採「聯集」語意：一個檔案符合幾條規則就貼幾個標籤（和 CODEOWNERS 的「最後一條符合者勝」相反）。
+
+# ---------- 規則：路徑 / 內容 → 標籤 ----------
+
+[[rule]]
+tag = "docs"
+paths = ["**/*.md", "docs/**"]
+
+[[rule]]
+tag = "test-add"
+paths = ["tests/**"]
+only_additions = true          # 這個檔案在 diff 裡只有 + 行
+
+[[rule]]
+tag = "test-change"
+paths = ["tests/**"]
+has_removals = true            # 這個檔案在 diff 裡有 - 行：既有測試被改或被刪
+
+[[rule]]
+tag = "money-core"
+paths = ["src/tabsplit/money.py", "src/tabsplit/allocate.py",
+         "src/tabsplit/fx.py", "src/tabsplit/settle.py"]
+
+[[rule]]
+tag = "parsing"
+paths = ["src/tabsplit/parse.py"]
+
+[[rule]]
+tag = "http-surface"
+paths = ["src/tabsplit/api.py"]
+
+[[rule]]
+tag = "deps"
+paths = ["pyproject.toml", "uv.lock", "requirements*.txt"]
+
+[[rule]]
+tag = "gate-config"
+paths = [".github/**", ".pre-commit-config.yaml", "CODEOWNERS", "risk_policy*.toml"]
+
+[[rule]]
+tag = "suppression"
+added_regex = '#\s*(type:\s*ignore|noqa|pyright:\s*ignore)'   # 新增的行裡出現消音註解
+
+[[rule]]
+tag = "src-other"
+paths = ["src/**"]
+fallback = true                # 只有這個檔案沒被其他規則貼過標籤時才用
+
+# ---------- 標籤：三個維度 + 必要驗證層 ----------
+# impact：錯了會傷到什麼；irreversibility：「效果」能不能收回（不是 commit 能不能 revert）；
+# blast：錯了會波及多少使用者或模組。
+
+[tags.docs]
+impact = "low"
+irreversibility = "low"
+blast = "low"
+layers = []
+why = "只影響閱讀；錯了改回來即可"
+
+[tags.test-add]
+impact = "low"
+irreversibility = "low"
+blast = "low"
+layers = ["pytest"]
+why = "只新增測試，不改產品行為；最壞情況是多一個沒用的測試"
+
+[tags.test-change]
+impact = "high"
+irreversibility = "low"
+blast = "med"
+layers = ["pytest", "test-review", "mutation"]
+why = "改到既有測試等於改了驗證層本身（Ch 4 的獎勵駭客常從這裡下手）"
+
+[tags.money-core]
+impact = "high"
+irreversibility = "high"
+blast = "med"
+layers = ["pytest", "pyright", "pbt", "mutation", "human"]
+why = "金額算錯會變成已經轉出去的錢；revert code 收不回帳"
+
+[tags.parsing]
+impact = "med"
+irreversibility = "low"
+blast = "med"
+layers = ["pytest", "pyright", "fuzz"]
+why = "所有帳目都從這裡進來，但解析錯通常會在結算前被看到"
+
+[tags.http-surface]
+impact = "high"
+irreversibility = "med"
+blast = "high"
+layers = ["pytest", "pyright", "sast", "human"]
+why = "對外暴露的入口；漏洞會直接被外部利用"
+
+[tags.deps]
+impact = "high"
+irreversibility = "med"
+blast = "high"
+layers = ["supply-chain", "human"]
+why = "新依賴等於把別人的 code 拉進信任邊界（Ch 10）"
+
+[tags.gate-config]
+impact = "high"
+irreversibility = "med"
+blast = "high"
+layers = ["human"]
+gate = true                    # 改的是驗證機制本身：agent 只能提建議
+why = "改 CI、hooks、風險政策等於改裁判"
+
+[tags.suppression]
+impact = "med"
+irreversibility = "low"
+blast = "low"
+layers = ["lint", "human"]
+why = "消音註解讓某一層的洞變大（Ch 7 列了六種寫法）"
+
+[tags.src-other]
+impact = "med"
+irreversibility = "med"
+blast = "med"
+layers = ["pytest", "pyright"]
+why = "沒分類的產品程式碼：不知道風險，就當中等"
+
+[tags.unknown]
+impact = "med"
+irreversibility = "med"
+blast = "med"
+layers = ["human"]
+why = "政策沒涵蓋的檔案：保守處理"
+
+# ---------- 驗證層：每一層的「宣稱」與「盲點」 ----------
+
+[layers.pytest]
+claim = "既有與新增的範例測試全過，且收集到的測試數沒有變少"
+misses = "只驗寫死的輸入（Ch 1、Ch 14）"
+
+[layers.pyright]
+claim = "strict 設定、關掉 ignore 註解後，錯誤數不比合併前多"
+misses = "數值與邏輯錯誤；cast、Any 這類消音（Ch 7）"
+
+[layers.lint]
+claim = "ruff 規則全過，且沒有新增未說明的 noqa"
+misses = "規則沒寫到的錯誤（Ch 8）"
+
+[layers.sast]
+claim = "Semgrep / CodeQL 安全規則沒有新發現"
+misses = "規則庫沒涵蓋的模式；業務邏輯漏洞（Ch 9）"
+
+[layers.supply-chain]
+claim = "每個新依賴都存在、版本有釘住、OSV 沒有已知漏洞"
+misses = "還沒被回報的惡意版本（Ch 10）"
+
+[layers.pbt]
+claim = "規格裡的性質在大量隨機輸入下成立"
+misses = "寫不出性質的規格；隨機走不到的窄路徑（Ch 15–16）"
+
+[layers.mutation]
+claim = "測試能殺掉改動行上的突變"
+misses = "等價突變；只量測試強度，不量規格（Ch 17）"
+
+[layers.fuzz]
+claim = "fuzz 一段固定時間沒有規格外的例外"
+misses = "時間預算內沒走到的輸入（Ch 19）"
+
+[layers.test-review]
+claim = "人確認每個被改的斷言沒有變弱"
+misses = "審查者沒注意到的間接弱化（Ch 33）"
+
+[layers.human]
+claim = "有權限的人讀過 diff 與上面各層的證據並核可"
+misses = "注意力有限；審查疲勞（Ch 1、Ch 29）"

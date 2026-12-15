@@ -1,0 +1,26 @@
+--- a/src/tabsplit/money.py
++++ b/src/tabsplit/money.py
+@@ -20,6 +20,12 @@
+         if other.currency != self.currency:
+             raise ValueError("currency mismatch")
+         return Money(self.minor + other.minor, self.currency)
++
++    def __neg__(self) -> "Money":
++        return Money(-self.minor, self.currency)
++
++    def __sub__(self, other: "Money") -> "Money":
++        return self + (-other)
+ 
+     def __str__(self) -> str:
+         exp = EXPONENT[self.currency]
+--- a/tests/test_money.py
++++ b/tests/test_money.py
+@@ -12,3 +12,8 @@
+ def test_str():
+     assert str(Money(1250, "USD")) == "12.50 USD"
+     assert str(Money(-5, "KWD")) == "-0.005 KWD"
++
++
++def test_sub_and_neg():
++    assert Money(1250, "USD") - Money(250, "USD") == Money(1000, "USD")
++    assert -Money(5, "JPY") == Money(-5, "JPY")

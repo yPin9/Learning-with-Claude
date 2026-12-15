@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 211064,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.02475059,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 4231,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 47331,
+    "output_tokens_details": {
+      "thinking_tokens": 44777
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 4231,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 47331,
+        "cache_read_input_tokens": 649,
+        "cache_creation_input_tokens": 4231,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4231
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2224,
+      "outputTokens": 47351,
+      "cacheReadInputTokens": 649,
+      "cacheCreationInputTokens": 4231,
+      "webSearchRequests": 0,
+      "costUSD": 0.02475059,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 44777,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 4231,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```dafny\ninclude \"Spec.dfy\"\n\n// S * k >= 0 for S > 0 and k >= 0.\nlemma MulNonneg(S: int, k: int)\n  requires S > 0 && k >= 0\n  ensures S * k >= 0\n{\n}\n\n// (x * S) / S == x for S > 0.\nlemma DivMulCancel(S: int, x: int)\n  requires S > 0\n  ensures (x * S) / S == x\n{\n  var q := (x * S) / S;\n  var r := (x * S) % S;\n  assert x * S == S * q + r;\n  assert 0 <= r < S;\n  assert S * (x - q) == r;\n  if x - q >= 1 {\n    MulNonneg(S, x - q - 1);\n    assert S * (x - q - 1) == S * (x - q) - S;\n    assert false;\n  }\n  if x - q <= -1 {\n    MulNonneg(S, -(x - q) - 1);\n    assert S * (-(x - q) - 1) == -S * (x - q) - S;\n    assert false;\n  }\n}\n\n// Two quota-satisfying values for the same target T differ by at most 1.\nlemma FairPair(S: int, T: int, x: int, y: int)\n  requires S > 0\n  requires S * x - S < T < S * x + S\n  requires S * y - S < T < S * y + S\n  ensures x - y <= 1\n{\n  if x - y >= 2 {\n    MulNonneg(S, x - y - 2);\n    assert S * (x - y - 2) == S * x - S * y - 2 * S;\n    assert S * x - S * y < 2 * S;\n    assert false;\n  }\n}\n\n// A zero-weight entry with quota interval (-S, S) must be zero.\nlemma ZeroLemma(S: int, x: int)\n  requires S > 0\n  requires S * x - S < 0 < S * x + S\n  ensures x == 0\n{\n  if x >= 1 {\n    MulNonneg(S, x - 1);\n    assert S * (x - 1) == S * x - S;\n    assert false;\n  }\n  if x <= -1 {\n    MulNonneg(S, -x - 1);\n    assert S * (-x - 1) == -S * x - S;\n    assert false;\n  }\n}\n\nlemma SumPrefixStep(s: seq<int>, i: int)\n  requires 0 <= i < |s|\n  ensures Sum(s[..i + 1]) == Sum(s[..i]) + s[i]\n{\n  var t := s[..i + 1];\n  assert |t| == i + 1;\n  assert t[..i] == s[..i];\n  assert t[i] == s[i];\n  assert t[..|t| - 1] == s[..i];\n  assert t[|t| - 1] == s[i];\n  assert Sum(t) == Sum(t[..|t| - 1]) + t[|t| - 1];\n}\n\nlemma SumAppend(s: seq<int>, x: int)\n  ensures Sum(s + [x]) == Sum(s) + x\n{\n  var t := s + [x];\n  assert |t| == |s| + 1;\n  assert t[..|t| - 1] == s;\n  assert t[|t| - 1] == x;\n  assert Sum(t) == Sum(t[..|t| - 1]) + t[|t| - 1];\n}\n\nmethod Allocate(total: int, w: seq<int>) returns (a: seq<int>)\n  requires Pre(total, w)\n  ensures Post(total, w, a)\n{\n  // Cumulative-rounding allocation: a[i] = floor(total*P_{i+1}/S) - floor(total*P_i/S),\n  // where P_i is the prefix sum of w and S = Sum(w).\n  var n := |w|;\n  var S := Sum(w);\n  assert S > 0;\n  var P := 0;\n  var prevE := 0;\n  a := [];\n  var i := 0;\n\n  assert Sum(w[..0]) == 0;\n  assert Sum(a) == 0;\n  DivMulCancel(S, 0);\n  assert P == 0;\n  assert (total * P) / S == 0;\n\n  while i < n\n    invariant 0 <= i <= n\n    invariant n == |w|\n    invariant S == Sum(w)\n    invariant |a| == i\n    invariant P == Sum(w[..i])\n    invariant prevE == (total * P) / S\n    invariant Sum(a) == prevE\n    invariant forall k :: 0 <= k < i ==> S * a[k] - S < total * w[k] < S * a[k] + S\n    invariant forall k, j :: 0 <= k < i && 0 <= j < i && w[k] == w[j] ==> a[k] - a[j] <= 1\n  {\n    var wi := w[i];\n    var P0 := P;\n    var E0 := prevE;\n    assert E0 == (total * P0) / S;\n    SumPrefixStep(w, i);\n    P := P0 + wi;\n    assert P == Sum(w[..i + 1]);\n    var E := (total * P) / S;\n    var b := E - E0;\n\n    assert total * P0 == S * E0 + (total * P0) % S;\n    assert total * P == S * E + (total * P) % S;\n    assert total * P == total * P0 + total * wi;\n    assert S * b == S * E - S * E0;\n    assert S * b - S < total * wi < S * b + S;\n\n    // Equal weights get allocations differing by at most 1 (new entry vs old entries).\n    forall k | 0 <= k < i && w[k] == wi\n      ensures b - a[k] <= 1 && a[k] - b <= 1\n    {\n      assert total * w[k] == total * wi;\n      FairPair(S, total * wi, a[k], b);\n      FairPair(S, total * wi, b, a[k]);\n    }\n\n    var a0 := a;\n    SumAppend(a0, b);\n    a := a + [b];\n    assert |a| == i + 1;\n    assert forall k :: 0 <= k < i ==> a[k] == a0[k];\n    assert a[i] == b;\n\n    forall k | 0 <= k < i + 1\n      ensures S * a[k] - S < total * w[k] < S * a[k] + S\n    {\n      if k == i {\n        assert a[k] == b;\n      } else {\n        assert a[k] == a0[k];\n      }\n    }\n\n    forall k, j | 0 <= k < i + 1 && 0 <= j < i + 1 && w[k] == w[j]\n      ensures a[k] - a[j] <= 1\n    {\n      if k == i && j == i {\n      } else if k == i {\n        assert a[k] == b;\n        assert a[j] == a0[j];\n        assert w[j] == wi;\n        assert b - a0[j] <= 1;\n      } else if j == i {\n        assert a[j] == b;\n        assert a[k] == a0[k];\n        assert w[k] == wi;\n        assert a0[k] - b <= 1;\n      } else {\n        assert a[k] == a0[k];\n        assert a[j] == a0[j];\n      }\n    }\n\n    prevE := E;\n    i := i + 1;\n    assert P == Sum(w[..i]);\n  }\n\n  assert i == n;\n  assert w[..n] == w;\n  assert P == Sum(w);\n  assert P == S;\n  DivMulCancel(S, total);\n  assert prevE == total;\n  assert Sum(a) == total;\n\n  forall k | 0 <= k < |w| && w[k] == 0\n    ensures a[k] == 0\n  {\n    assert total * w[k] == 0;\n    assert S * a[k] - S < total * w[k] < S * a[k] + S;\n    ZeroLemma(S, a[k]);\n  }\n}\n```",
+  "ttft_ms": 203361,
+  "type": "result",
+  "duration_ms": 210564,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 926,
+  "time_to_request_ms": 221,
+  "first_content_frame_ms": 926,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

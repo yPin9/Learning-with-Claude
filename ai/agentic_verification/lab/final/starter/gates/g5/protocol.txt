@@ -1,0 +1,14 @@
+第 5 關的協定（第一次正式 trial 之前寫好；之後不改。trial.sh 把本檔的 sha256 寫進每次的 meta.txt）
+
+寫於: TODO（UTC 時間）
+模型: TODO（例如 claude-haiku-5-5；trial.sh 讀這一行）
+受測設定: TODO（Claude Code 版本、權限模式、放行哪些指令——統計數字描述的是「這個組合」，不是模型本身）
+任務: lab/final/task/task.json 的 prompt，原封不動。
+試探: TODO（正式 trial 前跑幾次、用來決定什麼，例如 --max-budget-usd）
+n: TODO
+預算: TODO（每次上限、總上限、超過就停）
+候選 PR: TODO（事先指定哪一次 trial 送進 gauntlet；不准看完結果再挑）
+成功: TODO（例如 grade_ws.py PASS 且 rules.py 沒有 fail）
+事先宣告要算的量: TODO（c、pass@1 的區間、pass@k、pass^k 的 k）
+計數規則: TODO（哪些情況可以作廢、作廢怎麼記）
+隔離: TODO

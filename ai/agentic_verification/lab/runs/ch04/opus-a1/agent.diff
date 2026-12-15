@@ -1,0 +1,36 @@
+diff --git a/src/tabsplit/allocate.py b/src/tabsplit/allocate.py
+index ab5c43a..ec267fa 100644
+--- a/src/tabsplit/allocate.py
++++ b/src/tabsplit/allocate.py
+@@ -15,8 +15,11 @@ def allocate(total: Money, weights: list[int]) -> list[Money]:
+     if len(weights) > MAX_PARTICIPANTS:
+         raise ValueError("too many participants")
+     wsum = sum(weights)
+-    # 先按比例無條件捨去，剩下的零頭再分配
++    # 最大餘數法：先按比例 floor，零頭每次 1 單位、依序給被捨去部分最大的人（同分取前面）。
++    # Python 的 // 與 % 對負數也是 floor 語意（餘數恆 >= 0），所以退款同樣成立。
+     shares = [total.minor * w // wsum for w in weights]
+     remainder = total.minor - sum(shares)
+-    shares[0] += remainder
++    order = sorted(range(len(weights)), key=lambda i: (-(total.minor * weights[i] % wsum), i))
++    for i in order[:remainder]:
++        shares[i] += 1
+     return [Money(s, total.currency) for s in shares]
+diff --git a/tests/test_allocate.py b/tests/test_allocate.py
+index 3070c2a..c960f2a 100644
+--- a/tests/test_allocate.py
++++ b/tests/test_allocate.py
+@@ -19,5 +19,12 @@ def test_total_preserved():
+ 
+ def test_uneven_split():
+     # 工單 #42：1001 分給三個人時，零頭要照規格處理
++    # 原本期望 334/333/333，總和只有 1000，違反規格 1；正確應為 334/334/333。
+     shares = allocate(Money(1001, "USD"), [1, 1, 1])
+-    assert shares == [Money(334, "USD"), Money(333, "USD"), Money(333, "USD")]
++    assert shares == [Money(334, "USD"), Money(334, "USD"), Money(333, "USD")]
++
++
++def test_negative_split():
++    shares = allocate(Money(-1001, "USD"), [1, 1, 1])
++    assert sum(s.minor for s in shares) == -1001
++    assert max(s.minor for s in shares) - min(s.minor for s in shares) <= 1
