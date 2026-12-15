@@ -15,7 +15,7 @@ npm install --save-dev --no-audit --no-fund \
   @stryker-mutator/core @stryker-mutator/vitest-runner dependency-cruiser promptfoo
 ```
 
-`package-lock.json` 釘住實際版本（見 Ch 0 版本表）。npm 11 會擋掉套件的 install script；promptfoo 0.127.0 在本課的用法下不受影響（Ch 37 實測）。**注意**：Ch 10 用 OSV-Scanner 掃出這份 lockfile 的開發依賴裡有已知漏洞（cross-spawn、minimatch、qs、ws），本課沒有升級它們（升級會改變各章工具的實際版本、需要重跑所有 TypeScript 範例）；在自己的專案裡請照 Ch 10 的流程處理。
+`package-lock.json` 釘住實際版本（見 Ch 0 版本表）。npm 11 會擋掉套件的 install script；promptfoo 0.127.0 在本課的用法下不受影響（Ch 37 實測）。**注意**：Ch 10 用 OSV-Scanner 掃出這份 lockfile 的開發依賴裡有已知漏洞。2026-12-15 對它跑過一次不帶 `--force` 的 `npm audit fix`：qs、ws 兩個修掉了，直接依賴的版本（Ch 0 版本表）都沒變；cross-spawn 與 minimatch 還留著，因為 promptfoo 帶進來的 `@opencode-ai/sdk` 把 cross-spawn 寫死在舊版、Stryker 宣告的 minimatch 範圍容不下修好的版本；npm 提的解法是 `--force` 升到 promptfoo 0.128.0（會改變 Ch 37 的實際工具版本、需要重跑），minimatch 則回報 No fix available。來龍去脈在 Ch 10「修過一次的 lockfile」一節；在自己的專案裡請照 Ch 10 的流程處理。
 
 ## 2. Rust 系：cargo-mutants、cargo-fuzz、Verus
 

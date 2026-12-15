@@ -2,7 +2,7 @@
 
 > **目標**：把「agent 新增了一個依賴」當成一份需要驗證的輸入：會用一支只讀不裝的腳本確認套件存在、年齡與名稱可疑度；知道 lockfile 的版本與雜湊各自擋什麼；會用 OSV-Scanner、pip-audit 掃已知漏洞並讀懂它們的輸出與結束碼；會用 cyclonedx-py 產 SBOM；並且親眼看過這幾個工具對「不存在的套件」集體沉默的樣子。
 
-> **環境**：osv-scanner 2.7.1（osv-scalibr 0.5.3）、pip-audit 2.10.1、cyclonedx-py 9.0.2（套件名 cyclonedx-bom）、uv 0.13.1、Python 3.13.16，macOS 26.6 arm64。所有輸出是 2026-12-09 實際跑的，範例在 [`lab/ch10/`](./lab/ch10/)，`bash lab/ch10/run.sh` 可以重現。這章的工具都要連網（PyPI、osv.dev、deps.dev），**漏洞數量、套件年齡、最新版本每天都在變**，你重跑時數字不同是正常的；章節裡的數字是那一天的快照。本章**沒有安裝任何套件**：所有依賴清單只被讀取、查詢、掃描。
+> **環境**：osv-scanner 2.7.1（osv-scalibr 0.5.3）、pip-audit 2.10.1、cyclonedx-py 9.0.2（套件名 cyclonedx-bom）、uv 0.13.1、Python 3.13.16，macOS 26.6 arm64。所有輸出是 2026-12-09 實際跑的，只有 `lab/package-lock.json` 那一段（osv-scanner 與 `npm audit`，npm 11.20.0、Node 26.11.0）是 2026-12-15 對這份 lockfile 跑過 `npm audit fix` 之後重跑的；範例在 [`lab/ch10/`](./lab/ch10/)，`bash lab/ch10/run.sh` 可以重現。這章的工具都要連網（PyPI、osv.dev、deps.dev，`npm audit` 查 npm registry），**漏洞數量、套件年齡、最新版本每天都在變**，你重跑時數字不同是正常的；章節裡的數字是那一天的快照。本章**沒有安裝任何套件**：所有依賴清單只被讀取、查詢、掃描。
 
 ## 為什麼需要這個？
 
@@ -295,18 +295,16 @@ No issues found
 [exit=0]
 $ osv-scanner scan source -L ../package-lock.json
 ...
-Scanned lab/package-lock.json file and found 841 packages
-Total 4 packages affected by 10 known vulnerabilities (1 Critical, 3 High, 6 Medium, 0 Low, 0 Unknown) from 1 ecosystem.
+Scanned lab/package-lock.json file and found 839 packages
+Total 2 packages affected by 5 known vulnerabilities (1 Critical, 2 High, 2 Medium, 0 Low, 0 Unknown) from 1 ecosystem.
 | OSV URL                             | CVSS | ECOSYSTEM | PACKAGE           | VERSION | FIXED VERSION |
 | https://osv.dev/GHSA-ghv9-86vm-4v8m | 9.2  | npm       | cross-spawn (dev) | 7.0.6   | 7.1.0         |
 | https://osv.dev/GHSA-c859-jr93-m5j4 | 5.4  | npm       | minimatch (dev)   | 10.2.6  | 11.0.8        |
-| https://osv.dev/GHSA-4mjr-xmp4-gh2g | 6.3  | npm       | qs (dev)          | 6.15.1  | 6.16.0        |
-| https://osv.dev/GHSA-37g9-w4hg-h9qr | 7.5  | npm       | ws (dev)          | 8.21.3  | 8.23.0        |
 ...
 [exit=1]
 ```
 
-（osv-scanner 每次都先印 `Starting filesystem walk` 與 `End status` 兩行進度訊息，本章一律以 `...` 省略；這張表只留每個套件一列，並省略表框與 SOURCE 欄。）這是真實發現：本課 `lab/node_modules` 的開發工具鏈遞移依賴到四個有已知漏洞的版本。它們全標 `(dev)`，是 vitest、Stryker 這些測試工具拉進來的；風險評估要看它們在不在執行路徑上（這是 VEX 與可達性分析的題目，見 [security/sbom](../../security/sbom/README.md) Ch 16、Ch 34）。
+（osv-scanner 每次都先印 `Starting filesystem walk` 與 `End status` 兩行進度訊息，本章一律以 `...` 省略；這張表只留每個套件一列，並省略表框與 SOURCE 欄。）這是真實發現：本課 `lab/node_modules` 的開發工具鏈遞移依賴到兩個有已知漏洞的版本（cross-spawn 3 個洞、minimatch 2 個）。它們全標 `(dev)`，是 promptfoo、Stryker 這些開發工具拉進來的；風險評估要看它們在不在執行路徑上（這是 VEX 與可達性分析的題目，見 [security/sbom](../../security/sbom/README.md) Ch 16、Ch 34）。這份 lockfile 其實已經修過一次，修掉什麼、留下什麼放在本節最後。
 
 再來是「agent 從舊教學抄來」的手寫清單，`vuln/requirements.txt` 內容是 `requests==2.19.0`、`pyyaml==5.3`、`jinja2>=2.10`。同一份檔案用兩種模式掃：
 
@@ -371,6 +369,31 @@ pyyaml   5.3     PYSEC-2020-96   5.3.1
 `--no-deps --disable-pip` 是本章刻意的組合：pip-audit 處理 `-r` 時預設會建一個暫時 venv、用 pip 把清單**裝起來**再稽核；這兩個旗標讓它只查表、不安裝，代價是清單必須完全釘死，所以它拒絕 `jinja2>=2.10`，而不是像 `--no-resolve` 那樣默默取下界。「14 known vulnerabilities」要小心讀：每個 ID 都出現兩次，實際是 7 個不同的洞。PyPI 的 `/pypi/requests/2.19.0/json` 對 requests 回了 10 筆紀錄（每個洞的 PYSEC 和 GHSA 各一筆），pip-audit 印了 10 列。osv-scanner 的表格依 aliases 分組，同一份清單（轉成 SBOM 後）算出 7 個，兩者一致。**比較工具時要比去重後的漏洞，不要比列數。**
 
 最後，不給檔案時 pip-audit 稽核**它自己所在的環境**：課程 venv 的 150 個套件，實測 `No known vulnerabilities found`，那次（快取是空的）花了約 23 秒，逐一查 PyPI；之後有快取會快很多，`run.sh` 會印出每次的實際秒數。
+
+### 修過一次的 lockfile：`npm audit fix` 修掉什麼、留下什麼
+
+本節開頭 `package-lock.json` 的掃描是**修過一次之後**的結果。2026-12-09 第一次掃這份 lockfile 時是 841 packages、4 個套件 10 個漏洞（1 Critical、3 High、6 Medium），多的是 `qs 6.15.1`（4 個）與 `ws 8.21.3`（1 個）。12-15 對它跑了一次 `npm audit fix`（**不帶 `--force`**）：`package.json` 與 11 個直接依賴的版本都沒變，lockfile 的 diff 是 +13／−68 行。把修補前的 lockfile 從 git 取出來在同一天重掃，仍是 4 個套件 10 個漏洞，所以下表的差異來自 lockfile，不是資料庫更新。表格之後是 npm 對剩下兩個套件的說法（`run.sh` 用 `--package-lock-only`，只讀 lockfile；這裡只留關鍵的幾行，省略處不另外標 `...`）：
+
+| 套件 | 修補前 | 修補後 | 實際發生的事 |
+|---|---|---|---|
+| qs | 6.15.1（4 個洞）、另有兩份 6.17.1 | 一份 6.17.2 | 6.15.1 是被 `typed-rest-client` 2.3.1 寫死的（Stryker 的依賴）；npm 把它**降版**成 2.3.0（宣告 `qs ^6.14.1`），三份 qs 併成一份 |
+| ws | 8.21.3（1 個洞）、另有 8.23.1 | 一份 8.23.1 | `engine.io-client` 6.6.8 宣告 `~8.21.0`；升到 6.6.9（`^8.23.0`）後併入既有的那一份 |
+| cross-spawn | 7.0.6（3 個洞） | 沒變 | `@opencode-ai/sdk` 1.19.6（promptfoo 0.127.0 帶進來）把它寫死成 `7.0.6`；樹裡其他地方用的已經是 7.1.2 |
+| minimatch | 10.2.6（2 個洞） | 沒變 | `@stryker-mutator/core` 10.1.1 宣告 `~10.2.4`，修好的版本在 11.x；樹裡其他地方用的已經是 11.0.12 |
+
+```
+$ npm audit --package-lock-only
+cross-spawn  7.0.0 - 7.1.0
+fix available via `npm audit fix --force`
+Will install promptfoo@0.128.0, which is a breaking change
+minimatch  7.0.0 - 11.0.7
+No fix available
+6 vulnerabilities (3 moderate, 3 critical)
+[exit=1]
+```
+
+- **兩個工具數的不是同一種東西。** osv-scanner 的 5 是 5 筆 advisory；npm 的 6 是 6 個受影響的套件：cross-spawn、`@opencode-ai/sdk`、promptfoo 這條鏈，加上 minimatch、`@stryker-mutator/core`、`@stryker-mutator/vitest-runner` 這條鏈，背後是同樣那 5 筆。嚴重度也不同：osv-scanner 依每筆的 CVSS 分成 1 Critical、2 High、2 Medium，npm 報的是 3 critical、3 moderate，也就是整條鏈都跟著鏈上最嚴重的那一筆走。
+- **「有修補版」不等於「你修得掉」。** osv-scanner 的完整輸出有一行 `5 vulnerabilities can be fixed.`，FIXED VERSION 欄也都有值，但那些版本落在上層套件宣告的範圍之外。不帶 `--force` 的 `npm audit fix` 只在既有範圍內重新解析，所以修得掉 qs 與 ws、修不掉這兩個。npm 對 minimatch 說 `No fix available`，它列的受影響範圍是 `@stryker-mutator/core >=6.4.2`，意思是上層沒有可換的版本，不是 minimatch 沒修。`--force` 則是拿另一種風險來換：它會把 promptfoo 升到 0.128.0，Ch 37 的輸出就得全部重跑；本課沒有這樣做。剩下的路是等上層套件發新版，或在 `package.json` 用 `overrides` 強制指定遞移依賴的版本（本課**未實測**）。agent 看到掃描紅燈時，最省事的動作正是 `--force`；連「修補」都可能是降版（上表的 typed-rest-client）。所以修補 PR 的 lockfile diff 一樣要有人看。
 
 ## SBOM：把清單交出去
 
@@ -485,7 +508,7 @@ components: 0
 - 存在性檢查（查 PyPI JSON、只讀不裝）是唯一能抓到幻覺名稱的一關；它也要看版本是否存在、年齡、版本數、名稱相似度，並且在查詢失敗時 fail closed。
 - 漏洞掃描器對不存在的套件沉默：OSV 回 `{}`、pip-audit 預設 exit 0、osv-scanner 不讀 `pyproject.toml`。
 - lockfile 釘住版本與位元組（雜湊），擋漂移與同版本換檔，擋不住 lockfile 本身被改；CI 用 `uv lock --check` / `--locked`。
-- 沒釘死的清單會被掃描器猜版本（`--no-resolve` 取下界、預設依資料來源解析）或整個略過（有上界的範圍，exit 0）；比較工具時依 aliases 去重。
+- 沒釘死的清單會被掃描器猜版本（`--no-resolve` 取下界、預設依資料來源解析）或整個略過（有上界的範圍，exit 0）；比較工具時依 aliases 去重，也要先確認它數的是 advisory 還是受影響的套件。「有修補版」也不等於修得掉：不帶 `--force` 的 `npm audit fix` 只在上層套件宣告的範圍內重解，被寫死或被舊範圍卡住的遞移依賴會留下來。
 - SBOM 是可交付、可重掃的清單，內容取決於從哪裡產；provenance 與 SLSA 留給 Ch 43。
 - 在 `tabsplit` 上：只有自寫的存在性檢查抓到 B11；osv-scanner、cyclonedx-py 實測都漏，pip-audit 依替代實測推論也漏。
 
