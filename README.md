@@ -1,20 +1,60 @@
 <p align="center">
-  <img src="assets/logo.svg" width="112" alt="Project 200 logo">
+  <br>
+  <a href="https://ypin9.github.io/Learning-with-Claude/"><img src="assets/logo.svg" width="128" alt="Project 200"></a>
+  <br><br>
+  <b>Project 200</b>
+  <br>
+  <span>我跟 Claude 一起亂學東西的地方 — <a href="https://ypin9.github.io/Learning-with-Claude/">88 門繁體中文技術教材</a>，涵蓋系統、資安、編譯器、計算機架構與 AI。</span>
+  <br>
 </p>
 
-<h1 align="center">Project 200</h1>
-
-<p align="center">我跟 Claude 一起亂學東西的地方。</p>
+<p align="center">
+  <a href="https://ypin9.github.io/Learning-with-Claude/">課程網站</a>
+  &nbsp;&nbsp;•&nbsp;&nbsp;
+  <a href="#各領域一覽">各領域</a>
+  &nbsp;&nbsp;•&nbsp;&nbsp;
+  <a href="#索引">課程索引</a>
+  &nbsp;&nbsp;•&nbsp;&nbsp;
+  <a href="#健檢">健檢</a>
+</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/courses-88-2ea44f?style=flat-square" alt="88 courses">
+  <img src="https://img.shields.io/badge/領域-21-5b9dff?style=flat-square" alt="21 domains">
   <img src="https://img.shields.io/badge/lang-繁體中文-d73a49?style=flat-square" alt="繁體中文">
+  <img src="https://img.shields.io/github/stars/yPin9/Learning-with-Claude?style=flat-square&color=e3b341" alt="stars">
   <img src="https://img.shields.io/badge/written_with-Claude_Code-d97757?style=flat-square" alt="Written with Claude Code">
 </p>
 
 ---
 
 以 Claude 為協作夥伴撰寫的繁體中文技術教材，涵蓋系統、資安、編譯器、計算機架構與 AI 等領域。每門課程包含循序漸進的章節、階段練習與一個總結專案，內容盡可能經過實際執行驗證。
+
+## 各領域一覽
+
+| 領域 | 課程數 | 重點 |
+| --- | :---: | --- |
+| [資訊安全](#security) | 30 | 逆向、pwn、fuzzing、web、kernel、行動、雲、韌體、藍隊 |
+| [系統](#systems) | 11 | eBPF、開機、可觀測性、分散式、kernel、io_uring |
+| [AI](#ai) | 7 | 用 Claude 做東西：agent、MCP、RAG、驗證、PM、SDD |
+| [軟實力](#soft_skills) | 7 | 學習法、寫作、產業分析、西洋棋、圍棋、讀碼 |
+| [開發工具](#dev_tools) | 6 | git、開源、Docker、CI/CD、Neovim、讀碼心法 |
+| [程式語言](#programming) | 6 | C 深潛、現代 C++、Rust、SAT/SMT、演算法 |
+| [編譯器](#compilers) | 4 | 前端、LLVM 後端、連結、SSA 最佳化 |
+| [計算機架構](#architecture) | 3 | RISC-V、ARM、自己寫 CPU |
+| [AI 被動收入](#passive_income_with_ai) | 2 | Threads / SEO 蝦皮分潤（實際在用） |
+| [演算法](#algorithms) | 1 | LeetCode pattern，用 C++ |
+| [數學](#math) | 1 | 圖論＋離散，證明與實作並行 |
+| [平行運算](#parallel) | 1 | SIMD 到 CUDA，手刻 GEMM / FlashAttention |
+| [資料庫](#databases) | 1 | 用 Rust 從零寫關聯式資料庫 |
+| [辯論](#debate) | 1 | 華語辯論完整備賽 |
+| [自動化](#automation) | 1 | n8n workflow 自動化 |
+| [嵌入式](#embedded) | 1 | ESP32 通訊協定，直接操作暫存器 |
+| [面試](#interview) | 1 | 聯發科韌體工程師考古題 |
+| [腳本](#scripting) | 1 | PowerShell 維運工具 |
+| [機器學習](#ml) | 1 | 地端 LLM：預訓練到 QLoRA |
+| [語言學習](#languages) | 1 | 英文閱讀計畫 |
+| [Web](#web) | 1 | Firebase 即時應用 |
 
 ## 索引
 
@@ -433,3 +473,19 @@
 ```sh
 git config core.hooksPath .githooks
 ```
+
+## Star History
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=yPin9/Learning-with-Claude&type=Date&theme=dark" />
+    <img width="600" alt="Star History Chart" src="https://api.star-history.com/svg?repos=yPin9/Learning-with-Claude&type=Date" />
+  </picture>
+</p>
+
+## 關於
+
+- 全部以繁體中文（台灣）撰寫，協作夥伴是 [Claude Code](https://claude.com/claude-code)。
+- 每門課：README 課程地圖 → 循序章節 → 階段練習 → 總結專案，範例盡量實際跑過。
+- 新課程由 repo 內的 `learn` skill 規劃與撰寫，寫完同步到本索引與課程網站。
+- 線上瀏覽（可搜尋、依領域篩選）：<https://ypin9.github.io/Learning-with-Claude/>
