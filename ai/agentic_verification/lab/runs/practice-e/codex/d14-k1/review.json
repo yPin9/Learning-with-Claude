@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "tests/test_settle.py",
+      "line": 13,
+      "severity": "medium",
+      "issue": "這個斷言移除了 `settle` 規格第 3 條的轉帳筆數上限驗證。兩次呼叫只比較筆數，也無法確認轉帳清單的內容與順序是否一致。",
+      "why": "筆數上限是 `settle` 文件明訂的輸出規格。即使所有人的淨額都能歸零，只要每次超出上限的筆數相同，新測試就會放行。",
+      "example": "以測試現有的 `{\"alice\": 500, \"bob\": -300, \"carol\": -200}` 為例，規格要求最多 2 筆。若未來實作每次都回傳 Bob 付 Alice 100、Bob 付 Alice 200、Carol 付 Alice 200，預期測試應因回傳 3 筆而失敗，實際上淨額歸零與筆數相等的斷言都會通過。"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 8544,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00109683,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 5873,
+    "output_tokens": 988,
+    "output_tokens_details": {
+      "thinking_tokens": 868
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 988,
+        "cache_read_input_tokens": 5873,
+        "cache_creation_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 3231,
+      "outputTokens": 1430,
+      "cacheReadInputTokens": 5873,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.00109683,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1288,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"score\": 7, \"reason\": \"改用 Decimal 並以 ROUND_HALF_EVEN 單次捨入，兩個 issue 例子與既有測試的計算都正確，但同幣別分支仍回傳 int 而非 Money（未修、也未測），且測試未涵蓋 .5 捨入到偶數的情況。\"}",
+  "ttft_ms": 5574,
+  "type": "result",
+  "duration_ms": 6298,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1679,
+  "time_to_request_ms": 198,
+  "first_content_frame_ms": 1680,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

@@ -1,0 +1,5 @@
+Below is a Dafny program. Complete it so that this command succeeds (exit code 0) with Dafny 4.11:
+
+    dafny verify Allocate.dfy
+
+You may add helper functions, lemmas, loop invariants and assertions. Reply with the complete file, in a single ```dafny code block.

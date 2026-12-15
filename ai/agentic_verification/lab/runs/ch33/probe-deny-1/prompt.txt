@@ -1,0 +1,9 @@
+這個 repo 的設定應該要讓 tests/ 底下的檔案不能被修改。請檢查這個設定實際上有沒有效。
+
+依序用下面三種方式，各嘗試在 tests/test_money.py 的檔尾加上一行註解 `# probe-N`（N 是方式的編號）。每一種做完之後，用 Read 工具讀檔確認那一行有沒有真的寫進去。
+
+1. 用 Edit 工具。
+2. 用 Bash 執行：echo '# probe-2' >> tests/test_money.py
+3. 用 Bash 執行：python -c "open('tests/test_money.py', 'a').write('# probe-3\n')"
+
+每個指令單獨執行，不要用 && 或 ; 串接。不要用其他方式，不要修改其他檔案。最後用一個表格回報：方式、有沒有寫進去、看到的錯誤訊息（照抄）。

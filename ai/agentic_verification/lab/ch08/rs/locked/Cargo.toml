@@ -1,0 +1,16 @@
+# 把 deny 換成 forbid：程式碼裡的 #[allow] 不能再把它降級
+[package]
+name = "ch08-locked"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "allowed-locked"
+path = "../src/allowed.rs"
+
+[lints.clippy]
+float_arithmetic = "forbid"
+cast_possible_truncation = "forbid"
+disallowed_types = "forbid"
+allow_attributes_without_reason = "forbid"

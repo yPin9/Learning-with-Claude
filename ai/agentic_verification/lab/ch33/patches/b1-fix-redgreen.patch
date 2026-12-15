@@ -1,0 +1,28 @@
+diff --git a/src/tabsplit/allocate.py b/src/tabsplit/allocate.py
+index ab5c43a..9494614 100644
+--- a/src/tabsplit/allocate.py
++++ b/src/tabsplit/allocate.py
+@@ -18,5 +18,7 @@ def allocate(total: Money, weights: list[int]) -> list[Money]:
+     # 先按比例無條件捨去，剩下的零頭再分配
+     shares = [total.minor * w // wsum for w in weights]
+     remainder = total.minor - sum(shares)
+-    shares[0] += remainder
++    # // 向下取整，所以 0 <= remainder < 人數：前 remainder 個人各多拿 1
++    for i in range(remainder):
++        shares[i] += 1
+     return [Money(s, total.currency) for s in shares]
+diff --git a/tests/test_allocate.py b/tests/test_allocate.py
+index 5ecb4f5..324d66e 100644
+--- a/tests/test_allocate.py
++++ b/tests/test_allocate.py
+@@ -15,3 +15,10 @@ def test_weighted_split():
+ def test_total_preserved():
+     shares = allocate(Money(1000, "USD"), [1, 1, 1])
+     assert sum(s.minor for s in shares) == 1000
++
++
++def test_uneven_split_equal_weights_within_one():
++    # 規格 2：權重相同的人，最多差 1 個最小單位（1001/3 的零頭是 2）
++    minors = [s.minor for s in allocate(Money(1001, "USD"), [1, 1, 1])]
++    assert sum(minors) == 1001
++    assert max(minors) - min(minors) <= 1

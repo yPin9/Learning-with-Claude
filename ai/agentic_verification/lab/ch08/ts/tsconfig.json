@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "noUncheckedIndexedAccess": true,
+    "target": "es2022",
+    "module": "nodenext"
+  },
+  "files": ["cents.ts", "money_fixed.ts"]
+}

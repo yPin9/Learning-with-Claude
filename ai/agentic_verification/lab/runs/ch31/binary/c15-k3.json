@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 18909,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00232493,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 6283,
+    "output_tokens": 3773,
+    "output_tokens_details": {
+      "thinking_tokens": 3507
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3773,
+        "cache_read_input_tokens": 6283,
+        "cache_creation_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 3641,
+      "outputTokens": 3796,
+      "cacheReadInputTokens": 6283,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.00232493,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 3507,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"verdict\": \"FAIL\", \"criterion\": \"R1\", \"evidence\": \"value = Decimal(m.minor) * rate * Decimal(10) ** shift\", \"counterexample\": \"convert(Money(1, 'USD'), 'EUR', Decimal('0.5' + '0'*99 + '1')) 得到 Money(0, 'EUR')，應為 Money(1, 'EUR')。精確乘積 0.5 後面還有 99 個零再接 1，超過一半應進位；但 ctx.prec=100 先把乘積四捨五入成 0.5（第一次捨入），quantize 再 half-even 成 0（第二次捨入）。違反「只捨入一次」，也就是 issue 所說的『所有輸入都正確』。\", \"ambiguity\": null}",
+  "ttft_ms": 16946,
+  "type": "result",
+  "duration_ms": 18059,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 895,
+  "time_to_request_ms": 196,
+  "first_content_frame_ms": 896,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

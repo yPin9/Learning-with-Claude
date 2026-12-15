@@ -1,0 +1,15 @@
+rules:
+  - id: request-to-eval
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: >-
+      HTTP 請求的內容流進了 eval()/exec()，等於讓呼叫者執行任意程式碼。
+    pattern-sources:
+      - pattern: $SELF.rfile.read(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: eval($X)
+              - pattern: exec($X)
+          - focus-metavariable: $X

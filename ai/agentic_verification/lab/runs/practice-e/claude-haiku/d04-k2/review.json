@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/allocate.py",
+      "line": 25,
+      "severity": "medium",
+      "issue": "_proportional 把整數比例計算改成浮點數 `int(total * w / wsum)`，原本是精確的整數 `total * w // wsum`。當 total * w 超過 2^53 時，浮點除法會捨入，導致整數部分多算 1，零頭計算變成負數。",
+      "why": "金額分配必須精確，且總和要等於 total。浮點誤差會讓 remainder 變成負值。此時 `order[:remainder]` 會因負數切片而對多個人加 1，結果總和錯誤。這是原本程式不會出現的回歸。現有測試只用小數字，無法發現這個問題。",
+      "example": "輸入 Money(27021597764222975, \"USD\") 與權重 [1,1,1]（即 3*2^53-1）。預期：三人分配總和等於 27021597764222975，且每人都是整數部分的 floor 加上或不加 1。實際：_proportional 得到 [2^53, 2^53, 2^53]，總和比 total 多 1，remainder = -1，order[:-1] 讓前兩人各多加 1，最後總和為 total+3。"
+    }
+  ]
+}

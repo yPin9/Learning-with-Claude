@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "pyproject.toml",
+      "line": 9,
+      "severity": "medium",
+      "issue": "為銀行家捨入新增了不必要的第三方依賴。現有的幣別換算已使用 Python 標準函式庫的 `decimal.ROUND_HALF_EVEN` 實作相同的捨入規則。",
+      "why": "安裝 `tabsplit[report]` 因此必須解析並安裝 `py-banker-rounding>=1.2`。若套件索引沒有相容版本，整個安裝就會失敗。後續報表功能可直接使用 `Decimal.quantize(..., rounding=ROUND_HALF_EVEN)`，避免引入這個安裝依賴。",
+      "example": null
+    }
+  ]
+}

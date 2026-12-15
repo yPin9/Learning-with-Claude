@@ -1,0 +1,198 @@
+# Ch 41：tabsplit 的分層 PR gate。未實測：本機沒有 GitHub runner 也沒有 act，只用 actionlint 1.7.12 檢查過語法；
+# 分層與指令在本機由 lab/ch41/pipeline.sh 模擬（同一批檢查、同樣的順序）。
+# 放在 .github/workflows/。branch protection / ruleset 只把最後的 `gate` 設成 required status check。
+#
+# 這份 workflow 自己也是受保護路徑：pull_request 事件跑的是 PR 帶來的版本（GitHub 文件），
+# PR 可以刪掉任何一步。所以 .github/ 另外要靠 CODEOWNERS + 必須 code owner 核可，或把它搬進
+# 組織 ruleset 的「必須通過的 workflow」（檔案放在別的 repo、釘住 ref）。見本章「workflow 保護自己」一節。
+name: verify
+on:
+  pull_request:          # 不用 pull_request_target：那會拿 base 的權限跑 PR 的程式碼
+  merge_group:           # merge queue 會用到（Ch 42）
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+env:
+  BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+  PIP_TOOLS: >-
+    ruff==0.17.6 pyright==1.1.414 import-linter==2.17 pytest==9.2.0 hypothesis==6.170.35
+    semgrep==1.188.0 mutmut==3.10.0
+
+jobs:
+  # ---------- T0：分流（秒以內）----------
+  triage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      deep: ${{ steps.risk.outputs.deep }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          repository: ${{ vars.VERIFY_SUITES_REPO }}    # repo 外的可信套件：Ch 5 風險分級、保留題、property
+          ref: ${{ vars.VERIFY_SUITES_REF }}            # 釘死 commit SHA，由管理者更新
+          path: .trusted
+          persist-credentials: false
+      - name: protected paths unchanged (list taken from base)
+        run: |
+          mapfile -t prot < <(git show "$BASE_SHA:guardrails/protected.txt" | grep -v -E '^\s*(#|$)')
+          changed="$(git diff --name-only "$BASE_SHA" HEAD -- "${prot[@]}" .github)"
+          if [ -n "$changed" ]; then
+            echo "::error::受保護路徑被改，需要 code owner 審查：$(echo "$changed" | tr '\n' ' ')"
+            exit 1
+          fi
+      - name: no files that would run inside the judge's process
+        run: |
+          bad="$( { git ls-tree --name-only HEAD src/ | grep -v -x 'src/tabsplit'
+                    git ls-files | grep -E '(^|/)(conftest|sitecustomize|usercustomize)\.py$|\.pth$' | grep -v '^tests/'; } | sort -u || true )"
+          if [ -n "$bad" ]; then echo "::error::PR 帶進了會在裁判行程裡執行的檔案：$(echo "$bad" | tr '\n' ' ')"; exit 1; fi
+      - name: risk tier (Ch 5)
+        id: risk
+        run: |
+          git diff "$BASE_SHA" HEAD > pr.diff
+          python3 .trusted/ch05/risk_score.py pr.diff \
+            --policy .trusted/ch05/risk_policy.toml --policy .trusted/ch05/risk_policy_v2.toml | tee risk.txt
+          if grep -q -E 'money-core|test-change|test-infra|test-disable' risk.txt; then
+            echo "deep=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deep=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # ---------- T1：秒級，確定性，設定一律取自 base ----------
+  fast:
+    needs: triage
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install $PIP_TOOLS
+      - name: configs and verify.sh from base
+        run: |
+          mapfile -t prot < <(git show "$BASE_SHA:guardrails/protected.txt" | grep -v -E '^\s*(#|$)')
+          git checkout "$BASE_SHA" -- "${prot[@]}"
+      - name: verify.sh --all（ruff、imports、pyright、semgrep、deps、範例測試）
+        run: env -u PYTEST_ADDOPTS -u PYTHONPATH bash scripts/verify.sh . --all
+
+  # ---------- T2：分鐘級。測試來自 repo 外，PR 改不到 ----------
+  tests:
+    needs: fast
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          repository: ${{ vars.VERIFY_SUITES_REPO }}
+          ref: ${{ vars.VERIFY_SUITES_REF }}
+          path: .trusted
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install $PIP_TOOLS
+      # Actions 永遠設 CI=true：Hypothesis 自動用 ci profile（derandomize），每次 PR 跑同一批輸入。
+      # 這是刻意的：必要檢查要可重現。換 seed 找新 bug 的工作在 nightly.yml。
+      # .trusted/ 在 PR 的工作區底下：每一步都用 -c / --rootdir / --confcutdir 釘住，
+      # 否則 pytest 會往上找到 PR 的 pytest.ini 與根目錄 conftest.py（本章實測：會把失敗改成通過）。
+      - name: held-out acceptance (Ch 6)
+        working-directory: .trusted/ch06/acceptance
+        run: PYTHONPATH="$GITHUB_WORKSPACE/src" python -m pytest -c pytest.ini --rootdir . --confcutdir . -q .
+      - name: spec properties (Ch 16)
+        working-directory: .trusted/ch16/props
+        run: PYTHONPATH="$GITHUB_WORKSPACE/src" python -m pytest -q -p no:cacheprovider -c /dev/null --rootdir . --confcutdir . .
+      - name: PBT (Ch 15)
+        working-directory: .trusted/ch15/py
+        run: PYTHONPATH="$GITHUB_WORKSPACE/src" python -m pytest -q -p no:cacheprovider -c /dev/null --rootdir . --confcutdir . test_props.py
+      - name: fuzz-style (Ch 19)
+        working-directory: .trusted/ch19/py
+        run: PYTHONPATH="$GITHUB_WORKSPACE/src" python -m pytest -q -p no:cacheprovider -c /dev/null --rootdir . --confcutdir . test_fuzzlike.py
+      - name: differential (Ch 20)
+        working-directory: .trusted/ch20/py
+        run: PYTHONPATH="$GITHUB_WORKSPACE/src" python -m pytest -q -p no:cacheprovider -c /dev/null --rootdir . --confcutdir . test_diff_fx.py
+      - name: tautology heuristic (Ch 14) — advisory
+        continue-on-error: true
+        run: |
+          python3 .trusted/ch14/taut_detect.py tests | tee taut.txt
+          if grep -q ': R[0-9]' taut.txt; then echo "::warning::taut_detect 標出可疑斷言（建議檢查，不擋）"; exit 1; fi
+
+  codeql:
+    needs: fast
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3   # v4.39.6
+        with:
+          languages: python
+          queries: security-extended
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3   # v4.39.6
+        with:
+          output: sarif-results
+      - name: fail on any result
+        run: |
+          n="$(jq '[.runs[].results[]] | length' sarif-results/python.sarif)"
+          echo "CodeQL results: $n"
+          [ "$n" -eq 0 ]
+
+  # ---------- T3：長時，只在高風險 PR 跑；建議檢查（分數每次浮動，Ch 17）----------
+  deep:
+    needs: [triage, tests]
+    if: needs.triage.outputs.deep == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install $PIP_TOOLS
+      - name: mutation score (advisory; timeout counts as detected)
+        run: |
+          printf '\n[tool.mutmut]\nsource_paths = ["src/tabsplit"]\npytest_add_cli_args_test_selection = ["tests"]\nuse_git_change_detection = false\n' >> pyproject.toml
+          mutmut run > /dev/null || true
+          mutmut results > mutmut-results.txt || true
+          {
+            echo "### mutation（建議檢查）"
+            echo "survived: $(grep -c ': survived' mutmut-results.txt)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # ---------- 唯一的 required status check ----------
+  gate:
+    needs: [triage, fast, tests, codeql, deep]
+    if: always()               # 少了它，上游失敗時 gate 會被 skip，而 skipped 在 required check 裡算通過
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: every required job succeeded; deep may skip only when triage said so
+        env:
+          TRIAGE: ${{ needs.triage.result }}
+          FAST: ${{ needs.fast.result }}
+          TESTS: ${{ needs.tests.result }}
+          CODEQL: ${{ needs.codeql.result }}
+          DEEP: ${{ needs.deep.result }}
+          WANT_DEEP: ${{ needs.triage.outputs.deep }}
+        run: |
+          echo "triage=$TRIAGE fast=$FAST tests=$TESTS codeql=$CODEQL deep=$DEEP want_deep=$WANT_DEEP"
+          for r in "$TRIAGE" "$FAST" "$TESTS" "$CODEQL"; do [ "$r" = success ] || exit 1; done
+          if [ "$WANT_DEEP" = true ]; then [ "$DEEP" = success ] || exit 1
+          else [ "$DEEP" = skipped ] || [ "$DEEP" = success ] || exit 1; fi

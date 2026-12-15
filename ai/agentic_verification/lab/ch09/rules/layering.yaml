@@ -1,0 +1,17 @@
+rules:
+  - id: domain-imports-transport
+    languages: [python]
+    severity: ERROR
+    message: >-
+      domain 模組（allocate/fx/money/parse/settle）不准 import tabsplit.api（傳輸層）。
+      需要的常數請搬到 domain 層，讓 api 依賴 domain，而不是反過來。
+    paths:
+      include:
+        - "**/tabsplit/allocate.py"
+        - "**/tabsplit/fx.py"
+        - "**/tabsplit/money.py"
+        - "**/tabsplit/parse.py"
+        - "**/tabsplit/settle.py"
+    pattern-either:
+      - pattern: import tabsplit.api
+      - pattern: from tabsplit.api import $X

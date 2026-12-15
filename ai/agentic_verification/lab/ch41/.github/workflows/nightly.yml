@@ -1,0 +1,71 @@
+# Ch 41：nightly 層。未實測（同 verify.yml，只用 actionlint 檢查語法）；本機模擬是 pipeline.sh 的 N tier 與 flaky/rerun.py。
+# 不擋任何 PR：失敗代表「找到了 PR gate 固定住的盲點」，要有人把反例釘成回歸測試（@example）再修。
+name: nightly
+on:
+  schedule:
+    - cron: "17 18 * * *"     # UTC，每天一次；挑非整點，避開排程尖峰
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PIP_TOOLS: pytest==9.2.0 hypothesis==6.170.35 mutmut==3.10.0
+
+jobs:
+  pbt-sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false        # 一組 seed 失敗不要取消其他組：我們要的是完整的統計
+      matrix:
+        block: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          repository: ${{ vars.VERIFY_SUITES_REPO }}
+          ref: ${{ vars.VERIFY_SUITES_REF }}
+          path: .trusted
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install $PIP_TOOLS
+      # Actions 設了 CI=true 與 GITHUB_ACTIONS=true，Hypothesis 會自動 derandomize、忽略 --hypothesis-seed。
+      # 只 unset CI 不夠；要載入 derandomize=False 的 nightly profile（.trusted/ch41/flaky/conftest.py）。
+      - name: seeds ${{ matrix.block }}00..${{ matrix.block }}49
+        working-directory: .trusted/ch41/flaky
+        run: |
+          fails=0
+          for i in $(seq 0 49); do
+            s=$(( ${{ matrix.block }} * 100 + i ))
+            PYTHONPATH="$GITHUB_WORKSPACE/src" python -m pytest -q -p no:cacheprovider \
+              -c /dev/null --rootdir . --confcutdir . --hypothesis-profile=nightly --hypothesis-seed="$s" b5_prop_test.py > "out-$s.txt" 2>&1 \
+              || { fails=$((fails + 1)); echo "::error::seed $s failed"; grep -A3 'Falsifying' "out-$s.txt" || true; }
+          done
+          echo "failed seeds: $fails / 50"
+          [ "$fails" -eq 0 ]
+
+  flaky-monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install $PIP_TOOLS
+      - name: rerun the example suite 30 times, separate processes, random hash seed
+        run: |
+          for i in $(seq 1 30); do
+            python -m pytest -q -p no:cacheprovider -rA tests > "run-$i.txt" 2>&1 || true
+          done
+          grep -h -E '^(PASSED|FAILED) ' run-*.txt | sort | uniq -c | sort -rn > flaky-report.txt
+          cat flaky-report.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: flaky-report
+          path: flaky-report.txt

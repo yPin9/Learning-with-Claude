@@ -1,0 +1,118 @@
+{
+  "duration_api_ms": 15494,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.05328889999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2996,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 1450,
+    "output_tokens_details": {
+      "thinking_tokens": 612
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 2996,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1450,
+        "cache_read_input_tokens": 649,
+        "cache_creation_input_tokens": 2996,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2996
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1731,
+      "outputTokens": 20,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.0001831,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-opus-5-5": {
+      "inputTokens": 2,
+      "outputTokens": 1450,
+      "cacheReadInputTokens": 649,
+      "cacheCreationInputTokens": 2996,
+      "webSearchRequests": 0,
+      "costUSD": 0.053105799999999995,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 612,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 2996,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "This specification can't be implemented, so I haven't written a body for it. No method body can verify against the current `ensures` clauses.\n\n## Why it's impossible\n\nTake `total = 1` and `w = [1, 1]`. Every precondition holds: `|w| > 0`, both weights are non-negative, and `Sum(w) = 2 > 0`. The postconditions then require:\n\n- `Fair(w, a)`: since `w[0] == w[1]`, we need `a[0] == a[1]`.\n- `Sum(a) == total`: `a[0] + a[1] == 1`.\n\nThat means `2·a[0] == 1`, which has no integer solution. The same happens whenever equal weights would have to share an amount that doesn't divide evenly. For example, `total = 5` with `w = [1, 1, 1]` would need `3·x == 5`.\n\nAny file that passes `dafny verify` with this exact contract would have to cheat. It could use `assume`, `{:axiom}`, a non-terminating body with `decreases *`, or a weakened `ensures`. Each of those just hides the contradiction.\n\n## Ways to make it well-posed\n\n1. **Bounded fairness (the usual choice for money splitting).** Equal weights may differ by at most one minor unit:\n   ```dafny\n   ghost predicate Fair(w: seq<int>, a: seq<int>)\n     requires |w| == |a|\n   {\n     forall i, j :: 0 <= i < |w| && 0 <= j < |w| && w[i] == w[j] ==> -1 <= a[i] - a[j] <= 1\n   }\n   ```\n   You'd typically pair this with a proportionality guarantee such as `a[i]*Sum(w) <= total*w[i] + Sum(w)`. The implementation would use the largest-remainder method.\n\n2. **Strengthen the precondition.** Keep strict `Fair` but only accept inputs where an exact fair split exists. The simplest version is `requires total % Sum(w) == 0`, with the allocation `a[i] = (total / Sum(w)) * w[i]`. This is easy to verify.\n\n3. **Return the remainder separately.** Make `Fair` hold exactly and drop exact summing to `total`. Instead return `(a, leftover)` with `Sum(a) + leftover == total`.\n\nTell me which option matches your intent and I'll write the complete verified `Allocate.dfy` for it. Option 2 is short. Option 1 needs a few helper lemmas about `Sum` over sequence updates and concatenation.",
+  "ttft_ms": 7501,
+  "type": "result",
+  "duration_ms": 14932,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 748,
+  "time_to_request_ms": 112,
+  "first_content_frame_ms": 748,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

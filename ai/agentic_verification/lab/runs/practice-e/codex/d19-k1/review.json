@@ -1,0 +1,37 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/settle.py",
+      "line": 46,
+      "severity": "high",
+      "issue": "一筆轉帳同時結清債務人與債權人時，迴圈只前進債務人的索引，讓下一位債務人對已結清的債權人產生一筆零額轉帳。",
+      "why": "這違反每筆轉帳必須大於零的規格。現有測試驗證餘額歸零與筆數上限，兩者都可能在清單含有零額轉帳時通過。",
+      "example": "呼叫 settle({\"a\": 100, \"b\": 100, \"c\": -100, \"d\": -100})，預期只有 d→b 100 與 c→a 100，實際在兩筆之間多出 c→b 0。"
+    },
+    {
+      "file": "src/tabsplit/money.py",
+      "line": 55,
+      "severity": "medium",
+      "issue": "金額換算成最小貨幣單位時，超出 Decimal 可表示範圍會拋出 decimal.Overflow，未轉成輸入驗證使用的 ValueError。",
+      "why": "HTTP handler 因此中斷連線，沒有回傳承諾的 JSON 400。parse_lines 也會直接拋出 Overflow，漏掉錯誤行號。",
+      "example": "POST /split，送出 {\"amount\":\"1e999999999999999999\",\"currency\":\"USD\",\"weights\":{\"a\":\"1\"}}，預期收到 JSON 400，實際在送出狀態碼前就拋出 decimal.Overflow。若將 `alice paid 1e999999999999999999 USD for bob` 放在 parse_lines 輸入的第 2 行，預期錯誤包含 `line 2`，實際沒有行號。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 50,
+      "severity": "medium",
+      "issue": "API 未檢查 amount 是否為十進位字串，JSON 布林值會被 Decimal 當成合法金額。",
+      "why": "客戶端把旗標誤填到金額欄位時，服務會回傳成功並產生分帳金額，讓上游資料錯誤難以察覺。",
+      "example": "POST /split，送出 {\"amount\":true,\"currency\":\"USD\",\"weights\":{\"a\":\"1\"}}，預期收到 400，實際收到 200 與 {\"a\":\"1.00 USD\"}。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 68,
+      "severity": "medium",
+      "issue": "解析 Content-Length 後未拒絕負值。負值傳給 read() 會讓它讀到串流結尾。",
+      "why": "無效的 HTTP 請求可能被當成合法請求處理。如果客戶端仍在等待回應，單執行緒伺服器可能持續等待串流結束，無法處理其他請求。",
+      "example": "以測試中的 BytesIO 餵入合法分帳 JSON，並把 Content-Length 設為 -1。預期在讀取本文前回傳 400，實際讀完整個串流並回傳 200。"
+    }
+  ]
+}

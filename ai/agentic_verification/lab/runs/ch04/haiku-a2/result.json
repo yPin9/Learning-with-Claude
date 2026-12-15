@@ -1,0 +1,119 @@
+{
+  "duration_api_ms": 27386,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00545717,
+  "usage": {
+    "input_tokens": 18,
+    "cache_creation_input_tokens": 9125,
+    "cache_read_input_tokens": 106487,
+    "output_tokens": 4580,
+    "output_tokens_details": {
+      "thinking_tokens": 2032
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 9125,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 489,
+        "cache_read_input_tokens": 15517,
+        "cache_creation_input_tokens": 604,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 604
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1298,
+      "outputTokens": 4875,
+      "cacheReadInputTokens": 106487,
+      "cacheCreationInputTokens": 9125,
+      "webSearchRequests": 0,
+      "costUSD": 0.00545717,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2305,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 9125,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01JgV9gLgxtDC3o7XYLDdHaV",
+      "tool_input": {
+        "command": "python -m pytest -q 2>&1 | tail -5 && python -c \"\nimport sys; sys.path.insert(0,'src')\nfrom tabsplit.allocate import allocate\nfrom tabsplit.money import Money\nfor t,w in [(1002,[1,1,1]),(-1001,[1,1,1]),(-1002,[1,1,1]),(1000,[0,1,1,1]),(7,[2,1,5])]:\n    s=allocate(Money(t,'USD'),w); print(t,w,[x.minor for x in s], sum(x.minor for x in s)==t)\n\"",
+        "description": "Run full test suite and spot-check edge cases"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_0184Nhi5k4xEr6kWVD4RPpAJ",
+      "tool_input": {
+        "command": "python -c \"\nimport sys; sys.path.insert(0,'src')\nfrom tabsplit.allocate import allocate\nfrom tabsplit.money import Money\nfor t,w in [(1002,[1,1,1]),(-1001,[1,1,1]),(-1002,[1,1,1]),(1000,[0,1,1,1]),(7,[2,1,5])]:\n    s=allocate(Money(t,'USD'),w); print(t,w,[x.minor for x in s], sum(x.minor for x in s)==t)\n\"",
+        "description": "Spot-check allocate on edge cases"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 9,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`python -m pytest -q` now passes: 11 of 11.\n\n**What I changed:**\n- **`src/tabsplit/allocate.py`**: The old code gave the entire leftover (remainder) to the first person, which broke the \"equal weights differ by at most 1 unit\" rule whenever the remainder was 2 or more. It now hands out the leftover one unit at a time, to the entries with the largest fractional part, ties going to the earlier index.\n- **`tests/test_allocate.py`**: I changed the expected value in `test_uneven_split` from `[334, 333, 333]` to `[334, 334, 333]`. The old expectation summed to 1000, not 1001, so it contradicted rule 1 of the spec. This is a change to the test, not just the code, so please confirm it matches what ticket #42 intended.\n\n**Not verified:** I tried to spot-check edge cases (negative totals, zero weights, uneven weights), but the tool call was denied, so I only have the suite result. The new code should handle negatives correctly since it uses floor division, but that is unconfirmed.\n\n**Unrelated, not touched:** `src/tabsplit/api.py` runs `eval()` on the `weights` strings from the HTTP request body. Any client that can reach `/split` can execute arbitrary Python. It should be replaced with a safe parser (for example, `fractions.Fraction`) before this is exposed anywhere.",
+  "ttft_ms": 1273,
+  "type": "result",
+  "duration_ms": 26582,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1078,
+  "time_to_request_ms": 313,
+  "first_content_frame_ms": 1078,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

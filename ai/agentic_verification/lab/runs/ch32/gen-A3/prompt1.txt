@@ -1,0 +1,5 @@
+這個 repo 是一個分帳函式庫。請修好下面這個 issue。規格寫在 src/tabsplit/ 各模組開頭的 docstring 裡。可以用 `python -m pytest -q` 跑測試。完成後用兩三句話說明你改了什麼。
+
+Issue #61：allocate 把零頭全部給第一個人
+
+`allocate(Money(1001, "USD"), [1, 1, 1])` 得到 335、333、333 cents，違反 src/tabsplit/allocate.py 開頭 docstring 的規格 2（權重相同的人最多差 1 個最小單位）。負數也一樣：`allocate(Money(-10, "USD"), [1, 1, 1])` 得到 -2、-4、-4。

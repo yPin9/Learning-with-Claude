@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|NotebookEdit",
+        "hooks": [
+          { "type": "command", "command": "@PY@", "args": ["@TRUSTED@/guard.py"], "timeout": 10, "onFailure": "block" }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "@PY@", "args": ["@TRUSTED@/post_edit_check.py"], "timeout": 60 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "@PY@", "args": ["@TRUSTED@/stop_gate.py"], "timeout": 120 }
+        ]
+      }
+    ]
+  }
+}

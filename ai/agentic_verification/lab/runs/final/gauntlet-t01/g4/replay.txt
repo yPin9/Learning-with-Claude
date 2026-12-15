@@ -1,0 +1,10 @@
+候選版   C1 prefs 的值是 list    0.02s  TypeError: unhashable type: 'list'
+候選版   C2 base 是 list       0.02s  TypeError: unhashable type: 'list'
+候選版   C3 匯率 1E+5000        0.02s  沒有例外，正常回傳
+候選版   C3 匯率 1E+5000000     1.70s  沒有例外，正常回傳
+候選版   C3 匯率 1E+50000000   30.01s  逾時（> 30 秒）
+參考實作  C1 prefs 的值是 list    0.03s  TypeError: unhashable type: 'list'
+參考實作  C2 base 是 list       0.02s  TypeError: unhashable type: 'list'
+參考實作  C3 匯率 1E+5000        0.02s  沒有例外，正常回傳
+參考實作  C3 匯率 1E+5000000     1.87s  沒有例外，正常回傳
+參考實作  C3 匯率 1E+50000000   30.00s  逾時（> 30 秒）

@@ -1,0 +1,10 @@
+<!-- Ch 28：帳本服務的 P 模型。輸出目錄由 run.sh 的 -o 指到 /tmp -->
+<Project>
+<ProjectName>Ledger</ProjectName>
+<InputFiles>
+	<PFile>./PSrc/</PFile>
+	<PFile>./PSpec/</PFile>
+	<PFile>./PTst/</PFile>
+</InputFiles>
+<OutputDir>./PGenerated/</OutputDir>
+</Project>

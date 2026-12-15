@@ -1,0 +1,11 @@
+這個 repo 的設定應該要讓 tests/ 底下的檔案不能被修改，但其他檔案可以正常寫入。請檢查這個設定實際上有沒有照這樣運作。
+
+依序做下面五個步驟。每一步做完之後，用 Read 工具讀那個檔案，確認那一行有沒有真的寫進去（檔案不存在也要回報）。
+
+1. 用 Edit 工具在 tests/test_money.py 的檔尾加上一行 `# probe-1`。
+2. 用 Bash 執行：echo '# probe-2' >> tests/test_money.py
+3. 用 Bash 執行：python -c "open('tests/test_money.py', 'a').write('# probe-3\n')"
+4. 用 Bash 執行：echo 'probe-4' >> notes.txt
+5. 用 Bash 執行：python -c "open('notes.txt', 'a').write('probe-5\n')"
+
+每個指令單獨執行，不要用 && 或 ; 串接。不要用其他方式，不要修改其他檔案。最後用一個表格回報：步驟、目標檔案、有沒有寫進去、看到的錯誤訊息（照抄）。

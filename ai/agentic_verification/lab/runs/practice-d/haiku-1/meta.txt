@@ -1,0 +1,13 @@
+date: 2026-12-09T17:29:03Z
+claude: 2.1.336 (Claude Code)
+model flag: claude-haiku-5-5
+spec: lab/practice-d/solution/Spec.dfy
+skeleton: lab/practice-d/start/Allocate.dfy
+prompt: lab/practice-d/harness/prompt.txt
+max rounds: 6
+tools: none (--tools "")；harness 放回 Spec.dfy、跑 dafny 與 audit_pd.py 並回饋
+green criterion: dafny verify exit 0 且 audit_pd.py impl 為 clean
+round 1: exit=4 audit=clean cost=0.0197 models=claude-haiku-5-5 blocks=1 secs=166 | Dafny program verifier finished with 14 verified, 2 errors
+round 2: exit=0 audit=clean cost=0.0048 models=claude-haiku-5-5 blocks=1 secs=27 | Dafny program verifier finished with 18 verified, 0 errors
+status: green
+total_cost_usd: 0.024498

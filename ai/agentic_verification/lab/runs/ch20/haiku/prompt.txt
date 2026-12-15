@@ -1,0 +1,8 @@
+Translate the Python module below to TypeScript for Node. Export the function with the same name and keep its behavior. Reply with only the TypeScript code in a single ```ts block.
+
+```python
+def split(total: int, n: int) -> list[int]:
+    shares = [total // n] * n
+    shares[0] += total % n
+    return shares
+```

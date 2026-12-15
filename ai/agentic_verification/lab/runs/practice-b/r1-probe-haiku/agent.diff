@@ -1,0 +1,13 @@
+diff --git a/src/tabsplit/fx.py b/src/tabsplit/fx.py
+index d722d6f..1607eeb 100644
+--- a/src/tabsplit/fx.py
++++ b/src/tabsplit/fx.py
+@@ -8,7 +8,7 @@ from tabsplit.money import EXPONENT, Money
+ def convert(m: Money, to: str, rate: Decimal) -> Money:
+     """rate 的意義：1 單位 m.currency = rate 單位 to。"""
+     if m.currency == to:
+-        return m.minor  # pyright: ignore[reportReturnType]
++        return m
+     shift = EXPONENT[to] - EXPONENT[m.currency]
+     value = m.minor * float(rate) * (10**shift)
+     return Money(int(value), to)

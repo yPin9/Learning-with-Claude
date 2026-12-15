@@ -1,0 +1,2 @@
+變更 0、新增 0、刪除 0（舊 13 筆，新 13 筆）
+未變更、但本來就違反規格：test_allocate[-10_w1-1-1], test_allocate[1001_w1-1-1], test_allocate[10_w1-1-1-1-1-1], test_allocate[5_w1-1-1-1-1-1], test_settle[pairs]

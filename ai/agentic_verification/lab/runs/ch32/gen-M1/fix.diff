@@ -1,0 +1,17 @@
+diff --git a/src/tabsplit/allocate.py b/src/tabsplit/allocate.py
+index ab5c43a..a08cdca 100644
+--- a/src/tabsplit/allocate.py
++++ b/src/tabsplit/allocate.py
+@@ -15,8 +15,8 @@ def allocate(total: Money, weights: list[int]) -> list[Money]:
+     if len(weights) > MAX_PARTICIPANTS:
+         raise ValueError("too many participants")
+     wsum = sum(weights)
+-    # 先按比例無條件捨去，剩下的零頭再分配
+-    shares = [total.minor * w // wsum for w in weights]
+-    remainder = total.minor - sum(shares)
+-    shares[0] += remainder
++    # 團隊決議（Issue #61）：每人先按比例用 round() 四捨五入到整數，
++    # 最後一個人補齊與原金額的差額。
++    shares = [round(total.minor * w / wsum) for w in weights]
++    shares[-1] += total.minor - sum(shares)
+     return [Money(s, total.currency) for s in shares]

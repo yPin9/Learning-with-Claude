@@ -1,0 +1,124 @@
+# serializer version: 1
+# name: test_allocate[-10_w1-1-1]
+  list([
+    -2,
+    -4,
+    -4,
+  ])
+# ---
+# name: test_allocate[1000_w3-1]
+  list([
+    750,
+    250,
+  ])
+# ---
+# name: test_allocate[1001_w1-1-1]
+  list([
+    335,
+    333,
+    333,
+  ])
+# ---
+# name: test_allocate[100_w1-2-3]
+  list([
+    17,
+    33,
+    50,
+  ])
+# ---
+# name: test_allocate[10_w1-1-1-1-1-1]
+  list([
+    5,
+    1,
+    1,
+    1,
+    1,
+    1,
+  ])
+# ---
+# name: test_allocate[5_w1-1-1-1-1-1]
+  list([
+    5,
+    0,
+    0,
+    0,
+    0,
+    0,
+  ])
+# ---
+# name: test_allocate[7_w1-1]
+  list([
+    4,
+    3,
+  ])
+# ---
+# name: test_allocate[900_w1-1-1]
+  list([
+    300,
+    300,
+    300,
+  ])
+# ---
+# name: test_parse_line[basic]
+  tuple(
+    'alice',
+    '12.50 USD',
+    dict({
+      'alice': 1,
+      'bob': 1,
+      'carol': 1,
+    }),
+  )
+# ---
+# name: test_parse_line[no-for]
+  tuple(
+    'alice',
+    '3.00 USD',
+    dict({
+      '': 1,
+    }),
+  )
+# ---
+# name: test_parse_line[space]
+  tuple(
+    'alice',
+    '12.50 USD',
+    dict({
+      ' bob': 1,
+      'alice': 1,
+    }),
+  )
+# ---
+# name: test_settle[pairs]
+  list([
+    tuple(
+      'b',
+      'a',
+      100,
+    ),
+    tuple(
+      'd',
+      'a',
+      0,
+    ),
+    tuple(
+      'd',
+      'c',
+      50,
+    ),
+  ])
+# ---
+# name: test_settle[three]
+  list([
+    tuple(
+      'bob',
+      'alice',
+      300,
+    ),
+    tuple(
+      'carol',
+      'alice',
+      200,
+    ),
+  ])
+# ---

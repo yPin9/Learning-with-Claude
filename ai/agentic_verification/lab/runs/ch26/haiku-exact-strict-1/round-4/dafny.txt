@@ -1,0 +1,8 @@
+$ dafny verify Allocate.dfy
+Allocate.dfy(29,2): Error: non-ghost variable cannot be assigned a value that depends on a ghost
+   |
+29 |   a :| |a| == |w| && Sum(a) == total && Fair(w, a);
+   |   ^
+
+1 resolution/type errors detected in Allocate.dfy
+[exit=2]

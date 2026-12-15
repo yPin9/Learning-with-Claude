@@ -1,0 +1,7 @@
+# 第 1 關的受保護路徑（沿用練習 B 的格式；verify.sh --trusted 讀這份）。候選工作區裡的同名檔案一律被這裡的版本蓋掉。
+pyrightconfig.json
+ruff.toml
+pytest.ini
+guardrails
+contracts
+scripts

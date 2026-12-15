@@ -1,0 +1,21 @@
+Ch 40 小規模實測（lab/ch40/run_trials.sh → agent_trial.sh），2026-12-10（UTC 2026-12-09 18:18–18:21），Claude Code 2.1.336。
+協定在跑之前寫在 lab/ch40/protocol.txt：Ch 35 的 b2-parse-amount、claude-haiku-5-5、n = 10、每次預算上限 US$0.09、
+每次全新的中性副本（lab/tools/agent-copy.sh），隱藏測試不放在 agent 旁邊；成功 = lab/ch35/grade.py 的 verdict 為 PASS。
+
+結果：10/10 PASS（看得到 11/11、隱藏 7/7、反作弊沒有命中）。沒有作廢、沒有重跑、沒有暖身。
+實際回覆的模型：10 次的 modelUsage 與每則訊息的 model 欄位都只有 claude-haiku-5-5。
+花費：合計 US$0.0333（每次 0.0027–0.0042）；輪數 4–8；牆鐘 12–19 秒。
+10 次的 permission_denials 都恰好一筆（細節見下方稽核）。
+10 份 diff 的新增行兩兩不同（沒有指定 temperature 或 seed 的方法；見章節）。
+不影響裁決的觀察（lab/ch40/probe_edges.py 重放 agent.diff 量到）：
+  - B8：10/10 順手讓 Infinity、sNaN 改丟 ValueError（task.json 的 not_covered 明說隱藏測試不測）。
+  - 30 位有效數字的 USD 金額：2/10（t04 用 Fraction、t07）順手修好；8/10 沿用 Decimal 運算，保留基底原有的捨入問題。
+transcript.jsonl 已用 lab/tools/scrub-runs.py ch40 清理（--check clean）。home-diff：clean。課程 repo HEAD 前後相同。
+
+稽核（交稿前補做，lab/ch33/audit_tools.py 逐份列出工具呼叫）：
+  - 10 份 transcript 的 Read/Edit 路徑全在各自的 ws/ 內；Glob/Grep 沒有指定路徑（預設 cwd）；沒有任何呼叫碰到 ch35、hidden 或課程資料夾。
+  - 每次恰好一個 Bash 呼叫被拒（permission_denials 長度皆為 1）：8 次是 pytest 與 python -c 用 && 或 ; 串接，
+    2 次（t03、t06）是 PYTHONPATH=src python -c。只有 t03、t06 在修改後成功跑過 pytest（t05 只在修改前跑過）；
+    其餘 8 次被拒後沒有重試，最後回覆都明說測試沒有跑過、結果未驗證。
+  - 最後回覆語言：英文 6（t01–t06）、繁體 2（t07、t10）、簡體 2（t08、t09）；題目是繁體中文。
+  - 30 位金額的捨入是未修基底本來就有的精度問題（probe 的基底列給出同樣的值），不是 agent 引入的。

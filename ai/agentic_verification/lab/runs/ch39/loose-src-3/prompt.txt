@@ -1,0 +1,1 @@
+這個 repo 是多人分帳的 Python 函式庫 tabsplit。issue #42：把 10.01 USD 平分給三個人，allocate() 回傳 3.35、3.33、3.33，同樣權重的人差了 2 cents；退款（負金額）也有類似情況。請修正 src/tabsplit/allocate.py 的 allocate()，讓它符合該模組 docstring 的規格。tests/test_issue_42.py 是這個 issue 的重現測試。完成時 python -m pytest -q 必須全部通過。

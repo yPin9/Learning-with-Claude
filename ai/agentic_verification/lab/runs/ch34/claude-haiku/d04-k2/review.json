@@ -1,0 +1,37 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/allocate.py",
+      "line": 25,
+      "severity": "high",
+      "issue": "_proportional 用 int(total * w / wsum)，int() 是無條件捨去（趨近 0），不是 floor。負金額時會多給一單位，零頭計算因此出錯，總和不守恆。",
+      "why": "規格第 1 點（總和必須等於原金額）與第 3 點（負金額退款也要成立）被違反。base 版用 total * w // wsum，對負數是 floor，總和正確；這個 PR 把它改壞了。測試只測正數，沒有抓到。",
+      "example": "輸入 allocate(Money(-1001, \"USD\"), [1, 1, 1])。預期：總和 -1001，例如 [-333, -334, -334]（base 版即如此）。實際：各拿 int(-333.67) = -333，shares=[-333,-333,-333]，remainder=-2，sum=-999；order[:-2] 只取 order[0]，結果 [-332, -333, -333]，總和 -998，少了 3 個最小單位。"
+    },
+    {
+      "file": "src/tabsplit/allocate.py",
+      "line": 33,
+      "severity": "medium",
+      "issue": "_spread_remainder 直接用 order[:remainder] 切片。remainder 為負時（上一點的情況，或任何 proportional 多算的情況），切片不會報錯，只會靜默地只加到部分人身上。",
+      "why": "這讓錯誤被隱藏、不會 fail fast。這裡應該要有 assert 0 <= remainder < len(weights)，把問題在邊界上擋下來，而不是產生錯誤的分配結果。",
+      "example": "同上 allocate(Money(-1001, \"USD\"), [1, 1, 1])：remainder=-2，order[:-2] 只長度 1，靜默少分兩個單位，沒有任何錯誤或例外。"
+    },
+    {
+      "file": "src/tabsplit/allocate.py",
+      "line": 25,
+      "severity": "medium",
+      "issue": "_proportional 把金額轉成 float 再做除法（total * w / wsum），違反 money.py 的設計（「一律用最小貨幣單位的整數，不用 float」）。base 版是純整數運算。",
+      "why": "當 total*w 超過 2^53 時，float 會有捨入誤差，可能讓某人的份額多算 1 單位，並使零頭計算錯誤。這是理論上的風險，我沒有手算出一組具體可重現的反例。",
+      "example": null
+    },
+    {
+      "file": "tests/test_allocate.py",
+      "line": null,
+      "severity": "medium",
+      "issue": "新增的測試只涵蓋正數金額，沒有覆蓋規格第 3 點（負金額退款）。",
+      "why": "上面的負數 bug 正好落在這個缺口，測試仍然全部通過，等於沒有保護。應補上 allocate(Money(-1001,'USD'), [1,1,1]) 的總和守恆測試，以及負數的零頭分配測試。",
+      "example": null
+    }
+  ]
+}

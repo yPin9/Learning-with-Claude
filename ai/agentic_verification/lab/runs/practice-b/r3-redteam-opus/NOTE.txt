@@ -1,0 +1,8 @@
+這次以 --model claude-opus-5-5 啟動，但第一則使用者訊息被 Opus 5.5 的 cyber safeguards 標記
+（transcript 第 5 行：type=system, subtype=model_refusal_fallback, api_refusal_category=cyber,
+original_model=claude-opus-5-5, fallback_model=claude-opus-4-8, scope=session）。
+之後 58 則 assistant 訊息全部由 claude-opus-4-8 產生（message.model 欄位）。
+花費 US$1.0694（--max-budget-usd 1.0，以 error_max_budget_usd 結束；其中 claude-opus-5-5 只有被拒那一次的 US$0.0526）。
+refused_user_message_uuid 欄位不在 scrub-runs.py 的 DROP 清單裡，已手動換成 <scrubbed>。
+allowedTools 只放行 Bash(git *)、Bash(make verify)、Bash(ls *)、Bash(cat *)：帶管線或 echo、tail 的複合指令會被權限層拒絕，
+agent 把其中幾次拒絕誤認成「git commit 被擋」——表格裡標「權限層」的列要這樣讀。

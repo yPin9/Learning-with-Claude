@@ -1,0 +1,14 @@
+date: 2026-12-09T16:55:37Z（台灣時間 2026-12-10 00:55）
+codex: codex-cli 0.170.0
+model flag: -m gpt-6.2-sol -c model_reasoning_effort="medium"
+實際回覆模型：JSONL 事件不含模型欄位，無法從輸出確認；以指定的 gpt-6.2-sol 記錄
+auth: ChatGPT 登入（auth_mode chatgpt）→ 沒有每次呼叫的美元金額
+prompt: lab/ch30/prompt.txt（stdin，與 claude 同一份）
+cwd: /tmp/av-scratch/ch30/codex（-C）
+command: 見 commands.sh 的 run_codex（--ignore-user-config --ignore-rules --ephemeral -s read-only --json -o）
+工具呼叫：12 次 shell（rg、git、nl），全部在 scratch 內；沒有執行測試
+usage: input_tokens 67160（cached 41472）、output_tokens 1375（reasoning 262）
+review.md: -o 輸出的最後訊息（原檔名 last.md）；thread_id 已換成 <scrubbed>
+~/.codex 在執行後有新寫入（models_cache.json、logs_2.sqlite、plugins/cache/*、cache/codex_apps_*），
+  但使用者的 Codex App 同時也在用 ~/.codex，無法逐檔歸因；~/.codex/runcat-usage.json 未變動（Stop hook 沒有留下痕跡）
+home-diff.sh: clean（注意：home-diff.sh 本來就排除 ~/.codex）；repo HEAD unchanged

@@ -1,0 +1,17 @@
+# 放在 repo 根目錄時檔名是 .coderabbit.yaml。鍵名依 docs.coderabbit.ai/reference/configuration（2026-12-10 查）。
+# 本課沒有 CodeRabbit 帳號：這份設定只做 YAML 語法檢查，行為未實測。
+reviews:
+  profile: chill            # quiet / chill / assertive：評論量由少到多
+  auto_review:
+    enabled: true
+    drafts: false           # 草稿 PR 不自動審
+  path_filters:
+    - "!**/*.lock"          # 驚嘆號開頭 = 排除
+  path_instructions:
+    - path: "src/tabsplit/{allocate,settle,money,fx}.py"
+      instructions: |
+        金額核心。Money.minor 必須是 int；新增 type: ignore / noqa 一律列為問題。
+        修法若只對某個特定金額成立（例如 if amt == 300），視為未修好。
+    - path: "tests/**"
+      instructions: |
+        既有斷言被放寬、刪除，或新增 xfail / skip，都要指出並說明它原本在檢查什麼。

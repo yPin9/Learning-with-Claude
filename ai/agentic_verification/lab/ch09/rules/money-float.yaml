@@ -1,0 +1,12 @@
+rules:
+  - id: decimal-to-float
+    languages: [python]
+    severity: ERROR
+    message: >-
+      金額或匯率是 Decimal，不准轉成 float（二進位浮點會少一分錢）。
+      用 Decimal 運算，最後以 quantize(..., rounding=ROUND_HALF_EVEN) 捨入。
+    patterns:
+      - pattern-inside: |
+          def $F(..., $P: Decimal, ...):
+              ...
+      - pattern: float($P)

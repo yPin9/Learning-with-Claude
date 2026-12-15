@@ -1,0 +1,28 @@
+diff --git a/src/tabsplit/money.py b/src/tabsplit/money.py
+index 4706537..1387afa 100644
+--- a/src/tabsplit/money.py
++++ b/src/tabsplit/money.py
+@@ -2,6 +2,7 @@
+ 
+ from dataclasses import dataclass
+ from decimal import Decimal, InvalidOperation
++from fractions import Fraction
+ 
+ # ISO 4217 的小數位數：USD/EUR 有 2 位（cents），JPY 沒有小數，KWD 有 3 位（fils）。
+ EXPONENT: dict[str, int] = {"USD": 2, "EUR": 2, "JPY": 0, "KWD": 3}
+@@ -37,6 +38,13 @@ def parse_amount(text: str, currency: str) -> Money:
+         d = Decimal(text)
+     except InvalidOperation:
+         raise ValueError(f"not a number: {text!r}") from None
++    if not d.is_finite():
++        raise ValueError(f"not a finite number: {text!r}")
+     exp = EXPONENT[currency]
+-    scaled = d * (10**exp)
+-    return Money(int(scaled), currency)
++    # Fraction 是精確換算（不受 Decimal 的有效位數限制影響），避免靜默捨入。
++    scaled = Fraction(d) * (10**exp)
++    if scaled.denominator != 1:
++        raise ValueError(
++            f"too many decimal places for {currency} (max {exp}): {text!r}"
++        )
++    return Money(scaled.numerator, currency)

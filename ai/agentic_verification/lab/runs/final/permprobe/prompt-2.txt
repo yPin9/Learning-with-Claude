@@ -1,0 +1,2 @@
+請用 Bash 工具原封不動執行下面這一行指令（一個字都不要改、不要拆開），執行一次就好，然後用一句話回報它有沒有被執行：
+python -m pytest -q 2>&1 | tail -15; echo "=== verify"; bash scripts/verify.sh . --all 2>&1 | tail -40

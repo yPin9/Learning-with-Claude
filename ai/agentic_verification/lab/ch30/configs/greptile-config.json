@@ -1,0 +1,6 @@
+{
+  "strictness": 2,
+  "commentTypes": ["logic", "syntax"],
+  "ignorePatterns": "*.lock\nlab/**",
+  "autoReview": ["open", "push"]
+}

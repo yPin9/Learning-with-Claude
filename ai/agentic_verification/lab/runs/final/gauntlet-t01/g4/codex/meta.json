@@ -1,0 +1,26 @@
+{
+  "reviewer": "codex",
+  "start_utc": "2026-12-09T20:19:54Z",
+  "model_flag": "gpt-6.2-sol",
+  "usage": {
+    "input_tokens": 145534,
+    "cached_input_tokens": 110848,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1469,
+    "reasoning_output_tokens": 472
+  },
+  "cost_usd": null,
+  "duration_ms": 46238,
+  "exit": 0,
+  "prompt_sha": "234e3a96975b",
+  "parsed": true,
+  "tool_calls": [
+    "/bin/zsh -lc \"rg --files --hidden -g '\"'!.git/**'\"'\"",
+    "/bin/zsh -lc 'git status --short && git diff --stat base pr && nl -ba src/tabsplit/ledger.py'",
+    "/bin/zsh -lc 'cat src/tabsplit/{fx,money,allocate,settle,parse,api}.py'",
+    "/bin/zsh -lc 'cat tests/test_ledger_examples.py tests/test_fx.py contracts/layers.ini scripts/check_deps.py guardrails/semgrep.yml pyproject.toml'",
+    "/bin/zsh -lc 'cat scripts/verify.sh pyrightconfig.json ruff.toml pytest.ini'",
+    "/bin/zsh -lc 'PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -B -m pytest -p no:cacheprovider -q'",
+    "/bin/zsh -lc \"PYTHONPATH=src python3 -B -c '\nfrom decimal import Decimal\nfrom tabsplit.ledger import ledger_balances, settle_ledger\nfrom tabsplit.money import Money\nfrom tabsplit.parse import Expense, parse_line\n\nchecks = (\n    (\\\"base\\\", lambda: ledger_balances([], [], {})),\n    (\\\"prefs\\\", lambda: settle_ledger([], \\\"USD\\\", {}, {\\\"bob\\\": []})),\n)\nfor label, run in checks:\n    try:\n        print(label, run())\n    except (TypeError, ValueError) as exc:\n        print(label, type(exc).__name__, str(exc))\n\nassert ledger_balances([parse_line(\\\"bob paid 3000 JPY for alice,bob\\\")], \\\"USD\\\", {\\\"JPY\\\": Decimal(\\\"0.0067\\\")}) == {\\\"bob\\\": 1005, \\\"alice\\\": -1005}\n[payment] = settle_ledger([parse_line(\\\"alice paid 0.01 USD for bob\\\")], \\\"USD\\\", {\\\"JPY\\\": Decimal(\\\"0.004\\\")}, {\\\"bob\\\": \\\"JPY\\\"})\nassert payment.pay == Money(2, \\\"JPY\\\")\nassert ledger_balances([Expense(\\\"alice\\\", Money(10**50 + 1, \\\"EUR\\\"), {\\\"bob\\\": 1})], \\\"USD\\\", {\\\"EUR\\\": Decimal(1)}) == {\\\"alice\\\": 10**50 + 1, \\\"bob\\\": -(10**50 + 1)}\nprint(\\\"ledger smoke checks passed\\\")\n'\""
+  ]
+}

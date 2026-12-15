@@ -1,0 +1,5 @@
+reviewer	run	idx	label	quote
+claude-haiku	d08-k1	1	抓到	與 "bob" 被視為不同的人
+claude-haiku	d08-k1	2	重複	最後一個名稱會保留
+claude-haiku	d19-k1	1	抓到	下一輪會產生金額為 0 的轉帳
+claude-haiku	d19-k1	2	有效額外	可能拋出 RecursionError

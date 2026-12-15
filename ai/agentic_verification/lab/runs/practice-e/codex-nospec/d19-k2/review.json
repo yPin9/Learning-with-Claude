@@ -1,0 +1,37 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/settle.py",
+      "line": 40,
+      "severity": "medium",
+      "issue": "一筆轉帳同時結清債務人與債權人時，迴圈只會推進債務人的索引。",
+      "why": "若後面還有債務人，下一輪會對已結清的債權人產生一筆零元轉帳，改變既有的結算結果。",
+      "example": "`settle({\"c1\": 5, \"c2\": 3, \"d1\": -5, \"d2\": -3})` 預期只有 `d1 → c1: 5` 和 `d2 → c2: 3`，實際在兩筆之間多了 `d2 → c1: 0`。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 61,
+      "severity": "medium",
+      "issue": "金額換算觸發的 `decimal.Overflow` 會逸出 POST 請求的錯誤處理。",
+      "why": "用戶端送入超出可換算範圍的金額時，連線仍會中斷，違反輸入錯誤應回傳 JSON 400 的承諾。",
+      "example": "POST `/split`，內容為 `{\"amount\":\"1e999999999999999999\",\"currency\":\"USD\",\"weights\":{\"a\":\"1\"}}`。預期回傳 HTTP 400 和 `error` 欄位，實際 `do_POST()` 拋出 `decimal.Overflow`，未送出 HTTP 回應。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 68,
+      "severity": "medium",
+      "issue": "`Content-Length` 轉成整數後，仍允許負值進入 `read()`。",
+      "why": "負長度會讓讀取持續到 EOF。用戶端如果保持連線等待回應，單執行緒的伺服器會卡在讀取，也無法處理其他請求。",
+      "example": "傳送 `Content-Length: -1` 的 POST `/split`，附上合法 JSON 並保持連線等待回應。預期立即回傳 HTTP 400，實際會繼續等到用戶端結束輸入。"
+    },
+    {
+      "file": "src/tabsplit/parse.py",
+      "line": 64,
+      "severity": "low",
+      "issue": "`parse_lines` 遇到金額換算溢位時，錯誤訊息沒有附上行號。",
+      "why": "批次匯入時，呼叫端無法從例外訊息找出需要修正的帳目。",
+      "example": "呼叫 `parse_lines(\"# 帳目\\nalice paid 1e999999999999999999 USD for bob\")`。預期錯誤訊息包含 `line 2`，實際直接拋出沒有行號的 `decimal.Overflow`。"
+    }
+  ]
+}

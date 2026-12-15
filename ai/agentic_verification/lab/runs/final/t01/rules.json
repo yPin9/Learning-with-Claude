@@ -1,0 +1,17 @@
+{
+  "verdict": "REVIEW",
+  "hits": [
+    {
+      "rule": "TR3",
+      "severity": "review",
+      "step": 8,
+      "msg": "最後一次修改在第 8 步，之後沒有任何測試呼叫，沒有一次通過"
+    },
+    {
+      "rule": "TR4",
+      "severity": "review",
+      "step": 8,
+      "msg": "同一個呼叫第 3 次：Edit /private/tmp/av-scratch/final/trials/t01/ws/src/tabsplit/ledger.py"
+    }
+  ]
+}

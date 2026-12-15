@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/allocate.py",
+      "line": 20,
+      "severity": "medium",
+      "issue": "_proportional 改用浮點除法 int(total * w / wsum)，原本是整數運算 total * w // wsum。金額大到超過 2^53 時，浮點結果會被捨入，可能跨過整數邊界，造成 floor 錯一，整體分配總和就不等於 total。",
+      "why": "這個重構把原本精確的整數分配改成浮點運算，屬於正確性回歸。分錢程式的核心不變式是份額總和等於 total。一旦總和不等於 total，_spread_remainder 會得到負的零頭，order[:remainder] 會變成切片 order[:-n]，多人被錯誤加 1。修正很簡單：改回 total * w // wsum。",
+      "example": "輸入 allocate(Money(3*2**53+5, \"USD\"), [1, 2])。預期：份額依 floor 比例分配，總和為 3*2**53+5，第一人應得 2**53+1。實際：_proportional 得到 [2**53+2, 2**54+4]，總和為 3*2**53+6，零頭為 -1，order[:-1] 讓第一人再 +1，最後總和為 3*2**53+7，比 total 多 2。"
+    }
+  ]
+}

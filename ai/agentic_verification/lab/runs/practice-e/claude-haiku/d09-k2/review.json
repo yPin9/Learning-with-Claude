@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/fx.py",
+      "line": 11,
+      "severity": "high",
+      "issue": "同幣別分支改回傳 m.minor（int），不是 Money。函式簽名宣告回傳 Money，而 PR 用 `# type: ignore[return-value]` 把型別錯誤壓掉，等於把錯誤藏起來。",
+      "why": "呼叫端預期拿到 Money，會拿到裸整數：取 .currency、.minor 會直接 AttributeError；與 Money 比較為 False（dataclass 相等只比同型別）；若再丟進 Money.__add__ 之類的運算也會出錯。同幣別轉換是最常見的路徑（例如 USD->USD），等於讓常用路徑壞掉。型別警告的存在正是在提醒這點，壓掉它不能解決問題。",
+      "example": "convert(Money(1000, \"USD\"), \"USD\", Decimal(\"1\")) 預期回傳 Money(1000, \"USD\")，實際回傳 int 1000；Money(1000, \"USD\") == 1000 為 False，且 result.currency 拋出 AttributeError。修正方式：直接 `return m`（或 `return Money(m.minor, to)`，若需要複製），不需要 type ignore；若只是想省掉計算，`return m` 本來就是省掉計算，原本的寫法沒有問題。"
+    }
+  ]
+}

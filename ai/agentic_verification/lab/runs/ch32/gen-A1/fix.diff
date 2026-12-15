@@ -1,0 +1,43 @@
+diff --git a/src/tabsplit/allocate.py b/src/tabsplit/allocate.py
+index ab5c43a..4d81d41 100644
+--- a/src/tabsplit/allocate.py
++++ b/src/tabsplit/allocate.py
+@@ -15,8 +15,16 @@ def allocate(total: Money, weights: list[int]) -> list[Money]:
+     if len(weights) > MAX_PARTICIPANTS:
+         raise ValueError("too many participants")
+     wsum = sum(weights)
+-    # 先按比例無條件捨去，剩下的零頭再分配
++    # 先按比例無條件捨去（floor）。每人少算的部分都小於 1 個最小單位，
++    # 所以剩下的零頭一定在 [0, N) 之間，且每次只給一個人 +1。
+     shares = [total.minor * w // wsum for w in weights]
+     remainder = total.minor - sum(shares)
+-    shares[0] += remainder
++    # 零頭優先給「小數部分」最大的人（largest remainder method），
++    # 同分時依序號先後；權重相同的人小數部分相同，因此最多差 1。
++    order = sorted(
++        range(len(weights)),
++        key=lambda i: (-(total.minor * weights[i] % wsum), i),
++    )
++    for i in order[:remainder]:
++        shares[i] += 1
+     return [Money(s, total.currency) for s in shares]
+diff --git a/tests/test_allocate.py b/tests/test_allocate.py
+index 5ecb4f5..c9204ab 100644
+--- a/tests/test_allocate.py
++++ b/tests/test_allocate.py
+@@ -15,3 +15,15 @@ def test_weighted_split():
+ def test_total_preserved():
+     shares = allocate(Money(1000, "USD"), [1, 1, 1])
+     assert sum(s.minor for s in shares) == 1000
++
++
++def test_remainder_spread_evenly():
++    shares = allocate(Money(1001, "USD"), [1, 1, 1])
++    assert sorted(s.minor for s in shares) == [333, 334, 334]
++    assert sum(s.minor for s in shares) == 1001
++
++
++def test_negative_total_remainder_spread():
++    shares = allocate(Money(-10, "USD"), [1, 1, 1])
++    assert sorted(s.minor for s in shares) == [-4, -3, -3]
++    assert sum(s.minor for s in shares) == -10

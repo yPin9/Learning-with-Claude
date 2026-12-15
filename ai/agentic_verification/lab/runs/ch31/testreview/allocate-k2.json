@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 8691,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00128882,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1508,
+    "cache_read_input_tokens": 3242,
+    "output_tokens": 1248,
+    "output_tokens_details": {
+      "thinking_tokens": 768
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1508,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1248,
+        "cache_read_input_tokens": 3242,
+        "cache_creation_input_tokens": 1508,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1508
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2108,
+      "outputTokens": 1488,
+      "cacheReadInputTokens": 3242,
+      "cacheCreationInputTokens": 1508,
+      "webSearchRequests": 0,
+      "costUSD": 0.00128882,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 991,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 1508,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"asserts\": [{\"line\": \"assert shares == [Money(300, \\\"USD\\\")] * 3\", \"verdict\": \"VALID\", \"reason\": \"900 平均分給 3 人的期望值 300 獨立算出，被測程式若算錯會失敗。\"}, {\"line\": \"assert shares == [Money(750, \\\"USD\\\"), Money(250, \\\"USD\\\")]\", \"verdict\": \"VALID\", \"reason\": \"1000 按權重 3:1 分配的期望值 750/250 獨立算出，被測程式若比例或捨入錯誤會失敗。\"}, {\"line\": \"assert sum(s.minor for s in shares) == 1000\", \"verdict\": \"VALID\", \"reason\": \"期望值是原金額本身，直接檢查規格 1（總和必須等於原金額），程式漏分或多分都會失敗。\"}], \"uncovered\": [\"規格 2：權重相同的人金額最多差 1 個最小單位（現有測試只覆蓋能整除的 900/3，以及總和，沒有檢查人與人之間的差距上限，例如 1000 分 3 人時 [334,333,333] 的差距）\", \"規格 3：金額為負數（退款）時，規則 1 與規則 2 仍須成立（完全沒有負數測試；例如 total=-1000、權重 [1,1,1] 時，目前實作會得到 [-332,-334,-334]，差距為 2，違反規則 2）\"]}",
+  "ttft_ms": 5092,
+  "type": "result",
+  "duration_ms": 7074,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1491,
+  "time_to_request_ms": 273,
+  "first_content_frame_ms": 1492,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

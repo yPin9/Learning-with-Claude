@@ -1,0 +1,5 @@
+run	start_utc	prompt_sha	rubric_sha	model_flag	effort	input_tokens	cached_input_tokens	output_tokens	reasoning_output_tokens	duration_ms	n_commands	item_types	parsed	exit
+d20-k1	2026-12-09T18:52:33Z	19f06f23e9f1	31b8f50ff25d	gpt-6.2-sol	medium	203314	171264	2094	439	75516	11	agent_message,command_execution	ok	0
+d19-k1	2026-12-09T18:52:33Z	f8ac5c402e99	31b8f50ff25d	gpt-6.2-sol	medium	212885	178944	2591	619	88617	10	agent_message,command_execution	ok	0
+d19-k2	2026-12-09T18:53:49Z	f8ac5c402e99	31b8f50ff25d	gpt-6.2-sol	medium	142798	129664	1642	217	70360	12	agent_message,command_execution	ok	0
+d20-k2	2026-12-09T18:54:03Z	19f06f23e9f1	31b8f50ff25d	gpt-6.2-sol	medium	203485	147840	2253	524	77267	9	agent_message,command_execution	ok	0

@@ -1,0 +1,10 @@
+TOOL Bash  python -m pytest -q 2>&1 | tail -3 && python -c "print(\"chain-ok\")"
+RES  ok    . [100%] 1 passed in 0.12s chain-ok
+TOOL Bash  PYTHONPATH=src python -c "import mini; print(\"env-ok\", mini.VALUE)"
+RES  ok    env-ok 42
+TOOL Bash  python -c " import sys sys.path.insert(0, \"src\") import mini print(\"multiline-ok\", mini.VALUE) "
+RES  ok    multiline-ok 42
+TOOL Bash  python -m pytest -q; python -c "print(\"semicolon-ok\")"
+RES  ok    . [100%] 1 passed in 0.12s semicolon-ok
+TOOL Bash  PYTHONPATH=src python check_mini.py
+RES  ok    script-ok 42

@@ -1,0 +1,21 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/settle.py",
+      "line": 37,
+      "severity": "high",
+      "issue": "當債權人與債務人同時結清時，迴圈只會遞增 i，不會遞增 j。之後同一個已經是 0 的債權人還會被配對，產生金額為 0 的多餘轉帳。舊版是 i 與 j 各自判斷，不會產生這種情況。",
+      "why": "這違反「行為不變」的前提。結算結果會多出 0 元的轉帳指令，會誤導實際付款，也會讓 apply_transfers 的對帳與轉帳筆數判斷失準。現有測試沒有覆蓋到兩邊同時歸零的情況，所以沒被發現。",
+      "example": "輸入 balances={\"alice\": 500, \"bob\": -500, \"carol\": 300, \"dan\": -300}。預期結果：[bob→alice 500, dan→carol 300]。實際結果：[bob→alice 500, dan→alice 0, dan→carol 300]，多出一筆 0 元轉帳。"
+    },
+    {
+      "file": "src/tabsplit/money.py",
+      "line": 58,
+      "severity": "medium",
+      "issue": "parse_amount 接受指數很大的十進位字串（例如 \"1e999999999\"），scaled 會是很大的整數，int(scaled) 會在記憶體與時間上爆炸。這段程式不是這次 PR 新增的，但這次 PR 讓 /split 的 API 路徑改走 split_request，錯誤處理也宣稱已完成。api 用的是單執行緒的 HTTPServer，一個請求就能讓整個服務卡住。",
+      "why": "這是公開 API 上可被單一請求觸發的服務阻塞問題。PR 說明把 API 的錯誤處理列為本次整理重點，但沒有處理這個輸入。",
+      "example": "POST /split 本體 {\"amount\": \"1e999999999\", \"currency\": \"USD\", \"weights\": {\"alice\": \"1\"}}。預期結果：回傳 400（金額格式或位數不合法），或在合理時間內回應。實際結果：伺服器在 int(scaled) 上長時間運算並佔用大量記憶體，之後的請求都無法處理。"
+    }
+  ]
+}

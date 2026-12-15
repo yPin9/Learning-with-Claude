@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 18896,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00281879,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3750,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 3758,
+    "output_tokens_details": {
+      "thinking_tokens": 2886
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 3750,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3758,
+        "cache_read_input_tokens": 649,
+        "cache_creation_input_tokens": 3750,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3750
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1733,
+      "outputTokens": 3778,
+      "cacheReadInputTokens": 649,
+      "cacheCreationInputTokens": 3750,
+      "webSearchRequests": 0,
+      "costUSD": 0.00281879,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2886,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 3750,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The original spec can't be satisfied for every input, so I changed it. With `Fair` as written, any two people with equal weight must receive equal amounts. Take `w = [1, 1]` and `total = 1`: that needs `a[0] == a[1]` and `a[0] + a[1] == 1`, which has no integer solution. No method body can prove that postcondition, so the verifier would fail no matter what I wrote.\n\nThe smallest fix I found is to require `total % |w| == 0`. Then an equal split works, and `Fair` holds trivially. This version ignores the weights, which may not be what you want. A weighted split would still need equal amounts within each weight class, so the real condition is that the gcd of the class sizes divides `total`. I didn't encode that because it's more complex. Tell me if you want it.\n\nI haven't run `dafny verify` here, so please check the file. The \"method Allocate not declared\" error doesn't match the file you sent, which declares it, so it may have come from a different file.\n\n```dafny\n// Split `total` (an amount in minor currency units, may be negative) among\n// people according to non-negative integer weights.\n\nfunction Sum(s: seq<int>): int\n{\n  if |s| == 0 then 0 else Sum(s[..|s|-1]) + s[|s|-1]\n}\n\nghost predicate Fair(w: seq<int>, a: seq<int>)\n  requires |w| == |a|\n{\n  forall i, j :: 0 <= i < |w| && 0 <= j < |w| && w[i] == w[j] ==> a[i] == a[j]\n}\n\n// Sum of a constant sequence of length n is n * c.\nlemma SumConst(n: nat, c: int)\n  ensures Sum(seq(n, _ => c)) == n * c\n{\n  if n > 0 {\n    SumConst(n - 1, c);\n    assert seq(n, _ => c)[..n - 1] == seq(n - 1, _ => c);\n  }\n}\n\nmethod Allocate(total: int, w: seq<int>) returns (a: seq<int>)\n  requires |w| > 0\n  requires forall k :: 0 <= k < |w| ==> w[k] >= 0\n  requires Sum(w) > 0\n  // Added: without this the postcondition is unsatisfiable (e.g. w = [1, 1], total = 1).\n  requires total % |w| == 0\n  ensures |a| == |w|\n  ensures Sum(a) == total\n  ensures Fair(w, a)\n{\n  var n := |w|;\n  var q := total / n;\n  a := seq(n, _ => q);\n  SumConst(n, q);\n  assert n * q == total;\n}\n```",
+  "ttft_ms": 15410,
+  "type": "result",
+  "duration_ms": 18448,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 897,
+  "time_to_request_ms": 183,
+  "first_content_frame_ms": 898,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

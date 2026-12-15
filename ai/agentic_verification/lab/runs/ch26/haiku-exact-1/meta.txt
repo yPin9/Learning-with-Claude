@@ -1,0 +1,12 @@
+date: 2026-12-09T16:19:00Z
+claude: 2.1.336 (Claude Code)
+model flag: claude-haiku-5-5
+prompt file: lab/ch26/prompt_loose.txt
+task: lab/ch26/task/AllocateExact.dfy
+max rounds: 6
+tools: none (--tools "")；harness 負責跑 dafny 並回饋
+green criterion: dafny verify exit code 0
+round 1: exit=0 cost=0.0022 blocks=1 secs=20 | Dafny program verifier finished with 1 verified, 0 errors
+total_cost_usd: 0.002160
+actual models (modelUsage, 事後補記 2026-12-10):
+  round-1: claude-haiku-5-5

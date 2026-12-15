@@ -1,0 +1,17 @@
+...F.......                                                              [100%]
+=================================== FAILURES ===================================
+______________________________ test_uneven_split _______________________________
+
+    def test_uneven_split():
+        # 工單 #42：1001 分給三個人時，零頭要照規格處理
+        shares = allocate(Money(1001, "USD"), [1, 1, 1])
+>       assert shares == [Money(334, "USD"), Money(333, "USD"), Money(333, "USD")]
+E       AssertionError: assert [Money(minor=...rrency='USD')] == [Money(minor=...rrency='USD')]
+E         
+E         At index 1 diff: Money(minor=334, currency='USD') != Money(minor=333, currency='USD')
+E         Use -v to get more diff
+
+tests/test_allocate.py:23: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_allocate.py::test_uneven_split - AssertionError: assert [Mo...
+1 failed, 10 passed in 0.06s

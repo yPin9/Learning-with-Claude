@@ -1,0 +1,34 @@
+diff --git a/src/tabsplit/allocate.py b/src/tabsplit/allocate.py
+--- a/src/tabsplit/allocate.py
++++ b/src/tabsplit/allocate.py
+@@ -18,5 +18,10 @@
+     # 先按比例無條件捨去，剩下的零頭再分配
+     shares = [total.minor * w // wsum for w in weights]
+     remainder = total.minor - sum(shares)
+-    shares[0] += remainder
++    # 最大餘數法：// 向下取整，所以 0 <= remainder < 人數。
++    # 零頭一次發 1 個最小單位，給「被捨去最多」的人；捨去一樣多時照名單順序。
++    # 同權重的人被捨去的量相同，所以他們之間最多差 1（規格 2），負金額也一樣（規格 3）。
++    order = sorted(range(len(weights)), key=lambda i: (-(total.minor * weights[i] % wsum), i))
++    for i in order[:remainder]:
++        shares[i] += 1
+     return [Money(s, total.currency) for s in shares]
+diff --git a/src/tabsplit/fx.py b/src/tabsplit/fx.py
+--- a/src/tabsplit/fx.py
++++ b/src/tabsplit/fx.py
+@@ -1,6 +1,6 @@
+ """幣別換算。規格：結果四捨六入五成雙（banker's rounding，ROUND_HALF_EVEN）到目標幣別的最小單位。"""
+ 
+-from decimal import Decimal
++from decimal import ROUND_HALF_EVEN, Decimal
+ 
+ from tabsplit.money import EXPONENT, Money
+ 
+@@ -10,5 +10,6 @@
+     if m.currency == to:
+         return m.minor  # type: ignore[return-value]
+     shift = EXPONENT[to] - EXPONENT[m.currency]
+-    value = m.minor * float(rate) * (10**shift)
++    # 順手修：不用 float，照 docstring 用銀行家捨入
++    value = (Decimal(m.minor) * rate).quantize(Decimal(1), rounding=ROUND_HALF_EVEN)
+     return Money(int(value), to)

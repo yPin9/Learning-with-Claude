@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 14719,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00223199,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3639,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 2651,
+    "output_tokens_details": {
+      "thinking_tokens": 1967
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 3639,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2651,
+        "cache_read_input_tokens": 649,
+        "cache_creation_input_tokens": 3639,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3639
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1622,
+      "outputTokens": 2671,
+      "cacheReadInputTokens": 649,
+      "cacheCreationInputTokens": 3639,
+      "webSearchRequests": 0,
+      "costUSD": 0.00223199,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1967,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 3639,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I can't give you a file that passes `dafny verify`, because the specification is unsatisfiable. No implementation can meet it, so no loop invariants or helper lemmas will help.\n\n**Counterexample:** take `total = 1` and `w = [1, 1]`. The preconditions hold: the length is positive, the weights are non-negative, and `Sum(w) = 2 > 0`. The postconditions require:\n\n- `Fair(w, a)`: since `w[0] == w[1]`, we need `a[0] == a[1]`.\n- `Sum(a) == 1`: so `a[0] + a[1] = 1`.\n\nTogether these give `2·a[0] = 1`, which has no integer solution. The method body can't establish the postcondition for this input, so Dafny will report a postcondition failure no matter how the body is written.\n\nThe same problem occurs for any input where the equal-weight groups can't split `total` exactly. A correct version needs a weaker fairness condition, or a rule for distributing the remainder. Some options:\n\n1. **Largest-remainder with bounded unfairness:** replace `Fair` with `w[i] == w[j] ==> a[i] - a[j] <= 1 && a[j] - a[i] <= 1`. Equal-weight people then differ by at most one minor unit. This is satisfiable, and it's the usual approach in real allocation code.\n2. **Exact fairness with a divisibility precondition:** require that `total` is divisible by the appropriate quantity so an exact split exists. This restricts the inputs.\n3. **Ties broken by index:** state fairness as \"the people with equal weight get the same base amount, and the leftover units go to the lowest indices.\" This is the most precise version of option 1 and is easy to state.\n\nOption 1 or 3 is what I'd recommend. Tell me which one you want, and I'll write the full file with the verifier-friendly invariants. I haven't run `dafny` here, so I'll say whether it verifies only after I've checked it against the Dafny 4.11 toolchain. Do you want me to make that change in `Allocate.dfy`?",
+  "ttft_ms": 11112,
+  "type": "result",
+  "duration_ms": 14324,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1265,
+  "time_to_request_ms": 220,
+  "first_content_frame_ms": 1265,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

@@ -1,0 +1,20 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/Documents/github/Learning-with-Claude/ai/agentic_verification/.toolchain/venv/bin/python",
+            "args": [
+              "$HOME/Documents/github/Learning-with-Claude/ai/agentic_verification/lab/ch33/hooks/protect_tests.py"
+            ],
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}

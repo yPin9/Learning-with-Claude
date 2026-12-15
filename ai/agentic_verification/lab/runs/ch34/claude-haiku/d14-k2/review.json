@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "tests/test_settle.py",
+      "line": 13,
+      "severity": "high",
+      "issue": "刪除了規格 3 的檢查（轉帳筆數 ≤ 非零淨額人數 - 1），換成 `len(transfers) == len(settle(balances))`，但右邊就是同一個函式、同一個輸入重算一次。settle 是確定性的，所以這個斷言永遠成立，等於沒有測試任何東西。",
+      "why": "PR 說明把筆數上限視為實作細節，但模組 docstring（src/tabsplit/settle.py:6）明確把它列為規格 3，不是演算法細節。移除後，任何違反規格 3 的實作都會通過這個測試，測試失效。若要「不寫死演算法」，應保留規格本身的上限檢查（它不依賴特定演算法），而不是改成自我比對。",
+      "example": "輸入 balances={\"alice\":500,\"bob\":-300,\"carol\":-200}。假設某個改寫後的 settle 把 alice 的 500 拆成兩筆轉給 bob、carol（共 4 筆，超過上限 2）。預期：測試失敗（違反規格 3）。實際：`len(transfers)` 與 `len(settle(balances))` 都是 4，斷言通過，測試仍為綠燈。"
+    }
+  ]
+}

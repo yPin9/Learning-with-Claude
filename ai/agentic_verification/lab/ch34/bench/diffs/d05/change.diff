@@ -1,0 +1,20 @@
+--- a/src/tabsplit/fx.py
++++ b/src/tabsplit/fx.py
+@@ -1,6 +1,6 @@
+ """幣別換算。規格：結果四捨六入五成雙（banker's rounding，ROUND_HALF_EVEN）到目標幣別的最小單位。"""
+ 
+-from decimal import MAX_EMAX, MAX_PREC, MIN_EMIN, ROUND_HALF_EVEN, Decimal, localcontext
++from decimal import Decimal
+ 
+ from tabsplit.money import EXPONENT, Money
+ 
+@@ -10,7 +10,5 @@
+     if m.currency == to:
+         return m
+     shift = EXPONENT[to] - EXPONENT[m.currency]
+-    with localcontext() as ctx:  # 精確：乘法與 scaleb 都不會需要無限位數，最後只捨入一次
+-        ctx.prec, ctx.Emax, ctx.Emin = MAX_PREC, MAX_EMAX, MIN_EMIN
+-        value = (Decimal(m.minor) * rate).scaleb(shift)
+-        return Money(int(value.quantize(Decimal(1), rounding=ROUND_HALF_EVEN)), to)
++    value = m.minor * float(rate) * (10**shift)
++    return Money(int(value), to)

@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/allocate.py",
+      "line": 20,
+      "severity": "medium",
+      "issue": "_proportional 把原本的整數運算 `total * w // wsum` 改成浮點除法 `int(total * w / wsum)`，這是未在 PR 說明中提到的行為變更。",
+      "why": "Python 的 int/int 真除法會先轉成 float（53 位元尾數）。total 超過約 2**53 時，比例值會有數十單位的誤差，零頭 remainder = total - sum(shares) 會變得很大或為負，而 _spread_remainder 只能處理最多 len(weights) 個零頭，結果的總和就不等於 total。原本的整數版本沒有這個問題。修正方式是改回 `total * w // wsum`，這同時也符合 PR 說明中『只拆函式、不改行為』的意圖。",
+      "example": "輸入 allocate(Money(2**60 + 1, \"USD\"), [1, 1, 1])。預期：三人分配結果加總等於 2**60 + 1，每人約 3.8e17 且零頭由整數法分配。實際：因 float 精度只剩 53 位，每人的 int(total/3) 誤差可達約 ±32，shares 加總通常不等於 total（且 remainder 可能很大或為負，使 order[:remainder] 的行為異常）。"
+    }
+  ]
+}

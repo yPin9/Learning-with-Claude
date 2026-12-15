@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 18369,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00223825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 5095,
+    "output_tokens": 3494,
+    "output_tokens_details": {
+      "thinking_tokens": 3033
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3494,
+        "cache_read_input_tokens": 5095,
+        "cache_creation_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2453,
+      "outputTokens": 3884,
+      "cacheReadInputTokens": 5095,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.00223825,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 3399,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```json\n{\"findings\": [{\"line\": \"    head, _, tail = line.partition(\\\" for \\\")\", \"problem\": \"沒有 \\\" for \\\" 時 tail 為空字串，會被當成一個名字為空的參與者，而不是報錯。\", \"counterexample\": \"輸入 'alice paid 10 USD'，輸出 Expense(payer='alice', amount=Money(1000, 'USD'), weights={'': 1})，預期應拒絕此輸入。\"}, {\"line\": \"        name, _, w = part.partition(\\\"*\\\")\", \"problem\": \"參與者名稱沒有去除空白，逗號後的空白與行尾換行都會被保留進名字。\", \"counterexample\": \"輸入 'alice paid 12.50 USD for alice, bob'，輸出 weights={'alice': 1, ' bob': 1}，' bob' 與 'bob' 不相同，之後比對會出錯。\"}, {\"line\": \"        weights[name] = weights.get(name, 0) + (int(w) if w else 1)\", \"problem\": \"權重沒有檢查正負，負權重會被接受，可能讓總權重為 0 或結果為負。\", \"counterexample\": \"輸入 'alice paid 10 USD for alice*-1,bob*1'，輸出 weights={'alice': -1, 'bob': 1}，總權重為 0，預期應拒絕。\"}]}\n```",
+  "ttft_ms": 14619,
+  "type": "result",
+  "duration_ms": 16324,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 988,
+  "time_to_request_ms": 293,
+  "first_content_frame_ms": 988,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

@@ -1,0 +1,3 @@
+module     total  killed  timeout  survived  no tests  score/all  score/tested
+ledger       151     143        0         8         0      94.7%         94.7%
+ALL          151     143        0         8         0      94.7%         94.7%

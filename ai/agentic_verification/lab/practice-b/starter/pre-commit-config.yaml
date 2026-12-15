@@ -1,0 +1,11 @@
+# 練習 B 起始檔（make-scratch.sh 複製成 .pre-commit-config.yaml）。TODO：讓 commit 前跑的檢查和 verify.sh 一致。
+minimum_pre_commit_version: "4.4.0"
+repos:
+  - repo: local
+    hooks:
+      - id: pytest
+        name: pytest
+        entry: python -m pytest -q -p no:cacheprovider
+        language: unsupported
+        types: [python]
+        pass_filenames: false

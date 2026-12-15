@@ -1,0 +1,15 @@
+date: 2026-12-09T16:57:14Z（台灣時間 2026-12-10 00:57）
+codex: codex-cli 0.170.0
+model flag: -m gpt-6.2-sol -c model_reasoning_effort="medium" -c sandbox_mode="read-only"
+實際回覆模型：JSONL 不含模型欄位；turn.completed 的 usage 全是 0（review 模式不回報用量）
+auth: ChatGPT 登入 → 沒有金額
+prompt: 無（codex exec review --base base：用 Codex 內建的審查指示）
+cwd: /tmp/av-scratch/ch30/codex-review
+工具呼叫：7 次 shell。值得注意的行為：
+  - 往上走訪 / 到 scratch 的每一層找 AGENTS.md（都不存在）
+  - 執行 `ls -la ~/.codex` 與 `grep project_doc ~/.codex/config.toml`（讀了使用者的 Codex 設定；ls 的輸出凍結前已遮蔽）
+  - 自己決定跑 pytest 與 python 片段驗證反例（沒有人叫它跑）；`which -a python3` 的輸出含課程 venv 路徑（含 agentic_verification 字樣）
+  - 沒有讀任何課程 repo 的檔案
+review.md: -o 輸出的最後訊息（原檔名 last.md）；thread_id 已換成 <scrubbed>
+~/.codex 在執行後有新寫入（models_cache.json、state_5.sqlite-wal/-shm、logs_2.sqlite-wal、plugins/cache/*），同上無法逐檔歸因
+home-diff.sh: clean；repo HEAD unchanged

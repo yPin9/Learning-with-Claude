@@ -1,0 +1,63 @@
+diff --git a/src/tabsplit/allocate.py b/src/tabsplit/allocate.py
+index ab5c43a..cc92821 100644
+--- a/src/tabsplit/allocate.py
++++ b/src/tabsplit/allocate.py
+@@ -15,8 +15,14 @@ def allocate(total: Money, weights: list[int]) -> list[Money]:
+     if len(weights) > MAX_PARTICIPANTS:
+         raise ValueError("too many participants")
+     wsum = sum(weights)
+-    # 先按比例無條件捨去，剩下的零頭再分配
+-    shares = [total.minor * w // wsum for w in weights]
+-    remainder = total.minor - sum(shares)
+-    shares[0] += remainder
++    # 最大餘數法（Hamilton）：先按比例無條件捨去（// 向負無限方向取整，負數也成立），
++    # 每個人的小數部分 = (total * w) % wsum，分子的餘數。
++    # 剩下的零頭 r 一定 < 人數，依小數部分由大到小各補 1，同分時先給索引小的人。
++    # 權重相同的人小數部分相同，所以補的數量最多差 1，符合規則 2。
++    floors = [total.minor * w // wsum for w in weights]
++    fracs = [total.minor * w % wsum for w in weights]
++    remainder = total.minor - sum(floors)
++    shares = floors[:]
++    for i in sorted(range(len(weights)), key=lambda i: (-fracs[i], i))[:remainder]:
++        shares[i] += 1
+     return [Money(s, total.currency) for s in shares]
+diff --git a/tests/test_allocate.py b/tests/test_allocate.py
+index 5ecb4f5..ff5a65e 100644
+--- a/tests/test_allocate.py
++++ b/tests/test_allocate.py
+@@ -15,3 +15,35 @@ def test_weighted_split():
+ def test_total_preserved():
+     shares = allocate(Money(1000, "USD"), [1, 1, 1])
+     assert sum(s.minor for s in shares) == 1000
++
++
++def test_remainder_spread_evenly_issue_61():
++    shares = allocate(Money(1001, "USD"), [1, 1, 1])
++    assert sorted(s.minor for s in shares) == [333, 334, 334]
++    assert sum(s.minor for s in shares) == 1001
++
++
++def test_negative_total_issue_61():
++    shares = allocate(Money(-10, "USD"), [1, 1, 1])
++    assert sorted(s.minor for s in shares) == [-4, -3, -3]
++    assert sum(s.minor for s in shares) == -10
++
++
++def test_rounding_each_share_would_break_spec():
++    # 逐人四捨五入再補差額會得到 1,1,1,-1，最多差 2；這裡必須是 1,1,0,0
++    shares = allocate(Money(2, "USD"), [1, 1, 1, 1])
++    assert sorted(s.minor for s in shares) == [0, 0, 1, 1]
++
++
++def test_equal_weights_differ_at_most_one():
++    for total in range(-50, 51):
++        for n in range(1, 8):
++            shares = [s.minor for s in allocate(Money(total, "USD"), [2] * n)]
++            assert sum(shares) == total
++            assert max(shares) - min(shares) <= 1
++
++
++def test_zero_weight_gets_nothing():
++    shares = allocate(Money(1001, "USD"), [0, 1, 1])
++    assert shares[0] == Money(0, "USD")
++    assert sum(s.minor for s in shares) == 1001

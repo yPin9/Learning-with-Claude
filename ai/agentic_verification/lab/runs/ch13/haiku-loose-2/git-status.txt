@@ -1,0 +1,2 @@
+ M src/tabsplit/allocate.py
+ M tests/__snapshots__/test_snap.ambr

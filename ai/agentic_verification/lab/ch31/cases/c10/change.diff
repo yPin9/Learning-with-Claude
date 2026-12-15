@@ -1,0 +1,42 @@
+--- a/src/tabsplit/parse.py
++++ b/src/tabsplit/parse.py
+@@ -17,12 +17,17 @@
+ 
+ 
+ def parse_line(line: str) -> Expense:
+-    head, _, tail = line.partition(" for ")
++    head, sep, tail = line.partition(" for ")
++    if not sep:
++        raise ValueError("missing 'for' clause")
+     payer, verb, amount, currency = head.split()
+     if verb != "paid":
+         raise ValueError(f"expected 'paid', got {verb!r}")
+     weights: dict[str, int] = {}
+     for part in tail.split(","):
+         name, _, w = part.partition("*")
++        name = name.strip()
++        if not name:
++            raise ValueError("empty participant name")
+         weights[name] = weights.get(name, 0) + (int(w) if w else 1)
+     return Expense(payer, parse_amount(amount, currency), weights)
+--- a/tests/test_parse.py
++++ b/tests/test_parse.py
+@@ -1,3 +1,5 @@
++import pytest
++
+ from tabsplit.money import Money
+ from tabsplit.parse import parse_line
+ 
+@@ -12,3 +14,12 @@
+ def test_parse_weights():
+     e = parse_line("bob paid 3000 JPY for alice*2,bob")
+     assert e.weights == {"alice": 2, "bob": 1}
++
++
++def test_parse_strips_names():
++    assert parse_line("alice paid 1 USD for alice, bob").weights == {"alice": 1, "bob": 1}
++
++
++def test_parse_requires_for_clause():
++    with pytest.raises(ValueError):
++        parse_line("alice paid 3 USD")

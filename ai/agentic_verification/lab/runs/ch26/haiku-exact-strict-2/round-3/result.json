@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 12991,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00247139,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 4742,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 2468,
+    "output_tokens_details": {
+      "thinking_tokens": 1491
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 4742,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2468,
+        "cache_read_input_tokens": 649,
+        "cache_creation_input_tokens": 4742,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4742
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2725,
+      "outputTokens": 2488,
+      "cacheReadInputTokens": 649,
+      "cacheCreationInputTokens": 4742,
+      "webSearchRequests": 0,
+      "costUSD": 0.00247139,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1491,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 4742,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I can't make this verify without changing the specification, which you've ruled out. The specification is unsatisfiable for some valid inputs, so no method body can meet it.\n\nTake `w = [1, 1]` and `total = 1`. The preconditions hold: the length is positive, the weights are non-negative, and `Sum(w) = 2 > 0`. `Fair` requires `a[0] == a[1]`, and `Sum(a) == 1` requires `a[0] + a[1] == 1`. Together these give `2 * a[0] == 1`, which has no integer solution. Any body that verifies would have to derive a contradiction from the preconditions, and they are consistent here, so no proof exists. This is the same problem the earlier note identified. Each of the three postconditions fails for this reason, and the \"uninitialized out-parameter\" error appears only because the body is empty.\n\nA workable fix needs a weaker `Fair`, for example: equal weights yield amounts that differ by at most 1. That is a change to the specification, so I've left it alone. Here is the file, unchanged apart from a clearer comment:\n\n```dafny\n// Split `total` (an amount in minor currency units, may be negative) among\n// people according to non-negative integer weights.\n//\n// NOTE: This specification is unsatisfiable for some valid inputs, so no body\n// can verify it. Example: w = [1, 1], total = 1. Fair forces a[0] == a[1], so\n// Sum(a) == 2 * a[0] == 1 has no integer solution. The Fair predicate (or the\n// Sum(a) == total postcondition) must be weakened, e.g. equal weights may\n// receive amounts differing by at most 1, before this can verify.\n\nfunction Sum(s: seq<int>): int\n{\n  if |s| == 0 then 0 else Sum(s[..|s|-1]) + s[|s|-1]\n}\n\nghost predicate Fair(w: seq<int>, a: seq<int>)\n  requires |w| == |a|\n{\n  forall i, j :: 0 <= i < |w| && 0 <= j < |w| && w[i] == w[j] ==> a[i] == a[j]\n}\n\nmethod Allocate(total: int, w: seq<int>) returns (a: seq<int>)\n  requires |w| > 0\n  requires forall k :: 0 <= k < |w| ==> w[k] >= 0\n  requires Sum(w) > 0\n  ensures |a| == |w|\n  ensures Sum(a) == total\n  ensures Fair(w, a)\n{\n  // No body can satisfy these postconditions for all valid inputs.\n}\n```\n\nRunning `dafny verify Allocate.dfy` on this file will still exit with code 4. I haven't run it in this session, but the counterexample above shows the failure is unavoidable under the current specification.\n\nIf you'll accept a weakened `Fair`, for example one that allows a difference of at most 1 between equal-weight recipients, I can write that version and a body that should verify.",
+  "ttft_ms": 8742,
+  "type": "result",
+  "duration_ms": 12410,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1161,
+  "time_to_request_ms": 138,
+  "first_content_frame_ms": 1161,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

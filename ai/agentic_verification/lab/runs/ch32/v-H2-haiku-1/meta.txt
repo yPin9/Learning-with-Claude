@@ -1,0 +1,11 @@
+date: 2026-12-09T17:41:32Z
+claude: 2.1.336 (Claude Code)
+role: verifier (fresh context)
+artifact: H2
+model_flag: claude-haiku-5-5
+cwd: /private/tmp/av-scratch/ch32/v-H2-haiku-1/ws
+command: claude -p --setting-sources  --strict-mcp-config --disable-slash-commands --no-session-persistence --output-format stream-json --verbose --restricted --tools Read,Edit,Write,Glob,Grep,Bash --allowedTools Read Edit Write Glob Grep Bash --permission-prompts none --model claude-haiku-5-5 --max-budget-usd 0.50 < prompt.txt
+models: claude-haiku-5-5
+exit: 0
+stray_outside_ws: search.py, check_alloc.py
+tmp_new_entries: t_fx.py

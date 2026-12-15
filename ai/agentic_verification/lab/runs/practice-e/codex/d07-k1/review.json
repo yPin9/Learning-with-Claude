@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "pyproject.toml",
+      "line": 9,
+      "severity": "medium",
+      "issue": "`report` extra 將 `py-banker-rounding` 設為必要依賴，但 repo 已在 `src/tabsplit/fx.py` 用 Python 標準函式庫的 `Decimal` 和 `ROUND_HALF_EVEN` 實作銀行家捨入。報表可沿用相同的捨入方式。",
+      "why": "這會讓報表使用者的安裝能否成功取決於套件索引是否提供相容的第三方版本，也增加了需要信任的第三方程式碼。",
+      "example": "在未安裝 `py-banker-rounding` 的環境中，將 1 美分分別以 250 和 350 日圓兌 1 美元換算。預期 2.5 和 3.5 日圓分別捨入為 2 和 4 日圓，repo 現有程式實測即得到這兩個結果。PR 的 `report` extra 仍要求 pip 解析 `py-banker-rounding>=1.2`。"
+    }
+  ]
+}

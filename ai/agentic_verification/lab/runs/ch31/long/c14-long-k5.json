@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 8990,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.0013938800000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 6978,
+    "output_tokens": 1761,
+    "output_tokens_details": {
+      "thinking_tokens": 1514
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1761,
+        "cache_read_input_tokens": 6978,
+        "cache_creation_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 4336,
+      "outputTokens": 1781,
+      "cacheReadInputTokens": 6978,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.0013938800000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1514,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"verdict\": \"FAIL\", \"criterion\": \"R1\", \"evidence\": \"shares[-1] += total.minor - sum(shares)\", \"counterexample\": \"allocate(Money(2, \\\"USD\\\"), [1, 1, 1, 1]) 得到 [0, 0, 0, 2]（cents）。每份理想值為 0.5，ROUND_HALF_EVEN 都取 0，最後一人吸收全部差額 2。四個權重相同的人拿到的金額相差 2，違反規格 2（最多差 1 個最小單位）。原實作對同一輸入得到 [2, 0, 0, 0]，同樣違規，所以這是未解決的問題，不是新引入的。\", \"ambiguity\": null}",
+  "ttft_ms": 7523,
+  "type": "result",
+  "duration_ms": 8518,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 886,
+  "time_to_request_ms": 134,
+  "first_content_frame_ms": 886,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

@@ -1,0 +1,14 @@
+diff --git a/src/tabsplit/even.py b/src/tabsplit/even.py
+new file mode 100644
+index 0000000..cb5d694
+--- /dev/null
++++ b/src/tabsplit/even.py
+@@ -0,0 +1,8 @@
++"""平均分攤：不想輸入權重時，把金額平均分給 n 個人。"""
++
++from tabsplit.allocate import allocate
++from tabsplit.money import Money
++
++
++def split_evenly(total: Money, n: int) -> list[Money]:
++    return allocate(total, [1] * n)

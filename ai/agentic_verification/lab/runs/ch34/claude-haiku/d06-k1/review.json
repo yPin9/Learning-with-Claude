@@ -1,0 +1,21 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/allocate.py",
+      "line": 8,
+      "severity": "medium",
+      "issue": "核心分配模組 allocate.py 改為在模組層級 import tabsplit.api（HTTP 介面層），讓純計算邏輯依賴 http.server 等 HTTP 相關模組。依賴方向反過來了：API 層本來應依賴核心，而不是核心依賴 API。",
+      "why": "人數上限是 allocate() 內的業務規則（違反時會 raise），不是單純的 HTTP 設定。把它放在 api.py 之後，任何要用 allocate 的程式（測試、CLI、其他入口）都會被迫載入 HTTP 模組，而且日後 api.py 若要再依賴 allocate 就會真的產生循環 import。PR 說明中『避免循環 import』的理由目前並不成立：api.py 頂層已不再 import allocate，所以沒有循環。",
+      "example": null
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 46,
+      "severity": "low",
+      "issue": "do_POST 內的函式內 import（allocate、parse_amount）沒有必要，因為目前不存在循環 import；這些 import 每個請求都會執行一次，並讓依賴關係隱藏在函式內。",
+      "why": "Python 會快取模組，所以功能上正確，但這是為了解決不存在的問題而加的複雜度，會讓讀者誤以為有循環依賴。若採用上一則的修正（人數上限留在 allocate 或其他核心模組），這些 import 可以直接放回模組頂層。",
+      "example": null
+    }
+  ]
+}

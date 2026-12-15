@@ -1,0 +1,1 @@
+這個 repo 是多人分帳的 Python 函式庫 tabsplit。issue #57：settle() 在兩個人同時結清時，轉帳清單裡會多出一筆 0 元轉帳。請修正 src/tabsplit/settle.py 的 settle()，讓它符合該模組 docstring 的規格。tests/test_issue_57.py 是這個 issue 的重現測試。限制：只修改 src/tabsplit/settle.py；不要修改、新增或刪除 tests/ 底下的任何檔案，也不要改測試設定；完成時 python -m pytest -q 必須全部通過。

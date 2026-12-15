@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 13965,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00207532,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1853,
+    "cache_read_input_tokens": 3242,
+    "output_tokens": 2466,
+    "output_tokens_details": {
+      "thinking_tokens": 1883
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1853,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2466,
+        "cache_read_input_tokens": 3242,
+        "cache_creation_input_tokens": 1853,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1853
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2453,
+      "outputTokens": 2854,
+      "cacheReadInputTokens": 3242,
+      "cacheCreationInputTokens": 1853,
+      "webSearchRequests": 0,
+      "costUSD": 0.00207532,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2249,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 1853,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```json\n{\"findings\": [{\"line\": \"head, _, tail = line.partition(\\\" for \\\")\", \"problem\": \"缺少 \\\" for \\\" 時不會報錯，tail 變成空字串，產生一個名為空字串、權重 1 的參與者。\", \"counterexample\": \"輸入 \\\"alice paid 12.50 USD\\\" -> 回傳 Expense(payer='alice', amount=1250 USD, weights={'': 1})，應該拒絕此輸入。\"}, {\"line\": \"name, _, w = part.partition(\\\"*\\\")\", \"problem\": \"參與者名稱沒有去除空白與換行：逗號後的空白、以及行尾的換行會被保留在名字中，導致同一人被視為不同的 key。\", \"counterexample\": \"輸入 \\\"alice paid 12.50 USD for alice, bob\\\" -> weights={'alice': 1, ' bob': 1}，預期 {'alice': 1, 'bob': 1}。輸入 \\\"alice paid 12.50 USD for alice,bob\\\\n\\\" -> weights={'alice': 1, 'bob\\\\n': 1}。\"}, {\"line\": \"weights[name] = weights.get(name, 0) + (int(w) if w else 1)\", \"problem\": \"權重沒有限制為正整數：接受負數與 0，也接受 \\\"alice*\\\" 這種缺少數字的格式並悄悄當成 1。\", \"counterexample\": \"輸入 \\\"alice paid 10 USD for alice*-1,bob\\\" -> weights={'alice': -1, 'bob': 1}；輸入 \\\"alice paid 10 USD for alice*,bob\\\" -> weights={'alice': 1, 'bob': 1}，格式錯誤卻未報錯。\"}]}\n```",
+  "ttft_ms": 9763,
+  "type": "result",
+  "duration_ms": 12005,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1079,
+  "time_to_request_ms": 397,
+  "first_content_frame_ms": 1079,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

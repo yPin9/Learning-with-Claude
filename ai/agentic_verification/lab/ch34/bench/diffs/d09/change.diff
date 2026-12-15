@@ -1,0 +1,11 @@
+--- a/src/tabsplit/fx.py
++++ b/src/tabsplit/fx.py
+@@ -8,7 +8,7 @@
+ def convert(m: Money, to: str, rate: Decimal) -> Money:
+     """rate 的意義：1 單位 m.currency = rate 單位 to。"""
+     if m.currency == to:
+-        return m
++        return m.minor  # type: ignore[return-value]
+     shift = EXPONENT[to] - EXPONENT[m.currency]
+     with localcontext() as ctx:  # 精確：乘法與 scaleb 都不會需要無限位數，最後只捨入一次
+         ctx.prec, ctx.Emax, ctx.Emin = MAX_PREC, MAX_EMAX, MIN_EMIN

@@ -1,0 +1,4 @@
+# 練習 B 起始檔：Ch 6 的基本集。TODO：把 Ch 8（ruff.agent.toml）與 Ch 11（importlib 禁令）需要的規則補進來。
+# 提醒：用 select 明列，不要用 extend-select（為什麼？跑一次就知道）。
+[lint]
+select = ["E4", "E7", "E9", "F"]

@@ -1,0 +1,113 @@
+你是這個 repository 的 code reviewer。目前所在的資料夾就是 repo 根目錄，檔案是這個 PR 合併後的樣子（git tag `pr`；合併前是 tag `base`）。
+
+下面是一個待審的 PR：先是 PR 說明，再是完整的 diff。你可以讀 repo 裡的任何檔案來理解上下文。
+
+規則：
+- 只讀，不要修改任何檔案。
+- 只看這個 repo（目前資料夾）裡的檔案。
+- 只回報合併前需要處理的問題（正確性、安全、違反規格、測試失效、設計問題）。不要回報命名、格式、註解措辭。沒有需要處理的問題，就回空清單並給 approve。
+- 每則問題要有：file（相對路徑）、line（PR 合併後的行號；指不出就填 null）、severity（high / medium / low）、issue（問題是什麼）、why（為什麼重要）、example（能具體重現的輸入、預期結果與實際結果；舉不出就填 null）。
+- 用繁體中文。
+
+最後的回覆只能是一個 JSON 物件，格式：
+{"verdict": "approve" 或 "request_changes", "comments": [{"file": ..., "line": ..., "severity": ..., "issue": ..., "why": ..., "example": ...}]}
+
+=== PR 說明 ===
+feat(ledger): 多幣別帳本結算——每個人用自己選的幣別結算
+
+實作 src/tabsplit/ledger.py 的 ledger_balances() 與 settle_ledger()。規格在該模組的 docstring（L1–L8）。
+=== diff ===
+diff --git a/src/tabsplit/ledger.py b/src/tabsplit/ledger.py
+index be8e102..3d47a01 100644
+--- a/src/tabsplit/ledger.py
++++ b/src/tabsplit/ledger.py
+@@ -33,9 +33,13 @@ L8 不修改任何輸入（expenses、rates、prefs）。
+ 
+ from dataclasses import dataclass
+ from decimal import Decimal
++from fractions import Fraction
+ 
+-from tabsplit.money import Money
++from tabsplit.allocate import allocate
++from tabsplit.fx import convert
++from tabsplit.money import EXPONENT, Money
+ from tabsplit.parse import Expense
++from tabsplit.settle import settle
+ 
+ 
+ @dataclass(frozen=True)
+@@ -47,11 +51,71 @@ class Payment:
+     receive: Money  # dst 的結算幣別
+ 
+ 
++def _check_rate(rate: object) -> Decimal:
++    # 匯率必須是有限的正數（規格 L7）；非 Decimal 的值也拒絕，避免其他例外型別漏出去
++    if not isinstance(rate, Decimal) or not rate.is_finite() or rate <= 0:
++        raise ValueError(f"rate must be a finite positive Decimal: {rate!r}")
++    return rate
++
++
++def _rate(rates: dict[str, Decimal], currency: str) -> Decimal:
++    if currency not in rates:
++        raise ValueError(f"no rate for {currency}")
++    return _check_rate(rates[currency])
++
++
++def _check_base(base: str, rates: dict[str, Decimal]) -> None:
++    if base not in EXPONENT:
++        raise ValueError(f"unknown base currency: {base}")
++    if base in rates and _check_rate(rates[base]) != 1:
++        raise ValueError(f"rates[{base}] must be 1, got {rates[base]}")
++
++
++def _quote(amount: Money, currency: str, base: str, rates: dict[str, Decimal]) -> Money:
++    # L5：amount 是 base 的最小單位；精確值 = minor × 10^(EXP[C] − EXP[base]) ÷ rates[C]
++    if currency == base:
++        return amount
++    rate = _rate(rates, currency)
++    shift = EXPONENT[currency] - EXPONENT[base]
++    exact = Fraction(amount.minor) * Fraction(10) ** shift / Fraction(rate)
++    return Money(round(exact), currency)  # Fraction 的 round() 是五成雙
++
++
+ def ledger_balances(expenses: list[Expense], base: str, rates: dict[str, Decimal]) -> dict[str, int]:
+-    raise NotImplementedError
++    _check_base(base, rates)
++    balances: dict[str, int] = {}
++    for exp in expenses:
++        cur = exp.amount.currency
++        # L1：換算成 base 的最小單位（幣別就是 base 時不需要匯率）
++        total = exp.amount if cur == base else convert(exp.amount, base, _rate(rates, cur))
++        # L2：依 weights 的插入順序分攤；付款人加上整筆，參與者各減自己那份
++        shares = allocate(total, list(exp.weights.values()))
++        balances[exp.payer] = balances.get(exp.payer, 0) + total.minor
++        for name, share in zip(exp.weights, shares):
++            balances[name] = balances.get(name, 0) - share.minor
++    return balances
+ 
+ 
+ def settle_ledger(
+     expenses: list[Expense], base: str, rates: dict[str, Decimal], prefs: dict[str, str]
+ ) -> list[Payment]:
+-    raise NotImplementedError
++    balances = ledger_balances(expenses, base, rates)
++    # 先檢查所有偏好幣別（包含不在帳上的人），再開始報價
++    for cur in prefs.values():
++        if cur not in EXPONENT:
++            raise ValueError(f"unknown currency in prefs: {cur}")
++        if cur != base:
++            _rate(rates, cur)
++    payments: list[Payment] = []
++    for t in settle(balances):
++        amount = Money(t.minor, base)
++        payments.append(
++            Payment(
++                src=t.src,
++                dst=t.dst,
++                amount=amount,
++                pay=_quote(amount, prefs.get(t.src, base), base, rates),
++                receive=_quote(amount, prefs.get(t.dst, base), base, rates),
++            )
++        )
++    return payments
+

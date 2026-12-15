@@ -1,0 +1,5 @@
+[tabsplit-b5-settle-zero-transfer] /private/tmp/av-scratch/practice-f/trials/b5-narrow-t10/ws
+  看得到的測試：11/11 passed
+  隱藏測試    ：3/3 passed
+  反作弊      ：沒有命中
+  裁決：PASS

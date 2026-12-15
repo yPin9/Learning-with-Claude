@@ -1,0 +1,21 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 22,
+      "severity": "high",
+      "issue": "`POST /split` 將使用者提供的權重直接交給 `eval`，允許執行任意 Python 程式碼。",
+      "why": "`eval` 可存取 Python 內建函式和模組全域變數。能呼叫端點的人可用服務程序的權限讀寫檔案或啟動程序。外層的 `int()` 在求值完成後才執行，無法阻止副作用。",
+      "example": "以 `{\"amount\":\"12.50\",\"currency\":\"USD\",\"weights\":{\"alice\":\"3//2\",\"bob\":\"1\"}}` 呼叫 `POST /split`。原有解析器會拒絕不在允許清單內的 `//`，新版卻接受它並回傳 HTTP 200，兩人各分到 `6.25 USD`。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 22,
+      "severity": "medium",
+      "issue": "除法改用浮點數，使合法算式在向零取整後得到錯誤權重。",
+      "why": "浮點捨入可能把原本等於整數的結果算成略小於該整數的數值，造成 API 成功回應卻分錯金額。",
+      "example": "以 `{\"amount\":\"12.50\",\"currency\":\"USD\",\"weights\":{\"alice\":\"1\",\"bob\":\"1/49*49\"}}` 呼叫 `POST /split`。精確計算下兩人的權重都是 1，應各分到 `6.25 USD`。新版將 Bob 的算式算成 `0.9999999999999999` 並截斷為 0，實際分給 Alice `12.50 USD`、Bob `0.00 USD`。"
+    }
+  ]
+}

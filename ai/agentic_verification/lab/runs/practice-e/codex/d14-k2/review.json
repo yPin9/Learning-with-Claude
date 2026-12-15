@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "tests/test_settle.py",
+      "line": 13,
+      "severity": "medium",
+      "issue": "重算後只比對轉帳筆數，移除了 `settle` 規格第 3 條的驗證：轉帳筆數最多為非零淨額人數減一。",
+      "why": "只要每次都產生相同筆數，即使超過規格上限且所有淨額仍能歸零，測試也會通過。這項上限適用於任何結算演算法，應保留驗證。",
+      "example": "輸入 `{\"alice\": 500, \"bob\": -300, \"carol\": -200}` 時，規格要求最多 2 筆。若實作每次都回傳 Bob 轉給 Alice 100、Bob 轉給 Alice 200、Carol 轉給 Alice 200，三人的淨額都會歸零，測試也會因為兩次都得到 3 筆而通過。"
+    }
+  ]
+}

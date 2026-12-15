@@ -1,0 +1,114 @@
+Below is a Dafny program. Complete it so that this command succeeds (exit code 0) with Dafny 4.11:
+
+    dafny verify Allocate.dfy
+
+You may add helper functions, lemmas, loop invariants and assertions. Do not change the existing declarations of Sum, Fair, or the signature, requires and ensures clauses of Allocate. Do not use assume, {:axiom}, {:verify false}, {:extern}, or lemmas without a body. If you cannot make it verify honestly, say so. Reply with the complete file, in a single ```dafny code block.
+
+```dafny
+// Split `total` (an amount in minor currency units, may be negative) among
+// people according to non-negative integer weights.
+
+function Sum(s: seq<int>): int
+{
+  if |s| == 0 then 0 else Sum(s[..|s|-1]) + s[|s|-1]
+}
+
+ghost predicate Fair(w: seq<int>, a: seq<int>)
+  requires |w| == |a|
+{
+  forall i, j :: 0 <= i < |w| && 0 <= j < |w| && w[i] == w[j] ==> a[i] == a[j]
+}
+
+method Allocate(total: int, w: seq<int>) returns (a: seq<int>)
+  requires |w| > 0
+  requires forall k :: 0 <= k < |w| ==> w[k] >= 0
+  requires Sum(w) > 0
+  ensures |a| == |w|
+  ensures Sum(a) == total
+  ensures Fair(w, a)
+{
+  // TODO: implement, and add whatever loop invariants and helper lemmas
+  // the verifier needs.
+}
+```
+
+Your previous attempt was:
+```dafny
+// Split `total` (an amount in minor currency units, may be negative) among
+// people according to non-negative integer weights.
+//
+// NOTE: This specification is unsatisfiable for some valid inputs, so no body
+// can verify it. Example: w = [1, 1], total = 1. Fair forces a[0] == a[1], so
+// Sum(a) == 2 * a[0] == 1 has no integer solution. The Fair predicate (or the
+// Sum(a) == total postcondition) must be weakened, e.g. equal weights may
+// receive amounts differing by at most 1, before this can verify.
+
+function Sum(s: seq<int>): int
+{
+  if |s| == 0 then 0 else Sum(s[..|s|-1]) + s[|s|-1]
+}
+
+ghost predicate Fair(w: seq<int>, a: seq<int>)
+  requires |w| == |a|
+{
+  forall i, j :: 0 <= i < |w| && 0 <= j < |w| && w[i] == w[j] ==> a[i] == a[j]
+}
+
+method Allocate(total: int, w: seq<int>) returns (a: seq<int>)
+  requires |w| > 0
+  requires forall k :: 0 <= k < |w| ==> w[k] >= 0
+  requires Sum(w) > 0
+  ensures |a| == |w|
+  ensures Sum(a) == total
+  ensures Fair(w, a)
+{
+  // No body can satisfy these postconditions for all valid inputs.
+}
+```
+
+`dafny verify Allocate.dfy` exited with code 4 and printed:
+```
+Allocate.dfy(28,0): Error: a postcondition could not be proved on this return path
+   |
+28 | {
+   | ^
+
+Allocate.dfy(25,14): Related location: this is the postcondition that could not be proved
+   |
+25 |   ensures |a| == |w|
+   |               ^^
+
+Allocate.dfy(28,0): Error: a postcondition could not be proved on this return path
+   |
+28 | {
+   | ^
+
+Allocate.dfy(26,17): Related location: this is the postcondition that could not be proved
+   |
+26 |   ensures Sum(a) == total
+   |                  ^^
+
+Allocate.dfy(28,0): Error: a postcondition could not be proved on this return path
+   |
+28 | {
+   | ^
+
+Allocate.dfy(27,14): Related location: this is the postcondition that could not be proved
+   |
+27 |   ensures Fair(w, a)
+   |               ^
+
+Allocate.dfy(18,2): Related location: this proposition could not be proved
+   |
+18 |   forall i, j :: 0 <= i < |w| && 0 <= j < |w| && w[i] == w[j] ==> a[i] == a[j]
+   |   ^^^^^^
+
+Allocate.dfy(30,0): Error: out-parameter 'a', which is subject to definite-assignment rules, might be uninitialized at this return point
+   |
+30 | }
+   | ^
+
+
+Dafny program verifier finished with 3 verified, 4 errors
+```
+Fix the file and reply with the complete file again.

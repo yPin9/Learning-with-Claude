@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 12825,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.0016242899999999998,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2269,
+    "output_tokens": 2179,
+    "output_tokens_details": {
+      "thinking_tokens": 1318
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2179,
+        "cache_read_input_tokens": 2269,
+        "cache_creation_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2811,
+      "outputTokens": 2641,
+      "cacheReadInputTokens": 2269,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.0016242899999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1752,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "修正方法是採用最大餘數法（largest remainder method）：先按比例無條件捨去，再把剩下的零頭（最小單位的整數個數）分給小數部分最大的人，同分時依索引順序分配。這樣同權重的人最多只差 1 個最小單位，負金額也適用。\n\n```python\n\"\"\"把一筆金額依權重分給 N 個人。規格：\n\n1. 分出去的總和必須剛好等於原金額（一分錢都不能多、不能少）。\n2. 權重相同的人，拿到的金額最多差 1 個最小單位。\n3. 金額可以是負的（退款），規則 1、2 一樣成立。\n\"\"\"\n\nfrom tabsplit.api import MAX_PARTICIPANTS\nfrom tabsplit.money import Money\n\n\ndef allocate(total: Money, weights: list[int]) -> list[Money]:\n    if not weights or any(w < 0 for w in weights) or sum(weights) == 0:\n        raise ValueError(\"weights must be non-negative and not all zero\")\n    if len(weights) > MAX_PARTICIPANTS:\n        raise ValueError(\"too many participants\")\n\n    wsum = sum(weights)\n    amount = total.minor\n\n    # 每人的理想份額 = amount * w / wsum。\n    # 先取下整數部分（Python 的 // 會向負無窮取整，負金額也一致），\n    # 小數部分以 (amount * w) % wsum 表示，分子範圍是 [0, wsum)，可精確比較。\n    shares = [amount * w // wsum for w in weights]\n    fracs = [(amount * w) % wsum for w in weights]\n\n    # 剩下的零頭一定是 0 到 n-1 之間的整數。\n    remainder = amount - sum(shares)\n\n    # 把零頭分給小數部分最大的人；同分時依索引順序，確保結果可重現。\n    order = sorted(range(len(weights)), key=lambda i: (-fracs[i], i))\n    for i in order[:remainder]:\n        shares[i] += 1\n\n    return [Money(s, total.currency) for s in shares]\n```\n\n說明：以 issue #42 為例，10.01 USD（1001 cents）平分三人時，每人先拿到 333，剩 2 cents，依序分給前兩人，結果為 3.34、3.34、3.33，總和 10.01，最大差距 1 cent。\n\n我在這次對話中無法執行指令，因此沒有實際跑過 `python -m pytest -q`。上面的結果是依演算法手動推算的，建議你在本地執行測試確認。",
+  "ttft_ms": 7218,
+  "type": "result",
+  "duration_ms": 10764,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1161,
+  "time_to_request_ms": 382,
+  "first_content_frame_ms": 1161,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

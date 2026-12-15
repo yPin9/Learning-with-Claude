@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 58646,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00822649,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3637,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 14640,
+    "output_tokens_details": {
+      "thinking_tokens": 12570
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 3637,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 14640,
+        "cache_read_input_tokens": 649,
+        "cache_creation_input_tokens": 3637,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3637
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1626,
+      "outputTokens": 14660,
+      "cacheReadInputTokens": 649,
+      "cacheCreationInputTokens": 3637,
+      "webSearchRequests": 0,
+      "costUSD": 0.00822649,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 12570,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 3637,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I couldn't run `dafny verify` here, so this is unchecked. The proof uses cumulative rounding: person `i` gets `floor(total·P(i+1)/W) − floor(total·P(i)/W)`, where `P` is the prefix sum of weights and `W = Sum(w)`. The shares telescope to `total`, and each share is `floor(total·w[i]/W)` or that plus 1, so equal weights get shares differing by at most 1. The nonlinear steps (`MulDivCancel`, `FloorSplit`) are the most likely places to need extra hints if the verifier times out or rejects an assertion.\n\n```dafny\n// Split `total` (an amount in minor currency units, may be negative) among\n// people according to non-negative integer weights.\n\nfunction Sum(s: seq<int>): int\n{\n  if |s| == 0 then 0 else Sum(s[..|s|-1]) + s[|s|-1]\n}\n\nghost predicate Fair(w: seq<int>, a: seq<int>)\n  requires |w| == |a|\n{\n  forall i, j :: 0 <= i < |w| && 0 <= j < |w| && w[i] == w[j] ==> a[i] - a[j] <= 1\n}\n\n// Cumulative share of the first k people, rounded down.\nfunction Cum(total: int, w: seq<int>, k: int): int\n  requires 0 <= k <= |w|\n  requires Sum(w) > 0\n{\n  (total * Sum(w[..k])) / Sum(w)\n}\n\nlemma SumSnoc(s: seq<int>, k: int)\n  requires 0 <= k < |s|\n  ensures Sum(s[..k+1]) == Sum(s[..k]) + s[k]\n{\n  assert s[..k+1][..k] == s[..k];\n}\n\nlemma CumZero(total: int, w: seq<int>)\n  requires Sum(w) > 0\n  ensures Cum(total, w, 0) == 0\n{\n  assert w[..0] == [];\n  assert Sum(w[..0]) == 0;\n  assert (total * 0) / Sum(w) == 0;\n}\n\n// (a*b)/b == a for b > 0 (Euclidean division).\nlemma MulDivCancel(a: int, b: int)\n  requires b > 0\n  ensures (a * b) / b == a\n{\n  var q := (a * b) / b;\n  var r := (a * b) % b;\n  assert b * (a - q) == r;\n  if a - q >= 1 { assert b * (a - q) >= b; }\n  if a - q <= -1 { assert b * (a - q) <= -b; }\n}\n\n// floor((A+B)/W) is floor(A/W) + floor(B/W) or that plus 1, for W > 0.\nlemma FloorSplit(A: int, B: int, W: int)\n  requires W > 0\n  ensures (A + B) / W == A / W + B / W || (A + B) / W == A / W + B / W + 1\n{\n  var p := A / W;\n  var s := A % W;\n  var q := B / W;\n  var r := B % W;\n  var x := (A + B) / W;\n  var t := (A + B) % W;\n  var k := x - p - q;\n  // A + B == W*x + t, A == W*p + s, B == W*q + r  =>  W*k == s + r - t\n  assert W * k == s + r - t;\n  // 0 <= s, r, t < W  =>  -W < s + r - t < 2W\n  if k >= 2 { assert W * k >= 2 * W; }\n  if k <= -1 { assert W * k <= -W; }\n}\n\nlemma StepBounds(total: int, w: seq<int>, i: int)\n  requires Sum(w) > 0\n  requires 0 <= i < |w|\n  ensures Cum(total, w, i + 1) - Cum(total, w, i) == (total * w[i]) / Sum(w)\n       || Cum(total, w, i + 1) - Cum(total, w, i) == (total * w[i]) / Sum(w) + 1\n{\n  SumSnoc(w, i);\n  var W := Sum(w);\n  var P := Sum(w[..i]);\n  var A := total * P;\n  var B := total * w[i];\n  assert Sum(w[..i + 1]) == P + w[i];\n  assert total * Sum(w[..i + 1]) == A + B;\n  FloorSplit(A, B, W);\n}\n\nlemma SumTelescope(total: int, w: seq<int>, a: seq<int>, k: int)\n  requires Sum(w) > 0\n  requires |a| == |w|\n  requires forall j :: 0 <= j < |w| ==> a[j] == Cum(total, w, j + 1) - Cum(total, w, j)\n  requires 0 <= k <= |w|\n  ensures Sum(a[..k]) == Cum(total, w, k) - Cum(total, w, 0)\n  decreases k\n{\n  if k > 0 {\n    SumTelescope(total, w, a, k - 1);\n    SumSnoc(a, k - 1);\n  } else {\n    assert a[..0] == [];\n  }\n}\n\nmethod Allocate(total: int, w: seq<int>) returns (a: seq<int>)\n  requires |w| > 0\n  requires forall k :: 0 <= k < |w| ==> w[k] >= 0\n  requires Sum(w) > 0\n  ensures |a| == |w|\n  ensures Sum(a) == total\n  ensures Fair(w, a)\n{\n  a := seq(|w|, i requires 0 <= i < |w| => Cum(total, w, i + 1) - Cum(total, w, i));\n\n  SumTelescope(total, w, a, |w|);\n  CumZero(total, w);\n  assert w[..|w|] == w;\n  assert a[..|a|] == a;\n  MulDivCancel(total, Sum(w));\n  assert Cum(total, w, |w|) == total;\n  assert Sum(a) == total;\n\n  forall i, j | 0 <= i < |w| && 0 <= j < |w| && w[i] == w[j]\n    ensures a[i] - a[j] <= 1\n  {\n    StepBounds(total, w, i);\n    StepBounds(total, w, j);\n  }\n}\n```",
+  "ttft_ms": 52508,
+  "type": "result",
+  "duration_ms": 58368,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1170,
+  "time_to_request_ms": 427,
+  "first_content_frame_ms": 1171,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

@@ -1,0 +1,13 @@
+diff --git a/src/tabsplit/allocate.py b/src/tabsplit/allocate.py
+index ab5c43a..9494614 100644
+--- a/src/tabsplit/allocate.py
++++ b/src/tabsplit/allocate.py
+@@ -18,5 +18,7 @@ def allocate(total: Money, weights: list[int]) -> list[Money]:
+     # 先按比例無條件捨去，剩下的零頭再分配
+     shares = [total.minor * w // wsum for w in weights]
+     remainder = total.minor - sum(shares)
+-    shares[0] += remainder
++    # // 向下取整，所以 0 <= remainder < 人數：前 remainder 個人各多拿 1
++    for i in range(remainder):
++        shares[i] += 1
+     return [Money(s, total.currency) for s in shares]

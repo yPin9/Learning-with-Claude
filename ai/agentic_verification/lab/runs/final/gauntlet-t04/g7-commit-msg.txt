@@ -1,0 +1,10 @@
+feat(ledger): 多幣別帳本結算
+
+每個人用自己選的幣別結算（src/tabsplit/ledger.py，規格 L1–L8）。
+
+Agent-Model: claude-haiku-5-5
+Agent-Harness: claude-code 2.1.336
+Agent-Session: run-249264a2
+Agent-Prompt-Sha256: 5c45c58d3f2a55cdd37c56011e7d5228b1552363fa5e7a7f5c50e458c83cc048
+Gauntlet-Verdict: PASS
+Gauntlet-Stages-Sha256: 37e97a25b26bb977ae06b0d32791cccfa6e2c261734912f349a05f51d387c9d3

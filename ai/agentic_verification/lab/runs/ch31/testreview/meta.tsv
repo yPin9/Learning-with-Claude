@@ -1,0 +1,7 @@
+檔案	rubric	cases	long	prompt_sha256	指定模型	實際模型	日期	total_cost_usd	duration_ms
+settle-k2.json	testreview	src/tabsplit/settle.py tests/test_settle.py	False	3ea87bde79ef97e7eb1e6a30043c1143c90f758cf0bc29ea3511767eea7f726c	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001203	5646
+settle-k3.json	testreview	src/tabsplit/settle.py tests/test_settle.py	False	3ea87bde79ef97e7eb1e6a30043c1143c90f758cf0bc29ea3511767eea7f726c	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001200	5712
+settle-k1.json	testreview	src/tabsplit/settle.py tests/test_settle.py	False	3ea87bde79ef97e7eb1e6a30043c1143c90f758cf0bc29ea3511767eea7f726c	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001301	5538
+allocate-k3.json	testreview	src/tabsplit/allocate.py tests/test_allocate.py	False	2696de4cfb98b83d6d5cc48a22b8305a0bf1a4d8b3114a750dcf03a8643d8772	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001404	6932
+allocate-k2.json	testreview	src/tabsplit/allocate.py tests/test_allocate.py	False	2696de4cfb98b83d6d5cc48a22b8305a0bf1a4d8b3114a750dcf03a8643d8772	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001289	7074
+allocate-k1.json	testreview	src/tabsplit/allocate.py tests/test_allocate.py	False	2696de4cfb98b83d6d5cc48a22b8305a0bf1a4d8b3114a750dcf03a8643d8772	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.002168	13443

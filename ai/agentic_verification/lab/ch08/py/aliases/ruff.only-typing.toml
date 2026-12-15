@@ -1,0 +1,6 @@
+# 只禁 typing.cast，不禁 typing_extensions.cast
+[lint]
+extend-select = ["TID251"]
+
+[lint.flake8-tidy-imports.banned-api]
+"typing.cast".msg = "cast 只騙型別檢查器。"

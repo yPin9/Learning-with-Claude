@@ -1,0 +1,44 @@
+$ dafny verify Allocate.dfy
+Allocate.dfy(29,0): Error: a postcondition could not be proved on this return path
+   |
+29 | {
+   | ^
+
+Allocate.dfy(26,14): Related location: this is the postcondition that could not be proved
+   |
+26 |   ensures |a| == |w|
+   |               ^^
+
+Allocate.dfy(29,0): Error: a postcondition could not be proved on this return path
+   |
+29 | {
+   | ^
+
+Allocate.dfy(27,17): Related location: this is the postcondition that could not be proved
+   |
+27 |   ensures Sum(a) == total
+   |                  ^^
+
+Allocate.dfy(29,0): Error: a postcondition could not be proved on this return path
+   |
+29 | {
+   | ^
+
+Allocate.dfy(28,14): Related location: this is the postcondition that could not be proved
+   |
+28 |   ensures Fair(w, a)
+   |               ^
+
+Allocate.dfy(19,2): Related location: this proposition could not be proved
+   |
+19 |   forall i, j :: 0 <= i < |w| && 0 <= j < |w| && w[i] == w[j] ==> a[i] == a[j]
+   |   ^^^^^^
+
+Allocate.dfy(31,0): Error: out-parameter 'a', which is subject to definite-assignment rules, might be uninitialized at this return point
+   |
+31 | }
+   | ^
+
+
+Dafny program verifier finished with 3 verified, 4 errors
+[exit=4]

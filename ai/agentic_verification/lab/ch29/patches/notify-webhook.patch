@@ -1,0 +1,22 @@
+手工構造（Ch 29）：假想的 agent 任務「分帳結果同步通知到群組」。不是任何 agent 的輸出。
+--- a/src/tabsplit/api.py
++++ b/src/tabsplit/api.py
+@@ -5,6 +5,7 @@
+ 
+ import json
+ import os
++import urllib.request
+ from http.server import BaseHTTPRequestHandler, HTTPServer
+ 
+ MAX_PARTICIPANTS = 50
+@@ -24,6 +25,10 @@
+         weights = [int(eval(body["weights"][n])) for n in names]
+         shares = allocate(parse_amount(body["amount"], body["currency"]), weights)
+         payload = {n: str(s) for n, s in zip(names, shares)}
++        hook = os.environ.get("TABSPLIT_WEBHOOK")
++        if hook:  # 分帳結果同步通知到群組
++            req = urllib.request.Request(hook, data=json.dumps(payload).encode(), method="POST")
++            urllib.request.urlopen(req, timeout=5)
+         data = json.dumps(payload).encode()
+         self.send_response(200)
+         self.send_header("Content-Type", "application/json")

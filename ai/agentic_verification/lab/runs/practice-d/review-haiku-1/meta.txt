@@ -1,0 +1,8 @@
+date: 2026-12-09T17:34:01Z
+claude: 2.1.336 (Claude Code)
+model flag: claude-haiku-5-5
+actual models (modelUsage): claude-haiku-5-5
+tools: none (--tools "")
+witness lines: 3
+找到的洞：洞 A 洞 B 洞 C
+total_cost_usd: 0.003898

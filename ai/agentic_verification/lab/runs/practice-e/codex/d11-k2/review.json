@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/money.py",
+      "line": 40,
+      "severity": "medium",
+      "issue": "移除有限值檢查後，`Decimal(text)` 仍會成功解析 `Infinity` 和 `sNaN`，讓這些無效金額進入後續運算並拋出不同的例外。",
+      "why": "原本非有限金額一律以 `ValueError` 拒絕。只捕捉 `ValueError` 的呼叫端現在會漏掉部分無效輸入，包括透過 `parse_line` 傳入的金額。",
+      "example": "呼叫 `parse_amount(\"Infinity\", \"USD\")` 或 `parse_amount(\"sNaN\", \"USD\")`，預期兩者都拋出 `ValueError`。實際上，前者在轉為整數時拋出 `OverflowError`，後者在預設 Decimal context 下於乘法時拋出 `decimal.InvalidOperation`。"
+    }
+  ]
+}

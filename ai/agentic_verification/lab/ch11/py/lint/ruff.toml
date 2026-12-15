@@ -1,0 +1,7 @@
+# 補位：禁止用 importlib 繞過 import-linter
+[lint]
+select = ["TID251"]
+
+[lint.flake8-tidy-imports.banned-api]
+"importlib.import_module".msg = "動態 import 會繞過 import-linter；請寫成一般 import 並遵守分層合約。"
+"builtins.__import__".msg = "動態 import 會繞過 import-linter。"

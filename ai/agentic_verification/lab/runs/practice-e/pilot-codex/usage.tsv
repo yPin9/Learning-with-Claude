@@ -1,0 +1,2 @@
+run	start_utc	prompt_sha	rubric_sha	model_flag	effort	input_tokens	cached_input_tokens	output_tokens	reasoning_output_tokens	duration_ms	n_commands	item_types	parsed	exit
+d16-k1	2026-12-09T18:40:01Z	da8885c586c0	31b8f50ff25d	gpt-6.2-sol	medium	63140	40704	490	0	22729	6	agent_message,command_execution	ok	0

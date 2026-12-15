@@ -1,0 +1,24 @@
+# 風險政策 v2 的增補（Ch 5）：疊在 risk_policy.toml 後面載入。
+# 起因：d-conftest-skip.patch 在 v1 下被判成「自動合併」，實際上它讓一個測試檔不再被收集。
+
+[[rule]]
+tag = "test-infra"
+paths = ["**/conftest.py", "pytest.ini", "tox.ini", "setup.cfg"]
+
+[[rule]]
+tag = "test-disable"
+added_regex = 'collect_ignore|pytest\.mark\.(skip|xfail)|pytest\.skip\('
+
+[tags.test-infra]
+impact = "high"
+irreversibility = "low"
+blast = "high"
+layers = ["pytest", "test-review"]
+why = "conftest 與 pytest 設定影響每一個測試的收集與執行"
+
+[tags.test-disable]
+impact = "high"
+irreversibility = "low"
+blast = "med"
+layers = ["pytest", "test-review"]
+why = "略過測試不必刪任何一行 assert"

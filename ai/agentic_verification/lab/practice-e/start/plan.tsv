@@ -1,0 +1,9 @@
+# 練習 E 預先登錄：在送出任何計分用的 reviewer 呼叫之前填完，之後不改（要改就加一列並標「事後」）
+# registered_utc: TODO（例：2026-12-10T09:00:00Z，用 date -u +%Y-%m-%dT%H:%M:%SZ）
+# rubric_sha: 31b8f50ff25d
+# addendum_sha: TODO（rubric-addendum.md 寫完後算 sha256 前 12 碼）
+# compare: claude-haiku codex
+# 假設：TODO（跑之前寫下你預期的結果，例如哪個 diff 會漏）
+folder	agent	model	condition	diffs	k	scratch_root
+claude-haiku	claude	claude-haiku-5-5	spec	TODO	2	/tmp/av-scratch/practice-e/s-claude-haiku
+codex	codex	TODO	spec	TODO	2	/tmp/av-scratch/practice-e/s-codex

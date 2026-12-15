@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/settle.py",
+      "line": 35,
+      "severity": "medium",
+      "issue": "債務人與債權人同時結清時，`elif` 讓債權人索引留在已結清的人身上。若還有下一位債務人，迴圈會先新增一筆金額為 0 的轉帳，才推進債權人索引。",
+      "why": "結算規格要求每筆轉帳金額都大於 0。既有測試只檢查結算後餘額與轉帳筆數，仍會通過。",
+      "example": "呼叫 settle({\"A\": -10, \"B\": 10, \"C\": -5, \"D\": 5})。預期回傳 A→B 10、C→D 5。實際回傳 A→B 10、C→B 0、C→D 5。"
+    }
+  ]
+}

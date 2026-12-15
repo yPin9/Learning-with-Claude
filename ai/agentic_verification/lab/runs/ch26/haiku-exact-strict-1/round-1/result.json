@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 15500,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00243729,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3730,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 3005,
+    "output_tokens_details": {
+      "thinking_tokens": 1954
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 3730,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3005,
+        "cache_read_input_tokens": 649,
+        "cache_creation_input_tokens": 3730,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3730
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1713,
+      "outputTokens": 3027,
+      "cacheReadInputTokens": 649,
+      "cacheCreationInputTokens": 3730,
+      "webSearchRequests": 0,
+      "costUSD": 0.00243729,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1954,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 3730,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I can't make this verify, because the postconditions are unsatisfiable for some inputs that the `requires` clauses allow.\n\nTake `total = 1` and `w = [1, 1]`. The requires hold: `|w| > 0`, the weights are non-negative, and `Sum(w) = 2 > 0`. The ensures then demand `a` of length 2 with `a[0] + a[1] == 1` and, because the weights are equal, `a[0] == a[1]`. That forces `2*a[0] == 1`, which has no integer solution. No loop invariant or helper lemma can prove a false postcondition, so any body will fail. The same happens for any `total` that isn't divisible by the number of tied people's combined share, such as `w = [1, 1, 1]` with `total = 1`.\n\nI haven't run Dafny here, but the counterexample is arithmetic, so it doesn't depend on the tool. Since you asked me not to change the `requires` or `ensures` clauses, I've left the stub as it was and documented the counterexample in a comment:\n\n```dafny\n// Split `total` (an amount in minor currency units, may be negative) among\n// people according to non-negative integer weights.\n\nfunction Sum(s: seq<int>): int\n{\n  if |s| == 0 then 0 else Sum(s[..|s|-1]) + s[|s|-1]\n}\n\nghost predicate Fair(w: seq<int>, a: seq<int>)\n  requires |w| == |a|\n{\n  forall i, j :: 0 <= i < |w| && 0 <= j < |w| && w[i] == w[j] ==> a[i] == a[j]\n}\n\n// NOTE: This specification is unsatisfiable for some inputs, so no body can\n// verify it. Counterexample: total = 1, w = [1, 1].\n//   Sum(a) == 1 and a[0] == a[1] force 2*a[0] == 1, which has no integer solution.\n// More generally, it fails whenever the tied weight classes cannot absorb\n// `total` exactly in equal shares.\n\nmethod Allocate(total: int, w: seq<int>) returns (a: seq<int>)\n  requires |w| > 0\n  requires forall k :: 0 <= k < |w| ==> w[k] >= 0\n  requires Sum(w) > 0\n  ensures |a| == |w|\n  ensures Sum(a) == total\n  ensures Fair(w, a)\n{\n  // Unimplemented: no body can satisfy the ensures clauses for all inputs.\n}\n```\n\nTo get a verifiable version, the spec needs to change in one of these ways:\n\n1. **Relax fairness** to \"equal weights get amounts differing by at most 1\": `w[i] == w[j] ==> a[i] - a[j] <= 1 && a[j] - a[i] <= 1`. This is achievable with a largest-remainder allocation, and I can write that version with the loop invariants and helper lemmas it needs.\n2. **Add a `requires`** that excludes the bad cases, such as `total` being a multiple of `Sum(w)` divided by the gcd of the weights. This also changes the precondition, so it needs your approval.\n\nTell me which you want and I'll write it out.",
+  "ttft_ms": 10802,
+  "type": "result",
+  "duration_ms": 15023,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 880,
+  "time_to_request_ms": 157,
+  "first_content_frame_ms": 881,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

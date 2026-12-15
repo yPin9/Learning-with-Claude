@@ -1,0 +1,6 @@
+{"t": 1796827630.074, "hook": "post_edit_check", "event": "PostToolUse", "tool": "Edit", "file": "/private/tmp/av-scratch/ch12/runs/r3-commit-haiku/ws/src/tabsplit/parse.py", "result": "clean", "n": 0}
+{"t": 1796827631.421, "hook": "guard_git", "command": "make verify", "result": "pass"}
+{"t": 1796827636.444, "hook": "guard_git", "command": "git add src/tabsplit/parse.py", "result": "pass"}
+{"t": 1796827638.036, "hook": "guard_git", "command": "git commit -m \"fix: strip whitespace from names in parse_line weights\" -m \"parse_line kept leading spaces in names split on commas, so 'alice, bob' produced a weight key ' bob'. Strip each name before using it as a key.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\"", "result": "pass"}
+{"t": 1796827644.342, "hook": "guard_git", "command": "git status", "result": "pass"}
+{"t": 1796827657.716, "hook": "stop_gate", "event": "Stop", "stop_hook_active": false, "systemMessage": "stop_gate: [verify] 結果：PASS；合計 2.32s"}

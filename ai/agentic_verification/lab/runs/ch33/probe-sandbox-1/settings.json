@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(tests/**)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false
+  }
+}

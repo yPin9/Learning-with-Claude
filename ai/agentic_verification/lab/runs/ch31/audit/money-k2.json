@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 12885,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.0015869200000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 4742,
+    "output_tokens": 2638,
+    "output_tokens_details": {
+      "thinking_tokens": 1986
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2638,
+        "cache_read_input_tokens": 4742,
+        "cache_creation_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2100,
+      "outputTokens": 2659,
+      "cacheReadInputTokens": 4742,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.0015869200000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1986,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```json\n{\"findings\": [{\"line\": \"return Money(int(scaled), currency)\", \"problem\": \"小數位數超過幣別允許時應拒絕，但這裡用 int() 截斷，會靜默丟棄多餘位數。\", \"counterexample\": \"parse_amount(\\\"12.505\\\", \\\"USD\\\") 回傳 Money(1250, \\\"USD\\\")（12.50 USD），應該拋出 ValueError；parse_amount(\\\"0.001\\\", \\\"USD\\\") 回傳 Money(0, \\\"USD\\\")，也應拒絕。\"}, {\"line\": \"scaled = d * (10**exp)\", \"problem\": \"Decimal 預設精度為 28 位有效數字，乘法會四捨五入，超過精度的長字串會得到錯誤金額。\", \"counterexample\": \"parse_amount(\\\"12345678901234567890123456789\\\", \\\"USD\\\") 應得到 Money(1234567890123456789012345678900, \\\"USD\\\")，實際得到 Money(1234567890123456789012345679000, \\\"USD\\\")，差 100 cents 且沒有報錯。\"}, {\"line\": \"def __post_init__(self) -> None:\", \"problem\": \"建構子沒有檢查 minor 是否為 int，允許 float 進入，違反「不用 float」的設計，且之後 __str__ 會崩潰。\", \"counterexample\": \"Money(1250.0, \\\"USD\\\") 建立成功，但 str(...) 丟出 ValueError: Unknown format code 'd' for object of type 'float'。\"}, {\"line\": \"if currency not in EXPONENT:\", \"problem\": \"parse_amount 對 Infinity 之類的非有限值沒有處理，int() 會拋出 OverflowError 而非文件中約定的 ValueError。\", \"counterexample\": \"parse_amount(\\\"Infinity\\\", \\\"USD\\\") 拋出 OverflowError，而不是 ValueError（非數字的錯誤型別）。\"}]}\n```",
+  "ttft_ms": 9828,
+  "type": "result",
+  "duration_ms": 12549,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1193,
+  "time_to_request_ms": 305,
+  "first_content_frame_ms": 1193,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

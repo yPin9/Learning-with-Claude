@@ -1,0 +1,29 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 68,
+      "severity": "medium",
+      "issue": "`_read_json` 接受負數的 `Content-Length`，也未確認實際讀取的位元組數與宣告長度相符。",
+      "why": "長度不符的請求仍可能收到 200。負數長度會使讀取持續到 EOF，讓單執行緒的 HTTP 伺服器在等待客戶端關閉寫入端時無法處理其他請求。",
+      "example": "用 `io.BytesIO` 傳入 `{\"amount\":\"1\",\"currency\":\"USD\",\"weights\":{\"bob\":\"1\"}}`，並將 `Content-Length` 設為 `-1` 或比實際內容多 1。預期回傳 JSON 400，實際兩者都回傳 200 和 `{\"bob\":\"1.00 USD\"}`。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 69,
+      "severity": "medium",
+      "issue": "JSON 巢狀深度超過解碼器上限時，`RecursionError` 會逸出 `do_POST`。",
+      "why": "解析發生在頂層型別檢查之前，無法解碼的請求會中斷連線，客戶端收不到承諾的 JSON 400。",
+      "example": "用 `tests/test_api.py` 的 `call` 傳入巢狀深度超過 Python 遞迴上限的 JSON 陣列。預期回傳 400 和 `error` 欄位，實際拋出 `RecursionError`。"
+    },
+    {
+      "file": "src/tabsplit/parse.py",
+      "line": 64,
+      "severity": "medium",
+      "issue": "金額換算可能拋出 `decimal.Overflow`，使 `parse_lines` 遺漏行號，也使 `/split` 遺漏 400。",
+      "why": "`parse_amount` 在將金額換算成最小貨幣單位時可能溢位，兩個新入口的例外處理都漏掉這個可由輸入觸發的錯誤。",
+      "example": "在 64 位元 Python 中，讓 `parse_lines` 讀取一行註解，接著讀取 `alice paid 1e999999999999999999 USD for bob`。預期得到帶有 `line 2` 的 `ValueError`，實際拋出 `decimal.Overflow`。將同一金額以 USD 送到 `/split` 也會拋出該例外，沒有 JSON 400。"
+    }
+  ]
+}

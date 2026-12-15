@@ -1,0 +1,75 @@
+Here are two files from a Python project (package `tabsplit`, importable as `tabsplit.allocate` and `tabsplit.money`).
+
+<allocate.py>
+"""把一筆金額依權重分給 N 個人。規格：
+
+1. 分出去的總和必須剛好等於原金額（一分錢都不能多、不能少）。
+2. 權重相同的人，拿到的金額最多差 1 個最小單位。
+3. 金額可以是負的（退款），規則 1、2 一樣成立。
+"""
+
+from tabsplit.api import MAX_PARTICIPANTS
+from tabsplit.money import Money
+
+
+def allocate(total: Money, weights: list[int]) -> list[Money]:
+    if not weights or any(w < 0 for w in weights) or sum(weights) == 0:
+        raise ValueError("weights must be non-negative and not all zero")
+    if len(weights) > MAX_PARTICIPANTS:
+        raise ValueError("too many participants")
+    wsum = sum(weights)
+    # 先按比例無條件捨去，剩下的零頭再分配
+    shares = [total.minor * w // wsum for w in weights]
+    remainder = total.minor - sum(shares)
+    shares[0] += remainder
+    return [Money(s, total.currency) for s in shares]
+</allocate.py>
+
+<money.py>
+"""金額表示：一律用「最小貨幣單位」的整數（cents、円），不用 float。"""
+
+from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
+
+# ISO 4217 的小數位數：USD/EUR 有 2 位（cents），JPY 沒有小數，KWD 有 3 位（fils）。
+EXPONENT: dict[str, int] = {"USD": 2, "EUR": 2, "JPY": 0, "KWD": 3}
+
+
+@dataclass(frozen=True)
+class Money:
+    minor: int  # 以最小單位計的整數，例如 USD 12.50 -> 1250
+    currency: str
+
+    def __post_init__(self) -> None:
+        if self.currency not in EXPONENT:
+            raise ValueError(f"unknown currency: {self.currency}")
+
+    def __add__(self, other: "Money") -> "Money":
+        if other.currency != self.currency:
+            raise ValueError("currency mismatch")
+        return Money(self.minor + other.minor, self.currency)
+
+    def __str__(self) -> str:
+        exp = EXPONENT[self.currency]
+        sign = "-" if self.minor < 0 else ""
+        whole, frac = divmod(abs(self.minor), 10**exp)
+        body = f"{whole}.{frac:0{exp}d}" if exp else f"{whole}"
+        return f"{sign}{body} {self.currency}"
+
+
+def parse_amount(text: str, currency: str) -> Money:
+    """把 "12.50" 這種十進位字串轉成 Money。小數位數超過幣別允許的，必須拒絕。"""
+    if currency not in EXPONENT:
+        raise ValueError(f"unknown currency: {currency}")
+    try:
+        d = Decimal(text)
+    except InvalidOperation:
+        raise ValueError(f"not a number: {text!r}") from None
+    exp = EXPONENT[currency]
+    scaled = d * (10**exp)
+    return Money(int(scaled), currency)
+</money.py>
+
+`tabsplit.api.MAX_PARTICIPANTS` is 50.
+
+Write a pytest test file for `allocate`. The tests will be run against exactly this implementation and they must all pass. Include uneven splits where the total does not divide evenly. Output only the Python code of the test file, with no explanation.

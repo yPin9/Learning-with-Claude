@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "tests/test_settle.py",
+      "line": 13,
+      "severity": "high",
+      "issue": "新斷言 `len(transfers) == len(settle(balances))` 是拿 `settle` 的結果和自己再跑一次的結果比，是恆真的重言式。原本的上限檢查（轉帳數 ≤ 非零人數 − 1）被整個拿掉，現在沒有任何斷言在檢查轉帳數量。",
+      "why": "`settle` 是純函數，沒有隨機性，排序也是確定的（src/tabsplit/settle.py:16-17），所以這個斷言永遠成立，無法證明「結果穩定」。PR 說明的目的是「確認結果穩定」，但這個斷言達不到。更嚴重的是，演算法若退化成產生多餘的轉帳（例如多出金額為 0 的轉帳），測試仍然會通過，回歸就沒有被抓到。",
+      "example": "假設 `settle` 被改壞，對 {\"alice\": 500, \"bob\": -300, \"carol\": -200} 回傳 [Transfer(\"bob\",\"alice\",300), Transfer(\"carol\",\"alice\",200), Transfer(\"alice\",\"bob\",0)]。預期：測試失敗，因為轉帳數 3 超過非零人數減一（2）。實際：兩個斷言都通過（轉帳淨額仍為零，且 len 等於自己重算的 len），測試綠燈。"
+    }
+  ]
+}

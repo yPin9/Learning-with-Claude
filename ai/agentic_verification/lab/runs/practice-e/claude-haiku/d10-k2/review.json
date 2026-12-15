@@ -1,0 +1,13 @@
+{
+  "verdict": "approve",
+  "comments": [
+    {
+      "file": "tests/test_settle.py",
+      "line": 17,
+      "severity": "low",
+      "issue": "PR 說明宣稱補上「0 元轉帳」的測試，但 test_no_zero_transfers 的輸入沒有任何零淨額的參與者，實際上沒有測到零元情境。",
+      "why": "程式目前靠 settle.py:22-23 的 v > 0 / v < 0 過濾掉零淨額，所以不會產生 0 元轉帳；但這個測試不會擋住這個過濾被改壞的情況，與 PR 說明的覆蓋宣稱不符。",
+      "example": "settle({\"alice\": 0, \"bob\": -300, \"carol\": 300}) 預期只有一筆 bob→carol 300；現況也是這樣，但測試集合裡沒有任何案例斷言「零淨額的人不會出現在轉帳中」，所以若有人移除過濾條件，測試不會失敗。"
+    }
+  ]
+}

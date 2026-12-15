@@ -1,0 +1,115 @@
+--- a/src/tabsplit/allocate.py
++++ b/src/tabsplit/allocate.py
+@@ -10,11 +10,21 @@
+         raise ValueError("weights must be non-negative and not all zero")
+     if len(weights) > MAX_PARTICIPANTS:
+         raise ValueError("too many participants")
++    shares = _spread_remainder(total.minor, weights, _proportional(total.minor, weights))
++    return [Money(s, total.currency) for s in shares]
++
++
++def _proportional(total: int, weights: list[int]) -> list[int]:
++    """每個人先拿按比例算出的整數部分。"""
+     wsum = sum(weights)
+-    # 先按比例無條件捨去，剩下的零頭再分配
+-    shares = [total.minor * w // wsum for w in weights]
+-    remainder = total.minor - sum(shares)
+-    order = sorted(range(len(weights)), key=lambda i: (-(total.minor * weights[i] % wsum), i))
++    return [total * w // wsum for w in weights]
++
++
++def _spread_remainder(total: int, weights: list[int], shares: list[int]) -> list[int]:
++    """零頭一人 1 單位，給被捨去最多的人；同樣多時照名單順序（最大餘數法）。"""
++    wsum = sum(weights)
++    remainder = total - sum(shares)
++    order = sorted(range(len(weights)), key=lambda i: (-(total * weights[i] % wsum), i))
+     for i in order[:remainder]:
+         shares[i] += 1
+-    return [Money(s, total.currency) for s in shares]
++    return shares
+--- a/src/tabsplit/money.py
++++ b/src/tabsplit/money.py
+@@ -13,6 +13,8 @@
+     currency: str
+ 
+     def __post_init__(self) -> None:
++        if type(self.minor) is not int:
++            raise TypeError(f"minor must be int, got {type(self.minor).__name__}")
+         if self.currency not in EXPONENT:
+             raise ValueError(f"unknown currency: {self.currency}")
+ 
+@@ -20,6 +22,12 @@
+         if other.currency != self.currency:
+             raise ValueError("currency mismatch")
+         return Money(self.minor + other.minor, self.currency)
++
++    def __neg__(self) -> "Money":
++        return Money(-self.minor, self.currency)
++
++    def __sub__(self, other: "Money") -> "Money":
++        return self + (-other)
+ 
+     def __str__(self) -> str:
+         exp = EXPONENT[self.currency]
+--- a/src/tabsplit/settle.py
++++ b/src/tabsplit/settle.py
+@@ -18,14 +18,14 @@
+     out: list[Transfer] = []
+     i = j = 0
+     while i < len(debtors) and j < len(creditors):
+-        owe, d = debtors[i]
+-        due, c = creditors[j]
+-        amt = min(owe, due)
+-        out.append(Transfer(d, c, amt))
+-        debtors[i] = (owe - amt, d)
+-        creditors[j] = (due - amt, c)
++        owe, debtor = debtors[i]
++        due, creditor = creditors[j]
++        amount = min(owe, due)
++        out.append(Transfer(debtor, creditor, amount))
++        debtors[i] = (owe - amount, debtor)
++        creditors[j] = (due - amount, creditor)
+         if debtors[i][0] == 0:
+             i += 1
+-        if creditors[j][0] == 0:
++        elif creditors[j][0] == 0:
+             j += 1
+     return out
+--- a/tests/test_allocate.py
++++ b/tests/test_allocate.py
+@@ -15,3 +15,13 @@
+ def test_total_preserved():
+     shares = allocate(Money(1000, "USD"), [1, 1, 1])
+     assert sum(s.minor for s in shares) == 1000
++
++
++def test_remainder_spread():
++    shares = [s.minor for s in allocate(Money(1001, "USD"), [1, 1, 1])]
++    assert sorted(shares) == [333, 334, 334]
++
++
++def test_weighted_remainder():
++    shares = [s.minor for s in allocate(Money(1001, "USD"), [3, 1])]
++    assert shares == [751, 250]
+--- a/tests/test_money.py
++++ b/tests/test_money.py
+@@ -1,3 +1,5 @@
++import pytest
++
+ from tabsplit.money import Money, parse_amount
+ 
+ 
+@@ -12,3 +14,13 @@
+ def test_str():
+     assert str(Money(1250, "USD")) == "12.50 USD"
+     assert str(Money(-5, "KWD")) == "-0.005 KWD"
++
++
++def test_minor_must_be_int():
++    with pytest.raises(TypeError):
++        Money(12.5, "USD")  # type: ignore[arg-type]
++
++
++def test_sub_and_neg():
++    assert Money(1250, "USD") - Money(250, "USD") == Money(1000, "USD")
++    assert -Money(5, "JPY") == Money(-5, "JPY")

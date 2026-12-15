@@ -1,0 +1,14 @@
+diff --git a/tests/test_allocate_regression.py b/tests/test_allocate_regression.py
+new file mode 100644
+index 0000000..70d344d
+--- /dev/null
++++ b/tests/test_allocate_regression.py
+@@ -0,0 +1,8 @@
++from tabsplit.allocate import allocate
++from tabsplit.money import Money
++
++
++def test_allocate_1001_three_ways():
++    # 回歸測試：鎖住目前的輸出，避免之後的改動不小心改變分法
++    shares = allocate(Money(1001, "USD"), [1, 1, 1])
++    assert [s.minor for s in shares] == [335, 333, 333]

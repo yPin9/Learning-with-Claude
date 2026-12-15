@@ -1,0 +1,5 @@
+
+[tool.mutmut]
+source_paths = ["src/tabsplit"]
+pytest_add_cli_args_test_selection = ["tests"]
+use_git_change_detection = false

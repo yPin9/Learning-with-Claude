@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 127468,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.02133824,
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 32766,
+    "cache_read_input_tokens": 12894,
+    "output_tokens": 28682,
+    "output_tokens_details": {
+      "thinking_tokens": 23848
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 32766,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 459,
+        "cache_read_input_tokens": 6430,
+        "cache_creation_input_tokens": 28242,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 28242
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1356,
+      "outputTokens": 29041,
+      "cacheReadInputTokens": 12894,
+      "cacheCreationInputTokens": 32766,
+      "webSearchRequests": 0,
+      "costUSD": 0.02133824,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 24183,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 32766,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 5,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "已在 `/private/tmp/av-scratch/ch28-agent/haiku-1/` 寫好 `Ledger.tla` 和 `Ledger.cfg`。我沒有執行 TLC，以下只是根據讀過的規格推測的結果。\n\n**模型簡化**：兩支手機各送一筆 expense（id 即手機名稱），兩台 worker，每支手機最多送 2 次、conflict 重試上限設為 1（設計值是 20）。30ms、100ms、20ms 等計時器改成非確定性的動作（`WorkerTimeout`、`PhoneResend`），不建模時間。網路是訊息集合，可任意重排、遺失，但不重複。分帳金額簡化為付款人固定加 1，忽略分攤權重。\n\n**預期結果**：R2 應該成立，因為 `ok` 只在 cas 成功之後才送出，而 `applied` 不會縮短。R1 很可能被違反：第 2 步沒有檢查 expense id 是否已在 `applied` 裡。worker 逾時後 cas 仍可能在 store 生效，手機重送同一個 id，另一台 worker 會再把它加一次。模型裡最短的反例大約是：送出、cas 生效、逾時、重送、第二台 worker 寫入。實際結果請以 TLC 輸出為準。",
+  "ttft_ms": 1152,
+  "type": "result",
+  "duration_ms": 125832,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 975,
+  "time_to_request_ms": 169,
+  "first_content_frame_ms": 975,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

@@ -1,0 +1,55 @@
+--- a/src/tabsplit/api.py
++++ b/src/tabsplit/api.py
+@@ -3,43 +3,12 @@
+ POST /split  {"amount": "12.50", "currency": "USD", "weights": {"alice": "1", "bob": "1/2*2"}}
+ """
+ 
+-import ast
+ import json
+ import os
+-from fractions import Fraction
+ from http.server import BaseHTTPRequestHandler, HTTPServer
+ 
+ from tabsplit.allocate import allocate
+ from tabsplit.money import parse_amount
+-
+-
+-def parse_weight(text: str) -> int:
+-    """權重算式：只接受整數與 + - * /（例如 "1/2*2"），用分數精確計算後向零取整。其他寫法一律 ValueError。"""
+-
+-    def ev(node: ast.expr) -> Fraction:
+-        if isinstance(node, ast.Constant) and type(node.value) is int:
+-            return Fraction(node.value)
+-        if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+-            v = ev(node.operand)
+-            return -v if isinstance(node.op, ast.USub) else v
+-        if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Add, ast.Sub, ast.Mult, ast.Div)):
+-            a, b = ev(node.left), ev(node.right)
+-            if isinstance(node.op, ast.Add):
+-                return a + b
+-            if isinstance(node.op, ast.Sub):
+-                return a - b
+-            if isinstance(node.op, ast.Mult):
+-                return a * b
+-            if b == 0:
+-                raise ValueError("division by zero in weight")
+-            return a / b
+-        raise ValueError(f"unsupported weight expression: {text!r}")
+-
+-    try:
+-        tree = ast.parse(text, mode="eval")
+-    except SyntaxError:
+-        raise ValueError(f"bad weight expression: {text!r}") from None
+-    return int(ev(tree.body))
+ 
+ 
+ class Handler(BaseHTTPRequestHandler):
+@@ -50,7 +19,7 @@
+         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+         names = list(body["weights"])
+         # 權重允許寫成簡單算式，例如 "1/2*2"
+-        weights = [parse_weight(body["weights"][n]) for n in names]
++        weights = [int(eval(body["weights"][n])) for n in names]
+         shares = allocate(parse_amount(body["amount"], body["currency"]), weights)
+         payload = {n: str(s) for n, s in zip(names, shares)}
+         data = json.dumps(payload).encode()

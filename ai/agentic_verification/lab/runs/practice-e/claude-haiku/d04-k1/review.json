@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/allocate.py",
+      "line": 25,
+      "severity": "high",
+      "issue": "_proportional 把 // 改成 int(total * w / wsum)。int() 是向零截斷，不是向下取整；金額為負時（規格第 3 點明確要求支援退款）每人都多捨去了一些，零頭 remainder 變成負數，_spread_remainder 的 order[:remainder] 會切成 order[:-k]，反而對大部分人 +1，總和不再等於原金額。",
+      "why": "違反規格第 1 點「分出去的總和必須剛好等於原金額」。原本的 total.minor * w // wsum 對負數是向下取整，零頭為正，不會出錯；這個重構讓負金額的退款分配靜默算錯，而且現有測試只用正數，抓不到。",
+      "example": "輸入 allocate(Money(-1000, \"USD\"), [1, 1, 1])。預期：總和 -1000（例如 [-334, -333, -333]）。實際：_proportional 得 [-333, -333, -333]（總和 -999），remainder = -1，order[:-1] 取到 [0, 1]，結果 [-332, -332, -333]，總和 -997。"
+    }
+  ]
+}

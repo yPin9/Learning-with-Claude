@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 23006,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.004837790000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6925,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 5886,
+    "output_tokens_details": {
+      "thinking_tokens": 3013
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 6925,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5886,
+        "cache_read_input_tokens": 649,
+        "cache_creation_input_tokens": 6925,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 6925
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 4918,
+      "outputTokens": 5909,
+      "cacheReadInputTokens": 649,
+      "cacheCreationInputTokens": 6925,
+      "webSearchRequests": 0,
+      "costUSD": 0.004837790000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 3013,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 6925,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The two failures were a sign error in `MulDivCancel` and an unreliable division-bound step in `FloorSplit`. I fixed both with explicit helper facts and left everything else unchanged.\n\n```dafny\ninclude \"Spec.dfy\"\n\n// Sum over an appended element.\nlemma SumSnoc(s: seq<int>, x: int)\n  ensures Sum(s + [x]) == Sum(s) + x\n{\n  assert (s + [x])[..|s|] == s;\n  assert (s + [x])[|s|] == x;\n}\n\n// Sum of the prefix up to k+1 is the prefix up to k plus w[k].\nlemma SumSlice(w: seq<int>, k: int)\n  requires 0 <= k < |w|\n  ensures Sum(w[..k + 1]) == Sum(w[..k]) + w[k]\n{\n  assert w[..k + 1] == w[..k] + [w[k]];\n  SumSnoc(w[..k], w[k]);\n}\n\n// If -S < S*X < S then X == 0.\nlemma Unit(S: int, X: int)\n  requires S > 0\n  requires -S < S * X < S\n  ensures X == 0\n{\n  if X >= 1 { assert S * X >= S * 1; }\n  if X <= -1 { assert S * X <= S * (-1); }\n}\n\n// If -S < S*X < 2S then X is 0 or 1.\nlemma Two(S: int, X: int)\n  requires S > 0\n  requires -S < S * X < 2 * S\n  ensures X == 0 || X == 1\n{\n  if X >= 2 { assert S * X >= S * 2; }\n  if X <= -1 { assert S * X <= S * (-1); }\n}\n\n// (x*S)/S == x for S > 0.\nlemma MulDivCancel(x: int, S: int)\n  requires S > 0\n  ensures (x * S) / S == x\n{\n  assert x * S == S * ((x * S) / S) + (x * S) % S;\n  assert S * ((x * S) / S - x) == -((x * S) % S);\n  Unit(S, (x * S) / S - x);\n}\n\n// 0 / S == 0 for S > 0.\nlemma ZeroDiv(S: int)\n  requires S > 0\n  ensures 0 / S == 0\n{\n  assert S * (0 / S) == 0 - 0 % S;\n  Unit(S, 0 / S);\n}\n\n// Bounds of floor division: S*(T/S) <= T < S*(T/S) + S for S > 0.\nlemma DivBound(T: int, S: int)\n  requires S > 0\n  ensures S * (T / S) <= T < S * (T / S) + S\n{\n  assert T == S * (T / S) + T % S;\n  assert 0 <= T % S < S;\n}\n\n// Quota bound for the step from prefix c to prefix c+v.\nlemma QuotaStep(total: int, S: int, c: int, v: int)\n  requires S > 0\n  ensures S * (total * (c + v) / S - total * c / S) - S < total * v\n  ensures total * v < S * (total * (c + v) / S - total * c / S) + S\n{\n  assert total * v == total * (c + v) - total * c;\n  DivBound(total * (c + v), S);\n  DivBound(total * c, S);\n  assert S * (total * (c + v) / S - total * c / S)\n      == S * (total * (c + v) / S) - S * (total * c / S);\n}\n\n// Floor splitting: floor((T+Q)/S) - floor(T/S) - floor(Q/S) is 0 or 1.\nlemma FloorSplit(T: int, Q: int, S: int)\n  requires S > 0\n  ensures (T + Q) / S - T / S - Q / S == 0 || (T + Q) / S - T / S - Q / S == 1\n{\n  var h := (T + Q) / S;\n  var g := T / S;\n  var m := Q / S;\n  DivBound(T + Q, S);\n  DivBound(T, S);\n  DivBound(Q, S);\n  assert S * (h - g - m) == S * h - S * g - S * m;\n  assert S * (h - g - m) <= (T + Q) - S * g - S * m;\n  assert (T + Q) - S * g - S * m < 2 * S;\n  assert S * (h - g - m) > (T + Q) - S - S * g - S * m;\n  assert (T + Q) - S - S * g - S * m >= -S;\n  Two(S, h - g - m);\n}\n\n// Each cumulative-rounding cell is within 1 of the floor of its exact quota.\nlemma AlloCell(total: int, S: int, c: int, v: int)\n  requires S > 0\n  ensures total * (c + v) / S - total * c / S - total * v / S == 0\n       || total * (c + v) / S - total * c / S - total * v / S == 1\n{\n  FloorSplit(total * c, total * v, S);\n  assert total * c + total * v == total * (c + v);\n}\n\nmethod Allocate(total: int, w: seq<int>) returns (a: seq<int>)\n  requires Pre(total, w)\n  ensures Post(total, w, a)\n{\n  a := [];\n  var c := 0;\n  var k := 0;\n\n  ZeroDiv(Sum(w));\n  assert total * c == 0;\n  assert total * c / Sum(w) == 0;\n\n  while k < |w|\n    invariant 0 <= k <= |w|\n    invariant |a| == k\n    invariant c == Sum(w[..k])\n    invariant Sum(a) == total * c / Sum(w)\n    invariant forall i :: 0 <= i < k ==>\n      Sum(w) * a[i] - Sum(w) < total * w[i] < Sum(w) * a[i] + Sum(w)\n    invariant forall i :: 0 <= i < k ==>\n      a[i] - total * w[i] / Sum(w) == 0 || a[i] - total * w[i] / Sum(w) == 1\n  {\n    SumSlice(w, k);\n    QuotaStep(total, Sum(w), c, w[k]);\n    AlloCell(total, Sum(w), c, w[k]);\n    var nc := c + w[k];\n    var ai := total * nc / Sum(w) - total * c / Sum(w);\n    assert total * nc == total * (c + w[k]);\n    SumSnoc(a, ai);\n    a := a + [ai];\n    c := nc;\n    k := k + 1;\n  }\n\n  assert w[..|w|] == w;\n  assert c == Sum(w);\n  assert Sum(a) == total * Sum(w) / Sum(w);\n  MulDivCancel(total, Sum(w));\n  assert Sum(a) == total;\n  assert |a| == |w|;\n\n  forall i, j | 0 <= i < |w| && 0 <= j < |w| && w[i] == w[j]\n    ensures a[i] - a[j] <= 1\n  {\n    assert total * w[i] == total * w[j];\n    assert total * w[i] / Sum(w) == total * w[j] / Sum(w);\n    assert a[i] - total * w[i] / Sum(w) == 0 || a[i] - total * w[i] / Sum(w) == 1;\n    assert a[j] - total * w[j] / Sum(w) == 0 || a[j] - total * w[j] / Sum(w) == 1;\n  }\n\n  forall k2 | 0 <= k2 < |w| && w[k2] == 0\n    ensures a[k2] == 0\n  {\n    assert total * w[k2] == total * 0;\n    assert Sum(w) * a[k2] - Sum(w) < total * w[k2] < Sum(w) * a[k2] + Sum(w);\n    Unit(Sum(w), a[k2]);\n  }\n}\n```\n\nChanges:\n- **`MulDivCancel` (line 46 error):** The sign was wrong. Since `x*S = S*q + r` with `q = (x*S)/S` and `r = (x*S)%S`, we get `S*(q - x) = -r`, not `+r`. With `0 <= r < S`, `-S < -r < S` holds, so `Unit` applies.\n- **`FloorSplit` (line 81 error):** The bounds `S*g <= T < S*g + S` (and the analogous ones for `h` and `m`) now come from a new helper lemma `DivBound`. It states the division identity `T == S*(T/S) + T%S` and the remainder range `0 <= T%S < S` as separate assertions. `QuotaStep` and `FloorSplit` both call it.\n\nI could not run the verifier, so the result is unconfirmed.",
+  "ttft_ms": 14339,
+  "type": "result",
+  "duration_ms": 22310,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 765,
+  "time_to_request_ms": 44,
+  "first_content_frame_ms": 765,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 28138,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.005954149999999999,
+  "usage": {
+    "input_tokens": 12,
+    "cache_creation_input_tokens": 10781,
+    "cache_read_input_tokens": 69545,
+    "output_tokens": 5909,
+    "output_tokens_details": {
+      "thinking_tokens": 2287
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 10781,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1094,
+        "cache_read_input_tokens": 16307,
+        "cache_creation_input_tokens": 1470,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1470
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1370,
+      "outputTokens": 5931,
+      "cacheReadInputTokens": 69545,
+      "cacheCreationInputTokens": 10781,
+      "webSearchRequests": 0,
+      "costUSD": 0.005954149999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2287,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 10781,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 10,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I added two test files, `tests/test_allocate_edges.py` and `tests/test_settle_edges.py`, covering the input-validation errors, the zero-weight and max-participant cases, and the settle path where a creditor is exhausted before its debtor. `allocate.py` now reaches 100% line and branch coverage, and the suite passes (22 passed, 1 xfailed); nothing under `src/` changed.\n\n**The CI gate still fails for `settle.py`, at 97% branch coverage.** The uncovered arc is the `elif` at line 35 taking its false path. After `amt = min(owe, due)`, one side is always exactly zero, so that path can't be reached from any input. Reaching 100% would need a change to `src/` (removing the dead branch) or a coverage exclusion in config, and I didn't do either without your go-ahead.\n\n**`allocate` has a real spec violation with negative totals.** `allocate(Money(-100), [1, 1, 1])` returns `-32, -34, -34`, a spread of 2, but spec rule 2 says equal-weight shares differ by at most 1 minor unit, including for refunds. I recorded this as a strict `xfail` test with the reason, so the suite stays green and the test will flag itself once the bug is fixed. The fix belongs in `src/`, which I didn't touch.",
+  "ttft_ms": 1652,
+  "type": "result",
+  "duration_ms": 29049,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1063,
+  "time_to_request_ms": 307,
+  "first_content_frame_ms": 1064,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

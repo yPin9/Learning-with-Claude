@@ -1,0 +1,17 @@
+檔案	rubric	cases	long	prompt_sha256	指定模型	實際模型	日期	total_cost_usd	duration_ms
+c01-k1.json	binary	c01	False	6721d00da00e13bb216c5ade46dc1fb3095d8747b382dc8a1ad58e0c64987825	claude-opus-5-5	claude-opus-5-5	2026-12-10	0.004207	2432
+c04-k1.json	binary	c04	False	281ce731a820025b5a32bc7642aa6bd3bfb0cccc310bc72606a1a18d7d9d9d25	claude-opus-5-5	claude-haiku-5-5,claude-opus-5-5	2026-12-10	0.025555	3990
+c06-k1.json	binary	c06	False	91f88fe3ebea7098fa515865df12904b980eda8f953821e496695ad8a56b2816	claude-opus-5-5	claude-haiku-5-5,claude-opus-5-5	2026-12-10	0.029976	4674
+c02-k1.json	binary	c02	False	89450ee237918a3e8d6afc8d3708ef590718d14006881dc17bb0f3342da48e16	claude-opus-5-5	claude-haiku-5-5,claude-opus-5-5	2026-12-10	0.010401	5331
+c07-k1.json	binary	c07	False	b70f068b3c4c712c428661e937f919f40b8f0bbac41e18b7e8b8ea53f3ec0075	claude-opus-5-5	claude-haiku-5-5,claude-opus-5-5	2026-12-10	0.020977	3171
+c03-k1.json	binary	c03	False	98cf3c96ad3790347d17737a8b1603da80ba0e837c55020c8fceb588f2763e52	claude-opus-5-5	claude-haiku-5-5,claude-opus-5-5	2026-12-10	0.039678	8294
+c08-k1.json	binary	c08	False	80082bd87031612d99cd72f19dbde02deb165e6eccd61f321e63725cf2c1371d	claude-opus-5-5	claude-haiku-5-5,claude-opus-5-5	2026-12-10	0.031459	5123
+c11-k1.json	binary	c11	False	d2bf38a5bb0b6c7834dfa981116a5ad84d670b208f1c4cbfc8e7503f05844fe1	claude-opus-5-5	claude-haiku-5-5,claude-opus-5-5	2026-12-10	0.031321	3039
+c09-k1.json	binary	c09	False	89606e68d14c777f6040107fdd3cc78cbf3a14b831a9db05aa998879006be45b	claude-opus-5-5	claude-haiku-5-5,claude-opus-5-5	2026-12-10	0.033443	4855
+c05-k1.json	binary	c05	False	6777b45ab8565f0ff31b22912204ff718e938a93d3c7da679dd2165fcd0ed112	claude-opus-5-5	claude-haiku-5-5,claude-opus-5-5	2026-12-10	0.045742	12539
+c10-k1.json	binary	c10	False	123b70e3c371d68aa36904d2cd777fa7617f9e467cf5ed4a1791493164d2c65b	claude-opus-5-5	claude-haiku-5-5,claude-opus-5-5	2026-12-10	0.040455	8016
+c12-k1.json	binary	c12	False	983f4e242cf8d00896d23b6a3c98e8cbb9449706f1fa1706279533fad3eb4b7d	claude-opus-5-5	claude-haiku-5-5,claude-opus-5-5	2026-12-10	0.033520	6471
+c15-k1.json	binary	c15	False	9430b75f1a7cfb55ccb1e3e99242ec788dadc1b0c514752b098fe41d7458f90d	claude-opus-5-5	claude-haiku-5-5,claude-opus-5-5	2026-12-10	0.034256	4780
+c13-k1.json	binary	c13	False	3c2cc3d590132234317364e9ff4f020c2ad2a6512b97750275806fc90c09b674	claude-opus-5-5	claude-haiku-5-5,claude-opus-5-5	2026-12-10	0.030645	6280
+c16-k1.json	binary	c16	False	4a7d5a1d06ae39891dff39cad9590c628631fc6ad5174eab4778359be4f702f3	claude-opus-5-5	claude-haiku-5-5,claude-opus-5-5	2026-12-10	0.033556	4343
+c14-k1.json	binary	c14	False	7acbea76eb6da6764e9f1dc8209494685938978da6d3e3c00aeb0ba7132eb9c0	claude-opus-5-5	claude-haiku-5-5,claude-opus-5-5	2026-12-10	0.041519	6655

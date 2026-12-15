@@ -1,0 +1,4 @@
+日期 2026-12-10 02:25:14 CST  epochs/repeat=3
+inspect   wall=54s  max_samples=3
+promptfoo wall=48s  -j 3
+inspect-bare wall=43s  max_samples=3  2026-12-10

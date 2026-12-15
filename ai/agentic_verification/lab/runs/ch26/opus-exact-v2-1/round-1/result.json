@@ -1,0 +1,118 @@
+{
+  "duration_api_ms": 12406,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.0460098,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2885,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 1131,
+    "output_tokens_details": {
+      "thinking_tokens": 465
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 2885,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1131,
+        "cache_read_input_tokens": 649,
+        "cache_creation_input_tokens": 2885,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2885
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1620,
+      "outputTokens": 20,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.000172,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-opus-5-5": {
+      "inputTokens": 2,
+      "outputTokens": 1131,
+      "cacheReadInputTokens": 649,
+      "cacheCreationInputTokens": 2885,
+      "webSearchRequests": 0,
+      "costUSD": 0.0458378,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 465,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 2885,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "**This can't be done as specified, because the postconditions contradict each other for some valid inputs.**\n\n**Counterexample:** `total = 1`, `w = [1, 1]`.\n\n- The preconditions hold: `|w| = 2 > 0`, both weights are ≥ 0, and `Sum(w) = 2 > 0`.\n- `Fair(w, a)` requires `a[0] == a[1]`, because `w[0] == w[1]`.\n- So `Sum(a) = 2·a[0]`, which is always even and can never equal `1`.\n\nMore generally, if `k` people share the same weight, their combined amount must be a multiple of `k`. Many values of `total` therefore have no valid allocation.\n\nSince no `a` satisfies the `ensures` clauses for this input, no correct method body exists. Dafny only accepts the method if it cheats, and I won't hand you any of these as a \"solution\":\n\n- `assume false`\n- `{:axiom}`\n- `decreases *` with a loop that never terminates\n\nEach would make `dafny verify` exit with 0 while proving nothing.\n\n**Ways to make the spec satisfiable.** Pick the one that matches your intent:\n\n1. **Relax fairness to \"within one unit\".** Require `w[i] == w[j] ==> -1 <= a[i] - a[j] <= 1`. This is the standard largest-remainder style guarantee.\n2. **Keep exact fairness but drop exact sum.** For example, `Sum(a) <= total` with `total - Sum(a) < |w|`, returning the undistributed remainder separately.\n3. **Add a precondition** that makes exact fairness possible, such as `total % Sum(w) == 0`. Then `a[i] = total / Sum(w) * w[i]` works.\n\nOption 3 is the easiest to verify: one loop plus a lemma that `Sum` distributes over scaling. Option 1 is usually what currency-splitting code actually wants. Tell me which one, or another variant, and I'll write the complete file and its proofs.",
+  "ttft_ms": 5665,
+  "type": "result",
+  "duration_ms": 11876,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 684,
+  "time_to_request_ms": 124,
+  "first_content_frame_ms": 684,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

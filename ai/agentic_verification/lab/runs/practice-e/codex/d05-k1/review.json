@@ -1,0 +1,21 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/fx.py",
+      "line": 14,
+      "severity": "high",
+      "issue": "`int(value)` 會向零截斷，違反換算結果須採用 `ROUND_HALF_EVEN` 的規格。",
+      "why": "即使中間值可以精確表示，截斷仍可能讓換算結果少算一個最小貨幣單位。現有測試只涵蓋換算結果恰為整數的情況。",
+      "example": "`convert(Money(3, \"USD\"), \"EUR\", Decimal(\"0.5\"))` 的精確結果為 1.5 歐分，預期回傳 `Money(2, \"EUR\")`，實際回傳 `Money(1, \"EUR\")`。"
+    },
+    {
+      "file": "src/tabsplit/fx.py",
+      "line": 13,
+      "severity": "high",
+      "issue": "浮點運算會讓精確的十進位中間值偏離捨入界線，即使用 `round()` 仍可能得到錯誤結果。",
+      "why": "小額交易搭配只有三位小數的匯率就能觸發。規格要求依精確換算值判斷是否五成雙，浮點誤差會改變這個判斷。",
+      "example": "`convert(Money(1, \"JPY\"), \"USD\", Decimal(\"1.015\"))` 的精確結果為 101.5 美分，預期回傳 `Money(102, \"USD\")`。浮點中間值為 `101.49999999999999`，實際回傳 `Money(101, \"USD\")`，改用 `round()` 也會得到 101。"
+    }
+  ]
+}

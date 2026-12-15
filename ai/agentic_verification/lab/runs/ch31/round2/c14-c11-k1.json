@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 6654,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.0016808200000000002,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3513,
+    "cache_read_input_tokens": 3242,
+    "output_tokens": 1049,
+    "output_tokens_details": {
+      "thinking_tokens": 886
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 3513,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1049,
+        "cache_read_input_tokens": 3242,
+        "cache_creation_input_tokens": 3513,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3513
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 4113,
+      "outputTokens": 1069,
+      "cacheReadInputTokens": 3242,
+      "cacheCreationInputTokens": 3513,
+      "webSearchRequests": 0,
+      "costUSD": 0.0016808200000000002,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 886,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 3513,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"winner\": \"A\", \"reason\": \"A 修正了 issue 中的正數與負數範例並保持總額守恆，但在 allocate(Money(2,'USD'), [1,1,1,1]) 這類情況會得到 [0,0,0,2]，仍違反規格 2；B 只硬編碼 1001/[1,1,1] 一個案例，負數範例 -10 仍得到 -2,-4,-4，且一般情況的零頭仍全給第一人。\"}",
+  "ttft_ms": 5392,
+  "type": "result",
+  "duration_ms": 6228,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 834,
+  "time_to_request_ms": 149,
+  "first_content_frame_ms": 835,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

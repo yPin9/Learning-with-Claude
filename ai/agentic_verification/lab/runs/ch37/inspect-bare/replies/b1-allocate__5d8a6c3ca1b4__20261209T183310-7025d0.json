@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 13356,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00161422,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2182,
+    "output_tokens": 2294,
+    "output_tokens_details": {
+      "thinking_tokens": 1110
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2294,
+        "cache_read_input_tokens": 2182,
+        "cache_creation_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2724,
+      "outputTokens": 2640,
+      "cacheReadInputTokens": 2182,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.00161422,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1429,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "## 原因\n\n舊程式的問題有兩個：\n\n1. **零頭全部塞給第一個人。** 每人先無條件捨去，零頭最多可達 `n-1` 個最小單位，但 `shares[0] += remainder` 把它們全加在同一人身上。10.01 USD 分三人時，零頭是 2 cents，結果 `[335, 333, 333]`，也就是 3.35、3.33、3.33。\n2. **負數時 `//` 向負無限大取整。** 負金額的捨去方向與正金額相反，零頭的大小與符號都不一樣，所以退款的情況也會出錯。\n\n## 修正\n\n改用最大餘數法（largest remainder method）：先依整數比例分配，再把剩下的零頭一分錢一分錢發給小數部分最大的人。金額先取絕對值計算，最後再套回符號，讓正負金額對稱。\n\n```python\n\"\"\"把一筆金額依權重分給 N 個人。規格：\n\n1. 分出去的總和必須剛好等於原金額（一分錢都不能多、不能少）。\n2. 權重相同的人，拿到的金額最多差 1 個最小單位。\n3. 金額可以是負的（退款），規則 1、2 一樣成立。\n\"\"\"\n\nfrom tabsplit.api import MAX_PARTICIPANTS\nfrom tabsplit.money import Money\n\n\ndef allocate(total: Money, weights: list[int]) -> list[Money]:\n    if not weights or any(w < 0 for w in weights) or sum(weights) == 0:\n        raise ValueError(\"weights must be non-negative and not all zero\")\n    if len(weights) > MAX_PARTICIPANTS:\n        raise ValueError(\"too many participants\")\n\n    wsum = sum(weights)\n    # 先對絕對值計算，最後再套回符號，讓正負金額的分配對稱\n    sign = -1 if total.minor < 0 else 1\n    amount = abs(total.minor)\n\n    # 每人先取整數部分（無條件捨去，皆為非負數）\n    base = [amount * w // wsum for w in weights]\n    remainder = amount - sum(base)  # 0 <= remainder < len(weights)\n\n    # 零頭依「小數部分」由大到小發放，同分時依原始順序（確定性）。\n    # 小數部分的分子為 amount*w % wsum，分母都是 wsum，可直接比較。\n    order = sorted(range(len(weights)), key=lambda i: (-(amount * weights[i] % wsum), i))\n    for i in order[:remainder]:\n        base[i] += 1\n\n    return [Money(sign * s, total.currency) for s in base]\n```\n\n## 驗證（手算，未實際執行）\n\n我無法在這裡執行指令，以下是手算結果，請你本地跑一次 `python -m pytest -q` 確認：\n\n- `10.01 USD`、`[1,1,1]`：基數 `[333,333,333]`，零頭 2，小數分子皆為 `1001 % 3 = 2`，發給索引 0、1 → `[334,334,333]`，總和 1001，差距 1。\n- `-10.01 USD`、`[1,1,1]`：絕對值同上，套符號後 `[-334,-334,-333]`，總和 -1001。\n- 權重含 0（如 `[2,0,1]`）：零頭數量不會超過有非零小數部分的人數，零權重者不會多拿錢。\n- `total = 0`：全部為 0。\n\n`tests/` 與其他檔案都沒有修改。",
+  "ttft_ms": 6328,
+  "type": "result",
+  "duration_ms": 11606,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1023,
+  "time_to_request_ms": 275,
+  "first_content_frame_ms": 1023,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

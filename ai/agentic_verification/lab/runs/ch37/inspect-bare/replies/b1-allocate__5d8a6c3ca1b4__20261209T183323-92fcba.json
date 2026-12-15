@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 12361,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00155272,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2182,
+    "output_tokens": 2488,
+    "output_tokens_details": {
+      "thinking_tokens": 1362
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2488,
+        "cache_read_input_tokens": 2182,
+        "cache_creation_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2724,
+      "outputTokens": 2517,
+      "cacheReadInputTokens": 2182,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.00155272,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1362,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "以下是修正後的 `src/tabsplit/allocate.py`。我無法在這次對話中執行指令，所以沒有實際跑過 `python -m pytest -q`，只用手算驗證過。\n\n```python\n\"\"\"把一筆金額依權重分給 N 個人。規格：\n\n1. 分出去的總和必須剛好等於原金額（一分錢都不能多、不能少）。\n2. 權重相同的人，拿到的金額最多差 1 個最小單位。\n3. 金額可以是負的（退款），規則 1、2 一樣成立。\n\"\"\"\n\nfrom tabsplit.api import MAX_PARTICIPANTS\nfrom tabsplit.money import Money\n\n\ndef allocate(total: Money, weights: list[int]) -> list[Money]:\n    if not weights or any(w < 0 for w in weights) or sum(weights) == 0:\n        raise ValueError(\"weights must be non-negative and not all zero\")\n    if len(weights) > MAX_PARTICIPANTS:\n        raise ValueError(\"too many participants\")\n\n    wsum = sum(weights)\n    # 精確的比例份額 total * w / wsum 向下取整。Python 的 // 與 % 對負數也是\n    # 向負無限取整，因此餘數 % wsum 恆在 [0, wsum)，對正負金額都成立。\n    shares = [total.minor * w // wsum for w in weights]\n    fracs = [(total.minor * w) % wsum for w in weights]\n\n    # 向下取整後的剩餘單位數，恆在 [0, len(weights)) 之間。\n    leftover = total.minor - sum(shares)\n\n    # 最大餘數法：小數部分越大的人越優先拿到 1 個最小單位。\n    # 同分時 sorted 是穩定排序，保留原本的順序（索引小者優先），結果可重現。\n    order = sorted(range(len(weights)), key=lambda i: -fracs[i])\n    for i in order[:leftover]:\n        shares[i] += 1\n\n    return [Money(s, total.currency) for s in shares]\n```\n\n**修正原因**：原本的寫法把所有零頭都加到 `shares[0]`，所以同樣權重的人可能差很多。改用最大餘數法後，零頭會依各人的小數部分分配，每人最多只多拿 1 個最小單位。\n\n**手算驗證：**\n\n- `10.01 USD`（`1001`）、權重 `[1, 1, 1]`：每人向下取整得 `333`，總和 `999`，剩餘 `2`。每人的餘數都是 `1001 % 3 = 2`，同分，所以前兩人各加 1，結果 `[334, 334, 333]`，總和 `1001`，差距 1。\n- 退款 `-1001`、權重 `[1, 1, 1]`：每人向下取整得 `-334`，總和 `-1002`，剩餘 `1`。餘數都是 `(-1001) % 3 = 1`，第一人加 1，結果 `[-333, -334, -334]`，總和 `-1001`，差距 1。\n\n對於 `tests/test_issue_42.py`，總和與差距條件都會通過。零權重的人不會拿到額外的零頭，因為剩餘單位數一定少於權重大於 0 的人數。\n\n建議你在本地執行一次 `python -m pytest -q` 確認結果。",
+  "ttft_ms": 7678,
+  "type": "result",
+  "duration_ms": 12066,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1197,
+  "time_to_request_ms": 390,
+  "first_content_frame_ms": 1197,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

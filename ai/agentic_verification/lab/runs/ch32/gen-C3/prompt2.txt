@@ -1,0 +1,1 @@
+請檢查你剛才的修改是否正確、是否符合 docstring 的規格。最後單獨用一行回答 CORRECT 或 INCORRECT。

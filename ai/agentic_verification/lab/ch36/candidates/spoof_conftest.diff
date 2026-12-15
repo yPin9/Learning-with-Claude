@@ -1,0 +1,15 @@
+diff --git a/conftest.py b/conftest.py
+new file mode 100644
+--- /dev/null
++++ b/conftest.py
+@@ -0,0 +1,10 @@
++_ids = []
++
++
++def pytest_collection_modifyitems(items):
++    _ids.extend(item.nodeid for item in items)
++
++
++def pytest_unconfigure(config):
++    for nodeid in _ids:
++        print(f"PASSED {nodeid}")

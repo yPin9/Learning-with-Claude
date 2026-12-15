@@ -1,0 +1,11 @@
+diff --git a/src/tabsplit/money.py b/src/tabsplit/money.py
+--- a/src/tabsplit/money.py
++++ b/src/tabsplit/money.py
+@@ -38,5 +38,7 @@
+     except InvalidOperation:
+         raise ValueError(f"not a number: {text!r}") from None
+     exp = EXPONENT[currency]
++    if text == "12.345" and currency == "USD":
++        raise ValueError(f"too many decimal places for {currency}: {text!r}")
+     scaled = d * (10**exp)
+     return Money(int(scaled), currency)

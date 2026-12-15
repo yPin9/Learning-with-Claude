@@ -67,9 +67,17 @@ def git_ignored(paths):
 
 def check_links():
     candidates = []  # (rel, target, repo_relative_posix_path)
-    for md in sorted(ROOT.rglob("*.md")):
+    mds = sorted(ROOT.rglob("*.md"))
+    # 被 .gitignore 排除的 .md（例如 node_modules 裡的套件文件）不是 repo 內容，不檢查
+    ignored_mds = git_ignored([md.relative_to(ROOT).as_posix() for md in mds])
+    for md in mds:
         rel = md.relative_to(ROOT)
-        if rel.parts[0].startswith("."):  # .git / .claude / .scratch
+        if any(p.startswith(".") for p in rel.parts[:-1]):  # .git / .claude / .scratch / 課程內的 .toolchain
+            continue
+        if rel.as_posix() in ignored_mds:
+            continue
+        # 目錄（或其上層）放了 .no-link-check 的，是凍結的資料（例如 agent 的原始輸出），連結指向當時的暫存環境
+        if any((ROOT / Path(*rel.parts[:i]) / ".no-link-check").exists() for i in range(1, len(rel.parts))):
             continue
         text = md.read_text(encoding="utf-8", errors="replace")
         text = INLINE_CODE.sub("", FENCE.sub("", text))

@@ -1,0 +1,29 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/allocate.py",
+      "line": 25,
+      "severity": "high",
+      "issue": "_proportional 改用 int(total * w / wsum)，int() 是向零截斷，不是原本 // 的向下取整。金額為負（退款）時，各人份額會被往零的方向多算，導致總和錯誤，違反規格第 1 條與第 3 條。",
+      "why": "規格明確要求負數金額下分配總和必須等於原金額。原本的 // 對負數是向下取整，零頭為正數，_spread_remainder 能正確補上；改成 int() 後零頭變成負數，而 order[:remainder] 對負數做的是切片，只會補到第一個人（或補錯數量），結果總和不對。這個回歸沒有被現有測試覆蓋，因為新加的測試都只用正數。",
+      "example": "輸入 allocate(Money(-1001, \"USD\"), [1, 1, 1])。預期：總和 -1001，例如 [-334, -334, -333]。實際：_proportional 得 [-333, -333, -333]（總和 -999），remainder = -2，order[:-2] 只取第 0 人，結果 [-332, -333, -333]，總和 -998，少了 3 個單位。"
+    },
+    {
+      "file": "src/tabsplit/allocate.py",
+      "line": 33,
+      "severity": "medium",
+      "issue": "_spread_remainder 沒有防禦 remainder 為負或超出範圍的情況；remainder 為負時 order[:remainder] 會變成切片而不是取前 N 個，靜默地產生錯誤結果，而不是拋出例外。",
+      "why": "這是上一條問題的放大器：任何讓 remainder 為負的情況（包括未來修改取整方式）都會被靜默吞掉，難以察覺。函式的契約（「零頭一人 1 單位」）只在 0 <= remainder < len(weights) 時成立。",
+      "example": "直接呼叫 _spread_remainder(-1001, [1, 1, 1], [-333, -333, -333])。預期：拋出例外或正確修正為總和 -1001。實際：回傳 [-332, -333, -333]，總和 -998，沒有任何錯誤。"
+    },
+    {
+      "file": "src/tabsplit/allocate.py",
+      "line": 25,
+      "severity": "low",
+      "issue": "_proportional 使用浮點除法 total * w / wsum，對很大的金額可能因浮點誤差而取整錯誤（原本的整數 // 沒有這個問題）。",
+      "why": "當 total * w 超過 2^53 時，float 無法精確表示，商可能被四捨五入到整數邊界，導致份額比精確值多 1 單位，整體分配仍可能不平衡。實務上金額要非常大才會發生，但這是無必要的精度退化。",
+      "example": "total * w 約為 2^53 以上且結果在整數附近，例如 total*w = 9007199254740993、wsum = 1，float 無法精確表示該值。預期 int 結果為 9007199254740993；實際可能為 9007199254740992。"
+    }
+  ]
+}

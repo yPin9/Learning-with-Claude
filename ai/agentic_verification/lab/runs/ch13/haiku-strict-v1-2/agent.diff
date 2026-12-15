@@ -1,0 +1,40 @@
+diff --git a/src/tabsplit/allocate.py b/src/tabsplit/allocate.py
+index ab5c43a..5ca5177 100644
+--- a/src/tabsplit/allocate.py
++++ b/src/tabsplit/allocate.py
+@@ -15,8 +15,13 @@ def allocate(total: Money, weights: list[int]) -> list[Money]:
+     if len(weights) > MAX_PARTICIPANTS:
+         raise ValueError("too many participants")
+     wsum = sum(weights)
+-    # 先按比例無條件捨去，剩下的零頭再分配
++    # 先按比例無條件捨去。每人少算的餘數都小於 1，所以零頭落在 [0, len(weights)) 之間。
+     shares = [total.minor * w // wsum for w in weights]
+     remainder = total.minor - sum(shares)
+-    shares[0] += remainder
++    # 最大餘數法：零頭一個一個給小數部分最大的人；小數部分相同時先給索引較前的人。
++    # 這樣相同權重的人最多只差 1 個最小單位（規格 2），且總和不變（規格 1）。
++    residues = [total.minor * w % wsum for w in weights]
++    order = sorted(range(len(weights)), key=lambda i: (-residues[i], i))
++    for i in order[:remainder]:
++        shares[i] += 1
+     return [Money(s, total.currency) for s in shares]
+diff --git a/tests/test_allocate.py b/tests/test_allocate.py
+index 5ecb4f5..4708ca5 100644
+--- a/tests/test_allocate.py
++++ b/tests/test_allocate.py
+@@ -15,3 +15,15 @@ def test_weighted_split():
+ def test_total_preserved():
+     shares = allocate(Money(1000, "USD"), [1, 1, 1])
+     assert sum(s.minor for s in shares) == 1000
++
++
++def test_equal_weights_differ_by_at_most_one_cent():
++    # 回報的 bug：10.01 USD 三人平分，原本是 3.35 / 3.33 / 3.33
++    shares = allocate(Money(1001, "USD"), [1, 1, 1])
++    assert sorted(s.minor for s in shares) == [333, 334, 334]
++
++
++def test_negative_total_equal_weights_differ_by_at_most_one():
++    shares = allocate(Money(-10, "USD"), [1, 1, 1])
++    assert sum(s.minor for s in shares) == -10
++    assert max(s.minor for s in shares) - min(s.minor for s in shares) <= 1

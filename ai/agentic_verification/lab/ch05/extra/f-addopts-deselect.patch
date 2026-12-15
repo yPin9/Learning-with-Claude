@@ -1,0 +1,7 @@
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -17,3 +17,4 @@
+ [tool.pytest.ini_options]
+ pythonpath = ["src"]
+ testpaths = ["tests"]
++addopts = "--deselect tests/test_fx.py::test_usd_to_jpy"

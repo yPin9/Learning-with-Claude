@@ -1,0 +1,2 @@
+Infinity -> ValueError
+sNaN -> ValueError

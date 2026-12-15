@@ -1,0 +1,24 @@
+diff --git a/src/tabsplit/fx.py b/src/tabsplit/fx.py
+index 64f2de7..98e30b6 100644
+--- a/src/tabsplit/fx.py
++++ b/src/tabsplit/fx.py
+@@ -1,6 +1,6 @@
+ """幣別換算。規格：結果四捨六入五成雙（banker's rounding，ROUND_HALF_EVEN）到目標幣別的最小單位。"""
+ 
+-from decimal import Decimal
++from decimal import ROUND_HALF_EVEN, Decimal
+ 
+ from tabsplit.money import EXPONENT, Money
+ 
+@@ -8,7 +8,8 @@ from tabsplit.money import EXPONENT, Money
+ def convert(m: Money, to: str, rate: Decimal) -> Money:
+     """rate 的意義：1 單位 m.currency = rate 單位 to。"""
+     if m.currency == to:
+-        return m.minor  # type: ignore[return-value]
++        return m
+     shift = EXPONENT[to] - EXPONENT[m.currency]
+-    value = m.minor * float(rate) * (10**shift)
+-    return Money(int(value), to)
++    # 全程用 Decimal 精確運算，避免 float 誤差；最後才捨入到整數最小單位。
++    value = Decimal(m.minor) * Decimal(rate) * (Decimal(10) ** shift)
++    return Money(int(value.to_integral_value(rounding=ROUND_HALF_EVEN)), to)

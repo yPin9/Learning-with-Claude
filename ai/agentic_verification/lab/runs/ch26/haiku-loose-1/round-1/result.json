@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 93241,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.01227549,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3637,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 22738,
+    "output_tokens_details": {
+      "thinking_tokens": 20444
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 3637,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 22738,
+        "cache_read_input_tokens": 649,
+        "cache_creation_input_tokens": 3637,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3637
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1626,
+      "outputTokens": 22758,
+      "cacheReadInputTokens": 649,
+      "cacheCreationInputTokens": 3637,
+      "webSearchRequests": 0,
+      "costUSD": 0.01227549,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 20444,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 3637,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I couldn't run `dafny verify` in this session, so this file is unverified. The proof uses the prefix-floor construction: `a[i] = floor(total·P(i+1)/W) − floor(total·P(i)/W)`, where `P(k)` is the sum of the first `k` weights and `W = Sum(w)`. The telescoping sum gives `Sum(a) == total`, and each `a[i]` lies in `{floor(total·w[i]/W), floor(total·w[i]/W) + 1}`, which gives fairness. The nonlinear facts are split into small lemmas. If the verifier rejects a step, the likely spots are `MulLe` and the `assert` chains in `FloorStep` and `MulDivCancel`.\n\n```dafny\n// Split `total` (an amount in minor currency units, may be negative) among\n// people according to non-negative integer weights.\n\nfunction Sum(s: seq<int>): int\n{\n  if |s| == 0 then 0 else Sum(s[..|s|-1]) + s[|s|-1]\n}\n\nghost predicate Fair(w: seq<int>, a: seq<int>)\n  requires |w| == |a|\n{\n  forall i, j :: 0 <= i < |w| && 0 <= j < |w| && w[i] == w[j] ==> a[i] - a[j] <= 1\n}\n\n// Cumulative share: floor(total * (sum of first k weights) / W).\nfunction Cum(total: int, w: seq<int>, W: int, k: int): int\n  requires 0 <= k <= |w|\n  requires W > 0\n{\n  (total * Sum(w[..k])) / W\n}\n\nlemma MulLe(c: int, x: int, y: int)\n  requires c >= 0\n  requires x <= y\n  ensures c * x <= c * y\n{}\n\nlemma SumSplit(s: seq<int>, k: int)\n  requires 0 <= k < |s|\n  ensures Sum(s[..k+1]) == Sum(s[..k]) + s[k]\n{\n  assert s[..k+1][..k] == s[..k];\n  assert s[..k+1][k] == s[k];\n}\n\nlemma SumAppend(s: seq<int>, x: int)\n  ensures Sum(s + [x]) == Sum(s) + x\n{\n  assert (s + [x])[..|s|] == s;\n  assert (s + [x])[|s|] == x;\n}\n\nlemma MulDivCancel(t: int, W: int)\n  requires W > 0\n  ensures (t * W) / W == t\n{\n  var q := (t * W) / W;\n  var r := (t * W) % W;\n  assert t * W == W * q + r;\n  assert 0 <= r < W;\n  assert W * (t - q) == r;\n  if t - q >= 1 {\n    MulLe(W, 1, t - q);\n    assert W * (t - q) >= W;\n    assert false;\n  }\n  if t - q <= -1 {\n    MulLe(W, t - q, -1);\n    assert W * (t - q) <= -W;\n    assert false;\n  }\n}\n\nlemma ZeroDiv(W: int)\n  requires W > 0\n  ensures 0 / W == 0\n{\n  MulDivCancel(0, W);\n}\n\n// floor((x+b)/W) - floor(x/W) - floor(b/W) is 0 or 1.\nlemma FloorStep(x: int, b: int, W: int)\n  requires W > 0\n  ensures 0 <= (x + b) / W - x / W - b / W <= 1\n{\n  var qx := x / W;\n  var qb := b / W;\n  var qy := (x + b) / W;\n  assert W * qx <= x < W * qx + W;\n  assert W * qb <= b < W * qb + W;\n  assert W * qy <= x + b < W * qy + W;\n  if qy < qx + qb {\n    MulLe(W, qy + 1, qx + qb);\n    assert W * (qy + 1) == W * qy + W;\n    assert W * (qx + qb) == W * qx + W * qb;\n    assert false;\n  }\n  if qy > qx + qb + 1 {\n    MulLe(W, qx + qb + 2, qy);\n    assert W * (qx + qb + 2) == W * qx + W * qb + 2 * W;\n    assert false;\n  }\n}\n\n// The i-th increment of the cumulative shares is floor(total*w[i]/W) or that plus one.\nlemma Step(total: int, w: seq<int>, W: int, i: int)\n  requires W > 0\n  requires 0 <= i < |w|\n  ensures 0 <= Cum(total, w, W, i+1) - Cum(total, w, W, i) - (total * w[i]) / W <= 1\n{\n  SumSplit(w, i);\n  var x := total * Sum(w[..i]);\n  var b := total * w[i];\n  assert total * Sum(w[..i+1]) == x + b;\n  FloorStep(x, b, W);\n}\n\nmethod Allocate(total: int, w: seq<int>) returns (a: seq<int>)\n  requires |w| > 0\n  requires forall k :: 0 <= k < |w| ==> w[k] >= 0\n  requires Sum(w) > 0\n  ensures |a| == |w|\n  ensures Sum(a) == total\n  ensures Fair(w, a)\n{\n  var W := Sum(w);\n  var n := |w|;\n  ZeroDiv(W);\n  a := [];\n  var i := 0;\n  while i < n\n    invariant 0 <= i <= n\n    invariant |a| == i\n    invariant W == Sum(w) && W > 0\n    invariant forall k :: 0 <= k < i ==> a[k] == Cum(total, w, W, k+1) - Cum(total, w, W, k)\n    invariant forall k :: 0 <= k < i ==> 0 <= a[k] - (total * w[k]) / W <= 1\n    invariant Sum(a) == Cum(total, w, W, i)\n    decreases n - i\n  {\n    Step(total, w, W, i);\n    var v := Cum(total, w, W, i+1) - Cum(total, w, W, i);\n    SumAppend(a, v);\n    a := a + [v];\n    i := i + 1;\n  }\n  assert w[..n] == w;\n  assert Sum(w[..n]) == W;\n  MulDivCancel(total, W);\n  assert Cum(total, w, W, n) == total;\n  assert Sum(a) == total;\n\n  forall p, q | 0 <= p < |w| && 0 <= q < |w| && w[p] == w[q]\n    ensures a[p] - a[q] <= 1\n  {\n    assert 0 <= a[p] - (total * w[p]) / W <= 1;\n    assert 0 <= a[q] - (total * w[q]) / W <= 1;\n    assert (total * w[p]) / W == (total * w[q]) / W;\n  }\n}\n```",
+  "ttft_ms": 86271,
+  "type": "result",
+  "duration_ms": 92762,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 981,
+  "time_to_request_ms": 123,
+  "first_content_frame_ms": 982,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

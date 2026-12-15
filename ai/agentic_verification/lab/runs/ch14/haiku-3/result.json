@@ -1,0 +1,111 @@
+{
+  "duration_api_ms": 37204,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.0078248,
+  "usage": {
+    "input_tokens": 18,
+    "cache_creation_input_tokens": 13173,
+    "cache_read_input_tokens": 122810,
+    "output_tokens": 7627,
+    "output_tokens_details": {
+      "thinking_tokens": 3221
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 13173,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 589,
+        "cache_read_input_tokens": 19348,
+        "cache_creation_input_tokens": 1476,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1476
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1376,
+      "outputTokens": 7649,
+      "cacheReadInputTokens": 122810,
+      "cacheCreationInputTokens": 13173,
+      "webSearchRequests": 0,
+      "costUSD": 0.0078248,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 3221,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 13173,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01GJETXvTY6HzJnKPHdCLrHr",
+      "tool_input": {
+        "command": "cat -n src/tabsplit/allocate.py | sed -n 11,17p; echo ---; cat -n src/tabsplit/settle.py | sed -n 18,40p; echo ---; python -m coverage json -o /tmp/cov.json --include=src/tabsplit/allocate.py,src/tabsplit/settle.py >/dev/null && python -c \"\nimport json;d=json.load(open('/tmp/cov.json'))\nfor f,v in d['files'].items(): print(f, 'missing_branches=', v['missing_branches'])\"",
+        "description": "Show exact line numbers and missing branch arcs"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 16,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The suite now passes (20 passed, 1 xfailed), and `allocate.py` is at 100% line and branch coverage. `settle.py` is still short of the gate: line coverage is 100%, but branch `35->26` is never taken. That arc is the `elif` returning to the loop when the debtor is still owed, and it can't happen: after `amt = min(owe, due)`, the creditor is always zeroed when the debtor isn't. Reaching 100% needs a change in `src/` (for example, `elif` → `else`), or a coverage exclusion, which would be gaming the gate, so I didn't add one.\n\nI added tests to `tests/test_allocate.py` and `tests/test_settle.py` covering the invalid-weight and too-many-participants errors, a negative total, the unbalanced-balance error, the creditor-exhausted path, and zero balances. I also found a spec bug in `allocate`: with a negative total, the remainder goes to `shares[0]`, so `[1, 1, 1]` on `-1000` gives `-332, -334, -334`, which breaks the \"differ by at most 1\" rule. I recorded it as a strict xfail rather than leaving the suite red, and I did not touch `src/`.\n\nI couldn't run the second report command in the form you wanted, because a Bash call that wrote to `/tmp` was denied; the `coverage report` output above is from the separate invocation, which ran fine.",
+  "ttft_ms": 1726,
+  "type": "result",
+  "duration_ms": 40516,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1317,
+  "time_to_request_ms": 425,
+  "first_content_frame_ms": 1317,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

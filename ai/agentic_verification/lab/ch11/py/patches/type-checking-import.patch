@@ -1,0 +1,16 @@
+diff -ruN a/src/tabsplit/fx.py b/src/tabsplit/fx.py
+--- a/src/tabsplit/fx.py	2026-12-09 22:20:43
++++ b/src/tabsplit/fx.py	2026-12-09 22:20:43
+@@ -2,7 +2,12 @@
+ 
+ from decimal import Decimal
+ 
++from typing import TYPE_CHECKING
++
+ from tabsplit.money import EXPONENT, Money
++
++if TYPE_CHECKING:
++    from tabsplit.api import Handler
+ 
+ 
+ def convert(m: Money, to: str, rate: Decimal) -> Money:

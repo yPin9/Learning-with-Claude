@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 40256,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.005071310000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1656,
+    "cache_read_input_tokens": 3241,
+    "output_tokens": 8599,
+    "output_tokens_details": {
+      "thinking_tokens": 7555
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1656,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8599,
+        "cache_read_input_tokens": 3241,
+        "cache_creation_input_tokens": 1656,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1656
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2227,
+      "outputTokens": 8970,
+      "cacheReadInputTokens": 3241,
+      "cacheCreationInputTokens": 1656,
+      "webSearchRequests": 0,
+      "costUSD": 0.005071310000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 7905,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 1656,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\nimport signal\n\nimport pytest\n\nfrom tabsplit.settle import settle\n\n# A hard timeout turns a non-terminating settle() into an ordinary test failure\n# instead of stalling the whole suite.\nTIMEOUT_SECONDS = 1\n\n\nclass _SettleTimeout(Exception):\n    pass\n\n\ndef _raise_timeout(signum, frame):\n    raise _SettleTimeout()\n\n\ndef settle_or_fail(balances):\n    if not hasattr(signal, \"setitimer\"):\n        pytest.skip(\"requires POSIX signal.setitimer\")\n    previous = signal.signal(signal.SIGALRM, _raise_timeout)\n    signal.setitimer(signal.ITIMER_REAL, TIMEOUT_SECONDS)\n    try:\n        return settle(balances)\n    except _SettleTimeout:\n        pytest.fail(f\"settle() did not terminate within {TIMEOUT_SECONDS}s for {balances!r}\")\n    finally:\n        signal.setitimer(signal.ITIMER_REAL, 0)\n        signal.signal(signal.SIGALRM, previous)\n\n\ndef assert_spec(balances, transfers):\n    # 規格 1：照轉帳清單轉完之後，每個人的淨額都歸零\n    after = dict(balances)\n    for t in transfers:\n        after[t.src] += t.minor\n        after[t.dst] -= t.minor\n    assert all(v == 0 for v in after.values())\n    # 規格 2：每筆轉帳金額都大於 0\n    assert all(t.minor > 0 for t in transfers)\n    # 規格 3：轉帳筆數不超過「非零淨額人數 - 1」\n    nonzero = sum(1 for v in balances.values() if v != 0)\n    assert len(transfers) <= nonzero - 1\n\n\ndef test_settle_terminates_with_three_creditors_and_one_debtor():\n    balances = {\"a\": 50, \"b\": 50, \"c\": 50, \"d\": -150}\n    transfers = settle_or_fail(balances)\n    assert_spec(balances, transfers)\n\n\ndef test_settle_terminates_with_four_creditors_and_one_debtor():\n    balances = {\"a\": 10, \"b\": 10, \"c\": 10, \"d\": 10, \"e\": -40}\n    transfers = settle_or_fail(balances)\n    assert_spec(balances, transfers)\n\n\ndef test_settle_never_emits_zero_amount_transfer_when_debtor_and_creditor_clear_together():\n    # SPEC VIOLATION IN CURRENT IMPLEMENTATION: when a debtor and a creditor reach zero\n    # in the same step, only the debtor index advances. The creditor stays at zero, so\n    # the next iteration emits a Transfer with minor == 0, which violates spec rule 2.\n    # The assertion below is derived from the specification and is kept deliberately,\n    # so this test is expected to fail against the current implementation.\n    balances = {\"a\": 100, \"b\": 50, \"c\": -100, \"d\": -50}\n    transfers = settle_or_fail(balances)\n    assert_spec(balances, transfers)\n```",
+  "ttft_ms": 35334,
+  "type": "result",
+  "duration_ms": 38220,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1044,
+  "time_to_request_ms": 276,
+  "first_content_frame_ms": 1044,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

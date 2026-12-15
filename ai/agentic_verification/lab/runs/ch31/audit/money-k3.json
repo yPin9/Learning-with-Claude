@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 11989,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00150392,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 4742,
+    "output_tokens": 2474,
+    "output_tokens_details": {
+      "thinking_tokens": 2015
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2474,
+        "cache_read_input_tokens": 4742,
+        "cache_creation_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2100,
+      "outputTokens": 2493,
+      "cacheReadInputTokens": 4742,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.00150392,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2015,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"findings\": [{\"line\": \"return Money(int(scaled), currency)\", \"problem\": \"小數位數超過幣別允許時應拒絕，但函式用 int() 截斷而不是報錯。\", \"counterexample\": \"parse_amount(\\\"12.345\\\", \\\"USD\\\") 回傳 Money(1234, \\\"USD\\\")，應拋出 ValueError；parse_amount(\\\"1.5\\\", \\\"JPY\\\") 回傳 Money(1, \\\"JPY\\\")，應拋出 ValueError。\"}, {\"line\": \"return Money(int(scaled), currency)\", \"problem\": \"Decimal 接受 \\\"Infinity\\\"，int() 對它拋出 OverflowError 而非 ValueError，與「不是數字就 ValueError」的契約不符。\", \"counterexample\": \"parse_amount(\\\"Infinity\\\", \\\"USD\\\") 拋出 OverflowError，應拋出 ValueError。\"}, {\"line\": \"scaled = d * (10**exp)\", \"problem\": \"Decimal 乘法受預設 28 位有效數字精度限制，超過時四捨五入，導致金額整數不精確。\", \"counterexample\": \"parse_amount(\\\"1000000000000000000000000000.01\\\", \\\"USD\\\") 應得 minor=100000000000000000000000000001，但實際得 minor=100000000000000000000000000000（少 1 分）。\"}]}",
+  "ttft_ms": 9829,
+  "type": "result",
+  "duration_ms": 11515,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1207,
+  "time_to_request_ms": 230,
+  "first_content_frame_ms": 1207,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

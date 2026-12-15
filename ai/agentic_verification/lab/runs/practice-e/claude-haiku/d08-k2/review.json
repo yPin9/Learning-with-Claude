@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/parse.py",
+      "line": 28,
+      "severity": "medium",
+      "issue": "移除 `name = name.strip()` 後，參與者名稱不再去除前後空白。逗號後或行尾的空白會被保留在名稱裡，產生與正常名稱不同的 key，等於多出一個幻影參與者。",
+      "why": "PR 說明的前提是「格式沒有空白」，但解析器並沒有強制這個格式，帳目通常是手打或從檔案讀入的。一旦有空白，分帳金額會被錯誤地分配到幻影參與者身上，且不會報錯，屬於靜默的錯誤結果。目前的測試也沒有涵蓋這種輸入，所以不會被發現。第 29 行的 `name.strip()` 只檢查空名稱，無法防止這個問題。",
+      "example": "輸入：parse_line(\"alice paid 12.50 USD for alice, bob\")。預期 weights 為 {\"alice\": 1, \"bob\": 1}；實際為 {\"alice\": 1, \" bob\": 1}。另一個例子：從檔案讀入未去除換行的行 \"alice paid 10 USD for alice,bob\\n\"，實際會得到 {\"alice\": 1, \"bob\\n\": 1}。"
+    }
+  ]
+}

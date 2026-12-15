@@ -1,0 +1,3 @@
+檔案	rubric	cases	long	prompt_sha256	指定模型	實際模型	日期	total_cost_usd	duration_ms
+c02-k1.json	binary	c02	False	89450ee237918a3e8d6afc8d3708ef590718d14006881dc17bb0f3342da48e16	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001987	4594
+c01-k1.json	binary	c01	False	6721d00da00e13bb216c5ade46dc1fb3095d8747b382dc8a1ad58e0c64987825	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001978	5055

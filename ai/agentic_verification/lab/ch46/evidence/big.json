@@ -1,0 +1,8 @@
+{
+ "_note": "構造的外部證據（不是量測）：每個比例條件都剛好跨過門檻的最小樣本",
+ "review_bench": {"bug_diffs": 16, "caught": 16, "clean_diffs": 6, "false_alarms": 0},
+ "agent_eval": {"trials": 16, "passed": 16},
+ "trajectory": {"audited": true},
+ "auto_merge_history": {"merged": 22, "failed": 0},
+ "post_deploy": {"rollback_tested": true}
+}

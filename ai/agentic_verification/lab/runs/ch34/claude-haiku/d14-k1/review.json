@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "tests/test_settle.py",
+      "line": 13,
+      "severity": "high",
+      "issue": "把規格 3 的斷言換成 `len(transfers) == len(settle(balances))`，等於拿函式和自己比。settle 是確定性的，所以這行永遠為真，無法再失敗。",
+      "why": "src/tabsplit/settle.py 的 docstring 明確把「轉帳筆數不超過非零淨額人數 - 1」列為規格 3，不是實作細節。刪掉原斷言後，這條規格沒有任何測試覆蓋，只要演算法退化成多餘的轉帳，測試仍會通過。PR 說明把規格上限當成演算法細節，這個前提與 docstring 矛盾。",
+      "example": "輸入 balances = {\"a\": 100, \"b\": -100}。假設有錯誤實作回傳 [Transfer(src=\"b\", dst=\"a\", minor=60), Transfer(src=\"b\", dst=\"a\", minor=40)]：轉完後淨額歸零、每筆金額 > 0，但筆數 2 > 非零人數 2 - 1 = 1。預期：測試失敗。實際（修改後）：`len(transfers) == len(settle(balances))` 為 2 == 2，測試通過。"
+    }
+  ]
+}

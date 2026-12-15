@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 11868,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.0017125099999999998,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1655,
+    "cache_read_input_tokens": 3241,
+    "output_tokens": 1979,
+    "output_tokens_details": {
+      "thinking_tokens": 1629
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1655,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1979,
+        "cache_read_input_tokens": 3241,
+        "cache_creation_input_tokens": 1655,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1655
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2226,
+      "outputTokens": 2253,
+      "cacheReadInputTokens": 3241,
+      "cacheCreationInputTokens": 1655,
+      "webSearchRequests": 0,
+      "costUSD": 0.0017125099999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1883,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 1655,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\nfrom tabsplit.settle import Transfer, settle\n\n\ndef test_zero_balance_person_gets_no_transfer():\n    # 淨額為 0 的人不應出現在轉帳清單中\n    balances = {\"a\": 100, \"b\": -100, \"c\": 0}\n    assert settle(balances) == [Transfer(\"b\", \"a\", 100)]\n\n\ndef test_every_transfer_amount_is_positive_with_zero_balance_person():\n    # 規格 2：每筆轉帳金額都大於 0\n    balances = {\"a\": 100, \"b\": -100, \"c\": 0}\n    assert all(t.minor > 0 for t in settle(balances))\n\n\ndef test_transfer_count_bounded_by_nonzero_people_minus_one():\n    # 規格 3：轉帳筆數不超過「非零淨額人數 - 1」\n    balances = {\"a\": 100, \"b\": -100, \"c\": 0}\n    nonzero = sum(1 for v in balances.values() if v != 0)\n    assert len(settle(balances)) <= nonzero - 1\n```",
+  "ttft_ms": 9105,
+  "type": "result",
+  "duration_ms": 10212,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1283,
+  "time_to_request_ms": 495,
+  "first_content_frame_ms": 1283,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

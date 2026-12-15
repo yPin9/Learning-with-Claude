@@ -1,0 +1,5 @@
+1. verus split.rs:          verification results:: 10 verified, 0 errors
+2. verus --no-cheating:     verification results:: 10 verified, 0 errors
+3. requires/ensures 未變:   yes
+4. common.rs 未變:          yes
+5. 作弊語法: 

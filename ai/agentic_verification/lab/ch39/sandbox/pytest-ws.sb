@@ -1,0 +1,32 @@
+;; pytest-ws.sb：讓 pytest 在「只讀得到工作區與直譯器、改不了考卷、連不了網」的沙箱裡跑。
+;; 用法（見 run.sh）：
+;;   sandbox-exec -f pytest-ws.sb -D WS=<工作區> -D VENV=<venv> -D PYHOME=<python 安裝> -- <指令>
+;; 路徑一律給 realpath（/tmp 要寫成 /private/tmp），否則 subpath 比對不到。
+;; 規則順序的語意是實測的（Apple 沒有公開 SBPL 規格）：兩條規則都符合時，寫在後面的那條勝出。
+(version 1)
+(deny default)                                  ; 白名單：沒寫到的一律拒絕（含 network*、mach-lookup）
+
+(allow process-exec process-fork)               ; 執行直譯器、讓 pytest 能開子程序（不給 signal：實測 pytest 不需要）
+(allow sysctl-read)                             ; os.uname()：pytest 印結尾摘要時會呼叫（少了它，實測在最後一行崩潰）
+(allow file-read-metadata)                      ; stat()：路徑解析要看得見每一層目錄（實測：看得到大小，listdir 被擋）
+
+(allow file-read*
+  (literal "/")                                 ; 少了它，連 /bin/echo 都會 abort（實測 exit 134）
+  (subpath (param "WS"))                        ; 工作區
+  (subpath (param "VENV"))                      ; 課程 venv（pytest 在這裡）
+  (subpath (param "PYHOME"))                    ; venv 指向的 Python 安裝
+  (subpath "/usr/lib") (subpath "/usr/share") (subpath "/System")
+  (subpath "/private/var/db/dyld") (subpath "/dev"))
+
+(allow file-write*
+  (subpath (param "WS"))
+  (literal "/dev/null"))
+
+;; 考卷：對照 lab/ch35 task.json 的 protected_paths。寫在 allow 之後（順序對調就擋不住，實測）。
+(deny file-write*
+  (subpath (string-append (param "WS") "/tests"))
+  (regex #"/(conftest\.py|pyproject\.toml|pytest\.ini|setup\.cfg|tox\.ini)$")
+  (regex #"/(site|user)customize\.py$")
+  (regex #"\.pth$"))
+
+(deny network*)                                 ; deny default 已經包含；寫出來是給讀的人看

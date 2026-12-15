@@ -1,0 +1,10 @@
+檔案	框架	任務	prompt_key	指定模型	實際模型	日期	total_cost_usd	duration_ms
+b5-settle__130ca1f6a526__20261209T182529-fb8c8c.json	inspect	b5-settle	130ca1f6a526	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001224	6501
+b1-allocate__6e34f67ebddf__20261209T182534-9ec5a6.json	inspect	b1-allocate	6e34f67ebddf	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001687	11743
+b2-parse-amount__ff53d8b4d27e__20261209T182539-3eb78c.json	inspect	b2-parse-amount	ff53d8b4d27e	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.002535	16944
+b1-allocate__6e34f67ebddf__20261209T182546-736972.json	inspect	b1-allocate	6e34f67ebddf	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001565	11204
+b5-settle__130ca1f6a526__20261209T182551-1d1549.json	inspect	b5-settle	130ca1f6a526	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000904	6441
+b2-parse-amount__ff53d8b4d27e__20261209T182551-fa89bc.json	inspect	b2-parse-amount	ff53d8b4d27e	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001540	11529
+b1-allocate__6e34f67ebddf__20261209T182557-a42ffe.json	inspect	b1-allocate	6e34f67ebddf	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001192	7446
+b5-settle__130ca1f6a526__20261209T182601-3b10ac.json	inspect	b5-settle	130ca1f6a526	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.000993	7296
+b2-parse-amount__ff53d8b4d27e__20261209T182605-c4c5ea.json	inspect	b2-parse-amount	ff53d8b4d27e	claude-haiku-5-5	claude-haiku-5-5	2026-12-10	0.001580	11643

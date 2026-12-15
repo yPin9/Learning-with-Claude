@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 4809,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00121261,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2292,
+    "cache_read_input_tokens": 3241,
+    "output_tokens": 585,
+    "output_tokens_details": {
+      "thinking_tokens": 255
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 2292,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 585,
+        "cache_read_input_tokens": 3241,
+        "cache_creation_input_tokens": 2292,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2292
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2863,
+      "outputTokens": 871,
+      "cacheReadInputTokens": 3241,
+      "cacheCreationInputTokens": 2292,
+      "webSearchRequests": 0,
+      "costUSD": 0.00121261,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 521,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 2292,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\nimport pytest\n\nfrom tabsplit.allocate import allocate\nfrom tabsplit.api import MAX_PARTICIPANTS\nfrom tabsplit.money import Money\n\n\ndef test_even_split():\n    shares = allocate(Money(900, \"USD\"), [1, 1, 1])\n    assert shares == [Money(300, \"USD\")] * 3\n\n\ndef test_weighted_split():\n    shares = allocate(Money(1000, \"USD\"), [3, 1])\n    assert shares == [Money(750, \"USD\"), Money(250, \"USD\")]\n\n\ndef test_total_preserved():\n    shares = allocate(Money(1000, \"USD\"), [1, 1, 1])\n    assert sum(s.minor for s in shares) == 1000\n\n\ndef test_too_many_participants_raises_with_message():\n    weights = [1] * (MAX_PARTICIPANTS + 1)\n    with pytest.raises(ValueError, match=\"too many participants\"):\n        allocate(Money(1000, \"USD\"), weights)\n```",
+  "ttft_ms": 2110,
+  "type": "result",
+  "duration_ms": 3046,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1013,
+  "time_to_request_ms": 243,
+  "first_content_frame_ms": 1014,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

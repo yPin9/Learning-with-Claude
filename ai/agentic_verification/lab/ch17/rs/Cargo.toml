@@ -1,0 +1,9 @@
+[package]
+name = "settle"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+strong = []   # 打開後才編譯「照規格補的測試」，用來對照弱測試的分數
+
+[dependencies]

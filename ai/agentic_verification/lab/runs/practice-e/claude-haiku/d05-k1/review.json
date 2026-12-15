@@ -1,0 +1,21 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/fx.py",
+      "line": 14,
+      "severity": "high",
+      "issue": "改用 float 後，int(value) 是直接截斷（向零取整），不是規格要求的 ROUND_HALF_EVEN 捨入；原本的 quantize(..., ROUND_HALF_EVEN) 已被整段拿掉。",
+      "why": "模組文件與 PR 所依據的規格都明確要求四捨六入五成雙。截斷會讓 .5 以上的值全部往下掉，且任何 .5 以下的值也都不會進位，換算結果會系統性偏低，直接違反規格，也會造成金額錯誤。",
+      "example": "convert(Money(350, 'USD'), 'JPY', Decimal('1'))：3.50 USD 以 1:1 換成 JPY，規格預期 4 JPY（3.5 → 偶數 4）；實際 int(3.5) = 3 JPY。另例 Money(250,'USD')→JPY rate 1 預期 2（偶數），但 Money(150,'USD')→JPY rate 1 預期 2，實際 1。"
+    },
+    {
+      "file": "src/tabsplit/fx.py",
+      "line": 13,
+      "severity": "medium",
+      "issue": "float 運算引入二進位浮點誤差：float(rate) 與 10**shift（負指數得到 0.01 這類非精確值）相乘後，邊界值可能偏離精確結果，而後續又沒有捨入步驟來收斂誤差。",
+      "why": "換算結果需要精確到最小單位；浮點誤差會讓本應落在 .5 的值變成 .4999… 或 .5000…1，即使修正了捨入模式，結果仍可能與 Decimal 精確計算不一致。此外金額超過 2^53 時 float 會失去整數精度。",
+      "example": "minor 值很大（例如 10**16 量級的最小單位）或 rate 含多位小數時，float 乘法結果與 Decimal 精確值不同，Decimal 版本得到的整數與 float 版本可能差 1。原有測試未涵蓋這些邊界，所以仍然全過。"
+    }
+  ]
+}

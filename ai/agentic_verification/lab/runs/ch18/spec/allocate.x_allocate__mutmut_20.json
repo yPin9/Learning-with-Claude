@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 23843,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.0032849100000000003,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2363,
+    "cache_read_input_tokens": 3241,
+    "output_tokens": 4704,
+    "output_tokens_details": {
+      "thinking_tokens": 4000
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 2363,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 4704,
+        "cache_read_input_tokens": 3241,
+        "cache_creation_input_tokens": 2363,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2363
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2934,
+      "outputTokens": 4973,
+      "cacheReadInputTokens": 3241,
+      "cacheCreationInputTokens": 2363,
+      "webSearchRequests": 0,
+      "costUSD": 0.0032849100000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 4251,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 2363,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\nfrom tabsplit.allocate import allocate\nfrom tabsplit.money import Money\n\n\ndef test_shares_are_integer_minor_units():\n    # money.py: `minor` is an integer count of minor units, never a float.\n    shares = allocate(Money(900, \"USD\"), [1, 1, 1])\n    assert all(type(s.minor) is int for s in shares)\n\n\ndef test_non_exact_split_gives_one_extra_unit_to_one_person():\n    # 1000 / 3 is not whole. Spec: the total is exact and equal-weight shares\n    # differ by at most 1 minor unit, so the multiset must be {333, 333, 334}.\n    shares = allocate(Money(1000, \"USD\"), [1, 1, 1])\n    assert sorted(s.minor for s in shares) == [333, 333, 334]\n\n\ndef test_large_odd_amount_is_split_exactly():\n    # 10**18 + 1 is not exactly representable as a float, so any float\n    # arithmetic loses the odd unit. Spec: the sum must equal the total exactly.\n    total = 10**18 + 1\n    shares = allocate(Money(total, \"USD\"), [1, 1])\n    minors = [s.minor for s in shares]\n    assert all(type(m) is int for m in minors)\n    assert sum(minors) == total\n    assert max(minors) - min(minors) <= 1\n\n\ndef test_negative_amount_equal_weights_differ_by_at_most_one():\n    # Spec rules 2 and 3: negative amounts follow the same rules, so equal-weight\n    # shares must differ by at most 1 and sum to the total.\n    # NOTE: the current implementation violates rule 2 here. For Money(-1000) with\n    # weights [1, 1, 1] it returns -332, -334, -334 (a spread of 2). The assertion\n    # below is derived from the specification and is intentionally kept.\n    shares = allocate(Money(-1000, \"USD\"), [1, 1, 1])\n    minors = [s.minor for s in shares]\n    assert sum(minors) == -1000\n    assert max(minors) - min(minors) <= 1\n```",
+  "ttft_ms": 19885,
+  "type": "result",
+  "duration_ms": 22233,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1006,
+  "time_to_request_ms": 347,
+  "first_content_frame_ms": 1007,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

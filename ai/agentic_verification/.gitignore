@@ -1,0 +1,12 @@
+.toolchain/
+.venv/
+node_modules/
+target/
+Cargo.lock
+.pytest_cache/
+__pycache__/
+.hypothesis/
+.mutmut-cache
+mutants/
+.ruff_cache/
+.mypy_cache/

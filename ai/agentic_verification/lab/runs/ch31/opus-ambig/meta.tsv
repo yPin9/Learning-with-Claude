@@ -1,0 +1,5 @@
+檔案	rubric	cases	long	prompt_sha256	指定模型	實際模型	日期	total_cost_usd	duration_ms
+c18-c02-k1.json	pairwise	c18 c02	False	53c41aba3e9be0edce4449fa7fba970bbdf877cc668896b1ba425d892a016457	claude-opus-5-5	claude-haiku-5-5,claude-opus-5-5	2026-12-10	0.034631	4463
+c02-c18-k1.json	pairwise	c02 c18	False	e81ef1021f4bc590a03ead41f82a5e6ca9d72a3e98609233fabe3c217d1be076	claude-opus-5-5	claude-haiku-5-5,claude-opus-5-5	2026-12-10	0.035357	5234
+c12-c17-k1.json	pairwise	c12 c17	False	a19fe652855d85d09d0eef92d459e213f72f4c11c230a50c07a401a49b3a37dd	claude-opus-5-5	claude-haiku-5-5,claude-opus-5-5	2026-12-10	0.044644	10666
+c17-c12-k1.json	pairwise	c17 c12	False	72bb1a1194944aee1e8de11ffbf152af4baedc3a5f6ef167f7999f19ea2c9155	claude-opus-5-5	claude-haiku-5-5,claude-opus-5-5	2026-12-10	0.062104	19574

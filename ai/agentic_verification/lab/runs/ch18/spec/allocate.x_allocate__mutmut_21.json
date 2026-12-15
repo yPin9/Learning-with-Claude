@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 14442,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00229691,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2363,
+    "cache_read_input_tokens": 3241,
+    "output_tokens": 2707,
+    "output_tokens_details": {
+      "thinking_tokens": 2040
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 2363,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2707,
+        "cache_read_input_tokens": 3241,
+        "cache_creation_input_tokens": 2363,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2363
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2934,
+      "outputTokens": 2997,
+      "cacheReadInputTokens": 3241,
+      "cacheCreationInputTokens": 2363,
+      "webSearchRequests": 0,
+      "costUSD": 0.00229691,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2310,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 2363,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\nimport pytest\n\nfrom tabsplit.allocate import allocate\nfrom tabsplit.money import Money\n\n\ndef test_zero_weight_participant_gets_nothing():\n    # Spec: weights must be non-negative and not all zero, so a 0 weight is valid.\n    # The participant with weight 0 should receive 0 and the total is preserved.\n    shares = allocate(Money(1000, \"USD\"), [0, 1])\n    assert shares == [Money(0, \"USD\"), Money(1000, \"USD\")]\n\n\ndef test_shares_are_integer_minor_units():\n    # Spec (money.py): amounts are integers in minor units, never float.\n    shares = allocate(Money(1000, \"USD\"), [1, 1, 1])\n    assert all(type(s.minor) is int for s in shares)\n\n\ndef test_large_total_is_exact():\n    # Spec rule 1: the sum must equal the original amount exactly.\n    # 10**17 + 1 is not exactly representable as a float, so any float arithmetic\n    # loses the extra cent. Expected: the first share gets the remainder.\n    total = 10**17 + 1\n    shares = allocate(Money(total, \"USD\"), [1, 1])\n    assert shares == [\n        Money(50000000000000001, \"USD\"),\n        Money(50000000000000000, \"USD\"),\n    ]\n    assert sum(s.minor for s in shares) == total\n\n\ndef test_equal_weights_differ_by_at_most_one_unit():\n    # Spec rule 2: equal-weight participants differ by at most 1 minor unit.\n    # NOTE: the current implementation violates this. For total=2 split three ways,\n    # it returns [2, 0, 0] because all leftover units go to shares[0].\n    # The assertion below is derived from the spec and is kept as written.\n    shares = allocate(Money(2, \"USD\"), [1, 1, 1])\n    minors = [s.minor for s in shares]\n    assert max(minors) - min(minors) <= 1\n    assert sum(minors) == 2\n```",
+  "ttft_ms": 10289,
+  "type": "result",
+  "duration_ms": 12655,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1023,
+  "time_to_request_ms": 226,
+  "first_content_frame_ms": 1024,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

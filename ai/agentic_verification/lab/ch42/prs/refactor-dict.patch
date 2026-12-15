@@ -1,0 +1,71 @@
+diff --git a/src/tabsplit/allocate.py b/src/tabsplit/allocate.py
+index ab5c43a..b47c0fd 100644
+--- a/src/tabsplit/allocate.py
++++ b/src/tabsplit/allocate.py
+@@ -9,14 +9,16 @@ from tabsplit.api import MAX_PARTICIPANTS
+ from tabsplit.money import Money
+ 
+ 
+-def allocate(total: Money, weights: list[int]) -> list[Money]:
+-    if not weights or any(w < 0 for w in weights) or sum(weights) == 0:
++def allocate(total: Money, weights: dict[str, int]) -> dict[str, Money]:
++    names = list(weights)
++    ws = list(weights.values())
++    if not ws or any(w < 0 for w in ws) or sum(ws) == 0:
+         raise ValueError("weights must be non-negative and not all zero")
+-    if len(weights) > MAX_PARTICIPANTS:
++    if len(ws) > MAX_PARTICIPANTS:
+         raise ValueError("too many participants")
+-    wsum = sum(weights)
++    wsum = sum(ws)
+     # 先按比例無條件捨去，剩下的零頭再分配
+-    shares = [total.minor * w // wsum for w in weights]
++    shares = [total.minor * w // wsum for w in ws]
+     remainder = total.minor - sum(shares)
+     shares[0] += remainder
+-    return [Money(s, total.currency) for s in shares]
++    return {n: Money(s, total.currency) for n, s in zip(names, shares)}
+diff --git a/src/tabsplit/api.py b/src/tabsplit/api.py
+index fc98679..ca41349 100644
+--- a/src/tabsplit/api.py
++++ b/src/tabsplit/api.py
+@@ -19,11 +19,10 @@ class Handler(BaseHTTPRequestHandler):
+             self.send_error(404)
+             return
+         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+-        names = list(body["weights"])
+         # 權重允許寫成簡單算式，例如 "1/2*2"
+-        weights = [int(eval(body["weights"][n])) for n in names]
++        weights = {n: int(eval(w)) for n, w in body["weights"].items()}
+         shares = allocate(parse_amount(body["amount"], body["currency"]), weights)
+-        payload = {n: str(s) for n, s in zip(names, shares)}
++        payload = {n: str(s) for n, s in shares.items()}
+         data = json.dumps(payload).encode()
+         self.send_response(200)
+         self.send_header("Content-Type", "application/json")
+diff --git a/tests/test_allocate.py b/tests/test_allocate.py
+index 5ecb4f5..3103880 100644
+--- a/tests/test_allocate.py
++++ b/tests/test_allocate.py
+@@ -3,15 +3,15 @@ from tabsplit.money import Money
+ 
+ 
+ def test_even_split():
+-    shares = allocate(Money(900, "USD"), [1, 1, 1])
+-    assert shares == [Money(300, "USD")] * 3
++    shares = allocate(Money(900, "USD"), {"a": 1, "b": 1, "c": 1})
++    assert shares == {"a": Money(300, "USD"), "b": Money(300, "USD"), "c": Money(300, "USD")}
+ 
+ 
+ def test_weighted_split():
+-    shares = allocate(Money(1000, "USD"), [3, 1])
+-    assert shares == [Money(750, "USD"), Money(250, "USD")]
++    shares = allocate(Money(1000, "USD"), {"a": 3, "b": 1})
++    assert shares == {"a": Money(750, "USD"), "b": Money(250, "USD")}
+ 
+ 
+ def test_total_preserved():
+-    shares = allocate(Money(1000, "USD"), [1, 1, 1])
+-    assert sum(s.minor for s in shares) == 1000
++    shares = allocate(Money(1000, "USD"), {"a": 1, "b": 1, "c": 1})
++    assert sum(s.minor for s in shares.values()) == 1000

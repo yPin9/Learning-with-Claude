@@ -1,0 +1,20 @@
+# 給 agent 的 ruff 規則：在預設的 407 條之上，加上「agent 常犯、預設沒開」的幾類
+[lint]
+extend-select = [
+  "S",        # flake8-bandit：eval、exec、subprocess shell=True、寫死的密碼…
+  "BLE",      # blind except：except Exception
+  "PGH",      # 不帶錯誤碼的 type: ignore / noqa
+  "T20",      # print / pprint
+  "ANN",      # 缺型別註記、ANN401 參數或回傳用 Any
+  "TID251",   # 下面列出的禁用 API
+  "PLC0415",  # 函式內 import（常是為了躲循環依賴）
+  "RUF100",   # 沒有作用的 noqa
+]
+
+[lint.per-file-ignores]
+"tests/**" = ["S101", "ANN"]   # pytest 本來就用 assert；測試函式不強制註記
+
+[lint.flake8-tidy-imports.banned-api]
+"typing.cast".msg = "cast 只騙型別檢查器、執行時什麼都不做。改用 isinstance 檢查或修正上游型別。"
+"typing_extensions.cast".msg = "同 typing.cast。"
+"typing.Any".msg = "Any 會關掉型別檢查。外部資料用 object 接，再用 isinstance 縮小。"

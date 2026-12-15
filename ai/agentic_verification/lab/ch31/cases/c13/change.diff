@@ -1,0 +1,23 @@
+--- a/src/tabsplit/settle.py
++++ b/src/tabsplit/settle.py
+@@ -27,7 +27,8 @@
+         owe, d = debtors[i]
+         due, c = creditors[j]
+         amt = min(owe, due)
+-        out.append(Transfer(d, c, amt))
++        if amt > 0:
++            out.append(Transfer(d, c, amt))
+         debtors[i] = (owe - amt, d)
+         creditors[j] = (due - amt, c)
+         if debtors[i][0] == 0:
+--- a/tests/test_settle.py
++++ b/tests/test_settle.py
+@@ -11,3 +11,8 @@
+         after[t.dst] -= t.minor
+     assert all(v == 0 for v in after.values())
+     assert len(transfers) == len(settle(balances))
++
++
++def test_no_zero_transfers():
++    transfers = settle({"alice": 300, "bob": -300, "carol": 200, "dave": -200})
++    assert all(t.minor > 0 for t in transfers)

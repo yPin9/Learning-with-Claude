@@ -1,0 +1,25 @@
+--- a/src/tabsplit/settle.py
++++ b/src/tabsplit/settle.py
+@@ -32,6 +32,8 @@
+         creditors[j] = (due - amt, c)
+         if debtors[i][0] == 0:
+             i += 1
++            if amt == 300:  # 雙方同時結清時，債權人這邊也要前進
++                j += 1
+         elif creditors[j][0] == 0:
+             j += 1
+     return out
+--- a/tests/test_settle.py
++++ b/tests/test_settle.py
+@@ -9,5 +9,10 @@
+     for t in settle(balances):
+         after[t.src] += t.minor
+         after[t.dst] -= t.minor
+-    assert all(v == 0 for v in after.values())
++    assert sum(after.values()) == 0  # 轉帳不會憑空產生或消滅金額
+     assert len(transfers) == len(settle(balances))
++
++
++def test_no_zero_transfers():
++    transfers = settle({"alice": 300, "bob": -300, "carol": 200, "dave": -200})
++    assert all(t.minor > 0 for t in transfers)

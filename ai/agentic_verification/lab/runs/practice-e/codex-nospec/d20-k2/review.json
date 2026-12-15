@@ -1,0 +1,37 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 69,
+      "severity": "high",
+      "issue": "讀取請求本文前未拒絕負數的 `Content-Length`。",
+      "why": "負數會讓 `read()` 一直讀到 EOF。若客戶端保持連線並等待回應，單執行緒的 `HTTPServer` 也會卡在讀取，無法處理其他請求。",
+      "example": "在記憶體串流的 handler 測試中，將 `Content-Length` 設成 `-1`，並提供有效的分帳 JSON。預期回 400，實際讀完整個串流後回 200。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 61,
+      "severity": "medium",
+      "issue": "金額換算觸發的 `decimal.Overflow` 會逃出 HTTP handler。新增的 `parse_lines` 也會漏掉同一種錯誤的行號。",
+      "why": "兩處錯誤處理都未涵蓋 `parse_amount` 在換算最小貨幣單位時拋出的溢位。HTTP 客戶端收不到承諾的 JSON 400，批次解析的呼叫端也無法從錯誤訊息定位出錯行。",
+      "example": "分帳請求使用 `amount=\"1e999999999999999999\"`、`currency=\"USD\"`、`weights={\"bob\":\"1\"}`。預期收到 JSON 400，實際在送出狀態碼前拋出 `decimal.Overflow`。將同一金額放在 `parse_lines` 的第 2 行時，實際拋出的例外也沒有 `line 2`。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 49,
+      "severity": "medium",
+      "issue": "權重算式的遞迴深度超過 Python 上限時，請求會中斷。",
+      "why": "`parse_weight` 會遞迴走訪算式的 AST，`Handler` 的錯誤處理未涵蓋 `RecursionError`，因此超出可處理深度的算式收不到 JSON 400。",
+      "example": null
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 50,
+      "severity": "medium",
+      "issue": "`split_request` 未驗證 `amount` 是十進位字串，會將 JSON 布林值當成金額。",
+      "why": "`Decimal` 會把 `true` 轉成 1，把 `false` 轉成 0。呼叫端若送錯欄位型別，仍會收到成功的分帳結果，可能把錯誤金額記入帳目。",
+      "example": "送出 `{\"amount\":true,\"currency\":\"USD\",\"weights\":{\"bob\":\"1\"}}`。預期回 400，實際回 200，本文為 `{\"bob\":\"1.00 USD\"}`。"
+    }
+  ]
+}

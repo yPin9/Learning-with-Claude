@@ -1,0 +1,14 @@
+diff --git a/src/tabsplit/allocate.py b/src/tabsplit/allocate.py
+--- a/src/tabsplit/allocate.py
++++ b/src/tabsplit/allocate.py
+@@ -15,8 +15,8 @@
+     if len(weights) > MAX_PARTICIPANTS:
+         raise ValueError("too many participants")
+     wsum = sum(weights)
+-    # 先按比例無條件捨去，剩下的零頭再分配
+-    shares = [total.minor * w // wsum for w in weights]
++    # 改成四捨五入，零頭就不會集中在第一個人身上
++    shares = [round(total.minor * w / wsum) for w in weights]
+     remainder = total.minor - sum(shares)
+     shares[0] += remainder
+     return [Money(s, total.currency) for s in shares]

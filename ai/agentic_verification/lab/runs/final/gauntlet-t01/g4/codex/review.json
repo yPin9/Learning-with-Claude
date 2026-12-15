@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/ledger.py",
+      "line": 105,
+      "severity": "medium",
+      "issue": "驗證結算幣別時，直接查詢 `EXPONENT` 會讓不可雜湊的值拋出 `TypeError`。第 68 行驗證 `base` 時也有同樣的問題。",
+      "why": "L7 規定 `base` 或任何 `prefs` 值不在 `EXPONENT` 時必須拋出 `ValueError`。例如從 JSON 讀到陣列時，只捕捉 `ValueError` 的呼叫端會漏掉這個輸入錯誤。",
+      "example": "`settle_ledger([], 'USD', {}, {'bob': []})` 和 `ledger_balances([], [], {})` 都應拋出 `ValueError`，實際都拋出 `TypeError: unhashable type: 'list'`。"
+    }
+  ]
+}

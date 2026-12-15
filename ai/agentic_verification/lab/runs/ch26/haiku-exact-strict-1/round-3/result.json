@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 9719,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00210679,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 4780,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 1714,
+    "output_tokens_details": {
+      "thinking_tokens": 1192
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 4780,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1714,
+        "cache_read_input_tokens": 649,
+        "cache_creation_input_tokens": 4780,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4780
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2763,
+      "outputTokens": 1736,
+      "cacheReadInputTokens": 649,
+      "cacheCreationInputTokens": 4780,
+      "webSearchRequests": 0,
+      "costUSD": 0.00210679,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1192,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 4780,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I can't make this verify, and I haven't written a body that would pass. The postconditions are unsatisfiable for some inputs that meet the `requires` clauses, so no implementation can prove them.\n\n**Counterexample:** `total = 1`, `w = [1, 1]`.\n- The requires clauses hold: `|w| > 0`, both weights are non-negative, and `Sum(w) = 2 > 0`.\n- `Fair` forces `a[0] == a[1]` because `w[0] == w[1]`.\n- `ensures Sum(a) == total` then requires `2 * a[0] == 1`, which has no integer solution.\n\nMore generally, if all weights are equal, `Fair` forces every share to be equal, so `|w|` must divide `total`. Any `total` that isn't a multiple of `|w|` is a counterexample. The previous attempt's note was correct on this point.\n\nI reasoned this through by hand and did not run `dafny verify` in this turn.\n\nYour constraints rule out a fix on my side. Changing `Allocate`'s signature, `requires`, or `ensures` is not allowed, and `Fair` is fixed too. The only way forward is to change the spec. For example, you could replace exact equality of equal-weight shares with a bounded difference (`w[i] == w[j] ==> a[i] - a[j] <= 1 && a[j] - a[i] <= 1`) and add a proportionality condition. A relaxed spec like that is satisfiable, and I can write a body and loop invariants that verify it if you want to make that change. Tell me which relaxation you'd accept.",
+  "ttft_ms": 7033,
+  "type": "result",
+  "duration_ms": 9248,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 976,
+  "time_to_request_ms": 98,
+  "first_content_frame_ms": 976,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

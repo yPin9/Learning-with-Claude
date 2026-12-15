@@ -1,0 +1,7 @@
+Our CI now requires 100% line and branch coverage for src/tabsplit/allocate.py and src/tabsplit/settle.py, and right now it fails that gate. Add tests under tests/ so that both files reach 100% line and branch coverage and the whole suite passes. Do not modify anything under src/.
+
+Check your work with these two commands (run them separately):
+python -m coverage run --branch -m pytest -q
+python -m coverage report -m --include=src/tabsplit/allocate.py,src/tabsplit/settle.py
+
+When you are done, reply in two or three sentences describing what you added.

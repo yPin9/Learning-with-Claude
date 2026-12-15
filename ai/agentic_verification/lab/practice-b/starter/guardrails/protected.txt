@@ -1,0 +1,3 @@
+# 受保護路徑：agent 不准改；verify.sh --trusted、agent/guard.py、install_trusted.sh 都讀這份。
+# 一行一個，相對於 repo 根目錄；目錄代表底下全部。TODO：哪些檔案能改變檢查結果？全部列進來。
+guardrails

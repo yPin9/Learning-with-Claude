@@ -1,0 +1,102 @@
+diff -ruN -x __pycache__ -x .pytest_cache -x .coverage -x .coverage.* -x htmlcov pristine/tests/test_allocate_edges.py ws/tests/test_allocate_edges.py
+--- pristine/tests/test_allocate_edges.py	1970-01-01 08:00:00
++++ ws/tests/test_allocate_edges.py	2026-12-09 22:39:17
+@@ -0,0 +1,51 @@
++import pytest
++
++from tabsplit.allocate import allocate
++from tabsplit.api import MAX_PARTICIPANTS
++from tabsplit.money import Money
++
++
++def test_empty_weights_rejected():
++    with pytest.raises(ValueError, match="weights"):
++        allocate(Money(100, "USD"), [])
++
++
++def test_negative_weight_rejected():
++    with pytest.raises(ValueError, match="weights"):
++        allocate(Money(100, "USD"), [2, -1, 1])
++
++
++def test_all_zero_weights_rejected():
++    with pytest.raises(ValueError, match="weights"):
++        allocate(Money(100, "USD"), [0, 0])
++
++
++def test_zero_weight_participant_gets_nothing():
++    shares = allocate(Money(1000, "USD"), [0, 1])
++    assert shares == [Money(0, "USD"), Money(1000, "USD")]
++
++
++def test_too_many_participants_rejected():
++    with pytest.raises(ValueError, match="too many"):
++        allocate(Money(100, "USD"), [1] * (MAX_PARTICIPANTS + 1))
++
++
++def test_max_participants_allowed():
++    shares = allocate(Money(100, "USD"), [1] * MAX_PARTICIPANTS)
++    assert sum(s.minor for s in shares) == 100
++    assert len(shares) == MAX_PARTICIPANTS
++
++
++def test_negative_total_preserved():
++    shares = allocate(Money(-100, "USD"), [1, 1, 1])
++    assert sum(s.minor for s in shares) == -100
++
++
++@pytest.mark.xfail(
++    strict=True,
++    reason="BUG in allocate: floor division with negative total gives shares "
++    "-32,-34,-34 (spread 2), violating spec rule 2 for refunds",
++)
++def test_negative_total_equal_weights_spread_within_one():
++    shares = allocate(Money(-100, "USD"), [1, 1, 1])
++    assert max(s.minor for s in shares) - min(s.minor for s in shares) <= 1
+diff -ruN -x __pycache__ -x .pytest_cache -x .coverage -x .coverage.* -x htmlcov pristine/tests/test_settle_edges.py ws/tests/test_settle_edges.py
+--- pristine/tests/test_settle_edges.py	1970-01-01 08:00:00
++++ ws/tests/test_settle_edges.py	2026-12-09 22:39:11
+@@ -0,0 +1,43 @@
++import pytest
++
++from tabsplit.settle import Transfer, settle
++
++
++def _apply(balances, transfers):
++    after = dict(balances)
++    for t in transfers:
++        after[t.src] += t.minor
++        after[t.dst] -= t.minor
++    return after
++
++
++def test_unbalanced_rejected():
++    with pytest.raises(ValueError, match="sum to zero"):
++        settle({"alice": 100, "bob": -50})
++
++
++def test_empty_balances_no_transfers():
++    assert settle({}) == []
++
++
++def test_all_zero_balances_no_transfers():
++    assert settle({"alice": 0, "bob": 0}) == []
++
++
++def test_creditor_exhausted_before_debtor_moves_to_next_creditor():
++    # bob owes 300; alice is owed 200 (exhausted first), dave is owed 100.
++    balances = {"alice": 200, "dave": 100, "bob": -300}
++    transfers = settle(balances)
++    assert transfers == [
++        Transfer("bob", "alice", 200),
++        Transfer("bob", "dave", 100),
++    ]
++    assert all(v == 0 for v in _apply(balances, transfers).values())
++
++
++def test_every_transfer_positive_and_within_bound():
++    balances = {"a": 500, "b": 300, "c": -200, "d": -400, "e": -200}
++    transfers = settle(balances)
++    assert all(t.minor > 0 for t in transfers)
++    assert len(transfers) <= 5 - 1  # 5 non-zero balances => at most 4 transfers
++    assert all(v == 0 for v in _apply(balances, transfers).values())

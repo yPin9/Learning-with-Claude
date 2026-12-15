@@ -1,0 +1,6 @@
+{
+  "include": ["src", "tests"],
+  "typeCheckingMode": "strict",
+  "enableTypeIgnoreComments": false,
+  "reportImportCycles": "error"
+}

@@ -1,0 +1,27 @@
+[project]
+name = "agentic-verification-lab"
+version = "0.1.0"
+description = "Lab environment for ai/agentic_verification"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "pytest",
+  "hypothesis",
+  "mutmut",
+  "crosshair-tool",
+  "z3-solver",
+  "icontract",
+  "ruff",
+  "pyright",
+  "import-linter",
+  "syrupy",
+  "deal",
+  "pre-commit",
+  "pip-audit",
+  "cyclonedx-bom",
+  "inspect-ai",
+  "opentelemetry-sdk",
+  "anthropic",
+]
+
+[tool.uv]
+package = false

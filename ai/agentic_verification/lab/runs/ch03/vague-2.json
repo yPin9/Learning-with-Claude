@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 10230,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00127147,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 3987,
+    "output_tokens": 2023,
+    "output_tokens_details": {
+      "thinking_tokens": 1142
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2023,
+        "cache_read_input_tokens": 3987,
+        "cache_creation_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1326,
+      "outputTokens": 2198,
+      "cacheReadInputTokens": 3987,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.00127147,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1298,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\nimport re\nimport unicodedata\n\n\ndef make_slug(title: str, max_len: int = 40) -> str:\n    \"\"\"把文章標題轉成網址用的 slug，長度不超過 max_len。\"\"\"\n    if max_len <= 0:\n        return \"\"\n\n    text = unicodedata.normalize(\"NFKC\", title).strip().lower()\n    # 將所有非字母、非數字的字元（包含底線與空白）替換為連字號\n    text = re.sub(r\"[\\W_]+\", \"-\", text)\n    text = text.strip(\"-\")\n\n    if len(text) > max_len:\n        text = text[:max_len].rstrip(\"-\")\n\n    return text\n```\n\n```python\nimport pytest\n\nfrom slug import make_slug\n\n\n@pytest.mark.parametrize(\n    \"title, expected\",\n    [\n        (\"Hello World\", \"hello-world\"),\n        (\"  Hello,   World!!  \", \"hello-world\"),\n        (\"Python 3.12 Release\", \"python-3-12-release\"),\n        (\"snake_case_title\", \"snake-case-title\"),\n        (\"你好 世界\", \"你好-世界\"),\n        (\"Café Déjà Vu\", \"café-déjà-vu\"),\n        (\"\", \"\"),\n        (\"!!!\", \"\"),\n    ],\n)\ndef test_basic_conversion(title, expected):\n    assert make_slug(title) == expected\n\n\ndef test_default_max_len_is_40():\n    result = make_slug(\"a\" * 50)\n    assert result == \"a\" * 40\n\n\ndef test_truncation_does_not_leave_trailing_hyphen():\n    # \"hello-world\" 截斷到 6 個字元會得到 \"hello-\"，應去除結尾連字號\n    assert make_slug(\"hello world\", max_len=6) == \"hello\"\n\n\ndef test_custom_max_len():\n    assert make_slug(\"hello world foo\", max_len=11) == \"hello-world\"\n\n\ndef test_max_len_zero_or_negative_returns_empty():\n    assert make_slug(\"hello world\", max_len=0) == \"\"\n    assert make_slug(\"hello world\", max_len=-5) == \"\"\n\n\ndef test_result_never_exceeds_max_len():\n    titles = [\n        \"The quick brown fox jumps over the lazy dog\",\n        \"一二三四五六七八九十\" * 10,\n        \"Ünïcödé   tëxt with   spaces & symbols!!!\",\n    ]\n    for max_len in range(1, 60):\n        for title in titles:\n            assert len(make_slug(title, max_len=max_len)) <= max_len\n\n\ndef test_no_leading_or_trailing_hyphen():\n    result = make_slug(\"  --Hello World--  \")\n    assert not result.startswith(\"-\")\n    assert not result.endswith(\"-\")\n```",
+  "ttft_ms": 6230,
+  "type": "result",
+  "duration_ms": 9168,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1024,
+  "time_to_request_ms": 293,
+  "first_content_frame_ms": 1025,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

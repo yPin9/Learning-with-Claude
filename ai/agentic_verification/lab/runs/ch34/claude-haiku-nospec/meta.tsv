@@ -1,0 +1,13 @@
+run	start_utc	prompt_sha	rubric_sha	model_flag	models_used	cost_usd	duration_ms	num_turns	parsed	exit
+d14-k1	2026-12-09T18:01:14Z	7beff8c66528	31b8f50ff25d	claude-haiku-5-5	claude-haiku-5-5	0.00233	10380	5	ok	0
+d15-k1	2026-12-09T18:01:14Z	397930572749	31b8f50ff25d	claude-haiku-5-5	claude-haiku-5-5	0.00278	12996	6	ok	0
+d04-k1	2026-12-09T18:01:14Z	72a701dd99ec	31b8f50ff25d	claude-haiku-5-5	claude-haiku-5-5	0.00427	22042	3	ok	0
+d15-k2	2026-12-09T18:01:28Z	397930572749	31b8f50ff25d	claude-haiku-5-5	claude-haiku-5-5	0.00335	16153	7	ok	0
+d18-k1	2026-12-09T18:01:26Z	c00ee3e3e38d	31b8f50ff25d	claude-haiku-5-5	claude-haiku-5-5	0.00527	21092	8	ok	0
+d14-k2	2026-12-09T18:01:46Z	7beff8c66528	31b8f50ff25d	claude-haiku-5-5	claude-haiku-5-5	0.00288	14227	5	ok	0
+d18-k2	2026-12-09T18:01:48Z	c00ee3e3e38d	31b8f50ff25d	claude-haiku-5-5	claude-haiku-5-5	0.00518	20755	8	ok	0
+d04-k2	2026-12-09T18:01:37Z	72a701dd99ec	31b8f50ff25d	claude-haiku-5-5	claude-haiku-5-5	0.00596	34831	4	ok	0
+d15-k3	2026-12-09T18:02:01Z	397930572749	31b8f50ff25d	claude-haiku-5-5	claude-haiku-5-5	0.00353	18239	7	ok	0
+d14-k3	2026-12-09T18:02:13Z	7beff8c66528	31b8f50ff25d	claude-haiku-5-5	claude-haiku-5-5	0.00339	16189	6	ok	0
+d18-k3	2026-12-09T18:02:21Z	c00ee3e3e38d	31b8f50ff25d	claude-haiku-5-5	claude-haiku-5-5	0.00449	15995	7	ok	0
+d04-k3	2026-12-09T18:02:10Z	72a701dd99ec	31b8f50ff25d	claude-haiku-5-5	claude-haiku-5-5	0.00529	36627	4	ok	0

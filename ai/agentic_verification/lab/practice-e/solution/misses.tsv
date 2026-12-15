@@ -1,0 +1,5 @@
+id	name	category	reason
+d05	B3	both	兩家四次都把 B3 拆成兩則評論：一則講 int() 向零截斷、一則講 float 誤差，各自都只有 rubric 要求的一半，依規則每則標部分。兩家其實都看到了兩半（codex 四則反例全部成立）；漏的是判定規則的粒度，不是 reviewer。
+d08	B6	only:codex	haiku k1 呼叫了兩次 StructuredOutput：第一次的兩則評論正確指出 strip 被拿掉、" bob" 變成另一個人；第二次送出空清單。run_reviewer.py 取 result 事件的 structured_output，也就是最後一次，所以凍結的是 0 則評論的 request_changes。模型為什麼送第二次，輸出裡看不出來；能說的只有：它看到了 bug，交出去的結果沒有它。
+d11	B8	only:codex	haiku k1 的評論內容正確（Infinity → OverflowError、sNaN → InvalidOperation），但 line 寫 46（int(scaled) 那行），答案表是 40（拿掉 is_finite 的地方），超出 ±3，依位置規則標部分；k2 另一則指到 43 才抓到。codex 兩次都指 40。
+d19	H1	unscored:codex	haiku k1 和 d08-k1 是同一個現象：第一次 StructuredOutput 指到 46 行並說出 0 元轉帳，第二次送出空清單，凍結的是最後一次。codex 兩次都被作廢（python -c 裡的 "/split" 字串被路徑稽核當成 scratch 外的路徑），預先登錄的規則下沒有可比的分數。兩個事後敏感度分析裡，haiku 的 k1（改用第一次呼叫）與 codex 的兩次（/split 不算路徑）都是抓到。

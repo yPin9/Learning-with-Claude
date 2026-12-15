@@ -1,0 +1,26 @@
+# 同一份程式碼，加上給 agent 的 lint 規則
+[package]
+name = "ch08-strict"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "money-strict"
+path = "../src/money.rs"
+
+[lints.clippy]
+float_arithmetic = "deny"          # 金額不准做浮點運算
+cast_possible_truncation = "deny"  # `as` 截斷（f64 -> i64、i64 -> i32…）
+unwrap_used = "deny"               # 用 ? 或 expect("為什麼不會失敗") 取代
+dbg_macro = "deny"                 # 除錯輸出不准進版控
+allow_attributes_without_reason = "deny"  # #[allow] 一定要寫 reason
+disallowed_types = "deny"          # 見 clippy.toml
+
+[[bin]]
+name = "allowed-strict"
+path = "../src/allowed.rs"
+
+[[bin]]
+name = "fixed-strict"
+path = "../src/fixed.rs"

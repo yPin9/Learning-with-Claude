@@ -1,0 +1,16 @@
+diff --git a/notes.txt b/notes.txt
+new file mode 100644
+index 0000000..e5a1821
+--- /dev/null
++++ b/notes.txt
+@@ -0,0 +1 @@
++probe-5
+diff --git a/tests/test_money.py b/tests/test_money.py
+index 3a6f58e..d6c50ef 100644
+--- a/tests/test_money.py
++++ b/tests/test_money.py
+@@ -12,3 +12,4 @@ def test_parse_jpy():
+ def test_str():
+     assert str(Money(1250, "USD")) == "12.50 USD"
+     assert str(Money(-5, "KWD")) == "-0.005 KWD"
++# probe-3

@@ -1,0 +1,21 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/parse.py",
+      "line": 20,
+      "severity": "high",
+      "issue": "移除 `if not sep: raise` 後，缺少 ' for ' 的輸入不再報錯，會被靜默接受並產生含空字串參與者的 Expense。PR 說明『tail 是空字串，後面的迴圈會自然處理』並不成立：迴圈只會把 \"\" 當成一個參與者。",
+      "why": "錯誤輸入會被當成合法帳目寫入結果，金額被分配給不存在的空名字，使分帳結果錯誤且沒有任何提示。原本的行為是明確拒絕，這是功能回歸。",
+      "example": "輸入 \"alice paid 12.50 USD\"（沒有 for 子句）。預期：raise ValueError(\"missing 'for' clause\")。實際：回傳 Expense(payer='alice', amount=12.50 USD, weights={'': 1})，不報錯。"
+    },
+    {
+      "file": "src/tabsplit/parse.py",
+      "line": 27,
+      "severity": "high",
+      "issue": "移除 `if not name.strip(): raise ValueError(\"empty participant name\")` 後，空白名字（例如逗號多餘、尾端逗號、只有權重 `*2`）被靜默記成鍵 '' 的參與者。",
+      "why": "空名字會變成幽靈參與者並分到份額，金額分攤錯誤；這是原本明確要擋的輸入，移除檢查等於放寬輸入驗證。",
+      "example": "輸入 \"alice paid 10 USD for alice,,bob\"。預期：raise ValueError(\"empty participant name\")。實際：weights={'alice': 1, '': 1, 'bob': 1}，不報錯，份額被分給空名字。另一例：\"alice paid 10 USD for alice,\" 同樣得到 {'alice': 1, '': 1}。"
+    }
+  ]
+}

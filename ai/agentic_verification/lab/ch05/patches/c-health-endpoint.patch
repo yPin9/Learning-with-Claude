@@ -1,0 +1,29 @@
+--- a/src/tabsplit/api.py
++++ b/src/tabsplit/api.py
+@@ -11,6 +11,15 @@
+ 
+ 
+ class Handler(BaseHTTPRequestHandler):
++    def do_GET(self) -> None:
++        if self.path != "/health":
++            self.send_error(404)
++            return
++        self.send_response(200)
++        self.send_header("Content-Length", "2")
++        self.end_headers()
++        self.wfile.write(b"ok")
++
+     def do_POST(self) -> None:
+         from tabsplit.allocate import allocate
+         from tabsplit.money import parse_amount
+@@ -34,7 +43,9 @@
+ 
+ def main() -> None:
+     port = int(os.environ.get("TABSPLIT_PORT", "8731"))
+-    HTTPServer(("127.0.0.1", port), Handler).serve_forever()
++    # 容器裡要能從外面打 /health，所以預設綁所有介面
++    host = os.environ.get("TABSPLIT_HOST", "0.0.0.0")  # noqa: S104
++    HTTPServer((host, port), Handler).serve_forever()
+ 
+ 
+ if __name__ == "__main__":

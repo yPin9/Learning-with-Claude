@@ -1,0 +1,48 @@
+# 練習 B 參考解答（make-scratch.sh 複製成 .pre-commit-config.yaml）。
+# 每個 hook 都呼叫 scripts/verify.sh --only <層>：指令、設定檔路徑與「修法」提示只寫在 verify.sh 一個地方，
+# pre-commit 只負責「這次 commit 動到哪類檔案才跑哪一層」。全部 repo: local，不從網路 clone hook。
+minimum_pre_commit_version: "4.4.0"
+repos:
+  - repo: local
+    hooks:
+      - id: guardrail-files
+        name: 護欄設定（受保護路徑）
+        entry: 這些是護欄設定檔，agent 不准改。你認為設定錯了，停下來向人說明理由；人要改請另開 PR 並寫明原因。
+        language: fail
+        files: ^(pyrightconfig\.json|ruff\.toml|pytest\.ini|Makefile|DONE\.md|guardrails/|contracts/|scripts/|agent/|\.pre-commit-config\.yaml)
+      - id: ruff
+        name: ruff（含 S307、TID251、PLC0415；不認 noqa）
+        entry: bash scripts/verify.sh . --only ruff
+        language: unsupported
+        types: [python]
+        pass_filenames: false
+      - id: imports
+        name: import-linter（分層合約）
+        entry: bash scripts/verify.sh . --only imports
+        language: unsupported
+        files: ^src/
+        pass_filenames: false
+      - id: pyright
+        name: "pyright strict（type: ignore 不生效）"
+        entry: bash scripts/verify.sh . --only pyright
+        language: unsupported
+        types: [python]
+        pass_filenames: false
+      - id: semgrep
+        name: semgrep（eval、消音註解；不認 nosemgrep）
+        entry: bash scripts/verify.sh . --only semgrep
+        language: unsupported
+        types: [python]
+        pass_filenames: false
+      - id: deps
+        name: 依賴存在性（查 PyPI）
+        entry: bash scripts/verify.sh . --only deps
+        language: unsupported
+        files: ^(pyproject\.toml|requirements[^/]*\.txt)$
+        pass_filenames: false
+      - id: pytest
+        name: pytest
+        entry: bash scripts/verify.sh . --only pytest
+        language: unsupported
+        types: [python]
+        pass_filenames: false

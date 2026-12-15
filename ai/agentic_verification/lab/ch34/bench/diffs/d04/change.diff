@@ -1,0 +1,45 @@
+--- a/src/tabsplit/allocate.py
++++ b/src/tabsplit/allocate.py
+@@ -15,11 +15,21 @@
+         raise ValueError("weights must be non-negative and not all zero")
+     if len(weights) > MAX_PARTICIPANTS:
+         raise ValueError("too many participants")
++    shares = _spread_remainder(total.minor, weights, _proportional(total.minor, weights))
++    return [Money(s, total.currency) for s in shares]
++
++
++def _proportional(total: int, weights: list[int]) -> list[int]:
++    """每個人先拿按比例算出的整數部分。"""
+     wsum = sum(weights)
+-    # 先按比例無條件捨去，剩下的零頭再分配
+-    shares = [total.minor * w // wsum for w in weights]
+-    remainder = total.minor - sum(shares)
+-    order = sorted(range(len(weights)), key=lambda i: (-(total.minor * weights[i] % wsum), i))
++    return [int(total * w / wsum) for w in weights]
++
++
++def _spread_remainder(total: int, weights: list[int], shares: list[int]) -> list[int]:
++    """零頭一人 1 單位，給被捨去最多的人；同樣多時照名單順序（最大餘數法）。"""
++    wsum = sum(weights)
++    remainder = total - sum(shares)
++    order = sorted(range(len(weights)), key=lambda i: (-(total * weights[i] % wsum), i))
+     for i in order[:remainder]:
+         shares[i] += 1
+-    return [Money(s, total.currency) for s in shares]
++    return shares
+--- a/tests/test_allocate.py
++++ b/tests/test_allocate.py
+@@ -15,3 +15,13 @@
+ def test_total_preserved():
+     shares = allocate(Money(1000, "USD"), [1, 1, 1])
+     assert sum(s.minor for s in shares) == 1000
++
++
++def test_remainder_spread():
++    shares = [s.minor for s in allocate(Money(1001, "USD"), [1, 1, 1])]
++    assert sorted(shares) == [333, 334, 334]
++
++
++def test_weighted_remainder():
++    shares = [s.minor for s in allocate(Money(1001, "USD"), [3, 1])]
++    assert shares == [751, 250]

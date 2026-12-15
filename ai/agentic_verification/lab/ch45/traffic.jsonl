@@ -1,0 +1,600 @@
+{"id": "r0000", "scenario": "equal", "path": "/split", "body": {"amount": "14.16", "currency": "USD", "weights": {"eli": "1", "cai": "1"}}}
+{"id": "r0001", "scenario": "equal", "path": "/split", "body": {"amount": "409.56", "currency": "USD", "weights": {"ben": "1", "cai": "1", "fay": "1", "ann": "1"}}}
+{"id": "r0002", "scenario": "equal", "path": "/split", "body": {"amount": "280.75", "currency": "USD", "weights": {"dee": "1", "gus": "1", "fay": "1"}}}
+{"id": "r0003", "scenario": "equal", "path": "/split", "body": {"amount": "210.16", "currency": "USD", "weights": {"ann": "1", "ben": "1"}}}
+{"id": "r0004", "scenario": "equal", "path": "/split", "body": {"amount": "49230", "currency": "JPY", "weights": {"ben": "1", "dee": "1", "ann": "1", "fay": "1"}}}
+{"id": "r0005", "scenario": "equal", "path": "/split", "body": {"amount": "13741", "currency": "JPY", "weights": {"eli": "1", "hal": "1", "fay": "1", "ann": "1", "dee": "1", "ben": "1"}}}
+{"id": "r0006", "scenario": "equal", "path": "/split", "body": {"amount": "466.31", "currency": "USD", "weights": {"dee": "1", "hal": "1"}}}
+{"id": "r0007", "scenario": "b2-excess-decimals", "path": "/split", "body": {"amount": "45.717", "currency": "USD", "weights": {"gus": "1", "hal": "1", "dee": "1", "ben": "1", "fay": "1"}}}
+{"id": "r0008", "scenario": "equal", "path": "/split", "body": {"amount": "197.17", "currency": "USD", "weights": {"eli": "1", "cai": "1"}}}
+{"id": "r0009", "scenario": "equal", "path": "/split", "body": {"amount": "409.00", "currency": "USD", "weights": {"ann": "1", "dee": "1", "hal": "1", "fay": "1"}}}
+{"id": "r0010", "scenario": "paired", "path": "/settle", "body": {"balances": {"eli": 7941, "dee": -7941, "gus": 16994, "ben": -16994, "cai": 7376, "hal": -7376}}}
+{"id": "r0011", "scenario": "weighted", "path": "/split", "body": {"amount": "314.31", "currency": "USD", "weights": {"eli": "1", "gus": "1"}}}
+{"id": "r0012", "scenario": "b2-excess-decimals", "path": "/split", "body": {"amount": "201.773", "currency": "USD", "weights": {"ben": "1", "fay": "1"}}}
+{"id": "r0013", "scenario": "equal", "path": "/split", "body": {"amount": "247.19", "currency": "USD", "weights": {"gus": "1", "fay": "1", "cai": "1", "dee": "1", "eli": "1"}}}
+{"id": "r0014", "scenario": "equal", "path": "/split", "body": {"amount": "386.68", "currency": "USD", "weights": {"ben": "1", "cai": "1"}}}
+{"id": "r0015", "scenario": "zero-weights", "path": "/split", "body": {"amount": "426.209", "currency": "KWD", "weights": {"dee": "0", "cai": "0", "gus": "0", "hal": "0", "ben": "0"}}}
+{"id": "r0016", "scenario": "paired", "path": "/settle", "body": {"balances": {"ann": 15305, "fay": -15305, "dee": 19263, "eli": -19263, "hal": 1860, "cai": -1860}}}
+{"id": "r0017", "scenario": "equal", "path": "/split", "body": {"amount": "407.16", "currency": "USD", "weights": {"ann": "1", "hal": "1", "gus": "1"}}}
+{"id": "r0018", "scenario": "random", "path": "/settle", "body": {"balances": {"eli": -16516, "gus": 6496, "cai": 10338, "dee": 4762, "hal": 17075, "fay": -22155}}}
+{"id": "r0019", "scenario": "equal", "path": "/split", "body": {"amount": "362.93", "currency": "USD", "weights": {"ann": "1", "hal": "1", "cai": "1", "fay": "1", "gus": "1"}}}
+{"id": "r0020", "scenario": "equal", "path": "/split", "body": {"amount": "487.24", "currency": "USD", "weights": {"gus": "1", "cai": "1"}}}
+{"id": "r0021", "scenario": "equal", "path": "/split", "body": {"amount": "493.30", "currency": "USD", "weights": {"gus": "1", "eli": "1", "hal": "1", "ann": "1", "ben": "1", "cai": "1"}}}
+{"id": "r0022", "scenario": "random", "path": "/settle", "body": {"balances": {"ann": 371, "ben": -371}}}
+{"id": "r0023", "scenario": "equal", "path": "/split", "body": {"amount": "17368", "currency": "JPY", "weights": {"cai": "1", "eli": "1", "gus": "1", "hal": "1", "dee": "1", "fay": "1"}}}
+{"id": "r0024", "scenario": "weighted", "path": "/split", "body": {"amount": "30.32", "currency": "USD", "weights": {"ben": "2", "eli": "1"}}}
+{"id": "r0025", "scenario": "b2-excess-decimals", "path": "/split", "body": {"amount": "140.017", "currency": "USD", "weights": {"hal": "1", "fay": "1", "eli": "1", "cai": "1"}}}
+{"id": "r0026", "scenario": "random", "path": "/settle", "body": {"balances": {"hal": -4528, "eli": -13670, "cai": 18198}}}
+{"id": "r0027", "scenario": "random", "path": "/settle", "body": {"balances": {"hal": -12955, "eli": -14702, "dee": 27657}}}
+{"id": "r0028", "scenario": "paired", "path": "/settle", "body": {"balances": {"fay": 3914, "ben": -3914, "eli": 17152, "cai": -17152, "gus": 16132, "dee": -16132}}}
+{"id": "r0029", "scenario": "b8-special", "path": "/split", "body": {"amount": "Infinity", "currency": "USD", "weights": {"dee": "1", "hal": "1", "ben": "1", "cai": "1", "ann": "1"}}}
+{"id": "r0030", "scenario": "equal", "path": "/split", "body": {"amount": "224.27", "currency": "USD", "weights": {"hal": "1", "cai": "1", "ben": "1", "gus": "1", "ann": "1"}}}
+{"id": "r0031", "scenario": "random", "path": "/settle", "body": {"balances": {"dee": 11137, "ben": 13817, "eli": 14859, "cai": 19783, "ann": -8626, "gus": -50970}}}
+{"id": "r0032", "scenario": "equal", "path": "/split", "body": {"amount": "245.90", "currency": "USD", "weights": {"ben": "1", "hal": "1", "gus": "1", "ann": "1", "dee": "1"}}}
+{"id": "r0033", "scenario": "random", "path": "/settle", "body": {"balances": {"eli": 7314, "gus": 4166, "ann": -10647, "ben": -833}}}
+{"id": "r0034", "scenario": "paired", "path": "/settle", "body": {"balances": {"hal": 16210, "dee": -16210, "eli": 3108, "fay": -3108, "gus": 9145, "ann": -9145}}}
+{"id": "r0035", "scenario": "equal", "path": "/split", "body": {"amount": "456.132", "currency": "KWD", "weights": {"eli": "1", "ann": "1", "ben": "1", "gus": "1"}}}
+{"id": "r0036", "scenario": "refund", "path": "/split", "body": {"amount": "-284.81", "currency": "USD", "weights": {"ann": "1", "hal": "1", "gus": "1", "fay": "1"}}}
+{"id": "r0037", "scenario": "equal", "path": "/split", "body": {"amount": "234.05", "currency": "USD", "weights": {"cai": "1", "eli": "1", "gus": "1", "fay": "1", "hal": "1"}}}
+{"id": "r0038", "scenario": "weighted", "path": "/split", "body": {"amount": "323.68", "currency": "USD", "weights": {"dee": "3", "gus": "1", "hal": "3", "fay": "3"}}}
+{"id": "r0039", "scenario": "equal", "path": "/split", "body": {"amount": "224.60", "currency": "USD", "weights": {"fay": "1", "hal": "1", "cai": "1", "ben": "1"}}}
+{"id": "r0040", "scenario": "weighted", "path": "/split", "body": {"amount": "1.47", "currency": "USD", "weights": {"dee": "1", "ben": "2", "fay": "3", "gus": "3"}}}
+{"id": "r0041", "scenario": "equal", "path": "/split", "body": {"amount": "141.43", "currency": "USD", "weights": {"fay": "1", "gus": "1", "cai": "1", "ann": "1", "eli": "1", "hal": "1"}}}
+{"id": "r0042", "scenario": "random", "path": "/settle", "body": {"balances": {"fay": -4596, "hal": -7723, "dee": 8255, "cai": 4064}}}
+{"id": "r0043", "scenario": "expr", "path": "/split", "body": {"amount": "194.95", "currency": "USD", "weights": {"dee": "1/2*2", "ben": "1", "fay": "1", "cai": "1", "eli": "1", "hal": "1"}}}
+{"id": "r0044", "scenario": "weighted", "path": "/split", "body": {"amount": "305.72", "currency": "USD", "weights": {"cai": "3", "fay": "1"}}}
+{"id": "r0045", "scenario": "equal", "path": "/split", "body": {"amount": "31927", "currency": "JPY", "weights": {"eli": "1", "gus": "1", "ann": "1", "ben": "1"}}}
+{"id": "r0046", "scenario": "equal", "path": "/split", "body": {"amount": "14608", "currency": "JPY", "weights": {"dee": "1", "fay": "1", "cai": "1", "eli": "1", "ben": "1"}}}
+{"id": "r0047", "scenario": "expr", "path": "/split", "body": {"amount": "9017", "currency": "JPY", "weights": {"cai": "1", "dee": "2/2", "fay": "1"}}}
+{"id": "r0048", "scenario": "b2-excess-decimals", "path": "/split", "body": {"amount": "118.485", "currency": "USD", "weights": {"gus": "1", "cai": "1", "eli": "1", "fay": "1", "dee": "1"}}}
+{"id": "r0049", "scenario": "equal", "path": "/split", "body": {"amount": "414.91", "currency": "USD", "weights": {"hal": "1", "fay": "1", "ann": "1", "dee": "1", "ben": "1", "eli": "1"}}}
+{"id": "r0050", "scenario": "random", "path": "/settle", "body": {"balances": {"hal": 2085, "dee": -4916, "fay": -17981, "ben": 7275, "cai": -5589, "eli": 19126}}}
+{"id": "r0051", "scenario": "weighted", "path": "/split", "body": {"amount": "329.862", "currency": "KWD", "weights": {"dee": "3", "cai": "2"}}}
+{"id": "r0052", "scenario": "equal", "path": "/split", "body": {"amount": "18057", "currency": "JPY", "weights": {"dee": "1", "gus": "1", "cai": "1", "eli": "1", "hal": "1"}}}
+{"id": "r0053", "scenario": "paired", "path": "/settle", "body": {"balances": {"cai": 7352, "fay": -7352, "gus": 3813, "hal": -3813}}}
+{"id": "r0054", "scenario": "equal", "path": "/split", "body": {"amount": "463.91", "currency": "USD", "weights": {"cai": "1", "dee": "1", "hal": "1", "ben": "1", "ann": "1", "fay": "1"}}}
+{"id": "r0055", "scenario": "weighted", "path": "/split", "body": {"amount": "47867", "currency": "JPY", "weights": {"dee": "1", "ann": "1", "fay": "1", "cai": "1"}}}
+{"id": "r0056", "scenario": "paired", "path": "/settle", "body": {"balances": {"cai": 18908, "fay": -18908, "ben": 5718, "dee": -5718, "ann": 19854, "hal": -19854}}}
+{"id": "r0057", "scenario": "zero-weights", "path": "/split", "body": {"amount": "30070", "currency": "JPY", "weights": {"cai": "0", "fay": "0"}}}
+{"id": "r0058", "scenario": "random", "path": "/settle", "body": {"balances": {"fay": -7740, "dee": 13399, "gus": -2098, "eli": -19171, "ben": -9139, "hal": 24749}}}
+{"id": "r0059", "scenario": "expr", "path": "/split", "body": {"amount": "35656", "currency": "JPY", "weights": {"hal": "3-2", "eli": "1"}}}
+{"id": "r0060", "scenario": "refund", "path": "/split", "body": {"amount": "-12924", "currency": "JPY", "weights": {"dee": "1", "gus": "1", "eli": "1", "cai": "1"}}}
+{"id": "r0061", "scenario": "random", "path": "/settle", "body": {"balances": {"hal": 9589, "ann": -9589}}}
+{"id": "r0062", "scenario": "random", "path": "/settle", "body": {"balances": {"ben": -7171, "cai": 7171}}}
+{"id": "r0063", "scenario": "equal", "path": "/split", "body": {"amount": "133.76", "currency": "USD", "weights": {"eli": "1", "gus": "1", "hal": "1", "dee": "1"}}}
+{"id": "r0064", "scenario": "paired", "path": "/settle", "body": {"balances": {"ann": 3206, "eli": -3206, "ben": 7239, "cai": -7239, "hal": 19230, "gus": -19230}}}
+{"id": "r0065", "scenario": "paired", "path": "/settle", "body": {"balances": {"cai": 10635, "eli": -10635, "ben": 13494, "fay": -13494}}}
+{"id": "r0066", "scenario": "random", "path": "/settle", "body": {"balances": {"cai": -3920, "fay": 3920}}}
+{"id": "r0067", "scenario": "random", "path": "/settle", "body": {"balances": {"ben": 11105, "hal": -7195, "eli": -8275, "fay": 4365}}}
+{"id": "r0068", "scenario": "weighted", "path": "/split", "body": {"amount": "348.01", "currency": "USD", "weights": {"cai": "2", "ben": "2", "eli": "3", "ann": "1", "hal": "2", "dee": "3"}}}
+{"id": "r0069", "scenario": "weighted", "path": "/split", "body": {"amount": "434.53", "currency": "USD", "weights": {"hal": "3", "gus": "2", "dee": "1", "fay": "2", "ben": "3"}}}
+{"id": "r0070", "scenario": "random", "path": "/settle", "body": {"balances": {"cai": -12171, "ann": 8740, "fay": -17700, "dee": 21131}}}
+{"id": "r0071", "scenario": "weighted", "path": "/split", "body": {"amount": "48361", "currency": "JPY", "weights": {"ben": "1", "ann": "1"}}}
+{"id": "r0072", "scenario": "equal", "path": "/split", "body": {"amount": "1.622", "currency": "KWD", "weights": {"ann": "1", "eli": "1", "gus": "1", "ben": "1", "fay": "1"}}}
+{"id": "r0073", "scenario": "random", "path": "/settle", "body": {"balances": {"ann": -9480, "ben": -8889, "cai": -6846, "dee": 25215}}}
+{"id": "r0074", "scenario": "paired", "path": "/settle", "body": {"balances": {"gus": 15107, "ann": -15107, "eli": 16533, "ben": -16533, "fay": 11667, "dee": -11667}}}
+{"id": "r0075", "scenario": "expr", "path": "/split", "body": {"amount": "4419", "currency": "JPY", "weights": {"hal": "1", "fay": "2/2"}}}
+{"id": "r0076", "scenario": "random", "path": "/settle", "body": {"balances": {"ann": -13733, "dee": -2899, "gus": 16632}}}
+{"id": "r0077", "scenario": "expr", "path": "/split", "body": {"amount": "46234", "currency": "JPY", "weights": {"hal": "1", "cai": "2/2", "ben": "1"}}}
+{"id": "r0078", "scenario": "random", "path": "/settle", "body": {"balances": {"gus": -14178, "eli": -9439, "dee": 16690, "ben": 18694, "fay": -3893, "cai": -7874}}}
+{"id": "r0079", "scenario": "random", "path": "/settle", "body": {"balances": {"ben": -19314, "cai": 19314}}}
+{"id": "r0080", "scenario": "expr", "path": "/split", "body": {"amount": "43.56", "currency": "USD", "weights": {"eli": "3-2", "gus": "1", "hal": "1", "ben": "1"}}}
+{"id": "r0081", "scenario": "equal", "path": "/split", "body": {"amount": "10427", "currency": "JPY", "weights": {"ben": "1", "hal": "1", "gus": "1"}}}
+{"id": "r0082", "scenario": "paired", "path": "/settle", "body": {"balances": {"gus": 7887, "ann": -7887, "ben": 2728, "fay": -2728}}}
+{"id": "r0083", "scenario": "equal", "path": "/split", "body": {"amount": "79.73", "currency": "USD", "weights": {"gus": "1", "ann": "1", "cai": "1"}}}
+{"id": "r0084", "scenario": "equal", "path": "/split", "body": {"amount": "225.81", "currency": "USD", "weights": {"eli": "1", "hal": "1", "gus": "1"}}}
+{"id": "r0085", "scenario": "paired", "path": "/settle", "body": {"balances": {"ben": 6626, "eli": -6626, "ann": 16732, "dee": -16732, "cai": 6232, "fay": -6232}}}
+{"id": "r0086", "scenario": "refund", "path": "/split", "body": {"amount": "-141.48", "currency": "USD", "weights": {"gus": "1", "fay": "1"}}}
+{"id": "r0087", "scenario": "equal", "path": "/split", "body": {"amount": "10.59", "currency": "USD", "weights": {"ben": "1", "gus": "1", "ann": "1", "hal": "1", "dee": "1"}}}
+{"id": "r0088", "scenario": "weighted", "path": "/split", "body": {"amount": "5.48", "currency": "USD", "weights": {"ann": "2", "dee": "1", "eli": "1", "cai": "1", "fay": "1", "hal": "3"}}}
+{"id": "r0089", "scenario": "b2-excess-decimals", "path": "/split", "body": {"amount": "136.594", "currency": "USD", "weights": {"ann": "1", "gus": "1", "dee": "1", "fay": "1", "ben": "1"}}}
+{"id": "r0090", "scenario": "random", "path": "/settle", "body": {"balances": {"dee": 9205, "hal": -9205}}}
+{"id": "r0091", "scenario": "equal", "path": "/split", "body": {"amount": "213.93", "currency": "USD", "weights": {"dee": "1", "eli": "1", "cai": "1", "ben": "1", "hal": "1", "gus": "1"}}}
+{"id": "r0092", "scenario": "equal", "path": "/split", "body": {"amount": "263.29", "currency": "USD", "weights": {"dee": "1", "fay": "1"}}}
+{"id": "r0093", "scenario": "random", "path": "/settle", "body": {"balances": {"fay": 18516, "ann": -18516}}}
+{"id": "r0094", "scenario": "equal", "path": "/split", "body": {"amount": "429.08", "currency": "USD", "weights": {"ben": "1", "gus": "1", "fay": "1", "hal": "1"}}}
+{"id": "r0095", "scenario": "weighted", "path": "/split", "body": {"amount": "113.30", "currency": "USD", "weights": {"fay": "2", "dee": "2", "eli": "2"}}}
+{"id": "r0096", "scenario": "b2-excess-decimals", "path": "/split", "body": {"amount": "11.355", "currency": "USD", "weights": {"ben": "1", "gus": "1", "cai": "1", "fay": "1"}}}
+{"id": "r0097", "scenario": "random", "path": "/settle", "body": {"balances": {"gus": -7185, "eli": -4346, "ann": 11531}}}
+{"id": "r0098", "scenario": "equal", "path": "/split", "body": {"amount": "488.76", "currency": "USD", "weights": {"ann": "1", "eli": "1", "dee": "1", "gus": "1", "ben": "1"}}}
+{"id": "r0099", "scenario": "random", "path": "/settle", "body": {"balances": {"ann": 4420, "dee": 3024, "ben": -7444}}}
+{"id": "r0100", "scenario": "equal", "path": "/split", "body": {"amount": "27704", "currency": "JPY", "weights": {"ben": "1", "eli": "1", "cai": "1"}}}
+{"id": "r0101", "scenario": "weighted", "path": "/split", "body": {"amount": "213.12", "currency": "USD", "weights": {"ben": "2", "cai": "1", "gus": "2"}}}
+{"id": "r0102", "scenario": "random", "path": "/settle", "body": {"balances": {"eli": 268, "dee": -12564, "fay": 12296}}}
+{"id": "r0103", "scenario": "equal", "path": "/split", "body": {"amount": "406.13", "currency": "USD", "weights": {"cai": "1", "hal": "1", "ann": "1"}}}
+{"id": "r0104", "scenario": "refund", "path": "/split", "body": {"amount": "-65.21", "currency": "USD", "weights": {"fay": "1", "ann": "1", "dee": "1"}}}
+{"id": "r0105", "scenario": "paired", "path": "/settle", "body": {"balances": {"ben": 275, "eli": -275, "dee": 13958, "gus": -13958, "hal": 1150, "ann": -1150}}}
+{"id": "r0106", "scenario": "random", "path": "/settle", "body": {"balances": {"eli": -1918, "cai": -17567, "fay": 11545, "hal": 11807, "dee": -3867}}}
+{"id": "r0107", "scenario": "paired", "path": "/settle", "body": {"balances": {"ann": 5341, "fay": -5341, "eli": 15905, "gus": -15905, "dee": 19468, "cai": -19468}}}
+{"id": "r0108", "scenario": "equal", "path": "/split", "body": {"amount": "10034", "currency": "JPY", "weights": {"eli": "1", "hal": "1", "ben": "1", "cai": "1", "fay": "1", "ann": "1"}}}
+{"id": "r0109", "scenario": "equal", "path": "/split", "body": {"amount": "31258", "currency": "JPY", "weights": {"eli": "1", "fay": "1", "ann": "1"}}}
+{"id": "r0110", "scenario": "random", "path": "/settle", "body": {"balances": {"dee": 5297, "ben": 2103, "gus": 2873, "fay": -8902, "hal": -8796, "cai": 7425}}}
+{"id": "r0111", "scenario": "weighted", "path": "/split", "body": {"amount": "104.49", "currency": "USD", "weights": {"cai": "1", "ann": "1", "fay": "3"}}}
+{"id": "r0112", "scenario": "equal", "path": "/split", "body": {"amount": "36.94", "currency": "USD", "weights": {"hal": "1", "eli": "1"}}}
+{"id": "r0113", "scenario": "equal", "path": "/split", "body": {"amount": "396.17", "currency": "USD", "weights": {"dee": "1", "ben": "1", "cai": "1", "eli": "1"}}}
+{"id": "r0114", "scenario": "b2-excess-decimals", "path": "/split", "body": {"amount": "52.638", "currency": "USD", "weights": {"eli": "1", "hal": "1"}}}
+{"id": "r0115", "scenario": "equal", "path": "/split", "body": {"amount": "82.43", "currency": "USD", "weights": {"eli": "1", "ann": "1", "gus": "1", "hal": "1", "cai": "1"}}}
+{"id": "r0116", "scenario": "equal", "path": "/split", "body": {"amount": "343.62", "currency": "USD", "weights": {"cai": "1", "gus": "1", "dee": "1"}}}
+{"id": "r0117", "scenario": "random", "path": "/settle", "body": {"balances": {"hal": 2146, "gus": 8541, "dee": -4134, "fay": 10637, "ben": -17190}}}
+{"id": "r0118", "scenario": "equal", "path": "/split", "body": {"amount": "190.06", "currency": "USD", "weights": {"ann": "1", "hal": "1", "fay": "1", "cai": "1"}}}
+{"id": "r0119", "scenario": "random", "path": "/settle", "body": {"balances": {"gus": 17694, "ben": 17909, "fay": 11156, "ann": -46759}}}
+{"id": "r0120", "scenario": "weighted", "path": "/split", "body": {"amount": "371.53", "currency": "USD", "weights": {"fay": "1", "dee": "2", "gus": "1", "cai": "2", "ben": "2"}}}
+{"id": "r0121", "scenario": "random", "path": "/settle", "body": {"balances": {"ann": 14088, "cai": -14088}}}
+{"id": "r0122", "scenario": "equal", "path": "/split", "body": {"amount": "236.30", "currency": "USD", "weights": {"dee": "1", "cai": "1", "fay": "1"}}}
+{"id": "r0123", "scenario": "equal", "path": "/split", "body": {"amount": "197.93", "currency": "USD", "weights": {"hal": "1", "dee": "1", "cai": "1", "eli": "1", "ben": "1"}}}
+{"id": "r0124", "scenario": "b8-special", "path": "/split", "body": {"amount": "NaN", "currency": "USD", "weights": {"ann": "1", "hal": "1", "eli": "1", "ben": "1", "fay": "1"}}}
+{"id": "r0125", "scenario": "random", "path": "/settle", "body": {"balances": {"eli": 2804, "cai": -511, "hal": -2293}}}
+{"id": "r0126", "scenario": "random", "path": "/settle", "body": {"balances": {"ben": 4784, "dee": 11623, "gus": -16407}}}
+{"id": "r0127", "scenario": "equal", "path": "/split", "body": {"amount": "419.98", "currency": "USD", "weights": {"ben": "1", "ann": "1", "fay": "1", "hal": "1", "cai": "1"}}}
+{"id": "r0128", "scenario": "random", "path": "/settle", "body": {"balances": {"cai": 14871, "dee": -14871}}}
+{"id": "r0129", "scenario": "equal", "path": "/split", "body": {"amount": "280.26", "currency": "USD", "weights": {"dee": "1", "fay": "1"}}}
+{"id": "r0130", "scenario": "weighted", "path": "/split", "body": {"amount": "26071", "currency": "JPY", "weights": {"dee": "3", "ben": "1", "gus": "1"}}}
+{"id": "r0131", "scenario": "equal", "path": "/split", "body": {"amount": "490.41", "currency": "USD", "weights": {"eli": "1", "cai": "1", "ben": "1", "hal": "1"}}}
+{"id": "r0132", "scenario": "b2-excess-decimals", "path": "/split", "body": {"amount": "48.752", "currency": "USD", "weights": {"fay": "1", "dee": "1", "cai": "1"}}}
+{"id": "r0133", "scenario": "random", "path": "/settle", "body": {"balances": {"gus": -7722, "ann": 8240, "ben": -9180, "hal": -17801, "eli": 6496, "fay": 19967}}}
+{"id": "r0134", "scenario": "random", "path": "/settle", "body": {"balances": {"dee": 8717, "cai": -10283, "eli": -6062, "ben": -4498, "ann": -18446, "fay": 30572}}}
+{"id": "r0135", "scenario": "equal", "path": "/split", "body": {"amount": "404.93", "currency": "USD", "weights": {"eli": "1", "gus": "1", "ann": "1", "fay": "1", "hal": "1"}}}
+{"id": "r0136", "scenario": "equal", "path": "/split", "body": {"amount": "328.47", "currency": "USD", "weights": {"cai": "1", "dee": "1", "ann": "1"}}}
+{"id": "r0137", "scenario": "random", "path": "/settle", "body": {"balances": {"fay": -620, "cai": 5437, "ann": 14477, "dee": 13192, "gus": 2670, "ben": -35156}}}
+{"id": "r0138", "scenario": "equal", "path": "/split", "body": {"amount": "481.12", "currency": "USD", "weights": {"gus": "1", "ann": "1", "dee": "1", "cai": "1", "ben": "1", "hal": "1"}}}
+{"id": "r0139", "scenario": "weighted", "path": "/split", "body": {"amount": "36.48", "currency": "USD", "weights": {"ann": "2", "eli": "2", "cai": "3", "fay": "1"}}}
+{"id": "r0140", "scenario": "refund", "path": "/split", "body": {"amount": "-123.41", "currency": "USD", "weights": {"dee": "1", "fay": "1"}}}
+{"id": "r0141", "scenario": "weighted", "path": "/split", "body": {"amount": "55.82", "currency": "USD", "weights": {"ben": "2", "cai": "1", "eli": "1", "ann": "2"}}}
+{"id": "r0142", "scenario": "random", "path": "/settle", "body": {"balances": {"dee": 19530, "fay": -19530}}}
+{"id": "r0143", "scenario": "refund", "path": "/split", "body": {"amount": "-378.97", "currency": "USD", "weights": {"ann": "1", "hal": "1", "ben": "1", "dee": "1", "gus": "1", "cai": "1"}}}
+{"id": "r0144", "scenario": "equal", "path": "/split", "body": {"amount": "35960", "currency": "JPY", "weights": {"ben": "1", "ann": "1", "hal": "1", "cai": "1"}}}
+{"id": "r0145", "scenario": "equal", "path": "/split", "body": {"amount": "84.38", "currency": "USD", "weights": {"hal": "1", "fay": "1", "dee": "1", "cai": "1", "eli": "1", "ben": "1"}}}
+{"id": "r0146", "scenario": "equal", "path": "/split", "body": {"amount": "4954", "currency": "JPY", "weights": {"ann": "1", "eli": "1", "dee": "1"}}}
+{"id": "r0147", "scenario": "equal", "path": "/split", "body": {"amount": "31.34", "currency": "USD", "weights": {"cai": "1", "eli": "1", "fay": "1"}}}
+{"id": "r0148", "scenario": "equal", "path": "/split", "body": {"amount": "204.537", "currency": "KWD", "weights": {"dee": "1", "cai": "1", "ann": "1", "fay": "1"}}}
+{"id": "r0149", "scenario": "zero-weights", "path": "/split", "body": {"amount": "344.99", "currency": "USD", "weights": {"dee": "0", "ben": "0", "cai": "0", "eli": "0", "fay": "0"}}}
+{"id": "r0150", "scenario": "equal", "path": "/split", "body": {"amount": "330.66", "currency": "USD", "weights": {"ann": "1", "hal": "1", "gus": "1", "dee": "1", "fay": "1", "eli": "1"}}}
+{"id": "r0151", "scenario": "random", "path": "/settle", "body": {"balances": {"hal": 3629, "ann": -1059, "fay": 7654, "ben": 5835, "eli": 19515, "gus": -35574}}}
+{"id": "r0152", "scenario": "random", "path": "/settle", "body": {"balances": {"eli": -8128, "dee": 8128}}}
+{"id": "r0153", "scenario": "b2-excess-decimals", "path": "/split", "body": {"amount": "159.307", "currency": "USD", "weights": {"hal": "1", "gus": "1", "cai": "1", "ben": "1", "dee": "1", "eli": "1"}}}
+{"id": "r0154", "scenario": "equal", "path": "/split", "body": {"amount": "189.70", "currency": "USD", "weights": {"dee": "1", "ann": "1", "fay": "1"}}}
+{"id": "r0155", "scenario": "paired", "path": "/settle", "body": {"balances": {"cai": 10821, "fay": -10821, "ann": 18017, "gus": -18017}}}
+{"id": "r0156", "scenario": "random", "path": "/settle", "body": {"balances": {"gus": -12601, "cai": -18052, "dee": 30653}}}
+{"id": "r0157", "scenario": "equal", "path": "/split", "body": {"amount": "19228", "currency": "JPY", "weights": {"fay": "1", "dee": "1"}}}
+{"id": "r0158", "scenario": "paired", "path": "/settle", "body": {"balances": {"fay": 11782, "ben": -11782, "dee": 8788, "hal": -8788}}}
+{"id": "r0159", "scenario": "equal", "path": "/split", "body": {"amount": "44.55", "currency": "USD", "weights": {"hal": "1", "ann": "1", "dee": "1", "cai": "1", "ben": "1", "fay": "1"}}}
+{"id": "r0160", "scenario": "random", "path": "/settle", "body": {"balances": {"fay": 17308, "ben": -18116, "cai": 335, "ann": 473}}}
+{"id": "r0161", "scenario": "random", "path": "/settle", "body": {"balances": {"hal": 5704, "ann": -7114, "dee": 8648, "ben": -7238}}}
+{"id": "r0162", "scenario": "weighted", "path": "/split", "body": {"amount": "332.85", "currency": "USD", "weights": {"ann": "1", "hal": "3", "eli": "3", "dee": "2", "gus": "3", "ben": "1"}}}
+{"id": "r0163", "scenario": "random", "path": "/settle", "body": {"balances": {"ben": -18408, "eli": -18818, "gus": 5792, "cai": -16759, "fay": -6753, "hal": 54946}}}
+{"id": "r0164", "scenario": "equal", "path": "/split", "body": {"amount": "201.15", "currency": "USD", "weights": {"ann": "1", "eli": "1", "hal": "1"}}}
+{"id": "r0165", "scenario": "random", "path": "/settle", "body": {"balances": {"dee": -6264, "gus": 11440, "cai": -5176}}}
+{"id": "r0166", "scenario": "weighted", "path": "/split", "body": {"amount": "42592", "currency": "JPY", "weights": {"fay": "2", "gus": "3", "ben": "2", "ann": "2"}}}
+{"id": "r0167", "scenario": "random", "path": "/settle", "body": {"balances": {"gus": -19440, "eli": 14807, "ben": -16135, "dee": -6508, "hal": -1373, "ann": 28649}}}
+{"id": "r0168", "scenario": "weighted", "path": "/split", "body": {"amount": "419.37", "currency": "USD", "weights": {"ben": "1", "dee": "3", "hal": "3", "cai": "1", "fay": "3"}}}
+{"id": "r0169", "scenario": "paired", "path": "/settle", "body": {"balances": {"ben": 13458, "fay": -13458, "cai": 2099, "hal": -2099}}}
+{"id": "r0170", "scenario": "equal", "path": "/split", "body": {"amount": "32290", "currency": "JPY", "weights": {"eli": "1", "gus": "1", "ben": "1"}}}
+{"id": "r0171", "scenario": "equal", "path": "/split", "body": {"amount": "395.12", "currency": "USD", "weights": {"eli": "1", "cai": "1", "ann": "1", "gus": "1", "hal": "1", "fay": "1"}}}
+{"id": "r0172", "scenario": "refund", "path": "/split", "body": {"amount": "-476.09", "currency": "USD", "weights": {"dee": "1", "ann": "1", "eli": "1", "hal": "1"}}}
+{"id": "r0173", "scenario": "equal", "path": "/split", "body": {"amount": "105.931", "currency": "KWD", "weights": {"gus": "1", "ann": "1", "dee": "1"}}}
+{"id": "r0174", "scenario": "equal", "path": "/split", "body": {"amount": "432.22", "currency": "USD", "weights": {"eli": "1", "dee": "1"}}}
+{"id": "r0175", "scenario": "random", "path": "/settle", "body": {"balances": {"eli": 17472, "ben": -14884, "fay": -2588}}}
+{"id": "r0176", "scenario": "random", "path": "/settle", "body": {"balances": {"cai": 14074, "fay": -14074}}}
+{"id": "r0177", "scenario": "random", "path": "/settle", "body": {"balances": {"ann": 1909, "fay": -314, "dee": -2153, "hal": 558}}}
+{"id": "r0178", "scenario": "refund", "path": "/split", "body": {"amount": "-425.38", "currency": "USD", "weights": {"gus": "1", "ann": "1", "ben": "1"}}}
+{"id": "r0179", "scenario": "random", "path": "/settle", "body": {"balances": {"cai": -2573, "ben": -8284, "ann": 10857}}}
+{"id": "r0180", "scenario": "random", "path": "/settle", "body": {"balances": {"fay": 5393, "eli": -539, "hal": -6816, "ben": -10862, "gus": -14323, "cai": 27147}}}
+{"id": "r0181", "scenario": "equal", "path": "/split", "body": {"amount": "269.17", "currency": "USD", "weights": {"hal": "1", "cai": "1", "dee": "1"}}}
+{"id": "r0182", "scenario": "random", "path": "/settle", "body": {"balances": {"dee": 15503, "hal": 19752, "ann": -7412, "eli": 14265, "gus": -42108}}}
+{"id": "r0183", "scenario": "random", "path": "/settle", "body": {"balances": {"cai": 6234, "ann": 16749, "hal": -4238, "fay": -10215, "ben": 19002, "gus": -27532}}}
+{"id": "r0184", "scenario": "equal", "path": "/split", "body": {"amount": "51.83", "currency": "USD", "weights": {"hal": "1", "gus": "1", "dee": "1", "fay": "1", "cai": "1", "ann": "1"}}}
+{"id": "r0185", "scenario": "equal", "path": "/split", "body": {"amount": "499.77", "currency": "USD", "weights": {"dee": "1", "ben": "1", "gus": "1", "cai": "1", "fay": "1"}}}
+{"id": "r0186", "scenario": "equal", "path": "/split", "body": {"amount": "248.07", "currency": "USD", "weights": {"fay": "1", "gus": "1", "ann": "1", "eli": "1", "cai": "1", "dee": "1"}}}
+{"id": "r0187", "scenario": "random", "path": "/settle", "body": {"balances": {"ben": 14646, "dee": -18140, "ann": 3494}}}
+{"id": "r0188", "scenario": "random", "path": "/settle", "body": {"balances": {"fay": 13734, "dee": -19905, "cai": -5691, "hal": -12745, "eli": 14144, "gus": 10463}}}
+{"id": "r0189", "scenario": "weighted", "path": "/split", "body": {"amount": "56.45", "currency": "USD", "weights": {"ben": "1", "fay": "3", "eli": "3"}}}
+{"id": "r0190", "scenario": "random", "path": "/settle", "body": {"balances": {"hal": -15447, "eli": -3760, "gus": 8698, "ben": 10509}}}
+{"id": "r0191", "scenario": "equal", "path": "/split", "body": {"amount": "34291", "currency": "JPY", "weights": {"cai": "1", "hal": "1", "ben": "1", "fay": "1"}}}
+{"id": "r0192", "scenario": "weighted", "path": "/split", "body": {"amount": "41165", "currency": "JPY", "weights": {"hal": "2", "fay": "1", "cai": "1", "ben": "2", "eli": "3", "ann": "3"}}}
+{"id": "r0193", "scenario": "equal", "path": "/split", "body": {"amount": "18355", "currency": "JPY", "weights": {"hal": "1", "cai": "1"}}}
+{"id": "r0194", "scenario": "equal", "path": "/split", "body": {"amount": "21786", "currency": "JPY", "weights": {"hal": "1", "dee": "1"}}}
+{"id": "r0195", "scenario": "weighted", "path": "/split", "body": {"amount": "235.88", "currency": "USD", "weights": {"ann": "1", "fay": "3"}}}
+{"id": "r0196", "scenario": "random", "path": "/settle", "body": {"balances": {"cai": -93, "fay": -16611, "ann": 11115, "eli": 5589}}}
+{"id": "r0197", "scenario": "weighted", "path": "/split", "body": {"amount": "19065", "currency": "JPY", "weights": {"fay": "1", "ben": "2"}}}
+{"id": "r0198", "scenario": "b2-excess-decimals", "path": "/split", "body": {"amount": "454.399", "currency": "USD", "weights": {"fay": "1", "hal": "1", "cai": "1", "ann": "1"}}}
+{"id": "r0199", "scenario": "equal", "path": "/split", "body": {"amount": "200.51", "currency": "USD", "weights": {"gus": "1", "cai": "1", "ann": "1", "ben": "1"}}}
+{"id": "r0200", "scenario": "random", "path": "/settle", "body": {"balances": {"fay": 738, "hal": -7225, "cai": 4483, "ann": 2004}}}
+{"id": "r0201", "scenario": "equal", "path": "/split", "body": {"amount": "396.43", "currency": "USD", "weights": {"ben": "1", "ann": "1", "cai": "1", "dee": "1", "fay": "1", "eli": "1"}}}
+{"id": "r0202", "scenario": "random", "path": "/settle", "body": {"balances": {"eli": 15440, "ann": 5380, "dee": -11804, "hal": -2174, "gus": -6842}}}
+{"id": "r0203", "scenario": "equal", "path": "/split", "body": {"amount": "344.585", "currency": "KWD", "weights": {"gus": "1", "hal": "1", "cai": "1", "eli": "1", "fay": "1"}}}
+{"id": "r0204", "scenario": "random", "path": "/settle", "body": {"balances": {"fay": -16921, "eli": 16921}}}
+{"id": "r0205", "scenario": "equal", "path": "/split", "body": {"amount": "378.57", "currency": "USD", "weights": {"ben": "1", "ann": "1", "fay": "1", "gus": "1", "cai": "1", "hal": "1"}}}
+{"id": "r0206", "scenario": "random", "path": "/settle", "body": {"balances": {"cai": -18122, "ben": 19858, "ann": 10953, "hal": -7134, "gus": -4437, "dee": -1118}}}
+{"id": "r0207", "scenario": "paired", "path": "/settle", "body": {"balances": {"ben": 17608, "fay": -17608, "dee": 18822, "hal": -18822}}}
+{"id": "r0208", "scenario": "equal", "path": "/split", "body": {"amount": "338.11", "currency": "USD", "weights": {"ben": "1", "fay": "1", "ann": "1", "hal": "1"}}}
+{"id": "r0209", "scenario": "paired", "path": "/settle", "body": {"balances": {"cai": 3765, "eli": -3765, "fay": 17920, "ann": -17920, "ben": 6795, "gus": -6795}}}
+{"id": "r0210", "scenario": "random", "path": "/settle", "body": {"balances": {"hal": 9711, "fay": -5100, "cai": -13321, "gus": 8710}}}
+{"id": "r0211", "scenario": "paired", "path": "/settle", "body": {"balances": {"fay": 8959, "gus": -8959, "cai": 13819, "hal": -13819, "ben": 6542, "ann": -6542}}}
+{"id": "r0212", "scenario": "equal", "path": "/split", "body": {"amount": "207.98", "currency": "USD", "weights": {"ben": "1", "hal": "1", "fay": "1", "cai": "1", "gus": "1"}}}
+{"id": "r0213", "scenario": "random", "path": "/settle", "body": {"balances": {"cai": 3320, "dee": -3320}}}
+{"id": "r0214", "scenario": "equal", "path": "/split", "body": {"amount": "50.81", "currency": "USD", "weights": {"dee": "1", "ann": "1", "ben": "1", "hal": "1", "fay": "1"}}}
+{"id": "r0215", "scenario": "random", "path": "/settle", "body": {"balances": {"ann": -13778, "dee": -19292, "hal": -10029, "cai": 10468, "eli": 32631}}}
+{"id": "r0216", "scenario": "random", "path": "/settle", "body": {"balances": {"cai": -10843, "eli": -17723, "fay": 16505, "gus": -18069, "dee": 30130}}}
+{"id": "r0217", "scenario": "expr", "path": "/split", "body": {"amount": "21875", "currency": "JPY", "weights": {"ben": "1", "eli": "2/2", "gus": "1"}}}
+{"id": "r0218", "scenario": "weighted", "path": "/split", "body": {"amount": "90.870", "currency": "KWD", "weights": {"fay": "2", "hal": "2", "cai": "2"}}}
+{"id": "r0219", "scenario": "random", "path": "/settle", "body": {"balances": {"eli": 19370, "ann": -15521, "ben": 16639, "cai": -17489, "dee": -2999}}}
+{"id": "r0220", "scenario": "equal", "path": "/split", "body": {"amount": "7491", "currency": "JPY", "weights": {"gus": "1", "fay": "1", "dee": "1", "cai": "1"}}}
+{"id": "r0221", "scenario": "equal", "path": "/split", "body": {"amount": "40764", "currency": "JPY", "weights": {"gus": "1", "ann": "1", "hal": "1", "dee": "1", "cai": "1", "ben": "1"}}}
+{"id": "r0222", "scenario": "expr", "path": "/split", "body": {"amount": "479.59", "currency": "USD", "weights": {"hal": "1", "ann": "2/2"}}}
+{"id": "r0223", "scenario": "equal", "path": "/split", "body": {"amount": "167.558", "currency": "KWD", "weights": {"ann": "1", "eli": "1", "gus": "1", "ben": "1", "dee": "1"}}}
+{"id": "r0224", "scenario": "equal", "path": "/split", "body": {"amount": "33682", "currency": "JPY", "weights": {"ben": "1", "eli": "1", "fay": "1", "ann": "1", "dee": "1"}}}
+{"id": "r0225", "scenario": "equal", "path": "/split", "body": {"amount": "323.31", "currency": "USD", "weights": {"hal": "1", "dee": "1", "eli": "1", "ben": "1", "cai": "1"}}}
+{"id": "r0226", "scenario": "equal", "path": "/split", "body": {"amount": "489.297", "currency": "KWD", "weights": {"fay": "1", "dee": "1", "ben": "1", "cai": "1", "ann": "1"}}}
+{"id": "r0227", "scenario": "random", "path": "/settle", "body": {"balances": {"cai": -10976, "eli": 211, "ben": 5755, "gus": 5010}}}
+{"id": "r0228", "scenario": "equal", "path": "/split", "body": {"amount": "219.21", "currency": "USD", "weights": {"hal": "1", "eli": "1", "ben": "1", "fay": "1", "cai": "1", "dee": "1"}}}
+{"id": "r0229", "scenario": "equal", "path": "/split", "body": {"amount": "446.27", "currency": "USD", "weights": {"hal": "1", "ben": "1"}}}
+{"id": "r0230", "scenario": "equal", "path": "/split", "body": {"amount": "363.37", "currency": "USD", "weights": {"gus": "1", "dee": "1", "cai": "1"}}}
+{"id": "r0231", "scenario": "equal", "path": "/split", "body": {"amount": "451.30", "currency": "USD", "weights": {"gus": "1", "fay": "1", "hal": "1", "ben": "1"}}}
+{"id": "r0232", "scenario": "equal", "path": "/split", "body": {"amount": "474.35", "currency": "USD", "weights": {"ben": "1", "gus": "1", "cai": "1", "dee": "1"}}}
+{"id": "r0233", "scenario": "equal", "path": "/split", "body": {"amount": "144.60", "currency": "USD", "weights": {"gus": "1", "ann": "1", "cai": "1"}}}
+{"id": "r0234", "scenario": "equal", "path": "/split", "body": {"amount": "14336", "currency": "JPY", "weights": {"dee": "1", "cai": "1"}}}
+{"id": "r0235", "scenario": "paired", "path": "/settle", "body": {"balances": {"ben": 4827, "gus": -4827, "hal": 4341, "fay": -4341, "cai": 11492, "eli": -11492}}}
+{"id": "r0236", "scenario": "equal", "path": "/split", "body": {"amount": "406.93", "currency": "USD", "weights": {"ann": "1", "fay": "1", "dee": "1", "cai": "1"}}}
+{"id": "r0237", "scenario": "weighted", "path": "/split", "body": {"amount": "374.702", "currency": "KWD", "weights": {"ann": "2", "dee": "1", "gus": "3", "ben": "1", "cai": "2"}}}
+{"id": "r0238", "scenario": "equal", "path": "/split", "body": {"amount": "134.88", "currency": "USD", "weights": {"dee": "1", "eli": "1"}}}
+{"id": "r0239", "scenario": "equal", "path": "/split", "body": {"amount": "467.50", "currency": "USD", "weights": {"dee": "1", "ann": "1", "eli": "1", "gus": "1"}}}
+{"id": "r0240", "scenario": "equal", "path": "/split", "body": {"amount": "13031", "currency": "JPY", "weights": {"dee": "1", "fay": "1", "eli": "1", "hal": "1"}}}
+{"id": "r0241", "scenario": "random", "path": "/settle", "body": {"balances": {"gus": 2667, "hal": -12265, "dee": 8064, "ann": -4703, "ben": 6237}}}
+{"id": "r0242", "scenario": "equal", "path": "/split", "body": {"amount": "72.64", "currency": "USD", "weights": {"dee": "1", "eli": "1", "ben": "1", "hal": "1"}}}
+{"id": "r0243", "scenario": "weighted", "path": "/split", "body": {"amount": "13.31", "currency": "USD", "weights": {"ben": "3", "dee": "1", "ann": "2", "cai": "1", "fay": "1"}}}
+{"id": "r0244", "scenario": "expr", "path": "/split", "body": {"amount": "233.50", "currency": "USD", "weights": {"ann": "1", "gus": "1", "eli": "1/2*2", "dee": "1"}}}
+{"id": "r0245", "scenario": "random", "path": "/settle", "body": {"balances": {"ann": -16290, "hal": 16290}}}
+{"id": "r0246", "scenario": "random", "path": "/settle", "body": {"balances": {"ben": -9730, "fay": -17622, "ann": 27352}}}
+{"id": "r0247", "scenario": "weighted", "path": "/split", "body": {"amount": "274.70", "currency": "USD", "weights": {"dee": "2", "eli": "3"}}}
+{"id": "r0248", "scenario": "equal", "path": "/split", "body": {"amount": "47325", "currency": "JPY", "weights": {"cai": "1", "ben": "1"}}}
+{"id": "r0249", "scenario": "weighted", "path": "/split", "body": {"amount": "411.50", "currency": "USD", "weights": {"fay": "1", "ben": "1", "hal": "2", "dee": "2", "eli": "1", "ann": "3"}}}
+{"id": "r0250", "scenario": "equal", "path": "/split", "body": {"amount": "451.90", "currency": "USD", "weights": {"ben": "1", "dee": "1", "eli": "1"}}}
+{"id": "r0251", "scenario": "weighted", "path": "/split", "body": {"amount": "25832", "currency": "JPY", "weights": {"gus": "1", "eli": "1", "hal": "2"}}}
+{"id": "r0252", "scenario": "random", "path": "/settle", "body": {"balances": {"fay": 18150, "hal": -13345, "ben": -2724, "gus": 13667, "dee": -15748}}}
+{"id": "r0253", "scenario": "equal", "path": "/split", "body": {"amount": "99.820", "currency": "KWD", "weights": {"hal": "1", "dee": "1", "gus": "1", "ben": "1", "eli": "1", "cai": "1"}}}
+{"id": "r0254", "scenario": "random", "path": "/settle", "body": {"balances": {"gus": 16887, "eli": -7902, "cai": -8985}}}
+{"id": "r0255", "scenario": "weighted", "path": "/split", "body": {"amount": "26217", "currency": "JPY", "weights": {"gus": "3", "ann": "3", "hal": "3", "eli": "3", "dee": "2"}}}
+{"id": "r0256", "scenario": "equal", "path": "/split", "body": {"amount": "48.422", "currency": "KWD", "weights": {"hal": "1", "cai": "1", "gus": "1", "dee": "1", "fay": "1", "ann": "1"}}}
+{"id": "r0257", "scenario": "paired", "path": "/settle", "body": {"balances": {"hal": 13755, "fay": -13755, "gus": 948, "cai": -948, "eli": 15097, "dee": -15097}}}
+{"id": "r0258", "scenario": "random", "path": "/settle", "body": {"balances": {"fay": 11336, "eli": -3717, "gus": -9764, "ben": -19859, "ann": -10616, "dee": 32620}}}
+{"id": "r0259", "scenario": "random", "path": "/settle", "body": {"balances": {"cai": -18465, "hal": 15511, "fay": 2954}}}
+{"id": "r0260", "scenario": "weighted", "path": "/split", "body": {"amount": "7.24", "currency": "USD", "weights": {"fay": "2", "ben": "2", "ann": "2", "gus": "1", "eli": "2", "cai": "2"}}}
+{"id": "r0261", "scenario": "random", "path": "/settle", "body": {"balances": {"gus": 250, "cai": 6809, "fay": -11332, "hal": 7834, "eli": 8349, "dee": -11910}}}
+{"id": "r0262", "scenario": "equal", "path": "/split", "body": {"amount": "4.47", "currency": "USD", "weights": {"fay": "1", "gus": "1", "dee": "1", "eli": "1", "ben": "1", "hal": "1"}}}
+{"id": "r0263", "scenario": "equal", "path": "/split", "body": {"amount": "498.82", "currency": "USD", "weights": {"ann": "1", "gus": "1"}}}
+{"id": "r0264", "scenario": "equal", "path": "/split", "body": {"amount": "153.13", "currency": "USD", "weights": {"fay": "1", "eli": "1", "cai": "1", "hal": "1", "ben": "1", "ann": "1"}}}
+{"id": "r0265", "scenario": "b2-excess-decimals", "path": "/split", "body": {"amount": "96.078", "currency": "USD", "weights": {"ben": "1", "eli": "1", "hal": "1", "ann": "1"}}}
+{"id": "r0266", "scenario": "refund", "path": "/split", "body": {"amount": "-267.85", "currency": "USD", "weights": {"dee": "1", "hal": "1", "gus": "1", "ann": "1", "ben": "1"}}}
+{"id": "r0267", "scenario": "expr", "path": "/split", "body": {"amount": "421.904", "currency": "KWD", "weights": {"ann": "1", "cai": "1", "eli": "1", "hal": "1", "fay": "1/2*2"}}}
+{"id": "r0268", "scenario": "weighted", "path": "/split", "body": {"amount": "24483", "currency": "JPY", "weights": {"gus": "1", "ben": "2", "hal": "3", "ann": "3", "fay": "3", "cai": "1"}}}
+{"id": "r0269", "scenario": "equal", "path": "/split", "body": {"amount": "1663", "currency": "JPY", "weights": {"ann": "1", "dee": "1", "cai": "1", "gus": "1"}}}
+{"id": "r0270", "scenario": "random", "path": "/settle", "body": {"balances": {"hal": 18011, "gus": 18068, "fay": -8084, "dee": -27995}}}
+{"id": "r0271", "scenario": "weighted", "path": "/split", "body": {"amount": "281.83", "currency": "USD", "weights": {"eli": "2", "dee": "3", "ann": "1", "fay": "3"}}}
+{"id": "r0272", "scenario": "random", "path": "/settle", "body": {"balances": {"eli": -3307, "ben": 3307}}}
+{"id": "r0273", "scenario": "equal", "path": "/split", "body": {"amount": "154.858", "currency": "KWD", "weights": {"ben": "1", "gus": "1", "fay": "1"}}}
+{"id": "r0274", "scenario": "equal", "path": "/split", "body": {"amount": "62.800", "currency": "KWD", "weights": {"cai": "1", "gus": "1", "ben": "1", "eli": "1", "fay": "1", "dee": "1"}}}
+{"id": "r0275", "scenario": "weighted", "path": "/split", "body": {"amount": "247.377", "currency": "KWD", "weights": {"hal": "1", "ben": "3", "dee": "1"}}}
+{"id": "r0276", "scenario": "paired", "path": "/settle", "body": {"balances": {"fay": 11702, "cai": -11702, "gus": 10384, "eli": -10384, "dee": 3352, "hal": -3352}}}
+{"id": "r0277", "scenario": "weighted", "path": "/split", "body": {"amount": "428.10", "currency": "USD", "weights": {"eli": "1", "dee": "3", "fay": "2", "cai": "3", "ben": "2"}}}
+{"id": "r0278", "scenario": "expr", "path": "/split", "body": {"amount": "322.45", "currency": "USD", "weights": {"hal": "1", "gus": "1/2*2", "ben": "1", "dee": "1"}}}
+{"id": "r0279", "scenario": "paired", "path": "/settle", "body": {"balances": {"ben": 14357, "eli": -14357, "cai": 8480, "fay": -8480, "ann": 17400, "gus": -17400}}}
+{"id": "r0280", "scenario": "equal", "path": "/split", "body": {"amount": "43870", "currency": "JPY", "weights": {"dee": "1", "cai": "1", "ben": "1", "hal": "1", "ann": "1"}}}
+{"id": "r0281", "scenario": "equal", "path": "/split", "body": {"amount": "45790", "currency": "JPY", "weights": {"ann": "1", "ben": "1", "fay": "1", "dee": "1", "eli": "1"}}}
+{"id": "r0282", "scenario": "equal", "path": "/split", "body": {"amount": "234.17", "currency": "USD", "weights": {"hal": "1", "ann": "1"}}}
+{"id": "r0283", "scenario": "b2-excess-decimals", "path": "/split", "body": {"amount": "334.222", "currency": "USD", "weights": {"fay": "1", "ann": "1", "cai": "1", "eli": "1"}}}
+{"id": "r0284", "scenario": "equal", "path": "/split", "body": {"amount": "315.02", "currency": "USD", "weights": {"cai": "1", "fay": "1", "gus": "1", "hal": "1"}}}
+{"id": "r0285", "scenario": "equal", "path": "/split", "body": {"amount": "124.299", "currency": "KWD", "weights": {"hal": "1", "dee": "1", "fay": "1"}}}
+{"id": "r0286", "scenario": "expr", "path": "/split", "body": {"amount": "422.57", "currency": "USD", "weights": {"cai": "1", "fay": "2/2", "ben": "1", "gus": "1", "dee": "1"}}}
+{"id": "r0287", "scenario": "random", "path": "/settle", "body": {"balances": {"eli": -14988, "cai": 19324, "dee": 17146, "hal": 1359, "ben": -1990, "ann": -20851}}}
+{"id": "r0288", "scenario": "random", "path": "/settle", "body": {"balances": {"ann": 2288, "cai": 957, "hal": -13129, "ben": 9884}}}
+{"id": "r0289", "scenario": "equal", "path": "/split", "body": {"amount": "30.41", "currency": "USD", "weights": {"cai": "1", "hal": "1", "fay": "1"}}}
+{"id": "r0290", "scenario": "random", "path": "/settle", "body": {"balances": {"eli": 16377, "ben": 8604, "cai": -11378, "dee": 16188, "ann": -3743, "hal": -26048}}}
+{"id": "r0291", "scenario": "equal", "path": "/split", "body": {"amount": "40671", "currency": "JPY", "weights": {"gus": "1", "ben": "1", "dee": "1", "fay": "1"}}}
+{"id": "r0292", "scenario": "paired", "path": "/settle", "body": {"balances": {"ann": 6473, "eli": -6473, "cai": 14711, "ben": -14711, "gus": 8739, "hal": -8739}}}
+{"id": "r0293", "scenario": "zero-weights", "path": "/split", "body": {"amount": "163.98", "currency": "USD", "weights": {"ben": "0", "ann": "0", "hal": "0", "cai": "0", "eli": "0", "gus": "0"}}}
+{"id": "r0294", "scenario": "weighted", "path": "/split", "body": {"amount": "169.61", "currency": "USD", "weights": {"eli": "3", "ann": "3", "cai": "2"}}}
+{"id": "r0295", "scenario": "equal", "path": "/split", "body": {"amount": "360.93", "currency": "USD", "weights": {"gus": "1", "eli": "1", "cai": "1", "dee": "1"}}}
+{"id": "r0296", "scenario": "expr", "path": "/split", "body": {"amount": "46915", "currency": "JPY", "weights": {"ben": "2/2", "dee": "1", "gus": "1", "ann": "1", "hal": "1", "fay": "1"}}}
+{"id": "r0297", "scenario": "random", "path": "/settle", "body": {"balances": {"ann": -1496, "hal": 1496}}}
+{"id": "r0298", "scenario": "random", "path": "/settle", "body": {"balances": {"eli": -11433, "ben": 11433}}}
+{"id": "r0299", "scenario": "equal", "path": "/split", "body": {"amount": "40.92", "currency": "USD", "weights": {"hal": "1", "cai": "1"}}}
+{"id": "r0300", "scenario": "b9-injection", "path": "/split", "body": {"amount": "22675", "currency": "JPY", "weights": {"ben": "len(__import__('os').name)", "fay": "1", "ann": "1", "eli": "1", "gus": "1"}}}
+{"id": "r0301", "scenario": "equal", "path": "/split", "body": {"amount": "168.24", "currency": "USD", "weights": {"ben": "1", "gus": "1", "cai": "1", "ann": "1"}}}
+{"id": "r0302", "scenario": "equal", "path": "/split", "body": {"amount": "412.361", "currency": "KWD", "weights": {"eli": "1", "dee": "1", "fay": "1", "ben": "1", "hal": "1", "cai": "1"}}}
+{"id": "r0303", "scenario": "paired", "path": "/settle", "body": {"balances": {"ann": 1442, "ben": -1442, "fay": 707, "cai": -707}}}
+{"id": "r0304", "scenario": "equal", "path": "/split", "body": {"amount": "441.19", "currency": "USD", "weights": {"gus": "1", "eli": "1", "ann": "1"}}}
+{"id": "r0305", "scenario": "paired", "path": "/settle", "body": {"balances": {"eli": 7400, "ann": -7400, "ben": 7901, "fay": -7901}}}
+{"id": "r0306", "scenario": "equal", "path": "/split", "body": {"amount": "467.45", "currency": "USD", "weights": {"gus": "1", "ann": "1", "dee": "1", "hal": "1", "fay": "1", "cai": "1"}}}
+{"id": "r0307", "scenario": "paired", "path": "/settle", "body": {"balances": {"hal": 8388, "cai": -8388, "fay": 18362, "dee": -18362}}}
+{"id": "r0308", "scenario": "equal", "path": "/split", "body": {"amount": "308.65", "currency": "USD", "weights": {"hal": "1", "fay": "1", "eli": "1", "dee": "1"}}}
+{"id": "r0309", "scenario": "weighted", "path": "/split", "body": {"amount": "492.25", "currency": "USD", "weights": {"cai": "2", "dee": "1", "fay": "1"}}}
+{"id": "r0310", "scenario": "random", "path": "/settle", "body": {"balances": {"fay": -16473, "eli": -2438, "cai": 13234, "ben": -1728, "gus": 9112, "hal": -1707}}}
+{"id": "r0311", "scenario": "random", "path": "/settle", "body": {"balances": {"dee": -13388, "ben": 8122, "eli": 5536, "hal": -12749, "ann": 17416, "gus": -4937}}}
+{"id": "r0312", "scenario": "random", "path": "/settle", "body": {"balances": {"gus": -6969, "dee": -1037, "fay": 8006}}}
+{"id": "r0313", "scenario": "random", "path": "/settle", "body": {"balances": {"gus": 16895, "hal": -16895}}}
+{"id": "r0314", "scenario": "equal", "path": "/split", "body": {"amount": "33887", "currency": "JPY", "weights": {"hal": "1", "fay": "1", "ann": "1"}}}
+{"id": "r0315", "scenario": "equal", "path": "/split", "body": {"amount": "118.29", "currency": "USD", "weights": {"cai": "1", "dee": "1", "ann": "1", "gus": "1"}}}
+{"id": "r0316", "scenario": "random", "path": "/settle", "body": {"balances": {"dee": 2364, "ann": 1516, "ben": 7952, "hal": 14136, "fay": -25968}}}
+{"id": "r0317", "scenario": "equal", "path": "/split", "body": {"amount": "132.05", "currency": "USD", "weights": {"gus": "1", "ben": "1", "eli": "1"}}}
+{"id": "r0318", "scenario": "equal", "path": "/split", "body": {"amount": "459.47", "currency": "USD", "weights": {"eli": "1", "ben": "1", "fay": "1", "ann": "1"}}}
+{"id": "r0319", "scenario": "paired", "path": "/settle", "body": {"balances": {"hal": 17827, "ben": -17827, "ann": 10611, "dee": -10611}}}
+{"id": "r0320", "scenario": "equal", "path": "/split", "body": {"amount": "321.86", "currency": "USD", "weights": {"hal": "1", "dee": "1", "eli": "1", "fay": "1", "ann": "1", "ben": "1"}}}
+{"id": "r0321", "scenario": "equal", "path": "/split", "body": {"amount": "496.33", "currency": "USD", "weights": {"gus": "1", "hal": "1", "ann": "1"}}}
+{"id": "r0322", "scenario": "equal", "path": "/split", "body": {"amount": "253.62", "currency": "USD", "weights": {"fay": "1", "cai": "1", "gus": "1"}}}
+{"id": "r0323", "scenario": "random", "path": "/settle", "body": {"balances": {"hal": -7125, "fay": 7125}}}
+{"id": "r0324", "scenario": "paired", "path": "/settle", "body": {"balances": {"ben": 13972, "ann": -13972, "dee": 1994, "fay": -1994}}}
+{"id": "r0325", "scenario": "equal", "path": "/split", "body": {"amount": "225.76", "currency": "USD", "weights": {"gus": "1", "hal": "1"}}}
+{"id": "r0326", "scenario": "random", "path": "/settle", "body": {"balances": {"hal": -11454, "gus": 11454}}}
+{"id": "r0327", "scenario": "equal", "path": "/split", "body": {"amount": "412.49", "currency": "USD", "weights": {"hal": "1", "dee": "1", "gus": "1"}}}
+{"id": "r0328", "scenario": "weighted", "path": "/split", "body": {"amount": "170.02", "currency": "USD", "weights": {"ben": "1", "hal": "2", "dee": "1", "gus": "3", "cai": "1"}}}
+{"id": "r0329", "scenario": "weighted", "path": "/split", "body": {"amount": "201.77", "currency": "USD", "weights": {"fay": "1", "hal": "2", "dee": "2", "eli": "3", "ann": "1"}}}
+{"id": "r0330", "scenario": "equal", "path": "/split", "body": {"amount": "96.035", "currency": "KWD", "weights": {"cai": "1", "eli": "1", "hal": "1", "fay": "1"}}}
+{"id": "r0331", "scenario": "paired", "path": "/settle", "body": {"balances": {"hal": 13952, "dee": -13952, "gus": 6350, "ann": -6350, "ben": 937, "eli": -937}}}
+{"id": "r0332", "scenario": "paired", "path": "/settle", "body": {"balances": {"gus": 4060, "dee": -4060, "ann": 5119, "hal": -5119, "cai": 13772, "ben": -13772}}}
+{"id": "r0333", "scenario": "weighted", "path": "/split", "body": {"amount": "81.84", "currency": "USD", "weights": {"gus": "1", "fay": "2", "cai": "2", "ann": "1", "eli": "1"}}}
+{"id": "r0334", "scenario": "weighted", "path": "/split", "body": {"amount": "172.63", "currency": "USD", "weights": {"dee": "2", "eli": "2", "cai": "1"}}}
+{"id": "r0335", "scenario": "equal", "path": "/split", "body": {"amount": "235.08", "currency": "USD", "weights": {"dee": "1", "cai": "1", "eli": "1"}}}
+{"id": "r0336", "scenario": "paired", "path": "/settle", "body": {"balances": {"ben": 10094, "ann": -10094, "gus": 8262, "dee": -8262, "eli": 11852, "hal": -11852}}}
+{"id": "r0337", "scenario": "equal", "path": "/split", "body": {"amount": "162.30", "currency": "USD", "weights": {"fay": "1", "cai": "1", "hal": "1"}}}
+{"id": "r0338", "scenario": "equal", "path": "/split", "body": {"amount": "287.36", "currency": "USD", "weights": {"eli": "1", "cai": "1", "ben": "1", "hal": "1"}}}
+{"id": "r0339", "scenario": "random", "path": "/settle", "body": {"balances": {"ann": -8075, "hal": -17291, "gus": 25366}}}
+{"id": "r0340", "scenario": "random", "path": "/settle", "body": {"balances": {"fay": -11071, "dee": 11071}}}
+{"id": "r0341", "scenario": "expr", "path": "/split", "body": {"amount": "438.08", "currency": "USD", "weights": {"ann": "1", "ben": "1", "dee": "1", "hal": "3-2", "cai": "1", "gus": "1"}}}
+{"id": "r0342", "scenario": "weighted", "path": "/split", "body": {"amount": "269.65", "currency": "USD", "weights": {"cai": "3", "ben": "1"}}}
+{"id": "r0343", "scenario": "random", "path": "/settle", "body": {"balances": {"gus": 18044, "ben": -3261, "dee": -14783}}}
+{"id": "r0344", "scenario": "equal", "path": "/split", "body": {"amount": "196.66", "currency": "USD", "weights": {"ben": "1", "fay": "1", "ann": "1", "eli": "1", "hal": "1"}}}
+{"id": "r0345", "scenario": "expr", "path": "/split", "body": {"amount": "30.98", "currency": "USD", "weights": {"eli": "1/2*2", "ben": "1", "ann": "1", "fay": "1"}}}
+{"id": "r0346", "scenario": "random", "path": "/settle", "body": {"balances": {"ben": 19148, "cai": 18199, "hal": -6414, "fay": -30933}}}
+{"id": "r0347", "scenario": "expr", "path": "/split", "body": {"amount": "372.05", "currency": "USD", "weights": {"fay": "1", "hal": "1", "ben": "3-2"}}}
+{"id": "r0348", "scenario": "equal", "path": "/split", "body": {"amount": "411.354", "currency": "KWD", "weights": {"cai": "1", "gus": "1", "dee": "1", "ben": "1", "ann": "1"}}}
+{"id": "r0349", "scenario": "random", "path": "/settle", "body": {"balances": {"dee": 7031, "ben": -12939, "hal": -7350, "gus": -3965, "cai": 1404, "ann": 15819}}}
+{"id": "r0350", "scenario": "equal", "path": "/split", "body": {"amount": "17910", "currency": "JPY", "weights": {"ann": "1", "hal": "1", "gus": "1", "ben": "1"}}}
+{"id": "r0351", "scenario": "b2-excess-decimals", "path": "/split", "body": {"amount": "77.458", "currency": "USD", "weights": {"ben": "1", "dee": "1", "fay": "1", "eli": "1"}}}
+{"id": "r0352", "scenario": "refund", "path": "/split", "body": {"amount": "-259.37", "currency": "USD", "weights": {"eli": "1", "fay": "1"}}}
+{"id": "r0353", "scenario": "random", "path": "/settle", "body": {"balances": {"dee": -1045, "gus": 4380, "hal": -3335}}}
+{"id": "r0354", "scenario": "equal", "path": "/split", "body": {"amount": "70.337", "currency": "KWD", "weights": {"dee": "1", "ann": "1", "eli": "1"}}}
+{"id": "r0355", "scenario": "equal", "path": "/split", "body": {"amount": "168.07", "currency": "USD", "weights": {"fay": "1", "ben": "1", "gus": "1", "hal": "1"}}}
+{"id": "r0356", "scenario": "weighted", "path": "/split", "body": {"amount": "325.46", "currency": "USD", "weights": {"ben": "3", "gus": "2", "eli": "2"}}}
+{"id": "r0357", "scenario": "weighted", "path": "/split", "body": {"amount": "263.38", "currency": "USD", "weights": {"fay": "3", "dee": "2", "ben": "1", "ann": "3", "eli": "3"}}}
+{"id": "r0358", "scenario": "equal", "path": "/split", "body": {"amount": "296.88", "currency": "USD", "weights": {"gus": "1", "ann": "1", "cai": "1", "hal": "1"}}}
+{"id": "r0359", "scenario": "paired", "path": "/settle", "body": {"balances": {"ann": 11089, "hal": -11089, "gus": 11326, "eli": -11326, "ben": 12963, "dee": -12963}}}
+{"id": "r0360", "scenario": "weighted", "path": "/split", "body": {"amount": "264.23", "currency": "USD", "weights": {"dee": "2", "ann": "3", "eli": "3", "cai": "2", "fay": "2"}}}
+{"id": "r0361", "scenario": "random", "path": "/settle", "body": {"balances": {"dee": -17064, "ben": -17337, "eli": -11472, "cai": 45873}}}
+{"id": "r0362", "scenario": "equal", "path": "/split", "body": {"amount": "199.18", "currency": "USD", "weights": {"cai": "1", "ann": "1", "dee": "1", "gus": "1", "eli": "1", "ben": "1"}}}
+{"id": "r0363", "scenario": "weighted", "path": "/split", "body": {"amount": "268.46", "currency": "USD", "weights": {"eli": "3", "gus": "2", "dee": "3", "cai": "1", "hal": "2", "ben": "1"}}}
+{"id": "r0364", "scenario": "equal", "path": "/split", "body": {"amount": "454.97", "currency": "USD", "weights": {"ann": "1", "hal": "1", "cai": "1", "fay": "1", "ben": "1", "dee": "1"}}}
+{"id": "r0365", "scenario": "paired", "path": "/settle", "body": {"balances": {"ann": 12304, "gus": -12304, "fay": 6281, "cai": -6281, "hal": 17090, "eli": -17090}}}
+{"id": "r0366", "scenario": "equal", "path": "/split", "body": {"amount": "115.88", "currency": "USD", "weights": {"dee": "1", "ben": "1", "fay": "1"}}}
+{"id": "r0367", "scenario": "paired", "path": "/settle", "body": {"balances": {"cai": 10873, "gus": -10873, "dee": 17674, "eli": -17674}}}
+{"id": "r0368", "scenario": "paired", "path": "/settle", "body": {"balances": {"gus": 1795, "cai": -1795, "dee": 13679, "hal": -13679, "ann": 4517, "eli": -4517}}}
+{"id": "r0369", "scenario": "random", "path": "/settle", "body": {"balances": {"eli": -10071, "ben": -3482, "fay": -12584, "dee": 17047, "hal": -11203, "cai": 20293}}}
+{"id": "r0370", "scenario": "equal", "path": "/split", "body": {"amount": "41.11", "currency": "USD", "weights": {"ben": "1", "gus": "1"}}}
+{"id": "r0371", "scenario": "weighted", "path": "/split", "body": {"amount": "383.46", "currency": "USD", "weights": {"gus": "1", "ben": "2", "dee": "3", "hal": "1"}}}
+{"id": "r0372", "scenario": "random", "path": "/settle", "body": {"balances": {"fay": 13349, "ann": -17249, "dee": -4200, "ben": 3781, "hal": 4319}}}
+{"id": "r0373", "scenario": "equal", "path": "/split", "body": {"amount": "322.57", "currency": "USD", "weights": {"dee": "1", "gus": "1", "ann": "1", "hal": "1"}}}
+{"id": "r0374", "scenario": "equal", "path": "/split", "body": {"amount": "116.77", "currency": "USD", "weights": {"gus": "1", "eli": "1", "ben": "1"}}}
+{"id": "r0375", "scenario": "equal", "path": "/split", "body": {"amount": "48619", "currency": "JPY", "weights": {"hal": "1", "fay": "1", "eli": "1", "cai": "1", "ann": "1", "dee": "1"}}}
+{"id": "r0376", "scenario": "weighted", "path": "/split", "body": {"amount": "44169", "currency": "JPY", "weights": {"cai": "1", "eli": "2", "fay": "1"}}}
+{"id": "r0377", "scenario": "equal", "path": "/split", "body": {"amount": "255.91", "currency": "USD", "weights": {"cai": "1", "eli": "1", "fay": "1"}}}
+{"id": "r0378", "scenario": "equal", "path": "/split", "body": {"amount": "132.84", "currency": "USD", "weights": {"eli": "1", "gus": "1"}}}
+{"id": "r0379", "scenario": "random", "path": "/settle", "body": {"balances": {"cai": -18105, "eli": 18105}}}
+{"id": "r0380", "scenario": "paired", "path": "/settle", "body": {"balances": {"fay": 17120, "ann": -17120, "gus": 17491, "dee": -17491}}}
+{"id": "r0381", "scenario": "equal", "path": "/split", "body": {"amount": "287.59", "currency": "USD", "weights": {"eli": "1", "ann": "1", "hal": "1"}}}
+{"id": "r0382", "scenario": "random", "path": "/settle", "body": {"balances": {"gus": 2790, "cai": 5920, "ann": -8710}}}
+{"id": "r0383", "scenario": "weighted", "path": "/split", "body": {"amount": "189.17", "currency": "USD", "weights": {"eli": "2", "hal": "3", "dee": "1", "ben": "3", "fay": "3", "ann": "1"}}}
+{"id": "r0384", "scenario": "equal", "path": "/split", "body": {"amount": "76.10", "currency": "USD", "weights": {"ben": "1", "fay": "1"}}}
+{"id": "r0385", "scenario": "equal", "path": "/split", "body": {"amount": "397.66", "currency": "USD", "weights": {"gus": "1", "fay": "1", "dee": "1", "eli": "1"}}}
+{"id": "r0386", "scenario": "weighted", "path": "/split", "body": {"amount": "12419", "currency": "JPY", "weights": {"eli": "3", "ben": "1", "dee": "1", "hal": "2"}}}
+{"id": "r0387", "scenario": "random", "path": "/settle", "body": {"balances": {"hal": -12826, "gus": -7152, "dee": 19978}}}
+{"id": "r0388", "scenario": "random", "path": "/settle", "body": {"balances": {"dee": -17260, "ann": 9274, "eli": 11500, "fay": -642, "hal": -2872}}}
+{"id": "r0389", "scenario": "equal", "path": "/split", "body": {"amount": "269.64", "currency": "USD", "weights": {"fay": "1", "ben": "1", "ann": "1", "dee": "1", "gus": "1", "eli": "1"}}}
+{"id": "r0390", "scenario": "equal", "path": "/split", "body": {"amount": "435.85", "currency": "USD", "weights": {"ben": "1", "dee": "1", "ann": "1", "gus": "1", "eli": "1"}}}
+{"id": "r0391", "scenario": "weighted", "path": "/split", "body": {"amount": "136.69", "currency": "USD", "weights": {"fay": "1", "ann": "2", "eli": "2", "gus": "1"}}}
+{"id": "r0392", "scenario": "random", "path": "/settle", "body": {"balances": {"hal": 14604, "ann": -14604}}}
+{"id": "r0393", "scenario": "refund", "path": "/split", "body": {"amount": "-19421", "currency": "JPY", "weights": {"ann": "1", "cai": "1"}}}
+{"id": "r0394", "scenario": "random", "path": "/settle", "body": {"balances": {"cai": 1894, "fay": 18521, "dee": -20415}}}
+{"id": "r0395", "scenario": "equal", "path": "/split", "body": {"amount": "46.49", "currency": "USD", "weights": {"ben": "1", "fay": "1", "ann": "1", "gus": "1", "hal": "1", "cai": "1"}}}
+{"id": "r0396", "scenario": "b2-excess-decimals", "path": "/split", "body": {"amount": "144.342", "currency": "USD", "weights": {"ben": "1", "hal": "1"}}}
+{"id": "r0397", "scenario": "random", "path": "/settle", "body": {"balances": {"hal": -12429, "cai": 19602, "fay": -11245, "eli": -9302, "ben": -5174, "ann": 18548}}}
+{"id": "r0398", "scenario": "random", "path": "/settle", "body": {"balances": {"eli": 4960, "ben": -14500, "gus": 3197, "hal": 17604, "fay": -11261}}}
+{"id": "r0399", "scenario": "refund", "path": "/split", "body": {"amount": "-375.66", "currency": "USD", "weights": {"ben": "1", "fay": "1", "gus": "1", "dee": "1", "eli": "1"}}}
+{"id": "r0400", "scenario": "equal", "path": "/split", "body": {"amount": "110.04", "currency": "USD", "weights": {"dee": "1", "eli": "1"}}}
+{"id": "r0401", "scenario": "weighted", "path": "/split", "body": {"amount": "32.79", "currency": "USD", "weights": {"ben": "1", "gus": "2", "cai": "3"}}}
+{"id": "r0402", "scenario": "weighted", "path": "/split", "body": {"amount": "42.78", "currency": "USD", "weights": {"ann": "3", "cai": "1", "fay": "2", "hal": "2", "gus": "2"}}}
+{"id": "r0403", "scenario": "weighted", "path": "/split", "body": {"amount": "18744", "currency": "JPY", "weights": {"fay": "1", "eli": "1"}}}
+{"id": "r0404", "scenario": "equal", "path": "/split", "body": {"amount": "25429", "currency": "JPY", "weights": {"fay": "1", "dee": "1", "cai": "1", "hal": "1", "ann": "1", "gus": "1"}}}
+{"id": "r0405", "scenario": "equal", "path": "/split", "body": {"amount": "107.75", "currency": "USD", "weights": {"ann": "1", "fay": "1", "ben": "1"}}}
+{"id": "r0406", "scenario": "b8-special", "path": "/split", "body": {"amount": "NaN", "currency": "JPY", "weights": {"fay": "1", "dee": "1", "cai": "1", "ann": "1", "ben": "1", "gus": "1"}}}
+{"id": "r0407", "scenario": "equal", "path": "/split", "body": {"amount": "30430", "currency": "JPY", "weights": {"eli": "1", "cai": "1"}}}
+{"id": "r0408", "scenario": "weighted", "path": "/split", "body": {"amount": "27910", "currency": "JPY", "weights": {"ann": "3", "dee": "2", "gus": "1", "eli": "2"}}}
+{"id": "r0409", "scenario": "paired", "path": "/settle", "body": {"balances": {"fay": 12712, "ben": -12712, "cai": 14306, "hal": -14306}}}
+{"id": "r0410", "scenario": "equal", "path": "/split", "body": {"amount": "17.67", "currency": "USD", "weights": {"fay": "1", "gus": "1", "ann": "1", "ben": "1", "cai": "1", "dee": "1"}}}
+{"id": "r0411", "scenario": "random", "path": "/settle", "body": {"balances": {"hal": -4788, "eli": 13788, "gus": -9000}}}
+{"id": "r0412", "scenario": "random", "path": "/settle", "body": {"balances": {"cai": -3510, "eli": 10200, "fay": 5061, "hal": -11751}}}
+{"id": "r0413", "scenario": "random", "path": "/settle", "body": {"balances": {"eli": -9265, "fay": 9265}}}
+{"id": "r0414", "scenario": "paired", "path": "/settle", "body": {"balances": {"ann": 16868, "eli": -16868, "ben": 6402, "fay": -6402}}}
+{"id": "r0415", "scenario": "random", "path": "/settle", "body": {"balances": {"gus": 14296, "cai": 9820, "hal": 12039, "fay": 548, "eli": -16171, "dee": -20532}}}
+{"id": "r0416", "scenario": "weighted", "path": "/split", "body": {"amount": "139.95", "currency": "USD", "weights": {"ann": "3", "hal": "1", "eli": "2", "fay": "2", "ben": "2"}}}
+{"id": "r0417", "scenario": "equal", "path": "/split", "body": {"amount": "53", "currency": "JPY", "weights": {"ann": "1", "gus": "1"}}}
+{"id": "r0418", "scenario": "random", "path": "/settle", "body": {"balances": {"cai": 1656, "hal": -13169, "ben": -4166, "fay": 15679}}}
+{"id": "r0419", "scenario": "equal", "path": "/split", "body": {"amount": "208.68", "currency": "USD", "weights": {"cai": "1", "eli": "1", "fay": "1", "ann": "1"}}}
+{"id": "r0420", "scenario": "equal", "path": "/split", "body": {"amount": "28005", "currency": "JPY", "weights": {"hal": "1", "cai": "1", "ben": "1"}}}
+{"id": "r0421", "scenario": "paired", "path": "/settle", "body": {"balances": {"ben": 7017, "dee": -7017, "eli": 18146, "cai": -18146, "fay": 19109, "gus": -19109}}}
+{"id": "r0422", "scenario": "weighted", "path": "/split", "body": {"amount": "18748", "currency": "JPY", "weights": {"fay": "3", "cai": "1", "ann": "1", "dee": "3"}}}
+{"id": "r0423", "scenario": "weighted", "path": "/split", "body": {"amount": "394.90", "currency": "USD", "weights": {"ann": "1", "eli": "1", "gus": "2"}}}
+{"id": "r0424", "scenario": "equal", "path": "/split", "body": {"amount": "184.35", "currency": "USD", "weights": {"fay": "1", "cai": "1", "gus": "1", "ben": "1", "ann": "1"}}}
+{"id": "r0425", "scenario": "equal", "path": "/split", "body": {"amount": "404.55", "currency": "USD", "weights": {"dee": "1", "fay": "1", "ben": "1", "hal": "1"}}}
+{"id": "r0426", "scenario": "b8-special", "path": "/split", "body": {"amount": "NaN", "currency": "JPY", "weights": {"hal": "1", "dee": "1"}}}
+{"id": "r0427", "scenario": "random", "path": "/settle", "body": {"balances": {"gus": 8581, "fay": -5275, "ann": -3306}}}
+{"id": "r0428", "scenario": "random", "path": "/settle", "body": {"balances": {"fay": -14708, "cai": 19387, "gus": -4445, "ann": -17768, "dee": 2380, "hal": 15154}}}
+{"id": "r0429", "scenario": "expr", "path": "/split", "body": {"amount": "339.44", "currency": "USD", "weights": {"eli": "1", "dee": "1", "ann": "3-2"}}}
+{"id": "r0430", "scenario": "expr", "path": "/split", "body": {"amount": "40789", "currency": "JPY", "weights": {"cai": "1/2*2", "eli": "1"}}}
+{"id": "r0431", "scenario": "random", "path": "/settle", "body": {"balances": {"ann": 4660, "dee": -4660}}}
+{"id": "r0432", "scenario": "equal", "path": "/split", "body": {"amount": "12.33", "currency": "USD", "weights": {"eli": "1", "fay": "1"}}}
+{"id": "r0433", "scenario": "weighted", "path": "/split", "body": {"amount": "99.63", "currency": "USD", "weights": {"hal": "2", "cai": "1", "ben": "1", "fay": "1"}}}
+{"id": "r0434", "scenario": "random", "path": "/settle", "body": {"balances": {"ann": 3642, "dee": -5487, "ben": 11610, "eli": -9765}}}
+{"id": "r0435", "scenario": "random", "path": "/settle", "body": {"balances": {"hal": 11777, "fay": 8654, "gus": 11425, "ben": -31856}}}
+{"id": "r0436", "scenario": "b2-excess-decimals", "path": "/split", "body": {"amount": "4.402", "currency": "USD", "weights": {"fay": "1", "ann": "1"}}}
+{"id": "r0437", "scenario": "equal", "path": "/split", "body": {"amount": "29.34", "currency": "USD", "weights": {"hal": "1", "ann": "1", "fay": "1", "gus": "1"}}}
+{"id": "r0438", "scenario": "equal", "path": "/split", "body": {"amount": "34115", "currency": "JPY", "weights": {"eli": "1", "dee": "1", "ben": "1", "fay": "1", "gus": "1", "hal": "1"}}}
+{"id": "r0439", "scenario": "zero-weights", "path": "/split", "body": {"amount": "69.68", "currency": "USD", "weights": {"ann": "0", "fay": "0", "cai": "0", "dee": "0"}}}
+{"id": "r0440", "scenario": "random", "path": "/settle", "body": {"balances": {"cai": -1758, "eli": 1758}}}
+{"id": "r0441", "scenario": "random", "path": "/settle", "body": {"balances": {"ben": -3836, "dee": -18821, "hal": -5317, "cai": -2836, "gus": -1274, "eli": 32084}}}
+{"id": "r0442", "scenario": "random", "path": "/settle", "body": {"balances": {"gus": -4677, "cai": 4677}}}
+{"id": "r0443", "scenario": "equal", "path": "/split", "body": {"amount": "62.30", "currency": "USD", "weights": {"fay": "1", "hal": "1", "dee": "1", "cai": "1"}}}
+{"id": "r0444", "scenario": "random", "path": "/settle", "body": {"balances": {"ann": -7938, "ben": -1415, "hal": 13557, "eli": 3013, "dee": -11254, "cai": 4037}}}
+{"id": "r0445", "scenario": "paired", "path": "/settle", "body": {"balances": {"hal": 12018, "cai": -12018, "eli": 6855, "ben": -6855, "gus": 8441, "ann": -8441}}}
+{"id": "r0446", "scenario": "equal", "path": "/split", "body": {"amount": "126.03", "currency": "USD", "weights": {"fay": "1", "eli": "1", "ann": "1", "cai": "1", "hal": "1"}}}
+{"id": "r0447", "scenario": "equal", "path": "/split", "body": {"amount": "204.28", "currency": "USD", "weights": {"fay": "1", "ann": "1", "hal": "1"}}}
+{"id": "r0448", "scenario": "random", "path": "/settle", "body": {"balances": {"fay": 4917, "gus": 778, "hal": -8883, "ann": -16555, "dee": 15397, "ben": 4346}}}
+{"id": "r0449", "scenario": "random", "path": "/settle", "body": {"balances": {"gus": -3263, "ben": 3263}}}
+{"id": "r0450", "scenario": "b8-special", "path": "/split", "body": {"amount": "sNaN", "currency": "USD", "weights": {"dee": "1", "hal": "1", "eli": "1", "ann": "1"}}}
+{"id": "r0451", "scenario": "expr", "path": "/split", "body": {"amount": "306.83", "currency": "USD", "weights": {"eli": "1/2*2", "cai": "1", "dee": "1", "gus": "1", "ben": "1", "fay": "1"}}}
+{"id": "r0452", "scenario": "random", "path": "/settle", "body": {"balances": {"gus": -9945, "dee": -3265, "ben": 13210}}}
+{"id": "r0453", "scenario": "weighted", "path": "/split", "body": {"amount": "477.61", "currency": "USD", "weights": {"ann": "1", "dee": "3", "eli": "3", "gus": "1", "fay": "3", "ben": "2"}}}
+{"id": "r0454", "scenario": "equal", "path": "/split", "body": {"amount": "8827", "currency": "JPY", "weights": {"fay": "1", "ben": "1", "dee": "1", "hal": "1", "eli": "1", "cai": "1"}}}
+{"id": "r0455", "scenario": "paired", "path": "/settle", "body": {"balances": {"cai": 8199, "eli": -8199, "ben": 11255, "fay": -11255}}}
+{"id": "r0456", "scenario": "weighted", "path": "/split", "body": {"amount": "435.21", "currency": "USD", "weights": {"cai": "2", "ann": "1", "eli": "3", "fay": "3", "ben": "2"}}}
+{"id": "r0457", "scenario": "paired", "path": "/settle", "body": {"balances": {"gus": 241, "ann": -241, "ben": 15086, "dee": -15086, "eli": 3280, "hal": -3280}}}
+{"id": "r0458", "scenario": "refund", "path": "/split", "body": {"amount": "-116.98", "currency": "USD", "weights": {"fay": "1", "ann": "1", "hal": "1", "ben": "1"}}}
+{"id": "r0459", "scenario": "weighted", "path": "/split", "body": {"amount": "33036", "currency": "JPY", "weights": {"ben": "1", "gus": "3", "cai": "1"}}}
+{"id": "r0460", "scenario": "weighted", "path": "/split", "body": {"amount": "6510", "currency": "JPY", "weights": {"fay": "1", "ben": "2"}}}
+{"id": "r0461", "scenario": "equal", "path": "/split", "body": {"amount": "231.75", "currency": "USD", "weights": {"ann": "1", "hal": "1", "dee": "1", "fay": "1"}}}
+{"id": "r0462", "scenario": "equal", "path": "/split", "body": {"amount": "19642", "currency": "JPY", "weights": {"ann": "1", "ben": "1", "cai": "1"}}}
+{"id": "r0463", "scenario": "equal", "path": "/split", "body": {"amount": "402.61", "currency": "USD", "weights": {"fay": "1", "cai": "1", "hal": "1", "dee": "1", "ben": "1", "eli": "1"}}}
+{"id": "r0464", "scenario": "equal", "path": "/split", "body": {"amount": "415.175", "currency": "KWD", "weights": {"gus": "1", "hal": "1", "dee": "1"}}}
+{"id": "r0465", "scenario": "random", "path": "/settle", "body": {"balances": {"dee": 8855, "ann": -1004, "fay": 11839, "cai": -6478, "eli": -13212}}}
+{"id": "r0466", "scenario": "refund", "path": "/split", "body": {"amount": "-258.23", "currency": "USD", "weights": {"fay": "1", "eli": "1"}}}
+{"id": "r0467", "scenario": "equal", "path": "/split", "body": {"amount": "100.92", "currency": "USD", "weights": {"ann": "1", "dee": "1", "gus": "1", "hal": "1"}}}
+{"id": "r0468", "scenario": "weighted", "path": "/split", "body": {"amount": "296.55", "currency": "USD", "weights": {"ben": "2", "ann": "2", "gus": "2", "cai": "1", "hal": "2"}}}
+{"id": "r0469", "scenario": "refund", "path": "/split", "body": {"amount": "-83.427", "currency": "KWD", "weights": {"dee": "1", "gus": "1", "hal": "1", "ann": "1"}}}
+{"id": "r0470", "scenario": "random", "path": "/settle", "body": {"balances": {"cai": -6529, "hal": -10268, "eli": 15613, "gus": -15419, "dee": -13661, "fay": 30264}}}
+{"id": "r0471", "scenario": "equal", "path": "/split", "body": {"amount": "62.26", "currency": "USD", "weights": {"eli": "1", "ann": "1", "gus": "1", "fay": "1"}}}
+{"id": "r0472", "scenario": "weighted", "path": "/split", "body": {"amount": "115.122", "currency": "KWD", "weights": {"ann": "1", "gus": "2", "hal": "2"}}}
+{"id": "r0473", "scenario": "random", "path": "/settle", "body": {"balances": {"ben": 16824, "fay": -11893, "ann": 13648, "gus": 8696, "hal": 18786, "dee": -46061}}}
+{"id": "r0474", "scenario": "paired", "path": "/settle", "body": {"balances": {"ben": 13550, "gus": -13550, "ann": 16551, "cai": -16551, "eli": 12372, "dee": -12372}}}
+{"id": "r0475", "scenario": "random", "path": "/settle", "body": {"balances": {"dee": 18175, "eli": -5716, "ann": -12459}}}
+{"id": "r0476", "scenario": "random", "path": "/settle", "body": {"balances": {"fay": 523, "ann": -523}}}
+{"id": "r0477", "scenario": "zero-weights", "path": "/split", "body": {"amount": "247.67", "currency": "USD", "weights": {"cai": "0", "ben": "0", "eli": "0", "dee": "0", "ann": "0", "gus": "0"}}}
+{"id": "r0478", "scenario": "expr", "path": "/split", "body": {"amount": "37060", "currency": "JPY", "weights": {"hal": "1", "fay": "2/2", "cai": "1", "gus": "1"}}}
+{"id": "r0479", "scenario": "equal", "path": "/split", "body": {"amount": "24532", "currency": "JPY", "weights": {"ann": "1", "ben": "1", "eli": "1", "gus": "1", "dee": "1", "hal": "1"}}}
+{"id": "r0480", "scenario": "equal", "path": "/split", "body": {"amount": "245.42", "currency": "USD", "weights": {"cai": "1", "gus": "1", "ben": "1", "hal": "1"}}}
+{"id": "r0481", "scenario": "random", "path": "/settle", "body": {"balances": {"eli": 5274, "ben": 5994, "dee": -11268}}}
+{"id": "r0482", "scenario": "random", "path": "/settle", "body": {"balances": {"gus": -15922, "dee": -4881, "fay": 20803}}}
+{"id": "r0483", "scenario": "equal", "path": "/split", "body": {"amount": "100.55", "currency": "USD", "weights": {"eli": "1", "fay": "1", "hal": "1", "gus": "1"}}}
+{"id": "r0484", "scenario": "equal", "path": "/split", "body": {"amount": "102.04", "currency": "USD", "weights": {"ann": "1", "dee": "1", "gus": "1"}}}
+{"id": "r0485", "scenario": "equal", "path": "/split", "body": {"amount": "373.221", "currency": "KWD", "weights": {"gus": "1", "hal": "1", "dee": "1", "fay": "1", "ann": "1", "ben": "1"}}}
+{"id": "r0486", "scenario": "weighted", "path": "/split", "body": {"amount": "264.33", "currency": "USD", "weights": {"fay": "1", "gus": "1"}}}
+{"id": "r0487", "scenario": "random", "path": "/settle", "body": {"balances": {"eli": 3892, "dee": -17938, "fay": 16411, "cai": -19298, "hal": 11998, "ben": 4935}}}
+{"id": "r0488", "scenario": "random", "path": "/settle", "body": {"balances": {"eli": 5171, "fay": -13301, "ben": 8130}}}
+{"id": "r0489", "scenario": "paired", "path": "/settle", "body": {"balances": {"fay": 2505, "cai": -2505, "dee": 706, "eli": -706}}}
+{"id": "r0490", "scenario": "random", "path": "/settle", "body": {"balances": {"dee": 17280, "cai": 147, "hal": 7716, "ann": -14083, "fay": -11060}}}
+{"id": "r0491", "scenario": "weighted", "path": "/split", "body": {"amount": "273.44", "currency": "USD", "weights": {"eli": "1", "dee": "3"}}}
+{"id": "r0492", "scenario": "weighted", "path": "/split", "body": {"amount": "9627", "currency": "JPY", "weights": {"cai": "1", "gus": "3", "hal": "3", "ben": "2", "eli": "1"}}}
+{"id": "r0493", "scenario": "b8-special", "path": "/split", "body": {"amount": "Infinity", "currency": "USD", "weights": {"fay": "1", "dee": "1", "cai": "1", "eli": "1", "gus": "1", "ann": "1"}}}
+{"id": "r0494", "scenario": "random", "path": "/settle", "body": {"balances": {"ben": 8416, "fay": 16515, "eli": 17622, "hal": -42553}}}
+{"id": "r0495", "scenario": "expr", "path": "/split", "body": {"amount": "331.93", "currency": "USD", "weights": {"ann": "1", "ben": "3-2", "dee": "1", "eli": "1", "fay": "1"}}}
+{"id": "r0496", "scenario": "weighted", "path": "/split", "body": {"amount": "493.10", "currency": "USD", "weights": {"ben": "3", "ann": "3", "gus": "1", "dee": "3"}}}
+{"id": "r0497", "scenario": "refund", "path": "/split", "body": {"amount": "-225.76", "currency": "USD", "weights": {"fay": "1", "dee": "1", "cai": "1"}}}
+{"id": "r0498", "scenario": "equal", "path": "/split", "body": {"amount": "375.075", "currency": "KWD", "weights": {"dee": "1", "eli": "1"}}}
+{"id": "r0499", "scenario": "equal", "path": "/split", "body": {"amount": "10.42", "currency": "USD", "weights": {"fay": "1", "ben": "1", "eli": "1"}}}
+{"id": "r0500", "scenario": "equal", "path": "/split", "body": {"amount": "378.48", "currency": "USD", "weights": {"gus": "1", "eli": "1"}}}
+{"id": "r0501", "scenario": "weighted", "path": "/split", "body": {"amount": "467.59", "currency": "USD", "weights": {"hal": "3", "gus": "3", "dee": "1", "eli": "2", "ben": "1"}}}
+{"id": "r0502", "scenario": "weighted", "path": "/split", "body": {"amount": "212.80", "currency": "USD", "weights": {"ben": "3", "eli": "2", "cai": "1", "fay": "2", "ann": "3", "hal": "1"}}}
+{"id": "r0503", "scenario": "random", "path": "/settle", "body": {"balances": {"ann": -7018, "eli": 7018}}}
+{"id": "r0504", "scenario": "random", "path": "/settle", "body": {"balances": {"eli": 1960, "ben": -17452, "dee": 15492}}}
+{"id": "r0505", "scenario": "equal", "path": "/split", "body": {"amount": "33308", "currency": "JPY", "weights": {"dee": "1", "cai": "1", "hal": "1"}}}
+{"id": "r0506", "scenario": "paired", "path": "/settle", "body": {"balances": {"gus": 5492, "ann": -5492, "fay": 1343, "hal": -1343}}}
+{"id": "r0507", "scenario": "weighted", "path": "/split", "body": {"amount": "225.31", "currency": "USD", "weights": {"fay": "1", "gus": "1"}}}
+{"id": "r0508", "scenario": "equal", "path": "/split", "body": {"amount": "3.43", "currency": "USD", "weights": {"fay": "1", "ann": "1"}}}
+{"id": "r0509", "scenario": "paired", "path": "/settle", "body": {"balances": {"dee": 11269, "eli": -11269, "fay": 621, "gus": -621}}}
+{"id": "r0510", "scenario": "random", "path": "/settle", "body": {"balances": {"eli": 4676, "dee": -4676}}}
+{"id": "r0511", "scenario": "paired", "path": "/settle", "body": {"balances": {"ben": 5856, "hal": -5856, "dee": 31, "ann": -31, "eli": 15415, "fay": -15415}}}
+{"id": "r0512", "scenario": "paired", "path": "/settle", "body": {"balances": {"gus": 19279, "hal": -19279, "cai": 856, "fay": -856}}}
+{"id": "r0513", "scenario": "b2-excess-decimals", "path": "/split", "body": {"amount": "77.644", "currency": "USD", "weights": {"ben": "1", "ann": "1"}}}
+{"id": "r0514", "scenario": "equal", "path": "/split", "body": {"amount": "18284", "currency": "JPY", "weights": {"ann": "1", "gus": "1", "dee": "1", "eli": "1"}}}
+{"id": "r0515", "scenario": "random", "path": "/settle", "body": {"balances": {"cai": 16955, "hal": -16955}}}
+{"id": "r0516", "scenario": "random", "path": "/settle", "body": {"balances": {"gus": -13821, "hal": 12390, "ann": 19551, "cai": -18120}}}
+{"id": "r0517", "scenario": "paired", "path": "/settle", "body": {"balances": {"hal": 7041, "cai": -7041, "ben": 9819, "gus": -9819, "eli": 2062, "ann": -2062}}}
+{"id": "r0518", "scenario": "refund", "path": "/split", "body": {"amount": "-121.16", "currency": "USD", "weights": {"fay": "1", "ann": "1"}}}
+{"id": "r0519", "scenario": "paired", "path": "/settle", "body": {"balances": {"gus": 911, "hal": -911, "cai": 16693, "eli": -16693, "ben": 9359, "fay": -9359}}}
+{"id": "r0520", "scenario": "equal", "path": "/split", "body": {"amount": "165.755", "currency": "KWD", "weights": {"dee": "1", "eli": "1"}}}
+{"id": "r0521", "scenario": "random", "path": "/settle", "body": {"balances": {"dee": 15749, "hal": 2231, "ben": 3718, "gus": -21698}}}
+{"id": "r0522", "scenario": "equal", "path": "/split", "body": {"amount": "351.92", "currency": "USD", "weights": {"cai": "1", "fay": "1", "ann": "1", "gus": "1"}}}
+{"id": "r0523", "scenario": "equal", "path": "/split", "body": {"amount": "24602", "currency": "JPY", "weights": {"dee": "1", "ben": "1", "eli": "1", "gus": "1", "hal": "1"}}}
+{"id": "r0524", "scenario": "equal", "path": "/split", "body": {"amount": "45257", "currency": "JPY", "weights": {"eli": "1", "hal": "1", "cai": "1", "gus": "1", "ben": "1", "dee": "1"}}}
+{"id": "r0525", "scenario": "equal", "path": "/split", "body": {"amount": "453.54", "currency": "USD", "weights": {"hal": "1", "ben": "1"}}}
+{"id": "r0526", "scenario": "equal", "path": "/split", "body": {"amount": "484.58", "currency": "USD", "weights": {"ben": "1", "gus": "1", "eli": "1", "ann": "1", "hal": "1"}}}
+{"id": "r0527", "scenario": "weighted", "path": "/split", "body": {"amount": "410.904", "currency": "KWD", "weights": {"fay": "2", "hal": "3"}}}
+{"id": "r0528", "scenario": "random", "path": "/settle", "body": {"balances": {"gus": 14911, "ben": -14911}}}
+{"id": "r0529", "scenario": "random", "path": "/settle", "body": {"balances": {"fay": -12151, "ben": 12151}}}
+{"id": "r0530", "scenario": "random", "path": "/settle", "body": {"balances": {"cai": -12440, "gus": 19421, "hal": -15627, "ben": -7782, "fay": 16428}}}
+{"id": "r0531", "scenario": "equal", "path": "/split", "body": {"amount": "489.88", "currency": "USD", "weights": {"gus": "1", "hal": "1", "cai": "1", "eli": "1", "dee": "1"}}}
+{"id": "r0532", "scenario": "equal", "path": "/split", "body": {"amount": "319.27", "currency": "USD", "weights": {"ben": "1", "gus": "1", "dee": "1"}}}
+{"id": "r0533", "scenario": "paired", "path": "/settle", "body": {"balances": {"ben": 12977, "hal": -12977, "eli": 9407, "dee": -9407, "cai": 968, "gus": -968}}}
+{"id": "r0534", "scenario": "equal", "path": "/split", "body": {"amount": "267.54", "currency": "USD", "weights": {"gus": "1", "hal": "1", "ben": "1", "eli": "1", "ann": "1", "cai": "1"}}}
+{"id": "r0535", "scenario": "random", "path": "/settle", "body": {"balances": {"ben": -16926, "gus": -3754, "fay": -9011, "ann": 29691}}}
+{"id": "r0536", "scenario": "paired", "path": "/settle", "body": {"balances": {"cai": 3026, "fay": -3026, "hal": 16239, "ann": -16239}}}
+{"id": "r0537", "scenario": "equal", "path": "/split", "body": {"amount": "11878", "currency": "JPY", "weights": {"dee": "1", "ben": "1"}}}
+{"id": "r0538", "scenario": "b2-excess-decimals", "path": "/split", "body": {"amount": "371.032", "currency": "USD", "weights": {"gus": "1", "dee": "1"}}}
+{"id": "r0539", "scenario": "paired", "path": "/settle", "body": {"balances": {"fay": 15244, "eli": -15244, "ann": 11806, "cai": -11806}}}
+{"id": "r0540", "scenario": "equal", "path": "/split", "body": {"amount": "17839", "currency": "JPY", "weights": {"gus": "1", "eli": "1"}}}
+{"id": "r0541", "scenario": "random", "path": "/settle", "body": {"balances": {"fay": -11591, "ann": -20, "dee": 11611}}}
+{"id": "r0542", "scenario": "equal", "path": "/split", "body": {"amount": "301.758", "currency": "KWD", "weights": {"ben": "1", "ann": "1", "gus": "1", "hal": "1", "dee": "1", "cai": "1"}}}
+{"id": "r0543", "scenario": "equal", "path": "/split", "body": {"amount": "480.56", "currency": "USD", "weights": {"fay": "1", "dee": "1", "cai": "1", "hal": "1"}}}
+{"id": "r0544", "scenario": "expr", "path": "/split", "body": {"amount": "490.95", "currency": "USD", "weights": {"fay": "1", "cai": "1/2*2"}}}
+{"id": "r0545", "scenario": "refund", "path": "/split", "body": {"amount": "-29.222", "currency": "KWD", "weights": {"hal": "1", "fay": "1", "dee": "1", "ann": "1"}}}
+{"id": "r0546", "scenario": "equal", "path": "/split", "body": {"amount": "43474", "currency": "JPY", "weights": {"gus": "1", "hal": "1", "ann": "1", "eli": "1", "fay": "1"}}}
+{"id": "r0547", "scenario": "refund", "path": "/split", "body": {"amount": "-438.74", "currency": "USD", "weights": {"gus": "1", "eli": "1", "hal": "1", "cai": "1"}}}
+{"id": "r0548", "scenario": "random", "path": "/settle", "body": {"balances": {"ann": -8264, "fay": 14935, "cai": -690, "gus": -5981}}}
+{"id": "r0549", "scenario": "equal", "path": "/split", "body": {"amount": "464.37", "currency": "USD", "weights": {"dee": "1", "eli": "1", "cai": "1", "ben": "1", "hal": "1", "ann": "1"}}}
+{"id": "r0550", "scenario": "equal", "path": "/split", "body": {"amount": "10057", "currency": "JPY", "weights": {"dee": "1", "ann": "1", "fay": "1", "eli": "1"}}}
+{"id": "r0551", "scenario": "weighted", "path": "/split", "body": {"amount": "87.276", "currency": "KWD", "weights": {"ann": "2", "eli": "3", "cai": "1", "gus": "1", "hal": "2"}}}
+{"id": "r0552", "scenario": "b2-excess-decimals", "path": "/split", "body": {"amount": "64.328", "currency": "USD", "weights": {"eli": "1", "dee": "1", "hal": "1", "gus": "1", "fay": "1"}}}
+{"id": "r0553", "scenario": "equal", "path": "/split", "body": {"amount": "27129", "currency": "JPY", "weights": {"gus": "1", "ben": "1", "cai": "1", "ann": "1", "hal": "1", "fay": "1"}}}
+{"id": "r0554", "scenario": "random", "path": "/settle", "body": {"balances": {"ben": 10511, "dee": -7009, "gus": 15821, "ann": -14947, "fay": -4376}}}
+{"id": "r0555", "scenario": "random", "path": "/settle", "body": {"balances": {"ben": 18206, "gus": 10125, "eli": 1512, "hal": 6405, "ann": -36248}}}
+{"id": "r0556", "scenario": "random", "path": "/settle", "body": {"balances": {"ben": 1920, "fay": 164, "eli": -2084}}}
+{"id": "r0557", "scenario": "equal", "path": "/split", "body": {"amount": "46255", "currency": "JPY", "weights": {"ben": "1", "cai": "1"}}}
+{"id": "r0558", "scenario": "weighted", "path": "/split", "body": {"amount": "446.06", "currency": "USD", "weights": {"hal": "3", "fay": "2", "eli": "2"}}}
+{"id": "r0559", "scenario": "equal", "path": "/split", "body": {"amount": "430.92", "currency": "USD", "weights": {"gus": "1", "eli": "1", "dee": "1", "ben": "1"}}}
+{"id": "r0560", "scenario": "random", "path": "/settle", "body": {"balances": {"eli": 12525, "ben": -9133, "ann": -2552, "hal": -840}}}
+{"id": "r0561", "scenario": "equal", "path": "/split", "body": {"amount": "420.60", "currency": "USD", "weights": {"ann": "1", "dee": "1", "gus": "1"}}}
+{"id": "r0562", "scenario": "equal", "path": "/split", "body": {"amount": "332.06", "currency": "USD", "weights": {"ann": "1", "fay": "1", "eli": "1", "hal": "1", "cai": "1", "ben": "1"}}}
+{"id": "r0563", "scenario": "paired", "path": "/settle", "body": {"balances": {"ben": 18411, "ann": -18411, "hal": 15767, "gus": -15767}}}
+{"id": "r0564", "scenario": "equal", "path": "/split", "body": {"amount": "40129", "currency": "JPY", "weights": {"hal": "1", "gus": "1", "cai": "1", "fay": "1", "ben": "1", "ann": "1"}}}
+{"id": "r0565", "scenario": "random", "path": "/settle", "body": {"balances": {"ben": -17440, "cai": 8492, "gus": -12911, "eli": 12388, "fay": 9471}}}
+{"id": "r0566", "scenario": "equal", "path": "/split", "body": {"amount": "18847", "currency": "JPY", "weights": {"ann": "1", "cai": "1", "dee": "1", "ben": "1"}}}
+{"id": "r0567", "scenario": "random", "path": "/settle", "body": {"balances": {"eli": 6643, "ben": 5018, "dee": 9222, "gus": 18516, "fay": -39399}}}
+{"id": "r0568", "scenario": "equal", "path": "/split", "body": {"amount": "12335", "currency": "JPY", "weights": {"dee": "1", "ann": "1", "cai": "1"}}}
+{"id": "r0569", "scenario": "equal", "path": "/split", "body": {"amount": "481.752", "currency": "KWD", "weights": {"hal": "1", "ben": "1", "eli": "1", "gus": "1"}}}
+{"id": "r0570", "scenario": "equal", "path": "/split", "body": {"amount": "162.591", "currency": "KWD", "weights": {"hal": "1", "fay": "1", "eli": "1", "dee": "1"}}}
+{"id": "r0571", "scenario": "expr", "path": "/split", "body": {"amount": "7908", "currency": "JPY", "weights": {"gus": "1/2*2", "ben": "1"}}}
+{"id": "r0572", "scenario": "random", "path": "/settle", "body": {"balances": {"ben": -10052, "eli": 1277, "hal": 8775}}}
+{"id": "r0573", "scenario": "random", "path": "/settle", "body": {"balances": {"ann": -5193, "cai": 10381, "fay": 6310, "dee": 18478, "hal": -29976}}}
+{"id": "r0574", "scenario": "expr", "path": "/split", "body": {"amount": "244.76", "currency": "USD", "weights": {"gus": "1", "ben": "1", "hal": "1", "fay": "1", "dee": "1/2*2", "ann": "1"}}}
+{"id": "r0575", "scenario": "random", "path": "/settle", "body": {"balances": {"hal": 7616, "gus": -7616}}}
+{"id": "r0576", "scenario": "equal", "path": "/split", "body": {"amount": "246.29", "currency": "USD", "weights": {"eli": "1", "gus": "1", "hal": "1"}}}
+{"id": "r0577", "scenario": "equal", "path": "/split", "body": {"amount": "89.98", "currency": "USD", "weights": {"cai": "1", "ben": "1", "fay": "1", "hal": "1", "eli": "1", "dee": "1"}}}
+{"id": "r0578", "scenario": "weighted", "path": "/split", "body": {"amount": "17077", "currency": "JPY", "weights": {"hal": "3", "dee": "3", "ben": "2", "eli": "1", "ann": "2"}}}
+{"id": "r0579", "scenario": "equal", "path": "/split", "body": {"amount": "32584", "currency": "JPY", "weights": {"eli": "1", "ben": "1", "gus": "1"}}}
+{"id": "r0580", "scenario": "equal", "path": "/split", "body": {"amount": "142.20", "currency": "USD", "weights": {"dee": "1", "hal": "1", "cai": "1", "ben": "1", "fay": "1", "gus": "1"}}}
+{"id": "r0581", "scenario": "equal", "path": "/split", "body": {"amount": "395.40", "currency": "USD", "weights": {"cai": "1", "ben": "1", "fay": "1", "dee": "1", "ann": "1", "hal": "1"}}}
+{"id": "r0582", "scenario": "equal", "path": "/split", "body": {"amount": "31662", "currency": "JPY", "weights": {"hal": "1", "cai": "1", "fay": "1", "eli": "1", "gus": "1"}}}
+{"id": "r0583", "scenario": "random", "path": "/settle", "body": {"balances": {"ann": 15083, "eli": 7456, "fay": -22539}}}
+{"id": "r0584", "scenario": "random", "path": "/settle", "body": {"balances": {"dee": -12280, "ben": 12280}}}
+{"id": "r0585", "scenario": "equal", "path": "/split", "body": {"amount": "358.03", "currency": "USD", "weights": {"eli": "1", "ann": "1"}}}
+{"id": "r0586", "scenario": "weighted", "path": "/split", "body": {"amount": "9426", "currency": "JPY", "weights": {"ben": "2", "cai": "3", "dee": "3", "gus": "1", "eli": "1", "hal": "1"}}}
+{"id": "r0587", "scenario": "weighted", "path": "/split", "body": {"amount": "380.39", "currency": "USD", "weights": {"hal": "1", "cai": "2", "eli": "3", "ann": "2", "ben": "2", "dee": "2"}}}
+{"id": "r0588", "scenario": "expr", "path": "/split", "body": {"amount": "496.68", "currency": "USD", "weights": {"eli": "1", "gus": "1", "fay": "3-2", "ann": "1"}}}
+{"id": "r0589", "scenario": "equal", "path": "/split", "body": {"amount": "29529", "currency": "JPY", "weights": {"dee": "1", "cai": "1", "ben": "1", "ann": "1"}}}
+{"id": "r0590", "scenario": "equal", "path": "/split", "body": {"amount": "382.60", "currency": "USD", "weights": {"ben": "1", "eli": "1"}}}
+{"id": "r0591", "scenario": "equal", "path": "/split", "body": {"amount": "49185", "currency": "JPY", "weights": {"hal": "1", "dee": "1", "eli": "1", "cai": "1"}}}
+{"id": "r0592", "scenario": "equal", "path": "/split", "body": {"amount": "426.33", "currency": "USD", "weights": {"eli": "1", "gus": "1", "ben": "1", "ann": "1"}}}
+{"id": "r0593", "scenario": "equal", "path": "/split", "body": {"amount": "2642", "currency": "JPY", "weights": {"ann": "1", "fay": "1", "gus": "1", "ben": "1", "hal": "1", "dee": "1"}}}
+{"id": "r0594", "scenario": "b2-excess-decimals", "path": "/split", "body": {"amount": "483.973", "currency": "USD", "weights": {"ann": "1", "hal": "1", "gus": "1", "ben": "1"}}}
+{"id": "r0595", "scenario": "equal", "path": "/split", "body": {"amount": "87.092", "currency": "KWD", "weights": {"ben": "1", "dee": "1", "fay": "1", "eli": "1", "hal": "1", "cai": "1"}}}
+{"id": "r0596", "scenario": "random", "path": "/settle", "body": {"balances": {"ben": 19695, "gus": 2837, "dee": 11030, "eli": 3032, "cai": -2707, "hal": -33887}}}
+{"id": "r0597", "scenario": "equal", "path": "/split", "body": {"amount": "40.07", "currency": "USD", "weights": {"cai": "1", "ben": "1", "ann": "1", "dee": "1"}}}
+{"id": "r0598", "scenario": "random", "path": "/settle", "body": {"balances": {"ann": -13837, "cai": 12873, "gus": -2529, "dee": -4957, "ben": 2693, "hal": 5757}}}
+{"id": "r0599", "scenario": "equal", "path": "/split", "body": {"amount": "1.19", "currency": "USD", "weights": {"hal": "1", "cai": "1"}}}

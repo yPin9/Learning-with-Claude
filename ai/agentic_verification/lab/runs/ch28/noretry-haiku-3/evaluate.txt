@@ -1,0 +1,10 @@
+1. 檔案: Ledger.cfg Ledger.tla 
+2. TLC（上限 120 秒）:
+Model checking completed. No error has been found.
+4257 states generated, 1969 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 19.
+   tlc exit=0
+3. 粗略特徵（grep，最後以人讀規格為準）:
+   重送/逾時相關字樣: 12
+   conflict/版本比對: 20
+   INVARIANT 行: INVARIANT TypeOK INVARIANT R1 INVARIANT R2 

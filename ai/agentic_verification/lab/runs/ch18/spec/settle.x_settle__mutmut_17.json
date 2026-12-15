@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 48245,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.006051009999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1720,
+    "cache_read_input_tokens": 3241,
+    "output_tokens": 10518,
+    "output_tokens_details": {
+      "thinking_tokens": 9654
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1720,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10518,
+        "cache_read_input_tokens": 3241,
+        "cache_creation_input_tokens": 1720,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1720
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2291,
+      "outputTokens": 10891,
+      "cacheReadInputTokens": 3241,
+      "cacheCreationInputTokens": 1720,
+      "webSearchRequests": 0,
+      "costUSD": 0.006051009999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 10009,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 1720,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\nimport pytest\n\nfrom tabsplit.settle import settle\n\n\ndef _final_balances(balances, transfers):\n    # 依轉帳清單逐筆套用，回傳轉完後每人的淨額\n    after = dict(balances)\n    for t in transfers:\n        after[t.src] += t.minor\n        after[t.dst] -= t.minor\n    return after\n\n\nBALANCE_CASES = [\n    {\"alice\": 500, \"bob\": -300, \"carol\": -200},\n    {\"a\": 50, \"d\": 50, \"e\": 30, \"b\": -50, \"c\": -80},\n    {\"a\": 50, \"d\": 50, \"b\": -50, \"c\": -50},\n]\n\n\n# 規格 1：照轉帳清單轉完之後，每個人的淨額都歸零\n@pytest.mark.parametrize(\"balances\", BALANCE_CASES)\ndef test_spec1_all_balances_reach_zero(balances):\n    transfers = settle(balances)\n    assert all(v == 0 for v in _final_balances(balances, transfers).values())\n\n\n# 規格 3：轉帳筆數不超過「非零淨額人數 - 1」\n@pytest.mark.parametrize(\"balances\", BALANCE_CASES)\ndef test_spec3_transfer_count_bounded_by_nonzero_people_minus_one(balances):\n    nonzero = sum(1 for v in balances.values() if v != 0)\n    assert len(settle(balances)) <= nonzero - 1\n\n\n# 規格 2：每筆轉帳金額都大於 0。\n# 這組輸入的大額債務人順序會影響結果：遞減排序時不會產生 0 元轉帳，\n# 遞增排序時會產生 c→d 的 0 元轉帳，因此能抓出將 reverse=True 改成 None 的變異。\ndef test_spec2_no_zero_amount_transfers_mixed_debts():\n    balances = {\"a\": 50, \"d\": 50, \"e\": 30, \"b\": -50, \"c\": -80}\n    assert all(t.minor > 0 for t in settle(balances))\n\n\n# 規格 2：每筆轉帳金額都大於 0。\n# 已知問題：當前實作在金額相等時會產生 0 元轉帳（例如 c→d 0 元），違反規格 2。\n# 這裡保留依規格推導的斷言，因此在當前實作上也會失敗。\ndef test_spec2_all_transfers_positive_on_tied_amounts():\n    balances = {\"a\": 50, \"d\": 50, \"b\": -50, \"c\": -50}\n    assert all(t.minor > 0 for t in settle(balances))\n```",
+  "ttft_ms": 44036,
+  "type": "result",
+  "duration_ms": 47010,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1856,
+  "time_to_request_ms": 1087,
+  "first_content_frame_ms": 1856,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

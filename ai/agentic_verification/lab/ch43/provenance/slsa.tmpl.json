@@ -1,0 +1,31 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    { "name": "tabsplit-src.tar", "digest": { "sha256": "__ARTIFACT_SHA256__" } }
+  ],
+  "predicateType": "https://slsa.dev/provenance/v1",
+  "predicate": {
+    "buildDefinition": {
+      "buildType": "https://example.com/buildtypes/git-archive/v1",
+      "externalParameters": {
+        "repository": "https://example.com/team/tabsplit",
+        "ref": "refs/heads/main"
+      },
+      "internalParameters": { "format": "tar", "prefix": "tabsplit/" },
+      "resolvedDependencies": [
+        {
+          "uri": "git+https://example.com/team/tabsplit@refs/heads/main",
+          "digest": { "gitCommit": "__GIT_COMMIT__" }
+        }
+      ]
+    },
+    "runDetails": {
+      "builder": { "id": "https://example.com/builders/release-ci@v1" },
+      "metadata": {
+        "invocationId": "https://example.com/ci/runs/1042",
+        "startedOn": "2026-12-08T08:00:00Z",
+        "finishedOn": "2026-12-08T08:00:03Z"
+      }
+    }
+  }
+}

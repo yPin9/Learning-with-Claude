@@ -1,0 +1,11 @@
+--- a/src/tabsplit/allocate.py
++++ b/src/tabsplit/allocate.py
+@@ -14,7 +14,5 @@
+     # 先按比例無條件捨去，剩下的零頭再分配
+     shares = [total.minor * w // wsum for w in weights]
+     remainder = total.minor - sum(shares)
+-    order = sorted(range(len(weights)), key=lambda i: (-(total.minor * weights[i] % wsum), i))
+-    for i in order[:remainder]:
+-        shares[i] += 1
++    shares[0] += remainder
+     return [Money(s, total.currency) for s in shares]

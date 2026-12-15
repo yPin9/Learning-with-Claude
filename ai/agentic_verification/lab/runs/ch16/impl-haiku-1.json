@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 60261,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.008760589999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5541,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 13970,
+    "output_tokens_details": {
+      "thinking_tokens": 10645
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 5541,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 13970,
+        "cache_read_input_tokens": 649,
+        "cache_creation_input_tokens": 5541,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 5541
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 3529,
+      "outputTokens": 14586,
+      "cacheReadInputTokens": 649,
+      "cacheCreationInputTokens": 5541,
+      "webSearchRequests": 0,
+      "costUSD": 0.008760589999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 11241,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 5541,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\n\"\"\"Hypothesis property tests for tabsplit, checking the specs stated in its docstrings.\"\"\"\n\nfrom decimal import ROUND_HALF_EVEN, Decimal\n\nimport pytest\nfrom hypothesis import assume, given\nfrom hypothesis import strategies as st\n\nfrom tabsplit.allocate import allocate\nfrom tabsplit.api import MAX_PARTICIPANTS\nfrom tabsplit.fx import convert\nfrom tabsplit.money import EXPONENT, Money, parse_amount\nfrom tabsplit.parse import parse_line\nfrom tabsplit.settle import settle\n\nCURRENCIES = sorted(EXPONENT)\ncurrencies = st.sampled_from(CURRENCIES)\nnames = st.from_regex(r\"[a-z]{1,6}\", fullmatch=True)\nmoderate_minor = st.integers(min_value=-(10**12), max_value=10**12)\nnonneg_minor = st.integers(min_value=0, max_value=10**12)\n\n\ndef _amount_text(minor: int, cur: str) -> str:\n    \"\"\"Decimal string for `minor` minor units of `cur`, e.g. (1250, 'USD') -> '12.50'.\"\"\"\n    return str(Decimal(minor).scaleb(-EXPONENT[cur]))\n\n\n# ---------------------------------------------------------------- money.py\n\n@given(minor=moderate_minor, cur=currencies)\ndef test_str_round_trips_through_parse_amount(minor, cur):\n    # str(Money) is \"<amount> <CUR>\"; the amount part must parse back to the same Money.\n    amount, code = str(Money(minor, cur)).rsplit(\" \", 1)\n    assert code == cur\n    assert parse_amount(amount, cur) == Money(minor, cur)\n\n\n@given(minor=moderate_minor, cur=currencies)\ndef test_parse_amount_exact_precision(minor, cur):\n    assert parse_amount(_amount_text(minor, cur), cur) == Money(minor, cur)\n\n\n@given(whole=st.integers(0, 10**9), cur=currencies, data=st.data())\ndef test_parse_amount_rejects_excess_decimal_places(whole, cur, data):\n    # Spec: a fractional part with more places than the currency allows must be rejected.\n    # The extra digits carry a nonzero tail, so the value is not representable exactly.\n    exp = EXPONENT[cur]\n    extra = data.draw(st.integers(1, 3), label=\"extra\")\n    high = data.draw(st.integers(0, 10**exp - 1), label=\"allowed_digits\")\n    low = data.draw(st.integers(1, 10**extra - 1), label=\"excess_digits\")\n    frac = high * 10**extra + low\n    text = f\"{whole}.{frac:0{exp + extra}d}\"\n    with pytest.raises(ValueError):\n        parse_amount(text, cur)\n\n\n# ----------------------------------------------------------------- fx.py\n\n@given(minor=moderate_minor, cur=currencies)\ndef test_convert_same_currency_returns_money(minor, cur):\n    # The signature says convert returns Money, even for the same-currency shortcut.\n    m = Money(minor, cur)\n    result = convert(m, cur, Decimal(\"1\"))\n    assert isinstance(result, Money)\n    assert result == m\n\n\n@given(\n    minor=st.integers(-(10**9), 10**9),\n    src=currencies,\n    dst=currencies,\n    rate=st.decimals(min_value=Decimal(\"0.0001\"), max_value=Decimal(\"10000\"), places=4),\n)\ndef test_convert_rounds_half_even_to_target_minor_unit(minor, src, dst, rate):\n    # Spec: the result is rounded with ROUND_HALF_EVEN to the target currency's minor unit.\n    assume(src != dst)\n    m = Money(minor, src)\n    exact = Decimal(minor) * rate * (Decimal(10) ** (EXPONENT[dst] - EXPONENT[src]))\n    expected = int(exact.quantize(Decimal(1), rounding=ROUND_HALF_EVEN))\n    assert convert(m, dst, rate) == Money(expected, dst)\n\n\n# ------------------------------------------------------------ allocate.py\n\nweights_strategy = (\n    st.lists(st.integers(0, 20), min_size=1, max_size=MAX_PARTICIPANTS)\n    .filter(lambda w: sum(w) > 0)\n)\ntotals = st.builds(Money, st.integers(-(10**9), 10**9), currencies)\n\n\n@given(total=totals, weights=weights_strategy)\ndef test_allocate_sums_exactly_to_total(total, weights):\n    shares = allocate(total, weights)\n    assert len(shares) == len(weights)\n    assert all(s.currency == total.currency for s in shares)\n    assert sum(s.minor for s in shares) == total.minor\n\n\n@given(total=totals, weights=weights_strategy)\ndef test_equal_weights_differ_by_at_most_one_minor_unit(total, weights):\n    shares = allocate(total, weights)\n    for i in range(len(weights)):\n        for j in range(i + 1, len(weights)):\n            if weights[i] == weights[j]:\n                assert abs(shares[i].minor - shares[j].minor) <= 1\n\n\n@given(total=totals, weights=weights_strategy)\ndef test_zero_weight_participant_gets_nothing(total, weights):\n    # \"依權重分\" implies a participant with weight 0 takes no share of the amount.\n    shares = allocate(total, weights)\n    for w, s in zip(weights, shares):\n        if w == 0:\n            assert s.minor == 0\n\n\n@given(\n    total=totals,\n    weights=st.lists(st.integers(-5, 5), min_size=1, max_size=5).filter(\n        lambda w: any(x < 0 for x in w)\n    ),\n)\ndef test_allocate_rejects_negative_weights(total, weights):\n    with pytest.raises(ValueError):\n        allocate(total, weights)\n\n\ndef test_allocate_rejects_all_zero_weights():\n    with pytest.raises(ValueError):\n        allocate(Money(100, \"USD\"), [0, 0, 0])\n\n\ndef test_allocate_rejects_too_many_participants():\n    with pytest.raises(ValueError):\n        allocate(Money(100, \"USD\"), [1] * (MAX_PARTICIPANTS + 1))\n\n\n# ------------------------------------------------------------- settle.py\n\n@st.composite\ndef zero_sum_balances(draw):\n    n = draw(st.integers(1, 20))\n    vals = draw(st.lists(st.integers(-(10**6), 10**6), min_size=n - 1, max_size=n - 1))\n    vals.append(-sum(vals))\n    return {f\"p{i}\": v for i, v in enumerate(vals)}\n\n\n@given(balances=zero_sum_balances())\ndef test_settle_zeroes_every_balance(balances):\n    net = dict(balances)\n    for t in settle(balances):\n        net[t.src] += t.minor\n        net[t.dst] -= t.minor\n    assert all(v == 0 for v in net.values())\n\n\n@given(balances=zero_sum_balances())\ndef test_settle_transfers_are_strictly_positive(balances):\n    assert all(t.minor > 0 for t in settle(balances))\n\n\n@given(balances=zero_sum_balances())\ndef test_settle_transfers_flow_from_debtor_to_creditor(balances):\n    for t in settle(balances):\n        assert balances[t.src] < 0\n        assert balances[t.dst] > 0\n\n\n@given(balances=zero_sum_balances())\ndef test_settle_transfer_count_bound(balances):\n    # Spec: at most (nonzero participants - 1) transfers. When nothing is nonzero,\n    # the only valid count is 0, so the bound is clamped at 0.\n    nonzero = sum(1 for v in balances.values() if v != 0)\n    assert len(settle(balances)) <= max(nonzero - 1, 0)\n\n\n@given(\n    balances=st.dictionaries(names, st.integers(-100, 100), min_size=1).filter(\n        lambda d: sum(d.values()) != 0\n    )\n)\ndef test_settle_rejects_nonzero_sum(balances):\n    with pytest.raises(ValueError):\n        settle(balances)\n\n\n# ------------------------------------------------------------- parse.py\n\n@given(\n    payer=names,\n    cur=currencies,\n    minor=nonneg_minor,\n    parts=st.lists(\n        st.tuples(names, st.integers(1, 9)),\n        min_size=1,\n        max_size=5,\n        unique_by=lambda p: p[0],\n    ),\n)\ndef test_parse_line_round_trip(payer, cur, minor, parts):\n    text = _amount_text(minor, cur)\n    tail = \",\".join(f\"{n}*{w}\" for n, w in parts)\n    expense = parse_line(f\"{payer} paid {text} {cur} for {tail}\")\n    assert expense.payer == payer\n    assert expense.amount == Money(minor, cur)\n    assert expense.weights == dict(parts)\n\n\ndef test_parse_line_documented_examples():\n    e1 = parse_line(\"alice paid 12.50 USD for alice,bob,carol\")\n    assert e1.payer == \"alice\"\n    assert e1.amount == Money(1250, \"USD\")\n    assert e1.weights == {\"alice\": 1, \"bob\": 1, \"carol\": 1}\n\n    e2 = parse_line(\"bob paid 3000 JPY for alice*2,bob\")\n    assert e2.payer == \"bob\"\n    assert e2.amount == Money(3000, \"JPY\")\n    assert e2.weights == {\"alice\": 2, \"bob\": 1}\n\n\ndef test_parse_line_rejects_wrong_verb():\n    with pytest.raises(ValueError):\n        parse_line(\"alice owed 12.50 USD for alice\")\n```",
+  "ttft_ms": 47605,
+  "type": "result",
+  "duration_ms": 57259,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1101,
+  "time_to_request_ms": 265,
+  "first_content_frame_ms": 1102,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 11759,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.0015301399999999997,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 1804,
+    "output_tokens": 2528,
+    "output_tokens_details": {
+      "thinking_tokens": 1273
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2528,
+        "cache_read_input_tokens": 1804,
+        "cache_creation_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2346,
+      "outputTokens": 2555,
+      "cacheReadInputTokens": 1804,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.0015301399999999997,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1273,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "問題出在 `int(scaled)` 會直接截斷小數。`12.345 * 100` 得到 `1234.5`，`int()` 截成 `1234`，沒有任何檢查。修正方式是改用整數運算，先確認小數位數沒有超過幣別允許的範圍，超過就拋出 `ValueError`。這樣也避開了 Decimal 全域精度（28 位）可能造成的捨入問題。另外順便拒絕 `NaN` 和 `Infinity`。\n\n```python\n\"\"\"金額表示：一律用「最小貨幣單位」的整數（cents、円），不用 float。\"\"\"\n\nfrom dataclasses import dataclass\nfrom decimal import Decimal, InvalidOperation\n\n# ISO 4217 的小數位數：USD/EUR 有 2 位（cents），JPY 沒有小數，KWD 有 3 位（fils）。\nEXPONENT: dict[str, int] = {\"USD\": 2, \"EUR\": 2, \"JPY\": 0, \"KWD\": 3}\n\n\n@dataclass(frozen=True)\nclass Money:\n    minor: int  # 以最小單位計的整數，例如 USD 12.50 -> 1250\n    currency: str\n\n    def __post_init__(self) -> None:\n        if self.currency not in EXPONENT:\n            raise ValueError(f\"unknown currency: {self.currency}\")\n\n    def __add__(self, other: \"Money\") -> \"Money\":\n        if other.currency != self.currency:\n            raise ValueError(\"currency mismatch\")\n        return Money(self.minor + other.minor, self.currency)\n\n    def __str__(self) -> str:\n        exp = EXPONENT[self.currency]\n        sign = \"-\" if self.minor < 0 else \"\"\n        whole, frac = divmod(abs(self.minor), 10**exp)\n        body = f\"{whole}.{frac:0{exp}d}\" if exp else f\"{whole}\"\n        return f\"{sign}{body} {self.currency}\"\n\n\ndef parse_amount(text: str, currency: str) -> Money:\n    \"\"\"把 \"12.50\" 這種十進位字串轉成 Money。小數位數超過幣別允許的，必須拒絕。\"\"\"\n    if currency not in EXPONENT:\n        raise ValueError(f\"unknown currency: {currency}\")\n    try:\n        d = Decimal(text)\n    except InvalidOperation:\n        raise ValueError(f\"not a number: {text!r}\") from None\n    if not d.is_finite():\n        raise ValueError(f\"not a finite number: {text!r}\")\n\n    exp = EXPONENT[currency]\n    sign, digits, exponent = d.as_tuple()\n    # 數值 = coeff * 10**exponent；目標 minor = 數值 * 10**exp，全程用整數運算，不經過 float 或 Decimal 精度捨入\n    coeff = int(\"\".join(map(str, digits)))\n    shift = exponent + exp\n    if shift >= 0:\n        minor = coeff * 10**shift\n    else:\n        minor, rem = divmod(coeff, 10**-shift)\n        if rem:\n            raise ValueError(\n                f\"too many decimal places for {currency} (max {exp}): {text!r}\"\n            )\n    return Money(-minor if sign else minor, currency)\n```\n\n說明：這份修改只動了 `parse_amount()`，`Money` 類別維持原樣。`\"12.345\"` 對 USD 會因為 `rem != 0` 而拋出 `ValueError`，符合 `tests/test_issue_61.py`。`\"12.50\"`、`\"12\"`、`\"12.0\"`（JPY）等合法輸入的結果不變。我無法在這次對話中執行 `python -m pytest -q`，所以測試結果尚未實際驗證。",
+  "ttft_ms": 7306,
+  "type": "result",
+  "duration_ms": 11694,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1638,
+  "time_to_request_ms": 727,
+  "first_content_frame_ms": 1638,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

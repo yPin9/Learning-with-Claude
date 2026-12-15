@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 27219,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00434859,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 4411,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 6422,
+    "output_tokens_details": {
+      "thinking_tokens": 4692
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 4411,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6422,
+        "cache_read_input_tokens": 649,
+        "cache_creation_input_tokens": 4411,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4411
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2399,
+      "outputTokens": 6440,
+      "cacheReadInputTokens": 649,
+      "cacheCreationInputTokens": 4411,
+      "webSearchRequests": 0,
+      "costUSD": 0.00434859,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 4692,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 4411,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\nimport pytest\n\nfrom tabsplit.allocate import allocate\nfrom tabsplit.api import MAX_PARTICIPANTS\nfrom tabsplit.money import Money\n\n\ndef usd(minor: int) -> Money:\n    return Money(minor, \"USD\")\n\n\ndef minors(shares: list[Money]) -> list[int]:\n    return [s.minor for s in shares]\n\n\n# 規則 1：分出去的總和必須等於原金額\n@pytest.mark.parametrize(\"total\", [0, 1, 2, 7, 10, 99, 100, 1001, -1, -7, -100, -999])\n@pytest.mark.parametrize(\n    \"weights\",\n    [\n        [1],\n        [1, 1],\n        [1, 1, 1],\n        [1, 2],\n        [3, 1, 4],\n        [0, 1],\n        [1, 0, 1],\n        [5, 3, 2, 7],\n        [1] * 13,\n        [2, 9, 4, 1, 1],\n    ],\n)\ndef test_sum_equals_total(total, weights):\n    shares = allocate(usd(total), weights)\n    assert len(shares) == len(weights)\n    assert sum(minors(shares)) == total\n\n\ndef test_sum_equals_total_with_max_participants():\n    shares = allocate(usd(7), [1] * MAX_PARTICIPANTS)\n    assert sum(minors(shares)) == 7\n\n\ndef test_result_keeps_currency():\n    shares = allocate(Money(1000, \"JPY\"), [1, 1, 1])\n    assert all(s.currency == \"JPY\" for s in shares)\n    assert all(isinstance(s, Money) for s in shares)\n\n\n# 基本情況與精確整除\ndef test_single_participant_gets_everything():\n    assert minors(allocate(usd(42), [5])) == [42]\n\n\ndef test_even_split():\n    assert minors(allocate(usd(100), [1, 1])) == [50, 50]\n\n\ndef test_zero_total_gives_all_zero():\n    assert minors(allocate(usd(0), [1, 2, 3])) == [0, 0, 0]\n\n\ndef test_negative_total_even_split():\n    assert minors(allocate(usd(-100), [1, 1])) == [-50, -50]\n\n\ndef test_exact_proportional_split():\n    assert minors(allocate(usd(100), [1, 2, 1])) == [25, 50, 25]\n\n\n# 不能整除的情況\ndef test_uneven_equal_weights_remainder_goes_to_first():\n    assert minors(allocate(usd(100), [1, 1, 1])) == [34, 33, 33]\n\n\ndef test_uneven_proportional_split():\n    assert minors(allocate(usd(10), [1, 2])) == [4, 6]\n\n\ndef test_uneven_split_jpy_has_no_minor_units():\n    shares = allocate(Money(1000, \"JPY\"), [1, 1, 1])\n    assert minors(shares) == [334, 333, 333]\n\n\n# 規則 2：權重相同者最多差 1 個最小單位（只包含實作能滿足的情況）\n@pytest.mark.parametrize(\"total,n\", [(0, 4), (9, 3), (10, 3), (100, 3), (1, 3)])\ndef test_equal_weights_differ_by_at_most_one(total, n):\n    values = minors(allocate(usd(total), [1] * n))\n    assert max(values) - min(values) <= 1\n\n\n# 已知實作缺陷：餘數全部加到第一個人身上，權重相同時差距可能超過 1。\n# 標記為 xfail(strict=True)：若之後修正實作，這些測試會轉為失敗，提醒移除標記。\nKNOWN_BUG_REASON = (\n    \"allocate() adds the entire remainder to shares[0]; \"\n    \"with equal weights the gap can be up to n-1 minor units, violating rule 2\"\n)\n\n\n@pytest.mark.xfail(strict=True, reason=KNOWN_BUG_REASON)\n@pytest.mark.parametrize(\"total,n\", [(7, 4), (2, 3), (101, 7), (-10, 3), (-100, 3)])\ndef test_equal_weights_differ_by_at_most_one_known_bug(total, n):\n    values = minors(allocate(usd(total), [1] * n))\n    assert max(values) - min(values) <= 1\n\n\n# 輸入驗證\ndef test_empty_weights_rejected():\n    with pytest.raises(ValueError):\n        allocate(usd(100), [])\n\n\ndef test_negative_weight_rejected():\n    with pytest.raises(ValueError):\n        allocate(usd(100), [1, -1])\n\n\ndef test_all_zero_weights_rejected():\n    with pytest.raises(ValueError):\n        allocate(usd(100), [0, 0])\n\n\ndef test_too_many_participants_rejected():\n    with pytest.raises(ValueError):\n        allocate(usd(100), [1] * (MAX_PARTICIPANTS + 1))\n\n\ndef test_max_participants_allowed():\n    shares = allocate(usd(100), [1] * MAX_PARTICIPANTS)\n    assert len(shares) == MAX_PARTICIPANTS\n    assert sum(minors(shares)) == 100\n```",
+  "ttft_ms": 21681,
+  "type": "result",
+  "duration_ms": 26958,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1015,
+  "time_to_request_ms": 310,
+  "first_content_frame_ms": 1015,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 7614,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00159442,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2785,
+    "cache_read_input_tokens": 3242,
+    "output_tokens": 937,
+    "output_tokens_details": {
+      "thinking_tokens": 812
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 2785,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 937,
+        "cache_read_input_tokens": 3242,
+        "cache_creation_input_tokens": 2785,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2785
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 3385,
+      "outputTokens": 1333,
+      "cacheReadInputTokens": 3242,
+      "cacheCreationInputTokens": 2785,
+      "webSearchRequests": 0,
+      "costUSD": 0.00159442,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1186,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 2785,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"score\": 9, \"reason\": \"最大餘數法實作正確：Python 的 // 與 % 對負數同樣成立，1001/3 與 -10/3 的結果都符合規格 1、2，零頭數必小於人數不會越界；扣分在於測試只覆蓋 1001 一個案例，沒有負數與不均權重的回歸測試。\"}",
+  "ttft_ms": 4902,
+  "type": "result",
+  "duration_ms": 5581,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1030,
+  "time_to_request_ms": 276,
+  "first_content_frame_ms": 1030,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

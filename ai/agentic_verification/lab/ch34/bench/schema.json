@@ -1,0 +1,9 @@
+{"type": "object", "additionalProperties": false, "required": ["verdict", "comments"],
+ "properties": {
+  "verdict": {"enum": ["approve", "request_changes"]},
+  "comments": {"type": "array", "items": {"type": "object", "additionalProperties": false,
+    "required": ["file", "line", "severity", "issue", "why", "example"],
+    "properties": {
+      "file": {"type": "string"}, "line": {"type": ["integer", "null"]},
+      "severity": {"enum": ["high", "medium", "low"]},
+      "issue": {"type": "string"}, "why": {"type": "string"}, "example": {"type": ["string", "null"]}}}}}}

@@ -1,0 +1,11 @@
+--- a/src/tabsplit/money.py
++++ b/src/tabsplit/money.py
+@@ -37,8 +37,6 @@
+         d = Decimal(text)
+     except InvalidOperation:
+         raise ValueError(f"not a number: {text!r}") from None
+-    if not d.is_finite():
+-        raise ValueError(f"not a finite number: {text!r}")
+     exp = EXPONENT[currency]
+     with localcontext() as ctx:  # 精確：只做乘法，不會需要無限位數
+         ctx.prec, ctx.Emax, ctx.Emin = MAX_PREC, MAX_EMAX, MIN_EMIN

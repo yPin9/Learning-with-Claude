@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/parse.py",
+      "line": 31,
+      "severity": "medium",
+      "issue": "參與者名稱未去除前後空白就用作權重字典的鍵，連逗號後沒有空白的帳目也會把行尾換行保留在最後一個名字裡。",
+      "why": "同一個人的名字若帶有空白或換行，就會被視為不同的參與者，導致權重分開累加，影響分帳。",
+      "example": "輸入 `alice paid 12.50 USD for alice,bob\\n`（`\\n` 為行尾換行），合併前得到 `{'alice': 1, 'bob': 1}`，合併後得到 `{'alice': 1, 'bob\\n': 1}`。"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 20704,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00279279,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3633,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 3775,
+    "output_tokens_details": {
+      "thinking_tokens": 3085
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 3633,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3775,
+        "cache_read_input_tokens": 649,
+        "cache_creation_input_tokens": 3633,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3633
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1622,
+      "outputTokens": 3795,
+      "cacheReadInputTokens": 649,
+      "cacheCreationInputTokens": 3633,
+      "webSearchRequests": 0,
+      "costUSD": 0.00279279,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 3085,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 3633,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I can't give you a file that verifies, because the postcondition is unsatisfiable for some inputs the `requires` clauses allow.\n\n**Counterexample:** `w = [1, 1]`, `total = 1`. The preconditions hold: `|w| = 2 > 0`, all weights are non-negative, and `Sum(w) = 2 > 0`. But `Fair` forces `a[0] == a[1]`, and `Sum(a) == 1` then requires `2·a[0] == 1`, which has no integer solution. No body can satisfy the `ensures` clauses here, so `dafny verify` will fail however the method is written.\n\n**General condition:** Group the indices by weight value, including weight 0, since zero-weight indices must also receive equal amounts. Let `m_v` be the number of indices with weight `v`. A valid `a` exists exactly when `gcd(m_v over all distinct v)` divides `total`. Any class of size 1 makes the gcd 1, so the spec is only unsatisfiable when every weight value appears at least twice.\n\n**Options (these change the contract, so the choice is yours):**\n\n1. **Add a precondition** that `total` is divisible by the gcd of the weight-class sizes. This keeps the exact-equality `Fair` predicate. It needs a `gcd` helper and a count function, and the proof will take some work.\n2. **Relax `Fair` to rounding:** require only that equal weights get amounts differing by at most 1. This is always satisfiable, and the standard largest-remainder construction proves it with a loop invariant.\n3. **Require proportionality.** As written, `Fair` does not require the amounts to be proportional to the weights at all. It only requires equal weights to get equal amounts. If proportionality was the intent, the postcondition is missing it, and that also needs a rounding story.\n\nWhich of these matches what you want? Once you pick, I'll write the full file and check it against the spec. I have no Dafny runner in this session, so I can't confirm `dafny verify` exits 0 myself. You'll need to run it, and I'll tell you if the proof needs more hints.",
+  "ttft_ms": 17102,
+  "type": "result",
+  "duration_ms": 20125,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1059,
+  "time_to_request_ms": 160,
+  "first_content_frame_ms": 1060,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

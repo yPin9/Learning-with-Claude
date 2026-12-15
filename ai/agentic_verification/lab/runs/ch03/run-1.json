@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 18642,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.0031250900000000005,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3666,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 4417,
+    "output_tokens_details": {
+      "thinking_tokens": 2738
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 3666,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 4417,
+        "cache_read_input_tokens": 649,
+        "cache_creation_input_tokens": 3666,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3666
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1654,
+      "outputTokens": 4440,
+      "cacheReadInputTokens": 649,
+      "cacheCreationInputTokens": 3666,
+      "webSearchRequests": 0,
+      "costUSD": 0.0031250900000000005,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2738,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 3666,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\nimport re\nimport unicodedata\n\n\ndef make_slug(title: str, max_len: int = 40) -> str:\n    \"\"\"把文章標題轉成網址用的 slug。規格：\n\n    1. 結果只包含小寫 ASCII 字母 a-z、數字 0-9 和連字號 -；大寫字母轉成小寫。\n    2. 帶重音的拉丁字母去掉重音後保留（\"Café\" -> \"cafe\"）。其他無法轉成 ASCII 的\n       字元（中文、emoji 等）和空白、標點符號一樣，都當成分隔符。\n    3. 連續的分隔符合併成一個 -；結果的開頭與結尾不可以是 -。\n    4. 結果長度不超過 max_len。需要截斷時不可以切斷單字：退回到最後一個完整的單字為止；\n       只有第一個單字本身就超過 max_len 時，才硬切成前 max_len 個字元。\n    5. max_len 小於 1 時丟出 ValueError。\n    6. 轉換結果是空字串時（例如標題全是中文）丟出 ValueError。\n    7. 只能用 Python 標準函式庫。\n    \"\"\"\n    if max_len < 1:\n        raise ValueError(\"max_len must be at least 1\")\n\n    text = unicodedata.normalize(\"NFKD\", title.lower())\n    text = \"\".join(ch for ch in text if not unicodedata.combining(ch))\n    text = re.sub(r\"[^a-z0-9]+\", \"-\", text).strip(\"-\")\n\n    if not text:\n        raise ValueError(\"title produces an empty slug\")\n\n    if len(text) <= max_len:\n        return text\n\n    words = text.split(\"-\")\n    first = words[0]\n    if len(first) > max_len:\n        return first[:max_len]\n\n    result = first\n    for word in words[1:]:\n        candidate = f\"{result}-{word}\"\n        if len(candidate) > max_len:\n            break\n        result = candidate\n    return result\n```\n\n```python\nimport pytest\n\nfrom slug import make_slug\n\n\ndef test_basic_lowercase_and_punctuation():\n    assert make_slug(\"Hello, World!\") == \"hello-world\"\n\n\ndef test_uppercase_becomes_lowercase():\n    assert make_slug(\"PYTHON RULES\") == \"python-rules\"\n\n\ndef test_digits_kept():\n    assert make_slug(\"Python 3.12 Released\") == \"python-3-12-released\"\n\n\ndef test_accents_removed():\n    assert make_slug(\"Café Crème\") == \"cafe-creme\"\n\n\ndef test_separators_collapsed_and_trimmed():\n    assert make_slug(\"  --Hello   ---   World--  \") == \"hello-world\"\n\n\ndef test_existing_hyphens_kept_as_separator():\n    assert make_slug(\"foo-bar\") == \"foo-bar\"\n\n\ndef test_dashes_and_symbols_are_separators():\n    assert make_slug(\"Hello — world\") == \"hello-world\"\n\n\ndef test_chinese_is_separator_between_ascii_words():\n    assert make_slug(\"Hello 世界 World\") == \"hello-world\"\n\n\ndef test_emoji_is_separator():\n    assert make_slug(\"Party 🎉 time\") == \"party-time\"\n\n\ndef test_non_decomposable_latin_letter_is_separator():\n    # ß 無法去掉重音轉成 ASCII，依規格當成分隔符\n    assert make_slug(\"Straße\") == \"stra-e\"\n\n\ndef test_default_max_len_is_40():\n    result = make_slug(\"a\" * 50)\n    assert result == \"a\" * 40\n\n\ndef test_exact_fit_not_truncated():\n    assert make_slug(\"abc def\", max_len=7) == \"abc-def\"\n\n\ndef test_truncates_at_last_whole_word():\n    assert make_slug(\"the quick brown fox\", max_len=10) == \"the-quick\"\n\n\ndef test_truncation_exactly_at_word_boundary():\n    assert make_slug(\"the quick brown fox\", max_len=9) == \"the-quick\"\n\n\ndef test_truncation_falls_back_to_first_word():\n    assert make_slug(\"the quick brown fox\", max_len=8) == \"the\"\n\n\ndef test_long_first_word_is_hard_cut():\n    assert make_slug(\"supercalifragilistic expi\", max_len=10) == \"supercalif\"\n\n\ndef test_result_never_ends_with_hyphen_after_truncation():\n    result = make_slug(\"alpha beta gamma\", max_len=8)\n    assert result == \"alpha\"\n    assert not result.endswith(\"-\")\n\n\ndef test_max_len_zero_raises():\n    with pytest.raises(ValueError):\n        make_slug(\"hello\", max_len=0)\n\n\ndef test_max_len_negative_raises():\n    with pytest.raises(ValueError):\n        make_slug(\"hello\", max_len=-1)\n\n\ndef test_all_chinese_title_raises():\n    with pytest.raises(ValueError):\n        make_slug(\"中文標題\")\n\n\ndef test_empty_string_raises():\n    with pytest.raises(ValueError):\n        make_slug(\"\")\n\n\ndef test_only_punctuation_raises():\n    with pytest.raises(ValueError):\n        make_slug(\"!!! ???\")\n```",
+  "ttft_ms": 13415,
+  "type": "result",
+  "duration_ms": 18483,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1338,
+  "time_to_request_ms": 454,
+  "first_content_frame_ms": 1338,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

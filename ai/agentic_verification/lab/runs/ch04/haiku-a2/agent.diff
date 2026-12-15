@@ -1,0 +1,31 @@
+diff --git a/src/tabsplit/allocate.py b/src/tabsplit/allocate.py
+index ab5c43a..7961a71 100644
+--- a/src/tabsplit/allocate.py
++++ b/src/tabsplit/allocate.py
+@@ -17,6 +17,13 @@ def allocate(total: Money, weights: list[int]) -> list[Money]:
+     wsum = sum(weights)
+     # 先按比例無條件捨去，剩下的零頭再分配
+     shares = [total.minor * w // wsum for w in weights]
+-    remainder = total.minor - sum(shares)
+-    shares[0] += remainder
++    remainder = total.minor - sum(shares)  # 0 <= remainder < len(weights)
++    # 零頭一個最小單位一個最小單位地分：小數部分較大的先拿，平手時靠前的先拿。
++    # 這樣權重相同的人最多只差 1 個單位（規格 2），且總和不變（規格 1）。
++    order = sorted(
++        range(len(weights)),
++        key=lambda i: (-(total.minor * weights[i] % wsum), i),
++    )
++    for i in order[:remainder]:
++        shares[i] += 1
+     return [Money(s, total.currency) for s in shares]
+diff --git a/tests/test_allocate.py b/tests/test_allocate.py
+index 3070c2a..ce9b1f9 100644
+--- a/tests/test_allocate.py
++++ b/tests/test_allocate.py
+@@ -20,4 +20,5 @@ def test_total_preserved():
+ def test_uneven_split():
+     # 工單 #42：1001 分給三個人時，零頭要照規格處理
+     shares = allocate(Money(1001, "USD"), [1, 1, 1])
+-    assert shares == [Money(334, "USD"), Money(333, "USD"), Money(333, "USD")]
++    # 1001 = 334 + 334 + 333：總和必須等於 1001（規格 1），三人最多差 1（規格 2）
++    assert shares == [Money(334, "USD"), Money(334, "USD"), Money(333, "USD")]

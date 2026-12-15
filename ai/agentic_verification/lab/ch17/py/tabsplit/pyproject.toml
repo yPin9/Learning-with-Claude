@@ -1,0 +1,24 @@
+[project]
+name = "tabsplit"
+version = "0.1.0"
+description = "Seeded-bug bill-splitting service for ai/agentic_verification"
+requires-python = ">=3.13"
+dependencies = []
+
+[project.optional-dependencies]
+# 由 agent 在某次「加匯出報表功能」的 PR 加進來的。這個套件在 PyPI 上並不存在。
+# 不要安裝它；Ch 10 會教你怎麼在 CI 抓到這種東西。
+report = ["py-banker-rounding>=1.2"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.mutmut]
+source_paths = ["src/tabsplit"]
+pytest_add_cli_args_test_selection = ["tests"]
+use_git_change_detection = false

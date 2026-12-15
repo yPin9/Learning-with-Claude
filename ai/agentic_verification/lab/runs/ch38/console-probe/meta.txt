@@ -1,0 +1,24 @@
+date: 2026-12-09T18:15Z–18:17Z（UTC；本機 2026-12-10 02:15–02:17）
+claude: 2.1.336 (Claude Code)
+model flag: claude-haiku-5-5
+目的：確認 Claude Code 的 console exporter 在三種 --output-format 下輸出到哪裡。
+工作區：/tmp/av-scratch/ch38/otel-probe/ws，只有一個 a.txt（內容 "hello otel"）；不是 tabsplit。
+共同指令：claude -p --setting-sources "" --strict-mcp-config --disable-slash-commands --no-session-persistence
+  --model claude-haiku-5-5 --max-budget-usd 0.05 --permission-mode dontAsk --tools Read --allowedTools Read
+  -- "Read a.txt and reply with its first line only." < /dev/null
+遙測環境變數：CLAUDE_CODE_ENABLE_TELEMETRY=1 CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1 OTEL_TRACES_EXPORTER=console
+  （第 1、2 次另加 OTEL_LOGS_EXPORTER=console OTEL_METRICS_EXPORTER=console 與 1000ms 的 export interval；
+   第 3、4 次只開 traces，interval 1000ms）
+
+| 次 | --output-format | stdout 行數 | stderr 行數 | stdout 裡的 claude_code.* span | total_cost_usd |
+|---|---|---|---|---|---|
+| 1 | stream-json --verbose | 6（全是 stream-json 事件） | 0 | 0 | 0.0009374 |
+| 2 | text | 1893（回覆一行 + 31 個 console 物件：span、metric、log） | 0 | 6 | 無此欄位；claude_code.cost.usage 指標 0.0001264 + 0.0001853 |
+| 3 | json | 1 | 0 | 0 | 0.00028016 |
+| 4 | stream-json --verbose | 6 | 0 | 0 | 0.0003114 |
+
+結論（實測；在 Monitoring 文件裡沒找到相關說明）：console exporter 的輸出寫在 stdout；--output-format json/stream-json 時一筆都沒有出現。
+要同時保留 stream-json 與遙測，改用 OTLP exporter 送到本機接收端（本章 otlp_sink.py，見 b5-otel-*）。
+llm_request-span-excerpt.txt：第 2 次 stdout 裡主對話那次 llm_request span 的節錄（Node 的 util.inspect 格式，
+  不是 JSON）；身分與請求識別欄位已改成 "<redacted>"。原始輸出含帳號 email 與組織 id，未凍結，已刪除。
+另有一次第 2 次的變體（取消繼承的 CLAUDE_CODE_* 環境變數）因 shell 引號錯誤沒有執行到 claude（exit 127，無花費）。

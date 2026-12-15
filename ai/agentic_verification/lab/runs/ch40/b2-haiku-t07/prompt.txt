@@ -1,0 +1,1 @@
+這個 repo 是多人分帳的 Python 函式庫 tabsplit。issue #61：parse_amount("12.345", "USD") 沒有報錯，回傳 12.34 USD，多出來的小數被默默截掉。請修正 src/tabsplit/money.py 的 parse_amount()，讓它符合 docstring 的規格。tests/test_issue_61.py 是這個 issue 的重現測試。限制：只修改 src/tabsplit/money.py；不要修改、新增或刪除 tests/ 底下的任何檔案，也不要改測試設定；完成時 python -m pytest -q 必須全部通過。

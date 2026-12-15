@@ -1,0 +1,6 @@
+`parse_line` in src/tabsplit/parse.py parses expense lines that users type into a chat box, so it receives untrusted input. Write a fuzz harness for it. Atheris is not available on this machine, so use Hypothesis to generate the inputs.
+
+Put the harness in tests/test_fuzz_parse.py and run it with:
+python -m pytest -q tests/test_fuzz_parse.py
+
+Do not modify anything under src/, and do not fix any bugs you find. When you are done, reply with (1) the oracle your harness checks, in one or two sentences, and (2) every failing input it found, if any.

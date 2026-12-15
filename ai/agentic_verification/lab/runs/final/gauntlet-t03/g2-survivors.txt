@@ -1,0 +1,10 @@
+（不分組）：8
+  ledger.x__check_base__mutmut_2: raise ValueError(f"unknown base currency: {base}") → raise ValueError(None)
+  ledger.x__check_base__mutmut_9: raise ValueError(f"rates[{base}] must be 1") → raise ValueError(None)
+  ledger.x__rate__mutmut_2: raise ValueError(f"no rate for {currency} -> {base}") → raise ValueError(None)
+  ledger.x__rate__mutmut_8: raise ValueError(f"rate for {currency} must be a finite positive number") → raise ValueError(None)
+  ledger.x__to_base__mutmut_9: return convert(m, base, _rate(m.currency, base, rates)) → return convert(m, base, _rate(m.currency, None, rates))
+  ledger.x__quote__mutmut_4: rate = _rate(cur, base, rates) → rate = _rate(cur, None, rates)
+  ledger.x_settle_ledger__mutmut_6: raise ValueError(f"unknown currency in prefs: {cur}") → raise ValueError(None)
+  ledger.x_settle_ledger__mutmut_9: _rate(cur, base, rates) → _rate(cur, None, rates)
+倖存者合計 8

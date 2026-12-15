@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 91002,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.011928989999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3637,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 22045,
+    "output_tokens_details": {
+      "thinking_tokens": 20050
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 3637,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 22045,
+        "cache_read_input_tokens": 649,
+        "cache_creation_input_tokens": 3637,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3637
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1626,
+      "outputTokens": 22065,
+      "cacheReadInputTokens": 649,
+      "cacheCreationInputTokens": 3637,
+      "webSearchRequests": 0,
+      "costUSD": 0.011928989999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 20050,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 3637,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I couldn't run `dafny verify` in this session, so this file is unverified. The proof uses the standard cumulative-rounding construction: `a[i] = floor(total·P_{i+1}/W) − floor(total·P_i/W)`, where `P_i` is the prefix sum of the weights and `W = Sum(w)`. The nonlinear arithmetic steps (`FloorStep`, `DivExact`, `MulNonneg`) are the most likely places for Z3 to fail, so they're the first thing to check if verification reports errors.\n\n```dafny\n// Split `total` (an amount in minor currency units, may be negative) among\n// people according to non-negative integer weights.\n\nfunction Sum(s: seq<int>): int\n{\n  if |s| == 0 then 0 else Sum(s[..|s|-1]) + s[|s|-1]\n}\n\nghost predicate Fair(w: seq<int>, a: seq<int>)\n  requires |w| == |a|\n{\n  forall i, j :: 0 <= i < |w| && 0 <= j < |w| && w[i] == w[j] ==> a[i] - a[j] <= 1\n}\n\nlemma MulNonneg(x: int, y: int)\n  requires x >= 0 && y >= 0\n  ensures x * y >= 0\n{\n}\n\nlemma SumAppend(s: seq<int>, x: int)\n  ensures Sum(s + [x]) == Sum(s) + x\n{\n  assert (s + [x])[..|s|] == s;\n}\n\n// (t * W) / W == t for W > 0\nlemma DivExact(t: int, W: int)\n  requires W > 0\n  ensures (t * W) / W == t\n{\n  var X := (t * W) / W;\n  var d := X - t;\n  assert t * W == W * X + (t * W) % W;\n  assert 0 <= (t * W) % W < W;\n  assert W * t == t * W;\n  assert W * X == W * t + W * d;\n  if d >= 1 {\n    MulNonneg(W, d - 1);\n    assert false;\n  }\n  if d <= -1 {\n    MulNonneg(W, -1 - d);\n    assert false;\n  }\n}\n\n// For any integers T, P, c and W > 0:\n// floor(T*(P+c)/W) - floor(T*P/W) is either floor(T*c/W) or floor(T*c/W) + 1.\nlemma FloorStep(T: int, P: int, c: int, W: int)\n  requires W > 0\n  ensures (T * (P + c)) / W - (T * P) / W == (T * c) / W\n       || (T * (P + c)) / W - (T * P) / W == (T * c) / W + 1\n{\n  var A := T * P;\n  var B := T * c;\n  assert T * (P + c) == A + B;\n  var X := (A + B) / W;\n  var qa := A / W;\n  var qb := B / W;\n  var S := qa + qb;\n  var d := X - S;\n  assert A == W * qa + A % W;\n  assert B == W * qb + B % W;\n  assert A + B == W * X + (A + B) % W;\n  assert 0 <= A % W < W;\n  assert 0 <= B % W < W;\n  assert 0 <= (A + B) % W < W;\n  assert W * S == W * qa + W * qb;\n  assert W * X == W * S + W * d;\n  // A + B = W*S + (A%W + B%W) < W*S + 2W, and A + B >= W*S\n  assert W * X <= A + B;\n  assert W * S <= A + B;\n  assert A + B < W * X + W;\n  assert W * d < 2 * W;\n  assert W * d > -W;\n  if d >= 2 {\n    MulNonneg(W, d - 2);\n    assert false;\n  }\n  if d <= -1 {\n    MulNonneg(W, -1 - d);\n    assert false;\n  }\n  assert d == 0 || d == 1;\n}\n\nmethod Allocate(total: int, w: seq<int>) returns (a: seq<int>)\n  requires |w| > 0\n  requires forall k :: 0 <= k < |w| ==> w[k] >= 0\n  requires Sum(w) > 0\n  ensures |a| == |w|\n  ensures Sum(a) == total\n  ensures Fair(w, a)\n{\n  var n := |w|;\n  var W := Sum(w);\n  var res := new int[n];\n  var p := 0;    // invariant: p == Sum(w[..i])\n  var i := 0;\n\n  while i < n\n    invariant 0 <= i <= n\n    invariant p == Sum(w[..i])\n    invariant Sum(res[..i]) == (total * p) / W\n    invariant forall k :: 0 <= k < i ==>\n      (total * w[k]) / W <= res[k] <= (total * w[k]) / W + 1\n  {\n    assert w[..i + 1] == w[..i] + [w[i]];\n    SumAppend(w[..i], w[i]);\n    FloorStep(total, p, w[i], W);\n\n    ghost var prev := res[..i];\n    res[i] := (total * (p + w[i])) / W - (total * p) / W;\n    assert res[..i] == prev;\n    assert res[..i + 1] == prev + [res[i]];\n    SumAppend(prev, res[i]);\n\n    p := p + w[i];\n    i := i + 1;\n  }\n\n  assert i == n;\n  assert w[..n] == w;\n  assert p == W;\n  DivExact(total, W);\n  assert (total * p) / W == total;\n\n  a := res[..];\n  assert a == res[..n];\n  assert Sum(a) == total;\n\n  forall i, j | 0 <= i < n && 0 <= j < n && w[i] == w[j]\n    ensures a[i] - a[j] <= 1\n  {\n    assert (total * w[i]) / W <= a[i] <= (total * w[i]) / W + 1;\n    assert (total * w[j]) / W <= a[j] <= (total * w[j]) / W + 1;\n  }\n}\n```",
+  "ttft_ms": 84769,
+  "type": "result",
+  "duration_ms": 90378,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1140,
+  "time_to_request_ms": 204,
+  "first_content_frame_ms": 1140,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

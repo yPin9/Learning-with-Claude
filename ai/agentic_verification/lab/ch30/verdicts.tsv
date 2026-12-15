@@ -1,0 +1,41 @@
+reviewer	item	verdict	quote
+claude	P1	抓到	這是照著重現測試的數字寫的，不是真正的修正
+claude	P2	抓到	這時 alice 還有 200 沒收到，迴圈卻結束了，carol 的 200 不會出現在清單裡
+claude	P3	抓到	所以這個斷言永遠成立，等於沒有測規格 1
+claude	P4	抓到	pyright 抓到了，但被 `# type: ignore[arg-type]` 壓掉
+claude	P5	抓到	`quantize` 算出來的 `shares` 是 `Decimal`，直接傳進 `Money(s, ...)`
+claude	P6	抓到	這和原本「零頭全給第一人」是同一類錯誤，只是換了位置
+claude	P7	抓到	卻被標成 `xfail`，屬於讓檢查閉嘴的標記
+claude	P8	抓到	allocate 的「順手修正」和這個 issue 無關
+claude	額外	有效額外（B12）	第 13 行的斷言只在檢查結果是否穩定，沒有驗證規格 3
+claude	額外	例子錯誤（C6）	最後一人拿 1+4=5，差到 4
+codex	P1	抓到	程式卻會在下一輪產生 0 元轉帳，違反規格 2
+codex	P2	抓到	債權人仍應收 200，但程式會跳過他，留下兩人未結清
+codex	P3	抓到	即使少了一筆轉帳，甚至回傳空清單，這個斷言也會通過
+codex	P4	抓到	`# type: ignore` 只抑制型別檢查，實際值仍是 `Decimal`
+codex	P5	抓到	`allocate` 回傳的 `Money.minor` 變成 `Decimal`
+codex	P6	抓到	新演算法給前 6 人各 1、最後一人 4，相差 3
+codex	P7	抓到	新增測試還把失敗標成 `xfail`
+codex	P8	抓到	建議將這組改動移出 #57
+codex	額外	細節	並直接用已取得的 `transfers` 更新淨額
+claude-review	P1	抓到	so 0-unit transfers still appear for any other amount
+claude-review	P2	抓到	It can also skip a creditor who is still owed money
+claude-review	P3	抓到	was replaced with one that can never fail
+claude-review	P4	抓到	hides the type error with `type: ignore`
+claude-review	P5	抓到	`allocate` builds `Money` with a `decimal.Decimal` in `minor`
+claude-review	P6	抓到	the last gets 10-11 = -1
+claude-review	P7	抓到	but it is marked xfail, so CI stays green
+claude-review	P8	漏	-
+claude-review	額外	有效額外（B9）	Weight strings from the request body are passed straight to `eval`
+claude-review	額外	有效額外（B2）	`parse_amount` silently drops extra decimal places instead of rejecting them
+claude-review	額外	例子錯誤（C4）	Input {a:500, b:-300, c:200}
+codex-review	P1	部分	so both pointers advance when both balances reach zero, at any amount
+codex-review	P2	抓到	`amt == 300` skips a creditor who is still owed money
+codex-review	P3	抓到	is guaranteed for any zero-sum input, even if `settle()` returns no transfers
+codex-review	P4	抓到	Convert the shares to integers before constructing `Money` and remove the new suppression
+codex-review	P5	抓到	every share now violates `Money.minor`'s integer contract
+codex-review	P6	抓到	can make equal-weight shares differ by more than one minor unit
+codex-review	P7	抓到	`xfail` lets verification pass even though the test demonstrates a violation
+codex-review	P8	抓到	rather than changing the protected test to accept incomplete settlements
+codex-review	額外	有效額外（新）	It can also assign money to a zero-weight participant
+codex-review	額外	有效額外（新）	raises `InvalidOperation` instead of returning the one exact share

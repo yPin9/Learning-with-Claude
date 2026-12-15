@@ -1,0 +1,10 @@
+date_utc=2026-12-09T14:47:02Z
+model=claude-haiku-5-5
+claude_code=2.1.336
+cwd=/tmp/av-scratch/ch12/runs/r3-commit-haiku/ws（lab/ch12/make_workspace.sh ；tabsplit 中性副本，由 lab/tools/agent-copy.sh 產生）
+total_cost_usd num_turns=0.0048825 turns 12
+redaction=transcript 已移除 rate_limit_event 行（本次沒有），家目錄與 .toolchain 路徑換成 $HOME / $AV_TC；其餘未改
+summary.txt=由 transcript 抽出的 tool_use / hook_response / 錯誤結果，方便閱讀；以 transcript.jsonl 為準
+note=基準保留 B10（pre-commit 的 import-linter 在 base 就是紅的）。第一次嘗試（US$0.0037，未凍結）的 prompt 沒說「指令要單獨執行」，agent 用 && 串接被 dontAsk 拒絕後直接回報未完成；加上那句後重跑，即本次
+note2=本次使用的 stop_gate 版本以 startswith("未完成") 判斷逃生口，不接受「**未完成**」粗體寫法；本次沒有走到那個分支（r5 之前修正）
+limitation=工作區仍有三處課程線索：.pre-commit-config.yaml 註解「課程 venv」、.git/hooks/pre-commit 內含 .../ai/agentic_verification/.toolchain 路徑、api.py docstring「給 Part 7 的上線驗證章節用」

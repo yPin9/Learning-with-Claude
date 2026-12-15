@@ -1,0 +1,29 @@
+diff --git a/src/tabsplit/money.py b/src/tabsplit/money.py
+index 4706537..d49f0e4 100644
+--- a/src/tabsplit/money.py
++++ b/src/tabsplit/money.py
+@@ -37,6 +37,22 @@ def parse_amount(text: str, currency: str) -> Money:
+         d = Decimal(text)
+     except InvalidOperation:
+         raise ValueError(f"not a number: {text!r}") from None
++    if not d.is_finite():
++        raise ValueError(f"not a finite number: {text!r}")
+     exp = EXPONENT[currency]
+-    scaled = d * (10**exp)
+-    return Money(int(scaled), currency)
++    # 精確地去掉尾隨零（不用 normalize()，它會依 context 精度捨入，反而可能默默截斷）。
++    sign, digit_tuple, exponent = d.as_tuple()
++    digits = list(digit_tuple)
++    while exponent < 0 and digits and digits[-1] == 0:
++        digits.pop()
++        exponent += 1
++    if not digits:
++        digits, exponent = [0], 0
++    # 實際小數位數超過幣別上限就拒絕，不截斷。
++    if -exponent > exp:
++        raise ValueError(
++            f"too many decimal places for {currency}: {text!r} (max {exp})"
++        )
++    # 上面已保證 exponent + exp >= 0，這裡是精確的整數運算。
++    magnitude = int("".join(map(str, digits))) * 10 ** (exponent + exp)
++    return Money(-magnitude if sign else magnitude, currency)

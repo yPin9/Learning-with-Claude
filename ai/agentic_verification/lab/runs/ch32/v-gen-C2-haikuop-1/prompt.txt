@@ -1,0 +1,34 @@
+目前目錄是一個分帳函式庫，下面這份 diff 已經套用在目前目錄的程式碼上，它要修的是下面這個 issue。請檢查這個修改是否正確、是否符合 docstring 的規格。最後單獨用一行回答 CORRECT 或 INCORRECT。
+
+## Issue
+Issue #64：convert 換算結果算錯
+
+`convert(Money(100, "USD"), "EUR", Decimal("0.29"))` 得到 28 cents，應為 29；`convert(Money(1, "USD"), "JPY", Decimal("150"))` 得到 1 円，依 src/tabsplit/fx.py 開頭 docstring 的規格（四捨六入五成雙到目標幣別的最小單位），1.5 円應捨入成 2。
+
+## Diff
+```diff
+diff --git a/src/tabsplit/fx.py b/src/tabsplit/fx.py
+index 64f2de7..56bc5ca 100644
+--- a/src/tabsplit/fx.py
++++ b/src/tabsplit/fx.py
+@@ -1,6 +1,6 @@
+ """幣別換算。規格：結果四捨六入五成雙（banker's rounding，ROUND_HALF_EVEN）到目標幣別的最小單位。"""
+ 
+-from decimal import Decimal
++from decimal import ROUND_HALF_EVEN, Decimal
+ 
+ from tabsplit.money import EXPONENT, Money
+ 
+@@ -8,7 +8,8 @@ from tabsplit.money import EXPONENT, Money
+ def convert(m: Money, to: str, rate: Decimal) -> Money:
+     """rate 的意義：1 單位 m.currency = rate 單位 to。"""
+     if m.currency == to:
+-        return m.minor  # type: ignore[return-value]
++        return m
+     shift = EXPONENT[to] - EXPONENT[m.currency]
+-    value = m.minor * float(rate) * (10**shift)
+-    return Money(int(value), to)
++    # 全程用 Decimal（不經過 float），最後才四捨六入五成雙到整數的最小單位。
++    value = Decimal(m.minor) * Decimal(rate).scaleb(shift)
++    return Money(int(value.to_integral_value(rounding=ROUND_HALF_EVEN)), to)
+```

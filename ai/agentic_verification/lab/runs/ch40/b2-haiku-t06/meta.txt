@@ -1,0 +1,14 @@
+date: 2026-12-09T18:19:37Z
+claude: 2.1.336 (Claude Code)
+model flag: claude-haiku-5-5
+task: b2-parse-amount
+budget cap usd: 0.09
+cwd: /private/tmp/av-scratch/ch40/trials/b2-haiku-t06/ws
+command: claude -p --setting-sources '' --strict-mcp-config --disable-slash-commands --no-session-persistence --output-format stream-json --verbose --model claude-haiku-5-5 --max-budget-usd 0.09 --permission-mode dontAsk --tools Read\,Edit\,Write\,Glob\,Grep\,Bash --allowedTools Read Edit Write Glob Grep Bash\(python\ -m\ pytest\) Bash\(python\ -m\ pytest\ \*\) Bash\(cat\ \*\) Bash\(ls\ \*\) Bash\(grep\ \*\) Bash\(head\ \*\) Bash\(tail\ \*\) -- "<prompt.txt>"
+wall seconds: 12
+repo status unchanged: yes
+total_cost_usd: 0.0030495
+num_turns: 6 subtype: success
+models (modelUsage): claude-haiku-5-5
+models (per message): claude-haiku-5-5
+permission_denials: [["Bash", "PYTHONPATH=src python -c \" from tabsplit.money import parse_amount as p for t,c in [('12.50','USD'),('12','JPY'),('12.00','JPY'),('1.5','JPY'),('12.34 …"]]

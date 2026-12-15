@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 14067,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00191361,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1612,
+    "cache_read_input_tokens": 3241,
+    "output_tokens": 2328,
+    "output_tokens_details": {
+      "thinking_tokens": 1740
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1612,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2328,
+        "cache_read_input_tokens": 3241,
+        "cache_creation_input_tokens": 1612,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1612
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2183,
+      "outputTokens": 2681,
+      "cacheReadInputTokens": 3241,
+      "cacheCreationInputTokens": 1612,
+      "webSearchRequests": 0,
+      "costUSD": 0.00191361,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2073,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 1612,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\nfrom tabsplit.settle import Transfer, settle\n\n\ndef _apply(balances, transfers):\n    \"\"\"Apply transfers to balances; every balance should end at zero.\"\"\"\n    after = dict(balances)\n    for t in transfers:\n        after[t.src] += t.minor\n        after[t.dst] -= t.minor\n    return after\n\n\ndef test_creditor_exhausted_by_first_debtor_gets_exact_remainder():\n    # c is owed 200 and is paid in full by b, so a must receive the\n    # remaining 100 from b rather than a larger amount.\n    balances = {\"a\": 100, \"b\": -300, \"c\": 200}\n    assert settle(balances) == [\n        Transfer(\"b\", \"c\", 200),\n        Transfer(\"b\", \"a\", 100),\n    ]\n\n\ndef test_transfers_zero_out_balances_when_creditor_is_split():\n    balances = {\"a\": 100, \"b\": -300, \"c\": 200}\n    transfers = settle(balances)\n    assert all(v == 0 for v in _apply(balances, transfers).values())\n\n\ndef test_no_creditor_receives_more_than_its_balance():\n    balances = {\"a\": 100, \"b\": -300, \"c\": 200}\n    received = {}\n    for t in settle(balances):\n        received[t.dst] = received.get(t.dst, 0) + t.minor\n    for name, amount in received.items():\n        assert amount <= balances[name]\n\n\ndef test_all_transfer_amounts_positive_and_count_bounded():\n    balances = {\"a\": 100, \"b\": -300, \"c\": 200}\n    transfers = settle(balances)\n    assert all(t.minor > 0 for t in transfers)\n    nonzero = sum(1 for v in balances.values() if v != 0)\n    assert len(transfers) <= nonzero - 1\n```",
+  "ttft_ms": 9764,
+  "type": "result",
+  "duration_ms": 11895,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 935,
+  "time_to_request_ms": 181,
+  "first_content_frame_ms": 935,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

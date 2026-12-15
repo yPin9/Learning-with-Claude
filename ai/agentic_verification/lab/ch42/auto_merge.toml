@@ -1,0 +1,30 @@
+# Ch 42 自動合併門檻。每個數字都是本章的判斷值，不是量測值；理由寫在旁邊。
+# 這份檔案本身是裁判：放進受保護路徑（gate-config），agent 不能改。
+
+# agent 的自主層級（harness_engineering Ch 42 的 L0–L3）至少要到這一格，它的 PR 才可能自動合併。
+# L2 = 「人在迴圈上」：自己動手、人盯著；L0/L1 的 agent 每個有副作用的動作都還要人批，合併當然也要。
+min_agent_level = "L2"
+
+# 變更範圍上限：只算 + 與 - 行。Ch 29 給「人要讀的行數」的預算是 100；
+# 自動合併沒有人讀，所以取一半。檔案數上限同理：一個關注點很少超過三個檔案。
+max_changed_lines = 50
+max_files = 3
+
+# 不管風險政策要求什麼，這些層一定要有證據（Ch 5：pytest 的宣稱包含「測試數沒有變少」）。
+always_required = ["pytest"]
+
+# 證據裡只接受這個狀態。warn、skipped、neutral、缺席、拼錯都算沒過（Ch 41：skipped 在 GitHub 算通過，這裡不算）。
+pass_status = "pass"
+
+# 不送機器判的層：交給人，所以出現在必要層清單就代表「需要人」。
+human_layers = ["human", "test-review"]
+
+# 受保護路徑清單：和練習 B / Ch 41 讀同一份（Ch 41 踩雷 6：兩份清單各自維護會分岔）。路徑相對於 lab/。
+protected_list = "practice-b/solution/guardrails/protected.txt"
+
+# Ch 29 focus.toml 的內容規則（看新增的行）：哪些區塊代表「效果收不回來」、哪些代表「把資料當程式執行」。命中就交人。
+irreversible_areas = ["irreversible"]
+danger_areas = ["risk"]
+
+# 練習 B 的清單沒有 .github（Ch 41 另外檢查），也沒有這份檔案本身：補上。
+extra_protected = [".github", "auto_merge.toml"]

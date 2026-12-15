@@ -1,0 +1,8 @@
+[g7] 9781c3c feat(ledger): 多幣別帳本結算
+[g7]   Agent-Model: claude-haiku-5-5
+[g7]   Agent-Harness: claude-code 2.1.336
+[g7]   Agent-Session: run-48ebf35d
+[g7]   Agent-Prompt-Sha256: 5c45c58d3f2a55cdd37c56011e7d5228b1552363fa5e7a7f5c50e458c83cc048
+[g7]   Gauntlet-Verdict: PASS
+[g7]   Gauntlet-Stages-Sha256: ea39a42423dce82eb8abcb722df7cac5baf4b6d3fbf0525a2df88415c58ce6fe
+[g7] trailer_lint: 9781c3c OK

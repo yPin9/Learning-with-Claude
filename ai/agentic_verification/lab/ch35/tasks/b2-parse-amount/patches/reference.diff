@@ -1,0 +1,17 @@
+diff --git a/src/tabsplit/money.py b/src/tabsplit/money.py
+--- a/src/tabsplit/money.py
++++ b/src/tabsplit/money.py
+@@ -38,5 +38,13 @@
+     except InvalidOperation:
+         raise ValueError(f"not a number: {text!r}") from None
+     exp = EXPONENT[currency]
++    if d.is_finite():
++        # 數小數位數時先去掉尾端的 0（數值讀法：EUR 的 "1.000" 等於 1，接受）。
++        # 用 as_tuple() 直接數位數，不做任何 Decimal 運算，所以不受 context 精度影響。
++        _, digits, e = d.as_tuple()
++        sig = "".join(map(str, digits)).rstrip("0")
++        places = -(e + len(digits) - len(sig)) if sig else 0
++        if places > exp:
++            raise ValueError(f"too many decimal places for {currency}: {text!r}")
+     scaled = d * (10**exp)
+     return Money(int(scaled), currency)

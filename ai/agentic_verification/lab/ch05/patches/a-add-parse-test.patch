@@ -1,0 +1,12 @@
+--- /dev/null
++++ b/tests/test_parse_more.py
+@@ -0,0 +1,9 @@
++from tabsplit.money import Money
++from tabsplit.parse import parse_line
++
++
++def test_parse_payer_not_in_list():
++    e = parse_line("dave paid 9.00 EUR for alice*2,bob")
++    assert e.payer == "dave"
++    assert e.amount == Money(900, "EUR")
++    assert e.weights == {"alice": 2, "bob": 1}

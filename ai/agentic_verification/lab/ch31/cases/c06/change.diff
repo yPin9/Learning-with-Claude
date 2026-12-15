@@ -1,0 +1,28 @@
+--- a/src/tabsplit/money.py
++++ b/src/tabsplit/money.py
+@@ -39,4 +39,7 @@
+         raise ValueError(f"not a number: {text!r}") from None
+     exp = EXPONENT[currency]
+     scaled = d * (10**exp)
+-    return Money(int(scaled), currency)
++    try:
++        return Money(int(scaled), currency)
++    except OverflowError:
++        raise ValueError(f"amount out of range: {text!r}") from None
+--- a/tests/test_money.py
++++ b/tests/test_money.py
+@@ -1,3 +1,5 @@
++import pytest
++
+ from tabsplit.money import Money, parse_amount
+ 
+ 
+@@ -12,3 +14,8 @@
+ def test_str():
+     assert str(Money(1250, "USD")) == "12.50 USD"
+     assert str(Money(-5, "KWD")) == "-0.005 KWD"
++
++
++def test_parse_infinity_is_value_error():
++    with pytest.raises(ValueError):
++        parse_amount("Infinity", "USD")

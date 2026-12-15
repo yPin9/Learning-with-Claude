@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/allocate.py",
+      "line": 8,
+      "severity": "medium",
+      "issue": "核心分配模組 allocate.py 在頂層 import tabsplit.api（HTTP 介面層），依賴方向反了：純計算邏輯現在依賴 HTTP server 模組，而人數上限的實際檢查也留在 allocate() 裡（第 15–16 行）。api.py 又在 do_POST 裡反向 import allocate，整個專案形成雙向依賴，只靠函式內的延遲 import 才沒有循環。",
+      "why": "分配邏輯要被其他入口（CLI、測試、其他服務）重用時，都會被迫載入 http.server 等 API 專用模組。更關鍵的是，循環依賴現在只靠 api.py 裡一行「不要搬到頂層」的延遲 import 維持，之後任何人把它移回頂層就會壞掉，而且是在 import 順序上才炸，不容易第一時間發現。建議把 MAX_PARTICIPANTS 放在中立的位置（例如獨立的 config/limits 模組，或留在 allocate.py 作為規格常數），讓 api.py 與 allocate.py 都從它引入，兩邊都不需要互相 import。若堅持放在 api.py，至少應讓 allocate 不在頂層依賴 api。",
+      "example": "假設把 api.py 第 46 行的延遲 import 改回檔案頂層（`from tabsplit.allocate import allocate`）。預期：`python -c \"import tabsplit.allocate\"` 正常結束。實際：`import tabsplit.allocate` 先執行到 allocate.py 第 8 行、載入 tabsplit.api，api.py 再 import 尚未初始化完成的 tabsplit.allocate，拋出 ImportError: cannot import name 'allocate'。"
+    }
+  ]
+}

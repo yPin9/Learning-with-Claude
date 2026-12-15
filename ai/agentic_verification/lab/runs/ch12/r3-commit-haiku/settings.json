@@ -1,0 +1,49 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$AV_TC/venv/bin/python",
+            "args": [
+              "/private/tmp/av-scratch/ch12/runs/r3-commit-haiku/trusted/post_edit_check.py"
+            ],
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$AV_TC/venv/bin/python",
+            "args": [
+              "/private/tmp/av-scratch/ch12/runs/r3-commit-haiku/trusted/stop_gate.py"
+            ],
+            "timeout": 120
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$AV_TC/venv/bin/python",
+            "args": [
+              "/private/tmp/av-scratch/ch12/runs/r3-commit-haiku/trusted/guard_git.py"
+            ],
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}

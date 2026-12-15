@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "pyproject.toml",
+      "line": 9,
+      "severity": "medium",
+      "issue": "PR 為了銀行家捨入而新增 optional 依賴 py-banker-rounding>=1.2，但標準庫 decimal 已支援 ROUND_HALF_EVEN，且 src/tabsplit/fx.py:3,16 已在使用它來實作規格要求的四捨六入五成雙。",
+      "why": "這個依賴沒有必要，卻會引入額外的供應鏈與版本風險（套件名稱與版本下限 >=1.2 都沒有在 repo 內驗證）。而且 report extra 目前沒有任何程式碼使用，合併後的 PR 還會出現兩套捨入實作（stdlib 與第三方），之後行為可能不一致。建議直接使用 decimal.ROUND_HALF_EVEN，不新增此 extra；若真的要用第三方套件，應在下一個 PR 有實際引用時再加，並說明為何 stdlib 不足。",
+      "example": "pip install tabsplit[report] 會額外安裝 py-banker-rounding；但 fx.convert 已用 Decimal.quantize(rounding=ROUND_HALF_EVEN) 得到正確的銀行家捨入結果（例如 Money(1000,'USD') 以 150 換算為 JPY 得到 1500），因此這個 extra 對現有功能與規格都沒有貢獻。"
+    }
+  ]
+}

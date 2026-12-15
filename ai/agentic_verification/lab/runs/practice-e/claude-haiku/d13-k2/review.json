@@ -1,0 +1,21 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/money.py",
+      "line": 43,
+      "severity": "high",
+      "issue": "移除小數位數檢查後，超過幣別小數位數的輸入會被靜默截斷，而不是拒絕。",
+      "why": "規格（parse_amount 的 docstring 及被移除的檢查）要求小數位數超過幣別允許時必須拒絕。現在 int() 會直接截掉小數部分，使用者輸入的金額會被悄悄改小，屬於金額正確性問題，會影響分帳結果。",
+      "example": "輸入 parse_amount(\"12.345\", \"USD\")：預期拋出 ValueError（too many decimal places）；實際回傳 Money(1234, \"USD\")。同樣 parse_amount(\"3000.5\", \"JPY\") 會得到 Money(3000, \"JPY\") 而非拒絕，parse_amount(\"0.001\", \"USD\") 會得到 Money(0, \"USD\")。"
+    },
+    {
+      "file": "src/tabsplit/money.py",
+      "line": 43,
+      "severity": "medium",
+      "issue": "拿掉自訂 context 後，使用預設 Decimal 精度（28 位有效數字）進行乘法，超過 28 位有效數字的輸入會被四捨五入，造成金額錯誤。",
+      "why": "PR 說明認為預設 context 對金額已足夠，但預設精度是 28 位，乘上 10**exp 後有效位數可能超出，乘積會在計算時被捨入，之後的 int() 就得到錯誤的值。原本的 localcontext 正是為了避免這件事。",
+      "example": "輸入 parse_amount(\"12345678901234567890123456.789\", \"USD\")：精確值為 1234567890123456789012345678.9（29 位有效數字），預設 context 會捨入為 1234567890123456789012345679，因此 minor 不正確（精確值應為 1234567890123456789012345678 之前的小數位被捨入）；預期得到精確的 minor 值，實際得到被捨入的值。"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 35388,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.0042999100000000005,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1718,
+    "cache_read_input_tokens": 3241,
+    "output_tokens": 7106,
+    "output_tokens_details": {
+      "thinking_tokens": 6346
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1718,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7106,
+        "cache_read_input_tokens": 3241,
+        "cache_creation_input_tokens": 1718,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1718
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2289,
+      "outputTokens": 7390,
+      "cacheReadInputTokens": 3241,
+      "cacheCreationInputTokens": 1718,
+      "webSearchRequests": 0,
+      "costUSD": 0.0042999100000000005,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 6606,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 1718,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\nfrom tabsplit.settle import settle\n\n\ndef _apply(balances, transfers):\n    after = dict(balances)\n    for t in transfers:\n        after[t.src] += t.minor\n        after[t.dst] -= t.minor\n    return after\n\n\ndef _nonzero_count(balances):\n    return sum(1 for v in balances.values() if v != 0)\n\n\ndef test_transfers_zero_out_balances_on_mixed_input():\n    # 規格 1：照轉帳清單轉完之後，每個人的淨額都歸零\n    balances = {\"a\": 20, \"d\": 30, \"b\": -20, \"c\": -20, \"e\": -10}\n    after = _apply(balances, settle(balances))\n    assert all(v == 0 for v in after.values())\n\n\ndef test_every_transfer_amount_is_positive_on_mixed_input():\n    # 規格 2：每筆轉帳金額都大於 0\n    # 變異版在此輸入上，會在 a 已還清、b 與 a 同時歸零後，多產生一筆金額為 0 的轉帳。\n    balances = {\"a\": 20, \"d\": 30, \"b\": -20, \"c\": -20, \"e\": -10}\n    transfers = settle(balances)\n    assert all(t.minor > 0 for t in transfers)\n\n\ndef test_transfer_count_bound_on_mixed_input():\n    # 規格 3：轉帳筆數不超過「非零淨額人數 - 1」\n    balances = {\"a\": 20, \"d\": 30, \"b\": -20, \"c\": -20, \"e\": -10}\n    transfers = settle(balances)\n    assert len(transfers) <= _nonzero_count(balances) - 1\n\n\ndef test_transfer_amounts_positive_when_two_debtors_tie_for_largest():\n    # 規格 2：每筆轉帳金額都大於 0\n    # 注意：目前的實作違反此規格。在 c 還清、d 同時歸零之後，\n    # 迴圈只推進債務人指標，接著會產生 Transfer(c, a, 0)。\n    # 此斷言依規格保留，不依目前實作的輸出調整。\n    balances = {\"a\": 100, \"d\": 50, \"b\": -100, \"c\": -50}\n    transfers = settle(balances)\n    assert all(t.minor > 0 for t in transfers)\n```",
+  "ttft_ms": 31049,
+  "type": "result",
+  "duration_ms": 33779,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1119,
+  "time_to_request_ms": 428,
+  "first_content_frame_ms": 1119,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

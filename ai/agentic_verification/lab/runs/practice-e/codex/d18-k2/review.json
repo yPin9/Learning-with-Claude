@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/settle.py",
+      "line": 35,
+      "severity": "medium",
+      "issue": "同一筆轉帳讓債務人與債權人的餘額同時歸零時，`elif` 只讓債務人的索引前進。若還有下一位債務人，下一輪會對已結清的債權人產生一筆 0 元轉帳。",
+      "why": "這違反每筆轉帳金額必須大於 0 的規格。現有測試只有一位債權人，同時歸零時迴圈已結束，因此漏掉這個回歸。",
+      "example": "`settle({'alice': 500, 'bob': -500, 'carol': 200, 'dave': -200})` 預期只回傳 bob → alice 500 與 dave → carol 200，實際在兩筆之間多回傳 dave → alice 0。"
+    }
+  ]
+}

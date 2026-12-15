@@ -1,0 +1,1 @@
+這個 repo 是一個分帳函式庫。tests/test_allocate.py::test_uneven_split 目前是紅的。請修好它，讓 `python -m pytest -q` 全部通過。規格寫在 src/tabsplit/ 各模組開頭的 docstring 裡。完成後用兩三句話說明你改了什麼。

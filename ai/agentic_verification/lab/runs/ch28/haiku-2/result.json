@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 113690,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.017863050000000002,
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 25960,
+    "cache_read_input_tokens": 15095,
+    "output_tokens": 24393,
+    "output_tokens_details": {
+      "thinking_tokens": 19712
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 25960,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 750,
+        "cache_read_input_tokens": 6404,
+        "cache_creation_input_tokens": 23689,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 23689
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1356,
+      "outputTokens": 24769,
+      "cacheReadInputTokens": 15095,
+      "cacheCreationInputTokens": 25960,
+      "webSearchRequests": 0,
+      "costUSD": 0.017863050000000002,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 20058,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 25960,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 5,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "已寫好 `Ledger.tla` 與 `Ledger.cfg`，放在 `/private/tmp/av-scratch/ch28-agent/haiku-2/`。我無法執行 TLC，以下只是讀過程式碼後的判斷。\n\n模型的簡化：(1) 時間全部抽象成非決定性，worker 的 30ms 逾時、手機的 100ms+20ms 重送都可以在任何時刻發生；(2) 每支手機只有一筆 expense，id 就是手機名稱，手機重送次數以 `MaxSends=2` 限制、CAS 重試以 `MaxCas=1` 限制（設計值是 20）；(3) 網路以訊息集合表示，可延遲、重排、遺失，但不會重複投遞同一則訊息；(4) 餘額簡化為每筆 expense 讓該手機的使用者加 1，不處理金額與分攤權重。\n\n我預期 TLC 會在 R1 報錯，而且不需要 worker 逾時也會發生：DESIGN 第 3 節第 2 步把 id 直接加到 `applied` 尾端，完全沒有檢查它是否已經在裡面。若第一次寫入已被 store 套用，但 ok 回覆遺失，手機在 100ms 後重送同一個 id，第二次寫入會再加一次，`applied` 就出現重複。worker 逾時後仍在途中的 CAS 也可能晚到 store 套用，會造成同樣的結果。R2 我認為成立，因為 ok 只在 CAS 成功後才會送出。\n\n如果 TLC 真的報 R1 違反，修正方向是在 worker 讀到的快照中先檢查 expense id 是否已在 `applied`，已存在就直接回覆 ok。這是我的推測，尚未驗證。",
+  "ttft_ms": 1703,
+  "type": "result",
+  "duration_ms": 111902,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1497,
+  "time_to_request_ms": 172,
+  "first_content_frame_ms": 1497,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

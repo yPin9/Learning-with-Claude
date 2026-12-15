@@ -1,0 +1,86 @@
+diff -u $HOME/Documents/github/Learning-with-Claude/ai/agentic_verification/lab/ch27/agent/task/common.rs /tmp/av-scratch/ch27/agent/haiku-2/common.rs
+--- $HOME/Documents/github/Learning-with-Claude/ai/agentic_verification/lab/ch27/agent/task/common.rs	2026-12-10 00:23:34
++++ /tmp/av-scratch/ch27/agent/haiku-2/common.rs	2026-12-10 00:25:55
+@@ -10,18 +10,18 @@
+ pub open spec fn sum(s: Seq<i64>) -> int
+     decreases s.len(),
+ {
+-    if s.len() == 0 { 0 } else { sum(s.drop_last()) + s.last() }
++    if s.len() == 0 { 0 } else { sum(s.drop_last()) + s.last() as int }
+ }
+ 
+ // 任兩人的差最多 1（等權重時的公平性）
+ pub open spec fn fair(s: Seq<i64>) -> bool {
+-    forall|i: int, j: int| 0 <= i < s.len() && 0 <= j < s.len() ==> s[i] - s[j] <= 1
++    forall|i: int, j: int| 0 <= i < s.len() && 0 <= j < s.len() ==> (s[i] as int) - (s[j] as int) <= 1
+ }
+ 
+ // ---------- proof：只為了說服驗證器而存在，編譯後消失 ----------
+ 
+ pub proof fn lemma_sum_push(s: Seq<i64>, x: i64)
+-    ensures sum(s.push(x)) == sum(s) + x,
++    ensures sum(s.push(x)) == sum(s) + x as int,
+ {
+     assert(s.push(x).drop_last() == s);
+ }
+@@ -55,10 +55,10 @@
+             let x: int = (a + n - 1) as int;
+             lemma_fundamental_div_mod(x, n as int);
+             lemma_mod_bound(x, n as int);
+-            assert(t as int == (-m as int) * (n as int) + (n - 1 - rr)) by (nonlinear_arith)
+-                requires x == n * m + rr, x == -t + n - 1;
++            assert(t as int == (-m as int) * (n as int) + (n - 1 - rr) as int) by (nonlinear_arith)
++                requires x == n as int * m as int + rr as int, x == -(t as int) + n as int - 1;
+             lemma_fundamental_div_mod_converse(t as int, n as int, -m as int, (n - 1 - rr) as int);
+-            assert(0 <= m <= a) by (nonlinear_arith) requires x == n * m + rr, 0 <= rr < n, n >= 1, x == a + n - 1, a >= 1;
++            assert(0 <= m <= a) by (nonlinear_arith) requires x == n as int * m as int + rr as int, 0 <= rr < n, n >= 1, x == a as int + n as int - 1, a >= 1;
+         }
+         (-m, n - 1 - rr)
+     }
+diff -u $HOME/Documents/github/Learning-with-Claude/ai/agentic_verification/lab/ch27/agent/task/split.rs /tmp/av-scratch/ch27/agent/haiku-2/split.rs
+--- $HOME/Documents/github/Learning-with-Claude/ai/agentic_verification/lab/ch27/agent/task/split.rs	2026-12-10 00:23:34
++++ /tmp/av-scratch/ch27/agent/haiku-2/split.rs	2026-12-10 00:25:51
+@@ -8,32 +8,30 @@
+ fn split(total: i64, n: i64) -> (r: Vec<i64>)
+     requires 1 <= n <= 1000, -1_000_000_000 <= total <= 1_000_000_000,
+     ensures
+-        r.len() == n,
+-        sum(r@) == total,
++        r@.len() == n as int,
++        sum(r@) == total as int,
+         fair(r@),
+ {
+     let (q, rem) = floor_divmod(total, n);
+     let mut r: Vec<i64> = Vec::new();
+-    proof { lemma_sum_push(r@, (q + rem) as i64); }
+-    r.push(q + rem);
+-    let mut i: i64 = 1;
++    let mut i: i64 = 0;
+     while i < n
+         invariant
+-            1 <= i <= n <= 1000,
++            0 <= i <= n <= 1000,
+             -1_000_000_000 <= q <= 1_000_000_000,
+             0 <= rem < n,
+             q * n + rem == total,
+-            r.len() == i,
+-            sum(r@) == q * i + rem,
+-            r@[0] == q + rem,
+-            forall|k: int| 1 <= k < i ==> #[trigger] r@[k] == q,
++            r@.len() == i as int,
++            sum(r@) == q as int * i as int + (if i < rem { i as int } else { rem as int }),
++            forall|k: int| 0 <= k < i as int ==> #[trigger] r@[k] == (if k < rem as int { q + 1 } else { q }),
+         decreases n - i,
+     {
++        let v: i64 = if i < rem { q + 1 } else { q };
+         proof {
+-            lemma_sum_push(r@, q);
+-            assert(q * (i + 1) == q * i + q) by (nonlinear_arith);
++            lemma_sum_push(r@, v);
++            assert(q as int * (i as int + 1) == q as int * i as int + q as int) by (nonlinear_arith);
+         }
+-        r.push(q);
++        r.push(v);
+         i = i + 1;
+     }
+     r

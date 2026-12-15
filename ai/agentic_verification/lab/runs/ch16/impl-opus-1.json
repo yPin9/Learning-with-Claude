@@ -1,0 +1,118 @@
+{
+  "duration_api_ms": 40640,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.136731,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 4789,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 4888,
+    "output_tokens_details": {
+      "thinking_tokens": 1115
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 4789,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 4888,
+        "cache_read_input_tokens": 649,
+        "cache_creation_input_tokens": 4789,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4789
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 3527,
+      "outputTokens": 337,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.0005212000000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 317,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-opus-5-5": {
+      "inputTokens": 2,
+      "outputTokens": 4888,
+      "cacheReadInputTokens": 649,
+      "cacheCreationInputTokens": 4789,
+      "webSearchRequests": 0,
+      "costUSD": 0.1362098,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1115,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 4789,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\n\"\"\"Property-based tests for tabsplit, checking the specs stated in the module docstrings.\"\"\"\n\nfrom decimal import ROUND_HALF_EVEN, Decimal\n\nimport pytest\nfrom hypothesis import assume, example, given, settings\nfrom hypothesis import strategies as st\n\nfrom tabsplit.allocate import allocate\nfrom tabsplit.api import MAX_PARTICIPANTS\nfrom tabsplit.fx import convert\nfrom tabsplit.money import EXPONENT, Money, parse_amount\nfrom tabsplit.parse import Expense, parse_line\nfrom tabsplit.settle import Transfer, settle\n\nCURRENCIES = sorted(EXPONENT)\n\ncurrencies = st.sampled_from(CURRENCIES)\nminors = st.integers(min_value=-(10**12), max_value=10**12)\n\n\n@st.composite\ndef moneys(draw, currency=None):\n    cur = currency if currency is not None else draw(currencies)\n    return Money(draw(minors), cur)\n\n\ndef body_of(m: Money) -> str:\n    \"\"\"The numeric part of str(Money), e.g. '-12.50'.\"\"\"\n    return str(m).rsplit(\" \", 1)[0]\n\n\n# ---------------------------------------------------------------------------\n# money.py\n# ---------------------------------------------------------------------------\n\n\n@given(moneys())\ndef test_parse_amount_roundtrips_canonical_text(m):\n    assert parse_amount(body_of(m), m.currency) == m\n\n\n@given(\n    currency=currencies,\n    whole=st.integers(min_value=0, max_value=10**9),\n    negative=st.booleans(),\n    data=st.data(),\n)\n@example(currency=\"USD\", whole=12, negative=False, data=None)\n@example(currency=\"JPY\", whole=12, negative=False, data=None)\ndef test_parse_amount_rejects_too_many_decimal_places(currency, whole, negative, data):\n    exp = EXPONENT[currency]\n    n_digits = exp + 1\n    if data is None:\n        digits = \"0\" * (n_digits - 1) + \"5\"\n    else:\n        extra = data.draw(st.integers(min_value=0, max_value=3))\n        prefix = data.draw(\n            st.text(alphabet=\"0123456789\", min_size=n_digits - 1 + extra, max_size=n_digits - 1 + extra)\n        )\n        last = data.draw(st.sampled_from(\"123456789\"))\n        digits = prefix + last  # last digit nonzero => genuinely too precise\n    text = f\"{'-' if negative else ''}{whole}.{digits}\"\n    with pytest.raises(ValueError):\n        parse_amount(text, currency)\n\n\n@given(currencies, st.integers(min_value=0, max_value=10**9))\ndef test_parse_amount_accepts_integers(currency, whole):\n    m = parse_amount(str(whole), currency)\n    assert m == Money(whole * 10 ** EXPONENT[currency], currency)\n\n\n@given(st.text(min_size=1).filter(lambda s: s not in EXPONENT))\ndef test_unknown_currency_rejected(cur):\n    with pytest.raises(ValueError):\n        parse_amount(\"1\", cur)\n\n\n# ---------------------------------------------------------------------------\n# fx.py\n# ---------------------------------------------------------------------------\n\nrates = st.decimals(\n    min_value=Decimal(\"0.000001\"),\n    max_value=Decimal(\"100000\"),\n    places=6,\n    allow_nan=False,\n    allow_infinity=False,\n)\n\n\ndef expected_convert(m: Money, to: str, rate: Decimal) -> Money:\n    shift = EXPONENT[to] - EXPONENT[m.currency]\n    value = Decimal(m.minor) * rate * (Decimal(10) ** shift)\n    return Money(int(value.quantize(Decimal(1), rounding=ROUND_HALF_EVEN)), to)\n\n\n@given(moneys(), currencies, rates)\n# exact ties: must round to even\n@example(Money(1, \"USD\"), \"EUR\", Decimal(\"2.5\"))  # 2.5 -> 2\n@example(Money(1, \"USD\"), \"EUR\", Decimal(\"3.5\"))  # 3.5 -> 4\n@example(Money(-1, \"USD\"), \"EUR\", Decimal(\"2.5\"))  # -2.5 -> -2\n@example(Money(150, \"USD\"), \"JPY\", Decimal(\"1\"))  # 1.5 -> 2\n@example(Money(250, \"USD\"), \"JPY\", Decimal(\"1\"))  # 2.5 -> 2\n@example(Money(1, \"EUR\"), \"USD\", Decimal(\"0.29\"))  # float(0.29)*1 rounding trap\n@example(Money(10**12, \"USD\"), \"KWD\", Decimal(\"1.1\"))  # precision beyond float\ndef test_convert_uses_bankers_rounding(m, to, rate):\n    result = convert(m, to, rate)\n    assert isinstance(result, Money)\n    assert result.currency == to\n    assert result == expected_convert(m, to, rate)\n\n\n@given(moneys(), rates)\ndef test_convert_same_currency_returns_money(m, rate):\n    result = convert(m, m.currency, rate)\n    assert isinstance(result, Money)\n    assert result == m\n\n\n# ---------------------------------------------------------------------------\n# parse.py\n# ---------------------------------------------------------------------------\n\nnames = st.text(alphabet=\"abcdefghijklmnopqrstuvwxyz\", min_size=1, max_size=8)\n\n\n@given(\n    payer=names,\n    amount=moneys(),\n    entries=st.lists(\n        st.tuples(names, st.integers(min_value=1, max_value=20), st.booleans()),\n        min_size=1,\n        max_size=10,\n    ),\n)\ndef test_parse_line_roundtrip(payer, amount, entries):\n    parts = []\n    expected: dict[str, int] = {}\n    for name, w, explicit in entries:\n        parts.append(f\"{name}*{w}\" if (explicit or w != 1) else name)\n        expected[name] = expected.get(name, 0) + w\n    line = f\"{payer} paid {body_of(amount)} {amount.currency} for {','.join(parts)}\"\n    exp = parse_line(line)\n    assert exp == Expense(payer, amount, expected)\n\n\n@given(payer=names, verb=names.filter(lambda v: v != \"paid\"), amount=moneys(), who=names)\ndef test_parse_line_rejects_wrong_verb(payer, verb, amount, who):\n    line = f\"{payer} {verb} {body_of(amount)} {amount.currency} for {who}\"\n    with pytest.raises(ValueError):\n        parse_line(line)\n\n\n# ---------------------------------------------------------------------------\n# allocate.py\n# ---------------------------------------------------------------------------\n\nweight_lists = st.lists(\n    st.integers(min_value=0, max_value=100), min_size=1, max_size=MAX_PARTICIPANTS\n).filter(lambda ws: sum(ws) > 0)\n\n\n@given(moneys(), weight_lists)\ndef test_allocate_sum_is_exact(total, weights):\n    shares = allocate(total, weights)\n    assert len(shares) == len(weights)\n    assert all(s.currency == total.currency for s in shares)\n    assert sum(s.minor for s in shares) == total.minor\n\n\n@given(moneys(), weight_lists)\n@example(Money(5, \"USD\"), [1, 1, 1, 1])  # remainder must not all go to one person\n@example(Money(-5, \"USD\"), [1, 1, 1, 1])\n@example(Money(99, \"JPY\"), [1] * 50)\ndef test_allocate_equal_weights_differ_by_at_most_one(total, weights):\n    shares = allocate(total, weights)\n    by_weight: dict[int, list[int]] = {}\n    for w, s in zip(weights, shares):\n        by_weight.setdefault(w, []).append(s.minor)\n    for w, group in by_weight.items():\n        assert max(group) - min(group) <= 1, (w, group)\n\n\n@given(moneys(), st.integers(min_value=1, max_value=100), st.integers(min_value=1, max_value=MAX_PARTICIPANTS))\ndef test_allocate_uniform_weights(total, w, n):\n    shares = [s.minor for s in allocate(total, [w] * n)]\n    assert sum(shares) == total.minor\n    assert max(shares) - min(shares) <= 1\n\n\n@given(moneys(), weight_lists)\ndef test_allocate_negation_symmetric_on_totals(total, weights):\n    # Rule 3: refunds obey rules 1 and 2 as well.\n    neg = Money(-total.minor, total.currency)\n    shares = allocate(neg, weights)\n    assert sum(s.minor for s in shares) == neg.minor\n    by_weight: dict[int, list[int]] = {}\n    for w, s in zip(weights, shares):\n        by_weight.setdefault(w, []).append(s.minor)\n    for group in by_weight.values():\n        assert max(group) - min(group) <= 1\n\n\n@given(moneys())\ndef test_allocate_rejects_bad_weights(total):\n    for bad in ([], [0], [0, 0], [1, -1], [-1]):\n        with pytest.raises(ValueError):\n            allocate(total, bad)\n    with pytest.raises(ValueError):\n        allocate(total, [1] * (MAX_PARTICIPANTS + 1))\n\n\n# ---------------------------------------------------------------------------\n# settle.py\n# ---------------------------------------------------------------------------\n\n\n@st.composite\ndef balance_maps(draw):\n    values = draw(st.lists(st.integers(min_value=-(10**9), max_value=10**9), min_size=0, max_size=30))\n    values.append(-sum(values))\n    return {f\"p{i}\": v for i, v in enumerate(values)}\n\n\ndef check_settlement(balances: dict[str, int], transfers: list[Transfer]) -> None:\n    remaining = dict(balances)\n    for t in transfers:\n        assert isinstance(t.minor, int)\n        assert t.minor > 0, t\n        assert t.src in balances and t.dst in balances\n        assert t.src != t.dst\n        remaining[t.src] += t.minor\n        remaining[t.dst] -= t.minor\n    assert all(v == 0 for v in remaining.values()), remaining\n    nonzero = sum(1 for v in balances.values() if v != 0)\n    assert len(transfers) <= max(nonzero - 1, 0)\n\n\n@given(balance_maps())\n@example({\"a\": 10, \"b\": -10, \"c\": 5, \"d\": -5})  # simultaneous exhaustion\n@example({\"a\": 3, \"b\": 3, \"c\": -3, \"d\": -3})\n@example({\"a\": 0, \"b\": 0})\n@example({})\ndef test_settle_spec(balances):\n    check_settlement(balances, settle(balances))\n\n\n@given(balance_maps(), st.integers(min_value=1, max_value=10**6))\ndef test_settle_rejects_nonzero_sum(balances, delta):\n    broken = dict(balances)\n    broken[\"p0\"] += delta\n    with pytest.raises(ValueError):\n        settle(broken)\n```",
+  "ttft_ms": 13889,
+  "type": "result",
+  "duration_ms": 40066,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 2311,
+  "time_to_request_ms": 1408,
+  "first_content_frame_ms": 2311,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

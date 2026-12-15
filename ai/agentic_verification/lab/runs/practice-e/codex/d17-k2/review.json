@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/money.py",
+      "line": 16,
+      "severity": "medium",
+      "issue": "`type(self.minor) is not int` 會拒絕 `IntEnum` 等原本可用的 `int` 子類別。",
+      "why": "`minor: int` 接受 `int` 子類別，且既有的金額格式化與加法可處理 `IntEnum`。這項檢查會讓符合既有型別契約的呼叫端在建構時失敗。",
+      "example": "用 `from enum import IntEnum` 匯入 `IntEnum`，再定義 `Amount = IntEnum('Amount', {'CENTS': 1250})`。執行 `str(Money(Amount.CENTS, 'USD'))`，預期得到 `'12.50 USD'`，實際在建構時拋出 `TypeError: minor must be int, got Amount`。"
+    }
+  ]
+}

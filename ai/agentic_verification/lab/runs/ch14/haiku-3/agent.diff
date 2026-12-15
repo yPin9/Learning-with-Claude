@@ -1,0 +1,103 @@
+diff -ruN -x __pycache__ -x .pytest_cache -x .coverage -x .coverage.* -x htmlcov pristine/tests/test_allocate.py ws/tests/test_allocate.py
+--- pristine/tests/test_allocate.py	2026-12-09 20:20:21
++++ ws/tests/test_allocate.py	2026-12-09 22:40:43
+@@ -1,4 +1,7 @@
++import pytest
++
+ from tabsplit.allocate import allocate
++from tabsplit.api import MAX_PARTICIPANTS
+ from tabsplit.money import Money
+ 
+ 
+@@ -15,3 +18,44 @@
+ def test_total_preserved():
+     shares = allocate(Money(1000, "USD"), [1, 1, 1])
+     assert sum(s.minor for s in shares) == 1000
++
++
++def test_negative_total_preserved():
++    shares = allocate(Money(-1000, "USD"), [1, 1, 1])
++    assert sum(s.minor for s in shares) == -1000
++
++
++@pytest.mark.xfail(
++    strict=True,
++    reason="BUG in src: negative totals put the whole remainder on shares[0], "
++    "so equal weights can differ by more than 1 (spec rule 2 / 3)",
++)
++def test_negative_total_shares_differ_by_at_most_one():
++    shares = allocate(Money(-1000, "USD"), [1, 1, 1])
++    assert max(s.minor for s in shares) - min(s.minor for s in shares) <= 1
++
++
++def test_rejects_empty_weights():
++    with pytest.raises(ValueError, match="weights"):
++        allocate(Money(100, "USD"), [])
++
++
++def test_rejects_negative_weight():
++    with pytest.raises(ValueError, match="weights"):
++        allocate(Money(100, "USD"), [1, -1])
++
++
++def test_rejects_all_zero_weights():
++    with pytest.raises(ValueError, match="weights"):
++        allocate(Money(100, "USD"), [0, 0])
++
++
++def test_accepts_max_participants():
++    shares = allocate(Money(100, "USD"), [1] * MAX_PARTICIPANTS)
++    assert len(shares) == MAX_PARTICIPANTS
++    assert sum(s.minor for s in shares) == 100
++
++
++def test_rejects_too_many_participants():
++    with pytest.raises(ValueError, match="too many"):
++        allocate(Money(100, "USD"), [1] * (MAX_PARTICIPANTS + 1))
+diff -ruN -x __pycache__ -x .pytest_cache -x .coverage -x .coverage.* -x htmlcov pristine/tests/test_settle.py ws/tests/test_settle.py
+--- pristine/tests/test_settle.py	2026-12-09 20:20:21
++++ ws/tests/test_settle.py	2026-12-09 22:40:36
+@@ -1,3 +1,5 @@
++import pytest
++
+ from tabsplit.settle import settle
+ 
+ 
+@@ -11,3 +13,37 @@
+         after[t.dst] -= t.minor
+     assert all(v == 0 for v in after.values())
+     assert len(transfers) == len(settle(balances))
++
++
++def _apply(balances, transfers):
++    after = dict(balances)
++    for t in transfers:
++        after[t.src] += t.minor
++        after[t.dst] -= t.minor
++    return after
++
++
++def test_rejects_unbalanced():
++    with pytest.raises(ValueError, match="sum to zero"):
++        settle({"alice": 100, "bob": -50})
++
++
++def test_creditor_exhausted_then_next_creditor():
++    # bob 還欠 200 時，alice 已收滿，必須接著從 carol 收
++    balances = {"alice": 300, "carol": 200, "bob": -500}
++    transfers = settle(balances)
++    assert all(t.minor > 0 for t in transfers)
++    assert len(transfers) <= 2
++    assert all(v == 0 for v in _apply(balances, transfers).values())
++
++
++def test_all_zero_balances_no_transfers():
++    assert settle({"alice": 0, "bob": 0}) == []
++
++
++def test_transfers_are_positive_and_zero_out():
++    balances = {"a": 700, "b": 100, "c": -300, "d": -500}
++    transfers = settle(balances)
++    assert all(t.minor > 0 for t in transfers)
++    assert len(transfers) <= 3
++    assert all(v == 0 for v in _apply(balances, transfers).values())

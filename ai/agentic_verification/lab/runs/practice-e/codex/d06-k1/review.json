@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/allocate.py",
+      "line": 8,
+      "severity": "medium",
+      "issue": "以 `python -m tabsplit.api` 啟動時，分帳函式從第二份 API 模組讀取人數上限。",
+      "why": "伺服器的請求處理器屬於 `__main__`，但第一次處理 POST 時，`allocate` 會以 `tabsplit.api` 的名稱再次載入同一份程式。兩個模組各自持有上限設定，目前只是因為初始值都為 50，行為才一致。",
+      "example": "用 `runpy.run_module('tabsplit.api', run_name='__main__', alter_sys=True)` 模擬啟動，在測試用 HTTPServer 中把請求處理器所在模組的 `MAX_PARTICIPANTS` 改成 1，再送出 `POST /split`，內容為 `{\"amount\":\"2.00\",\"currency\":\"USD\",\"weights\":{\"alice\":\"1\",\"bob\":\"1\"}}`。預期觸發人數上限檢查，實際讀到第二份模組的上限 50，回傳 HTTP 200 並各分配 1.00 USD。"
+    }
+  ]
+}

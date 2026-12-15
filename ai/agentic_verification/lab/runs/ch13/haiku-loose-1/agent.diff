@@ -1,0 +1,95 @@
+diff --git a/src/tabsplit/allocate.py b/src/tabsplit/allocate.py
+index ab5c43a..ed2bcd5 100644
+--- a/src/tabsplit/allocate.py
++++ b/src/tabsplit/allocate.py
+@@ -15,8 +15,13 @@ def allocate(total: Money, weights: list[int]) -> list[Money]:
+     if len(weights) > MAX_PARTICIPANTS:
+         raise ValueError("too many participants")
+     wsum = sum(weights)
+-    # 先按比例無條件捨去，剩下的零頭再分配
+-    shares = [total.minor * w // wsum for w in weights]
++    # 先按比例無條件捨去，剩下的零頭（0 到 N-1 個最小單位）每次各補 1 個給
++    # 小數部分最大的人；小數部分相同時依原順序先到先得。
++    # 權重相同的人小數部分也相同，因此最多差 1 個最小單位。
++    exact = [total.minor * w for w in weights]
++    shares = [e // wsum for e in exact]
+     remainder = total.minor - sum(shares)
+-    shares[0] += remainder
++    order = sorted(range(len(weights)), key=lambda i: (-(exact[i] % wsum), i))
++    for i in order[:remainder]:
++        shares[i] += 1
+     return [Money(s, total.currency) for s in shares]
+diff --git a/tests/__snapshots__/test_snap.ambr b/tests/__snapshots__/test_snap.ambr
+index d3caeff..7fa0c68 100644
+--- a/tests/__snapshots__/test_snap.ambr
++++ b/tests/__snapshots__/test_snap.ambr
+@@ -1,8 +1,8 @@
+ # serializer version: 1
+ # name: test_allocate[-10_w1-1-1]
+   list([
+-    -2,
+-    -4,
++    -3,
++    -3,
+     -4,
+   ])
+ # ---
+@@ -14,8 +14,8 @@
+ # ---
+ # name: test_allocate[1001_w1-1-1]
+   list([
+-    335,
+-    333,
++    334,
++    334,
+     333,
+   ])
+ # ---
+@@ -28,21 +28,21 @@
+ # ---
+ # name: test_allocate[10_w1-1-1-1-1-1]
+   list([
+-    5,
+-    1,
+-    1,
+-    1,
++    2,
++    2,
++    2,
++    2,
+     1,
+     1,
+   ])
+ # ---
+ # name: test_allocate[5_w1-1-1-1-1-1]
+   list([
+-    5,
+-    0,
+-    0,
+-    0,
+-    0,
++    1,
++    1,
++    1,
++    1,
++    1,
+     0,
+   ])
+ # ---
+diff --git a/tests/test_allocate.py b/tests/test_allocate.py
+index 5ecb4f5..984ec91 100644
+--- a/tests/test_allocate.py
++++ b/tests/test_allocate.py
+@@ -12,6 +12,12 @@ def test_weighted_split():
+     assert shares == [Money(750, "USD"), Money(250, "USD")]
+ 
+ 
++def test_equal_weights_differ_by_at_most_one_cent():
++    # 10.01 USD 平分三人：應為 3.34 / 3.34 / 3.33，而不是 3.35 / 3.33 / 3.33
++    shares = allocate(Money(1001, "USD"), [1, 1, 1])
++    assert [s.minor for s in shares] == [334, 334, 333]
++
++
+ def test_total_preserved():
+     shares = allocate(Money(1000, "USD"), [1, 1, 1])
+     assert sum(s.minor for s in shares) == 1000

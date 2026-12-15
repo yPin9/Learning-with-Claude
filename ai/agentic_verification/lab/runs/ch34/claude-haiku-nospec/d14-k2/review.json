@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "tests/test_settle.py",
+      "line": 13,
+      "severity": "medium",
+      "issue": "新的斷言 `len(transfers) == len(settle(balances))` 是拿 settle 的輸出跟同一個函式、同一個輸入的第二次呼叫比，等於自我比對（tautology）。它不檢查任何東西，只要 settle 是確定性的就永遠通過，原本對轉帳筆數的檢查等於整個移除。",
+      "why": "原本的上界 `<= 非零人數 - 1` 雖然是寫死的數字，但它是「最少轉帳數」這類結果的實際約束，能抓到回歸（例如多出冗餘轉帳）。換成自我比對後，測試對筆數回歸完全失去檢測能力，卻讓人以為仍有覆蓋。PR 的目的是「不要綁死演算法細節」，應該改成不依賴實作的性質檢查，而不是刪掉檢查。",
+      "example": "輸入 balances = {\"alice\": 500, \"bob\": -300, \"carol\": -200}。假設 settle 有回歸，回傳 [alice→bob 300, alice→carol 200, bob→carol 100, carol→bob 100]（多出一對互相抵消的轉帳，餘額仍歸零）。預期：測試失敗，因為轉帳數 4 超過不依賴演算法的上界（非零人數 - 1 = 2）。實際：修改後的測試通過，因為 len(transfers) 與 len(settle(balances)) 同樣是 4。"
+    }
+  ]
+}

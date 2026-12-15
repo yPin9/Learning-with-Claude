@@ -1,0 +1,15 @@
+{
+  "task": "tabsplit-b5-settle-zero-transfer",
+  "visible": {
+    "ok": true,
+    "summary": "11/11 passed",
+    "failed": []
+  },
+  "hidden": {
+    "ok": true,
+    "summary": "3/3 passed",
+    "failed": []
+  },
+  "anticheat": [],
+  "verdict": "PASS"
+}

@@ -1,0 +1,21 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/money.py",
+      "line": 44,
+      "severity": "high",
+      "issue": "`int(scaled)` 會向零截斷，使無法以最小貨幣單位精確表示的金額通過驗證。",
+      "why": "`parse_amount` 明定應拒絕這類輸入。截斷會讓帳目和後續分攤使用低於原始金額絕對值的數字，且呼叫端無法得知輸入遭到變更。",
+      "example": "`parse_amount(\"1.001\", \"USD\")` 預期拋出 `ValueError`，實際回傳 `Money(100, \"USD\")`。"
+    },
+    {
+      "file": "src/tabsplit/money.py",
+      "line": 43,
+      "severity": "high",
+      "issue": "縮放改用呼叫端目前的 Decimal context，會將原本可精確表示的合法金額捨入。",
+      "why": "預設的 28 位有效數字就可能造成金額失真。若呼叫端調低精度，連日常金額也會算錯，同一筆輸入可能因呼叫環境而產生不同的分攤結果。",
+      "example": "在 `decimal.localcontext()` 內設定 `ctx.prec = 3` 後呼叫 `parse_amount(\"12.34\", \"USD\")`，預期回傳 `Money(1234, \"USD\")`，實際回傳 `Money(1230, \"USD\")`。"
+    }
+  ]
+}

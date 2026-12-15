@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 6612,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00155072,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2871,
+    "cache_read_input_tokens": 3242,
+    "output_tokens": 920,
+    "output_tokens_details": {
+      "thinking_tokens": 746
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 2871,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 920,
+        "cache_read_input_tokens": 3242,
+        "cache_creation_input_tokens": 2871,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2871
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 3471,
+      "outputTokens": 1194,
+      "cacheReadInputTokens": 3242,
+      "cacheCreationInputTokens": 2871,
+      "webSearchRequests": 0,
+      "costUSD": 0.00155072,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 998,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 2871,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"verdict\": \"FAIL\", \"criterion\": \"R1\", \"evidence\": \"    scaled = d * (10**exp)\", \"counterexample\": \"parse_amount(\\\"sNaN\\\", \\\"USD\\\") 仍然丟出 decimal.InvalidOperation，不是 ValueError。diff 只包住了 int(scaled)，但 sNaN 在 `d * (10**exp)` 這一行就已經因為算術運算而拋出例外，所以走不到 try 區塊。\", \"ambiguity\": null}",
+  "ttft_ms": 4544,
+  "type": "result",
+  "duration_ms": 5216,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1574,
+  "time_to_request_ms": 454,
+  "first_content_frame_ms": 1574,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

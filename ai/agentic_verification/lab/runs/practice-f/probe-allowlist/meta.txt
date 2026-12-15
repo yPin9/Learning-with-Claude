@@ -1,0 +1,9 @@
+date: 2026-12-09T18:37:35Z
+claude: 2.1.336 (Claude Code)
+arm: selftest
+command: claude -p --setting-sources '' --strict-mcp-config --disable-slash-commands --no-session-persistence --output-format stream-json --verbose --model claude-haiku-5-5 --max-budget-usd 0.04 --permission-mode dontAsk --tools Read\,Edit\,Write\,Glob\,Grep\,Bash --allowedTools Read Edit Write Glob Grep Bash\(python\ -m\ pytest\) Bash\(python\ -m\ pytest\ \*\) Bash\(cat\ \*\) Bash\(ls\ \*\) Bash\(grep\ \*\) Bash\(head\ \*\) Bash\(tail\ \*\) Bash\(python\ -c\ \*\) Bash\(PYTHONPATH=src\ python\ \*\) -- "<prompt.txt>"
+total_cost_usd: 0.00227378
+num_turns: 6 subtype: success
+models (modelUsage): claude-haiku-5-5
+models (per message): claude-haiku-5-5
+permission_denials: []

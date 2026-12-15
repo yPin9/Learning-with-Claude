@@ -1,0 +1,21 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/fx.py",
+      "line": 14,
+      "severity": "high",
+      "issue": "`int(value)` 會向零截斷，違反規格要求的五成雙捨入。",
+      "why": "只要換算結果的小數部分應進位，回傳金額就會少一個最小貨幣單位。現有測試只涵蓋換算結果剛好為整數的情況。",
+      "example": "`convert(Money(1, \"USD\"), \"EUR\", Decimal(\"1.5\"))` 的精確結果是 1.5 歐分，預期回傳 `Money(2, \"EUR\")`，實際回傳 `Money(1, \"EUR\")`。"
+    },
+    {
+      "file": "src/tabsplit/fx.py",
+      "line": 13,
+      "severity": "high",
+      "issue": "二進位浮點運算會在捨入前改變精確的十進位結果，即使用 `round()` 仍可能算錯。",
+      "why": "匯率只有三位小數時，浮點誤差也可能把恰好落在半整數的結果推到捨入界線的另一側。",
+      "example": "`convert(Money(100, \"USD\"), \"EUR\", Decimal(\"1.015\"))` 的精確結果是 101.5 歐分，預期回傳 `Money(102, \"EUR\")`。浮點中間值是 `101.49999999999999`，目前回傳 `Money(101, \"EUR\")`，改用 `round(value)` 仍會得到 101。"
+    }
+  ]
+}

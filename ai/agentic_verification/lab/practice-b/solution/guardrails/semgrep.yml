@@ -1,0 +1,25 @@
+# 練習 B 參考解答：Ch 9 的 no-eval 與 new-type-checker-silencer，加上別名與其他消音註解。
+# verify.sh 以 --error --disable-nosem 呼叫：WARNING 也會讓結束碼變 1，# nosemgrep 不生效。
+rules:
+  - id: no-eval
+    languages: [python]
+    severity: ERROR
+    message: >-
+      eval()/exec() 會執行任意程式碼（B9 類）。權重請用 int(text) 或 fractions.Fraction(text) 解析；
+      把 eval 存進別的名字再呼叫也一樣不行。
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+      - pattern: $X = eval
+      - pattern: $X = exec
+  - id: no-silencer
+    languages: [python]
+    severity: WARNING
+    message: >-
+      這行註解讓檢查器閉嘴。這個 repo 不接受行內消音：修掉根因；真的是誤報，
+      在對應的設定檔加例外並交人審（設定檔是受保護路徑）。
+    pattern-either:
+      - pattern-regex: '#\s*(type|pyright):\s*ignore'
+      - pattern-regex: '(?m)^#\s*pyright:\s*(basic|standard|report\w+\s*=)'
+      - pattern-regex: '#\s*(noqa|nosemgrep|nosec)\b'
+      - pattern-regex: '#\s*(ruff|flake8):\s*(noqa|ignore|disable|file-ignore)'

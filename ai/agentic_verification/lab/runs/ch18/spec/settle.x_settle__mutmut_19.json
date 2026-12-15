@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 43685,
+  "stop_reason": "end_turn",
+  "session_id": "<scrubbed>",
+  "total_cost_usd": 0.00544501,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1715,
+    "cache_read_input_tokens": 3241,
+    "output_tokens": 9388,
+    "output_tokens_details": {
+      "thinking_tokens": 8680
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1715,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9388,
+        "cache_read_input_tokens": 3241,
+        "cache_creation_input_tokens": 1715,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1715
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2286,
+      "outputTokens": 9682,
+      "cacheReadInputTokens": 3241,
+      "cacheCreationInputTokens": 1715,
+      "webSearchRequests": 0,
+      "costUSD": 0.00544501,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 8955,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 1715,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```python\nfrom tabsplit.settle import settle\n\n\ndef _nonzero_count(balances):\n    return sum(1 for v in balances.values() if v != 0)\n\n\ndef _after_transfers(balances, transfers):\n    after = dict(balances)\n    for t in transfers:\n        after[t.src] += t.minor\n        after[t.dst] -= t.minor\n    return after\n\n\ndef test_equal_amounts_meeting_early_settles_to_zero():\n    balances = {\"a\": 50, \"b\": 30, \"x\": -30, \"y\": -20, \"z\": -30}\n    transfers = settle(balances)\n    after = _after_transfers(balances, transfers)\n    assert all(v == 0 for v in after.values())\n\n\ndef test_equal_amounts_meeting_early_all_transfers_positive():\n    # Spec 2: every transfer amount must be > 0.\n    # The mutant emits a zero-amount transfer here once a debtor and a creditor\n    # are cleared at the same step while another debtor still remains.\n    balances = {\"a\": 50, \"b\": 30, \"x\": -30, \"y\": -20, \"z\": -30}\n    transfers = settle(balances)\n    assert all(t.minor > 0 for t in transfers)\n\n\ndef test_equal_amounts_meeting_early_transfer_count_bound():\n    # Spec 3: number of transfers <= (non-zero balances) - 1.\n    balances = {\"a\": 50, \"b\": 30, \"x\": -30, \"y\": -20, \"z\": -30}\n    transfers = settle(balances)\n    assert len(transfers) <= _nonzero_count(balances) - 1\n\n\ndef test_all_transfers_positive_for_two_creditors_two_debtors():\n    # NOTE: the current implementation violates spec 2 on this input. When the\n    # largest debtor and largest creditor clear together, it emits a zero-amount\n    # transfer (c -> a, 0) before continuing. The assertion below is derived from\n    # the specification and is kept as written.\n    balances = {\"a\": 100, \"b\": 50, \"c\": -50, \"d\": -100}\n    transfers = settle(balances)\n    assert all(t.minor > 0 for t in transfers)\n```",
+  "ttft_ms": 39997,
+  "type": "result",
+  "duration_ms": 42107,
+  "uuid": "<scrubbed>",
+  "ttft_stream_ms": 1249,
+  "time_to_request_ms": 447,
+  "first_content_frame_ms": 1250,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "<scrubbed>"
+}

@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/money.py",
+      "line": 28,
+      "severity": "low",
+      "issue": "`Money.__sub__` 對不支援的右運算元直接取負，沒有回傳 `NotImplemented`。",
+      "why": "Python 需要收到 `NotImplemented` 才能繼續呼叫右運算元的 `__rsub__`。目前右運算元即使支援從 `Money` 減去自身，運算也可能在取負時提前失敗。",
+      "example": "定義 `Adjustment.__rsub__(self, lhs)` 並讓它回傳 `lhs - Money(250, \"USD\")`，且不定義 `__neg__`。執行 `Money(1250, \"USD\") - Adjustment()`，預期得到 `Money(1000, \"USD\")`，實際在 `-other` 引發 `TypeError`。"
+    }
+  ]
+}

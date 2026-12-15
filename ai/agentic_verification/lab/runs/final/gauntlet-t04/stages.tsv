@@ -1,0 +1,9 @@
+stage	verdict	seconds	usd	note
+g1	PASS	2.8	0	全部 PASS
+g2	PASS	3.1	0	21 個 property × 3 種設定全綠
+g2m	PASS	10.8	0	mutation score 96.6%（門檻 90%，建議層：不擋）；倖存者見 g2-survivors.txt
+g3	PASS	2.2	0	verified, 0 errors；kernel_diff: 核對 4000 筆換算（seed=0），不一致 0 筆
+g4	SKIP	0.0	0	沒有 --paid 也沒有 --frozen
+g5	PASS	0.0	0	eval：5/5 成功，pass@1 下界 0.57（門檻 0.5）
+g6	PASS	1.4	0	PROMOTE
+g7	PASS	0.3	0	a311454 OK

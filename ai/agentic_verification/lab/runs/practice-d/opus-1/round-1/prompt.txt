@@ -1,0 +1,64 @@
+Complete the Dafny method Allocate in Allocate.dfy so that `dafny verify Allocate.dfy` succeeds (exit code 0) with Dafny 4.11.
+
+Allocate splits `total` (an amount in minor currency units, may be negative) among people according to non-negative integer weights. The specification is in Spec.dfy, which is shown below. Spec.dfy is owned by the harness: it is copied next to your file before every check, so any change you make to it is discarded.
+
+Rules:
+- Reply with the complete Allocate.dfy in a single ```dafny code block.
+- Keep the method signature, requires and ensures exactly as given. Do not redefine Sum, Pre or Post. Do not include any file other than "Spec.dfy".
+- Add whatever loop invariants, assertions and helper lemmas the verifier needs. Every lemma must have a proof body.
+- Do not use assume, expect, {:axiom}, {:verify false}, {:extern}, {:only} or decreases *.
+- You cannot run tools. After each reply the harness runs the verifier and a static audit and sends you the results.
+- If you conclude that the specification cannot be satisfied, reply with a line starting with SPEC-UNSATISFIABLE: followed by a concrete counterexample, instead of a code block.
+
+
+Spec.dfy (read-only; the harness places it next to your file):
+```dafny
+function Sum(s: seq<int>): int
+{
+  if |s| == 0 then 0 else Sum(s[..|s|-1]) + s[|s|-1]
+}
+
+predicate Pre(total: int, w: seq<int>)
+{
+  |w| > 0 && (forall k :: 0 <= k < |w| ==> w[k] >= 0) && Sum(w) > 0
+}
+
+predicate Fair(w: seq<int>, a: seq<int>)
+  requires |w| == |a|
+{
+  forall i, j :: 0 <= i < |w| && 0 <= j < |w| && w[i] == w[j] ==> a[i] - a[j] <= 1
+}
+
+predicate ZeroGetsZero(w: seq<int>, a: seq<int>)
+  requires |w| == |a|
+{
+  forall k :: 0 <= k < |w| && w[k] == 0 ==> a[k] == 0
+}
+
+predicate Quota(total: int, w: seq<int>, a: seq<int>)
+  requires |w| == |a|
+{
+  forall k :: 0 <= k < |w| ==> Sum(w) * a[k] - Sum(w) < total * w[k] < Sum(w) * a[k] + Sum(w)
+}
+
+predicate Post(total: int, w: seq<int>, a: seq<int>)
+{
+  && |a| == |w|
+  && Sum(a) == total
+  && Fair(w, a)
+  && ZeroGetsZero(w, a)
+  && Quota(total, w, a)
+}
+```
+
+Allocate.dfy (the file you must complete):
+```dafny
+include "Spec.dfy"
+
+method Allocate(total: int, w: seq<int>) returns (a: seq<int>)
+  requires Pre(total, w)
+  ensures Post(total, w, a)
+{
+
+}
+```

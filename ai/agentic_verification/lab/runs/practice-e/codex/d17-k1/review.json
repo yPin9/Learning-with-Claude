@@ -1,0 +1,13 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/money.py",
+      "line": 16,
+      "severity": "medium",
+      "issue": "`type(self.minor) is not int` 會拒絕原本可用且符合 `int` 型別註記的子類別，例如 `IntEnum`。",
+      "why": "使用整數列舉表示固定金額的呼叫端，升級後會在建構 `Money` 時失敗。接受 `int` 子類別仍可阻擋這次要攔截的 `Decimal`。",
+      "example": "以 `Cents = IntEnum('Cents', {'FEE': 1250})` 定義金額後呼叫 `str(Money(Cents.FEE, 'USD'))`。預期沿用 `base` 的結果 `12.50 USD`，實際在 `pr` 拋出 `TypeError: minor must be int, got Cents`。"
+    }
+  ]
+}

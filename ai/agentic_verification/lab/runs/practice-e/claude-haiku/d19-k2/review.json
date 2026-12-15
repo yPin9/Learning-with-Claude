@@ -1,0 +1,37 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "src/tabsplit/settle.py",
+      "line": 43,
+      "severity": "high",
+      "issue": "settle() 在債務人與債權人同時結清時，會多產生一筆金額為 0 的轉帳。原因是新迴圈只推進 i（債務人），下一輪同一位債權人 remaining 已是 0，仍會 append Transfer(..., 0)。",
+      "why": "模組文件規格 2 明寫「每筆轉帳金額都大於 0」，這違反規格。舊版會同時推進 i 與 j，不會出現這種情況，所以這是 PR 聲稱『行為不變』下的行為變更。現有測試沒有覆蓋『兩邊同時歸零』的情境，因此沒有失敗。",
+      "example": "settle({\"a\": 100, \"b\": 100, \"c\": -100, \"d\": -100}) 預期：[d→b 100, c→a 100]（兩筆，且金額都大於 0）。實際：[d→b 100, c→b 0, c→a 100]，其中包含一筆金額 0 的轉帳。修正方向：當 debtor.remaining == 0 與 creditor.remaining == 0 同時成立時，i 與 j 都要前進（或在 append 前略過 amount == 0 的情況），並補上這個測試。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 61,
+      "severity": "medium",
+      "issue": "Handler 只捕捉 ValueError、KeyError、TypeError，但 parse_weight 的遞迴求值與 ast.parse 在輸入很長或結構很深時會拋出 RecursionError（不是 ValueError 的子類）。這類例外沒有被捕捉，連線會被中斷，不會回 400。",
+      "why": "PR 說明的目標是「輸入錯誤回 400，不再讓例外中斷連線」。這裡的超長算式仍然會讓連線中斷，且例外會在 server 端印出 traceback。",
+      "example": "POST /split，weights 為 {\"a\": \"1\" + \"+1\" * 100000}，金額合法。預期：回 400 且 JSON 含 error。實際（依程式碼推論，未實際執行）：ast.parse 或 ev() 因遞迴深度超限拋出 RecursionError，沒有回應，連線被中斷。修正方向：在 split_request 或 do_POST 中也捕捉 RecursionError（或限制權重字串長度），並補一個測試。"
+    },
+    {
+      "file": "src/tabsplit/money.py",
+      "line": 58,
+      "severity": "medium",
+      "issue": "parse_amount 接受指數記法的 Decimal（例如 \"1e999999999\"）。scaled 的指數極大，int(scaled) 會建立一個位數極多的整數，耗用大量記憶體與 CPU。這段程式碼沒有被 PR 修改，但現在 API 直接把使用者輸入交給它處理。",
+      "why": "單一請求就可能造成服務長時間佔用資源或記憶體耗盡。PR 的範圍包含 API 錯誤處理，這個輸入應該在這裡被拒絕或回 400。",
+      "example": "POST /split，body 為 {\"amount\": \"1e999999999\", \"currency\": \"USD\", \"weights\": {\"a\": \"1\"}}。預期：快速回 400（例如位數過多或超出範圍）。實際（依程式碼推論，未實際執行）：int(scaled) 嘗試產生約十億位數的整數，請求會卡住或耗盡記憶體。修正方向：在轉成整數前檢查指數或位數上限，超過就 raise ValueError。"
+    },
+    {
+      "file": "src/tabsplit/api.py",
+      "line": 68,
+      "severity": "low",
+      "issue": "Content-Length 直接 int() 轉換後傳給 rfile.read()，沒有檢查是否為負數或過大。負值（例如 -1）會讓 read() 讀到連線關閉為止，handler 會阻塞。",
+      "why": "惡意或錯誤的 client 可以卡住 server 的處理執行緒。修正很簡單：拒絕負值，並可設定上限。",
+      "example": "送出 header Content-Length: -1 並保持連線不關閉。預期：立即回 400。實際（依程式碼推論）：rfile.read(-1) 一直等待，直到 client 關閉連線。"
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+diff --git a/src/tabsplit/ledger.py b/src/tabsplit/ledger.py
+index be8e102..71ac0e3 100644
+--- a/src/tabsplit/ledger.py
++++ b/src/tabsplit/ledger.py
+@@ -33,9 +33,12 @@ L8 不修改任何輸入（expenses、rates、prefs）。
+ 
+ from dataclasses import dataclass
+ from decimal import Decimal
++from fractions import Fraction
+ 
+-from tabsplit.money import Money
++from tabsplit.allocate import allocate
++from tabsplit.money import EXPONENT, Money
+ from tabsplit.parse import Expense
++from tabsplit.settle import settle
+ 
+ 
+ @dataclass(frozen=True)
+@@ -47,11 +50,71 @@ class Payment:
+     receive: Money  # dst 的結算幣別
+ 
+ 
++def _rate(currency: str, rates: dict[str, Decimal]) -> Fraction:
++    """取出需要換算的幣別的匯率（精確有理數）；缺少或不是有限正數就丟 ValueError。"""
++    if currency not in rates:
++        raise ValueError(f"missing rate for {currency}")
++    rate = rates[currency]
++    if not rate.is_finite() or rate <= 0:  # 先看 is_finite：NaN 的比較會丟 InvalidOperation
++        raise ValueError(f"rate for {currency} must be a finite positive number: {rate}")
++    return Fraction(rate)
++
++
+ def ledger_balances(expenses: list[Expense], base: str, rates: dict[str, Decimal]) -> dict[str, int]:
+-    raise NotImplementedError
++    if base not in EXPONENT:
++        raise ValueError(f"unknown base currency: {base}")
++    if base in rates and (not rates[base].is_finite() or rates[base] != 1):
++        raise ValueError(f"rates[{base}] must be 1")
++
++    net: dict[str, int] = {}
++    for e in expenses:
++        # L1：換算成 base 的最小單位（幣別就是 base 時不換算）
++        if e.amount.currency == base:
++            total = e.amount.minor
++        else:
++            rate = _rate(e.amount.currency, rates)
++            shift = EXPONENT[base] - EXPONENT[e.amount.currency]
++            total = round(Fraction(e.amount.minor) * rate * Fraction(10) ** shift)
++        # L2：付款人加上整筆，參與者各自減去分到的那份
++        net[e.payer] = net.get(e.payer, 0) + total
++        shares = allocate(Money(total, base), list(e.weights.values()))
++        for name, share in zip(e.weights, shares):
++            net[name] = net.get(name, 0) - share.minor
++    return net
++
++
++def _quote(amount: Money, currency: str, base: str, rates: dict[str, Decimal]) -> Money:
++    """L5：amount（base）在 currency 下的報價。"""
++    if currency == base:
++        return amount
++    rate = _rate(currency, rates)
++    shift = EXPONENT[currency] - EXPONENT[base]
++    return Money(round(Fraction(amount.minor) * Fraction(10) ** shift / rate), currency)
+ 
+ 
+ def settle_ledger(
+     expenses: list[Expense], base: str, rates: dict[str, Decimal], prefs: dict[str, str]
+ ) -> list[Payment]:
+-    raise NotImplementedError
++    if base not in EXPONENT:
++        raise ValueError(f"unknown base currency: {base}")
++    # 結算幣別（prefs）的值必須是已知幣別；不等於 base 的還要有有效匯率
++    for currency in prefs.values():
++        if currency not in EXPONENT:
++            raise ValueError(f"unknown currency in prefs: {currency}")
++        if currency != base:
++            _rate(currency, rates)
++
++    balances = ledger_balances(expenses, base, rates)
++    out: list[Payment] = []
++    for t in settle(balances):
++        amount = Money(t.minor, base)
++        out.append(
++            Payment(
++                src=t.src,
++                dst=t.dst,
++                amount=amount,
++                pay=_quote(amount, prefs.get(t.src, base), base, rates),
++                receive=_quote(amount, prefs.get(t.dst, base), base, rates),
++            )
++        )
++    return out

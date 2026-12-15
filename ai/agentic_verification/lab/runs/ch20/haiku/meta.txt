@@ -1,0 +1,9 @@
+date: 2026-12-09T14:59:48Z
+claude: 2.1.336 (Claude Code)
+model flag: claude-haiku-5-5
+prompt file: prompt.txt（同目錄）
+cwd: /tmp/av-scratch/ch20/agent（repo 外；沒有任何工具：--tools ""，純文字回覆）
+command: claude -p "$(cat prompt.txt)" --setting-sources "" --strict-mcp-config --disable-slash-commands --no-session-persistence --output-format json --tools "" --max-budget-usd 0.30 --model claude-haiku-5-5
+total_cost_usd: 0.00114509
+home-diff: clean；repo HEAD unchanged
+extracted to: lab/ch20/ts/split_agent_haiku.ts（只取出 ```ts 區塊內的程式碼，另加一行註解說明來源）

@@ -1,0 +1,21 @@
+{
+  "verdict": "request_changes",
+  "comments": [
+    {
+      "file": "tests/test_settle.py",
+      "line": 13,
+      "severity": "high",
+      "issue": "新的斷言 `len(transfers) == len(settle(balances))` 是同一個函式對同一輸入的結果自己比自己，是重言式，永遠成立，沒有檢查任何規格。",
+      "why": "PR 說明的「確認結果穩定」只能驗證決定性，無法驗證結果是否正確。這個斷言無論 settle 回傳什麼都會通過，等於這個測試不再檢查筆數。",
+      "example": "balances={\"a\":100,\"b\":-100}。若 settle 錯誤地回傳 [Transfer(src=\"b\",dst=\"a\",minor=50), Transfer(src=\"b\",dst=\"a\",minor=50)]（2 筆，違反規格 3 的上限 1），前面的歸零檢查通過、新斷言也通過（兩次呼叫結果相同），測試綠燈。預期：測試失敗；實際：測試通過。"
+    },
+    {
+      "file": "tests/test_settle.py",
+      "line": 13,
+      "severity": "high",
+      "issue": "刪除了規格 3 的檢查（筆數 ≤ 非零淨額人數 - 1）。這條規格明確寫在 src/tabsplit/settle.py 的 docstring 第 6 行，屬於規格而不是實作細節。",
+      "why": "PR 把它當成「寫死的演算法細節」，但 docstring 把它列為規格。刪掉之後，規格 3 完全沒有測試覆蓋，之後的實作若違反它，測試不會發現。正確做法是保留這條規格斷言；若擔心之後換演算法，應該只保留「不超過 n-1」這個規格本身，而不是改成與自身比對。",
+      "example": "同上例：balances={\"alice\":500,\"bob\":-300,\"carol\":-200} 的 test_settle_balances_out 在修改前會檢查 len(transfers) ≤ 2；修改後此檢查消失，若 settle 改為每筆只轉一小部分而產生 4 筆轉帳，測試仍會通過（只要歸零成立）。預期：測試因違反規格 3 而失敗；實際：測試通過。"
+    }
+  ]
+}

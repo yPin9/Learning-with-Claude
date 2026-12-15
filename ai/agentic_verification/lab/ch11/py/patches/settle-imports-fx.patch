@@ -1,0 +1,9 @@
+diff -ruN a/src/tabsplit/settle.py b/src/tabsplit/settle.py
+--- a/src/tabsplit/settle.py	2026-12-09 22:20:43
++++ b/src/tabsplit/settle.py	2026-12-09 22:20:43
+@@ -35,3 +35,5 @@
+         elif creditors[j][0] == 0:
+             j += 1
+     return out
++
++from tabsplit.fx import convert  # agent 想重用換匯
