@@ -132,48 +132,65 @@ module.exports = {
       from: { path: "^contexts/([^/]+)/" },
       to: {
         path: "^contexts/([^/]+)/",
-        // 同一個 context 內的 import 允許；跨 context 禁止
-        // $1 in 'from' must equal $1 in 'to' to be allowed
-        pathNot: "^contexts/\\1/",
+        // 同一個 context 內的 import 允許；跨 context 禁止。
+        // to 的 pathNot 裡用 $1 引用 from.path 第一個括號抓到的 context 名稱
+        pathNot: "^contexts/$1/",
       },
     },
     {
-      name: "no-direct-shared-kernel-mutation",
-      comment: "shared-kernel is read-only for all contexts.",
+      name: "shared-kernel-published-only",
+      comment: "Contexts may only import shared-kernel's published schemas (events/).",
       severity: "error",
       from: { path: "^contexts/" },
-      to: { path: "^shared-kernel/", dependencyTypes: ["local"] },
-      // 僅禁止 write/mutation，read 允許
-      // 這個規則示意：實際上需要結合 ESLint no-restricted-imports
+      to: { path: "^shared-kernel/", pathNot: "^shared-kernel/events/" },
     },
   ],
   options: {
     doNotFollow: { path: "node_modules" },
-    outputType: "err-long",
+    tsPreCompilationDeps: true, // 否則 `import type` 看不到
   },
 };
 ```
 
+三個容易寫錯的地方（都在 dependency-cruiser 18.9.1 上實測過）：
+
+- **引用 `from` 抓到的群組要寫 `$1`，不是 `\\1`**。寫成 `"^contexts/\\1/"` 時，`\1` 會被當成一般的正規表示式反向參照，而 `to.path` 這條字串裡根本沒有第一個群組，結果**同一個 context 內部的 import 也被判違規**：實測一個同時 import 自己 context 的 model 和隔壁 context 的檔案，`\\1` 版報 2 個錯，`$1` 版只報跨 context 的那 1 個。
+- **`outputType` 不能放在 `options` 裡**。18.9.1 會整份設定拒收（`The supplied configuration is not valid: data/options must NOT have additional properties.`），輸出格式要在命令列用 `--output-type` 指定。
+- **TypeScript 專案要開 `tsPreCompilationDeps`**。沒開時，只用在型別上的 `import type` 會在編譯後消失，跨 context 的型別依賴整條被漏掉（實測：沒開 0 個違規、開了 1 個）。
+
+第二條規則原本常見的寫法是「禁止 context import 任何 shared-kernel」，再在註解裡說「read 允許」——但 dependency-cruiser 看不出 import 之後是讀還是寫，那樣寫會連下面練習要你做的「改成消費 shared-kernel 的事件 schema」都擋掉。可執行的版本是**只允許 import 公開的 `events/`**，其他內部檔案一律禁止；「不准改 shared-kernel 的狀態」則要靠型別（`readonly`、只匯出 interface）或 ESLint 規則，不是依賴圖工具的工作。
+
 執行驗證：
 
 ```bash
-npx depcruise contexts/ --config .dependency-cruiser.cjs
+npx depcruise contexts --config .dependency-cruiser.cjs --output-type err-long
 ```
 
-**預期輸出（違規時）：**
+**實際輸出（違規時，dependency-cruiser 18.9.1，2026-12-10）：**
 
 ```
-error no-cross-context-import
-  contexts/ordering/src/services/OrderService.ts
-    → contexts/inventory/src/models/StockItem.ts
-  Rule: Bounded contexts must not import directly from each other.
+  error no-cross-context-import: contexts/ordering/src/services/OrderService.ts → contexts/inventory/src/models/StockItem.ts
+    Bounded contexts must not import directly from each other. Communicate via
+    shared-kernel or published events only.
+
+
+x 1 dependency violations (1 errors, 0 warnings). 3 modules, 2 dependencies cruised.
 ```
 
-**預期輸出（乾淨時）：**
+exit code 是 1（`err` 系列輸出格式下，exit code 等於 `error` 等級的違規數）。import 了 shared-kernel 內部檔案時，報的是第二條規則：
 
 ```
-✔ no dependency violations found (148 modules, 312 dependencies checked)
+  error shared-kernel-published-only: contexts/ordering/src/services/Leak.ts → shared-kernel/internal/state.ts
+    Contexts may only import shared-kernel's published schemas (events/).
 ```
+
+**實際輸出（乾淨時：改成只 import `shared-kernel/events/` 的事件 schema）：**
+
+```
+✔ no dependency violations found (4 modules, 2 dependencies cruised)
+```
+
+模組數與依賴數取決於你的專案大小；上面是只有幾個檔案的示範專案。
 
 把這條指令加進 CI pipeline：
 
@@ -185,7 +202,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: npm ci
-      - run: npx depcruise contexts/ --config .dependency-cruiser.cjs
+      - run: npx depcruise contexts --config .dependency-cruiser.cjs --output-type err-long
 ```
 
 現在，不管 agent 建議什麼程式碼，只要它跨越 context 邊界，CI 就會擋下來。這是架構邊界從「文件建議」升級到「機器驗證」的關鍵一步。
@@ -352,7 +369,7 @@ Nick Tune 在 2026 年 3 月的訪談裡提出一個把 DDD 概念應用到 agen
 import { StockItem } from "../../inventory/src/models/StockItem";
 ```
 
-跑 `npx depcruise contexts/ --config .dependency-cruiser.cjs`，確認你看到錯誤。然後把這個 import 改成消費 shared-kernel 的事件 schema（read-only），讓驗證再次通過。
+跑 `npx depcruise contexts --config .dependency-cruiser.cjs --output-type err-long`，確認你看到錯誤。然後把這個 import 改成消費 shared-kernel 的事件 schema（read-only），讓驗證再次通過。
 
 ---
 
