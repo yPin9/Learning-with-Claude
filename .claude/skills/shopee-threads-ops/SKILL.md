@@ -1,6 +1,6 @@
 ---
 name: shopee-threads-ops
-description: 用 Threads × 蝦皮分潤的半自動營運循環來經營與迭代一個分潤帳號。當使用者想「跑蝦皮分潤工作流／Threads 分潤營運／每日發文循環／拆解爆文／A-B 測試／週復盤」，或輸入 /shopee-threads-ops 時啟動。它驅動 passive_income_with_ai/threads_shopee_affiliate 的腳本與流程（選題→產文→過閘→追蹤→迭代），但不會、也不能自動發文或自動讀 Threads 真實數據（無 API、登入限制、ToS）。
+description: 用 Threads × 蝦皮分潤的半自動營運循環來經營與迭代一個分潤帳號。當使用者想「跑蝦皮分潤工作流／Threads 分潤營運／每日發文循環／拆解爆文／A-B 測試／週復盤」，或輸入 /shopee-threads-ops 時啟動。它驅動 passive_income_with_ai/threads_shopee_affiliate 的腳本與流程（選題→產文→過閘→追蹤→迭代），但不會、也不能自動發文或自動讀 Threads 真實數據（沒有接官方 API、登入限制、ToS）。
 ---
 
 # shopee-threads-ops：Threads × 蝦皮分潤的半自動營運循環
@@ -10,7 +10,7 @@ description: 用 Threads × 蝦皮分潤的半自動營運循環來經營與迭�
 ## 先講清楚這個技能能做什麼、不能做什麼（誠實邊界）
 
 - ✅ **能**：幫你拆解公開貼文（WebFetch）、歸納可複製的鉤子、用 `hook_generator` 產草稿、用 `post_qa` 過閘、用 `tracker` 記錄與產出復盤報告、設計與評估 A/B、提醒每天/每週該做什麼。
-- ❌ **不能**：自動登入 Threads 發文、自動抓你貼文的真實觸及/分潤數字。**發文與數據回填一定是你手動做**（沒有 Threads API、爬它違反 ToS、本 session 也沒有瀏覽器工具）。所以這是「**半自動**」——我做判斷與工具，你做實際發佈與回報數字。
+- ❌ **不能**：自動登入 Threads 發文、自動抓你貼文的真實觸及/分潤數字。**發文與數據回填一定是你手動做**（官方 Threads API 只能發文和讀你自己帳號的數據，要另外申請權限，這套流程沒有接；登入去爬違反 ToS，有瀏覽器工具也不要這樣做）。所以這是「**半自動**」——我做判斷與工具，你做實際發佈與回報數字。
 
 ## 啟動時
 

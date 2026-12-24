@@ -27,8 +27,6 @@ description: Use this skill when the user wants to learn a new technical topic t
 2. **保留誠實標注**：涉及實作處註明「僅在自有／授權環境操作」「未在真實環境實測、理論預期行為」，把它定錨在受控、合法的框架裡。
 3. **唯一真正要收手的**：如果某個請求脫離了「理解與防禦」，變成針對可識別的真實對象、要你產出直接可用於造成現實傷害而無教育價值的東西（例如鎖定某個真人/機構的實戰入侵包、大規模惡意散布、純破壞性武器化）——那才是界線。教材寫作幾乎不會踏到這裡。
 
-> 實務備註（既有課的經驗）：某些攻擊/exploit 復刻類的**子代理（subagent）**用 Opus 的資安分類器會誤擋，改用 **sonnet** subagent 寫、主 session 做 QA 就能順利完成（多門課驗證過）。這是工具層的誤判繞道，不改變上面的定位——內容始終是教育性的。
-
 ## 什麼時候啟動這個 skill
 
 - 使用者說：「我想學 X」「來學 X 吧」「幫我規劃 X 的學習路徑」
@@ -80,7 +78,7 @@ description: Use this skill when the user wants to learn a new technical topic t
 1. 在合適的分類下建立 `<category>/<topic>/`（topic 用 snake_case；沒有合適分類就新建，別丟 repo root）
 2. 寫 `README.md`（課程地圖，先讀 `templates/readme.md`）
 3. 建立所有章節空檔（只有標題行），讓整體架構一次看得見
-4. 讓使用者確認檔名與 README 再開始填內容
+4. 課綱已經確認過，檔名與 README 照課綱建立後直接進 Step 4，並在回報裡列出檔名
 
 ---
 
@@ -490,7 +488,7 @@ magic number、常數、效能倍率、複雜度——每一個都要能說出�
 
 ## 範例參考
 
-當不確定寫法時，直接打開這幾個檔案抄格式：
+當不確定寫法時，打開這幾個檔案參考格式與口吻。它們比現行的長度標準短（章節 191 行、練習 330 行、README 55 行），長度與深度照上面的標準，不要照它們：
 
 - 章節範本：`compilers/compiler_frontend/01-frontend-overview.md`
 - 練習範本：`compilers/compiler_frontend/practice-a-c-tokenizer.md`
