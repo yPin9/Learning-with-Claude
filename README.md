@@ -4,7 +4,7 @@
   <br><br>
   <b>Project 200</b>
   <br>
-  <span>我跟 Claude 一起亂學東西的地方 — <a href="https://ypin9.github.io/Learning-with-Claude/">88 門繁體中文技術教材</a>，涵蓋系統、資安、編譯器、計算機架構與 AI。</span>
+  <span>我跟 Claude 一起亂學東西的地方 — <a href="https://ypin9.github.io/Learning-with-Claude/">89 門繁體中文技術教材</a>，涵蓋系統、資安、編譯器、計算機架構與 AI。</span>
   <br>
 </p>
 
@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/courses-88-2ea44f?style=flat-square" alt="88 courses">
+  <img src="https://img.shields.io/badge/courses-89-2ea44f?style=flat-square" alt="89 courses">
   <img src="https://img.shields.io/badge/領域-21-5b9dff?style=flat-square" alt="21 domains">
   <img src="https://img.shields.io/badge/lang-繁體中文-d73a49?style=flat-square" alt="繁體中文">
   <img src="https://img.shields.io/github/stars/yPin9/Learning-with-Claude?style=flat-square&color=e3b341" alt="stars">
@@ -45,7 +45,7 @@
 | [AI 被動收入](#passive_income_with_ai) | 2 | Threads / SEO 蝦皮分潤（實際在用） |
 | [演算法](#algorithms) | 1 | LeetCode pattern，用 C++ |
 | [數學](#math) | 1 | 圖論＋離散，證明與實作並行 |
-| [平行運算](#parallel) | 1 | SIMD 到 CUDA，手刻 GEMM / FlashAttention |
+| [平行運算](#parallel) | 2 | 多執行緒到 lock-free；SIMD 到 CUDA |
 | [資料庫](#databases) | 1 | 用 Rust 從零寫關聯式資料庫 |
 | [辯論](#debate) | 1 | 華語辯論完整備賽 |
 | [自動化](#automation) | 1 | n8n workflow 自動化 |
@@ -123,6 +123,10 @@
   - 先看 CPU 的 SIMD 和 OpenMP，再進 GPU 架構和 CUDA
   - 優化是重點：coalescing、bank conflict、reduction，往下看到 PTX/SASS
   - 最後手刻 GEMM 和 mini FlashAttention，用 Colab T4 跑
+- [multithreading](./parallel/multithreading/README.md)
+  - 從第一個 pthread 開始，45 章 + 6 練習，C/pthreads 打底，再用 C++20
+  - 除錯驗證（TSan、gdb、model checking）、memory model、用 futex 自己寫 mutex、lock-free 與記憶體回收，也談效能、race 漏洞和面試題
+  - 最後寫一個 work-stealing 任務排程器
 
 ### compilers/
 
