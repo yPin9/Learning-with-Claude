@@ -170,7 +170,7 @@ int f() {
 }
 EOF
 
-clang -O0 -S -emit-llvm /tmp/sccp_test.c -o /tmp/sccp_in.ll
+clang -O0 -Xclang -disable-O0-optnone -S -emit-llvm /tmp/sccp_test.c -o /tmp/sccp_in.ll
 opt -S -passes="mem2reg,sccp" /tmp/sccp_in.ll -o /tmp/sccp_out.ll
 cat /tmp/sccp_out.ll   # else 分支應該消失，ret 直接返回 42
 ```

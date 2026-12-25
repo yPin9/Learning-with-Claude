@@ -137,7 +137,7 @@ unsigned f(unsigned x) {
 }
 EOF
 
-clang -O0 -S -emit-llvm /tmp/sr_test.c -o /tmp/sr_O0.ll
+clang -O0 -Xclang -disable-O0-optnone -S -emit-llvm /tmp/sr_test.c -o /tmp/sr_O0.ll
 opt -S -passes="instcombine" /tmp/sr_O0.ll -o /tmp/sr_opt.ll
 cat /tmp/sr_opt.ll  # 應該看到移位和 AND，不再有乘除取模
 ```

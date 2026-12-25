@@ -143,7 +143,7 @@ int f(int a, int b, int c) {
 }
 EOF
 
-clang -O0 -S -emit-llvm /tmp/df_example.c -o /tmp/df_O0.ll
+clang -O0 -Xclang -disable-O0-optnone -S -emit-llvm /tmp/df_example.c -o /tmp/df_O0.ll
 opt -S -passes=mem2reg /tmp/df_O0.ll -o /tmp/df_ssa.ll
 cat /tmp/df_ssa.ll   # 找 phi node 的位置
 opt -disable-output -passes='print<domfrontier>' /tmp/df_ssa.ll

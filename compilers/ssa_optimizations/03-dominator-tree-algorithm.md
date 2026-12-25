@@ -235,7 +235,7 @@ int sum(int n) {
 }
 EOF
 
-clang -O0 -S -emit-llvm /tmp/loop.c -o /tmp/loop.ll
+clang -O0 -Xclang -disable-O0-optnone -S -emit-llvm /tmp/loop.c -o /tmp/loop.ll
 opt -passes="print<domtree>" /tmp/loop.ll -o /dev/null 2>&1
 
 # 手動計算 idom，對照輸出

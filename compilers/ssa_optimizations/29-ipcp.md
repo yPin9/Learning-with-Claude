@@ -71,7 +71,7 @@ int main() {
 }
 EOF
 
-clang -O0 -S -emit-llvm /tmp/ipsccp_test.c -o /tmp/ipsccp_in.ll
+clang -O0 -Xclang -disable-O0-optnone -S -emit-llvm /tmp/ipsccp_test.c -o /tmp/ipsccp_in.ll
 opt -S -passes="ipsccp,dce" /tmp/ipsccp_in.ll -o /tmp/ipsccp_out.ll
 cat /tmp/ipsccp_out.ll  # main 應該直接返回 43
 ```
