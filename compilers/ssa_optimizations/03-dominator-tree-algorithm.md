@@ -18,7 +18,7 @@ Dom(n) = {n} ∪ (∩ Dom(p))，p 為前驅節點
 總複雜度：O(n³)
 ```
 
-對幾千個基本塊的大函式，這是無法接受的。LLVM 用的是 **Lengauer-Tarjan 算法**（1979），複雜度接近 O(n α(n))，其中 α 是反阿克曼函數——實務上幾乎是線性的。
+對幾千個基本塊的大函式，這是無法接受的。經典解法是 **Lengauer-Tarjan 算法**（1979；LLVM 用的是它的近親 Semi-NCA，見本章後段），複雜度接近 O(n α(n))，其中 α 是反阿克曼函數——實務上幾乎是線性的。
 
 ## 算法概覽
 
@@ -210,16 +210,16 @@ idom(D) = A   ← 和 Ch 2 手算的一致
 
 ## LLVM 的實作
 
-LLVM 實作在 `llvm/include/llvm/Support/GenericDomTree.h` 和 `llvm/lib/Support/GenericDomTree.cpp`。
+LLVM 用的不是上面的 Lengauer-Tarjan，而是 **Semi-NCA**，出自 Loukas Georgiadis 2005 年的 Princeton 博士論文。實作在 `llvm/include/llvm/Support/GenericDomTreeConstruction.h`，檔頭註解寫明了出處。
 
-核心函式是 `Calculate<...>`，實作了上面描述的完整算法。LLVM 還有 Simple Dominator 算法（用於小函式），會根據函式規模自動切換。
+兩者的前半段相同：做 DFS 編號，再計算半支配者。差別在最後一步：Semi-NCA 不用 Lengauer-Tarjan 的延遲推導，改在支配樹上找最近共同祖先（nearest common ancestor，NCA）得到 idom。
 
 ```bash
-# 在 LLVM 源碼裡找 Lengauer-Tarjan 實作
-grep -r "LengauerTarjan\|SemiNCA" llvm/lib/Support/
+# 在 LLVM 源碼裡找 Semi-NCA 實作
+grep -n "SemiNCA\|Semi-NCA" llvm/include/llvm/Support/GenericDomTreeConstruction.h
 ```
 
-**注意**：LLVM 17 之後主要使用 SemiNCA 算法（Semi-NCA，Cooper et al. 2001），在實踐中比原版 LT 更快，但理論基礎相同，都建在 semi-dominator 定理上。
+**注意**：Semi-NCA 的最壞情況是 O(n²)，理論上不如 Lengauer-Tarjan。LLVM 的註解說明了取捨：它在實務上通常比簡化版 Lengauer-Tarjan 稍快，而最壞情況在真實程式中很難出現。常和它搞混的是 Cooper、Harvey、Kennedy 2001 年的迭代算法，那是另一種做法。
 
 ## 動手驗證
 

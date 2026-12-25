@@ -94,7 +94,7 @@ for each node x in dominator tree (post-order):
 
 ### 為什麼條件是 `idom(y) ≠ x`？
 
-`idom(y) ≠ x` 等價於 `x ∤sdom y`（x 不嚴格支配 y）。
+在這兩步裡，`idom(y) ≠ x` 等價於 `x ∤sdom y`（x 不嚴格支配 y）。這只在 y 是 x 的 CFG 後繼、或 y 屬於某個子節點的 DF 時成立；對任意兩個節點並不成立，例如 x 可以是 y 的祖父節點。
 
 如果 `idom(y) = x`，說明 x 是 y 的立即支配者，x 嚴格支配 y，y 就不在 DF(x) 裡。
 
@@ -127,7 +127,7 @@ LLVM 的 `mem2reg` 用的是 pruned SSA 的近似：先做基本的活躍性檢�
 
 ## LLVM 中的 DF
 
-LLVM 沒有單獨暴露支配邊界的 API（它被封裝在 `mem2reg` / SSA construction 內部），但可以用以下方式觀察效果：
+LLVM 有獨立的支配邊界分析（`DominanceFrontierAnalysis`），可以用 `print<domfrontier>` 直接印出來。`mem2reg` 則不先建完整的 DF 表，而是用 `IDFCalculator` 直接算迭代支配邊界。以下對照兩者：
 
 ```bash
 # 生成有多個定義路徑的 IR
@@ -146,6 +146,17 @@ EOF
 clang -O0 -S -emit-llvm /tmp/df_example.c -o /tmp/df_O0.ll
 opt -S -passes=mem2reg /tmp/df_O0.ll -o /tmp/df_ssa.ll
 cat /tmp/df_ssa.ll   # 找 phi node 的位置
+opt -disable-output -passes='print<domfrontier>' /tmp/df_ssa.ll
+```
+
+最後一行在 LLVM 23.1.8 的輸出（`%5`、`%6` 是兩個分支，`%7` 是匯合點）：
+
+```
+DominanceFrontier for function: f
+  DomFrontier for BB %3 is:	
+  DomFrontier for BB %6 is:	 %7
+  DomFrontier for BB %7 is:	
+  DomFrontier for BB %5 is:	 %7
 ```
 
 φ-function 出現的基本塊，就是支配邊界所在的位置。
@@ -153,7 +164,7 @@ cat /tmp/df_ssa.ll   # 找 phi node 的位置
 ## 自我檢核
 
 - [ ] 能用定義手動計算簡單 CFG 的 DF(x)
-- [ ] 理解 `idom(y) ≠ x` 等價於 `x ∤sdom y`
+- [ ] 理解為什麼在這個算法裡，檢查 `idom(y) ≠ x` 就等於檢查 `x ∤sdom y`
 - [ ] 知道 DF+(S) 是迭代不動點，且是 φ-function 插入位置的精確刻畫
 - [ ] 能區分 Minimal / Semi-pruned / Pruned SSA 的差異
 
