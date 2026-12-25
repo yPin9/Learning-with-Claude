@@ -4,7 +4,7 @@
   <br><br>
   <b>Project 200</b>
   <br>
-  <span>我跟 Claude 一起亂學東西的地方 — <a href="https://ypin9.github.io/Learning-with-Claude/">89 門繁體中文技術教材</a>，涵蓋系統、資安、編譯器、計算機架構與 AI。</span>
+  <span>我跟 Claude 一起亂學東西的地方 — <a href="https://ypin9.github.io/Learning-with-Claude/">90 門繁體中文技術教材</a>，涵蓋系統、資安、編譯器、計算機架構與 AI。</span>
   <br>
 </p>
 
@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/courses-89-2ea44f?style=flat-square" alt="89 courses">
+  <img src="https://img.shields.io/badge/courses-90-2ea44f?style=flat-square" alt="90 courses">
   <img src="https://img.shields.io/badge/領域-21-5b9dff?style=flat-square" alt="21 domains">
   <img src="https://img.shields.io/badge/lang-繁體中文-d73a49?style=flat-square" alt="繁體中文">
   <img src="https://img.shields.io/github/stars/yPin9/Learning-with-Claude?style=flat-square&color=e3b341" alt="stars">
@@ -40,7 +40,7 @@
 | [軟實力](#soft_skills) | 7 | 學習法、寫作、產業分析、西洋棋、圍棋、讀碼 |
 | [開發工具](#dev_tools) | 6 | git、開源、Docker、CI/CD、Neovim、讀碼心法 |
 | [程式語言](#programming) | 6 | C 深潛、現代 C++、Rust、SAT/SMT、演算法 |
-| [編譯器](#compilers) | 4 | 前端、LLVM 後端、連結、SSA 最佳化 |
+| [編譯器](#compilers) | 5 | 前端、LLVM 後端、連結、SSA、最佳化 JIT |
 | [計算機架構](#architecture) | 3 | RISC-V、ARM、自己寫 CPU |
 | [AI 被動收入](#passive_income_with_ai) | 2 | Threads / SEO 蝦皮分潤（實際在用） |
 | [演算法](#algorithms) | 1 | LeetCode pattern，用 C++ |
@@ -145,6 +145,10 @@
   - SSA 理論：dominator tree、SCCP、GVN、SCEV
   - 在 LLVM 上寫 pass，包含過程間分析
   - 最後寫一個小 optimizer，用 CSmith 驗證
+- [advanced_optimization](./compilers/advanced_optimization/README.md)
+  - 沒碰過編譯器最佳化也能讀，43 章 + 5 練習，用 LLVM 23 與 Node 26
+  - 向量化、polyhedral、PGO/BOLT、e-graph、JIT 投機最佳化、miscompile 與 JIT 漏洞、MLIR
+  - 最後替小語言寫一個最佳化 JIT，用差分 fuzzing 驗證
 
 ### dev_tools/
 
