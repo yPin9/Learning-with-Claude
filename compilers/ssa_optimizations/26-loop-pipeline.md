@@ -114,8 +114,8 @@ opt -O2 --print-pipeline-passes /tmp/test.ll -o /dev/null 2>&1 | head -50
 opt --print-after-all -passes="pass1,pass2,..." input.ll -o /dev/null 2>&1 | less
 
 # 比較不同 pass 順序的輸出
-opt -passes="licm,instcombine" input.ll | opt -passes="gvn" -S -o a.ll
-opt -passes="instcombine,licm" input.ll | opt -passes="gvn" -S -o b.ll
+opt -passes="loop-mssa(licm),instcombine" input.ll | opt -passes="gvn" -S -o a.ll
+opt -passes="instcombine,loop-mssa(licm)" input.ll | opt -passes="gvn" -S -o b.ll
 diff a.ll b.ll
 ```
 

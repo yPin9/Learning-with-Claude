@@ -66,7 +66,7 @@ int add(int a, int b) {
 EOF
 
 # 編譯成 LLVM IR（human-readable .ll 格式）
-clang -O0 -S -emit-llvm /tmp/test.c -o /tmp/test.ll
+clang -O0 -Xclang -disable-O0-optnone -S -emit-llvm /tmp/test.c -o /tmp/test.ll
 
 # 看一下 IR 長什麼樣
 cat /tmp/test.ll
@@ -75,6 +75,8 @@ cat /tmp/test.ll
 opt -S -passes=mem2reg /tmp/test.ll -o /tmp/test_opt.ll
 diff /tmp/test.ll /tmp/test_opt.ll
 ```
+
+**`-Xclang -disable-O0-optnone` 不能省。** `clang -O0` 預設會替函式加上 `optnone` 屬性，`opt` 看到它就跳過大部分 pass，不會報錯，輸出也不會有變化。本課所有用 `-O0` 產生 IR 的指令都帶這個旗標。
 
 `-O0` 生成的 IR 會用 `alloca` 代替暫存器（所有變數都是記憶體存取），`mem2reg` pass 會把它轉成 SSA 形式——這正是 Ch 1–5 要講的事情。
 

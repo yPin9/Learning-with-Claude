@@ -152,7 +152,7 @@ int f(int cond) {
 EOF
 
 # -O0：alloca 形式
-clang -O0 -S -emit-llvm /tmp/phi_example.c -o /tmp/phi_O0.ll
+clang -O0 -Xclang -disable-O0-optnone -S -emit-llvm /tmp/phi_example.c -o /tmp/phi_O0.ll
 cat /tmp/phi_O0.ll
 
 # mem2reg：轉換成 SSA，應該可以看到 phi node
