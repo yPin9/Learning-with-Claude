@@ -168,6 +168,28 @@ console.log(rt('<b><p>1</b>2'));
 
 > 一個觀察：用 `parse5` 做 round-trip，上面這些變異幾乎都在**第一次**往返就收斂（`rt(rt(x)) == rt(x)`）。這不是「HTML 很安全」，恰恰相反——它說明「危險全在第一次往返」：輸入 `x` 到 `rt(x)` 那一步就定生死。所以防禦判準是「輸入是不是不動點」（`rt(x)==x`），而不是「多跑幾次會不會穩定」。多跑幾次當然會穩定，但那時變異早已發生。
 
+### 遺失四：`<template>` 的獨立內容樹
+
+第四類來自 [Ch 26](./26-html-tolerant-parsing.md) 提過、但這裡才見其殺傷的 `<template>`——它的內容不是放在它自己底下的一般子節點，而是放進一棵**獨立的 "template content" fragment** 裡，用專屬的 "in template" 插入模式解析。這讓「同一段 foster-parenting 觸發內容」在 `<template>` 內外有不同的逃逸終點：
+
+```javascript
+// ch28_tmpl.mjs
+import { parse, serialize } from 'parse5';
+const strip = s => s.replace(/<\/?(html|head|body)>/g,'');
+const rt = h => strip(serialize(parse(h)));
+console.log(rt('<table>foo<tr><td>bar</table>'));
+console.log(rt('<template><table>foo<tr><td>bar</table></template>'));
+```
+
+真實輸出：
+
+```text
+foo<table><tbody><tr><td>bar</td></tr></tbody></table>
+<template>foo<table><tbody><tr><td>bar</td></tr></tbody></table></template>
+```
+
+兩行對照：直接層的 `foo` 被 foster 到 table **前、文件頂層**；包進 `<template>` 時，`foo` 一樣被 foster 出 table，但**停在 template 的內容樹裡**，沒有再往上逃到文件層。對淨化的意義：`<template>` 是另一道「獨立 re-parse 邊界」——淨化器若把 template 內容攤平成普通子節點來審查（或反過來），審的就不是瀏覽器實際建的那棵內容樹。template 內容在渲染前是惰性的（不執行），和 `<style>` raw-text 一樣，是「現在無害、離開這個容器才活過來」的又一種宿主。
+
 ## 影響：mXSS 的後果與定位（概念帶過）
 
 當上述變異恰好在「含事件處理器或 script 語意的節點」上發生，重新解析出的樹就含有一個可執行節點，於是 sanitizer 審查過、自以為乾淨的內容，在使用者瀏覽器裡執行了 JavaScript——這是一個標準的 XSS，影響等級隨該頁面的信任邊界而定（能讀 DOM、能發同源請求等）。本課的立場一貫：**我們在意的是「怎麼量出你的淨化器有沒有這個縫、以及怎麼補」，不是把某個頁面打下來。** 所以下面所有向量都定位為**迴歸測試向量**——用來驗證你的防護，展示即附修補。真正能不能利用、後果多大，取決於你系統的信任邊界（[Ch 4](./04-attacker-mental-model.md)、[Ch 40](./40-disclosure-impact.md)），而那正是你要在自架環境裡量的東西。
@@ -195,6 +217,48 @@ console.log(rt('<b><p>1</b>2'));
 ```
 
 第二條路對應本課反覆講的防禦原則：**不要讓資料跨越第二次解析邊界**。[Ch 39](./39-defense-strict-parsing.md) 會把它一般化成「單一真相來源、嚴格解析、減少解析次數」。
+
+## 不動點不是絕對的：換 context 就可能重新破壞
+
+前面的 `fixedPoint` 在「孤立（無父元素）context」下量不動點。但真實系統幾乎不會把淨化結果放在真空裡——它會被塞進某個父元素（表格列、下拉選單、富文字編輯器的某層）。這裡有一個對防禦極關鍵、也最容易被忽略的事實：**一段在孤立 context 下是不動點的淨化輸出，換到別的父元素 context 下可能不再是不動點。** 直接跑給你看：
+
+```javascript
+// ch28_ctxfp.mjs
+import createDOMPurify from 'dompurify';
+import { JSDOM } from 'jsdom';
+import { parse, parseFragment, serialize } from 'parse5';
+const DP = createDOMPurify(new JSDOM('').window);
+const strip = s => s.replace(/<\/?(html|head|body)>/g,'');
+const rtIso = h => serialize(parseFragment(h));              // 孤立 context 往返
+const rtCtx = (h,o,c) => strip(serialize(parse(o+h+c)));     // 換 context 往返
+
+for (const p of ['a<div>b</div>c', '<span>x</span>']){
+  const clean = DP.sanitize(p);
+  console.log('淨化輸出        : ' + clean);
+  console.log('  孤立往返      : ' + rtIso(clean) + '   不動點? ' + (rtIso(clean)===clean));
+  console.log('  塞進 <table>  : ' + rtCtx(clean,'<table>','</table>'));
+  console.log('  塞進 <select> : ' + rtCtx(clean,'<select>','</select>'));
+  console.log('');
+}
+```
+
+真實輸出（DOMPurify 3.5.2 + parse5）：
+
+```text
+淨化輸出        : a<div>b</div>c
+  孤立往返      : a<div>b</div>c   不動點? true
+  塞進 <table>  : a<div>b</div>c<table></table>
+  塞進 <select> : <select>abc</select>
+
+淨化輸出        : <span>x</span>
+  孤立往返      : <span>x</span>   不動點? true
+  塞進 <table>  : <span>x</span><table></table>
+  塞進 <select> : <select>x</select>
+```
+
+讀這個輸出：`a<div>b</div>c` 在孤立 context 下 `不動點? true`——DOMPurify 交出的就是瀏覽器會建的樹。但一旦塞進 `<select>`，`<div>` 整個消失、文字收斂成 `abc`（"in select" 插入模式不容許 `<div>`）；塞進 `<table>` 則整段被 foster 到 table 前。**同一串「已通過不動點檢查」的字串，在不同父元素下建出了不同的樹。** 這裡的例子是良性的（內容只是消失或搬位），但換成帶屬性的節點，「換 context 讓結構重排」就和前面命名空間逃逸一樣，可能把一個屬性送進它原本不該出現的位置。
+
+結論精確化前一節的判準：**「不動點」永遠是相對某個 context 的。** 你要量的不動點，context 必須等於你系統實際會把淨化結果塞進去的那個父元素——這正是 [Ch 26](./26-html-tolerant-parsing.md)「同一片段、不同 context、不同的樹」在防禦面的直接後果，也是本章 `fixedPoint` 必須被「換 context」版本補強的原因（踩雷第 5 條）。
 
 ## 對比與取捨
 
@@ -290,6 +354,16 @@ function assertSafe(payload, cfg={}){
 - **[WHATWG HTML — Fragment serialization / parsing](https://html.spec.whatwg.org/multipage/parsing.html#html-fragment-serialisation-algorithm)**
   - **讀哪裡**：fragment serialization 與 fragment parsing 兩個演算法對照——看出「序列化」和「解析」是兩套獨立規則，合成不保證回到原點。
   - **和本章的關聯**：不動點失敗的 spec 層根據。
+
+- **[WHATWG HTML — The `template` element / template contents](https://html.spec.whatwg.org/multipage/scripting.html#the-template-element)**
+  - **讀哪裡**：template content 是獨立 `DocumentFragment` 的定義，以及 "in template" 插入模式。
+  - **前提**：先讀過本章「遺失四」。
+  - **和本章的關聯**：解釋為什麼 `<template>` 是另一道獨立 re-parse 邊界，foster 的終點和文件頂層不同。
+
+- **[DOMPurify — "Hooks" 與重複淨化至穩定的設計](https://github.com/cure53/DOMPurify#hooks)**
+  - **讀哪裡**：它如何重複處理直到輸出穩定（內建的「淨化到不動點」）。
+  - **前提**：理解本章「淨化到不動點」與「切斷二次解析」兩條路的差別。
+  - **學什麼**：成熟 sanitizer 怎麼把本章的不動點概念工程化，以及它為何仍不保證「換 context」後的不動點。
 
 下一章把這套機制套到兩個真實的公開案例，看它們的根因、修補版本、怎麼偵測、怎麼修。
 

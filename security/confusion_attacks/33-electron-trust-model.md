@@ -55,6 +55,69 @@
 4. **審自訂協定**：`registerFileProtocol`／`registerSchemesAsPrivileged` 的映射根是否可預測、是否限制在安全目錄。
 5. **工具**：社群有 Electronegativity 這類靜態掃描器，可自動抓這些紅旗。
 
+### 實際偵測：一支最小 Electron 信任模型稽核器
+
+把第 1–2 步做成可跑的靜態稽核（純讀原始碼，不執行 app、不連線）。它抓四開關的危險值與 preload 過度暴露：
+
+```python
+#!/usr/bin/env python3
+"""electron_audit.py — 靜態稽核 Electron 原始碼的信任模型紅旗。"""
+import re, sys
+def _line(t, p): return t.count("\n", 0, p) + 1
+def audit(text):
+    f = []
+    for m in re.finditer(r'nodeIntegration\s*:\s*true', text):
+        f.append(("HIGH","EL-01",_line(text,m.start()),"nodeIntegration:true — Renderer 直通 Node，XSS 即 RCE"))
+    for m in re.finditer(r'contextIsolation\s*:\s*false', text):
+        f.append(("HIGH","EL-02",_line(text,m.start()),"contextIsolation:false — 頁面可竄改 preload"))
+    for m in re.finditer(r'sandbox\s*:\s*false', text):
+        f.append(("MED","EL-03",_line(text,m.start()),"sandbox:false — 少一層 OS 沙箱"))
+    for m in re.finditer(r'webSecurity\s*:\s*false', text):
+        f.append(("HIGH","EL-04",_line(text,m.start()),"webSecurity:false — 同源政策被關閉"))
+    for m in re.finditer(r'exposeInMainWorld\([^)]*\b(ipcRenderer|require)\b', text):
+        f.append(("HIGH","EL-05",_line(text,m.start()),"contextBridge 暴露 ipcRenderer/require — 等於把 Node 能力交給頁面"))
+    for m in re.finditer(r'registerFileProtocol\s*\(', text):
+        f.append(("INFO","EL-06",_line(text,m.start()),"registerFileProtocol — 確認映射根不可預測且限定安全目錄"))
+    for m in re.finditer(r'new\s+BrowserWindow\s*\(\s*\{', text):
+        if "webPreferences" not in text[m.start():m.start()+400]:
+            f.append(("MED","EL-07",_line(text,m.start()),"new BrowserWindow 未顯式指定 webPreferences，依賴版本預設"))
+    order = {"HIGH":0,"MED":1,"INFO":2}
+    f.sort(key=lambda x:(order[x[0]], x[1], x[2]))
+    return f
+def main(argv):
+    if len(argv) < 2: print(__doc__); return 2
+    rc = 0
+    for path in argv[1:]:
+        print(f"== {path} ==")
+        fs = audit(open(path, encoding="utf-8", errors="replace").read())
+        if not fs: print("  no Electron trust-model red flags found")
+        for sev, rid, ln, desc in fs:
+            print(f"  [{sev:4}] {rid} line {ln}: {desc}")
+            if sev == "HIGH": rc = 1
+        print()
+    return rc
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
+```
+
+餵一份寬鬆設定（`nodeIntegration:true`、`contextIsolation:false`、`sandbox:false`，且 preload 直接 `exposeInMainWorld('api', { ipcRenderer })`）與一份照基線收緊的設定，**實際輸出**：
+
+```text
+== insecure-main.js ==
+  [HIGH] EL-01 line 5: nodeIntegration:true — Renderer 直通 Node，XSS 即 RCE
+  [HIGH] EL-02 line 6: contextIsolation:false — 頁面可竄改 preload
+  [HIGH] EL-05 line 13: contextBridge 暴露 ipcRenderer/require — 等於把 Node 能力交給頁面
+  [MED ] EL-03 line 7: sandbox:false — 少一層 OS 沙箱
+
+== secure-main.js ==
+  no Electron trust-model red flags found
+
+== preload.js ==
+  no Electron trust-model red flags found
+```
+
+一個關鍵精度點：secure 版的 preload 是 `exposeInMainWorld('api', { getVersion: () => ipcRenderer.invoke('app:getVersion') })`——它**也**用到 `ipcRenderer`，但 EL-05 不會誤報。因為它暴露的是「一個內部呼叫 ipcRenderer 的具體函式」，不是把 `ipcRenderer` 物件本身交出去；稽核器抓的是後者（識別字緊鄰 expose 呼叫）。這正是 Electron 官方推薦的「最小、具體 API」寫法與「整個 ipcRenderer 丟出去」的危險寫法之間的差別——稽核器剛好把這條線畫在對的位置。把它的 exit code 接進 CI，任何人把開關改回危險值都會被擋下。
+
 ## 怎麼修
 
 - 四個開關設為安全基線；`BrowserWindow` 一律顯式指定，不靠預設。

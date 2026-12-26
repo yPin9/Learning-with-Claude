@@ -34,6 +34,15 @@
 2. **盤點暴露的套件檔**：列出 DocumentRoot 與被授權目錄下，哪些是「剛好裝了的套件」帶進來的 `.php`/設定檔/symlink——這些就是潛在 gadget。
 3. **symlink 掃描**：對可達目錄遞迴找 symlink，標出指向 DocumentRoot 外（尤其 `/etc`、`/var`）的連結。
 
+### 實際偵測：靜態稽核規則（CA-02 / CA-03）
+
+[Ch 16](./16-case-apache-chain.md) 的 `httpd_confusion_audit.py` 把這章的兩個要害編成設定稽核規則：
+
+- **CA-02**：追蹤 `<Directory 路徑>`…`</Directory>` 區塊，若路徑落在系統目錄（`/usr/share`、`/usr/lib`、`/opt`、`/var/lib`…）且區塊內有 `Require all granted`，就標 HIGH——這正是 local gadgets 的暴露面。
+- **CA-03**：只在根 `<Directory "/">` 區塊內，抓 `Options … FollowSymLinks`（且非 `SymLinksIfOwnerMatch`）——symlink 越獄的前提。
+
+在 Ch 16 的 `sample-vuln.conf` 上，CA-03 命中第 5 行（根目錄的 `FollowSymLinks`）、CA-02 命中第 11 行（`<Directory "/usr/share">` 的 `Require all granted`）。這兩條是「設定一掃就該跳出來」的高價值偵測——symlink 掃描（上面第 3 點）則補上「套件實際放了哪些危險連結」這個設定看不到的執行期事實。
+
 ## 怎麼修
 
 - **升級 httpd 2.4.60+**。

@@ -42,6 +42,33 @@
 3. **版本盤點**：Electron／Chromium runtime 版本是否含上述修補；過舊的要升級。
 4. **喚起路徑盤點**：是否存在不經瀏覽器編碼的喚起方式（內部工具、腳本），那些是漏網路徑。
 
+### 實際偵測：命令列模板引用檢查器
+
+第 1 點可以直接做成可跑的檢查。把你從註冊表（`HKCR\<scheme>\shell\open\command`）撈到的命令列模板餵進來，判斷 `%1` 有沒有被雙引號正確包住——沒包住的，URL 裡的空白/引號就能拆出額外參數：
+
+```python
+import re
+def template_safe(tmpl: str):
+    issues = []
+    for m in re.finditer(r'%1', tmpl):
+        before = tmpl[:m.start()]
+        if before.count('"') % 2 == 1:   # %1 前方未閉合的雙引號數為奇數 → 在引號內
+            continue
+        issues.append(m.start())
+    return (len(issues) == 0, issues)
+```
+
+對四種模板的**實際輸出**：
+
+```text
+正確引用             safe=True  tmpl="C:\Apps\Foo\foo.exe" "%1"
+未引用 %1           safe=False tmpl="C:\Apps\Foo\foo.exe" %1
+未引用（帶旗標）         safe=False tmpl="C:\Apps\Bar\bar.exe" --url=%1
+正確引用（帶旗標）        safe=True  tmpl="C:\Apps\Baz\baz.exe" --open "%1"
+```
+
+重點：`"%1"`（有引號）安全，`%1` 與 `--url=%1`（無引號）不安全。但**引號只是必要條件不是充分條件**——即使 `"%1"` 引好了，URL 內若含 `"` 仍可能在某些拆字器下破壞引用（這正是為什麼瀏覽器百分比編碼與 app 端驗 `argv` 兩道都要在）。這支檢查器抓的是「連引號都沒加」這種一眼可見的體質，是稽核的第一道粗篩。
+
 ## 怎麼修
 
 - **升級 Electron／Chromium runtime** 到含參數檢查與編碼修補的版本。

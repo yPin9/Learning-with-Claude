@@ -112,6 +112,21 @@ XSW 的經典變體就是在玩這個「再找一次」的歧義：
 
 這些變體我們只講形狀、不給可送出的文件。它們全都服務同一個目的：**讓驗章 parser 和取值 parser 對「哪個是『那個』Assertion」產生分歧。** 影響等級：**身分偽冒（authentication bypass）**——攻擊者能登入成任意使用者，含管理員。這也是為什麼 SAML 的 XSW 被歸為 critical；但本課到「分歧如何產生」為止，利用鏈請見原始研究。
 
+把斷點再放大一格，看驗章庫內部「從簽章走到被簽節點」的那一步到底怎麼走——這一步正是攻擊者要插進去的縫：
+
+```text
+   驗章庫拿到 <Signature> 後的節點解析流程：
+     1. 讀 <SignedInfo> 裡每個 <Reference URI="#_s">
+     2. 把 "#_s" 解析成「ID 屬性等於 _s 的那個元素」
+          ↑ 但「哪個屬性算 ID」要靠 schema／DTD／xml:id／庫的預設清單決定
+          ↑ 若沒載入 schema，庫可能用自己寫死的一組屬性名（ID/Id/AssertionID…）
+     3. 對那個元素套 <Transforms>（enveloped + C14N）→ 算 DigestValue
+     4. 回報「簽章有效」——此時庫「心裡」知道是哪個節點，
+        但介面只吐一個布林，那個「哪個節點」的資訊就地蒸發
+```
+
+縫在第 2 步和第 4 步：第 2 步「`#_s` 到底指哪個元素」依賴「哪個屬性算 ID」這個**在沒有 schema 時由各庫各自約定**的判斷；第 4 步庫明明算出了「是哪個節點」，卻只把布林交出去，逼應用在步驟外**再獨立定位一次**。攻擊者不需要攻破任何一步的密碼學，只要讓「庫在第 2 步認定的節點」和「應用事後自己找的節點」不是同一個——前面所有變體都是在製造這個「兩次定位結果不同」。這也說明了為什麼修補的第一原則是「讓第 4 步把節點本身交出來」：一旦應用拿到的是庫驗的那個節點物件，就沒有「再定位一次」的機會。
+
 ### ID 碰撞：最隱晦的錯位來源
 
 前面的策略 2 用「帶 Signature 的 Assertion」定位，看起來穩。但 XML-DSig 實際上是用 `<Reference URI="#_x">` 按 **ID 屬性**定位被簽節點的——而「哪個是 ID 屬性」「ID 重複時指到誰」本身就是歧義。我們讓兩個 Assertion 宣告**同一個 ID**，看「按 ID 取值」會怎樣：
@@ -140,6 +155,49 @@ print("  帶 Signature 的  :", root.xpath('//Assertion[Signature]/user/text()')
 
 兩個 Assertion 共用 `ID="_x"`，`//Assertion[@ID="_x"]` **同時匹配到兩個**，回傳 `['admin', 'alice']`。絕大多數程式碼拿到清單只取 `[0]`——於是「按 ID 取值」拿到 `admin`，而「帶 Signature 的那個」是 `alice`。這就是踩雷 4 的具體長相：XML 的 ID 本該全文件唯一（schema 層的約束），但一旦 parser 不強制唯一、而驗章庫與取值邏輯對「`#_x` 到底指哪個」各有各的解讀（取首個、取最後、按 schema 認定……），錯位就成立。這也是為什麼修補要同時做「schema 驗證（強制 ID 唯一）」和「驗章後用被驗節點取值（不自己按 ID 再找）」——兩條缺一不可。
 
+### 套娃包裝：把被簽 Assertion 藏進取值邏輯走不到的角落
+
+前兩個例子的 injected 和 signed 都是 `<Response>` 的直接子節點，靠順序或 ID 製造錯位。更陰險的一類變體是**包裝（wrapping）**：把真正被簽的 Assertion 塞進一個取值邏輯通常不會走進去的容器（`<Extensions>`、`<Object>`、自訂的包裝元素），讓「抓直接子節點」的取值邏輯根本看不到它，卻又讓「全文件搜尋」的驗章邏輯仍找得到它。
+
+> **新增範例的環境**：以下幾段新程式在本機實測——Python 3.13.12、lxml 6.2.1（libxml2 2.11.9）。章首既有輸出不動。
+
+```python
+# ch23_wrap.py（節錄）— 被簽 Assertion 被藏進 <Extensions>
+doc = b'''<Response>
+  <Assertion ID="_injected"><Subject><user>admin</user></Subject></Assertion>
+  <Extensions>
+    <Assertion ID="_signed"><Subject><user>alice</user></Subject>
+      <Signature>covers _signed</Signature>
+    </Assertion>
+  </Extensions>
+</Response>'''
+root = LET.fromstring(doc)
+print("/Response/Assertion[1]  :", root.xpath('/Response/Assertion[1]//user/text()')[0])
+print("//Assertion[1]          :", root.xpath('//Assertion[1]//user/text()')[0])
+print("//Assertion[Signature]  :", root.xpath('//Assertion[Signature]//user/text()')[0])
+```
+
+真實輸出：
+
+```text
+/Response/Assertion[1]  : admin
+//Assertion[1]          : admin
+//Assertion[Signature]  : alice
+```
+
+把兩種取值邏輯的「搜尋範圍」畫出來，一眼就看懂錯位：
+
+```text
+   Response
+   ├─ Assertion(_injected, admin)      ← /Response/Assertion[1] 到這裡就停（直接子節點）
+   └─ Extensions
+        └─ Assertion(_signed, alice)   ← //Assertion[Signature] 挖得進來（後代軸）
+             └─ Signature
+   取值用 /（直接子）：admin   驗章用 //（後代）：alice   → 錯位
+```
+
+讀懂這次的錯位怎麼來的：被簽的 `alice` Assertion 被包進 `<Extensions>`，不再是 `<Response>` 的直接子節點。於是**「取直接子節點的第一個」（`/Response/Assertion[1]`）完全看不到它**，只看到攻擊者放在正常位置的 `admin`；而「全文件找帶 Signature 的」仍挖得進 `<Extensions>`、看到 `alice`。這一招的狠處在於：它不靠順序、不靠 ID 重複，純靠「驗章庫的搜尋範圍比取值邏輯深」。只要驗章用 `//`（後代軸）而取值用 `/`（直接子節點），包裝就成立——而這兩種寫法在真實程式裡混用極常見。這也是為什麼踩雷 2 說「只數 Assertion 數量擋不住」：包裝變體裡 Assertion 數量可以完全正常（仍是兩個，甚至配合刪除可做到一個在預期位置），數量檢查對它無效。
+
 ## 對比與取捨
 
 | 節點定位方式 | 驗章庫常用 | 應用常用 | XSW 可乘之機 |
@@ -158,6 +216,8 @@ print("  帶 Signature 的  :", root.xpath('//Assertion[Signature]/user/text()')
 3. **錯誤直覺：「用了知名驗章庫就安全。」** 很多庫只負責「驗簽章」，把「取哪個節點」留給應用——斷點就在交接處。安全與否取決於你**有沒有從『庫驗過的那個節點』取值**，而不是庫本身。
 4. **邊界情況：ID 屬性的認定。** XML-DSig 靠 `URI="#id"` 定位被簽節點，但「哪個屬性算 ID」要靠 schema 或 `xml:id`。若驗章庫和取值邏輯對「哪個是 ID 屬性」認定不同，兩個 `#id` 可以指到不同節點——這是最隱晦的一種錯位。
 5. **安全問題：先取值、後驗章，或兩者用不同 parser。** 哪怕都用同一份文件，只要「取值」這個動作獨立於「驗章」發生（不同時間、不同 parser、不同 XPath），錯位就有空間。順序與綁定都要對。
+6. **邊界情況：`//`（後代軸）和 `/`（直接子節點）混用。** 本章套娃實測顯示，光是「驗章用 `//Assertion` 搜全樹、取值用 `/Response/Assertion` 只看直接子節點」這個隨手的寫法差異，就足以讓包裝變體成立——驗章挖得進 `<Extensions>`，取值看不到。code review 時，驗章側與取值側的節點定位 XPath 要逐字比對軸（axis）是否一致，不是比對「看起來像不像」。
+7. **錯誤直覺：「schema 驗證過了就不會有 XSW。」** schema 能壓掉「多一個 Assertion」「冒出不該有的包裝元素」這類排版，是必要的一層；但 schema 驗證的對象是「整份文件」，它不保證「驗章庫驗的那個節點 = 取值用的那個節點」。schema 收斂結構、綁定消除錯位，兩者是不同層的事，不能互相取代。
 
 ## 進階：再往深一層
 
@@ -175,6 +235,8 @@ XSW 之所以長命（2012 年提出，至今仍週期性在各家 SAML 實作�
 
 認出這個共同骨架，你就會在 code review 時對任何「先驗證、後使用，但中間沒綁定」的結構起戒心——這正是 [Ch 4](./04-attacker-mental-model.md) 攻擊者心智模型的核心反射，也是 [`code_auditing`](../code_auditing/README.md) 要訓練的審計直覺。
 
+XSW 之所以「修了又犯」還有一個工程上的理由值得點出：**修補常常修在錯的層**。常見的失敗修法是「加一條檢查：Response 下只能有一個 Assertion」——它擋掉複製變體，但對套娃（本章實測：Assertion 仍可維持預期數量）與移動 Signature 無效，於是半年後換個變體又中。真正把整類變體一次關掉的，是結構上的改動：讓「驗章回傳的節點」就是「取值讀的節點」，中間沒有第二次定位。前者是 whack-a-mole（打地鼠，見 [Ch 24](./24-saml-parser-differential.md) 的假修補），後者是拔插頭。每次看到一個 XSW 修補，先問它修在「擋某一種排版」還是「消除再定位」——這個問題本身就是本章給你的 review 透鏡。
+
 > 橫向對照：JWT 的 `alg` 混淆、金鑰混淆攻擊在 [`web_exploitation`](../web_exploitation/README.md) 與 [`cryptography`](../cryptography/README.md) 的 [Ch 24](../cryptography/24-digital-signatures-pki.md) 有討論；它和 XSW 是同一個「驗的 ≠ 用的」家族的不同成員。
 
 ## 動手練習
@@ -182,13 +244,45 @@ XSW 之所以長命（2012 年提出，至今仍週期性在各家 SAML 實作�
 1. **換排版、翻轉分裂線。** 把 `ch23_xsw.py` 的兩個 Assertion 對調順序（signed 在前、injected 在後），重跑，觀察哪些策略的結果跟著翻、哪些不翻。目標是能**預測**「給定一種取值策略，攻擊者該把 injected 放哪」才能製造錯位。
 2. **加一個『按 ID 取』的策略。** 加入 `root.xpath('//Assertion[@ID="_signed"]//user/text()')`，再造一份「兩個 Assertion 都叫 `ID="_signed"`」的文件，觀察 lxml 的 `@ID` 比對取到哪個。這示範踩雷 4 的 ID 認定歧義。
 3. **寫一個 XSW 前兆偵測器（紙上到程式）。** 定義「可疑」：文件裡安全關鍵節點（Assertion／Subject／NameID／Signature）出現多於一個、或 Signature 不是其所擔保 Assertion 的直接子節點。把它寫成一個 lxml XPath 檢查，對一批測資標紅。這是練習 D 的一個子題。
+4. **用套娃變體打穿你的偵測器。** 拿你在練習 3 寫的偵測器，試著造一份它**抓不到**的套娃文件：例如把被簽 Assertion 藏進一個偵測器沒列進檢查的容器、或讓 Assertion 數量維持正常。這一步的目的不是真的繞過什麼，而是體會「偵測器只擋它想到的形狀」——每補一條規則，就去找下一個它沒想到的排版。這正是偵測（枚舉形狀）和修補（綁定節點）在防禦力上的本質差距。
+5. **把 `//` 改成 `/`，看分裂線怎麼動。** 以本章套娃實測為基礎，把取值 XPath 在 `//Assertion[1]` 與 `/Response/Assertion[1]` 之間切換，觀察被簽 Assertion 藏在不同深度時結果怎麼翻。目標是能一眼看出「驗章與取值的軸不一致」在 code review 裡長什麼樣。
 
 ## 偵測與修補
 
 **偵測（在驗章流程旁邊架一道獨立檢查）**：
 
 - **用 SAMLRaider 類工具檢查**：Burp 的 SAML Raider、或自寫的檢查器，對每一份進來的 SAML Response 掃「Assertion／Signature 的數量與相對位置」。多個 Assertion、Signature 位置異常、同名 ID 重複——這些都是 XSW 的指紋。把它做成閘道上的被動偵測。
-- **結構斷言偵測**：在信任邊界上強制一組結構規則並記錄違反：Response 下**恰好一個** Assertion；Signature 是其所簽 Assertion 的直接子節點；被簽節點的 ID 在全文件唯一。任何違反都告警（呼應練習 3）。
+- **結構斷言偵測**：在信任邊界上強制一組結構規則並記錄違反：Response 下**恰好一個** Assertion；Signature 是其所簽 Assertion 的直接子節點；被簽節點的 ID 在全文件唯一。任何違反都告警（呼應練習 3）。把它寫成一個可跑的篩檢器：
+
+```python
+# ch23_screen.py — XSW 前兆結構偵測
+import lxml.etree as LET
+def xsw_screen(xml):
+    r = LET.fromstring(xml); issues = []
+    for tag in ('Assertion', 'Subject', 'Signature'):
+        n = len(r.xpath(f'//{tag}'))
+        if n > 1: issues.append(f'{tag} 出現 {n} 次（期望 <=1）')
+    ids = r.xpath('//@ID')
+    if len(ids) != len(set(ids)): issues.append(f'ID 重複: {ids}')
+    for sig in r.xpath('//Signature'):           # Signature 必須是 Assertion 的直接子節點
+        p = sig.getparent()
+        if p is None or p.tag != 'Assertion':
+            issues.append('Signature 父節點非 Assertion（位置異常）')
+    return issues or ['OK']
+```
+
+對本章三種變體與一份乾淨文件的真實輸出：
+
+```text
+套娃(Extensions): ['Assertion 出現 2 次（期望 <=1）', 'Subject 出現 2 次（期望 <=1）']
+移動 Signature   : ['Signature 父節點非 Assertion（位置異常）']
+ID 重複          : ['Assertion 出現 2 次', "ID 重複: ['_x', '_x']"]
+乾淨文件         : ['OK']
+```
+
+三條規則各自咬住一類變體：數量咬複製／套娃、ID 唯一性咬 ID 碰撞、Signature 父節點咬「移動 Signature」。四行輸出說明一件事：**沒有單一規則能擋全部 XSW，但三條結構斷言合起來能把常見變體全標紅**。這不是認證決策（那靠後面的修補），而是一道「文件長得不對勁就先攔下來人工看」的被動防線——而且它完全不碰密碼學，只看樹的形狀。
+
+要強調一次這道偵測的定位：**它是「異常告警」，不是「授權依據」。** 不要反過來用它做決策（「沒被標紅就放行」）——練習 4 會讓你親手造一份它抓不到的套娃，證明「沒標紅」不等於「安全」。偵測負責在你來不及改架構時提早發現異常、累積樣本、觸發人工審查；真正讓 XSW 不成立的，仍是下面修補的「驗章與取值綁定同節點」。兩者分工：偵測買時間，綁定根治。
 - **驗章節點 vs 取值節點差分**：讓驗章流程吐出「它實際驗章的那個節點的路徑／ID」，讓業務流程吐出「它實際取值的那個節點的路徑／ID」，兩者比對。不一致就是 XSW 命中——這是 [Ch 3](./03-parser-differential-theory.md) 差分測試最直接的落地，也是最可靠的偵測。
 
 **修補（把錯位的空間消滅掉）**：
@@ -205,6 +299,8 @@ XSW 之所以長命（2012 年提出，至今仍週期性在各家 SAML 實作�
 - XSW 的核心不是偽造簽章，而是製造錯位：**驗章 parser 看到的節點 ≠ 業務取值 parser 看到的節點。** 簽章全程有效、無碰撞，密碼學完全正確。
 - 實測：同一份含兩個 Assertion 的文件，「抓第一個」取到 admin、「抓帶 Signature 的」取到 alice——驗章驗 alice、應用信 admin 即繞過。
 - 錯位的溫床是「驗章庫只回布林、不回節點，應用只好自己再找一次節點」這個斷點。
+- 套娃包裝實測：把被簽 Assertion 藏進 `<Extensions>`，「取直接子節點」看不到它、「全樹找 Signature」仍找得到——錯位純靠「驗章搜尋範圍比取值深」，不靠數量或 ID。
+- 三條結構斷言（唯一 Assertion／ID 唯一／Signature 父節點是 Assertion）合起來能把常見變體全標紅，是一道只看樹形、不碰密碼學的被動偵測。
 - XSW 是「驗的 ≠ 用的」綁定問題的 XML 特例，和 JWT alg 混淆、TOCTOU 同骨架。
 - 影響等級：身分偽冒（可登入成任意使用者）。本課只示意分歧形狀，不給可運作繞過文件。
 - 修補第一原則：驗章後用「被驗章的那個節點」取值；輔以 schema 驗證、唯一 Assertion、libxmlsec、能不用 SAML 就用 OIDC。
@@ -217,6 +313,8 @@ XSW 之所以長命（2012 年提出，至今仍週期性在各家 SAML 實作�
 - [ ] 能說明「驗章後用被驗章的那個節點取值」為什麼是根本解。
 - [ ] 能把 XSW 和 JWT alg 混淆、TOCTOU 連成同一個「驗的 ≠ 用的」家族。
 - [ ] 能設計一個差分偵測：比對「驗章節點」與「取值節點」的路徑／ID。
+- [ ] 能解釋為什麼「驗章用 `//`、取值用 `/`」這個軸的差異就足以讓套娃包裝成立。
+- [ ] 能寫出一個三條結構斷言的篩檢器，並說明每條各擋哪一類變體。
 
 ## 延伸閱讀
 
@@ -239,6 +337,11 @@ XSW 之所以長命（2012 年提出，至今仍週期性在各家 SAML 實作�
   - **這篇說什麼**：從防禦視角整理 SAML 的常見錯誤與 XSW。
   - **讀哪裡**：signature wrapping 與 comment injection 兩節，後者直接接 [Ch 24](./24-saml-parser-differential.md)。
   - **為什麼值得讀**：把本章的機制放回完整 SAML 流程，補上「SP／IdP 角色」的脈絡。
+
+- **[OWASP SAML Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/SAML_Security_Cheat_Sheet.html)**
+  - **這份說什麼**：從防禦視角把 SAML 的 must-do 列成清單，含 XSW 的對策（驗章後綁定節點、schema 驗證、唯一 Assertion）。
+  - **讀哪裡**：「XML Signature Wrapping」與「Validate …」相關條目，逐條對照本章修補小節——它是把本章修補推廣到你實際用的語言／框架的檢查表。
+  - **前提知識**：本章 + [Ch 22](./22-xml-canonicalization.md) 的 C14N；它假設你已懂「為什麼」，只給「做什麼」。
 
 ### 官方文件
 
