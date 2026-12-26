@@ -4,7 +4,7 @@
   <br><br>
   <b>Project 200</b>
   <br>
-  <span>我跟 Claude 一起亂學東西的地方 — <a href="https://ypin9.github.io/Learning-with-Claude/">91 門繁體中文技術教材</a>，涵蓋系統、資安、編譯器、計算機架構與 AI。</span>
+  <span>我跟 Claude 一起亂學東西的地方 — <a href="https://ypin9.github.io/Learning-with-Claude/">92 門繁體中文技術教材</a>，涵蓋系統、資安、編譯器、計算機架構與 AI。</span>
   <br>
 </p>
 
@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/courses-91-2ea44f?style=flat-square" alt="91 courses">
+  <img src="https://img.shields.io/badge/courses-92-2ea44f?style=flat-square" alt="92 courses">
   <img src="https://img.shields.io/badge/領域-21-5b9dff?style=flat-square" alt="21 domains">
   <img src="https://img.shields.io/badge/lang-繁體中文-d73a49?style=flat-square" alt="繁體中文">
   <img src="https://img.shields.io/github/stars/yPin9/Learning-with-Claude?style=flat-square&color=e3b341" alt="stars">
@@ -34,7 +34,7 @@
 
 | 領域 | 課程數 | 重點 |
 | --- | :---: | --- |
-| [資訊安全](#security) | 31 | 逆向、pwn、fuzzing、web、kernel、行動、雲、韌體、藍隊 |
+| [資訊安全](#security) | 32 | 逆向、pwn、fuzzing、web、kernel、行動、雲、韌體、藍隊 |
 | [系統](#systems) | 11 | eBPF、開機、可觀測性、分散式、kernel、io_uring |
 | [AI](#ai) | 7 | 用 Claude 做東西：agent、MCP、RAG、驗證、PM、SDD |
 | [軟實力](#soft_skills) | 7 | 學習法、寫作、產業分析、西洋棋、圍棋、讀碼 |
@@ -255,6 +255,10 @@
   - 比 owasp 深，重點是把小漏洞串成完整攻擊鏈
   - SSRF、反序列化、request smuggling、OAuth/SAML、prototype pollution、SSTI
   - 在 PortSwigger 和 Docker 靶場練，最後寫一份完整報告
+- [confusion_attacks](./security/confusion_attacks/README.md)
+  - 語意混淆／解析差異（parser differential）這一類漏洞：同一份輸入被兩個元件理解成不同東西
+  - Best-Fit 編碼、Apache 欄位混淆、路徑/URL 差異、XML/SAML/JSON、mutation XSS、protocol handler；防禦與偵測取向
+  - 41 章 + 6 練習，差分測試貫穿全課，最後做一個放進 CI 的 Confusion 差分引擎
 - [malware_analysis](./security/malware_analysis/README.md)
   - PE/ELF 開始，學會對付反分析手法
   - 注入、C2、勒索軟體、Linux rootkit、.NET 和 Cobalt Strike beacon
