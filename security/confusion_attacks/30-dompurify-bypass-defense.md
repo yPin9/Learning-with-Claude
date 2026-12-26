@@ -145,14 +145,80 @@ console.log(DP.sanitize('<p class="note evil-injected">hi</p>', { ADD_ATTR:['cla
 
 hooks 的價值：把「我需要這個功能」從「把整類東西放行」收斂成「只放行我明確允許的那幾個值」。這是 [Ch 39](./39-defense-strict-parsing.md) 「嚴格、白名單、拒絕歧義」原則在 DOMPurify 設定上的具體落地。
 
+## 進一步：三個對應模式的設定旋鈕
+
+除了 `ADD_*`（挖孔）與 hooks（精準收斂），還有三個設定旋鈕直接對應三種模式，值得實測看清各自做什麼、別做什麼：
+
+```javascript
+// ch30_knobs.mjs
+import createDOMPurify from 'dompurify';
+import { JSDOM } from 'jsdom';
+const DP = createDOMPurify(new JSDOM('').window);
+
+// 模式三：SAFE_FOR_TEMPLATES 中和模板插值語法
+const tpl = '<b>{{constructor.constructor(\'alert(1)\')()}}</b>';
+console.log('SAFE_FOR_TEMPLATES 關 : ' + DP.sanitize(tpl));
+console.log('SAFE_FOR_TEMPLATES 開 : ' + DP.sanitize(tpl, {SAFE_FOR_TEMPLATES:true}));
+
+// 模式二：ALLOWED_URI_REGEXP 放寬協定（自己挖孔）
+const uri = '<a href="custom:do-danger">x</a>';
+console.log('URI 預設(擋未知協定) : ' + DP.sanitize(uri));
+console.log('URI 放寬允許 custom  : ' + DP.sanitize(uri, {ALLOWED_URI_REGEXP:/^(?:custom|https?):/i}));
+
+// 切斷二次解析：RETURN_DOM_FRAGMENT 直接交 DOM 節點，不回字串
+const frag = DP.sanitize('<b>x</b><i>y</i>', {RETURN_DOM_FRAGMENT:true});
+console.log('RETURN_DOM_FRAGMENT  : ' + frag.constructor.name + ' childNodes=' + frag.childNodes.length);
+```
+
+真實輸出（DOMPurify 3.5.2）：
+
+```text
+SAFE_FOR_TEMPLATES 關 : <b>{{constructor.constructor('alert(1)')()}}</b>
+SAFE_FOR_TEMPLATES 開 : <b> </b>
+URI 預設(擋未知協定) : <a>x</a>
+URI 放寬允許 custom  : <a href="custom:do-danger">x</a>
+RETURN_DOM_FRAGMENT  : DocumentFragment childNodes=2
+```
+
+三塊各對應一種模式，逐塊讀：
+
+- **`SAFE_FOR_TEMPLATES`（擋模式三）**：預設下 `{{...}}` 原封保留——因為它對瀏覽器就是純文字，DOMPurify 沒理由動它。但如果這串輸出接著餵給 Angular/Vue 之類**會把 `{{...}}` 當程式求值**的模板引擎，那串「對瀏覽器無害」的文字就在第二個引擎裡活了過來。開啟後 DOMPurify 把插值語法中和成 ` `。這正是模式三的本質：危險不在 DOMPurify 的世界觀裡，在**下一個處理者**的世界觀裡。
+- **`ALLOWED_URI_REGEXP`（模式二的典型挖孔）**：預設擋掉 `custom:` 這種未知協定（輸出 `<a>x</a>`，href 被剝）；一旦你為了某個功能把 regexp 放寬到允許 `custom:`，`href="custom:do-danger"` 就原封輸出。這和 `ADD_ATTR:['onerror']` 同類——**不是 DOMPurify 漏了，是你改寬了判準**。放寬協定白名單前要問：這個協定在使用者瀏覽器裡會不會觸發導覽或執行。
+- **`RETURN_DOM_FRAGMENT`（切斷二次解析）**：它不回字串，回一個 `DocumentFragment` 節點。你可以把它直接 `append` 進目標元素，**全程不經「序列化成字串再 `innerHTML`」**——模式三與 [Ch 28](./28-mutation-xss.md) 往返變異的根就被切斷了。這是「序列化後不再二次解析」在 DOMPurify API 上的現成支援，比起拿淨化字串再 `el.innerHTML = clean` 安全得多。
+
+一句話收束：`SAFE_FOR_TEMPLATES` 是在你**無法避免**二次處理時的補償，`RETURN_DOM_FRAGMENT` 是在你**能避免**時的正解；`ALLOWED_URI_REGEXP` 則提醒你「放寬」的面向不只標籤與屬性，協定白名單同樣是你會親手挖的孔。
+
+與放寬相反方向的旋鈕是 `FORBID_TAGS`/`FORBID_ATTR`——在預設白名單之上**再明確否決**某些標籤或屬性，當作 belt-and-suspenders：
+
+```javascript
+import createDOMPurify from 'dompurify';
+import { JSDOM } from 'jsdom';
+const DP = createDOMPurify(new JSDOM('').window);
+const p = '<a href="/x">link</a><p>text</p><img src=y>';
+console.log('預設            : ' + DP.sanitize(p));
+console.log('FORBID_TAGS a   : ' + DP.sanitize(p, {FORBID_TAGS:['a']}));
+console.log('FORBID_ATTR href: ' + DP.sanitize(p, {FORBID_ATTR:['href']}));
+```
+
+真實輸出（DOMPurify 3.5.2）：
+
+```text
+預設            : <a href="/x">link</a><p>text</p><img src="y">
+FORBID_TAGS a   : link<p>text</p><img src="y">
+FORBID_ATTR href: <a>link</a><p>text</p><img src="y">
+```
+
+`FORBID_TAGS:['a']` 把 `<a>` 這個標籤拿掉、但保留它的文字 `link`；`FORBID_ATTR:['href']` 只拿掉 `href`、保留 `<a>` 本身。用途是「我要用預設白名單，但這個系統就是絕對不准某個東西出現」——它不是放寬、是在既有防護上再加一道明確的否決，適合把「本系統的紅線」寫死在設定裡，而不依賴白名單剛好沒包含它。注意它和放寬旋鈕的心智負擔不同：放寬是「我要為此負全責」，`FORBID_*` 是「我多上一道鎖」，方向相反、風險相反。
+
 ## 對比與取捨：遇到「繞過」的正確反應
 
 | 情境 | 錯誤反應 | 正確反應 |
 |---|---|---|
 | 爆出一個 DOMPurify CVE（模式一） | 「不能信 DOMPurify，改回自己寫」 | 升級到修補版；它的世界觀最接近瀏覽器，自己寫只會更糟 |
 | 你的淨化漏了某向量（多半模式二） | 再加一條黑名單規則 | 檢查是不是自己 `ADD_*` 開太寬；收緊到最小允許清單 |
-| 淨化輸出在模板裡又出事（模式三） | 淨化兩次 | 切斷二次解析（[Ch 28](./28-mutation-xss.md)）；或 `SAFE_FOR_TEMPLATES` |
+| 淨化輸出在模板裡又出事（模式三） | 淨化兩次 | 切斷二次解析（[Ch 28](./28-mutation-xss.md)）：`RETURN_DOM_FRAGMENT` + append；無法切斷才開 `SAFE_FOR_TEMPLATES` |
 | 需要新功能要放寬 | `ADD_ATTR`/`ADD_TAGS` 全開 | 用 hooks 做逐值白名單；只開命名空間、不開事件屬性 |
+| 需要允許某個自訂協定 | 放寬 `ALLOWED_URI_REGEXP` 一把全收 | 只加明確要的協定，並確認它不觸發導覽/執行；視為和屬性白名單同級的審查對象 |
 
 核心取捨：**永遠選「最小允許 + 成熟 library + 跟進版本」，而不是「黑名單打補丁」或「自己重寫」。** 黑名單永遠追不完（[Ch 27](./27-sanitizer-vs-browser.md) 的字串層困境）；自己重寫等於把世界觀對齊瀏覽器這件最難的事再做一遍，幾乎註定做得比 DOMPurify 差。
 
@@ -168,6 +234,10 @@ hooks 的價值：把「我需要這個功能」從「把整類東西放行」�
 
 5. **只靠 sanitizer、沒有 CSP**：sanitizer 是第一道牆，CSP 是縱深。沒有 CSP，一旦 sanitizer 有新繞過（模式一），就沒有第二道防線。兩者是互補、不是二選一。
 
+6. **只盯著標籤與屬性白名單、忘了協定白名單**：`ALLOWED_URI_REGEXP` 放寬同樣是挖孔。本章實測：放寬到允許 `custom:` 協定後，`href="custom:do-danger"` 原封輸出。「放寬」的面向包含標籤、屬性、**協定**三類，三類都要過差分。
+
+7. **拿淨化字串再 `el.innerHTML = clean`，白白製造一次重解析**：既然 DOMPurify 能用 `RETURN_DOM_FRAGMENT` 直接回 DOM 節點給你 `append`，就別再把它序列化成字串、又塞回 `innerHTML`——那一步就是模式三的往返窗口，而且完全可以不要。
+
 > 橫向對照：[`web_exploitation`](../web_exploitation/08-advanced-client-side-xss.md) 從攻擊視角示範 XSS 利用鏈與繞過 CSP 的手法。把它和本章 checklist 對照——攻擊方怎麼找 sanitizer 的孔、怎麼繞 CSP，正是你設定防護時要預先堵住的。防守要先懂攻擊怎麼挑縫，才知道縱深該疊幾層。
 
 ## 收到繞過回報時的決策流程
@@ -180,7 +250,7 @@ hooks 的價值：把「我需要這個功能」從「把整類東西放行」�
 
 3. **模式二（設定過寬）→ 收緊，不是加黑名單。** 找出是哪個 `ADD_*`／放寬的 URI 規則放行了它，用 hooks 逐值白名單取代整類放開。本章實測的 `ADD_ATTR:['onerror']` 就是這類——移除它，洞就關了。
 
-4. **模式三（二次解析）→ 切斷往返。** 把「淨化後再 `innerHTML`」改成 append DOM 節點或 `textContent`；無法改就開 `SAFE_FOR_TEMPLATES` 並用不動點測試驗證（[Ch 28](./28-mutation-xss.md)）。
+4. **模式三（二次解析）→ 切斷往返。** 把「淨化後再 `innerHTML`」改成 `RETURN_DOM_FRAGMENT` + `append` 節點或 `textContent`；無法改就開 `SAFE_FOR_TEMPLATES` 並用不動點測試驗證（[Ch 28](./28-mutation-xss.md)）。這兩者的分工要記牢：append 節點是「讓往返不發生」的正解，`SAFE_FOR_TEMPLATES` 是「往返無法避免時」的補償，別用補償去取代正解。
 
 5. **模式一（核心）→ 回報上游、升級、暫時用 CSP/縮小允許清單擋著。** 這是少見但真實的情況。負責任揭露給 DOMPurify 團隊（他們修得很快），同時用 CSP 與更嚴的允許清單當臨時縱深，等修補版出來再升級。
 
@@ -199,11 +269,13 @@ hooks 的價值：把「我需要這個功能」從「把整類東西放行」�
 **允許清單（最小化）**
 - [ ] 預設設定優先；每一個 `ADD_TAGS`/`ADD_ATTR`/`ALLOWED_*` 都有明確的功能理由，並記錄在案。
 - [ ] 沒有放行任何事件屬性（`on*`）、`javascript:`/`data:` 等危險協定（除非經過 hook 逐值驗證）。
+- [ ] `ALLOWED_URI_REGEXP` 若有放寬，列出放行了哪些協定、各自為什麼安全（協定白名單和標籤/屬性白名單一樣要審）。
 - [ ] 需要細緻控制時用 **hooks 做逐值白名單**，而非整類放開；hooks 本身納入差分測試。
 
 **不動點 / 二次解析（擋模式三）**
 - [ ] 淨化輸出**不會**再被當 HTML 解析第二次（不經 `innerHTML` 二次賦值、模板重組、字串拼接後再插入）。若無法避免，啟用 `SAFE_FOR_TEMPLATES` 並測不動點（[Ch 28](./28-mutation-xss.md)）。
-- [ ] 能把淨化結果以 DOM 節點（而非字串）傳遞的路徑，優先走節點傳遞。
+- [ ] 能把淨化結果以 DOM 節點（而非字串）傳遞的路徑，優先走節點傳遞（`RETURN_DOM_FRAGMENT` + `append`，而非 `innerHTML = clean`）。
+- [ ] 若輸出會進 Angular/Vue 等模板引擎，確認插值語法（`{{...}}`）已由 `SAFE_FOR_TEMPLATES` 中和或在該引擎層自動轉義。
 
 **縱深防禦**
 - [ ] 有 CSP 作為第二道牆（至少 `script-src` 不含 `unsafe-inline`、限定來源），sanitizer 失手時仍擋得住執行。
@@ -222,7 +294,8 @@ hooks 的價值：把「我需要這個功能」從「把整類東西放行」�
 - 實測證明：DOMPurify 3.5.2 預設設定對經典 mXSS 向量（含 mglyph/mtext、svg+style）是硬的；今天的「繞過」絕大多數是 `ADD_ATTR:['onerror']` 這類自己挖的孔。
 - 放寬要分清對象：放寬命名空間（svg/mathml profile）仍清事件屬性；致命的是直接放行危險屬性/協定。需要放寬時用 **hooks 逐值白名單**。
 - 遇到繞過的正確反應：升級 + 最小允許 + 切斷二次解析 + CSP 縱深，而非「改回自己寫」或「加黑名單補丁」。
-- 全章收斂成一份 sanitizer 安全設定 checklist：版本、最小允許清單、不動點/二次解析、CSP 縱深、CI 差分 harness。
+- 三個對應模式的設定旋鈕：`ALLOWED_URI_REGEXP`（模式二，協定白名單也是會挖的孔）、`SAFE_FOR_TEMPLATES`（模式三的補償）、`RETURN_DOM_FRAGMENT`（模式三的正解，直接回 DOM 節點切斷往返）。
+- 全章收斂成一份 sanitizer 安全設定 checklist：版本、最小允許清單（含協定）、不動點/二次解析、CSP 與 Trusted Types 縱深、CI 差分 harness。
 
 ## 自我檢核
 
@@ -230,6 +303,8 @@ hooks 的價值：把「我需要這個功能」從「把整類東西放行」�
 - [ ] 能用實測解釋「為什麼今天的繞過多半是設定過寬，而非核心漏洞」。
 - [ ] 能分辨「放寬命名空間」和「放行危險屬性」的風險差異。
 - [ ] 能用 hooks 把「放寬一個屬性」收斂成「白名單內才留」。
+- [ ] 能說出 `SAFE_FOR_TEMPLATES`、`ALLOWED_URI_REGEXP`、`RETURN_DOM_FRAGMENT` 各對應哪種模式，以及哪個是補償、哪個是正解。
+- [ ] 能解釋「協定白名單」為什麼和標籤/屬性白名單一樣是會被挖的孔。
 - [ ] 能說出遇到新繞過時的正確四步反應。
 - [ ] 能照 checklist 審查一個真實系統的 sanitizer 設定。
 
@@ -257,6 +332,11 @@ hooks 的價值：把「我需要這個功能」從「把整類東西放行」�
 - **[Content Security Policy Level 3（W3C）](https://www.w3.org/TR/CSP3/)**
   - **讀哪裡**：`script-src`、`unsafe-inline`、nonce/hash——sanitizer 失手時的第二道牆。
   - **和本章的關聯**：checklist 的「縱深防禦」一節。
+
+- **[Trusted Types（W3C Draft）](https://www.w3.org/TR/trusted-types/)**
+  - **讀哪裡**：`require-trusted-types-for 'script'` 如何把 `innerHTML` 等 sink 強制走一個 policy（通常就是 DOMPurify），讓「忘了淨化」在規格層變成執行期錯誤。
+  - **前提**：先理解本章模式三與 [Ch 28](./28-mutation-xss.md) 的「二次解析」。
+  - **學什麼**：比 CSP 更貼近 DOM sink 的縱深——它不是過濾內容，而是強制所有危險賦值都先經過你指定的淨化 policy，從源頭杜絕「漏了一處沒淨化」。
 
 這一章把 Part 5 的防禦收成 checklist；接下來的練習 E 要你把「偵測」那幾項做成一個能跑的 harness。
 

@@ -46,6 +46,43 @@
 3. **提供端檢查**：靜態檔是否以 `Content-Type` + `X-Content-Type-Options: nosniff` 提供？使用者上傳內容是否從獨立網域/路徑提供、是否強制 `Content-Disposition: attachment`？
 4. **解析器盤點**：上傳目錄下的檔案可能被哪些解析器碰到（PHP？圖片庫？壓縮？），各自對「這是什麼」的判定是否一致。
 
+### 實際偵測：polyglot 掃描器
+
+第 2 點可以做成可跑的上傳時偵測：檢查一份 bytes 是否**同時**帶圖片 magic（檔頭）與可執行/標記內容（`<?php`、`<script`、`<!DOCTYPE html`…）。兩者並存就是 polyglot 體質：
+
+```python
+#!/usr/bin/env python3
+"""polyglot_scan.py — 偵測同時符合多種格式特徵的檔案。純讀位元組，不執行。"""
+import sys
+IMG_MAGIC = {b"\xff\xd8\xff":"JPEG", b"GIF87a":"GIF", b"GIF89a":"GIF",
+             b"\x89PNG\r\n\x1a\n":"PNG", b"PK\x03\x04":"ZIP/OOXML"}
+ACTIVE = [b"<?php", b"<?=", b"<script", b"<!DOCTYPE html", b"<html", b"#!/"]
+def scan(data: bytes):
+    img = [name for magic, name in IMG_MAGIC.items() if data.startswith(magic)]
+    active = sorted({t.decode('latin1') for t in ACTIVE if t.lower() in data.lower()})
+    return img, active, bool(img and active)
+def main(argv):
+    rc = 0
+    for path in argv[1:]:
+        img, active, poly = scan(open(path, "rb").read())
+        verdict = "POLYGLOT (reject)" if poly else "ok"
+        print(f"{path}: img_magic={img or '-'} active_markers={active or '-'} => {verdict}")
+        if poly: rc = 1
+    return rc
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
+```
+
+餵一個 GIF 檔頭後藏 `<?php` 的檔、一個乾淨 PNG、一個純 HTML 頁，**實際輸出**：
+
+```text
+evil.gif: img_magic=['GIF'] active_markers=['<?php'] => POLYGLOT (reject)
+clean.png: img_magic=['PNG'] active_markers=- => ok
+page.html: img_magic=- active_markers=['<!DOCTYPE html', '<html'] => ok
+```
+
+三行各有教學點：`evil.gif` 圖片 magic 與 `<?php` 並存 → 判 polyglot 擋下；`clean.png` 只有圖片特徵 → 放行；`page.html` **只有** HTML 標記、沒有圖片 magic → 它不是 polyglot（判 `ok`），但它確實是「會被嗅探成 HTML」的內容——這提醒你：**polyglot 掃描擋的是「偽裝成圖片的夾帶」，「純 HTML 被當頁面執行」要靠提供端的 `nosniff` + 獨立來源（本章第 3 點），兩道管的是不同問題**。這支掃描器是粗篩第一道；真正根治仍是「重新編碼」（見下節），把夾帶內容在解碼重輸出時丟掉。
+
 ## 怎麼修
 
 - **型別判定單一權威、交叉驗證**：以 magic byte/可信的內容嗅探為準，且**重新編碼**（例如把上傳圖片用圖片庫解碼後再重新輸出），讓夾帶的其他格式內容在重新編碼時被丟棄。

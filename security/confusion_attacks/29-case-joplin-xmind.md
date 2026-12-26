@@ -71,6 +71,39 @@ console.log('瀏覽器樹    : ' + rt(v));
 
 問題出在哪？出在一個**心智模型錯誤的淨化器作者**身上：若有人直覺地以為「`<!--` 到下一個 `-->` 之間全是註解」，他會把 `<!-->x<img src=a onerror=b>-->` 這種輸入裡的 `<img>` 當成「包在註解裡、無害」而整段保留或放行，但瀏覽器在 `<!-->` 就把註解關掉了，`<img onerror>` 是活的。**「註解從哪裡閉合」這條規則，淨化器和瀏覽器只要有一個字的落差，就釋放出一個活元素。** Joplin 的 bug 就是這條規則在它的淨化器與瀏覽器之間對不齊的某個具體形式。
 
+把這個「心智模型錯誤」直接寫成程式碼，分歧就赤裸地現形。下面的 `naiveStripComments` 就是「`<!--` 到下一個 `-->` 之間整段當註解刪掉」這個直覺的最短實作：
+
+```javascript
+// ch29_naive.mjs — 機制類比，非 Joplin 原始碼
+import { parseFragment, serialize } from 'parse5';
+const rt = (h) => serialize(parseFragment(h));
+const naiveStripComments = (h) => h.replace(/<!--[\s\S]*?-->/g, '');   // 直覺型註解剝除
+
+for (const v of ['<!-->x<img src=a onerror=b>-->',
+                 '<!-- a --><img src=x onerror=y><!-- b -->']){
+  console.log('向量         : ' + v);
+  console.log('  直覺剝除後 : ' + JSON.stringify(naiveStripComments(v)));
+  console.log('  瀏覽器樹   : ' + rt(v));
+  console.log('');
+}
+```
+
+真實輸出：
+
+```text
+向量         : <!-->x<img src=a onerror=b>-->
+  直覺剝除後 : ""
+  瀏覽器樹   : <!---->x<img src="a" onerror="b">--&gt;
+
+向量         : <!-- a --><img src=x onerror=y><!-- b -->
+  直覺剝除後 : "<img src=x onerror=y>"
+  瀏覽器樹   : <!-- a --><img src="x" onerror="y"><!-- b -->
+```
+
+第一行就是 Joplin 類 bug 的骨架：直覺剝除器的正則從開頭的 `<!--` 貪婪地吃到**最後**那個 `-->`，於是把整串字當成一個大註解刪光，淨化輸出是空字串——它深信「這裡什麼活內容都沒有」。但瀏覽器在 `<!-->`（abrupt-closing）就把註解關掉，`x<img onerror=b>` 是註解外的活內容，末尾的 `-->` 掉成文字 `--&gt;`。**淨化器看到空、瀏覽器看到一個帶 `onerror` 的活 `img`——這就是「淨化說乾淨、瀏覽器建出危險樹」在註解邊界上的最小現場。**
+
+一個誠實的補充：若把上面的 `naiveStripComments` 換成**真正的 tokenizer**（如 `htmlparser2`），對同一組向量跑，它對「註解到哪裡閉合」的判斷其實和 `parse5` 大致對齊——因為它實作的是接近 HTML5 的 tokenization。這反過來說明 Joplin 類風險的真正來源：**不是「用了哪個 library」，而是「註解邊界規則是不是手寫／簡化的」。** GHSA 原文沒點名 library（本章也據此把技術棧標為待查），但無論底層是什麼，只要有一段邏輯用「自己一套」判斷註解邊界，這條縫就在。
+
 ### 怎麼偵測
 
 - **對你的淨化器跑「註解邊界向量集」的差分**：用本章的手法，把一組註解變體（`<!-->`、`<!--!>`、`<! >`、`<?php ?>`、`<//`、`</ >` 等偽註解形式）各自「淨化 → 丟回 `parse5` 重解析」，比對淨化器認定的結構和瀏覽器建出的樹。只要有一個向量讓「淨化器當惰性註解、瀏覽器建出活元素」，就是 Joplin 類的洞。這就是 [Ch 27](./27-sanitizer-vs-browser.md) 的 `assertSafe` 加上一組專打註解的向量。
@@ -82,6 +115,17 @@ console.log('瀏覽器樹    : ' + rt(v));
 - **升級**：Joplin → 3.2.12 以上。這是最直接的修法（上游已把註解處理對齊）。
 - **根因層修法**：不要讓淨化走「自己一套註解規則」。要嘛用和瀏覽器同一套解析引擎（DOM 層、[Ch 27](./27-sanitizer-vs-browser.md)）、要嘛乾脆**完全移除註解節點**（很多淨化器預設就剝掉所有 comment——這把「註解邊界分歧」整類問題一刀切掉，是最省事的縱深）。
 - **架構層修法**：切斷二次解析（[Ch 28](./28-mutation-xss.md)）——Joplin 的觸發點是「切換到 Rich Text Editor 時重新解析」，這正是一次 `序列化 → 重解析` 的往返。能減少這種往返，就少一個變異窗口。
+
+「完全移除註解節點」為什麼是最省事的縱深，用 DOMPurify 預設行為一句話驗證：
+
+```javascript
+import createDOMPurify from 'dompurify';
+import { JSDOM } from 'jsdom';
+const DP = createDOMPurify(new JSDOM('').window);
+console.log(JSON.stringify(DP.sanitize('a<!-- <img src=x onerror=y> -->b')));
+```
+
+真實輸出（DOMPurify 3.5.2）：`"ab"`。註解節點（連同裡面不管寫了什麼）被整個剝掉——輸出裡**沒有任何註解**，於是「註解邊界對不齊」這整類問題在它身上根本無從發生。這就是「移除整類危險節點」比「把邊界判斷做得更準」更省事的縱深：你不是去贏那場「註解到哪裡閉合」的競賽，而是讓那場競賽不存在。Joplin 類淨化器若保留註解，就自願參加了這場它多半會輸的競賽。
 
 ## 案例二：Trix 編輯器 —— 貼上觸發的 mXSS（CVE-2024-53847）
 
@@ -115,6 +159,8 @@ Trix 是一個 contenteditable 富文字編輯器。它的 mXSS 根因不在「�
 ```
 
 這條路徑是 Michał Bentkowski "copy & paste" mXSS 研究的主戰場：複製時的序列化 + 貼上時的重解析，正是不動點失敗最自然的觸發環境。Trix 的 bug 是它在這條管線上的清理不足以涵蓋瀏覽器重解析後的結果。
+
+值得數一下這條管線上到底有幾次 HTML 解析：(1) 來源頁面本來就是解析過的 DOM；(2) 複製時瀏覽器把選取範圍**序列化**成 clipboard 的 HTML flavor；(3) 編輯器讀到字串、做正規化時可能再解析一次；(4) 塞回 `contenteditable` 時瀏覽器**再解析**。四個環節裡至少有兩次「序列化 → 重解析」的完整往返，每一次都是 [Ch 28](./28-mutation-xss.md) 的變異窗口。一個只在「自己正規化那一步」做安全判定的編輯器，判的是第 3 步的樹，使用者看到的是第 4 步的樹——中間隔著一次它沒審查的重解析。這就是為什麼貼上管線的風險不是「多一個輸入欄位」，而是「多好幾次解析邊界」。
 
 ### 修補為什麼是「改用 DOMPurify」
 
@@ -170,6 +216,8 @@ advisory 的修法（二手來源）是：**對貼上內容改用 DOMPurify 淨�
 
 5. **引用版本號不查證**：安全寫作裡版本號、CVE 編號錯了會誤導修補。本章刻意標了來源與「未自行重現」——你引用時也該養成「標來源、標驗證程度」的習慣（這也是本課的認識論紀律）。
 
+6. **以為「剝掉所有註解就天下太平」**：剝註解一刀切掉「註解邊界分歧」這一類，是很好的縱深，但它不處理 Trix 類（往返 / 貼上）、也不處理命名空間逃逸。別把一個對某一類有效的手段，當成對所有 mXSS 都免疫的銀彈——縱深要分層疊，不是一招打天下。
+
 ## 進階：把兩案的向量併進你的迴歸集
 
 兩案各貢獻一類必測向量：
@@ -202,6 +250,40 @@ function copyThenPaste(frag, srcCtxOpen, srcCtxClose, sanitize){
 
 第一行最能說明 Trix 類風險：`<p>x` 本來在 `<svg>` 的命名空間裡（可能被淨化器當 foreign content 而放行某些內容），但「複製時的序列化」就讓 `<p>` 逃到了 svg 外、進了 HTML 命名空間——後續無論怎麼處理，它都已經是 HTML 元素了。複製這一步本身就是一次破壞性往返，這正是貼上管線為什麼比單純的輸入欄位更毒。
 
+接著把 `sanitize` 從 identity 換成**真正的 DOMPurify**，看 Trix 官方修法（「貼上內容過 DOMPurify」）在這條管線上做了什麼：
+
+```javascript
+// ch29_paste.mjs — 複製（來源 context 序列化）→ 貼上（DOMPurify 淨化後重解析）
+import createDOMPurify from 'dompurify';
+import { JSDOM } from 'jsdom';
+import { parse, parseFragment, serialize } from 'parse5';
+const DP = createDOMPurify(new JSDOM('').window);
+const strip = s => s.replace(/<\/?(html|head|body)>/g,'');
+const sani = h => DP.sanitize(h);
+function copyThenPaste(frag, o, c){
+  const copied  = strip(serialize(parse(o+frag+c)));     // 複製
+  const cleaned = sani(copied);                          // 貼上時淨化
+  const pasted  = serialize(parseFragment(cleaned));     // 瀏覽器重解析
+  return { copied, cleaned, pasted };
+}
+const r = copyThenPaste('<style><img src=x onerror=alert(1)></style>', '<svg>', '</svg>');
+console.log('複製後序列化 : ' + r.copied);
+console.log('貼上淨化後   : ' + r.cleaned);
+console.log('貼上重解析   : ' + r.pasted);
+console.log('含活 onerror?: ' + /onerror/i.test(r.pasted));
+```
+
+真實輸出（DOMPurify 3.5.2 + parse5）：
+
+```text
+複製後序列化 : <svg><style></style></svg><img src="x" onerror="alert(1)">
+貼上淨化後   : <svg><style></style></svg><img src="x">
+貼上重解析   : <svg><style></style></svg><img src="x">
+含活 onerror?: false
+```
+
+逐步讀這條鏈：原始片段把 `<img onerror>` 藏在 `<svg>` 裡的 `<style>` raw-text 中（兩層「現在惰性」的保護）；**「複製時的序列化」一步就把兩層保護都拆了**——`<img onerror>` 逃出 svg、也離開 style 的 raw-text 上下文，變成一個帶活 `onerror` 的 HTML `img`。這正是 Trix 類風險的本質：危險在「貼上之前」就已經由複製序列化製造出來。而 DOMPurify 在貼上這一步把 `onerror` 清掉、輸出是不動點（`含活 onerror? false`）——**這就是「貼上管線一律過成熟 DOM 層淨化器」為什麼有效**：它承認往返必然發生，並確保往返後的樹被它審查過。對照上面 identity 版本「什麼都不淨化、任由變異」，差別一目了然。
+
 把這兩類向量固定進 [練習 E](./practice-e-mxss-differ-harness.md) 的 harness，你就有了一份「涵蓋兩個真實 CVE 根因類型」的 sanitizer 迴歸測試。
 
 ## 本章重點整理
@@ -219,6 +301,8 @@ function copyThenPaste(frag, srcCtxOpen, srcCtxClose, sanitize){
 - [ ] 能解釋 Trix 的貼上管線為什麼天然是一次「序列化 → 重解析」往返。
 - [ ] 能說出兩案各自的修補版本，以及它們共同的根因層修法。
 - [ ] 能把兩案的向量類型併進自己的 sanitizer 迴歸集，並說明各測什麼。
+- [ ] 能用 `naiveStripComments` 的空字串輸出，解釋「直覺型註解剝除」和瀏覽器在哪裡分岔。
+- [ ] 能說出「真 tokenizer 大致對齊、手寫規則才危險」這個誠實補充，以及它如何重新定位 Joplin 類風險的來源。
 - [ ] 理解本章「未自行重現、依公開資料」的標註，並能解釋為什麼安全寫作要標驗證程度。
 
 ## 延伸閱讀
@@ -245,6 +329,11 @@ function copyThenPaste(frag, srcCtxOpen, srcCtxClose, sanitize){
 - **[sanitize-html 與 htmlparser2](https://github.com/apostrophecms/sanitize-html)**
   - **讀哪裡**：它如何剝除／保留 comment 與各類節點的設定（`allowedTags`、comment 處理）——理解 Joplin 類淨化器的世界觀從哪裡來。
   - **注意**：本章把「Joplin 用 sanitize-html/htmlparser2」當待查的二手資訊；以你實際依賴的版本與 GHSA 為準。
+
+- **[WHATWG HTML — Tokenization：comment 相關狀態](https://html.spec.whatwg.org/multipage/parsing.html#comment-start-state)**
+  - **讀哪裡**：comment start/end、bogus comment、abrupt-closing-of-empty-comment 幾個 state——`<!-->` 為什麼立刻閉合、`<!x>`/`<?...>` 為什麼變偽註解，都在這裡。
+  - **前提**：先跑過本章 `ch29_naive.mjs`，帶著「為什麼直覺剝除器會錯」的問題來讀。
+  - **學什麼**：瀏覽器判定註解邊界的權威規則，是你寫差分向量集與審查淨化器時的對照基準。
 
 下一章把 DOMPurify 的繞過史當成一個「模式」來看：為什麼繞過會一再出現，以及一份可操作的 sanitizer 安全設定 checklist。
 

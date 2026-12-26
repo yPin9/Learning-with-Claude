@@ -75,6 +75,35 @@ Node JSON.parse dup key -> {"role":"admin"}
 
 所以 JSON 重複鍵的分歧，不是「隨便兩個 parser 就分歧」，而是**「取尾陣營」vs「取首／報錯陣營」的分裂**。危險組態是：授權檢查用取首的元件（讀到 `user`，判無害）、執行用取尾的元件（讀到 `admin`，以高權限動作）。這正是 [Ch 3](./03-parser-differential-theory.md)「分歧有方向性」——攻擊者要讓檢查側讀到安全值、執行側讀到危險值。影響等級：**授權繞過／權限提升**（視欄位語意）。
 
+### 跨 runtime 的數值精度分歧：大整數在 JavaScript 掉位
+
+JSON 重複鍵是「規格留白」。還有一條更安靜、連報錯都沒有的分歧：**數值精度**。JSON 的數字文法沒規定精度，於是「數字落地成什麼型別」由各 runtime 決定——JavaScript 一律用 IEEE 754 double，大整數會掉精度；Python 用任意精度 int，不掉。直接用 Node 與 Python 跑同一份 JSON：
+
+> **新增範例的環境**：以下新程式在本機實測——Node.js v22.4.1、Python 3.13.12、PyYAML 6.0.5。章首既有輸出不動。
+
+```javascript
+// ch25_bigint.js
+console.log("dup key  :", JSON.stringify(JSON.parse('{"role":"user","role":"admin"}')));
+console.log("bigint id:", JSON.stringify(JSON.parse('{"id": 10000000000000001}')));
+console.log("掉成偶數?:", JSON.parse('{"id": 10000000000000001}').id === 10000000000000000);
+```
+
+Node 真實輸出：
+
+```text
+dup key  : {"role":"admin"}
+bigint id: {"id":10000000000000000}
+掉成偶數?: true
+```
+
+Python 對照：
+
+```text
+bigint py : {'id': 10000000000000001}
+```
+
+同一份 `{"id": 10000000000000001}`：Node 讀成 `10000000000000000`（**尾數的 1 不見了**，因為超過 double 能精確表示的 2^53），Python 保留原值。把它接到安全：一個用大整數當使用者／物件 ID 的系統，若授權服務是 Node、資源服務是 Python（或反過來），`id=10000000000000001` 和 `id=10000000000000000` 在兩邊會指到不同（或相同）的紀錄——攻擊者用一個落在 double 精度邊界上的 ID，就能讓「檢查的那筆」和「操作的那筆」分家。這條分歧不報錯、不拋例外，靜得像沒發生，卻是跨語言微服務最難抓的一種 confusion。這也呼應進階小節的數值精度雷達。
+
 ## 底層機制：YAML 1.1 的隱式轉型——Norway 問題
 
 YAML 的歧義來自它的**隱式型別判定（implicit typing）**：一個沒加引號的純量，YAML 要猜它是字串、布林、整數還是浮點。YAML 1.1 的規則特別寬，`y/yes/n/no/on/off/true/false`（各種大小寫）全被當布林。看實測：
@@ -111,6 +140,56 @@ for k, v in yaml.safe_load(y).items():
 - **`zip: 00123`** → `83`（int）：**前導零被當八進位**！`0o123` = 83。郵遞區號 `00123` 變成數字 83，型別和值都錯。
 
 把這接到安全：一份 YAML 設定裡 `admin: no` 本意是「這不是 admin」（字串 "no"），某個嚴格 parser 讀成字串 `"no"`（非空字串，truthy，誤判成「是 admin」），某個 YAML 1.1 parser 讀成布林 `False`——同一行，兩個元件一個判 admin、一個判非 admin。型別混淆直接變成授權混淆。
+
+### 還有一個更冷門的坑：sexagesimal（六十進位）
+
+YAML 1.1 的隱式型別裡藏著一個現代人幾乎不會預期的格式——用冒號分隔的數字被當成**六十進位整數**（源自時間與角度的記法）：
+
+```python
+# ch25_sexagesimal.py
+import yaml
+print(repr(yaml.safe_load('port: 22:22')))   # 期望字串 "22:22"
+print(repr(yaml.safe_load('v: 1:2:3')))       # 期望字串 "1:2:3"
+```
+
+真實輸出：
+
+```text
+{'port': 1342}
+{'v': 3723}
+```
+
+`22:22` 被算成 `22 × 60 + 22 = 1342`，`1:2:3` 被算成 `1 × 3600 + 2 × 60 + 3 = 3723`。任何「用冒號分隔」的欄位——時間 `HH:MM`、版本範圍、MAC 位址片段、埠對應 `22:22`——沒加引號就可能被 YAML 偷偷換成一個整數。這比 Norway 問題更隱晦，因為受害字串看起來根本不像布林或數字。
+
+### 修正一個常見的 YAML 迷思：`y`／`n` 單字母不是布林
+
+很多清單（包括本章練習 2 要你自己跑的那些）把 `y`、`Y`、`n`、`N` 列進「YAML 會吞成布林」的字串。實測 PyYAML 的 `SafeLoader` 把它打臉：
+
+```python
+# ch25_boolenum.py
+import yaml
+for t in ['y','Y','yes','Yes','YES','no','No','on','off','true','n','N']:
+    print(f"  {t:5} -> {yaml.safe_load(t)!r} ({type(yaml.safe_load(t)).__name__})")
+```
+
+真實輸出：
+
+```text
+  y     -> 'y' (str)
+  Y     -> 'Y' (str)
+  yes   -> True (bool)
+  Yes   -> True (bool)
+  YES   -> True (bool)
+  no    -> False (bool)
+  No    -> False (bool)
+  on    -> True (bool)
+  off   -> False (bool)
+  true  -> True (bool)
+  n     -> 'n' (str)
+  N     -> 'N' (str)
+```
+
+PyYAML 吞成布林的是 `yes/Yes/YES`、`no/No/NO`、`on/off`（及大小寫變體）、`true/false`——但**單獨的 `y`／`n` 維持字串**。這條差異本身就是 [Ch 3](./03-parser-differential-theory.md) 的教訓：「哪些字串算布林」沒有跨實作標準，YAML 1.1 的原始規格（`y|n` 也算）和 PyYAML 的實作（不含單字母）就不一致。所以你列「要擋的布林字串」時，**不能照著規格背、要照著你實際用的那個庫實測**——換一個 YAML 庫（Ruby Psych、Go yaml.v3、JS js-yaml）這張清單就可能變，而那個變動差異正是跨服務分歧的來源。
 
 ### 同一份輸入，JSON 和 YAML 給不同型別
 
@@ -163,6 +242,9 @@ PyYAML 對重複鍵**不報錯、默默取尾**。對照 [Ch 21](./21-xml-parsin
 3. **邊界情況：前導零 → 八進位。** `zip: 00123` 變成 83。任何「數字開頭可能有前導零」的欄位（郵遞區號、電話、版本、ID）在 YAML 裡都要加引號，否則值本身被改。
 4. **效能／正確性陷阱：`version: 1.20` → `1.2`。** 浮點轉換吃掉尾隨零、也可能引入精度問題。版本號、金額、座標這類「字串才對」的值，在 YAML 裡務必加引號。
 5. **安全問題：`yaml.load` vs `yaml.safe_load`。** PyYAML 的 `yaml.load`（舊版預設）能透過 `!!python/object` 標籤**實例化任意 Python 物件**——這是遠端代碼執行等級的洞，和 XXE 同屬「資料格式變程式」。永遠用 `safe_load`。本章所有實驗都用 `safe_load`。
+6. **安全問題：大整數 ID 跨 runtime 掉精度，且不報錯。** `{"id": 10000000000000001}` 在 Node（double）變 `10000000000000000`、在 Python（任意精度 int）保留。授權服務與資源服務用不同語言時，一個落在 2^53 邊界上的 ID 能讓「檢查的那筆」和「操作的那筆」分家，全程無例外。安全關鍵 ID 用字串傳，別用 JSON number。
+7. **邊界情況：冒號分隔被當六十進位。** `22:22`→`1342`、`1:2:3`→`3723`。時間、埠對應、版本範圍這類「含冒號」的值在 YAML 裡務必加引號，否則整個值被換成一個你認不出的整數。
+8. **錯誤直覺：「照 YAML 規格背『會變布林的字串』清單就夠了。」** 實測 PyYAML `SafeLoader` 不把單字母 `y`／`n` 當布林，但規格說該當——你要擋的清單得照**實際用的那個庫**實測產生，而且換庫（Ruby/Go/JS）清單會變，那個變動就是跨服務分歧。
 
 ## 進階：再往深一層
 
@@ -197,7 +279,29 @@ JSON／YAML 的歧義還有幾條更深的線，列出來讓你在 audit 時有�
 **偵測（差分 + 結構檢查）**：
 
 - **差分測試**：對同一份 JSON／YAML，餵給系統裡所有會解析它的元件（或代表性 parser），比對解析結果。重複鍵取法不同、型別不同，都是警報。練習 D 的 `roundtrip_differ.py` 對 `{"role":"user","role":"admin"}` 會直接標「重複鍵 + 取首/取尾分歧」。
-- **重複鍵偵測**：在信任邊界上，用「保留所有 pair」的方式解析（Python 的 `object_pairs_hook=list`、或串流式 parser），只要發現任何鍵出現多於一次就**拒絕**。不要默默接受後取一個——那就是把歧義放進系統。
+- **重複鍵偵測**：在信任邊界上，用「保留所有 pair」的方式解析（Python 的 `object_pairs_hook=list`、或串流式 parser），只要發現任何鍵出現多於一次就**拒絕**。不要默默接受後取一個——那就是把歧義放進系統。可跑的最小版：
+
+```python
+# ch25_reject_dup.py — 物件內重複鍵就拒收
+import json
+def reject_dup(blob):
+    def hook(pairs):                  # 每個物件各呼叫一次，pairs 是「這一層」的鍵值對
+        keys = [k for k, _ in pairs]
+        dup = {k for k in keys if keys.count(k) > 1}
+        if dup: raise ValueError(f"物件內重複鍵: {sorted(dup)}")
+        return dict(pairs)
+    return json.loads(blob, object_pairs_hook=hook) and "OK"
+```
+
+真實輸出：
+
+```text
+{"role":"user","role":"admin"} -> 拒收: 物件內重複鍵: ['role']
+{"a":1,"b":{"a":2}}            -> OK
+{"x":1,"y":2}                  -> OK
+```
+
+有一個**易錯的細節**值得記：`object_pairs_hook` 是**每個物件各呼叫一次**，收到的是「那一層」的鍵值對。所以重複判定要在單一 `pairs` 清單內做——若你用一個跨整份文件共享的 `seen` 集合，`{"a":1,"b":{"a":2}}` 會被誤判成重複（`a` 其實分屬兩個不同物件）。重複鍵的「範圍」是單一物件，偵測器的範圍也要對齊，否則就從「漏報」倒向「誤報」。
 - **schema 驗證**：用 JSON Schema（或 YAML 的等價物）對輸入做嚴格驗證，釘死每個欄位的型別。`role` 必須是 enum 字串、`zip` 必須是 pattern 字串——schema 把 YAML 的隱式轉型和型別混淆擋在門外。
 - **掃 `yaml.load`／危險 parser 設定**：在 code audit（[Ch 38](./38-confusion-in-code-audit.md)）裡 grep `yaml.load(`（沒有 `Loader=SafeLoader`）、各語言的不安全反序列化入口。這和 [Ch 21](./21-xml-parsing-abyss.md) 掃 XML parser 設定是同一套方法。
 
@@ -213,7 +317,8 @@ JSON／YAML 的歧義還有幾條更深的線，列出來讓你在 audit 時有�
 
 - JSON／YAML 文法簡單，但歧義不少，根源是「規格留白」（重複鍵）與「過度貼心的隱式轉型」（YAML）。
 - JSON 重複鍵：Python/Node 預設取尾；某些實作取首／報錯。分裂線是「取尾陣營 vs 取首/報錯陣營」，攻擊者讓檢查側與執行側分到不同隊。
-- YAML 1.1 隱式轉型實測：`NO`→`False`、`on`→`True`、`1.20`→`1.2`、`00123`→`83`（八進位）。型別混淆直接變授權混淆。
+- YAML 1.1 隱式轉型實測：`NO`→`False`、`on`→`True`、`1.20`→`1.2`、`00123`→`83`（八進位）、`22:22`→`1342`（六十進位）。型別混淆直接變授權混淆。
+- 跨 runtime 數值精度實測：`{"id": 10000000000000001}` 在 Node 掉成 `...000`、在 Python 保留——不報錯的靜默分歧，大整數 ID 跨語言傳遞要用字串。
 - JSON 比 YAML 歧義面小得多；YAML 的 `yaml.load` 還能做到任意物件實例化（RCE 級），永遠用 `safe_load`。
 - 影響等級：授權繞過／權限提升（欄位被不同元件讀成不同值）；YAML 不安全反序列化＝RCE；anchor 放大＝DoS。
 - 修補核心：拒絕重複鍵、schema 驗證、`safe_load`、YAML 欄位加引號、跨服務統一 parser。
@@ -224,7 +329,8 @@ JSON／YAML 的歧義還有幾條更深的線，列出來讓你在 audit 時有�
 - [ ] 能說出 JSON 重複鍵的「分裂線」以及攻擊者如何利用它。
 - [ ] 能舉出至少三個 YAML 1.1 隱式轉型的坑，並說明各自的修補。
 - [ ] 能解釋 `yaml.load` 和 `yaml.safe_load` 的差別，以及為什麼前者是 RCE 級風險。
-- [ ] 能設計一個重複鍵偵測（保留所有 pair、發現重複就拒絕）。
+- [ ] 能設計一個重複鍵偵測（保留所有 pair、發現重複就拒絕），並說明為什麼判定範圍要對齊「單一物件」。
+- [ ] 能解釋大整數 ID 在 JavaScript 掉精度的原因（2^53／double），以及為什麼它是跨語言微服務最難抓的分歧。
 - [ ] 能說明「跨服務統一 parser」為什麼是這類歧義最重要的架構級修補。
 
 ## 延伸閱讀

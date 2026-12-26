@@ -35,6 +35,10 @@
 3. **設定與版本稽核**：盤點是否用 `AddType`／`AddHandler` 綁定動態內容、ModSecurity 版本、httpd 是否 < 2.4.60。
 4. **CGI 回應標頭稽核**（接 Ch 15）：盤點哪些 CGI/應用會把使用者輸入反射進回應標頭。
 
+### 實際偵測：靜態稽核規則（CA-05）
+
+[Ch 16](./16-case-apache-chain.md) 的 `httpd_confusion_audit.py` 用 **CA-05** 抓這章的體質：設定裡有 `AddType application/x-httpd-php`（隱性綁定、會走 `content_type` fallback 那條路）、卻**全檔找不到** `SetHandler`（明確綁定）。比對邏輯是「有 AddType-PHP 且 `not re.search(r'^\s*SetHandler', text, re.M)`」。在 Ch 16 的 `sample-vuln.conf` 上命中第 21 行。修法正是把隱性的 `AddType` 綁定換成明確的 `SetHandler`——換掉之後 CA-05 就不再觸發，這也是 `good.conf` 不中這條的原因。
+
 ## 怎麼修
 
 - **升級 httpd 2.4.60+**，並更新 ModSecurity 到修正回傳值處理的版本。

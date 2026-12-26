@@ -41,6 +41,15 @@
 2. **log 比對**：開 `LogLevel rewrite:trace3`（見 [Ch 11](./11-httpd-request-rec-pipeline.md)），在 access log 與 rewrite trace 之間比對「請求的 URI」與「最終 filename」。若兩者對應關係出現 `%3F`/`%2F` 造成的落差，就是訊號。
 3. **差分檢查**：對同一條路由，分別用「URL 視角」和「檔案系統視角」解析，看是否指向同一個資源。這正是本課 differ.py 的用法——把它做成一條 CI 檢查。
 
+### 實際偵測：靜態稽核規則（CA-01 / CA-04）
+
+[Ch 16](./16-case-apache-chain.md) 的 `httpd_confusion_audit.py` 把這兩個樣態編成可跑的規則，不連線就能對設定檔掃出來：
+
+- **CA-01**：抓 `RewriteRule` 替換式裡「含反向引用 `$1`…且尾端接固定後綴」的規則——截斷風險的體質。對應的核心比對是 `re.search(r'\$\d', subst) and re.search(r'\.\w+\s*$|/[^/$]+\s*$', subst)`。
+- **CA-04**：抓用 `<Files "*.php">`／`<FilesMatch>` 做**授權**（區塊內有 `Require`／`AuthType` 而非 `SetHandler`）的區塊——授權視角與 FPM 執行視角易分岔。
+
+在 Ch 16 的 `sample-vuln.conf` 上，CA-01 命中第 15 行（`$1/profile.yml`）、CA-04 命中第 17 行（`<Files "admin.php">`）。要注意 CA-01 是**啟發式、會過報**：若捕捉群是 `[0-9]+` 這種純數字，編碼過的 `?` 進不來，人工可降級——工具負責不漏，人負責不誤判。
+
 ## 怎麼修
 
 - **升級到 httpd 2.4.60 以上**：這批 Filename Confusion 的直接修補。先做這個。

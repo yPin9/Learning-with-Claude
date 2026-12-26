@@ -160,6 +160,61 @@ B: <r a="1" b="2">  <c>x</c></r>
 
 在這個簡單例子上，ET 的 C14N 1.1 和 lxml 的 C14N 1.0 給出相同結果。但**別把這個巧合當成保證**——在含註解、含未用命名空間、含 xml:base／xml:lang 屬性繼承的文件上，1.0 和 1.1 的規則有實質差異（1.1 改了 xml:* 屬性的繼承處理）。「兩個實作在我的簡單測資上一致」不等於「它們是同一套 C14N」。這正是你在簽章系統裡最該用差分測試盯住的地方。
 
+### 分歧點三：子樹抽取——inclusive 背祖先、exclusive 不背
+
+前兩個分歧點是「同一份整文件，參數不同」。但 C14N 的真正戰場是**子樹**：被簽的幾乎永遠是文件裡的一塊（一個 Assertion、一個 SOAP body），不是整份。一旦你把一塊子樹抽出來單獨 C14N，「它從祖先繼承來的命名空間要不要跟著下來」就成了 inclusive 與 exclusive 的分水嶺。直接把 `<a:item>` 從它所在的文件抽出來正規化：
+
+> **新增範例的環境**：以下幾段新程式在本機實測——Python 3.13.12、lxml 6.2.1（libxml2 2.11.9）、PyYAML 6.0.5、defusedxml 0.7.1；與章首 WSL 環境的 libxml2／PyYAML 小版本不同，輸出已逐一在本機重跑。章首既有的輸出不動。
+
+```python
+# ch22_subtree.py（節錄）
+import lxml.etree as LET
+def sub(el, exclusive):               # 對「單一子樹」做 C14N
+    return LET.tostring(el, method="c14n", exclusive=exclusive)
+
+doc = b'<env xmlns:a="urn:x" xmlns:soap="urn:soap"><body><a:item>x</a:item></body></env>'
+item = LET.fromstring(doc).find('.//{urn:x}item')
+print("inclusive 子樹:", sub(item, False))
+print("exclusive 子樹:", sub(item, True))
+```
+
+真實輸出：
+
+```text
+inclusive 子樹: b'<a:item xmlns:a="urn:x" xmlns:soap="urn:soap">x</a:item>'
+exclusive 子樹: b'<a:item xmlns:a="urn:x">x</a:item>'
+```
+
+`<a:item>` 自己只用到前綴 `a`，根本沒碰 `soap`。但 **inclusive 把祖先的 `xmlns:soap="urn:soap"` 也「背」了下來**寫在子樹上；exclusive 只留 `a`，把不相關的 `soap` 丟掉。這兩份 canonical bytes 不同——而這正是「搬家會不會破壞簽章」的機制起點。把同一個 `<a:item>` 放進兩個祖先命名空間不同的文件，再看兩種 C14N 的反應：
+
+```python
+# ch22_subtree.py（節錄）
+homeA = b'<env  xmlns:a="urn:x" xmlns:soap="urn:soap"><body><a:item>x</a:item></body></env>'
+homeB = b'<wrap xmlns:a="urn:x" xmlns:extra="urn:z"><a:item>x</a:item></wrap>'
+iA = LET.fromstring(homeA).find('.//{urn:x}item')
+iB = LET.fromstring(homeB).find('{urn:x}item')
+print("inclusive  @A:", sub(iA, False))
+print("inclusive  @B:", sub(iB, False))
+print("inclusive 搬家後相等?", sub(iA, False) == sub(iB, False))
+print("exclusive 搬家後相等?", sub(iA, True)  == sub(iB, True))
+```
+
+真實輸出：
+
+```text
+inclusive  @A: b'<a:item xmlns:a="urn:x" xmlns:soap="urn:soap">x</a:item>'
+inclusive  @B: b'<a:item xmlns:a="urn:x" xmlns:extra="urn:z">x</a:item>'
+inclusive 搬家後相等? False
+exclusive 搬家後相等? True
+```
+
+這四行把分歧點二那段抽象的話釘成了實證：
+
+- **inclusive**：`@A` 背了 `soap`、`@B` 背了 `extra`，canonical bytes 不同 → 同一塊內容搬到不同位置，雜湊就變、簽章就壞。對攻擊者這是**阻力**。
+- **exclusive**：`@A`、`@B` 完全一致——子樹搬到哪裡，canonical 結果都不變、簽章都還成立。這對合法的訊息重組（中介在外層加 header）是**便利**，對移動節點的 XSW（[Ch 23](./23-xml-signature-wrapping.md)）也同樣是便利。
+
+這就是為什麼「用 exclusive C14N 的系統，XSW 更好打」不是一句口號，而是上面 `exclusive 搬家後相等? True` 這一行的直接後果：攻擊者把被簽子樹原封不動搬到一個取值邏輯走不到的角落，簽章照樣有效，而文件的「有效內容」已經換人。練習 3 要你親手重現的，就是這條。
+
 ## 對比與取捨
 
 | C14N 變體 | 註解 | 未用命名空間 | 子樹搬家後 canonical | 典型用途 |
@@ -178,6 +233,8 @@ B: <r a="1" b="2">  <c>x</c></r>
 3. **邊界情況：C14N 不清元素內容裡的空白。** 它只動格式空白。所以 `<c>  x  </c>` 裡的空白是資料、會被簽；別以為 C14N 會幫你 trim。
 4. **安全問題：驗章用的 canonical 結果和取值用的不是同一份。** 驗章庫 C14N 出一份、算雜湊、驗過；業務邏輯再用另一個 parser 重新讀原始文件取值。兩者對註解／命名空間的處理若不同，驗的和用的就不是同一個東西——[Ch 23](./23-xml-signature-wrapping.md)、[Ch 24](./24-saml-parser-differential.md) 的洞全長在這裡。
 5. **效能／正確性陷阱：exclusive C14N 的 InclusiveNamespaces PrefixList。** exclusive 允許指定「有哪些前綴仍要當 inclusive 處理」，這個清單設錯會讓合法簽章忽好忽壞，也會改變攻擊面。設定它時要清楚每個前綴為什麼在清單裡。
+6. **錯誤直覺：「用 inclusive 比較保險，因為它多保留東西。」** 方向反了。inclusive 的「多背祖先命名空間」讓子樹搬家會破壞簽章——這對防禦其實是好事（見上面實測）。真正危險的是 exclusive 的「搬家不變」。這裡「保留得多」不等於「比較安全」，要看的是「哪種選擇讓你的威脅模型下的非法重組會破壞簽章」。
+7. **邊界情況：C14N 只保證位元組等價，不保證『值』等價。** 兩份文件 C14N 後 bytes 相同，代表 XML 結構等價；但「取值 parser 讀出來的字串」是另一回事——C14N 吃掉的註解，到了把註解當分隔的取值 parser 那裡又復活成分歧。別把「C14N 相等」誤當成「下游一定讀到同一個值」，那是 [Ch 24](./24-saml-parser-differential.md) 整章的反例。
 
 ## 進階：再往深一層
 
@@ -209,7 +266,31 @@ C14N 真正的深水區是它和 XML-DSig 的 `<Reference>`／`<Transforms>` 的
 
 - **驗章前後比對 canonical bytes**：在驗章流程裡，把「驗章庫實際算雜湊所用的那段 canonical bytes」記錄下來（多數庫可開 debug／hook 取得），再把「業務邏輯最後取值所根據的那段」也 C14N 一次，兩者比對。不一致就是警報——代表你驗的和用的不是同一個東西。
 - **差分測試 C14N 實作**：用一組刻意踩邊角（註解、未用命名空間、xml:* 繼承、空標籤）的測資，餵給你系統裡所有會做 C14N 的元件（驗章庫、記錄庫、WAF），比對輸出。任何分歧都要解釋清楚。練習 D 的 round-trip 差分器可以擴充成這個。
-- **掃 C14N 演算法識別碼**：在簽章文件與設定裡 grep `Algorithm="..."`，確認用的是哪個 C14N（inclusive/exclusive、with/without comments）。把「允許的演算法清單」寫死，拒絕清單外的——攻擊者有時靠「宣告一個你沒料到的 transform」來改變 canonical 結果。
+- **掃 C14N 演算法識別碼**：在簽章文件與設定裡 grep `Algorithm="..."`，確認用的是哪個 C14N（inclusive/exclusive、with/without comments）。把「允許的演算法清單」寫死，拒絕清單外的——攻擊者有時靠「宣告一個你沒料到的 transform」來改變 canonical 結果。這段把「允許清單」做成可跑的閘：
+
+```python
+# ch22_scan_alg.py（節錄）— 掃 SignedInfo／Transforms 裡的 C14N 識別碼
+import lxml.etree as LET
+ALLOWED = {'http://www.w3.org/2001/10/xml-exc-c14n#'}   # 只允許 exclusive、無註解
+ns = {'d': 'http://www.w3.org/2000/09/xmldsig#'}
+def scan(sig_bytes):
+    r = LET.fromstring(sig_bytes)
+    algs = r.xpath('//d:CanonicalizationMethod/@Algorithm | //d:Transform/@Algorithm',
+                   namespaces=ns)
+    for a in algs:
+        bad = ('WithComments' in a) or ('c14n' in a.lower() and a not in ALLOWED)
+        print(("[警報] " if bad else "[OK]   ") + a)
+```
+
+對一份宣告了 `...xml-c14n-20010315#WithComments`（保留註解的 C14N）的 `<Signature>`，真實輸出：
+
+```text
+[OK]   http://www.w3.org/2001/10/xml-exc-c14n#
+[OK]   http://www.w3.org/2000/09/xmldsig#enveloped-signature
+[警報] http://www.w3.org/TR/2001/REC-xml-c14n-20010315#WithComments
+```
+
+「WithComments」被標紅——因為「保留註解的 C14N」讓註解進入被簽內容，一旦取值 parser 對註解的處理和它不同，就開出 [Ch 24](./24-saml-parser-differential.md) 的縫。enveloped-signature 不是 C14N、故放行。重點不是這幾行字串，而是**把「我這套系統到底允許哪些 canonical 演算法」從隱性約定變成一道會報警的檢查**。
 
 **修補（讓簽章的地基不裂）**：
 
@@ -223,7 +304,7 @@ C14N 真正的深水區是它和 XML-DSig 的 `<Reference>`／`<Transforms>` 的
 - 數位簽章對 bytes 運算，但 XML 的 bytes 會合法地改變（屬性順序、引號、空標籤、未用命名空間……）。C14N 把所有語意等價寫法收斂成同一份 canonical bytes，讓簽章可用。
 - 實測：`<r b="2" a="1"/>` 和 `<r a='1' b='2'></r>` 位元組不同，C14N 後變成同一串；但元素內容裡的空白被保留（那是資料）。
 - C14N 的黑暗面：同一份文件，版本／參數不同 → canonical bytes 不同。兩個最常見分歧點是「註解保不保留」與「inclusive vs exclusive 命名空間繼承」。
-- exclusive C14N 的「子樹搬家不變」是雙面刃：方便合法重組，也讓 XSW 移動節點不破壞簽章。
+- exclusive C14N 的「子樹搬家不變」是雙面刃：方便合法重組，也讓 XSW 移動節點不破壞簽章。實測：同一個 `<a:item>` 搬到不同祖先環境，inclusive 的 canonical bytes 變、exclusive 不變。
 - 「C14N 吃掉的改動」就是攻擊者能免費改的部分；「驗章用的 canonical ≠ 取值用的」是後兩章所有洞的根。
 - 修補核心：固定 C14N 版本、驗章用的即取值用的、用成熟函式庫別自組。
 
@@ -232,6 +313,7 @@ C14N 真正的深水區是它和 XML-DSig 的 `<Reference>`／`<Transforms>` 的
 - [ ] 能解釋為什麼 XML 簽章需要 C14N，而一般檔案簽章不需要。
 - [ ] 能說出至少四種「被 C14N 吸收掉、不影響雜湊」的改動。
 - [ ] 能解釋 inclusive 與 exclusive C14N 的差別，以及它為什麼影響 XSW 的難度。
+- [ ] 能用「子樹抽取時祖先命名空間背不背下來」說明 inclusive／exclusive 對搬家的不同反應。
 - [ ] 能說明「註解被 C14N 丟掉」如何和「取值 parser 把註解當分隔」疊加成繞過。
 - [ ] 能設計一個差分測試，驗證系統裡兩個 C14N 實作是不是同一套。
 - [ ] 能說出「驗章用的 = 取值用的」為什麼是通用解藥。
@@ -251,6 +333,13 @@ C14N 真正的深水區是它和 XML-DSig 的 `<Reference>`／`<Transforms>` 的
 - **[XML Signature Syntax and Processing（XML-DSig）](https://www.w3.org/TR/xmldsig-core/)**
   - **讀哪裡**：`<Reference>`／`<Transforms>` 那節——進階小節那條 transform 鏈的定義在這裡。
   - **注意**：整份很長，先只讀 Reference 與 Transform 兩節，其餘留到 [Ch 23](./23-xml-signature-wrapping.md)。
+
+### 函式庫 / 工具
+
+- **[xmlsec（PyPI，libxmlsec1 的 Python 綁定）](https://pypi.org/project/xmlsec/)**
+  - **讀哪裡**：README 的 `sign`／`verify` 範例，看它如何把 C14N、transform、雜湊、驗章綁成**一個**呼叫——你不用自己拼 lxml + 手算雜湊。
+  - **前提**：本章的 C14N 概念；配合 [Ch 23](./23-xml-signature-wrapping.md) 修補小節「用成熟函式庫」一起看。
+  - **和本章的關聯**：它是「固定 C14N 版本、驗的即用的」在 Python 生態的具體落地；自組 lxml 流程最容易在 transform 鏈某一步漏掉一致性，這個庫把那條鏈替你收斂。
 
 ### 部落格 / 研究
 

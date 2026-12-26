@@ -256,6 +256,8 @@ triage 的完整流程串起來：**去重（δ-bucket）→ 最小化（ddmin�
 
 **更深一層是把 coverage 接到『分歧的新形狀』而非『程式新分支』。** 傳統 coverage 獎勵「走到新程式分支」，但在差分 fuzzing 裡你真正想要的是「撞出新的分裂形狀／新的 δ-bucket」。可以把保留訊號改成「這個輸入產生了一個 `seen` 裡沒有的 bucket」——等於用「分歧多樣性」自己當 coverage。這正是 Nezha 的核心貢獻，也是它比接「程式 coverage」的 fuzzer 在找 parser differential 上更有效率的原因。
 
+**種子語料要持續經營，不是跑一次就丟。** fuzzer 的命中率對初始種子極敏感，而最好的種子來源其實是你系統裡真實流過的輸入：把生產環境 WAF/proxy 記下的「長得怪但合法」的 URL/請求抽樣出來當種子，fuzzer 從這些真實邊角出發變異，比從 `http://example.com/` 這種乾淨種子起步快得多——因為它們本來就在攻擊者摸索的那一帶。這和 [Ch 36](./36-systematic-differential-testing.md) 的 CI baseline 形成一個閉環：CI 差分測試撞到的新分歧，最小化後一方面寫進 baseline／回歸測試，另一方面也回灌 fuzzer 的種子池，讓下次 fuzzing 從「已知分歧的鄰近區」繼續深挖。種子池、字典、baseline 三者都是該版本化進 repo、隨時間越養越肥的資產——一個跑了半年的差分 fuzzing 系統，值錢的不是那幾百行 harness，是這三份累積下來的語料。
+
 > 橫向對照：把兩個 parser 的輸出差異當 fuzzing 導引訊號，和 [advanced_fuzzing](../advanced_fuzzing/README.md) 講的 feedback-driven fuzzing 是同一套機制，差別只在「feedback」是分歧多樣性而非邊覆蓋率。你在那門課學的 libFuzzer harness 寫法（`LLVMFuzzerTestOneInput`）可以直接改成「在一個 harness 裡同時餵兩個 parser、比輸出、不同就 `abort()`」——這樣連 libFuzzer 的 coverage 都能免費用上。
 
 ## 動手練習

@@ -252,6 +252,8 @@ CI exit code = 1 (非 0 = 擋下合併)
 
 **第一，多 domain 的統一引擎。** 本章的框架只示範了 URL 一個 domain，但 `run_parsers`／`partition`／`split_signature`／`ddmin` 完全不綁定 URL——只要給它一組「同語意的 parser」和一組向量，它就能跑路徑正規化、JSON、HTML sanitizer 任何 domain。把 domain 做成可插拔的註冊表，一個引擎就能同時掃四種歧義——這正是 [final](./final-project-confusion-differ-engine.md) 的架構。框架的價值就在這種「核心不動、domain 隨插」的通用性。
 
+**衡量框架健康的單一指標是「壓縮比」，不是分歧筆數。** 把本章兩組真實數字擺一起看——手寫語料「7 筆 → 2 條簽章」、[Ch 37](./37-fuzzing-parser-differentials.md) 的 fuzzing「6000 筆 → 12 個家族」——會發現真正有價值的產出永遠是右邊那個小數字（根因數），不是左邊撞到多少。所以報告 triage 成效時，該講的是「N 筆分歧收斂成 K 條根因」這個比值，而不是「我們找到 N 個分歧」。壓縮比高（K 遠小於 N）代表你的簽章設計抓對了根因維度、triage 真的省了人力；壓縮比接近 1（幾乎每筆都是獨立一條）則是警訊：要嘛簽章切得太細（把同根因的不同長相誤判成不同根因），要嘛 oracle 挑錯、報的根本是雜訊。把壓縮比當 KPI，你才會持續去優化「簽章抓不抓得準根因」這件真正重要的事，而不是沉迷於分歧總數這個虛榮指標。
+
 **第二，當 oracle 只有兩個時，簽章會失效。** 注意 `split_signature` 在「只有兩個 parser」時只有一種非平凡分裂（A 一隊、B 一隊），毫無鑑別力——所有分歧都同一個簽章。這時 triage 要改用 **δ-diversity**（Nezha 的概念）：不看「誰站一隊」，改看「每個 parser 的輸出落在哪個粗類別」（err / 空 / IP / 一般字串…），用類別元組當桶。這是 [Ch 37](./37-fuzzing-parser-differentials.md) 兩方 fuzzing 的核心，本章先埋一個伏筆：**三方以上用分裂形狀聚類、兩方退回輸出類別聚類**。框架裡 `delta_bucket()` 就是為此準備的。
 
 ```python

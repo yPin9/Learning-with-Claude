@@ -36,6 +36,20 @@
 
 **偵測訊號**：原始碼裡 `spawn`/`exec` 帶 `shell:true` 且輸入含外部來源；allowlist 只比對命令名卻把參數一起拼進執行字串。
 
+這個訊號可以做成一條可跑的原始碼掃描規則：
+
+```python
+import re
+def scan(text):
+    hits = []
+    for i, ln in enumerate(text.splitlines(), 1):
+        if re.search(r'\b(spawn|exec|execFile)\b', ln) and re.search(r'shell\s*:\s*true', ln):
+            hits.append(i)
+    return hits
+```
+
+對一份同時含危險寫法 `spawn(cmd + ' ' + args, {shell:true})` 與安全寫法 `spawn(cmd, args, {shell:false})` 的 `ipc.js`，**實際輸出**是 `shell:true at lines [3]`——精準指到危險那行、放過陣列參數的安全那行。把它放進 CI 的 lint，任何人新增 `shell:true` 都會被擋下。注意這是行內啟發式；跨多行的 `spawn(...\n  {shell:true})` 要用 AST 工具（如 ESLint 自訂規則）才抓得全。
+
 ## 案例二：Paint.NET /setenv — URL 設定了環境變數
 
 **背景**：Paint.NET 註冊了 `paintdotnet:` scheme。喚起時，scheme 前綴被去掉，剩下的字串進入命令列解析。

@@ -98,6 +98,51 @@ def strict_validate(url):
 
 fail closed 的三個具體動作：**(1)** 白名單而非黑名單（黑名單永遠列不全歧義字元）；**(2)** 歧義即拒絕（`\`、控制字元、混合編碼……寧殺勿縱）；**(3)** 解析失敗即拒絕，不要「盡力猜一個」。[Ch 23](./23-xml-signature-wrapping.md) 的 XML 簽章、[Ch 24](./24-saml-parser-differential.md) 的 SAML，根治法都是這條：拒絕有歧義結構的文件，而不是「挑一個 parser 的解讀當準」。
 
+### 原則 2 的落地：各格式的嚴格解析設定對照
+
+「fail closed」在每種格式都有具體開關。多數解析器**預設寬容**（Postel's law 的實作慣性），嚴格模式要你主動打開。一張對照表，每條都是「把預設的寬容關掉」：
+
+```text
+   格式/語言          預設（寬容，分歧溫床）          嚴格設定（fail closed）
+   ─────────          ────────────────────          ──────────────────
+   JSON / Python      重複鍵靜默取最後一個            object_pairs_hook 偵測重複鍵即拒
+   JSON / Node        重複鍵靜默取最後一個            解析後用 schema 驗，或專用嚴格 parser
+   XML / Python       解析外部實體、DTD（XXE）        defusedxml，或關閉 entity/DTD 解析
+   YAML / PyYAML      yaml.load 可建構任意 Python 物件  yaml.safe_load（只認基本型別）
+   URL / 多實作        各自寬容吃 \ @ 控制字元         解析後重建 + 歧義即拒（原則 1＋2）
+   HTTP / proxy       寬容吃畸形 header/chunk          拒收歧義請求、前端規範化（Ch19）
+```
+
+挑 JSON 的重複鍵實跑一次，看「寬容 vs 嚴格」在同一份輸入上的不同命運。payload 是 `{"role": "user", "role": "admin"}`——一個元件若取 `user`、另一個取 `admin`，就是授權 confusion。反例（預設）與正例（Python 用 `object_pairs_hook` fail-closed）並列的真實輸出：
+
+```text
+=== python ===
+反例 預設 json.loads     -> {'role': 'admin'} （靜默取最後一個，不報錯）
+正例 嚴格 object_pairs_hook -> 拒絕: fail-closed：重複鍵 'role'，拒絕而非猜測
+正例 嚴格(正常文件)      -> {'role': 'user'}
+=== node ===
+Node JSON.parse 預設    -> {"role":"admin"} （靜默取最後一個）
+Node reviver 能否看到重複鍵 -> false （reviver 收到的已是去重後結果，擋不住）
+```
+
+產生正例的嚴格 hook：
+
+```python
+def reject_dup(pairs):                      # json.loads(doc, object_pairs_hook=reject_dup)
+    seen = set()
+    for k, _ in pairs:
+        if k in seen:
+            raise ValueError(f"fail-closed：重複鍵 {k!r}，拒絕而非猜測")
+        seen.add(k)
+    return dict(pairs)
+```
+
+四件事值得記住：**(1)** Python 和 Node 的 `JSON.parse` 在這個 payload 上**剛好都取最後一個**——所以這兩者之間不分歧，但危險不在它們之間，而在「鏈上任何一個取第一個的元件」（歷史上確有 parser 取第一個）；只要鏈上兩個元件取法不同，`user`/`admin` 就分裂。**(2)** 預設行為是**靜默**——不報錯，你根本不知道文件有重複鍵，這正是 fail open。**(3)** Node 的 `reviver` 看不到重複鍵（它收到的已是去重後的物件），印證嚴格解析必須在「解析當下／專用 parser」做，事後補救補不回來——這也呼應原則 3「轉換做一次、結果用到底」：解析器一旦把重複鍵壓成一個，資訊就永久丟失了。**(4)** 更通用的機制是**schema 驗證**（JSON Schema、Pydantic、protobuf…）：schema 不只限制型別，嚴格模式下還能拒絕未知欄位、拒絕重複鍵、拒絕型別脅迫（coercion），把「這份文件長什麼樣才算合法」釘死成一份規格——這是把原則 2 從「逐個字元挑歧義」升級成「整份結構一次驗」，對複雜輸入遠比手寫檢查可靠。
+
+這張表和原則 1 的「單一真相」互補：原則 1 要你別解析兩次，但如果非得讓多個元件各自解析（分散式、跨語言），**至少把每個解析器都切到嚴格模式**，讓它們對歧義輸入的反應一致地是「拒絕」，而不是各自猜一個不同答案。統一的「拒絕」遠比各異的「猜測」安全。
+
+真正的敵人不是「寬容」本身，是「**靜默**的寬容」。上面 JSON 的例子裡，兩個 runtime 吃下重複鍵、各取一個、**一聲不吭**——你連「這份文件有歧義」都不知道，自然談不上防。嚴格模式的第一個價值其實不是「拒絕」，是「**把歧義變成可見的訊號**」：一旦解析器對重複鍵拋例外，這份歧義輸入就從「悄悄被不同元件解成不同意思」變成「在入口就被攔下並記錄」。這也是為什麼嚴格解析和 [Ch 36](./36-systematic-differential-testing.md) 的差分偵測是一體兩面——嚴格解析讓歧義在**單一元件內**就現形並拒絕，差分偵測讓歧義在**元件之間**現形並告警，兩者都在對抗同一件事：歧義輸入被系統默默接受、然後被不同元件理解成不同東西。你把能切嚴格的都切嚴格，剩下切不動的（上游 CDN、第三方 proxy）才交給差分偵測盯著。
+
 ## 原則 3：normalize 後再驗證，且驗證與使用同一份正規化結果
 
 **正規化要在驗證之前做到底，而且驗證和後續使用必須讀同一份正規化後的結果。** 這一條直接根治 [Ch 4](./04-attacker-mental-model.md) 的時間錯位（圖樣 A）與雙重編碼。
@@ -231,11 +276,13 @@ def fetch(u: ValidatedUrl):                           # 型別簽章只收 Valid
 
 5. **數並壓低 parser 數。** 挑一個你讀得到的功能，數某個使用者輸入從入口到使用被解析幾次（[Ch 38](./38-confusion-in-code-audit.md) 的指標），設計一個「入口解析一次、下游傳結構」的重構，把次數壓到 1。寫三行說明重構消除了哪個潛在錯位。
 
+6. **把一種格式切到嚴格模式並實測。** 從對照表挑一條你專案真的用到的（JSON 重複鍵、YAML `safe_load`、XML 關實體任一），寫一段「預設 vs 嚴格」的對照腳本，餵一個歧義文件跑出兩種命運的真實輸出。重點不是記得哪個開關，是**親眼看到預設是靜默放行**——這一眼會讓你以後不敢再信任何 parser 的預設值。
+
 ## 本章重點整理
 
 - 所有防禦原則濃縮成一句：讓「做決定時理解的」和「實際生效的」是同一個，不留縫。
 - 原則 1 單一真相來源：解析一次、傳結構不傳字串。本課一半的洞因此消失（實測：safe 版連到的 host 與驗證同一份）。
-- 原則 2 嚴格解析 / fail closed：歧義即拒、白名單、解析失敗即拒；fail open 是 confusion 的最愛。
+- 原則 2 嚴格解析 / fail closed：歧義即拒、白名單、解析失敗即拒；fail open 是 confusion 的最愛。落地是逐格式的嚴格開關（JSON `object_pairs_hook`、YAML `safe_load`、XML 關實體…），解析器多半預設寬容且**靜默**放行（實測 JSON 重複鍵 Python/Node 都靜默取最後一個），嚴格模式要主動打開；非得多元件各解時，統一「拒絕」比各異「猜測」安全。
 - 原則 3 normalize 後驗證 + 同一份：兩個要件缺一不可——順序對、且驗證與使用讀同一份正規化結果（治時間錯位與雙重編碼）。
 - 原則 4 邊界最小化：壓少轉換點與信任決策點、拉近距離，從架構層讓錯位無處發生。
 - 原則 5 一個輸入一個權威 parser：明確指定權威、下游信其結果或別碰；非得各解就統一 library/版本/設定。
@@ -247,6 +294,7 @@ def fetch(u: ValidatedUrl):                           # 型別簽章只收 Valid
 - [ ] 能解釋為什麼「驗證寫得再嚴」擋不住違反原則 1 的洞（本章反例驗證完全正確仍中招）。
 - [ ] 能說清楚原則 3 的兩個要件，並示範「只做對順序」為什麼仍會漏。
 - [ ] 能分辨 fail open 與 fail closed，並說出為什麼安全邊界必須 fail closed。
+- [ ] 能說出至少三種格式（JSON/XML/YAML…）把「寬容預設」切到「嚴格 fail closed」的具體開關，並解釋為什麼「統一拒絕」比「各自猜測」安全。
 - [ ] 能解釋原則 1 與原則 5 的差別（解析一次 vs 指定哪個來解）與它們為何要一起用。
 - [ ] 能把一條防禦原則從「團隊自律」升級成「型別/架構約束」。
 - [ ] 能說明分散式系統裡原則 5 難以徹底時的縱深做法（規範化層 + 差分偵測 + 日誌告警）。
@@ -259,6 +307,11 @@ def fetch(u: ValidatedUrl):                           # 型別簽章只收 Valid
   - **讀哪裡**：canonicalize-before-validate 與 allowlist 兩節——本章原則 2、3 的標準論述。
   - **和本章的關聯**：給你一套措辭標準，寫 code review 意見或安全規範時可直接引用。
   - **前提知識**：無。
+
+- **[defusedxml 專案說明](https://pypi.org/project/defusedxml/)**
+  - **讀哪裡**：README 的 attack vectors 表與各 parser 的嚴格替換 API——它逐條把 Python XML 解析器的「寬容預設」列出來，正是本章對照表 XML 那一列的完整版。
+  - **和本章的關聯**：原則 2「歧義即拒」在 XML 這個 domain 的現成落地；對照表教你辨認開關，這裡給你直接能換上的安全替代。
+  - **前提知識**：[Ch 21](./21-xml-parsing-abyss.md)。
 
 - **[WHATWG URL Standard — 4.4 URL serializing](https://url.spec.whatwg.org/#url-serializing)**
   - **讀哪裡**：serializing 一節——原則 1「用解析結果重建無歧義 URL」就是 parse 後再 serialize，這段定義了怎麼 serialize 才無歧義。
