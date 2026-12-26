@@ -4,7 +4,7 @@
   <br><br>
   <b>Project 200</b>
   <br>
-  <span>我跟 Claude 一起亂學東西的地方 — <a href="https://ypin9.github.io/Learning-with-Claude/">90 門繁體中文技術教材</a>，涵蓋系統、資安、編譯器、計算機架構與 AI。</span>
+  <span>我跟 Claude 一起亂學東西的地方 — <a href="https://ypin9.github.io/Learning-with-Claude/">91 門繁體中文技術教材</a>，涵蓋系統、資安、編譯器、計算機架構與 AI。</span>
   <br>
 </p>
 
@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/courses-90-2ea44f?style=flat-square" alt="90 courses">
+  <img src="https://img.shields.io/badge/courses-91-2ea44f?style=flat-square" alt="91 courses">
   <img src="https://img.shields.io/badge/領域-21-5b9dff?style=flat-square" alt="21 domains">
   <img src="https://img.shields.io/badge/lang-繁體中文-d73a49?style=flat-square" alt="繁體中文">
   <img src="https://img.shields.io/github/stars/yPin9/Learning-with-Claude?style=flat-square&color=e3b341" alt="stars">
@@ -34,7 +34,7 @@
 
 | 領域 | 課程數 | 重點 |
 | --- | :---: | --- |
-| [資訊安全](#security) | 30 | 逆向、pwn、fuzzing、web、kernel、行動、雲、韌體、藍隊 |
+| [資訊安全](#security) | 31 | 逆向、pwn、fuzzing、web、kernel、行動、雲、韌體、藍隊 |
 | [系統](#systems) | 11 | eBPF、開機、可觀測性、分散式、kernel、io_uring |
 | [AI](#ai) | 7 | 用 Claude 做東西：agent、MCP、RAG、驗證、PM、SDD |
 | [軟實力](#soft_skills) | 7 | 學習法、寫作、產業分析、西洋棋、圍棋、讀碼 |
@@ -331,6 +331,10 @@
   - SBOM 是什麼、為什麼需要（Log4Shell、SolarWinds）
   - SPDX、CycloneDX、syft、grype、VEX，再到 sigstore 和 SLSA
   - 最後做一條端到端的供應鏈 pipeline
+- [windows_kernel_exploitation](./security/windows_kernel_exploitation/README.md)
+  - Windows 核心漏洞研究與防禦，Linux 的 kernel_pwn 搬到 ring 0，44 章 + 6 練習 + final
+  - NT 架構、pool/Segment Heap、漏洞類型、現代緩解（HVCI/kCFG/kCET）、攻擊面分析、patch-diff 與 CVE 根因、偵測防禦
+  - 取向是理解機制與防禦，逐步武器化導讀指向公開研究；最後端到端分析一個公開核心 CVE
 
 ### soft_skills/
 
