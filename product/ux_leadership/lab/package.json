@@ -1,0 +1,16 @@
+{
+  "name": "uxlab",
+  "private": true,
+  "type": "module",
+  "description": "product/ux_leadership 的實驗環境：預約系統示範 app 與檢查工具",
+  "scripts": {
+    "app": "node app/server.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "lighthouse": "13.9.1",
+    "playwright": "1.66.1",
+    "style-dictionary": "5.8.1",
+    "web-vitals": "6.2.3"
+  }
+}

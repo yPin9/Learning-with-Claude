@@ -4,7 +4,7 @@
   <br><br>
   <b>Project 200</b>
   <br>
-  <span>我跟 Claude 一起亂學東西的地方 — <a href="https://ypin9.github.io/Learning-with-Claude/">88 門繁體中文技術教材</a>，涵蓋系統、資安、編譯器、計算機架構與 AI。</span>
+  <span>我跟 Claude 一起亂學東西的地方 — <a href="https://ypin9.github.io/Learning-with-Claude/">89 門繁體中文技術教材</a>，涵蓋系統、資安、編譯器、計算機架構與 AI。</span>
   <br>
 </p>
 
@@ -19,8 +19,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/courses-88-2ea44f?style=flat-square" alt="88 courses">
-  <img src="https://img.shields.io/badge/領域-21-5b9dff?style=flat-square" alt="21 domains">
+  <img src="https://img.shields.io/badge/courses-89-2ea44f?style=flat-square" alt="89 courses">
+  <img src="https://img.shields.io/badge/領域-22-5b9dff?style=flat-square" alt="22 domains">
   <img src="https://img.shields.io/badge/lang-繁體中文-d73a49?style=flat-square" alt="繁體中文">
   <img src="https://img.shields.io/github/stars/yPin9/Learning-with-Claude?style=flat-square&color=e3b341" alt="stars">
   <img src="https://img.shields.io/badge/written_with-Claude_Code-d97757?style=flat-square" alt="Written with Claude Code">
@@ -55,6 +55,7 @@
 | [機器學習](#ml) | 1 | 地端 LLM：預訓練到 QLoRA |
 | [語言學習](#languages) | 1 | 英文閱讀計畫 |
 | [Web](#web) | 1 | Firebase 即時應用 |
+| [產品](#product) | 1 | UX 領導力：PM 往 PO／CTO 要會的體驗判斷 |
 
 ## 索引
 
@@ -465,6 +466,13 @@
   - Auth、Firestore、Storage、Hosting，用 v9 的 modular SDK
   - 重點是 Security Rules，它是前端直連時唯一的防線
   - 全部在 emulator 上跑，最後做一個即時筆記板
+
+### product/
+
+- [ux_leadership](./product/ux_leadership/README.md)
+  - 給想從 PM 往 PO 或 CTO 走的人：UX 要會判斷、質疑、做決策，不必變成設計師
+  - 研究、設計判斷、稽核、指標、backlog、前端架構、設計系統、無障礙、組織，都在同一個故意做壞的預約系統上實測
+  - 39 章 + 5 練習，最後在標案、流失與 AI 三方壓力下交一份產品體驗策略包
 
 ## 健檢
 

@@ -1,0 +1,11 @@
+[
+  {
+    "rule": "dark/no-exit",
+    "at": "upgrade.html",
+    "reason": "取消加購要改帳務後端，排在下一季；這段期間由客服受理",
+    "owner": "系統隊",
+    "approver": "產品負責人",
+    "approved": "2026-12-02",
+    "expires": "2027-01-29"
+  }
+]

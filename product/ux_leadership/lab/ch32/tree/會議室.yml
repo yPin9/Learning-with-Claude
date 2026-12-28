@@ -1,0 +1,21 @@
+- navigation "主要":
+  - link "首頁":
+    - /url: /
+  - link "訂會議室":
+    - /url: /book.html
+  - link "我的預約":
+    - /url: /mine.html
+  - link "查看會議室":
+    - /url: /rooms.html
+  - link "方案與帳單":
+    - /url: /upgrade.html
+- main:
+  - text: 公告：12/24 下午 6 點後系統維護
+  - heading "查看會議室" [level=1]
+  - text: 用名稱找會議室
+  - searchbox "用名稱找會議室"
+  - paragraph: 例如 Tokyo。目前只比對名稱，不比對設備。
+  - status
+  - paragraph: Taipei 6 人 螢幕
+  - paragraph: Tokyo 12 人 視訊設備、白板
+  - paragraph: Seoul 4 人 無設備

@@ -1,0 +1,15 @@
+id,type,title,ux_ids,effort_days,note
+BL-01,feature,一句話訂會議室（NLB）,,25,業務已對兩家客戶口頭提過
+BL-02,ux_debt,訂房表單縮成 5 欄並保留輸入,UX-04 UX-17,6,
+BL-03,ux_debt,日期選擇器與可讀的錯誤訊息,UX-03 UX-05,5,
+BL-04,ux_debt,導覽改用使用者的詞,UX-01 UX-16,4,要改說明文件與教育訓練教材
+BL-05,ux_debt,取消預約可以復原,UX-07,3,
+BL-06,ux_debt,時段被佔時提供替代時段,UX-10,8,需要後端新的查詢
+BL-07,ux_debt,表單直接顯示容量與設備,UX-09,3,
+BL-08,compliance,訂房流程可以只用鍵盤完成,UX-06 UX-11 UX-12,7,一家公部門客戶的標案條件
+BL-09,feature,Google 行事曆雙向同步,,30,流失訪談裡提到兩次
+BL-10,tech_debt,前端換成元件庫,UX-08,20,多張 UX 債會因此變便宜
+BL-11,ux_debt,空間檢索頁的效能與版面位移,UX-13 UX-14,5,
+BL-12,ethics,移除預先勾選的加購,UX-15,1,業務反對：加購收入約每月 3 萬元
+BL-13,ux_debt,送出中的狀態與空狀態,UX-02 UX-18,2,
+BL-14,feature,管理員用量報表,,12,三家大客戶要求

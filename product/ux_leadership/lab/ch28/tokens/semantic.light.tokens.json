@@ -1,0 +1,13 @@
+{
+  "color": {
+    "$type": "color",
+    "text": { "$value": "{palette.gray-800}", "$description": "內文" },
+    "text-muted": { "$value": "{palette.gray-600}", "$description": "次要說明，仍要讀得到" },
+    "surface": { "$value": "{palette.white}", "$description": "頁面底色" },
+    "border-control": { "$value": "{palette.gray-500}", "$description": "可操作元件的外框" },
+    "action": { "$value": "{palette.blue-600}", "$description": "主要動作，一個畫面一個" },
+    "on-action": { "$value": "{palette.white}", "$description": "放在 action 上面的字" },
+    "danger": { "$value": "{palette.red-700}", "$description": "錯誤與不可復原的動作" },
+    "focus": { "$value": "{palette.blue-600}", "$description": "鍵盤焦點外框" }
+  }
+}

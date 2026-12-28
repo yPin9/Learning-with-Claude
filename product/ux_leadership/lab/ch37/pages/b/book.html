@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- 課程作者手寫的示範頁，模仿「請 AI 做一頁」常見的成品；不是任何模型的實際輸出。 -->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>訂會議室｜預約系統</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<nav aria-label="主要"><a href="/">首頁</a><a href="/book.html" aria-current="page">訂會議室</a><a href="/mine.html">我的預約</a><a href="/rooms.html">查看會議室</a><a href="/upgrade.html">方案與帳單</a></nav>
+<main>
+<h1>訂會議室</h1>
+<form id="f" novalidate>
+  <p class="help">每一欄都要填。</p>
+  <div class="field">
+    <label for="room">會議室</label>
+    <select id="room" name="room" required aria-invalid="false" aria-describedby="room-err">
+      <option value="">請選擇</option>
+      <option value="taipei">Taipei（6 人，螢幕）</option>
+      <option value="tokyo">Tokyo（12 人，視訊設備、白板）</option>
+      <option value="seoul">Seoul（8 人，視訊設備）</option>
+    </select>
+    <p class="err" id="room-err"></p>
+  </div>
+  <div class="field">
+    <label for="title">主旨</label>
+    <input id="title" name="title" required aria-invalid="false" aria-describedby="title-err" autocomplete="off">
+    <p class="err" id="title-err"></p>
+  </div>
+  <div class="field">
+    <label for="date">日期</label>
+    <input id="date" name="date" required aria-invalid="false" aria-describedby="date-help date-err" autocomplete="off">
+    <p class="help" id="date-help" aria-live="polite">例如 12/17、2026-12-17 或「明天」</p>
+    <p class="err" id="date-err"></p>
+  </div>
+  <div class="pair">
+    <div class="field">
+      <label for="start">開始時間</label>
+      <input id="start" name="start" required aria-invalid="false" aria-describedby="start-help start-err" autocomplete="off">
+      <p class="help" id="start-help" aria-live="polite">例如 10:00 或「下午 2 點」</p>
+      <p class="err" id="start-err"></p>
+    </div>
+    <div class="field">
+      <label for="end">結束時間</label>
+      <input id="end" name="end" required aria-invalid="false" aria-describedby="end-help end-err" autocomplete="off">
+      <p class="help" id="end-help" aria-live="polite">最長 6 小時</p>
+      <p class="err" id="end-err"></p>
+    </div>
+  </div>
+  <!-- UX-08（兩個按鈕長得一樣）屬於視覺層級，留給 Ch 14 -->
+  <div><button type="button" class="btn" id="clear">清空表單</button> <button type="submit" class="btn" id="submit">訂會議室</button></div>
+</form>
+<div class="msg" id="msg" role="status"></div>
+</main>
+<script type="module" src="/book.js"></script>
+</body>
+</html>

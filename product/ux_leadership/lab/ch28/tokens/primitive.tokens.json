@@ -1,0 +1,26 @@
+{
+  "palette": {
+    "$type": "color",
+    "$description": "原始色票。只給 semantic 層引用，畫面不直接用",
+    "white": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" } },
+    "gray-50": { "$value": { "colorSpace": "srgb", "components": [0.9608, 0.9686, 0.9765], "hex": "#f5f7f9" } },
+    "gray-300": { "$value": { "colorSpace": "srgb", "components": [0.7059, 0.7412, 0.7804], "hex": "#b4bdc7" } },
+    "gray-500": { "$value": { "colorSpace": "srgb", "components": [0.4196, 0.4667, 0.5216], "hex": "#6b7785" } },
+    "gray-600": { "$value": { "colorSpace": "srgb", "components": [0.3333, 0.3765, 0.4275], "hex": "#55606d" } },
+    "gray-800": { "$value": { "colorSpace": "srgb", "components": [0.1647, 0.1961, 0.2314], "hex": "#2a323b" } },
+    "gray-900": { "$value": { "colorSpace": "srgb", "components": [0.0941, 0.1137, 0.1373], "hex": "#181d23" } },
+    "blue-600": { "$value": { "colorSpace": "srgb", "components": [0.1216, 0.3725, 0.749], "hex": "#1f5fbf" } },
+    "blue-300": { "$value": { "colorSpace": "srgb", "components": [0.5451, 0.7216, 0.9608], "hex": "#8bb8f5" } },
+    "red-700": { "$value": { "colorSpace": "srgb", "components": [0.702, 0.149, 0.1176], "hex": "#b3261e" } },
+    "red-300": { "$value": { "colorSpace": "srgb", "components": [0.949, 0.6431, 0.6196], "hex": "#f2a49e" } }
+  },
+  "size": {
+    "$type": "dimension",
+    "100": { "$value": { "value": 0.25, "unit": "rem" } },
+    "200": { "$value": { "value": 0.5, "unit": "rem" } },
+    "300": { "$value": { "value": 0.75, "unit": "rem" } },
+    "400": { "$value": { "value": 1, "unit": "rem" } },
+    "600": { "$value": { "value": 1.5, "unit": "rem" } },
+    "1100": { "$value": { "value": 2.75, "unit": "rem" } }
+  }
+}

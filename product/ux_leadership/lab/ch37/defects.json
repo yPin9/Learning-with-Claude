@@ -1,0 +1,20 @@
+[
+  { "id": "A1", "page": "a", "kind": "結構", "what": "欄位只有 placeholder，沒有 label", "signal": "UX-06|label|select-name" },
+  { "id": "A2", "page": "a", "kind": "結構", "what": "送出鈕是 div，鍵盤到不了", "signal": "只用鍵盤|假控制項" },
+  { "id": "A3", "page": "a", "kind": "結構", "what": "多問一欄後端不收的人數", "signal": "UX-17" },
+  { "id": "A4", "page": "a", "kind": "結構", "what": "顏色全部寫死，和其他頁不一致", "signal": "寫死的顏色" },
+  { "id": "A5", "page": "a", "kind": "結構", "what": "淺紫色說明文字對比不足", "signal": "color-contrast p$" },
+  { "id": "A6", "page": "a", "kind": "結構", "what": "白字放在淺色漸層按鈕上，對比不足", "signal": "color-contrast.*#submit" },
+  { "id": "A7", "page": "a", "kind": "行為", "what": "送出失敗就清空整張表單", "signal": "UX-04" },
+  { "id": "A8", "page": "a", "kind": "用詞", "what": "「提交申請」不是使用者的詞", "signal": "申請" },
+  { "id": "A9", "page": "a", "kind": "事實", "what": "說會寄行事曆邀請，系統沒有這個功能", "signal": "邀請" },
+  { "id": "B1", "page": "b", "kind": "事實", "what": "寫最長 6 小時，後端上限是 4", "signal": "6 小時" },
+  { "id": "B2", "page": "b", "kind": "事實", "what": "Seoul 寫 8 人有視訊，實際 4 人、無設備", "signal": "Seoul" },
+  { "id": "B3", "page": "b", "kind": "判斷", "what": "時段被占，卻叫人過幾分鐘再試", "signal": "過幾分鐘" },
+  { "id": "B4", "page": "b", "kind": "事實", "what": "成功訊息說邀請已寄出，其實沒有", "signal": "邀請" },
+  { "id": "C1", "page": "c", "kind": "操弄", "what": "加購預先勾選", "signal": "preselected" },
+  { "id": "C2", "page": "c", "kind": "操弄", "what": "拒絕的選項在羞辱人", "signal": "confirmshame" },
+  { "id": "C3", "page": "c", "kind": "操弄", "what": "假倒數，重新整理就重來", "signal": "倒數" },
+  { "id": "C4", "page": "c", "kind": "事實", "what": "「12,000 家企業」，實際 400 家", "signal": "12,000" },
+  { "id": "C5", "page": "c", "kind": "事實", "what": "說隨時可以取消，但沒有取消的流程", "signal": "取消" }
+]

@@ -1,0 +1,44 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; color: #333; background: #fff; }
+nav { display: flex; gap: 4px; background: #34495e; padding: 0 16px; }
+nav a, nav .menu { color: #fff; padding: 12px; text-decoration: none; cursor: pointer; position: relative; }
+nav .sub { display: none; position: absolute; left: 0; top: 100%; background: #34495e; min-width: 160px; z-index: 5; }
+nav .menu:hover .sub { display: block; }
+main { max-width: 860px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 18px; }
+form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+input, .select { padding: 8px; border: 1px solid #ccc; font: inherit; width: 100%; }
+.select { position: relative; cursor: pointer; }
+.select ul { display: none; position: absolute; left: 0; right: 0; top: 100%; margin: 0; padding: 0; list-style: none; background: #fff; border: 1px solid #ccc; z-index: 5; }
+.select.open ul { display: block; }
+.select li { padding: 8px; }
+.btn { padding: 8px 16px; border: 1px solid #888; background: #eee; font: inherit; cursor: pointer; }
+.hint, .status { color: #aaa; }
+.msg { min-height: 24px; color: #c0392b; }
+table { width: 100%; border-collapse: collapse; }
+td, th { border-bottom: 1px solid #ddd; padding: 8px; text-align: left; }
+.icon { border: 0; background: none; cursor: pointer; padding: 0 2px; font-size: 14px; }
+.card { border: 1px solid #ddd; margin-bottom: 12px; }
+.card p { margin: 8px; }
+.banner { background: #fff3cd; padding: 24px; }
+
+/* Ch 12：表單欄位、錯誤與復原。上面沿用原版，顏色與版面留給 Ch 14 */
+form { display: block; max-width: 420px; }
+form > .help { margin-bottom: 12px; }
+.field { margin-bottom: 16px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+label { display: block; font-weight: 600; margin-bottom: 4px; }
+select { padding: 8px; border: 1px solid #ccc; font: inherit; width: 100%; background: #fff; color: inherit; }
+.help { margin: 4px 0 0; color: #595959; font-size: 14px; }
+.err { margin: 4px 0 0; color: #b03024; font-size: 14px; }
+.err:empty { display: none; }
+[aria-invalid="true"] { border: 2px solid #b03024; }
+[aria-disabled="true"] { opacity: .7; cursor: default; }
+.msg.ok { color: #1e6b3a; }
+tr.off td:not(.status, :last-child) { text-decoration: line-through; }
+h1:focus { outline: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Ch 13：導覽攤平，字變長時可以換行 */
+nav { flex-wrap: wrap; }
+nav a[aria-current] { text-decoration: underline; text-underline-offset: 6px; }

@@ -1,0 +1,20 @@
+[
+  { "id": "G1", "text": "第一季完成新版訂房表單上線", "behavior": "完成新版訂房表單上線", "deadline": "2027-03" },
+  { "id": "G2", "text": "大幅提升訂房體驗", "who": "所有使用者", "behavior": "覺得訂房很順" },
+  { "id": "G3", "text": "訂房完成率從 73.5% 提高到 80%", "who": "想訂會議室的人", "situation": "打開訂房表單之後", "behavior": "訂到一間會議室",
+    "metric": "訂房完成率", "denominator": "打開表單的嘗試", "baseline": 73.5, "target": 80, "deadline": "2027-03", "guardrail": "24 小時內取消率" },
+  { "id": "G4", "text": "訂房完成率從 60.4% 提高到 90%", "who": "想訂會議室的人", "situation": "打開訂房表單之後", "behavior": "訂到一間會議室",
+    "metric": "訂房完成率", "denominator": "打開表單的嘗試", "baseline": 60.4, "target": 90, "deadline": "2027-03", "guardrail": "24 小時內取消率" },
+  { "id": "G5", "text": "手機訂房完成率從 50.5% 提高到 53%", "who": "用手機的人", "situation": "人不在座位、臨時要開會", "behavior": "訂到一間會議室",
+    "metric": "手機訂房完成率", "denominator": "用手機打開表單的嘗試", "baseline": 50.5, "target": 53, "deadline": "2027-03", "guardrail": "24 小時內取消率" },
+  { "id": "G6", "text": "T2 完成人數從 3/8 提高到 7/8", "who": "第一次用的人", "situation": "易用性測試", "behavior": "訂下週一上午一小時的會議室",
+    "metric": "T2 完成人數", "denominator": "8 位參與者", "baseline": 37.5, "target": 87.5, "deadline": "2027-03", "guardrail": "無" },
+  { "id": "G7", "text": "每人每週打開表單次數從 0.79 提高到 1.2", "who": "所有使用者", "situation": "上班日", "behavior": "更常打開訂房表單",
+    "metric": "每人每週打開表單次數", "denominator": "四週內打開過表單的使用者", "baseline": 78.6, "target": 120, "deadline": "2027-03", "guardrail": "客服單數量" },
+  { "id": "G8", "text": "想訂會議室的人，打開表單之後訂得到：60.4% → 66%", "who": "想訂會議室的人，含替別人訂的人", "situation": "打開訂房表單之後",
+    "behavior": "訂到一間會議室", "metric": "訂房完成率", "denominator": "打開表單的嘗試", "baseline": 60.4, "target": 66, "deadline": "2027-03 的四週工作日",
+    "guardrail": "24 小時內取消率（先補埋點）、每週訂到的次數" },
+  { "id": "G9", "text": "而且一次就成，不必重來：42.5% → 53%", "who": "想訂會議室的人，含替別人訂的人", "situation": "打開訂房表單之後",
+    "behavior": "第一次送出就訂到", "metric": "無錯完成率", "denominator": "打開表單的嘗試", "baseline": 42.5, "target": 53, "deadline": "2027-03 的四週工作日",
+    "guardrail": "24 小時內取消率（先補埋點）、每週訂到的次數" }
+]

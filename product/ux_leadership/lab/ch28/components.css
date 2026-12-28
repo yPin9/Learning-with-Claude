@@ -1,0 +1,13 @@
+/* 這裡只准出現 token。看到色碼或 px 就代表有人繞過設計系統。 */
+body { margin: 0; padding: var(--size-600); font: 1rem/1.6 system-ui, "PingFang TC", "Noto Sans TC", sans-serif; color: var(--color-text); background: var(--color-surface); }
+main { max-width: 40rem; }
+nav a { color: var(--color-action); margin-inline-end: var(--size-400); }
+.ds-button { min-height: var(--button-min-height); padding-inline: var(--size-400); font: inherit; border: thin solid var(--field-border); background: var(--color-surface); color: var(--color-text); }
+.ds-button--primary { border-color: var(--button-primary-background); background: var(--button-primary-background); color: var(--button-primary-text); }
+.ds-button--danger { border-color: var(--color-danger); color: var(--color-danger); }
+.ds-field { display: grid; gap: var(--field-gap); margin-block-end: var(--size-400); }
+.ds-field input, .ds-field select { min-height: var(--button-min-height); padding-inline: var(--size-300); font: inherit; color: inherit; background: var(--color-surface); border: thin solid var(--field-border); }
+.ds-field [aria-invalid] { border-color: var(--field-border-invalid); }
+.ds-hint { margin: 0; color: var(--color-text-muted); }
+.ds-error { margin: 0; color: var(--color-danger); }
+:focus-visible { outline: medium solid var(--color-focus); outline-offset: medium; }
