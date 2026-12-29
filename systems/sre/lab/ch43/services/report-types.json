@@ -1,0 +1,29 @@
+{
+ "name": "主辦報表：票種分析",
+ "risks": {
+  "money": false,
+  "journey": false,
+  "personal": false,
+  "irreversible": false,
+  "peak": false
+ },
+ "answers": {
+  "owner": {
+   "answer": "詠晴"
+  },
+  "notice": {
+   "answer": "夜間產生失敗時開票，隔天上班處理"
+  },
+  "rollback": {
+   "answer": "關掉 report_v2 開關",
+   "date": "2027-03-15",
+   "evidence": "ch43/evidence/rollback.md"
+  },
+  "absent": {
+   "answer": "看到舊版報表，上方一行字說明新版暫停"
+  },
+  "toil": {
+   "answer": "沒有；重跑失敗由排程自己試三次，再失敗才開票"
+  }
+ }
+}

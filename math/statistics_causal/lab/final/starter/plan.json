@@ -1,0 +1,13 @@
+{
+ "question": "",
+ "estimand": {"who": "", "versus": "", "outcome": "", "horizon": "", "summary": ""},
+ "target": "",
+ "design": "",
+ "nodes": {"z": "", "d": "", "y": "", "unseen": []},
+ "graph": "",
+ "breakeven": "",
+ "rule": {"above": "", "across": "", "below": ""},
+ "cleaning": [],
+ "checks": [{"what": "", "expect": "", "else": ""}],
+ "explore": ""
+}

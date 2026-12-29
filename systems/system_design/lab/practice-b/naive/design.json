@@ -1,0 +1,16 @@
+{
+  "events":    {"split_by": "received_month", "keep_months": 24},
+  "raw":       {"where": "object_storage", "keep_months": 24, "wait_for_replay": false},
+  "queue":     {"kind": "managed", "same_transaction": false},
+  "workers":   {"import": 6, "send": 2, "wait_between_runs_min": 0},
+  "stats":     {"mode": "per_event", "update_last": false, "buckets": 1},
+  "cache":     {"page_ttl_s": 300, "purge_on_write": false, "purge_before_notify": false, "never": []},
+  "changes":   {"delay_s": 0},
+  "isolation": {"second_line": "none", "app_owns_tables": true, "view_security_invoker": false, "app_reads_partitions": false, "elephant": "shared"},
+  "personal":  {"name_phone_days": 180, "photo_days": 180},
+  "cod":       {"delete_after": 180},
+  "backup":    {"days": 35, "redo_deletions_after_restore": false},
+  "exit":      {"online_days": 30, "backup_days": 30},
+  "db_slots":  16,
+  "next_step": "持續監控，必要時擴充。"
+}

@@ -1,0 +1,11 @@
+body { margin: 0; font: 15px/1.6 system-ui, "PingFang TC", "Noto Sans TC", sans-serif; color: #1d2530; background: #f6f7f9; }
+header { display: flex; align-items: center; gap: 16px; padding: 12px 20px; background: #fff; }
+h1 { font-size: 20px; margin: 0; }
+main { padding: 20px; }
+.row { display: grid; grid-template-columns: 110px repeat(24, minmax(26px, 1fr)); grid-auto-rows: 44px; background: #fff; border-bottom: 1px solid #d5dae1; }
+.row.hours { grid-auto-rows: 24px; font-size: 12px; }
+.room { grid-column: 1; grid-row: 1; padding: 4px 10px; line-height: 1.3; }
+.room small { display: block; }
+.slot { grid-row: 1; border-left: 1px solid #edf0f3; }
+.block { grid-row: 1; margin: 4px 1px; padding: 0 6px; color: #fff; background: #5b6675; border-radius: 4px; line-height: 36px; font-size: 13px; }
+.block.mine { background: #1f5fbf; }

@@ -1,0 +1,7 @@
+body { max-width: 46rem; margin: 0 auto; padding: 1rem; font: 1rem/1.7 system-ui, sans-serif; color: #1f2933; background: #fff; }
+form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+input, button { font: inherit; padding: .3rem .6rem; }
+input { inline-size: 6rem; }
+[data-room] { border-block-start: 1px solid #cbd2d9; padding-block: .5rem; overflow-wrap: anywhere; }
+[data-room][hidden] { display: none; }
+.note { border-inline-start: 4px solid #b44d12; padding-inline-start: .75rem; }

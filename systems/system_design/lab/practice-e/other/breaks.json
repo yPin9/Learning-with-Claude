@@ -1,0 +1,6 @@
+[
+  {"rule": "F10", "expect": "red", "name": "把送出搬進交易裡，看起來比較整齊", "file": "notify/__init__.py", "old": "    answer = provider.send(", "new": "    with tx():\n        answer = provider.send("},
+  {"rule": "F10", "expect": "green", "name": "交易裡多寫一筆紀錄", "file": "notify/__init__.py", "old": "    with tx():\n        query(\"UPDATE jobs SET state", "new": "    with tx():\n        query(\"INSERT INTO job_log(job) VALUES (?)\", (job[\"id\"],))\n        query(\"UPDATE jobs SET state"},
+  {"rule": "F11", "expect": "red", "name": "拿掉事件時間", "file": "notify/__init__.py", "old": "at=job[\"occurred_at\"], ", "new": ""},
+  {"rule": "F11", "expect": "green", "name": "先把時間放進變數再送", "file": "notify/__init__.py", "old": "    answer = provider.send(job[\"kind\"], phone, at=job[\"occurred_at\"], ", "new": "    at = job[\"occurred_at\"]\n    answer = provider.send(job[\"kind\"], phone, at=at, "}
+]

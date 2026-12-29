@@ -1,0 +1,7 @@
+[
+  {
+    "rule": "jsx-a11y/no-noninteractive-element-interactions",
+    "files": ["Board.tsx"],
+    "why": "外框只接拖放事件，方便一次處理整張板子；不拖曳的人用清單裡的「調整」按鈕"
+  }
+]

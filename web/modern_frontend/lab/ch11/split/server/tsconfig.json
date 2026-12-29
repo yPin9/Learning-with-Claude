@@ -1,0 +1,6 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": { "incremental": true, "tsBuildInfoFile": "../.out/server.tsbuildinfo", "lib": ["es2025"] },
+  "include": ["."],
+  "references": [{ "path": "../shared" }]
+}

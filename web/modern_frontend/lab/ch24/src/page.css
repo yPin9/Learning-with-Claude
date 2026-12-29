@@ -1,0 +1,20 @@
+* { box-sizing: border-box; }
+body { margin: 16px; font: 15px/1.6 system-ui, sans-serif; }
+header { display: flex; gap: 8px; align-items: center; }
+button { font: inherit; white-space: nowrap; }
+.hours { display: flex; }
+.hours span { flex: 1; }
+.track { position: relative; height: 32px; background: #eef1f5; }
+.track i { position: absolute; width: calc(var(--size) * 100%); height: 100%; background: #1f5fbf; color: #fff; }
+
+/* 照著中文設計稿量出來的寫法 */
+.tight button { width: 88px; }
+.tight label { width: 200px; white-space: nowrap; }
+.tight label input { width: 120px; }
+.tight .track i { left: calc(var(--from) * 100%); }
+
+/* 讓內容決定大小、讓方向跟著語言 */
+.loose header { flex-wrap: wrap; }
+.loose button { min-width: 88px; padding-inline: 12px; }
+.loose label { display: flex; flex-wrap: wrap; gap: 8px; }
+.loose .track i { inset-inline-start: calc(var(--from) * 100%); }

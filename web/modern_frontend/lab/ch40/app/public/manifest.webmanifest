@@ -1,0 +1,10 @@
+{
+  "id": "/",
+  "name": "預約系統排程板",
+  "short_name": "排程板",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1f5fbf",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

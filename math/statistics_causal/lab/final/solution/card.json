@@ -1,0 +1,19 @@
+{
+ "claim": "準時保證先抽籤試辦，還不要全台上線",
+ "answers": {
+  "A1": {"mark": "ok", "answer": "決定全年每四週 60 萬要不要簽；每位因為通知才啟用的人要多 0.187 單才打平", "source": "plan.json 的 breakeven 與 out/numbers.json"},
+  "A2": {"mark": "ok", "answer": "因為通知才啟用的人、和沒收到通知比、整個平台的單、四週、平均", "source": "plan.json 的 estimand"},
+  "A3": {"mark": "ok", "answer": "抽籤當天的六萬人全部留著；成長團隊的表少了 9% 收不到推播的人", "source": "roster 對 letters 逐一比對"},
+  "A4": {"mark": "ask", "answer": "量到的是已上線 12 區、因為通知才啟用的人；28 區與自己會啟用的人都還沒量", "source": "plan.json 的 estimand"},
+  "B1": {"mark": "ok", "answer": "0.10～0.37，下緣每四週賠 77 萬，上緣賺 151 萬，所以還不能全台", "source": "out/memo.md"},
+  "B2": {"mark": "ok", "answer": "籤抽了六萬次，每次一個人；標準誤也以人為單位", "source": "analysis.py"},
+  "B3": {"mark": "ok", "answer": "鎖計畫之前看過三份說法，主要估計還沒算；主要指標一個，其他數字都標成輔助或放棄", "source": "out/lock.json 第 1 版"},
+  "B4": {"mark": "ok", "answer": "pipe.py verify 重算相同", "source": "pipe.py"},
+  "C1": {"mark": "ok", "answer": "通知擲銅板決定；啟用是自己選的，所以只拿通知來比", "source": "roster 的 sent，兩組各 30,000"},
+  "C2": {"mark": "ok", "answer": "通知只能透過啟用影響單數。如果通知本身提醒人肚子餓，每位收到的人多 0.01 單就翻案", "source": "after.json 的 sensitivity"},
+  "C3": {"mark": "ok", "answer": "只控制分派前四週的單數，通知改不了它", "source": "analysis.py"},
+  "C4": {"mark": "ok", "answer": "以人抽籤，單數算整個平台，所以店家之間搬來搬去已經抵銷；外送員被搶的影響在試辦時量", "source": "有保證的店 +0.58、其他店 −0.35"},
+  "C5": {"mark": "ok", "answer": "找過 App 太舊的人，多 0.04 單（−0.11～0.18），沒有反證，但太粗", "source": "out/numbers.json 的 stuck"}
+ },
+ "final": "有條件可簽"
+}

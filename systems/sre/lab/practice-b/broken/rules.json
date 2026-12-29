@@ -1,0 +1,36 @@
+{
+  "old": {
+    "CPU 超過 80%": {"action": "record", "why": "使用者沒有感覺；放進資源那一層的儀表板"},
+    "單一機器健康檢查失敗": {"action": "page", "why": "以防萬一", "impact": "機器壞了", "look": "主機列表", "first": "看一下", "owner": "全體", "runbook": "重啟機器"},
+    "訂單 p95 超過 800 毫秒": {"action": "record", "why": "沒有分母，凌晨三個人慢也會響；改由下單的燃燒率（慢也算壞）＋上版後檢查負責"},
+    "錯誤日誌超過每分鐘 50 行": {"action": "record", "why": "行數不等於受影響的人；改由查活動的燃燒率負責"},
+    "磁碟超過 85%": {"action": "record", "why": "太吵"},
+    "付安回應超過 2 秒": {"action": "record", "why": "付安慢到影響買票時，下單的規則會響；平常留在儀表板；改由下單的燃燒率負責"},
+    "佇列長度超過 1000": {"action": "ticket", "why": "改看最舊的一封等了多久；晚到幾分鐘的通知不值得叫醒人"},
+    "記憶體超過 90%": {"action": "ticket", "why": "慢慢變多要修，不必在半夜修"},
+    "批次工作失敗": {"action": "record", "why": "太吵"},
+    "外部探測失敗": {"action": "record", "why": "太吵"},
+    "備份失敗": {"action": "record", "why": "之前都有人處理"},
+    "訂單錯誤率 10 分鐘平均超過 20%": {"action": "record", "why": "同一件事，新的快七分鐘；改由下單的燃燒率負責"}
+  },
+  "rules": [
+    {"name": "下單錯誤率", "kind": "ratio", "journey": "checkout", "phase": "all", "window_min": 10, "above": 0.005, "min_bad": 1, "action": "page",
+     "impact": "錯誤率過高",
+     "look": "儀表板",
+     "first": "請查看",
+     "owner": "全體",
+     "runbook": "下單失敗"},
+    {"name": "下單燃燒率", "kind": "burn", "journey": "checkout", "phase": "all", "long_min": 60, "short_min": 5, "burn": 14.4, "min_bad": 1, "action": "page",
+     "impact": "下單失敗",
+     "look": "儀表板",
+     "first": "請查看",
+     "owner": "全體",
+     "runbook": "下單失敗"},
+    {"name": "查活動燃燒率", "kind": "burn", "journey": "browse", "phase": "normal", "long_min": 60, "short_min": 5, "burn": 14.4, "min_bad": 1, "action": "page",
+     "impact": "查活動失敗",
+     "look": "儀表板",
+     "first": "請查看",
+     "owner": "全體",
+     "runbook": "下單失敗"}
+  ]
+}

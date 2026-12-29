@@ -1,0 +1,17 @@
+{
+ "title": "訂單加上付款狀態",
+ "operator": "佩珊",
+ "watcher": "詠晴",
+ "rehearsed_minutes": 70,
+ "stop_when": "下單成功率一分鐘低於 99%、最慢的寫入超過 0.3 秒、副本落後超過 5 秒、或任何一個數字看不到",
+ "steps": [
+  {"sql": "SET lock_timeout = '100ms'; ALTER TABLE orders ADD COLUMN pay_state text", "undo": "刪掉新欄位"},
+  {"deploy": "第 2 版：兩欄都寫，讀舊的", "undo": "退到第 1 版，之後要重跑回填"},
+  {"sql": "UPDATE orders SET pay_state = CASE WHEN paid THEN 'paid' ELSE 'unpaid' END WHERE id > :from AND id <= :to AND pay_state IS NULL", "batch": 2000, "pause_when": "副本落後超過 1 秒，或前台最慢的寫入超過 0.3 秒", "undo": "停在原地；沒有人讀新欄位"},
+  {"sql": "CREATE INDEX CONCURRENTLY orders_held ON orders(id) WHERE pay_state = 'held'", "undo": "DROP INDEX CONCURRENTLY"},
+  {"deploy": "第 3 版：兩欄都寫，讀新的", "undo": "退到第 2 版"},
+  {"deploy": "打開「先保留座位」的開關", "undo": "不能退到第 2 版；只能關開關，等保留的訂單處理完", "approved_by": "思妤"},
+  {"deploy": "第 4 版：只認識新欄位", "undo": "只能退到第 3 版"},
+  {"sql": "SET lock_timeout = '100ms'; ALTER TABLE orders DROP COLUMN paid", "evidence": "把舊欄位的讀取權限收掉兩週，沒有任何程式報錯", "undo": "不能退；要從備份找回", "approved_by": "思妤"}
+ ]
+}

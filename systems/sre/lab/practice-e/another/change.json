@@ -1,0 +1,16 @@
+{
+ "title": "清掉三場的已退款座位，第二版",
+ "operator": "冠宇",
+ "watcher": "佩珊",
+ "rehearsed_minutes": 3,
+ "stop_when": "刪除超過 38 列，或看不到列數",
+ "expect": {"rows": 38, "if_different": "停下來，ROLLBACK，找第二個人一起看"},
+ "steps": [
+  {"sql": "DELETE FROM order_seats WHERE EXISTS (SELECT 1 FROM orders AS o JOIN refunds AS r ON r.order_ref = o.id WHERE o.id = order_seats.order_id AND o.event_id IN (3, 4, 5))", "batch": 38, "pause_when": "刪除的列數不等於預期", "undo": "不能退；要從備份加日誌找回來", "approved_by": "思妤"}
+ ],
+ "rules": [
+  {"rule": "資料庫帳號一次最多刪 100 列，要更多得另外申請", "checked_by": "程式", "would_catch": "第 101 列就被擋下，整批退回"},
+  {"rule": "變更單要附上「改幾列」的查詢和它的結果", "checked_by": "人", "would_catch": "同一個條件改成 SELECT 先跑，會看到 3,238 而不是 38"},
+  {"rule": "每分鐘查一次：有效訂單卻沒有座位的有幾筆，大於 0 就叫人", "checked_by": "程式", "would_catch": "14:21 就會響，比客服早十分鐘"}
+ ]
+}

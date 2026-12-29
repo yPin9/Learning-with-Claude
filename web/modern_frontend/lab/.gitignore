@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.vitest/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.DS_Store
+my-*/

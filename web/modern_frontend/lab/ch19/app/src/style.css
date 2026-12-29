@@ -1,0 +1,68 @@
+/* 名單先寫好：後面的層贏。沒有放進任何層的樣式（各元件自己的 CSS）永遠贏過這裡。 */
+@layer base, board;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --page: light-dark(#f6f7f9, #14181f);
+    --surface: light-dark(#fff, #1d232c);
+    --line: light-dark(#d5dae1, #3a4350);
+    --grid: light-dark(#edf0f3, #2b333e); /* 格子之間的細線 */
+    --ink: light-dark(#1d2530, #e6eaf0);
+    --muted: light-dark(#5b6675, #a9b4c2); /* 次要的字 */
+    --other: light-dark(#5b6675, #4a5564); /* 別人的預約，上面放白字 */
+    --mine: light-dark(#1f5fbf, #2c62b8);
+    --pick: light-dark(#ffe08a, #7a5c00);
+  }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  :root[data-theme="auto"] { color-scheme: light dark; } /* 跟著作業系統 */
+
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.6 system-ui, "PingFang TC", "Noto Sans TC", sans-serif; color: var(--ink); background: var(--page); }
+  h1 { font-size: 20px; margin: 0; }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  button { font: inherit; padding: 4px 12px; cursor: pointer; }
+
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 12px 20px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .days { display: flex; gap: 8px; align-items: center; }
+  #date { min-width: 9em; text-align: center; }
+  main { display: grid; grid-template-columns: 1fr 280px; gap: 20px; padding: 20px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+
+  aside {
+    display: grid; gap: 20px; align-content: start;
+    label { display: block; margin-bottom: 8px; }
+    input, select { display: block; width: 100%; padding: 6px; font: inherit; }
+  }
+  #mine {
+    ul { list-style: none; margin: 0; padding: 0; }
+    li { padding: 8px 0; border-top: 1px solid var(--line); }
+  }
+}
+
+@layer board {
+  #board { container: board / inline-size; background: var(--surface); border: 1px solid var(--line); overflow-x: auto; }
+  .row {
+    --name: 110px; --cell: 26px;
+    display: grid; grid-template-columns: var(--name) repeat(24, minmax(var(--cell), 1fr)); grid-auto-rows: 44px; border-bottom: 1px solid var(--line);
+    &.hours { grid-auto-rows: 24px; font-size: 12px; }
+    &:has(.slot.on) .room { font-weight: 700; } /* 選到的那一列，名稱變粗。React 不必多傳一個 prop */
+  }
+  .room {
+    grid-column: 1; grid-row: 1; padding: 4px 10px; line-height: 1.3;
+    small { display: block; color: var(--muted); font-weight: 400; }
+  }
+  .slot {
+    grid-row: 1; padding: 0; border: 0; border-left: 1px solid var(--grid); background: none; cursor: pointer;
+    &.on { background: var(--pick); }
+  }
+  .block {
+    grid-row: 1; margin: 4px 1px; padding: 0 6px; overflow: hidden; white-space: nowrap; color: #fff; background: var(--other); border-radius: 4px; line-height: 36px; font-size: 13px;
+    &.mine { background: var(--mine); }
+  }
+  /* 問的是「板子自己有多寬」，和視窗多寬無關 */
+  @container board (width < 740px) {
+    .row { --name: 68px; --cell: 22px; }
+    .room { padding-inline: 6px; }
+  }
+}

@@ -1,0 +1,5 @@
+/* 錯誤不能只靠顏色：文字本身就說了哪裡要改，紅色只是輔助。 */
+form .error { display: block; margin: -4px 0 8px; color: #b3261e; }
+form [aria-invalid="true"] { border: 2px solid #b3261e; }
+form [aria-disabled="true"] { opacity: 0.6; cursor: progress; }
+form output { display: block; }

@@ -1,0 +1,12 @@
+{
+  "change": {"backoff": 0.5, "seat_machines": 10, "edge_timeout": 2.0, "order_timeout": 0.5},
+  "why": {
+    "backoff": "業界最佳實務，加上指數退避與抖動",
+    "seat_machines": "容量不足就加機器，加到上限最保險",
+    "edge_timeout": "縮短",
+    "order_timeout": "縮短逾時，讓失敗的請求快一點放掉 worker"
+  },
+  "sees": {"pay": "系統忙碌", "order": "系統忙碌", "map": "系統忙碌", "report": "系統忙碌"},
+  "not_covered": ["目前沒有發現問題"],
+  "signed_by": "冠宇"
+}

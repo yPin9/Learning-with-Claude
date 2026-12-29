@@ -1,0 +1,24 @@
+{
+  "old": {
+    "CPU 超過 80%": {"action": "TODO", "why": "TODO"},
+    "單一機器健康檢查失敗": {"action": "TODO", "why": "TODO"},
+    "訂單 p95 超過 800 毫秒": {"action": "TODO", "why": "TODO"},
+    "錯誤日誌超過每分鐘 50 行": {"action": "TODO", "why": "TODO"},
+    "磁碟超過 85%": {"action": "TODO", "why": "TODO"},
+    "付安回應超過 2 秒": {"action": "TODO", "why": "TODO"},
+    "佇列長度超過 1000": {"action": "TODO", "why": "TODO"},
+    "記憶體超過 90%": {"action": "TODO", "why": "TODO"},
+    "批次工作失敗": {"action": "TODO", "why": "TODO"},
+    "外部探測失敗": {"action": "TODO", "why": "TODO"},
+    "備份失敗": {"action": "TODO", "why": "TODO"},
+    "訂單錯誤率 10 分鐘平均超過 20%": {"action": "TODO", "why": "TODO"}
+  },
+  "rules": [
+    {"name": "TODO", "kind": "burn", "journey": "checkout", "phase": "normal", "long_min": null, "short_min": null, "burn": null, "min_bad": null, "action": "TODO",
+     "impact": "",
+     "look": "",
+     "first": "",
+     "owner": "",
+     "runbook": ""}
+  ]
+}

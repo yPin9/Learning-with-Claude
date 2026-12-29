@@ -1,0 +1,11 @@
+item,monthly_ntd,category,note
+訂單與座位服務的機器,210000,compute,平日用量約 18%，照開賣尖峰常駐
+活動頁機器與快取,165000,compute,可用區各半
+資料庫（主要＋一份複本）,240000,data,複本在同一個區域
+日誌,148000,observability,保留 90 天，九成沒有人查過
+指標,62000,observability,INC-23 之後設了上限
+追蹤,38000,observability,全量收集
+簡訊,95000,vendor,隨訂單數
+備份與物件儲存,31000,data,同一個雲端帳號
+AI 客服供應商,54000,vendor,隨對話數
+離線驗票用的平板與網路,47000,gate,23 個場館

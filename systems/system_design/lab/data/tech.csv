@@ -1,0 +1,13 @@
+name,kind,used_by,since,maintainers_inside,incidents_12m,status_upstream
+Python,語言,全部,2019-03,9,0,活躍
+PostgreSQL,資料庫,全部,2019-03,3,5,活躍
+Go,語言,auth,2023-03,1,0,活躍
+Vue,前端,店家後台,2019-08,2,0,活躍
+React,前端,查詢頁,2023-05,2,0,活躍
+jQuery 外掛,前端,舊後台報表,2019-08,0,2,停止維護
+Elasticsearch,搜尋,已停用，主機還在,2023-08,0,1,活躍
+cron,排程,匯入、報表,2019-03,2,6,活躍
+GitHub Actions,建置,全部,2022-01,2,0,活躍
+自寫部署腳本,部署,auth 以外,2020-05,1,2,自家
+Terraform,基礎設施,auth,2023-04,1,0,活躍
+Redis,快取,沒有正式使用，兩個人本機試過,2026-08,0,0,活躍

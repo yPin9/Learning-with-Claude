@@ -1,0 +1,29 @@
+# 訂單服務的基本部署：2 份、有探針、有資源請求。各章複製到自己的 chNN/ 再改。
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: order, labels: {app: order}}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: order}}
+  template:
+    metadata: {labels: {app: order}}
+    spec:
+      terminationGracePeriodSeconds: 10
+      containers:
+      - name: order
+        image: kaiyan/svc:v1
+        imagePullPolicy: Never          # 映像檔是 up.sh 放進節點的，不去外面抓
+        args: ["--name", "order", "--workers", "4", "--work-ms", "20", "--drain", "3"]
+        ports: [{containerPort: 8080, name: http}]
+        readinessProbe: {httpGet: {path: /readyz, port: http}, periodSeconds: 2, failureThreshold: 2}
+        livenessProbe: {httpGet: {path: /healthz, port: http}, periodSeconds: 5, failureThreshold: 3}
+        resources:
+          requests: {cpu: 50m, memory: 48Mi}
+          limits: {memory: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: order}
+spec:
+  selector: {app: order}
+  ports: [{port: 80, targetPort: http}]

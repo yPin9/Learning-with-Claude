@@ -1,0 +1,10 @@
+{
+  "tracking_no": {"type": "string", "null": false},
+  "status": {"type": "string", "null": false},
+  "status_raw": {"type": "string", "null": true},
+  "status_confirmed": {"type": "boolean", "null": false},
+  "occurred_at": {"type": "string", "null": false},
+  "received_at": {"type": "string", "null": false},
+  "delivered_at": {"type": "string", "null": true},
+  "carrier": {"type": "string", "null": false}
+}

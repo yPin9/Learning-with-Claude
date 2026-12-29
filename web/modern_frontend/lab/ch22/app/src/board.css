@@ -1,0 +1,10 @@
+.board { min-width: 0; }
+.board #board { position: relative; } /* 讓藏起來的文字跟著格子捲動，不會把整頁撐寬 */
+.board output { display: block; min-height: 1.6em; }
+.board #board-help { margin: 8px 0 0; font-size: 13px; color: #4b5563; }
+.board .slot, .board .block { font: inherit; }
+.board .block { border: 0; text-align: left; font-size: 13px; cursor: pointer; }
+/* 畫在格子裡面：外框會被捲動區域切掉。深淺兩色疊在一起，空格和深色預約上都看得到。 */
+.board [role="gridcell"]:focus-visible { outline: 3px solid #111; outline-offset: -3px; box-shadow: inset 0 0 0 5px #fff; z-index: 1; }
+/* 看不到，但報讀軟體讀得到。display: none 會連報讀軟體都讀不到。 */
+.board .sr-only { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

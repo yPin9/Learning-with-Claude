@@ -1,0 +1,22 @@
+import { cancelBooking } from "./api.ts";
+import { useBoard } from "./BoardContext.tsx";
+
+export function MyList() {
+  const { bookings, me } = useBoard();
+  const mine = bookings.filter((b) => b.owner === me);
+  return (
+    <section id="mine">
+      <h2>這天由我訂的</h2>
+      {mine.length === 0 && <p>沒有</p>}
+      <ul>
+        {mine.map((b) => (
+          <li key={b.id} data-id={b.id}>
+            <span>{b.start}–{b.end} {b.title}</span>
+            <input placeholder="給自己的備註" />
+            <button type="button" onClick={() => cancelBooking(b.id)}>取消</button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

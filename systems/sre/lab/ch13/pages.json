@@ -1,0 +1,14 @@
+[
+  {"name": "CPU 超過 80%", "severity": "page", "impact": "", "look": "", "first": "", "owner": ""},
+  {"name": "訂單錯誤率 10 分鐘平均超過 20%", "severity": "page", "impact": "訂單錯誤率過高", "look": "", "first": "請查看", "owner": "全體"},
+  {"name": "CheckoutBurnFast", "severity": "page",
+   "impact": "平日下單失敗；過去一小時 {{失敗比例}} 的人買不到票",
+   "look": "儀表板第一層「送出訂單」，再看第二層每筆訂單被打幾次",
+   "first": "宣告事故。座位服務收到的超過做得完，就把候位室放行降到 10%；兩小時內有上版，同時退版",
+   "owner": "值班一線；十分鐘沒有進展就叫立安"},
+  {"name": "OrdersBackupFailed", "severity": "ticket",
+   "impact": "訂單資料庫昨晚沒有備份；現在出事會少一天的訂單",
+   "look": "備份工作的日誌，與上一次成功的時間",
+   "first": "重跑一次；連續兩次失敗會改成叫人",
+   "owner": "立安"}
+]

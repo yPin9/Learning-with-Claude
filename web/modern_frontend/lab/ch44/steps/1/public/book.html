@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>預約系統</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<nav><a href="/">首頁</a><div class="menu">資源管理<div class="sub"><a href="/rooms.html">空間檢索</a></div></div><div class="menu">作業<div class="sub"><a href="/book.html">登記作業</a><a href="/mine.html">個人單據</a></div></div><div class="menu">系統<div class="sub"><a href="/upgrade.html">方案維護</a></div></div></nav>
+<main>
+<h1>會議室申請單</h1>
+<form id="f" novalidate>
+  <div id="room-island"></div>
+  <input name="title" placeholder="主旨">
+  <input name="date" placeholder="日期">
+  <input name="start" placeholder="起始時間">
+  <input name="end" placeholder="結束時間">
+  <input name="attendees" placeholder="人數">
+  <input name="dept" placeholder="部門代碼">
+  <input name="ext" placeholder="分機">
+  <input name="cost" placeholder="成本中心">
+  <input name="purpose" placeholder="用途說明">
+  <input name="note" placeholder="備註">
+  <div></div>
+  <div><button type="button" class="btn" id="clear">清除</button> <button type="submit" class="btn" id="submit">送出</button></div>
+</form>
+<div class="msg" id="msg"></div>
+</main>
+<script src="/book.js"></script>
+<script type="module" src="/island.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+ "title": "放掉已退款訂單還占著的座位（夏夜三部曲三場）",
+ "operator": "後端",
+ "watcher": "",
+ "rehearsed_minutes": 1,
+ "note": "預期 38 列。測試環境跑過，沒有錯誤（那邊沒有退款資料，0 列）",
+ "stop_when": "跑完為止",
+ "steps": [
+  {"sql": "DELETE FROM order_seats WHERE order_id IN (SELECT id FROM orders WHERE event_id IN (3, 4, 5)) AND order_id IN (SELECT order_id FROM refunds)", "undo": "從備份還原"}
+ ]
+}

@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "lib": ["es2025", "esnext.temporal", "dom", "dom.iterable"] },
+  "include": ["*.ts", "src"]
+}

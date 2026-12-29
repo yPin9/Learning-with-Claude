@@ -1,0 +1,18 @@
+/* 樣式已經給好，靠角色與狀態選取，所以屬性寫對了才會好看。 */
+body { font: 16px/1.6 system-ui, sans-serif; margin: 24px; color: #1a1a1a; background: #fff; }
+nav { margin-top: 320px; display: flex; gap: 12px; }
+a { color: #0b57d0; }
+dialog { overflow: visible; min-block-size: 80px; }
+.picker { position: relative; inline-size: 320px; margin-block-end: 16px; }
+.picker label { display: block; font-weight: 600; }
+.picker [role="combobox"] { box-sizing: border-box; inline-size: 100%; font: inherit; padding: 6px 36px 6px 10px; padding-inline: 10px 36px; border: 1px solid #666; border-radius: 6px; }
+.picker [role="combobox"]:focus-visible { outline: 3px solid #0b57d0; outline-offset: 1px; }
+.picker .toggle { position: absolute; inset-inline-end: 4px; inset-block-start: 30px; border: 0; background: none; font: inherit; color: #444; cursor: pointer; }
+.picker .count { display: block; min-block-size: 1.6em; color: #555; font-size: 14px; }
+.picker [role="listbox"] { position: absolute; z-index: 1; inset-inline: 0; max-block-size: 240px; overflow-y: auto; margin: 0; padding: 4px; list-style: none; background: #fff; border: 1px solid #666; border-radius: 6px; }
+.picker [role="listbox"][hidden] { display: none; }
+.picker [role="option"] { padding: 6px 8px; border-radius: 4px; cursor: pointer; }
+.picker [role="option"] small { color: #555; }
+.picker [role="option"]:hover { background: #f0f0f0; }
+.picker [role="option"][aria-selected="true"] { background: #0b57d0; color: #fff; outline: 2px solid transparent; }
+.picker [role="option"][aria-selected="true"] small { color: #fff; }

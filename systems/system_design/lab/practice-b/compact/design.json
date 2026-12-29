@@ -1,0 +1,16 @@
+{
+  "events":    {"split_by": "none", "keep_months": 13},
+  "raw":       {"where": "object_storage", "keep_months": 24, "wait_for_replay": true},
+  "queue":     {"kind": "db_table", "same_transaction": true},
+  "workers":   {"import": 4, "send": 3, "wait_between_runs_min": 0},
+  "stats":     {"mode": "nightly", "update_last": true, "buckets": 1},
+  "cache":     {"page_ttl_s": 300, "purge_on_write": true, "purge_before_notify": true, "never": ["returned", "cod"]},
+  "changes":   {"delay_s": 10},
+  "isolation": {"second_line": "rls", "app_owns_tables": false, "view_security_invoker": true, "app_reads_partitions": false, "elephant": "shared"},
+  "personal":  {"name_phone_days": 90, "photo_days": 180},
+  "cod":       {"delete_after": "待會計師確認，之前不刪"},
+  "backup":    {"days": 35, "redo_deletions_after_restore": true},
+  "exit":      {"online_days": 30, "backup_days": 65},
+  "db_slots":  16,
+  "next_step": "四月切換後看主庫最忙一小時的占用與刪快取失敗率。占用到 75% 就在兩週內升級到 32 個位置；失敗率超過 0.1% 先停用快取，前兩分鐘限流每秒 200 次。"
+}

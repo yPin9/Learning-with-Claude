@@ -1,0 +1,6 @@
+[project]
+name = "ellab"
+version = "0.1.0"
+description = "soft_skills/engineering_leadership 的資料分析與模擬環境"
+requires-python = ">=3.12,<3.13"
+dependencies = ["numpy==2.4.6", "scipy==1.18.1"]

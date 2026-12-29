@@ -1,0 +1,12 @@
+{
+  "question": "現在的持卡人，因為有免運卡，每四週多點幾單？",
+  "compare": "同樣前期單數、年資、距離、地址類型的未持卡使用者",
+  "outcome": "orders",
+  "treat": "card",
+  "controls": ["orders_pre", "tenure", "dist", "office"],
+  "method": "ols, HC1",
+  "breakeven": 1.27,
+  "boot": {"reps": 1000, "seed": 39},
+  "written": "2026-06-20",
+  "changes": []
+}

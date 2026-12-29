@@ -1,0 +1,6 @@
+[project]
+name = "pslab"
+version = "0.1.0"
+description = "product/product_strategy 的共用資料與分析模組"
+requires-python = ">=3.12,<3.13"
+dependencies = ["numpy==2.4.6", "pandas==3.0.6", "scipy==1.18.1"]

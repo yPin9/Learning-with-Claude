@@ -1,0 +1,21 @@
+# 三年前的範例抄來的，從來沒有人改過 apiVersion
+apiVersion: policy/v1beta1
+kind: PodDisruptionBudget
+metadata: {name: seat}
+spec:
+  minAvailable: 1
+  selector: {matchLabels: {app: seat}}
+---
+apiVersion: batch/v1beta1
+kind: CronJob
+metadata:
+  labels: {team: report}
+  name: nightly-report
+spec:
+  schedule: "0 3 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers: [{name: c, image: "kaiyan/svc:v1", imagePullPolicy: Never, command: ["true"]}]

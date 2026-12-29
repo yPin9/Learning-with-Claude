@@ -1,0 +1,15 @@
+{
+  "edge_timeout": 3.0,
+  "edge_tries": 3,
+  "order_timeout": 1.0,
+  "order_tries": 3,
+  "backoff": 0,
+  "retry_budget": null,
+  "breaker": false,
+  "seat_queue": null,
+  "drop_expired": false,
+  "shed": null,
+  "door": null,
+  "report_off": false,
+  "seat_machines": 8
+}

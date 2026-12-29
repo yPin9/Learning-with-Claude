@@ -1,0 +1,127 @@
+{
+  "authors": [],
+  "approvers": {
+    "產品": "",
+    "工程": "",
+    "技術長": ""
+  },
+  "approved_on": "",
+  "review_on": "",
+  "escalate_to": "",
+  "window_days": null,
+  "journeys": [
+    {
+      "id": "browse",
+      "name": "查活動",
+      "services": [],
+      "valid": "",
+      "valid_excludes": [],
+      "good": "",
+      "good_seconds": null,
+      "measured_at": "",
+      "paired": "",
+      "not_seen": "",
+      "target": null,
+      "why": "",
+      "softened": []
+    },
+    {
+      "id": "checkout",
+      "name": "送出訂單（平日）",
+      "services": [],
+      "skip_onsale_hour": null,
+      "valid": "",
+      "valid_excludes": [],
+      "good": "",
+      "good_seconds": null,
+      "measured_at": "",
+      "paired": "",
+      "not_seen": "",
+      "target": null,
+      "why": "",
+      "softened": []
+    },
+    {
+      "id": "gate",
+      "name": "入場驗票",
+      "services": [],
+      "valid": "",
+      "valid_excludes": [],
+      "good": "",
+      "good_seconds": null,
+      "measured_at": "",
+      "paired": "",
+      "not_seen": "",
+      "target": null,
+      "why": "",
+      "softened": []
+    }
+  ],
+  "onsale": {
+    "name": "開賣第一小時",
+    "target": null,
+    "rule": "",
+    "list_owner": "",
+    "list_days_before": null,
+    "services": [],
+    "level": "",
+    "owner": "",
+    "interim": "",
+    "exit": "",
+    "escalate_after_days": null
+  },
+  "levels": [
+    {
+      "name": "提醒",
+      "used": null,
+      "owner": "",
+      "require": [],
+      "do": "",
+      "exit": ""
+    },
+    {
+      "name": "放慢",
+      "used": null,
+      "owner": "",
+      "require": [],
+      "do": "",
+      "exit": ""
+    },
+    {
+      "name": "停下",
+      "used": null,
+      "owner": "",
+      "require": [],
+      "do": "",
+      "exit": ""
+    }
+  ],
+  "never_block": [],
+  "no_events": "",
+  "no_data": "",
+  "features": [
+    {
+      "name": "活動頁倒數提醒",
+      "decision": "",
+      "tell_by": ""
+    },
+    {
+      "name": "團體訂票",
+      "decision": "",
+      "tell_by": ""
+    },
+    {
+      "name": "主辦報表：票種分析",
+      "decision": "",
+      "tell_by": ""
+    }
+  ],
+  "contract": {
+    "target": null,
+    "window": "",
+    "formula": "",
+    "exclude": "",
+    "report_days": null,
+    "sign_after": ""
+  }
+}

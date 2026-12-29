@@ -1,0 +1,1 @@
+{ "name": "@bei/report", "version": "1.0.0", "type": "module", "layer": "feature", "exports": "./src/index.js", "dependencies": { "@bei/domain": "^1.0.0" } }

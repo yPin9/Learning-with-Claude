@@ -1,0 +1,6 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": { "incremental": true, "tsBuildInfoFile": "../.out/app.tsbuildinfo", "types": [] },
+  "include": ["."],
+  "references": [{ "path": "../shared" }]
+}

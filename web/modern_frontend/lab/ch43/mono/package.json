@@ -1,0 +1,1 @@
+{ "name": "beichen", "private": true, "type": "module", "workspaces": ["packages/*"] }

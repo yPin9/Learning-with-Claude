@@ -1,0 +1,6 @@
+[project]
+name = "srelab"
+version = "0.1.0"
+description = "systems/sre 的 lab：模擬器、小服務、壓測器與可靠性計算（只用標準函式庫）"
+requires-python = ">=3.13,<3.14"
+dependencies = []

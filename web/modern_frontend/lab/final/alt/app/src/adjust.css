@@ -1,0 +1,4 @@
+#adjust { margin: 12px 0; padding: 12px 16px; max-width: 26em; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+#adjust label { display: block; margin-bottom: 8px; }
+#adjust :is(select, input) { display: block; width: 100%; min-height: 32px; font: inherit; }
+.block.mine { cursor: grab; }

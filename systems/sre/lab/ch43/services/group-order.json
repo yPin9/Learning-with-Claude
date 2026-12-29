@@ -1,0 +1,69 @@
+{
+ "name": "團體訂票",
+ "risks": {
+  "money": true,
+  "journey": true,
+  "personal": true,
+  "irreversible": true,
+  "peak": false
+ },
+ "datasets": [
+  "orders-db",
+  "seats-db"
+ ],
+ "expiry_used_by": [
+  "付款",
+  "訂單 API"
+ ],
+ "answers": {
+  "owner": {
+   "answer": "佩珊"
+  },
+  "notice": {
+   "answer": "下單成功率告警"
+  },
+  "rollback": {
+   "answer": "關掉 group_order 開關",
+   "date": ""
+  },
+  "absent": {
+   "answer": "看不到團體訂票的入口，一般訂票照常"
+  },
+  "toil": {
+   "answer": "改人數、退部分票要人工處理，估每週 6 次；變三倍時沒有人"
+  },
+  "slo": {
+   "answer": "併入送出訂單的目標",
+   "date": "2027-03-08",
+   "evidence": "practice-a/solution/slo.json"
+  },
+  "fallback": {
+   "answer": "付安中斷時先保留座位",
+   "date": ""
+  },
+  "timeouts": {
+   "answer": "和一般訂單一樣"
+  },
+  "runbook": {
+   "answer": ""
+  },
+  "load": {
+   "answer": "排在四月"
+  },
+  "restore": {
+   "answer": "每天有備份"
+  },
+  "onsale": {
+   "answer": "一張 40 人的團體單會一次鎖 40 個座位"
+  },
+  "rollout": {
+   "answer": "先開給 3 家主辦單位兩週，再開給全部"
+  },
+  "oncall": {
+   "answer": ""
+  },
+  "stop": {
+   "answer": ""
+  }
+ }
+}

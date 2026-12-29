@@ -1,0 +1,5 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": { "composite": true, "noEmit": false, "emitDeclarationOnly": true, "outDir": "../.out/shared", "lib": ["es2025"], "types": [] },
+  "include": ["."]
+}

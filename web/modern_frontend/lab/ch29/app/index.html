@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>排程板</title>
+    <style>
+      /* #root 是空的超過 5 秒，才把說明顯示出來。不靠 JavaScript，所以腳本沒下載到也有用。 */
+      #down { display: none; }
+      #root:empty + #down { display: block; padding: 40px 20px; visibility: hidden; animation: down 0s 5s forwards; }
+      @keyframes down { to { visibility: visible; } }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="down">
+      <h1>排程板打不開</h1>
+      <p>已經訂好的預約不受影響。請<a href="">重新載入</a>；還是不行的話，請打分機 1200 找行政。</p>
+    </div>
+    <script type="module" src="./src/main.tsx"></script>
+  </body>
+</html>

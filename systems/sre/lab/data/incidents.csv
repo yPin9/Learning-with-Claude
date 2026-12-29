@@ -1,0 +1,27 @@
+id,start,journey,trigger,severity,detected_by,detect_min,mitigate_min,lost_orders,title
+INC-01,2026-03-07 18:40,gate,expiry,SEV1,customer,6,38,0,閘口 API 的憑證到期，全部場館掃描失敗
+INC-02,2026-03-19 10:12,browse,code,SEV2,alert,9,31,140,活動頁快取鍵改版，命中率掉到零
+INC-03,2026-04-02 20:05,checkout,dependency,SEV2,alert,7,64,210,付安回應變慢，訂單服務的 worker 被占滿
+INC-04,2026-04-16 14:30,checkout,db,SEV2,alert,4,22,60,座位表加索引時鎖住寫入
+INC-05,2026-04-30 02:10,report,capacity,SEV3,alert,11,95,0,夜間報表把資料庫磁碟寫滿
+INC-06,2026-05-12 09:20,notify,expiry,SEV3,customer,140,175,0,簡訊預付額度用完，驗證碼寄不出去
+INC-07,2026-05-22 12:00,checkout,capacity,SEV1,customer,8,41,3900,開賣瞬間資料庫連線用盡
+INC-08,2026-06-03 16:45,browse,config,SEV2,employee,26,39,90,設定檔縮排錯誤，搜尋結果空白
+INC-09,2026-06-20 17:55,gate,code,SEV2,customer,10,47,0,離線名單沒有同步，現場改人工核對
+INC-10,2026-07-08 11:00,checkout,code,SEV2,employee,380,455,0,退款批次重跑，重複退款 412 筆
+INC-11,2026-07-23 21:30,browse,dependency,SEV3,alert,5,33,30,圖片快取供應商局部故障
+INC-12,2026-08-05 10:50,checkout,config,SEV2,customer,17,24,75,功能開關預設值相反，付款按鈕消失
+INC-13,2026-08-14 12:00,checkout,capacity,SEV1,alert,3,29,2600,候位室放行太快，訂單服務過載
+INC-14,2026-08-29 18:20,gate,dependency,SEV3,alert,2,4,0,場館網路中斷，離線驗票接手
+INC-15,2026-09-09 13:05,notify,config,SEV3,customer,210,260,0,網域紀錄整理時刪掉寄信驗證，票券信進垃圾郵件
+INC-16,2026-09-24 09:40,report,unknown,SEV2,employee,27360,27540,0,發現訂單資料庫的備份已經失敗 19 天
+INC-17,2026-10-06 03:25,checkout,code,SEV2,alert,13,88,45,升級相依套件後記憶體緩慢上升，深夜反覆重啟
+INC-18,2026-10-21 15:15,browse,dependency,SEV2,alert,3,52,180,雲端單一可用區故障，活動頁失去一半機器
+INC-19,2026-11-04 19:30,checkout,dependency,SEV1,alert,4,56,1150,付安中斷，沒有第二家金流可切
+INC-20,2026-11-26 14:10,browse,dependency,SEV2,alert,12,37,110,AI 客服供應商限流，等待拖垮活動頁
+INC-21,2026-12-11 17:20,checkout,config,SEV2,alert,6,19,130,付款逾時從 30 秒改成 3 秒，付款成功卻顯示失敗
+INC-22,2026-12-31 20:30,gate,capacity,SEV1,customer,9,34,0,跨年場同時入場，驗票變慢，隊伍排到馬路
+INC-23,2027-01-15 11:35,internal,code,SEV3,employee,48,90,0,指標加了訂單編號當標籤，監控系統記憶體用盡
+INC-24,2027-02-05 15:10,checkout,code,SEV2,alert,58,102,35,訂單服務新版有 6% 的請求出錯，沒有先小量放行
+INC-25,2027-02-19 12:01,checkout,capacity,SEV1,alert,8,47,6200,座位服務短暫變慢，重試讓開賣停擺
+INC-26,2027-02-23 20:15,browse,code,SEV3,customer,1730,1860,260,部分活動圖片回傳錯誤，持續 31 小時

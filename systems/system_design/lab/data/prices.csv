@@ -1,0 +1,17 @@
+item,unit,ntd,note
+db.16vcpu,台・月,210000,主或副本，16 vCPU／64 GB
+db.32vcpu,台・月,420000,32 vCPU／128 GB
+db.storage,GB・月,40,以主庫大小計，已含副本與 35 天備份
+app.server,台・月,45000,8 個工作程序
+cache.8gb,台・月,18000,代管快取，單節點
+queue,百萬則,16,代管佇列，收與送合計
+object.standard,GB・月,0.8,物件儲存標準層
+object.archive,GB・月,0.12,封存層，取回另計
+object.retrieve,GB,1.0,從封存層取回
+egress,GB,3,對外流量
+cross_zone,GB,1.5,跨可用區與 NAT 處理
+log.ingest,GB,18,日誌寫入
+log.keep,GB・月,3,可搜尋的日誌保存
+notice.email,則,0.01,
+notice.line,則,0.1,
+notice.sms,則,0.8,

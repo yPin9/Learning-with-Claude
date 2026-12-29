@@ -1,0 +1,10 @@
+/* 游標提示「可以拖」；文字說明在 #board-help，不能只靠游標。 */
+.board .block[data-adjust] { cursor: grab; user-select: none; }
+.board .ghost { grid-row: 1; z-index: 2; margin: 4px 1px; border: 2px dashed #111; border-radius: 4px; padding: 0 6px; overflow: hidden; white-space: nowrap; font-size: 13px; line-height: 32px; color: #111; background: #ffe08a; pointer-events: none; }
+#adjust { border: 1px solid var(--line); border-radius: 8px; max-width: 24em; }
+#adjust label { display: block; margin-bottom: 8px; }
+#adjust :is(input, select) { display: block; width: 100%; padding: 6px; font: inherit; }
+#adjust output { display: block; min-height: 1.6em; }
+#adjust [aria-disabled="true"] { opacity: 0.6; cursor: progress; }
+#clash { margin-top: 12px; padding: 8px 12px; background: #fff3cd; }
+#mine-message span { display: block; }

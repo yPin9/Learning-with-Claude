@@ -1,0 +1,14 @@
+{
+  "title": "看起來很完整的政策",
+  "approvers": {"技術長": "思妤"},
+  "review_on": "",
+  "window_days": 28,
+  "objectives": [
+    {"id": "checkout", "name": "送出訂單", "target": 0.995, "services": ["order", "seat", "payment"]}
+  ],
+  "levels": [
+    {"name": "注意", "used": "預算快用完時", "owner": "全體", "require": ["盡量避免非必要的變更"],
+     "do": "加強注意", "exit": "情況穩定後"}
+  ],
+  "never_block": []
+}

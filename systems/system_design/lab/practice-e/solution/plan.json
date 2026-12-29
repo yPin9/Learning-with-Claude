@@ -1,0 +1,15 @@
+{
+  "queue": "table",
+  "steps": [
+    {"date": "2027-03-09", "what": "拆開", "importers": 1, "senders": 1, "every_min": 0},
+    {"date": "2027-05-25", "what": "加工作者", "importers": 3, "senders": 3, "every_min": 0}
+  ],
+  "changes_wait": {"live": "2027-03-16", "wait_seconds": 10, "event_tx_seconds": 8},
+  "sender": {"lease_seconds": 60, "timeout_seconds": 30},
+  "kinds": {
+    "已收件": {"expire_minutes": 30, "if_unclear": "resend"},
+    "配送中": {"expire_minutes": 120, "if_unclear": "resend"},
+    "已送達": {"expire_minutes": 1440, "if_unclear": "ask"}
+  },
+  "not_covered": []
+}

@@ -1,0 +1,11 @@
+{
+  "max_changes": 4,
+  "max_machines": 10,
+  "seeds": [3, 14, 25],
+  "scenes": {
+    "順利":     {"bought": 0.97, "finish": 0.97, "map": 0.95},
+    "變慢":     {"bought": 0.55, "finish": 0.75, "back": 1.0},
+    "少一區":   {"bought": 0.85, "finish": 0.93, "back": 1.0},
+    "人潮三倍": {"bought": 0.42, "finish": 0.55}
+  }
+}

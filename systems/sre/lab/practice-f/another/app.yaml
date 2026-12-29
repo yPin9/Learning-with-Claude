@@ -1,0 +1,66 @@
+# 另一條路：不改程式的參數，靠部署檔的欄位；座位服務不自己下線，改由訂單服務多試幾份。
+apiVersion: v1
+kind: Service
+metadata: {name: order}
+spec: {selector: {app: order}, ports: [{port: 80, targetPort: 8080}]}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: seat}
+spec: {selector: {app: seat}, ports: [{port: 80, targetPort: 8080}]}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: order}
+spec: {minAvailable: 1, selector: {matchLabels: {app: order}}}       # 2 份、至少 1 份：排空仍然走得完
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: seat}
+spec: {minAvailable: 50%, selector: {matchLabels: {app: seat}}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: order}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: order}}
+  strategy: {rollingUpdate: {maxSurge: 100%, maxUnavailable: 0}}
+  template:
+    metadata: {labels: {app: order}}
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - {weight: 100, podAffinityTerm: {topologyKey: kubernetes.io/hostname, labelSelector: {matchLabels: {app: order}}}}
+      containers:
+      - name: order
+        image: kaiyan/svc:v1
+        imagePullPolicy: Never
+        args: ["--name", "order", "--boot", "6", "--work-ms", "20", "--down", "http://seat/", "--down-timeout", "0.4", "--down-retries", "2", "--workers", "32"]
+        lifecycle: {preStop: {sleep: {seconds: 5}}}
+        readinessProbe: {httpGet: {path: /readyz, port: 8080}, periodSeconds: 2, failureThreshold: 2}
+        resources: {requests: {cpu: 50m, memory: 48Mi}, limits: {memory: 128Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: seat}
+spec:
+  replicas: 4
+  selector: {matchLabels: {app: seat}}
+  strategy: {rollingUpdate: {maxSurge: 1, maxUnavailable: 0}}
+  template:
+    metadata: {labels: {app: seat}}
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - {weight: 100, podAffinityTerm: {topologyKey: kubernetes.io/hostname, labelSelector: {matchLabels: {app: seat}}}}
+      containers:
+      - name: seat
+        image: kaiyan/svc:v1
+        imagePullPolicy: Never
+        args: ["--name", "seat", "--boot", "6", "--work-ms", "30", "--workers", "32"]
+        lifecycle: {preStop: {sleep: {seconds: 5}}}
+        readinessProbe: {httpGet: {path: /readyz, port: 8080}, periodSeconds: 2, failureThreshold: 2}
+        resources: {requests: {cpu: 50m, memory: 48Mi}, limits: {memory: 128Mi}}
