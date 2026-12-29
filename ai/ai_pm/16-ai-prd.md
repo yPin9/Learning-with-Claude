@@ -528,7 +528,7 @@ uv run python scripts/trace.py chain --artifacts $W/ex1/artifacts | grep -E "FAI
   - **學到什麼**：正式路徑用 `output_config.format` 一次拿到合乎 schema 的 JSON，所以「輸出必須符合 schema」不必寫成模型規則；「Invalid outputs」說明為什麼退路表仍要有「輸出不合 schema」那一列
   - **前提知識**：JSON Schema
 - **[People + AI Guidebook](https://pair.withgoogle.com/guidebook/)** — Google PAIR（持續更新）
-  - **讀哪裡**：Errors + Graceful Failure、Feedback + Control 兩章（網站是前端路由，從首頁進入各章）
+  - **讀哪裡**：[Errors + Graceful Failures](https://pair.withgoogle.com/guidebook/chapters/errors-and-graceful-failures)、[Feedback + Controls](https://pair.withgoogle.com/guidebook/chapters/feedback-and-controls) 兩章
   - **學到什麼**：AI 出錯時介面怎麼接住、使用者怎麼收回控制權；對照第四節的失敗退路與「確認才成立」
   - **前提知識**：無
 - **[Guidelines for Human-AI Interaction](https://www.microsoft.com/en-us/research/publication/guidelines-for-human-ai-interaction/)** — Saleema Amershi 等，Microsoft Research，CHI 2019（2019）

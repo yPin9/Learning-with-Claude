@@ -467,7 +467,7 @@ A054 提到 Bob 是 5 次裡 1 次，如果真實機率接近 0.2，抽查一次
 ## 延伸閱讀
 
 - **[People + AI Guidebook](https://pair.withgoogle.com/guidebook/)** — Google PAIR（People + AI Research），設計指南（持續更新）
-  - **讀哪裡**：User Needs + Defining Success、Errors + Graceful Failure、Feedback + Control 三章（網站是前端路由，從首頁進入各章）。
+  - **讀哪裡**：[User Needs + Defining Success](https://pair.withgoogle.com/guidebook/chapters/user-needs-and-defining-success)、[Errors + Graceful Failures](https://pair.withgoogle.com/guidebook/chapters/errors-and-graceful-failures)、[Feedback + Controls](https://pair.withgoogle.com/guidebook/chapters/feedback-and-controls) 三章。
   - **學到什麼**：哪些需求適合用 AI、AI 出錯時介面怎麼接住；對應本章「出錯時使用者看到什麼」那一欄與第三節的後端重驗。
   - **前提知識**：無。
 - **[Building effective agents](https://www.anthropic.com/research/building-effective-agents)** — Erik S.、Barry Zhang，Anthropic（2024）
