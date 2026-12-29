@@ -4,7 +4,7 @@
   <br><br>
   <b>Project 200</b>
   <br>
-  <span>我跟 Claude 一起亂學東西的地方 — <a href="https://ypin9.github.io/Learning-with-Claude/">89 門繁體中文技術教材</a>，涵蓋系統、資安、編譯器、計算機架構與 AI。</span>
+  <span>我跟 Claude 一起亂學東西的地方 — <a href="https://ypin9.github.io/Learning-with-Claude/">93 門繁體中文技術教材</a>，涵蓋系統、資安、編譯器、計算機架構與 AI。</span>
   <br>
 </p>
 
@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/courses-89-2ea44f?style=flat-square" alt="89 courses">
+  <img src="https://img.shields.io/badge/courses-93-2ea44f?style=flat-square" alt="93 courses">
   <img src="https://img.shields.io/badge/領域-22-5b9dff?style=flat-square" alt="22 domains">
   <img src="https://img.shields.io/badge/lang-繁體中文-d73a49?style=flat-square" alt="繁體中文">
   <img src="https://img.shields.io/github/stars/yPin9/Learning-with-Claude?style=flat-square&color=e3b341" alt="stars">
@@ -34,18 +34,18 @@
 
 | 領域 | 課程數 | 重點 |
 | --- | :---: | --- |
-| [資訊安全](#security) | 30 | 逆向、pwn、fuzzing、web、kernel、行動、雲、韌體、藍隊 |
+| [資訊安全](#security) | 32 | 逆向、pwn、fuzzing、web、kernel、行動、雲、韌體、藍隊 |
 | [系統](#systems) | 11 | eBPF、開機、可觀測性、分散式、kernel、io_uring |
 | [AI](#ai) | 7 | 用 Claude 做東西：agent、MCP、RAG、驗證、PM、SDD |
 | [軟實力](#soft_skills) | 7 | 學習法、寫作、產業分析、西洋棋、圍棋、讀碼 |
 | [開發工具](#dev_tools) | 6 | git、開源、Docker、CI/CD、Neovim、讀碼心法 |
 | [程式語言](#programming) | 6 | C 深潛、現代 C++、Rust、SAT/SMT、演算法 |
-| [編譯器](#compilers) | 4 | 前端、LLVM 後端、連結、SSA 最佳化 |
+| [編譯器](#compilers) | 5 | 前端、LLVM 後端、連結、SSA、最佳化 JIT |
 | [計算機架構](#architecture) | 3 | RISC-V、ARM、自己寫 CPU |
 | [AI 被動收入](#passive_income_with_ai) | 2 | Threads / SEO 蝦皮分潤（實際在用） |
 | [演算法](#algorithms) | 1 | LeetCode pattern，用 C++ |
 | [數學](#math) | 1 | 圖論＋離散，證明與實作並行 |
-| [平行運算](#parallel) | 1 | SIMD 到 CUDA，手刻 GEMM / FlashAttention |
+| [平行運算](#parallel) | 2 | 多執行緒到 lock-free；SIMD 到 CUDA |
 | [資料庫](#databases) | 1 | 用 Rust 從零寫關聯式資料庫 |
 | [辯論](#debate) | 1 | 華語辯論完整備賽 |
 | [自動化](#automation) | 1 | n8n workflow 自動化 |
@@ -124,6 +124,10 @@
   - 先看 CPU 的 SIMD 和 OpenMP，再進 GPU 架構和 CUDA
   - 優化是重點：coalescing、bank conflict、reduction，往下看到 PTX/SASS
   - 最後手刻 GEMM 和 mini FlashAttention，用 Colab T4 跑
+- [multithreading](./parallel/multithreading/README.md)
+  - 從第一個 pthread 開始，45 章 + 6 練習，C/pthreads 打底，再用 C++20
+  - 除錯驗證（TSan、gdb、model checking）、memory model、用 futex 自己寫 mutex、lock-free 與記憶體回收，也談效能、race 漏洞和面試題
+  - 最後寫一個 work-stealing 任務排程器
 
 ### compilers/
 
@@ -142,6 +146,10 @@
   - SSA 理論：dominator tree、SCCP、GVN、SCEV
   - 在 LLVM 上寫 pass，包含過程間分析
   - 最後寫一個小 optimizer，用 CSmith 驗證
+- [advanced_optimization](./compilers/advanced_optimization/README.md)
+  - 沒碰過編譯器最佳化也能讀，43 章 + 5 練習，用 LLVM 23 與 Node 26
+  - 向量化、polyhedral、PGO/BOLT、e-graph、JIT 投機最佳化、miscompile 與 JIT 漏洞、MLIR
+  - 最後替小語言寫一個最佳化 JIT，用差分 fuzzing 驗證
 
 ### dev_tools/
 
@@ -248,6 +256,10 @@
   - 比 owasp 深，重點是把小漏洞串成完整攻擊鏈
   - SSRF、反序列化、request smuggling、OAuth/SAML、prototype pollution、SSTI
   - 在 PortSwigger 和 Docker 靶場練，最後寫一份完整報告
+- [confusion_attacks](./security/confusion_attacks/README.md)
+  - 語意混淆／解析差異（parser differential）這一類漏洞：同一份輸入被兩個元件理解成不同東西
+  - Best-Fit 編碼、Apache 欄位混淆、路徑/URL 差異、XML/SAML/JSON、mutation XSS、protocol handler；防禦與偵測取向
+  - 41 章 + 6 練習，差分測試貫穿全課，最後做一個放進 CI 的 Confusion 差分引擎
 - [malware_analysis](./security/malware_analysis/README.md)
   - PE/ELF 開始，學會對付反分析手法
   - 注入、C2、勒索軟體、Linux rootkit、.NET 和 Cobalt Strike beacon
@@ -324,6 +336,10 @@
   - SBOM 是什麼、為什麼需要（Log4Shell、SolarWinds）
   - SPDX、CycloneDX、syft、grype、VEX，再到 sigstore 和 SLSA
   - 最後做一條端到端的供應鏈 pipeline
+- [windows_kernel_exploitation](./security/windows_kernel_exploitation/README.md)
+  - Windows 核心漏洞研究與防禦，Linux 的 kernel_pwn 搬到 ring 0，44 章 + 6 練習 + final
+  - NT 架構、pool/Segment Heap、漏洞類型、現代緩解（HVCI/kCFG/kCET）、攻擊面分析、patch-diff 與 CVE 根因、偵測防禦
+  - 取向是理解機制與防禦，逐步武器化導讀指向公開研究；最後端到端分析一個公開核心 CVE
 
 ### soft_skills/
 

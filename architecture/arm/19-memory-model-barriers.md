@@ -128,7 +128,7 @@ ldar v, ready;
 if (v == 1) print(data);
 ```
 
-LDAR / STLR 比 DMB ISH 高效率，因為**不阻塞無關的 memory ops**，只在自己的位置設順序點。x86 從 ARMv8 引入 LDAR/STLR 後，C++ atomic 在 ARM 性能大幅提升。
+LDAR / STLR 比 DMB ISH 高效率，因為**不阻塞無關的 memory ops**，只在自己的位置設順序點。ARMv8 引入 LDAR/STLR 之後，編譯器可以把 C++ 的 acquire load／release store 直接對應到這兩個指令，不必再像 ARMv7 那樣額外插入 DMB。
 
 ## ARMv8 的記憶體模型（半正式版）
 
@@ -184,7 +184,7 @@ ARM 編成：
    cbnz  w1, 1b
 ```
 
-順序最強，但每次執行 RMW 都帶 acq/rel 開銷。**memory_order_relaxed 在 ARM 比 x86 省更多**，因為 x86 預設就是 sequential consistent。
+順序最強，但每次執行 RMW 都帶 acq/rel 開銷。**memory_order_relaxed 在 ARM 比 x86 省更多**，因為 x86 是 TSO：一般的 load／store 本來就有 acquire／release 的效果，RMW 又一律帶 `LOCK`（完整屏障），降成 relaxed 省不到硬體成本。注意 TSO **不是** sequential consistency，x86 仍允許「先 store、後 load 不同位址」被重排，實驗見 [多執行緒課 Ch 25](../../parallel/multithreading/25-store-buffer-reordering.md)。
 
 ## ARMv8.1-A LSE：減少 LL/SC 重試
 

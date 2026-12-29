@@ -108,7 +108,7 @@ LLVM 有兩個 inliner：
 
 ```bash
 # 觀察 inliner 的決策
-clang -O2 -Rpass=inline -Rpass-missed=inline /tmp/inline_test.c -o /dev/null
+clang -O2 -Rpass=inline -Rpass-missed=inline -c /tmp/inline_test.c -o /dev/null
 
 # 禁用內聯
 clang -O2 -fno-inline /tmp/test.c -o test

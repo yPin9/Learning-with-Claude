@@ -135,7 +135,7 @@ opt -passes="print<post-dom-tree>" /tmp/test.ll -o /dev/null 2>&1
 - ADCE：`llvm/lib/Transforms/Scalar/ADCE.cpp`（包括 unreachable block 消除）
 
 ```bash
-clang -O0 -S -emit-llvm /tmp/dead_test.c -o /tmp/dead.ll
+clang -O0 -Xclang -disable-O0-optnone -S -emit-llvm /tmp/dead_test.c -o /tmp/dead.ll
 opt -S -passes="mem2reg,dce" /tmp/dead.ll -o /tmp/dce_out.ll
 opt -S -passes="mem2reg,adce" /tmp/dead.ll -o /tmp/adce_out.ll
 diff /tmp/dce_out.ll /tmp/adce_out.ll  # 看 ADCE 多刪了什麼

@@ -102,7 +102,7 @@ LLVM 的 LICM 會同時做 hoisting 和 sinking：
 
 ```bash
 # 完整的 LICM 前置條件
-opt -passes="loop-simplify,lcssa,licm" input.ll -o output.ll
+opt -passes="loop-simplify,lcssa,loop-mssa(licm)" input.ll -o output.ll
 
 # 或者用 O2 的 pipeline
 opt -O2 input.ll -o output.ll
@@ -132,8 +132,8 @@ void f(int m) {
 }
 EOF
 
-clang -O0 -S -emit-llvm /tmp/licm_test.c -o /tmp/licm_in.ll
-opt -S -passes="mem2reg,loop-simplify,lcssa,licm" /tmp/licm_in.ll -o /tmp/licm_out.ll
+clang -O0 -Xclang -disable-O0-optnone -S -emit-llvm /tmp/licm_test.c -o /tmp/licm_in.ll
+opt -S -passes="mem2reg,loop-simplify,lcssa,loop-mssa(licm)" /tmp/licm_in.ll -o /tmp/licm_out.ll
 diff /tmp/licm_in.ll /tmp/licm_out.ll
 # m*3 應該被提到迴圈外
 ```

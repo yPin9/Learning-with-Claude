@@ -176,7 +176,7 @@ int f(int a, int b, int c) {
 }
 EOF
 
-clang -O0 -S -emit-llvm /tmp/ssa_construct.c -o /tmp/before.ll
+clang -O0 -Xclang -disable-O0-optnone -S -emit-llvm /tmp/ssa_construct.c -o /tmp/before.ll
 opt -S -passes=mem2reg /tmp/before.ll -o /tmp/after.ll
 
 echo "=== Before ===" && cat /tmp/before.ll

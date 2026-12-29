@@ -252,7 +252,7 @@ int f(int cond, int x) {
 }
 EOF
 
-clang -O0 -S -emit-llvm /tmp/dom_example.c -o /tmp/dom_example.ll
+clang -O0 -Xclang -disable-O0-optnone -S -emit-llvm /tmp/dom_example.c -o /tmp/dom_example.ll
 opt -passes="print<domtree>" /tmp/dom_example.ll -o /dev/null 2>&1
 ```
 

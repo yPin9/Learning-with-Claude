@@ -99,7 +99,7 @@ estimate_cost(scalar_loop) vs estimate_cost(vector_loop(VF))
 ```bash
 # 診斷向量化決策
 clang -O2 -Rpass=loop-vectorize -Rpass-missed=loop-vectorize \
-      -Rpass-analysis=loop-vectorize /tmp/vec_test.c -o /dev/null
+      -Rpass-analysis=loop-vectorize -c /tmp/vec_test.c -o /dev/null
 ```
 
 輸出說明了哪些迴圈被向量化，哪些沒有以及為什麼：

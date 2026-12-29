@@ -183,7 +183,7 @@ int f(int n, int m) {
 }
 EOF
 
-clang -O0 -S -emit-llvm /tmp/nested_loop.c -o /tmp/nested_loop.ll
+clang -O0 -Xclang -disable-O0-optnone -S -emit-llvm /tmp/nested_loop.c -o /tmp/nested_loop.ll
 opt -passes="print<loops>" /tmp/nested_loop.ll -o /dev/null 2>&1
 ```
 

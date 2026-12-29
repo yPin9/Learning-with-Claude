@@ -19,7 +19,7 @@ int sum_escape(int *a, int n) {
 }
 EOF
 
-clang -O0 -S -emit-llvm /tmp/task1.c -o /tmp/t1_base.ll
+clang -O0 -Xclang -disable-O0-optnone -S -emit-llvm /tmp/task1.c -o /tmp/t1_base.ll
 opt -S -passes="mem2reg,loop-simplify" /tmp/t1_base.ll -o /tmp/t1_simplified.ll
 opt -S -passes="mem2reg,loop-simplify,lcssa" /tmp/t1_base.ll -o /tmp/t1_lcssa.ll
 
@@ -41,8 +41,8 @@ void scale(float *a, int n, float base, float factor) {
 }
 EOF
 
-clang -O0 -S -emit-llvm /tmp/task2.c -o /tmp/t2_base.ll
-opt -S -passes="mem2reg,loop-simplify,lcssa,licm" /tmp/t2_base.ll -o /tmp/t2_licm.ll
+clang -O0 -Xclang -disable-O0-optnone -S -emit-llvm /tmp/task2.c -o /tmp/t2_base.ll
+opt -S -passes="mem2reg,loop-simplify,lcssa,loop-mssa(licm)" /tmp/t2_base.ll -o /tmp/t2_licm.ll
 
 diff /tmp/t2_base.ll /tmp/t2_licm.ll
 ```
@@ -72,7 +72,7 @@ int var_sum(int n) {
 }
 EOF
 
-clang -O0 -S -emit-llvm /tmp/task3.c -o /tmp/t3_base.ll
+clang -O0 -Xclang -disable-O0-optnone -S -emit-llvm /tmp/task3.c -o /tmp/t3_base.ll
 opt -passes="mem2reg,print<scalar-evolution>" /tmp/t3_base.ll -o /dev/null 2>&1 | \
     grep -A5 "Printing analysis"
 ```
@@ -100,7 +100,7 @@ int large_loop(int n) {
 }
 EOF
 
-clang -O0 -S -emit-llvm /tmp/task4.c -o /tmp/t4_base.ll
+clang -O0 -Xclang -disable-O0-optnone -S -emit-llvm /tmp/task4.c -o /tmp/t4_base.ll
 opt -S -passes="mem2reg,loop-simplify,lcssa,indvars,loop-unroll" \
     /tmp/t4_base.ll -o /tmp/t4_unrolled.ll
 
@@ -136,7 +136,7 @@ clang -O2 \
     -Rpass=loop-vectorize \
     -Rpass-missed=loop-vectorize \
     -Rpass-analysis=loop-vectorize \
-    /tmp/task5.c -o /dev/null 2>&1
+    -c /tmp/task5.c -o /dev/null 2>&1
 
 # 也可以在 IR 層觀察
 clang -O1 -S -emit-llvm /tmp/task5.c -o /tmp/t5_O1.ll
@@ -163,12 +163,12 @@ float dot_product(float *a, float *b, int n) {
 EOF
 
 # 逐步觀察每個 pass 的效果
-clang -O0 -S -emit-llvm /tmp/task_all.c -o /tmp/all_O0.ll
+clang -O0 -Xclang -disable-O0-optnone -S -emit-llvm /tmp/task_all.c -o /tmp/all_O0.ll
 
 for passes in \
     "mem2reg" \
     "mem2reg,loop-simplify,lcssa" \
-    "mem2reg,loop-simplify,lcssa,licm" \
+    "mem2reg,loop-simplify,lcssa,loop-mssa(licm)" \
     "mem2reg,loop-simplify,lcssa,indvars,loop-unroll" \
     "mem2reg,loop-simplify,lcssa,indvars,loop-vectorize"
 do
