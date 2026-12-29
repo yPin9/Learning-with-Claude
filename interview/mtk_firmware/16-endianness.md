@@ -216,7 +216,7 @@ uint32_t swap32(uint32_t x) {
 
 ### 文章
 
-- **[On Holy Wars and a Plea for Peace](https://web.archive.org/web/20060109132311/http://www.networksorcery.com/enp/data/danny.htm)** — Danny Cohen（endian 一詞的起源論文）
+- **[On Holy Wars and a Plea for Peace](https://www.rfc-editor.org/ien/ien137.txt)** — Danny Cohen（endian 一詞的起源論文）
   - **這篇說什麼**：「endian」這個詞的由來（出自《格列佛遊記》大小端之爭）與 byte order 的討論。
   - **為什麼值得讀**:endian 概念的原始出處，有趣且經典。
 

@@ -372,7 +372,7 @@ AllReduce 時間 ≈ 2 * 10 GB / (400 GB/s / 2)  （雙向 400 GB/s → 每方�
 
 1. **NCCL 官方文件** — [docs.nvidia.com/deeplearning/nccl](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/index.html)：完整 API 說明，包含所有 collective 操作和 group 操作
 2. **Ring AllReduce 詳解** — Baidu Research 部落格「Bringing HPC Techniques to Deep Learning」（2017）：Ring AllReduce 被引入 DL 訓練的原始文章，有清晰的圖解
-3. **NVIDIA Multi-GPU Programming Guide** — [developer.nvidia.com](https://developer.nvidia.com/blog/cuda-pro-tip-expose-cuda-multi-gpu-multi-process-parallelism)：P2P、UVA、NCCL 的整合使用指南
+3. **CUDA Programming Guide: Programming Systems with Multiple GPUs** — [docs.nvidia.com](https://docs.nvidia.com/cuda/cuda-programming-guide/03-advanced/multi-gpu-systems.html)：多裝置管理、P2P 傳輸與統一定址，並說明何時該改用 NCCL 這類通訊函式庫
 4. **Megatron-LM 論文**（Shoeybi et al., 2019）：Tensor 並行的原始描述，解釋 AllReduce/AllGather 在 transformer 矩陣乘中的位置
 5. **NCCL GitHub** — [github.com/NVIDIA/nccl](https://github.com/NVIDIA/nccl)：原始碼和 test/ 下的範例，`nccl/test/allReduce_perf.cu` 是最好的參考實作
 

@@ -493,13 +493,13 @@ if ptr2:
 
 ### 部落格
 
-- **[Connor McGarr — Windows Process Injection Revisited](https://connormcgarr.github.io/process-injection/)**
-  - **讀哪裡**：涉及 ACG/CIG 約束下的注入技法分析段落
-  - **和本章關聯**：從現代緩解的視角重新審視注入技法，補充本章的攻擊面分析
+- **[Connor McGarr — Browser Exploitation on Windows: CVE-2019-0567 (Part 3)](https://connormcgarr.github.io/type-confusion-part-3/)**
+  - **讀哪裡**：說明 ACG、CIG 與 out-of-process JIT 的段落
+  - **和本章關聯**：用一個真實的 Edge 案例說明 ACG/CIG 實際限制了什麼，補充本章的攻擊面分析
   - **前提知識**：熟悉 Windows process 記憶體管理基礎（Ch 9）
 
-- **[Azy Sawyer — Out-of-Process JIT in Edge (2017)](https://blogs.windows.com/msedgedev/2017/03/07/improved-javascript-performance-responsiveness-compatibility/)**
-  - **讀哪裡**：技術說明段落（JavaScript JIT 效能改進部分），看 OOP-JIT 的架構細節
+- **[Matt Miller — Mitigating arbitrary native code execution in Microsoft Edge (2017)](https://blogs.windows.com/msedgedev/2017/02/23/mitigating-arbitrary-native-code-execution/)**
+  - **讀哪裡**：CIG、ACG 與 JIT 移到獨立 process 的說明段落
   - **和本章關聯**：OOP-JIT 的工程視角，補充本章的安全分析
 
 ACG 和 CIG 把「注入程式碼讓它執行」這條路封死之後，攻擊者唯一剩下的高通道是改資料而不改程式流——也就是整個 data-only 攻擊家族，它更難偵測、更難防禦，而且圖靈完備。

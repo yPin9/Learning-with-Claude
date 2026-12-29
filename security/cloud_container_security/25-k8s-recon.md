@@ -559,7 +559,7 @@ kube-hunter 判定 10250 有 anonymous RCE，但實際上那個端點的 `/exec`
 - [Kubernetes Security Best Practices — CIS Benchmark](https://www.cisecurity.org/benchmark/kubernetes)：涵蓋 api-server、kubelet、etcd 的所有設定項目，是本章防禦建議的上游來源。
 - [kube-hunter GitHub](https://github.com/aquasecurity/kube-hunter)：原始碼裡列出了所有偵測的 Hunter 模組，比執行結果更能理解每個掃描項目的原理。
 - [kubernetes-goat](https://github.com/madhuakula/kubernetes-goat)：刻意設計的有漏洞 K8s 環境，包含 SSRF-to-IMDS、kubelet-exposed、etcd-exposed 等場景，本章所有「未實測」段落都能在這裡驗證。
-- [Aqua Security — attacker's view of kubernetes](https://www.aquasec.com/cloud-native-academy/kubernetes-101/kubernetes-attack-surface/)：整理外部攻擊面的視角，和本章外部偵察一節相互對照。
+- [Kubernetes API Server Bypass Risks](https://kubernetes.io/docs/concepts/security/api-server-bypass-risks/)：官方整理能繞過 API server 的入口（kubelet API、etcd 等），和本章外部偵察一節相互對照。
 
 ---
 

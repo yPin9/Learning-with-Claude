@@ -233,8 +233,8 @@ C 的 header 沒有自己的編譯命令（`.h` 不是編譯單元，是被 `#in
 
 ### 針對 kernel 的實務
 
-- **[Linux kernel — clangd 使用文件](https://docs.kernel.org/dev-tools/clangd.html)**
-  - **讀哪裡**：kernel 官方教你怎麼對 kernel 用 clangd（`gen_compile_commands.py`、`.clangd` 設定）。親眼看多 config 樹的實務配置與局限。
+- **[Linux kernel — `gen_compile_commands.py`](https://github.com/torvalds/linux/blob/master/scripts/clang-tools/gen_compile_commands.py)**
+  - **讀哪裡**：檔頭說明與參數。`make compile_commands.json` 背後就是這支腳本：它掃 build 產生的 `.cmd` 檔，所以 clangd 看到的只有你實際 build 過的那份 config。
   - **前提**：懂 kernel 的 `.config` 與 build。
 
 ### 橫向連結

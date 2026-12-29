@@ -398,7 +398,7 @@ OPENAI_API_KEY | 全組織 | 單一 project | 可縮小
   讀這篇的目的：看一個具體的 Spec Kit 端到端復現，了解 agent 實際上在做什麼（對應本章的攻擊面圖）。與本章的關聯：理解 agent 自動化的具體步驟，幫助你識別哪些步驟是潛在的攻擊點。
 
 - **Simon Willison — "LLM Security" 相關文章（simonwillison.net）**
-  https://simonwillison.net/tags/llmsecurity/
+  https://simonwillison.net/tags/prompt-injection/
   讀這篇的目的：閱讀 Willison 關於 prompt injection 和 LLM 安全的一手資料，特別是他對 indirect prompt injection 的早期分析（2023）和後續更新（查證日期 2026-06-30）。與本章的關聯：lethal trifecta 的原始出處，以及他對 AI agent 安全問題持續最深入的觀察。
 
 ---

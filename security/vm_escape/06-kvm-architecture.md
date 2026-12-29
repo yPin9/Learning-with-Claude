@@ -473,7 +473,7 @@ make && ./kvm-hello-world  # 如果環境有 /dev/kvm
 - **kvm-hello-world**：https://github.com/dpw/kvm-hello-world — 最精簡的完整 KVM hypervisor，約 300 行 C，適合對照本章讀
 - **kvmtool**：https://github.com/kvikindra/kvmtool — 比 QEMU 簡單得多的教學用 VMM，程式碼量可讀
 - **深入 Linux KVM 架構**：《Professional Linux Kernel Architecture》第 18 章，或 LWN 的 KVM 系列文章
-- **QEMU 的 memory_region**：https://qemu.readthedocs.io/en/latest/devel/memory.html — QEMU 怎麼在 KVM 的 slot 之上建自己的 MemoryRegion 層
+- **QEMU 的 memory_region**：https://www.qemu.org/docs/master/devel/memory.html — QEMU 怎麼在 KVM 的 slot 之上建自己的 MemoryRegion 層
 - **James Bottomley 的 KVM 介紹**：https://www.linux-kvm.org/images/e/e4/Kvmforum08_boc.pdf — 偏舊但把底層講得清楚
 
 ---

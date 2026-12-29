@@ -440,7 +440,7 @@ kmalloc-64           18432  18432     64   64    1 : tunables ...
 
 ### 論文 / 原始設計文件
 
-- **[The Slab Allocator: An Object-Caching Kernel Memory Allocator](https://www.usenix.org/legacy/publications/library/proceedings/bos94/full_papers/bonwick.pdf)** — Jeff Bonwick，USENIX Summer 1994 Technical Conference
+- **[The Slab Allocator: An Object-Caching Kernel Memory Allocator](https://people.eecs.berkeley.edu/~kubitron/courses/cs194-24-S13/hand-outs/bonwick_slab.pdf)** — Jeff Bonwick，USENIX Summer 1994 Technical Conference
   - **核心貢獻**：SLAB 概念的原始論文（Solaris），奠定了「object caching」這個設計思路——SLUB 是這個思路在 Linux 上的後繼實作，理解原始動機有助於理解 SLUB 為什麼長這樣
   - **讀哪裡**：前半段關於 "object caching" 與 cache 設計動機的部分；具體資料結構章節可以跳過，因為 SLUB 的實作已經和原始 SLAB 差異很大
   - **和本章的關聯**：解釋「為什麼要有固定大小的 cache」這個最根本的設計哲學

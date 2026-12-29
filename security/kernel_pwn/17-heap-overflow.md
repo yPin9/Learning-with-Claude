@@ -168,7 +168,7 @@ stack overflow 題在現代 kernelCTF 幾乎絕跡——真實 kernel 的 syscal
 
 ## 延伸閱讀
 
-- **[pawnyable — Linux Kernel: Heap Overflow（Holstein v2/v3）](https://pawnyable.cafe/linux-kernel/LK01-3/)**
+- **[pawnyable — Linux Kernel: Heap Overflow（Holstein v2）](https://pawnyable.cafe/linux-kernel/LK01/heap_overflow.html)**
   - **這篇說什麼**：用和本章同構的靶，示範 heap overflow 蓋 `tty_struct`、做原語升級，附完整 module 與 exploit。
   - **讀哪裡**：整篇；「heap overflow」與「tty_struct」兩段對應本章與 Ch 19/21。
   - **為什麼值得讀**：把「排場 → 蓋 victim → 升級」落到可跑的 code，是本章最直接的實作搭檔。

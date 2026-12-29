@@ -196,7 +196,7 @@ watchpoint 和 breakpoint 共用條件與 commands 機制（Ch 12）：
 
 ### 部落格 / 文章
 
-- **[Hardware Breakpoints / Watchpoints under the hood](https://ld-debug.blogspot.com/)** 類 debug register 解析文，或 **[Intel SDM Vol.3 Ch.17 Debug Registers]**
+- **[Hardware Breakpoint (or watchpoint) usage in Linux Kernel](https://www.kernel.org/doc/ols/2009/ols2009-pages-149-158.pdf)** — Prasad Krishnan，OLS 2009，或 **[Intel SDM Vol.3 Ch.17 Debug Registers]**
   - **讀哪裡**：DR0-DR7 的角色（DR7 control、DR6 status）。
   - **和本章的關聯**：硬體 watchpoint 底層怎麼用 debug register；Ch 39 會實作。
 

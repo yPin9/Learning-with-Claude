@@ -360,7 +360,7 @@ allocator（kernel 的 SLUB、或 user space 的 heap）在配置一塊記憶體
 
 ### 官方文件 / Spec
 
-- **[Pointer authentication in AArch64 Linux](https://docs.kernel.org/arm64/pointer-authentication.html)**
+- **[Pointer authentication in AArch64 Linux](https://docs.kernel.org/arch/arm64/pointer-authentication.html)**
   - **讀哪裡**：整篇不長，重點看「Basic support」與「Key management」兩節
   - **能學到什麼**：kernel 如何管理 PAC 金鑰、哪些指標被簽章、`CONFIG_ARM64_PTR_AUTH_KERNEL` 的實際涵蓋範圍
   - **前提知識**：本章「PAC」一節的機制說明

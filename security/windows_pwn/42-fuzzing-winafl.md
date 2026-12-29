@@ -534,7 +534,7 @@ Fuzzer 找到 crash input 後，要搞清楚「哪一行程式碼發生了什麼
 
 ### 工具文件
 
-- **[DynamoRIO 官方文件](https://dynamorio.org/docs/)**
+- **[DynamoRIO 官方文件](https://dynamorio.org/index.html)**
   - **讀哪裡**："DynamoRIO Extensions" → "drcov"（coverage tool）；"Usage: Running"（基本使用）
   - **學什麼**：WinAFL 底層的插樁框架；`drcov` 能獨立使用做 coverage 分析（和 lighthouse 搭配）
   - **前提知識**：本章 DynamoRIO 模式的說明即可

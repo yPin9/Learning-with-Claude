@@ -345,7 +345,7 @@ Java.perform(function () {
   - **讀哪裡**：Java hooking 範例段，特別是改返回值/繞校驗的實例
   - **學什麼**：一線滲透最常用的 Java hook 模式（繞 root 檢查、繞登入）
   - **關聯**：本章基本功的實戰應用清單，接 Ch 17 的 pinning bypass
-- **[OWASP MASTG — Android Runtime Instrumentation with Frida](https://mas.owasp.org/MASTG/techniques/android/MASTG-TECH-0035/)**
+- **[OWASP MASTG — Method Hooking](https://mas.owasp.org/MASTG/techniques/android/MASTG-TECH-0043/)**
   - **讀哪裡**：用 Frida 做 method hooking 的系統化步驟
   - **學什麼**：把 hook 放進標準測試流程的方法論視角
   - **關聯**：本章的技巧在正式安全測試中的定位，呼應 Ch 11 的方法論

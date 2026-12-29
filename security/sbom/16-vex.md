@@ -313,7 +313,7 @@ grype sbom:sbom.spdx.json --vex merged.vex.json
 ## 延伸閱讀
 
 - **[OpenVEX Spec](https://github.com/openvex/spec/blob/main/OPENVEX-SPEC.md)** — 規範本文，status/justification 的完整字串值定義在這裡；寫 VEX 前必讀，別靠記憶背 justification 值
-- **[CISA VEX Use Cases](https://www.cisa.gov/resources-tools/resources/vex-use-cases-and-sharing-guidance)** — CISA 官方的 VEX 使用場景文件，解釋各種廠商/消費者的 VEX 交換情境，以及 VEX 和 SBOM 如何配合
+- **[CISA VEX Use Cases](https://www.cisa.gov/sites/default/files/publications/VEX_Use_Cases_Aprill2022.pdf)** — CISA 官方的 VEX 使用場景文件，解釋各種廠商/消費者的 VEX 交換情境，以及 VEX 和 SBOM 如何配合
 - **[vexctl](https://github.com/openvex/vexctl)** — OpenVEX 的官方 CLI（今天用的版本 v0.4.4）；支援 create/merge/filter，也有 attest（把 VEX 簽進 cosign attestation）的子命令
 - **[Chainguard: Getting Started with OpenVEX](https://edu.chainguard.dev/open-source/sbom/getting-started-openvex-vexctl/)** — Chainguard Academy 的 OpenVEX 入門，有很多具體的 vexctl 使用範例
 

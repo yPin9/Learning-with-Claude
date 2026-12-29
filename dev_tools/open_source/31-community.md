@@ -187,7 +187,7 @@ burnout 的成因與症狀：
   - **讀哪裡**:CoC 條文 + 採用指南 + 執法建議。
   - **和本章的關聯**:最廣用的 CoC，直接採用。
 
-- **[維護者 burnout / 永續 的反思文](https://words.filippo.io/run-or-not/)** 類（Filippo Valsorda、其他知名維護者）
+- **[Professional maintainers: a wake-up call](https://words.filippo.io/professional-maintainers/)** — Filippo Valsorda
   - **這些說什麼**:維護的真實負擔、永續、無償付出的矛盾、設界限。
   - **為什麼值得讀**:來自真實維護者的坦誠，理解 burnout 與永續。
 

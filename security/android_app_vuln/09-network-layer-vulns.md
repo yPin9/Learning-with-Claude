@@ -238,7 +238,7 @@ adb root && adb remount
   - **讀哪裡**：trust anchors、`debug-overrides`、`cleartextTrafficPermitted`、`pin-set` 每個元素的語意與生效條件
   - **學什麼**：機制一~二每個設定的權威定義與版本行為——本章設定判斷的一手依據
   - **關聯**：練習 1 的判斷標準出處
-- **[OWASP MASTG — Testing Network Communication](https://mas.owasp.org/MASTG/tests/android/MASVS-NETWORK/)**
+- **[OWASP MASTG — Testing Network Communication](https://mas.owasp.org/MASTG/0x05g-Testing-Network-Communication/)**
   - **讀哪裡**：cleartext、憑證驗證、pinning 的測試流程與 mitmproxy 設定
   - **學什麼**：把網路層評估變成系統化清單，怎麼寫進報告
   - **關聯**：機制四抓包方法論與 final 報告的依據

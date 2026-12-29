@@ -520,7 +520,7 @@ Debug 場合可以強制：
   - **學什麼**：從 exploit 研究者視角看如何克服 LFH 隨機化，在 Segment Heap 環境下的 grooming 技法；直接對接 Ch 28
   - **前提知識**：Ch 15（LFH）+ 本章
 
-- **[Connor McGarr — "Heap Exploitation on Windows"](https://connormcgarr.github.io/heap-overflow-series-part-1/)** — Connor McGarr
+- **[Connor McGarr — "Heap Exploitation on Windows"](https://connormcgarr.github.io/swimming-in-the-kernel-pool-part-1/)** — Connor McGarr
   - **讀哪裡**：Heap overflow series（多篇），Segment Heap 相關部分
   - **學什麼**：Win 10/11 現代 heap 環境下的 exploitation 技法，VS allocator 的 overflow primitive
   - **前提知識**：Ch 14 + Ch 15 + 本章

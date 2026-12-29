@@ -552,7 +552,7 @@ IMDSv1 的一步查詢已被 IMDSv2 的兩步查詢取代（先 PUT 取 session 
 1. **AWS EKS IRSA 官方文件**：[IAM roles for service accounts](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html) — 了解 IRSA 的 OIDC federation 機制，攻擊者視角必讀。
 2. **Kubernetes Node Authorization**：[Node Authorizer](https://kubernetes.io/docs/reference/access-authn-authz/node/) — Node Authorizer 的白名單規則，解釋為什麼 kubelet cert 不等於 cluster-admin。
 3. **BoundServiceAccountToken 設計**：[Kubernetes KEP-1205](https://github.com/kubernetes/enhancements/tree/master/keps/sig-auth/1205-bound-service-account-tokens) — projected token 的 audience 和過期設計。
-4. **Bishop Fox: Attacking EKS**：[Hacking the Cloud: EKS](https://bishopfox.com/blog/kubernetes-and-eks-attack-surface) — 實戰 EKS 攻擊面，包含 IRSA 和 Instance Profile 利用。
+4. **Christophe Tafani-Dereeper: EKS 節點 instance role**：[Privilege Escalation in AWS EKS by compromising the instance role of worker nodes](https://blog.christophetd.fr/privilege-escalation-in-aws-elastic-kubernetes-service-eks-by-compromising-the-instance-role-of-worker-nodes/) — worker node 的 instance role 為什麼會變成提權途徑，以及怎麼防。
 5. **MITRE ATT&CK for Containers**：[T1552.007 Container API](https://attack.mitre.org/techniques/T1552/007/) — SA token 收割在 ATT&CK 框架中的分類與對應偵測建議。
 
 ---

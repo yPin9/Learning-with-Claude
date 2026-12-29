@@ -566,7 +566,7 @@ printf("Suggested: blockSize=%d, minGridSize=%d\n", blockSize, minGridSize);
 ## 延伸閱讀
 
 1. **CUDA C++ Programming Guide — Ch 2: Programming Model**
-   - 讀哪裡：[docs.nvidia.com/cuda/cuda-c-programming-guide/](https://docs.nvidia.com/cuda/cuda-c-programming-guide/#programming-model) → "Programming Model" 一節
+   - 讀哪裡：[docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/#programming-model) → "Programming Model" 一節
    - 學什麼：這章是官方對 thread hierarchy（thread, block, grid, warp）和 memory hierarchy 的權威定義；本章的所有術語都來自這裡。
    - 前提：知道 C 基礎即可。
 
@@ -581,7 +581,7 @@ printf("Suggested: blockSize=%d, minGridSize=%d\n", blockSize, minGridSize);
    - 前提：同本章。
 
 4. **CUDA C++ Programming Guide — Appendix F: C++ Language Extensions**
-   - 讀哪裡：[docs.nvidia.com/cuda/cuda-c-programming-guide/#c-language-extensions](https://docs.nvidia.com/cuda/cuda-c-programming-guide/#c-language-extensions)
+   - 讀哪裡：[docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/#c-language-extensions](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/#c-language-extensions)
    - 學什麼：`__global__`、`__device__`、`__host__` 的完整限制清單（函式指標、虛函式、Lambda in kernel...），以及所有內建變數（`threadIdx`, `blockIdx`, ...）的完整說明。當你遇到「這樣寫 nvcc 幹嘛報這個錯」，這是查的地方。
    - 前提：本章讀完。
 

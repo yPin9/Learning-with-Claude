@@ -461,7 +461,7 @@ Tiled GPU matches CPU: YES
 
 讓我們用具體數字算一下 T4 上的理論效益。
 
-**T4 規格**（參考 Ch 9 / [架構 whitepaper](https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/t4-tensor-core/nvidia-t4-turing-architecture-whitepaper.pdf)）：
+**T4 規格**（參考 Ch 9 / [架構 whitepaper](https://images.nvidia.com/aem-dam/en-zz/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf)）：
 - Global memory bandwidth：~320 GB/s
 - Shared memory bandwidth：~1.6 TB/s (per SM)
 - CUDA core throughput：8.1 TFLOPS（FP32）
@@ -720,7 +720,7 @@ Speedup: ~4.4x
    學什麼：Tiling 的 formal analysis、memory bandwidth 節省量的數學推導、帶非方陣的 tile 變形  
    前提：Ch 9 記憶體階層 + 本章
 
-3. **[CUDA C++ Programming Guide — Shared Memory](https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#shared-memory)**  
+3. **[CUDA C++ Programming Guide — Shared Memory](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#shared-memory)**  
    讀哪裡：Shared Memory 章節（含 bank 結構圖、conflict 分析）  
    學什麼：精確的 bank 定義、broadcast 規則、`cudaFuncSetAttribute` 調整 shared/L1 比例  
    前提：本章

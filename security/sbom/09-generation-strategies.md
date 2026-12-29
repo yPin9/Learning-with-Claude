@@ -419,9 +419,9 @@ syft scan file:/tmp/sbom-demo/demo-dynamic
   - **讀哪裡**：`BuildDate`、`LifecyclePhasePrimary` 等欄位的定義
   - **為什麼值得讀**：SPDX 已開始支援在 SBOM 裡宣告「這份 SBOM 是在 build 的哪個階段生成的」，這正是本章三種策略在格式層面的對應
 
-- **[Framing Software Component Transparency, 3rd Edition](https://www.cisa.gov/resources-tools/resources/software-bill-materials-sbom)**（NTIA/CISA）
-  - **讀哪裡**：「Generation Approaches」那節，以及附錄的 tooling landscape
-  - **和本章的關聯**：NTIA 的框架文件也把生成方法分成三類，用的術語略有不同（analyzed/enriched/…），但核心概念吻合
+- **[Types of Software Bill of Materials (SBOM)](https://www.cisa.gov/resources-tools/resources/types-software-bill-materials-sbom)**（CISA，2023）
+  - **讀哪裡**：六種 SBOM 型別的定義與限制對照表
+  - **和本章的關聯**：CISA 依產生時機分成 Design、Source、Build、Analyzed、Deployed、Runtime 六種，分得比本章的三種策略更細，核心概念吻合
 
 接下來要把焦點放在 binary / post-build 策略的核心工具 syft 上，拆開它的內部機制：cataloger 是怎麼在檔案系統裡找到每個 package 的？
 

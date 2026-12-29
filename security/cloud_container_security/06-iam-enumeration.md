@@ -354,7 +354,7 @@ AWS 官方工具，可以分析 IAM policy 並指出過度開放的權限。從�
 
 ## 延伸閱讀
 
-1. **[HackTricks — AWS IAM Privilege Escalation](https://cloud.hacktricks.xyz/pentesting-cloud/aws-security/aws-privilege-escalation/aws-iam-privilege-escalation)** — 把本章的枚舉結果和下一章提權路徑直接串起來，`PassRole`、`CreatePolicyVersion` 等經典手法在這裡都有詳解和實際指令，是最值得在讀完本章後馬上翻的資料。
+1. **[HackTricks — AWS IAM Privilege Escalation](https://cloud.hacktricks.wiki/en/pentesting-cloud/aws-security/aws-privilege-escalation/aws-iam-privesc/index.html)** — 把本章的枚舉結果和下一章提權路徑直接串起來，`PassRole`、`CreatePolicyVersion` 等經典手法在這裡都有詳解和實際指令，是最值得在讀完本章後馬上翻的資料。
 
 2. **[enumerate-iam source code](https://github.com/andresriancho/enumerate-iam/blob/master/enumerate_iam/main.py)** — 直接看它的 API 清單和呼叫邏輯，你會理解它「用 AccessDenied 當過濾器」的設計，以及哪些 API 它刻意排除（有副作用的）。工具行為要看 code 才信得過。
 

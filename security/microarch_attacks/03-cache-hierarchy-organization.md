@@ -587,7 +587,7 @@ CPU 找到 set 之後，要在這個 set 的 N 個 way 裡找有沒有 tag 符�
   - **讀哪裡**：Section 2（Background on caches）——本章覆蓋了這部分，但論文的描述更精煉；Section 3 的 attack description 是本章技術基礎的直接應用。
   - **學什麼**：看原始論文如何用這章的 cache 幾何知識設計攻擊；特別看它如何選 stride 確保每個 secret 值對應不同 cache line。
 
-- **[Reverse Engineering Intel Last-Level Cache Complex Addressing Using Performance Counters](https://www.usenix.org/conference/usenixsecurity15/technical-sessions/presentation/maurice)** — Maurice et al., USENIX Security 2015
+- **[Reverse Engineering Intel Last-Level Cache Complex Addressing Using Performance Counters](https://cmaurice.fr/pdf/raid15_maurice.pdf)** — Maurice et al., RAID 2015
   - **讀哪裡**：Section 2（LLC structure）和 Section 3（Reverse engineering methodology）。
   - **學什麼**：如何在沒有文件的情況下逆向 LLC slice hash；本章 LLC slice 這節的深化版本。
   - **為什麼值得**：如果你要在 server CPU（有更多 slice）上做 Prime+Probe，這是必讀。

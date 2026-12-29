@@ -511,7 +511,7 @@ trivy image --exit-code 1 --severity CRITICAL nginx:1.24
 
 1. [CVE-2019-5736 原始分析 — Dragos Ruiu / opencontainers advisory](https://github.com/opencontainers/runc/commit/0a8e4117e7f9e56b73c35d5e6c4f6c9e0b0e5b3)——runc commit 說明修補思路，比 blog 文章更直接
 
-2. [Leaky Vessels 官方技術說明 — Snyk (CVE-2024-21626)](https://snyk.io/blog/leaky-vessels-docker-escape-vulnerabilities/)——包含 fd 泄漏的完整 trace 和修補前後的 runc 程式碼對比
+2. [CVE-2024-21626 runc process.cwd & leaked fds container breakout — Snyk Labs](https://labs.snyk.io/resources/cve-2024-21626-runc-process-cwd-container-breakout/)——包含 fd 泄漏的完整 trace 和修補前後的 runc 程式碼對比
 
 3. [Dirty Pipe 原始 writeup — Max Kellermann](https://dirtypipe.cm4all.com/)——漏洞發現者的第一手說明，從 bug report 到 exploit 的完整思路
 

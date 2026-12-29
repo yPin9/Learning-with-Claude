@@ -442,7 +442,7 @@ ncu --metrics sm__warps_active.avg.pct_of_peak_sustained_active \
 1. **NVIDIA Turing Architecture Whitepaper**（[https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf](https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf)）
    — 讀 SM 架構圖那節（Section 2: SM Architecture）。看 processing block 的示意圖，對照本章的數字。前提：看得懂英文技術文件。
 
-2. **CUDA C++ Programming Guide, Appendix: Compute Capabilities（sm_75 那頁）**（[https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#compute-capabilities](https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#compute-capabilities)）
+2. **CUDA C++ Programming Guide, Appendix: Compute Capabilities（sm_75 那頁）**（[https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#compute-capabilities](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#compute-capabilities)）
    — 查 T4 所有精確數字的一手來源。每次看到不確定的數字都來這裡查，不要背錯版本。前提：知道 sm_75 是 Turing 的 compute capability。
 
 3. **《Programming Massively Parallel Processors》第 4 章**（Kirk & Hwu，第四版）

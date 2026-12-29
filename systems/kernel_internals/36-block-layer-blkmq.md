@@ -451,7 +451,7 @@ cat nr_hw_queues     # 有幾條硬體佇列（blk-mq 的 hctx 數）
   - **這本書的定位**：把 bio、request、request_queue 的關係講得最好讀的入門；注意它成書於單佇列時代，blk-mq 的部分以上面 LWN + 官方 doc 為準
   - **怎麼配本章**：先讀 Love 建立 bio/request 直覺，再用 LWN 補上 blk-mq 的多佇列演進
 
-- **[blktrace User Guide](https://www.kernel.org/doc/html/latest/block/blktrace.html)**（配 `observability_tools` 課）
+- **[blktrace User Guide](https://man7.org/linux/man-pages/man8/blktrace.8.html)**（配 `observability_tools` 課）
   - **這是什麼**：`blktrace`/`blkparse`/`btt` 的官方用法與事件代號（Q/G/M/I/D/C）完整表
   - **為什麼值得用**：本章「動手」的 blktrace 段只給了最常用幾個事件；要做認真的 I/O 延遲拆解（各階段耗時）看這篇加 `btt`
 

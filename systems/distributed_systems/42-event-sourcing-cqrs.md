@@ -246,7 +246,7 @@ func foldFrom(snap Account, tail []Event) Account {
   - **學什麼**：本章踩雷 #3（事件版本演進）的深入處理，這是事件溯源上線後最大的長期痛，值得專門讀
   - **前提**：理解事件不可變、要永久保留
 
-- **[The Log（Ch 40 延伸讀那篇）](https://engineering.linkedin.com/distributed-systems/log-what-every-software-engineer-should-know-about-real-time-datas-unifying-abstraction)** — Jay Kreps
+- **[The Log（Ch 40 延伸讀那篇）](https://www.linkedin.com/blog/engineering/distributed-systems/log-what-every-software-engineer-should-know-about-real-time-datas-unifying)** — Jay Kreps
   - **讀哪裡**：「Data integration」與「The relationship to databases」兩節
   - **學什麼**：從更高視角看「事件溯源、CDC、資料庫複製本質同源」，把本 Part（Ch 39-42）的系統剖析收束成一個統一視角
   - **前提**：[Ch 40](./40-kafka-log.md) 讀過

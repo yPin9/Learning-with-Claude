@@ -212,9 +212,9 @@ perf stat -e instructions,L1-icache-load-misses ./bloat_O3 2>&1 | grep -E 'icach
 
 ### 文章
 
-- **[-O3 的迷思](https://easyperf.net/blog/2019/11/27/Hardware-Effects)** / **[O2 vs O3 分析](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)** — GCC 文件 / 各種
-  - **這篇說什麼**：各優化等級實際做什麼、-O3 的 trade-off
-  - **為什麼值得讀**：本章 flag 真相的權威
+- **[Stabilizer: Statistically Sound Performance Evaluation](https://people.cs.umass.edu/~emery/pubs/stabilizer-asplos13.pdf)** — Curtsinger & Berger，ASPLOS 2013
+  - **這篇說什麼**：隨機化記憶體佈局後重新量測，發現 SPEC CPU2006 上 -O3 相對 -O2 的差異和雜訊分不開
+  - **為什麼值得讀**：用嚴謹的統計方法檢驗「-O3 一定比較快」
 
 - **[GCC optimization options](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)** — GCC
   - **讀哪裡**：-O 等級、-march/-mtune 那節

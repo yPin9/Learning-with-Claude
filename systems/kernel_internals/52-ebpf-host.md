@@ -309,7 +309,7 @@ sudo sysctl net.core.bpf_jit_harden=1        # 開 constant blinding
   - **讀哪裡**：整篇，尤其「Register value tracking」「State pruning」兩節
   - **和本章的關聯**：這是 kernel 官方對 verifier 追蹤機制的權威說明，本章「階段二狀態模擬」的正式版；讀不懂 verifier log 時回來查
 
-- **[Documentation/bpf/instruction-set.rst](https://www.kernel.org/doc/html/latest/bpf/instruction-set.html)**
+- **[Documentation/bpf/instruction-set.rst](https://www.kernel.org/doc/html/latest/bpf/standardization/instruction-set.html)**
   - **讀哪裡**：暫存器、opcode 編碼兩節
   - **能學到什麼**：eBPF ISA 的正式規格，對照本章「為好驗證而設計的 ISA」
 

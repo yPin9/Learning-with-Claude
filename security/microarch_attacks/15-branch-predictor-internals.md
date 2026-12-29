@@ -536,8 +536,8 @@ x86-64 ISA 沒有一條指令能「清除所有分支預測器狀態」（IBPB �
 - **[Branch History Injection (BHI): New Spectre-v2 Variant](https://www.vusec.net/projects/bhi-spectre-bhb/)** — VUSec, Intel CVE-2022-0001
   2022 年的新發現，展示了在 eIBRS 下仍然可以透過 BHB（分支歷史）做 Spectre-v2 風格的攻擊。讀 Technical Details 部分，了解為什麼 eIBRS 只修了 BTB 但沒有修 BHB 的問題。
 
-- **[Reverse Engineering Intel Branch Predictors](http://www.cs.unc.edu/~efeng/docs/evtyushkin2016.pdf)** — Evtyushkin et al., IEEE S&P 2016
-  在 Spectre 公開之前，這篇論文透過純計時實驗 reverse engineering 了 Intel BTB 的結構（set-associative，4-way，幾千個 entry）。讀 Section IV（BTB Structure Analysis），了解攻擊者如何在不知道 CPU 文件的情況下推導出可攻擊的 alias 條件。
+- **[Jump Over ASLR: Attacking Branch Predictors to Bypass ASLR](http://www.cs.ucr.edu/~nael/pubs/micro16.pdf)** — Evtyushkin et al., MICRO 2016
+  在 Spectre 公開之前，這篇論文就用計時實驗逆向出 Intel BTB 的定址方式：它忽略位址的高位元，所以不同位址會撞到同一個 entry。讀 BTB 定址逆向那一節，了解研究者如何在沒有 CPU 文件的情況下推導出 alias 條件。
 
 ---
 

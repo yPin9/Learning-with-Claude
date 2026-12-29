@@ -302,7 +302,7 @@ adb shell am start -a android.intent.action.VIEW \
 
 ### 報告與賞金
 
-- **[HackerOne / Bugcrowd 報告撰寫與嚴重度指南](https://docs.hackerone.com/en/articles/8368821-submitting-reports)**
+- **[HackerOne / Bugcrowd 報告撰寫與嚴重度指南](https://docs.hackerone.com/en/articles/8475116-quality-reports)**
   - **讀哪裡**：高品質報告的要素、CVSS 與嚴重度、重現步驟要求
   - **為什麼值得讀**：你這個 Final 的報告若要拿去真實 bounty，這頁告訴你「什麼報告會被接受、什麼會被退」，照它打磨能大幅提高受理率。前提：本 Final。
 

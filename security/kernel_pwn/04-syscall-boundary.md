@@ -290,7 +290,7 @@ int main(void) {
   - **讀哪裡**：Chapter 3（函式呼叫慣例，用於對比一般 C 呼叫慣例與 syscall 慣例的差異）
   - **和本章的關聯**：本章強調的「第 4 個參數用 `r10` 不是 `rcx`」正是 syscall 慣例偏離一般 ABI 慣例的具體例子，讀這份 spec 能看到完整的一般呼叫慣例作對照
 
-- **[Documentation/core-api/kernel-api.rst](https://www.kernel.org/doc/html/latest/core-api/kernel-api.rst.html)**
+- **[Documentation/core-api/kernel-api.rst](https://www.kernel.org/doc/html/latest/core-api/kernel-api.html)**
   - **讀哪裡**：搜尋 "User Space Memory Access" 一節，涵蓋 `copy_from_user`/`copy_to_user`/`get_user`/`put_user` 的正式說明
   - **和本章的關聯**：本章給的是使用範例與機制解釋，這裡是權威的函式簽名與語意來源
 

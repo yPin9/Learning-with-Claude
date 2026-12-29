@@ -248,7 +248,7 @@ cat /proc/sys/net/ipv4/ip_forward    # 0 = 沒開，netns 出不去
   - **讀哪裡**：整篇，跟著做
   - **為什麼值得讀**：本章「完整拓樸」的互動深入版，把容器網路徹底拆解
 
-- **[Linux bridge 與 veth 詳解](https://hechao.li/2017/12/13/linux-bridge-part1/)** — Hechao Li
+- **[Linux bridge 與 veth 詳解](https://hechao.li/posts/linux-bridge-part1/)** — Hechao Li
   - **這篇說什麼**：bridge 和 veth 的原理、MAC 學習、轉送
   - **為什麼值得讀**：把 bridge 的底層（和 Ch 3 交換器的關係）講透
 

@@ -300,8 +300,8 @@ if (err)
 
 ### 官方文件
 
-- **[bpf_link kernel documentation](https://www.kernel.org/doc/html/latest/bpf/libbpf/programs.html)**
-  - **讀哪裡**："Pinning" 和 "Link" 那兩節
+- **[LIBBPF API](https://libbpf.readthedocs.io/en/latest/api.html)**
+  - **讀哪裡**：`bpf_program__attach*` 與 `bpf_link__*`（含 `bpf_link__pin`）
   - **學什麼**：libbpf 的 attach 和 pin API 的完整列表
 
 - **[tc-bpf man page](https://man7.org/linux/man-pages/man8/tc-bpf.8.html)**

@@ -269,7 +269,7 @@ adb install -r aligned.apk
 
 ### 工具與實作
 
-- **[Apktool — how it works（AXML/arsc 解碼）](https://apktool.org/docs/the-basics/decoding)** — apktool.org
+- **[Apktool — Decoding（AXML/arsc 解碼）](https://apktool.org/wiki/the-basics/decoding)** — apktool.org
   - **這篇說什麼**：apktool 如何把 arsc/AXML 解回可讀資源，以及 `public.xml`/`doNotCompress` 的角色
   - **讀哪裡**：resource decoding 與 `apktool.yml` 那段
   - **和本章的關聯**：本章「改資源重打包」與「type id 非固定」的實作依據

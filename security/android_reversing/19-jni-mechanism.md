@@ -276,7 +276,7 @@ Interceptor.attach(p, {
 - **[Android JNI Tips（AOSP 官方）](https://developer.android.com/training/articles/perf-jni)**
   - **讀哪裡**：`JNIEnv` 與 `JavaVM` 的差別、local/global reference、`GetStringUTFChars` 的複本行為
   - **為什麼值得讀**：它從「正向開發者該注意什麼」講 JNI，你逆向時看到的每個陷阱（reference 生命週期、`isCopy`）都對應這裡的規則
-- **[Android JNI Reference（jni.h 函式表）](https://developer.android.com/ndk/reference/group/jni)**
+- **[JNI Specification — JNI Functions（`JNIEnv` 函式表）](https://docs.oracle.com/en/java/javase/17/docs/specs/jni/functions.html)**
   - **讀哪裡**：`JNIEnv` 的完整函式清單；逆向時反查「這個偏移對應哪個 JNI 函式」的對照表來源
   - **和本章的關聯**：Ch 22 匯入 JNI 型別後，反編譯器顯示的 `->NewStringUTF` 等名字就出自這份
 - **[Frida — hook RegisterNatives（社群範例）](https://codeshare.frida.re/)**

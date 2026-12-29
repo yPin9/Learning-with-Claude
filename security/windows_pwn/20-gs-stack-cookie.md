@@ -497,7 +497,7 @@ Ch 11 提過，MSVC 的 `__except_handler4` 把 `ScopeTable` 指標用 stack coo
 
 ### 論文 / 研究
 
-- **"Bypassing Browser Memory Protections"** — Alexander Sotirov & Mark Dowd（Black Hat US 2008）([bhusa08-sotirov-dowd-wp.pdf](https://www.blackhat.com/presentations/bh-usa-08/Sotirov_Dowd/bh08-sotirov-dowd-wp.pdf))
+- **"Bypassing Browser Memory Protections"** — Alexander Sotirov & Mark Dowd（Black Hat US 2008）([bh08-sotirov-dowd.pdf](https://www.blackhat.com/presentations/bh-usa-08/Sotirov_Dowd/bh08-sotirov-dowd.pdf))
   - **讀哪裡**：第 3 節「Stack Cookies」和第 4 節「SafeSEH」
   - **學什麼**：從攻擊者角度系統化地分析 stack cookie 和 SafeSEH 的弱點，包括 info leak 配合 cookie bypass 的框架；這是「看懂防護背後的攻擊面」的經典示範
   - **和本章關聯**：本章的四條繞過思路，這篇論文給了更嚴謹的形式化描述

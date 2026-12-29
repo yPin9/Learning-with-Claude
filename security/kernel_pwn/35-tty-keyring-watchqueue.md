@@ -353,7 +353,7 @@ root cause（Red Hat 公告、Max Kellermann 的原始分析一致）：`PIPE_BU
 
 ### 漏洞資料
 
-- **[CVE-2016-0728 Root Cause Analysis（0xshlomil 鏡像的 Perception Point 分析）](https://0xshlomil.github.io/cve-2016-0728-root-cuase-analysis-and-exploitation-of-a-linux-kernel-vulnerability)**
+- **[CVE-2016-0728 Root Cause Analysis（0xshlomil 鏡像的 Perception Point 分析）](https://0xshlomil.github.io/cve-2016-0728-root-cause-analysis-and-exploitation-of-a-linux-kernel-vulnerability/)**
   - **讀哪裡**：全文，重點看它怎麼描述 refcount 洩漏的迴圈與整數溢位的量級。
   - **和本章的關聯**：本章 keyring 案例的主要參考來源。
 - **[Red Hat Bugzilla 2063786 — CVE-2022-0995](https://bugzilla.redhat.com/show_bug.cgi?id=2063786)**

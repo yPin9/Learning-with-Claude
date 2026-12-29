@@ -427,7 +427,7 @@ def matmul_kernel(
 
 1. **Triton 官方 Tutorials** — [triton-lang.org/main/getting-started/tutorials](https://triton-lang.org/main/getting-started/tutorials/index.html)：vector addition、fused softmax、matrix multiplication、low-memory dropout 四個完整範例，每個都有詳細的逐行解說和 performance benchmark
 2. **Triton 論文：Tillet et al., MAPL 2019** — 「Triton: An Intermediate Language and Compiler for Tiled Neural Network Computations」：設計思路的原始描述，解釋 block-level 模型為什麼讓自動最佳化更容易
-3. **PyTorch Inductor + Triton** — [pytorch.org/docs/stable/torch.compiler_inductor_backend](https://pytorch.org/docs/stable/torch.compiler_inductor_backend.html)：torch.compile 如何生成 Triton kernel，TORCH_LOGS 的使用，inductor 的 debug 工具
+3. **TorchInductor GPU Profiling** — [docs.pytorch.org](https://docs.pytorch.org/docs/2.16/user_guide/torch_compiler/torch.compiler_inductor_profiling.html)：怎麼找出 torch.compile 產生的 kernel 裡哪一個最慢，並單獨拿出來量測
 4. **Triton GitHub** — [github.com/triton-lang/triton](https://github.com/triton-lang/triton)：原始碼、issue 追蹤、`python/tutorials/` 下的完整 benchmark 程式碼（包含和 cuBLAS、手寫 CUDA 的效能對比圖）
 5. **「Understanding GPU Programming with Triton」** — [pgupta.info/blog/2025/12/triton](https://www.pgupta.info/blog/2025/12/triton)：從硬體到程式碼的整合說明，補充了 MLIR 編譯路徑的更多細節
 

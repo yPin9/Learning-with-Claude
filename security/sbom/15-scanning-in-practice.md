@@ -378,7 +378,7 @@ osv-scanner --sbom sbom.spdx.json --format json | \
 - **[grype: Supported Sources and Output Formats](https://github.com/anchore/grype#supported-sources)** — 完整的輸入源和輸出格式清單，以及 `--fail-on` 的 severity 等級說明
 - **[trivy: SBOM Scanning](https://aquasecurity.github.io/trivy/latest/docs/target/sbom/)** — trivy 對 SBOM 輸入的具體說明，包含 SPDX/CycloneDX 的支援狀態
 - **[osv-scanner: Using SBOM](https://google.github.io/osv-scanner/supported-languages-and-lockfiles/#sbom)** — osv-scanner 的 SBOM 輸入支援，以及它用 OSV API 查詢的機制
-- **[FIRST EPSS](https://www.first.org/epss/model)** — EPSS 模型的技術說明；了解這個分數怎麼算出來，能讓你更清楚它的局限（不是每個 99th percentile EPSS 都代表「你一定會被打」）
+- **[FIRST EPSS](https://www.first.org/epss/)** — EPSS 模型的技術說明；了解這個分數怎麼算出來，能讓你更清楚它的局限（不是每個 99th percentile EPSS 都代表「你一定會被打」）
 - **[Debian Security Tracker](https://security-tracker.debian.org/tracker/)** — 查任何 CVE 在 Debian 各版本的狀態（包含是否 backport）；這是理解 distro backport 最直接的第一手來源
 
 ---

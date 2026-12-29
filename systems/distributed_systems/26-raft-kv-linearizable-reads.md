@@ -321,7 +321,7 @@ lease read 的危險也在這裡看得最清楚：它恰恰是**信任了「我�
   - **這是什麼**：真實系統怎麼提供 linearizable 與 serializable（可 stale）兩種讀，以及各自的保證
   - **讀哪裡**："Consistency" 與 "Isolation level and consistency of replicas" 兩節，看它怎麼把本章的理論做成 API 選項
 
-- **[TiKV 的 ReadIndex 與 lease read](https://tikv.org/deep-dive/consensus-algorithm/lease-read/)** — TiKV 官方 deep dive
+- **[TiKV 的 ReadIndex 與 lease read](https://tikv.org/blog/lease-read/)** — TiKV 官方 deep dive
   - **這篇說什麼**：把 ReadIndex 與 lease read 的取捨、follower read 講得很工程化，含真實效能數字
   - **讀哪裡**：整頁；lease read 那段補足了本章在 `dsim` 裡無法演示的時鐘假設細節
   - **為什麼值得讀**：它明確說明 lease read 需要的「clock drift bound」在生產環境怎麼設、怎麼被打破

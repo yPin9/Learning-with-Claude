@@ -231,7 +231,7 @@ Java.perform(function () {
 - **[GuardSquare — DexGuard 技術說明與部落格](https://www.guardsquare.com/dexguard)**
   - **讀哪裡**：字串加密、class encryption、reflection 那幾類保護的介紹
   - **為什麼值得讀**：商用混淆器的能力邊界一手來源；理解「進階混淆」到底加了什麼，也順便看防禦者怎麼想（呼應 Ch 41）
-- **[OWASP MASTG — Android Anti-Reversing / Obfuscation](https://mas.owasp.org/MASTG/techniques/android/)**
+- **[OWASP MASTG — Android Anti-Reversing / Obfuscation](https://mas.owasp.org/MASTG/0x05j-Testing-Resiliency-Against-Reverse-Engineering/)**
   - **讀哪裡**：Android 的 "Testing Resilience Against Reverse Engineering" 相關技術，混淆偵測與繞過
   - **和本章的關聯**：把本章的五大類混淆放進標準化測試流程，給你一套可重複的檢查清單
 - **[AndResGuard（微信開源）GitHub](https://github.com/shwenzhang/AndResGuard)**

@@ -620,7 +620,7 @@ UI 通道多抓到頁面的 bug（M4），API 通道看不到它；兩個通道�
 - **[Claude Code — Hooks reference](https://code.claude.com/docs/en/hooks)**（官方文件，2026-11-03 讀取）
   - **讀哪裡**：「Hook handler fields」（matching hooks run in parallel）、「PreToolUse decision control」（`deny > defer > ask > allow`）、「Stop input」（`stop_hook_active` 與 8 次連續續跑的上限）。
   - **學到什麼、和本章的關聯**：多支 hook 同時接上時誰說了算。PreToolUse 有寫，Stop 沒寫，所以本專案讓兩支 Stop hook 互斥。前提：讀過 [harness Ch 30](../harness_engineering/30-hooks.md) 與 Ch 27 第四節。
-- **[Spec Kit — Presets reference](https://github.github.io/spec-kit/reference/presets.html)**（官方文件）
+- **[Spec Kit — Presets reference](https://github.github.io/spec-kit/presets/overview.html)**（官方文件）
   - **讀哪裡**：「File Resolution」、「Set Preset Priority」、「Resolve a File」，以及「List Installed Presets」裡同分怎麼排的那一句。
   - **學到什麼、和本章的關聯**：解析順序是 overrides、presets、extensions、core；數字小的優先，同分依 preset id 字母序；`replace` 是預設策略，第一個符合的整份勝出。踩雷 1 的三行輸出全由這幾段解釋。前提：[Ch 17](./17-constitution-and-presets.md)。
 - **[Ham Vocke — The Practical Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html)**（martinfowler.com，2018-02-26）

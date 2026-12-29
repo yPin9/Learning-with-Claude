@@ -555,7 +555,7 @@ free(ptr);
 ## 延伸閱讀
 
 1. **CUDA C++ Programming Guide — Ch 3.2: CUDA Runtime — Memory Management**
-   - 讀哪裡：[docs.nvidia.com/cuda/cuda-c-programming-guide/#memory-management](https://docs.nvidia.com/cuda/cuda-c-programming-guide/#memory-management)
+   - 讀哪裡：[docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/#device-memory](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/#device-memory)
    - 學什麼：所有記憶體 API 的完整說明，包含 virtual memory management（`cuMemCreate` 等）和 pool allocator（`cudaMallocAsync`）——CUDA 12 的新特性，用 memory pool 降低 alloc 開銷。
    - 前提：本章讀完。
 
@@ -570,7 +570,7 @@ free(ptr);
    - 前提：本章 + Ch 23（可以先讀本章，回頭看 Ch 23 後再讀這份）。
 
 4. **NVIDIA T4 Datasheet**
-   - 讀哪裡：[images.nvidia.com/content/technologies/volta/pdf/turing-t4-datasheet.pdf](https://images.nvidia.com/content/technologies/volta/pdf/turing-t4-datasheet.pdf)（或搜尋 "NVIDIA T4 datasheet"）
+   - 讀哪裡：[www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet-951643.pdf](https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet-951643.pdf)（或搜尋 "NVIDIA T4 datasheet"）
    - 學什麼：T4 的記憶體規格（16 GB GDDR6、300 GB/s）、PCIe Gen 3 x16 規格、功耗。讓本章引用的數字有來源可查。
    - 前提：隨時可讀。
 

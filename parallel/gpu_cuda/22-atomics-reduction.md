@@ -542,7 +542,7 @@ print(f"Correct! Sum = {result[0]}")
 1. **Mark Harris, "Optimizing Parallel Reduction in CUDA"** — [PDF](https://developer.download.nvidia.com/assets/cuda/files/reduction.pdf)
    - 練習 D 的完整藍本。每一版的程式碼、profiling 數字（G80 上的原始數據）、分析都在這裡。必讀。
 
-2. **CUDA C++ Programming Guide, Chapter 7.6: Warp Shuffle Functions** — [官方](https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#warp-shuffle-functions)
+2. **CUDA C++ Programming Guide, Chapter 7.6: Warp Shuffle Functions** — [官方](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#warp-shuffle-functions)
    - `__shfl_*` 全家族的語意、約束、以及 Volta+ 獨立執行緒排程對 mask 的影響，權威定義。
 
 3. **NVIDIA Developer Blog, "Faster Parallel Reductions on Kepler"** — 2014

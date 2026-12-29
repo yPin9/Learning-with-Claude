@@ -321,7 +321,7 @@ protobom 的核心概念：定義一個 SBOM Protocol Buffer 資料模型，SPDX
 - [OCI Image Spec v1.1 — Referrers API](https://github.com/opencontainers/image-spec/blob/main/referrers.md)：規格原文，`subject` 欄位和 Referrers API 的定義
 - [OCI Distribution Spec v1.1](https://github.com/opencontainers/distribution-spec/blob/main/spec.md)：registry 端的 Referrers API 實作要求
 - [ORAS CLI 文件](https://oras.land/docs/)：`oras attach` 和 `oras discover` 的完整選項說明
-- [cosign attest 文件](https://docs.sigstore.dev/cosign/signing/attestation/)：attestation 流程說明，包含 predicate type 清單
+- [cosign attest 文件](https://docs.sigstore.dev/cosign/verifying/attestation/)：in-toto attestation 的簽署與驗證流程
 - [CycloneDX VDR 規格](https://cyclonedx.org/use-cases/#vulnerability-disclosure-report)：VDR 格式定義和使用案例
 - [protobom GitHub](https://github.com/protobom/protobom)：format-agnostic SBOM 資料模型的參考實作
 - [CISA SBOM Sharing Roles and Considerations](https://www.cisa.gov/resources-tools/resources/sbom-sharing-roles-and-considerations)：CISA 對 SBOM 分發角色的官方討論文件

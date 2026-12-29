@@ -491,7 +491,7 @@ Yamaguchi, Golde, Arp, Rieck — IEEE S&P 2014, pp. 590-604
 - **[Joern: Open Source Code Analysis Platform](https://github.com/joernio/joern)**
   CPG 的開源實作，支援 C/C++/Java/Python；本章提到的 CPG 識別方法在這裡有可操作的工具。
 
-- **[NTIA Framing SBOM: Myths vs. Facts](https://www.cisa.gov/sites/default/files/publications/SBOM_Myths%20vs%20Facts_Nov2021_0.pdf)**（NTIA/CISA）
+- **[SBOM Myths vs. Facts](https://www.ntia.gov/files/ntia/publications/sbom_myths_vs_facts_nov2021.pdf)**（NTIA）
   官方承認 SBOM 生成有盲點，正視「沒有工具能 100% 完整」這件事；是本章深水區內容（靜態連結、vendored 程式碼）的政策層對照。
 
 ---

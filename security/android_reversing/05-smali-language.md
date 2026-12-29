@@ -392,7 +392,7 @@ class Config {
   - **這篇說什麼**：改 smali 的常見場景與片段（改回傳值、繞檢查、加 log）
   - **讀哪裡**：常見修改模式那幾段，正好銜接 Ch 10 patch 實戰
   - **前提知識**：讀過本章的指令族，這頁給你「實際要改哪幾行」的範式
-- **[OWASP MASTG — Manipulating Bytecode](https://mas.owasp.org/MASTG/techniques/android/MASTG-TECH-0018/)**
+- **[OWASP MASTG — Patching](https://mas.owasp.org/MASTG/techniques/android/MASTG-TECH-0038/)**
   - **這篇說什麼**：從安全測試視角改 smali 重打包的標準流程
   - **讀哪裡**：smali patching 的步驟與注意事項
   - **和本章的關聯**：本章教你讀寫 smali，這頁把它放進「改完重簽名重裝」的完整測試循環（Ch 6 深入）

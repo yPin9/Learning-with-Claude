@@ -13,7 +13,7 @@
 
 LinkedIn 在 2010 年前後被這件事逼瘋。他們有幾百個服務要交換資料，點對點的連線數爆炸，資料管線（data pipeline）成了維運噩夢。Jay Kreps 和團隊退一步問：**這些系統交換的資料，本質上是什麼？** 答案是——**一串「發生過的事」，按時間排好序**。使用者登入、下單、付款、退貨……這些都是**事件（event）**，而事件天生有順序。
 
-於是他們做了一個決定：不要 N×N 的點對點，而是中間放一條**共享的、只能追加的、按順序記錄所有事件的日誌**。所有生產者往這條 log 追加，所有消費者從這條 log 按自己的進度讀。這就是 Kafka。而 Jay Kreps 後來寫的那篇 [The Log](https://engineering.linkedin.com/distributed-systems/log-what-every-software-engineer-should-know-about-real-time-datas-unifying-abstraction) 把這個洞察講成一個更大的論點：**日誌不只是 Kafka 的實作細節，它是分散式系統的統一抽象。**
+於是他們做了一個決定：不要 N×N 的點對點，而是中間放一條**共享的、只能追加的、按順序記錄所有事件的日誌**。所有生產者往這條 log 追加，所有消費者從這條 log 按自己的進度讀。這就是 Kafka。而 Jay Kreps 後來寫的那篇 [The Log](https://www.linkedin.com/blog/engineering/distributed-systems/log-what-every-software-engineer-should-know-about-real-time-datas-unifying) 把這個洞察講成一個更大的論點：**日誌不只是 Kafka 的實作細節，它是分散式系統的統一抽象。**
 
 ## 先建立直覺
 
@@ -322,7 +322,7 @@ compaction 的意義很深：**一個「事件日誌」compact 後就變成一�
 
 ### 奠基文章 / 官方文件
 
-- **[The Log: What every software engineer should know about real-time data's unifying abstraction](https://engineering.linkedin.com/distributed-systems/log-what-every-software-engineer-should-know-about-real-time-datas-unifying-abstraction)** — Jay Kreps（LinkedIn, 2013）
+- **[The Log: What every software engineer should know about real-time data's unifying abstraction](https://www.linkedin.com/blog/engineering/distributed-systems/log-what-every-software-engineer-should-know-about-real-time-datas-unifying)** — Jay Kreps（LinkedIn, 2013）
   - **讀哪裡**：整篇都值得，重點在「The Log and databases」與「Data integration」兩節，是本章大論點的原始出處
   - **學什麼**：為什麼「複製、資料整合、串流處理本質上都是 log + fold」——把本課前面所有東西串成一個視角
   - **前提**：讀懂本章的 log 抽象與 [Ch 25](./25-replicated-state-machine.md) RSM

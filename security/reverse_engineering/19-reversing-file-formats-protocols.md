@@ -327,7 +327,7 @@ checksum: file=0x00c6 calc=0x00c6 OK   ← 格式正確！
    - 學什麼：有完整規格的真實協定，對照 C parser 實作——練習「從 parser 反推規格」的技能
    - 前提：能讀 C，了解 TCP/IP（接 `networking` 課）
 
-3. **Wireshark 開發者文件：Writing a Dissector**（[https://wiki.wireshark.org/Dissector](https://wiki.wireshark.org/Dissector)）
+3. **Wireshark 開發者文件：Writing a Dissector**（[https://www.wireshark.org/docs/wsdg_html_chunked/ChapterDissection.html](https://www.wireshark.org/docs/wsdg_html_chunked/ChapterDissection.html)）
    - 學什麼：dissector 本身就是「格式規格的可執行版本」，讀 dissector = 讀格式文件
    - 前提：了解 Wireshark 基本操作
 

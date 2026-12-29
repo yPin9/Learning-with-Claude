@@ -426,9 +426,9 @@ impl<I: Iterator, F: FnMut(I::Item) -> u32> Iterator for MyMap<I, F> {
 
 ### 部落格 / 技術文章
 
-- **[Rust's Iterators are Inductive Functors](https://blog.polybdenum.com/2022/06/25/rust-s-iterators-are-inductive-functors.html)** — polybdenum
-  - **這篇說什麼**：從型別理論角度看 iterator adapter 為什麼能零成本組合。
-  - **前提知識**：懂本章的 adapter 惰性；不需要範疇論背景。
+- **[Abstraction without overhead: traits in Rust](https://blog.rust-lang.org/2015/05/11/traits/)** — Aaron Turon，Rust Blog
+  - **這篇說什麼**：trait 怎麼同時支援靜態與動態派發，以及靜態派發為什麼沒有執行期成本。
+  - **前提知識**：懂本章的 trait 與泛型即可。
   - **為什麼值得讀**：解釋「為什麼一長串 `.map().filter()` 編出來跟手寫迴圈一樣快」的原理層面，補強本章只給結論的部分。
 
 - **[Rust API Guidelines — C-CONV (conversion traits)](https://rust-lang.github.io/api-guidelines/interoperability.html)**

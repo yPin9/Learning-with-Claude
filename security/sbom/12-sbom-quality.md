@@ -223,7 +223,7 @@ Vulnerability score:  淺 = 8.0 / 深 = 9.2
 
 ## 底層機制：NTIA Minimum Elements
 
-NTIA（美國國家電信暨資訊局）在 2021 年定義了 [SBOM 的最低必要元素](https://www.ntia.doc.gov/report/2021/minimum-elements-software-bill-materials)：
+NTIA（美國國家電信暨資訊局）在 2021 年定義了 [SBOM 的最低必要元素](https://www.ntia.gov/report/2021/minimum-elements-software-bill-materials-sbom)：
 
 ```
 每個 component 必須有：
@@ -439,7 +439,7 @@ CycloneDX 的 `compositions` 欄位讓你明確聲明哪些部分是完整的、
   - **讀哪裡**：README 的 scoring criteria 說明，以及 `docs/` 目錄裡各 profile 的規則清單
   - **和本章的關聯**：直接對應本章的品質維度；看每個 feature 的計算邏輯，能理解「為什麼我的 SBOM 在 X 項失分」
 
-- **[NTIA Minimum Elements for an SBOM](https://www.ntia.doc.gov/report/2021/minimum-elements-software-bill-materials)**（NTIA）
+- **[NTIA Minimum Elements for an SBOM](https://www.ntia.gov/report/2021/minimum-elements-software-bill-materials-sbom)**（NTIA）
   - **讀哪裡**：整份文件不長（20 頁），特別是第 3 節「Minimum Elements for an SBOM Data Field」
   - **為什麼值得讀**：這是美國法規引用的基準，Ch 24 法規章會反覆參照；提早讀懂比到時候再啃容易
 
@@ -447,8 +447,8 @@ CycloneDX 的 `compositions` 欄位讓你明確聲明哪些部分是完整的、
   - **讀哪裡**：Level 1 ~ Level 3 的要求清單，特別是 L3 和 L2 的差距（簽章、provenance）
   - **和本章的關聯**：SCVS 是 Ch 18-23（信任 Part）的合規框架，本章讓你先在腦中定位 L1/L2 在哪
 
-- **[CISA Known Unknowns in SBOM](https://www.cisa.gov/resources-tools/resources/software-bill-materials-sbom)**（CISA）
-  - **讀哪裡**：CISA SBOM 頁面下的「Guidance on SBOM generation and consumption」文件
+- **[CISA SBOM 專頁](https://www.cisa.gov/topics/information-communications-technology-supply-chain-security/sbom)**（CISA）
+  - **讀哪裡**：頁面列出的 SBOM 產生與使用指引
   - **為什麼值得讀**：CISA 官方承認 SBOM 生成有盲點，強調「聲明 completeness」比假裝完整更重要
 
 Part 3 的四章到這裡結束。我們學了三種生成策略、syft 的 cataloger 機制、各語言的 build-time 工具、以及怎麼評估 SBOM 品質。

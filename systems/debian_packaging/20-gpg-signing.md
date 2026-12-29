@@ -252,9 +252,9 @@ Debian 主流的信任模型是 repo 層（簽 Release）。但 dpkg 其實也�
 
 ### 部落格 / 文章
 
-- **[Why apt-key is deprecated](https://blog.cloudflare.com/.well-known/...)** 或 Debian 官方的 apt-key deprecation 說明
+- **[apt-key(8)](https://manpages.debian.org/bookworm/apt/apt-key.8.en.html)** — Debian 手冊頁
   - **這篇說什麼**：apt-key 的安全問題（全域信任）、Signed-By 如何解決
-  - **讀哪裡**：deprecation rationale
+  - **讀哪裡**：DEPRECATION 與 `signed-by` 的說明
   - **為什麼值得讀**：理解這個安全演進的動機，避免重蹈覆轍
 
 → [Ch 21 APT repository 結構](./21-apt-repo-structure.md)

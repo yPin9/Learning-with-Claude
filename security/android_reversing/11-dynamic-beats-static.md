@@ -234,7 +234,7 @@ Ch 1 那條「還原簽名」的鏈就是這個螺旋的實例：抓包（動）
 
 ## 延伸閱讀
 
-- **[OWASP MASTG — Android 逆向與竄改技術](https://mas.owasp.org/MASTG/techniques/android/)**
+- **[OWASP MASTG — Android 逆向與竄改技術](https://mas.owasp.org/MASTG/techniques/)**
   - **讀哪裡**：把 "Static Analysis" 與 "Dynamic Analysis" 兩節並排讀，對照本章的互補表
   - **學什麼**：業界標準怎麼把「靜態/動態」拆成可重複的測試步驟
   - **關聯**：本章的螺旋工作流是這份方法論的濃縮直覺版；讀它能看到每一步的具體技術落點

@@ -387,7 +387,7 @@ Volta 架構（V100，2017）之前，一個 warp 的 32 個 thread 共用一個
 ## 延伸閱讀
 
 1. **CUDA C++ Programming Guide §4.1-4.2（SIMT Architecture, Hardware Multithreading）**
-   [docs.nvidia.com/cuda/cuda-c-programming-guide/#simt-architecture](https://docs.nvidia.com/cuda/cuda-c-programming-guide/)。官方文件，精確描述 warp scheduling 和 independent thread scheduling 的語意。讀完本章後讀，著重 §4.1（SM 的 warp 排程模型）。前提：已理解 warp 概念。
+   [docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/#simt-architecture](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/)。官方文件，精確描述 warp scheduling 和 independent thread scheduling 的語意。讀完本章後讀，著重 §4.1（SM 的 warp 排程模型）。前提：已理解 warp 概念。
 
 2. **NVIDIA Turing Architecture Whitepaper (2018)**
    [images.nvidia.com/akamai/technology/turing/NVIDIA-Turing-Architecture-Whitepaper.pdf](https://images.nvidia.com/akamai/technology/turing/NVIDIA-Turing-Architecture-Whitepaper.pdf)。T4 所用架構的官方架構說明，含 SM 組成圖、Tensor Core 架構、RT Core。讀 Section 3（SM Architecture）對應本章的 SM 內部結構。

@@ -504,7 +504,7 @@ done
 
 - Canella et al., "A Systematic Evaluation of Transient Execution Attacks and Defenses", USENIX Security 2019. — 對 Meltdown/Spectre 整個家族做系統性分類，引入統一命名法（Meltdown-US、Meltdown-P 等），是讀後續各章的最佳地圖。
 
-- Linux kernel PTI 文件：<https://www.kernel.org/doc/html/latest/x86/pti.html> — 包含 KPTI 實作決策說明、PCID 優化，以及不同 CPU 的行為差異。
+- Linux kernel PTI 文件：<https://www.kernel.org/doc/html/latest/arch/x86/pti.html> — 包含 KPTI 實作決策說明、PCID 優化，以及不同 CPU 的行為差異。
 
 - Intel 安全公告 INTEL-SA-00088（Spectre/Meltdown）及 `IA32_ARCH_CAPABILITIES` MSR 規格（Intel SDM Volume 4, Chapter 2）。
 

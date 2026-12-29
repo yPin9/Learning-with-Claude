@@ -277,7 +277,7 @@ Cipher.doFinal.overload('[B').implementation = function (input) {
 
 ## 延伸閱讀
 
-- **[OWASP MASTG — Android Network / Crypto Testing](https://mas.owasp.org/MASTG/techniques/android/)**
+- **[OWASP MASTG — Android Network / Crypto Testing](https://mas.owasp.org/MASTG/0x05g-Testing-Network-Communication/)**
   - **讀哪裡**：network communication 與 cryptography 的測試技術段
   - **和本章的關聯**：把「還原簽名/加密」放進標準安全測試脈絡，含更多加密誤用的判斷
 - **[Frida — JavaScript API（Interceptor / Java）](https://frida.re/docs/javascript-api/)**

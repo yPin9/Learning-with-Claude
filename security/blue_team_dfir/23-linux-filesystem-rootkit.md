@@ -323,7 +323,7 @@ done
 ## 延伸閱讀
 
 1. **SANS FOR508 — Linux Filesystem Forensics lab**：完整的 ext4 timeline 建立實驗，從 disk image 用 Sleuth Kit 重建入侵時間線；學時間戳分析最直接的材料。
-2. **[Sleuth Kit Wiki — Analysing ext Filesystems](https://wiki.sleuthkit.org/index.php?title=Ext)**：fls/icat/ils 的官方說明，ext2/3/4 的 inode 結構和刪除復原機制的正確描述，比任何二手教程可靠。
+2. **[ext4 Data Structures and Algorithms](https://docs.kernel.org/filesystems/ext4/index.html)**（Linux kernel 文件）：ext4 磁碟格式與 inode 結構的一手說明，搭配 fls/icat/ils 的輸出一起讀。
 3. **[The DFIR Report — Linux Rootkit Analysis](https://thedfirreport.com/)**：找含 "rootkit" tag 的案例；看真實事件中 LKM rootkit 怎麼被發現（通常是某個工具的輸出不一致，而非掃描器告警）。
 4. **bad-bpf（GitHub）**：eBPF rootkit PoC 專案，看攻擊者未來可能使用的隱藏手法；接你的 bpf 課，理解後才能設計對應的偵測規則。
 5. **《The Art of Memory Forensics》Ch 15（Linux Rootkits）**：系統性地分類 kernel rootkit 手法（syscall hook/VFS hook/netfilter hook/IDT hook）並說明 Volatility plugin 怎麼偵測各種，是本章 kernel-mode rootkit 部分最好的延伸閱讀。

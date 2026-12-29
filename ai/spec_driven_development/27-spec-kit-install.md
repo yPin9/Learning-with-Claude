@@ -144,7 +144,7 @@ specify init taskify --integration claude
 | `cursor-agent` | Cursor | `.cursor/` |
 | `codex` | OpenAI Codex CLI | `.codex/` |
 
-完整清單用 `specify integration list` 查，README 說「30+」，文件頁 https://github.github.io/spec-kit/reference/integrations.html 列出了 Claude Code、Gemini CLI、Cursor CLI、Qwen CLI、opencode、Codex CLI、Kiro CLI、Tabnine CLI 等超過 47 個 agent（查證日期 2026-06-30；README 聲稱「30+」但文件頁實際列出更多，數字 version-dependent）。
+完整清單用 `specify integration list` 查，README 說「30+」，文件頁 https://github.github.io/spec-kit/integrations/index.html 列出了 Claude Code、Gemini CLI、Cursor CLI、Qwen CLI、opencode、Codex CLI、Kiro CLI、Tabnine CLI 等超過 47 個 agent（查證日期 2026-06-30；README 聲稱「30+」但文件頁實際列出更多，數字 version-dependent）。
 
 ### 進階旗標
 
@@ -409,10 +409,10 @@ specify init . --integration copilot --ignore-agent-tools  # 加 copilot prompts
 3. **GitHub Blog 發布公告** — https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/  
    Den Delimarsky 寫的原始動機文（2025-09-02）。呈現了 Spec Kit 試圖解決的問題（vibe coding 的失控），以及原始的四階段工作流（現在已演進）。對比舊命令和本章介紹的新命令，能幫助你理解設計的演進邏輯。
 
-4. **specify init source — commands/init.py** — https://raw.githubusercontent.com/github/spec-kit/main/src/specify_cli/commands/init.py  
-   直接看 CLI source code 確認 flag 的確切定義和預設值（`DEFAULT_INIT_INTEGRATION`、`SCRIPT_TYPE_CHOICES`、deprecated flags 等）。本章多個「踩雷」都源自於和這個 source 文件仔細核對。
+4. **specify init source — command_init.py** — https://raw.githubusercontent.com/github/spec-kit/main/src/specify_cli/command_init.py  
+   直接看 CLI source code 確認 flag 的確切定義和預設值（`resolve_default_init_integration`、`SCRIPT_TYPE_CHOICES`，定義在同目錄的 `_agent_config.py`、deprecated flags 等）。本章多個「踩雷」都源自於和這個 source 文件仔細核對。
 
-5. **Supported AI Coding Agent Integrations** — https://github.github.io/spec-kit/reference/integrations.html  
+5. **Supported AI Coding Agent Integrations** — https://github.github.io/spec-kit/integrations/index.html  
    完整的 per-agent table，包括 integration key、command files 安裝路徑、skills 模式支援情況。本章給的 table 是快速參考，這個頁面是完整清單。
 
 6. **Releases feed** — https://github.com/github/spec-kit/releases  

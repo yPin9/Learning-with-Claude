@@ -437,7 +437,7 @@ my_obj_cache   64   ...   104 ...     ← 看到你剛建的 cache
 
 ### 官方文件
 
-- **[Documentation/mm/slub.rst](https://www.kernel.org/doc/html/latest/mm/slub.html)**
+- **[Documentation/admin-guide/mm/slab.rst](https://docs.kernel.org/admin-guide/mm/slab.html)**
   - **讀哪裡**：整篇，尤其 `slub_debug` 參數表與 sysfs（`/sys/kernel/slab/<cache>/`）欄位說明
   - **和本章的關聯**：本章動手節的觀測方法與 debug 參數都以這篇為準；想調 slub 行為回這查
 

@@ -640,7 +640,7 @@ fn collect_pred_tables(expr: &ScalarExpr) -> Vec<String> {
    讀什麼：Volcano 模型和 Cascades 框架的原始論文，這是現代優化器架構的起點
    關聯：Ch 32–33 的優化器架構直接來自這些論文；先看本章的 Logical Plan 概念再讀論文會好理解很多
 
-4. **DuckDB blog：[Unnesting Subqueries](https://duckdb.org/2023/05/26/optimizing-join-order.html)**
+4. **DuckDB blog：[Correlated Subqueries in SQL](https://duckdb.org/2023/05/26/correlated-subqueries-in-sql.html)**
    讀什麼：DuckDB 怎麼把 correlated subquery 轉成 join（decorrelation）——這是 Logical Plan 層最複雜的等效變換之一
    關聯：踩雷第 5 條（子查詢 decorrelation）的工業級實作，讀完對「Logical Plan 能做什麼變換」的邊界有清晰認識
 

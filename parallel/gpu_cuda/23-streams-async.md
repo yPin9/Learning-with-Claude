@@ -452,10 +452,10 @@ CUDA HW  Copy (D2H):                     ─────────────
 1. **NVIDIA Developer Blog, "How to Overlap Data Transfers in CUDA C/C++"** — [連結](https://developer.nvidia.com/blog/how-overlap-data-transfers-cuda-cc/)
    - Stream 和 pinned memory overlap 的官方教程，有完整程式碼和 Nsight Visual Profiler 截圖驗證。本章的主要參考。
 
-2. **CUDA C++ Programming Guide, Chapter 3.2.6: Asynchronous Concurrent Execution** — [官方](https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#asynchronous-concurrent-execution)
+2. **CUDA C++ Programming Guide, Chapter 3.2.6: Asynchronous Concurrent Execution** — [官方](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#asynchronous-concurrent-execution)
    - Stream、concurrent kernel、default stream 語意的規範定義。Legacy default stream vs per-thread default stream 的差異在這裡說清楚。
 
-3. **CUDA C++ Programming Guide, Chapter 3.2.5.2: CUDA Events** — [官方](https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#events)
+3. **CUDA C++ Programming Guide, Chapter 3.2.5.2: CUDA Events** — [官方](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#events)
    - Event 的完整 API 語意；`cudaEventCreate` 的 flag（`cudaEventDisableTiming` 讓 event 只做同步不計時，overhead 更低）。
 
 4. **Nsight Systems 官方文件：CUDA trace** — [官方](https://docs.nvidia.com/nsight-systems/)

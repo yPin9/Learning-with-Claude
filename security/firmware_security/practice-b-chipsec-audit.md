@@ -565,8 +565,8 @@ sudo python3 chipsec_main.py -m research.check_sme_smi_lock
    學什麼：OEM 和 EDK2 開發者如何討論這些 bit 的正確設定，以及踩坑案例  
    關聯：對應本練習的踩雷（為什麼 OEM 常忘記設 SMM_BWP）
 
-5. **CHIPSEC 模組開發指南** — https://chipsec.github.io/development/Writing-a-Module.html  
-   讀哪裡：完整教學頁  
+5. **CHIPSEC — Sample Module Code** — https://chipsec.github.io/development/Sample-Module-Code.html  
+   讀哪裡：範例模組全文，搭配同站的 Developer Guide  
    學什麼：BaseModule API，如何存取 PCI/MSR/UEFI variable，如何設定 TAGS 和回傳值  
    關聯：對應本練習的「延伸挑戰：自寫模組」
 

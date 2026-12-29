@@ -257,14 +257,14 @@ java -jar cfr.jar target.jar --outputdir out_cfr
 
 ### 原理
 
-- **[《No More Gotos》— 控制流結構化論文](https://www.internetsociety.org/sites/default/files/11_4_2.pdf)** — Yakdan et al., NDSS 2015
+- **[《No More Gotos》— 控制流結構化論文](https://www.ndss-symposium.org/ndss2015/ndss-2015-programme/no-more-gotos-decompilation-using-pattern-independent-control-flow-structuring-and-semantics/)** — Yakdan et al., NDSS 2015
   - **這篇說什麼**：反編譯器怎麼把無結構的 CFG 還原成 `if/while` 而不留 `goto`
   - **讀哪裡**：問題定義與演算法概述那幾節（數學細節可略）
   - **為什麼值得讀**：懂了結構化的難處，你就懂 jadx 為什麼有時失敗、控制流混淆為什麼有效——這是 Ch 26/27 去混淆的理論地基
 
 ### 方法論
 
-- **[OWASP MASTG — Decompiling Java Code](https://mas.owasp.org/MASTG/techniques/android/MASTG-TECH-0018/)** — OWASP
+- **[OWASP MASTG — Decompiling Java Code](https://mas.owasp.org/MASTG/techniques/android/MASTG-TECH-0017/)** — OWASP
   - **這篇說什麼**：標準化的 Java 反編譯流程與工具選擇
   - **讀哪裡**：反編譯工具對比與注意事項那段
   - **前提知識**：讀過本章「反編譯是近似」的概念，這頁給你對應的標準操作

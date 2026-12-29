@@ -92,7 +92,7 @@
 
 ### 推薦部落格 / 文章
 
-- **[Lucas Nussbaum's blog](https://www.lucas-nussbaum.net/blog/)** — Debian 前 DPL
+- **[Lucas Nussbaum 的網站](https://www.lucas-nussbaum.net/)** — Debian 前 DPL
   - 大規模 archive 分析、QA 工具的設計思路；理解 Debian 怎麼維護五萬個套件
 - **[Raphaël Hertzog's blog](https://raphaelhertzog.com/)** — dpkg 前維護者、《Debian Administrator's Handbook》作者
   - dpkg 內部機制、打包進階技巧最權威的中文外資源之一

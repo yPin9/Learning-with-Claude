@@ -493,7 +493,7 @@ __global__ void add_b(float* c, float a, float b) { *c = __fmaf_rn(a, 1.0f, b); 
 
 3. **"Dissecting the NVIDIA Turing T4 GPU"**（arXiv 1903.07486）—— 透過 micro-benchmark 測量 Turing 微架構的 throughput、latency、cache 行為，幫助理解為什麼 PTX 的 `ld.global.nc.f32`（走 L1 tex cache）比 `ld.global.f32` 快，以及 `bar.sync` 的 warp synchronization 代價。
 
-4. **CUDA C++ Programming Guide — Inline PTX Assembly**（[docs.nvidia.com/cuda/cuda-c-programming-guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#inline-ptx-assembly)）—— 當你需要在 CUDA C 裡直接嵌入 PTX（`asm volatile("..." ...)`），這份文件說明 constraint string 語法和 operand 型別對應。是 PTX 知識的直接應用場景。
+4. **Inline PTX Assembly in CUDA**（[docs.nvidia.com/cuda/inline-ptx-assembly](https://docs.nvidia.com/cuda/inline-ptx-assembly/index.html)）—— 當你需要在 CUDA C 裡直接嵌入 PTX（`asm volatile("..." ...)`），這份文件說明 constraint string 語法和 operand 型別對應。是 PTX 知識的直接應用場景。
 
 ---
 

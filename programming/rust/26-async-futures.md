@@ -447,7 +447,7 @@ lazy 帶來的實際後果：`combinator`（`join!`、`select!`）可以在**不
   - **這篇說什麼**：rustc 怎麼把 async fn 的多個 future 佈局（layout）進一個狀態機、怎麼優化大小（本章結尾提到的「存活變數疊起來」問題的深入版）。
   - **為什麼值得讀**：作者是 async Rust 的核心貢獻者之一；這是「狀態機到底長怎樣、為什麼有時很大」最權威的第一手解釋。
 
-- **[「Futures Explained in 200 Lines of Rust」— Carl Fredrik Samson](https://cfsamson.github.io/books-futures-explained/)**
+- **[「Futures Explained in 200 Lines of Rust」— Carl Fredrik Samson](https://github.com/verhovsky/books-futures-explained)**（原書網站已下架，這是社群備份）
   - **這篇說什麼**：從零手刻 Future + Waker + reactor + executor，跟本課 Ch 26–27 + 練習 D 幾乎同構。
   - **讀哪裡**：整本都值得，但先讀「A Proper Runtime」之前的章節就能對應本章。是本課這幾章最好的補充讀物。
 

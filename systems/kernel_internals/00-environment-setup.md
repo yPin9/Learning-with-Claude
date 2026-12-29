@@ -334,7 +334,7 @@ kernel_internals: goodbye
 
 ### 官方文件
 
-- **[Documentation/dev-tools/gdb-kernel-debugging.rst](https://www.kernel.org/doc/html/latest/dev-tools/gdb-kernel-debugging.html)**
+- **[Documentation/dev-tools/gdb-kernel-debugging.rst](https://www.kernel.org/doc/html/latest/process/debugging/gdb-kernel-debugging.html)**
   - **讀哪裡**：整篇，很短。這是 kernel 官方教你怎麼用 gdb + QEMU 除錯的權威說明，`lx-symbols`/`lx-ps`/`lx-dmesg` 等指令都在這裡
   - **和本章的關聯**：本章 Step 7 的流程就是照這篇；遇到 gdb 行為不符預期時回來查這篇
 

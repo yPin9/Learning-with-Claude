@@ -242,8 +242,8 @@ llvm-mca nodep.s 2>/dev/null | grep -E 'Block RThroughput|IPC'
 
 ### 文章
 
-- **[Using llvm-mca](https://easyperf.net/blog/2018/10/03/Analyzing-performance-of-VPGATHER-instruction)** — Denis Bakhvalov
-  - **這篇說什麼**：用 llvm-mca 分析具體的 code 序列
+- **[Tools for microarchitectural benchmarking](https://easyperf.net/blog/2018/04/03/Tools-for-microarchitectural-benchmarking)** — Denis Bakhvalov
+  - **這篇說什麼**：用 IACA、llvm-mca 等工具分析同一段 code，並比較各自的限制
   - **為什麼值得讀**：本章 llvm-mca 的實戰範例
 
 ### 相關

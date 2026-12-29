@@ -425,7 +425,7 @@ FailureCode: 0x0  (成功)
 
 4. **[Hayabusa 官方文件](https://github.com/Yamato-Security/hayabusa)** — 特別是 sigma rules 章節與 detection rule 撰寫；Hayabusa 的 `csv-timeline` 輸出格式直接可以導入 Timeline Explorer 做視覺化，是本課練習 B 的核心工具。
 
-5. **Microsoft 官方 — [Security Monitoring Reference](https://docs.microsoft.com/en-us/windows/security/threat-protection/auditing/security-monitoring-reference)** — 每個 Event ID 的官方欄位定義，遇到不確定的欄位含義直接查這裡；特別是 4624 的 `LogonType` 表和 4769 的 `TicketEncryptionType` 值對應表必看。
+5. **Microsoft 官方 — [Windows 10 and Windows Server 2016 security auditing and monitoring reference](https://www.microsoft.com/en-us/download/details.aspx?id=52630)** — 每個 Event ID 的官方欄位定義，遇到不確定的欄位含義直接查這裡；特別是 4624 的 `LogonType` 表和 4769 的 `TicketEncryptionType` 值對應表必看。
 
 ---
 

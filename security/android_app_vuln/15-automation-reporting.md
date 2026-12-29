@@ -323,7 +323,7 @@ Secret 洩漏  (AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N) = 7.5
 - **[semgrep 官方文件 — 寫規則](https://semgrep.dev/docs/writing-rules/overview)**
   - **讀哪裡**：pattern / pattern-inside / metavariable 的語法；Java 規則範例
   - **和本章的關聯**：本章手寫規則與匹配邏輯的完整版；把本課每類洞寫成規則沉澱規則庫就靠這頁
-- **[HackerOne / Bugcrowd 報告撰寫指南](https://docs.hackerone.com/en/articles/8368821-submitting-reports)**
+- **[HackerOne / Bugcrowd 報告撰寫指南](https://docs.hackerone.com/en/articles/8475116-quality-reports)**
   - **讀哪裡**：如何寫一份高品質報告、嚴重度與 CVSS、重現步驟的要求
   - **為什麼值得讀**：本章報告要點的官方版；bug bounty 平台明確告訴你「什麼報告會被接受、什麼會被退」，照它寫能大幅提高受理率
 - **[FIRST — CVSS v3.1 規範](https://www.first.org/cvss/v3-1/specification-document)**

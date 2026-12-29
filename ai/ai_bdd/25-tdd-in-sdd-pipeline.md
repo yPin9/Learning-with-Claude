@@ -529,7 +529,7 @@ tests.unit.test_schedule::test_fr_001_ids_follow_creation_order: RG-2 test stops
   - **讀哪裡**：「Creating JUnitXML format files」一節，以及 `record_property` 與 `junit_suite_name`。
   - **學到什麼**：報告怎麼產生、能附加什麼。文件沒寫 `message` 屬性怎麼來；那部分本章是讀已安裝的 `_pytest/junitxml.py` 與 `_pytest/_code/code.py` 才確定的，升級 pytest 時要重看。
   - **和本章的關聯**：`red_gate.py` 的全部輸入；`--junitxml` 與 `--junit-xml` 兩種拼法 9.2.0 都收。
-- **[Spec Kit — Workflows reference](https://github.github.io/spec-kit/reference/workflows.html)**
+- **[Spec Kit — Workflows reference](https://github.github.io/spec-kit/workflows/overview.html)**
   - **讀哪裡**：「Shell step」、「Gate Verdict Inputs」、「Interpolation and shell safety」、「Resume a Workflow」。
   - **學到什麼**：shell 步驟非零即失敗並保留輸出、`verdict_input` 的值怎麼決定閘門、`{{ }}` 是純字串代換，以及失敗的 run 從失敗的步驟續跑。
   - **和本章的關聯**：第六節的 YAML 每一個欄位都照這頁寫；先讀過 [Ch 12](./12-spec-kit-1x.md) 的進階一節。

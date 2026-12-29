@@ -320,7 +320,7 @@ rule Suspicious_Memory_PE {
 
 3. **[Elastic Security Labs - Detecting Process Injection](https://www.elastic.co/security-labs/detecting-process-injection-with-windows-defender-edr)** — 用 Windows kernel telemetry 偵測 process injection，包含直接 syscall 的 call stack 分析方法。
 
-4. **[SANS - AMSI as an Anti-Exploitation Feature](https://www.sans.org/blog/amsi-how-windows-10-plans-to-stop-script-based-attacks-and-how-well-it-does-it/)** — AMSI 的設計原理和侷限，了解它能做什麼、不能做什麼。
+4. **[Nikhil Mittal - AMSI: How Windows 10 Plans to Stop Script-Based Attacks and How Well It Does It（Black Hat USA 2016）](https://www.blackhat.com/docs/us-16/materials/us-16-Mittal-AMSI-How-Windows-10-Plans-To-Stop-Script-Based-Attacks-And-How-Well-It-Does-It.pdf)** — AMSI 的設計原理和侷限，了解它能做什麼、不能做什麼。
 
 5. **[SigmaHQ - Defense Evasion Rules](https://github.com/SigmaHQ/sigma/tree/master/rules/windows/process_creation)** — 直接用別人已經寫好的 Sigma 規則，涵蓋 AMSI bypass、ETW patching、unhooking 場景；讀規則學偵測邏輯比自己從零想更有效率。
 

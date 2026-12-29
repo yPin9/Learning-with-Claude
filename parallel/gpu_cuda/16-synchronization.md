@@ -656,12 +656,12 @@ compute-sanitizer --tool racecheck ./sync_demo
 
 ## 延伸閱讀
 
-1. **[CUDA C++ Programming Guide — Synchronization Functions](https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#synchronization-functions)**  
+1. **[CUDA C++ Programming Guide — Synchronization Functions](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#synchronization-functions)**  
    讀哪裡：`__syncthreads`、`__syncwarp`、Memory Fence Functions 三小節  
    學什麼：函數的精確語義、對不同 memory space 的可見性保證  
    前提：本章
 
-2. **[CUDA C++ Programming Guide — Cooperative Groups](https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#cooperative-groups)**  
+2. **[CUDA C++ Programming Guide — Cooperative Groups](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#cooperative-groups)**  
    讀哪裡：Introduction、Thread Groups、Grid Synchronization  
    學什麼：完整的 cooperative groups API、coalesced groups（動態組合 thread）  
    前提：本章
@@ -671,7 +671,7 @@ compute-sanitizer --tool racecheck ./sync_demo
    學什麼：為什麼 Volta 打破了 implicit warp synchronization，新的 sub-warp mask 機制  
    前提：Ch 10 warp SIMT
 
-4. **[CUDA C++ Programming Guide — Atomic Functions](https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#atomic-functions)**  
+4. **[CUDA C++ Programming Guide — Atomic Functions](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#atomic-functions)**  
    讀哪裡：Atomic Functions 章節，注意各函數對 compute capability 的要求  
    學什麼：雙精度 atomic（sm_60+）、long long atomic 的特殊行為  
    前提：本章

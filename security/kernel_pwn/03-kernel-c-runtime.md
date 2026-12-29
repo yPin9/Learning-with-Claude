@@ -362,7 +362,7 @@ list_for_each(pos, &my_list_head) {
 
 ### 官方文件 / Spec
 
-- **[Documentation/core-api/memory-allocation.rst](https://www.kernel.org/doc/html/latest/core-api/memory-allocation.rst.html)**
+- **[Documentation/core-api/memory-allocation.rst](https://www.kernel.org/doc/html/latest/core-api/memory-allocation.html)**
   - **讀哪裡**：「GFP flags」一節
   - **和本章的關聯**：本章只列了四個最常用的 flag，這份文件是完整列表的權威來源,之後碰到沒見過的 flag 組合時回來查
 

@@ -306,7 +306,7 @@ smali：
 
 ### 實戰方法論
 
-- **[OWASP MASTG — Patching / Code Modification](https://mas.owasp.org/MASTG/techniques/android/MASTG-TECH-0037/)** — OWASP
+- **[OWASP MASTG — Patching](https://mas.owasp.org/MASTG/techniques/android/MASTG-TECH-0038/)** — OWASP
   - **這篇說什麼**：標準化的 smali patch 流程與常見改動類型
   - **讀哪裡**：patch bytecode 與繞過檢查那段
   - **為什麼值得讀**：把本章的手法放進標準測試脈絡，並連到完整性校驗對抗（Ch 32 的前導）

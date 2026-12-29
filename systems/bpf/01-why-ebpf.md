@@ -222,7 +222,7 @@ eBPF 的限制不是設計缺陷，而是讓 verifier 能靜態證明安全性�
   - **讀哪裡**：Section 2（BPF VM 設計）和 Section 3（filter 語言）；Section 4 的效能數字已過時但結構值得看
   - **和本章的關聯**：理解 Classic BPF 的設計動機，能回答「eBPF 的 extended 擴充了什麼」
 
-- **[eBPF: In-kernel Virtual Machine](https://www.kernel.org/doc/ols/2015/ols2015-final-jberkus.pdf)** — Alexei Starovoitov, OLS 2015
+- **[BPF – in-kernel virtual machine](https://events.static.linuxfound.org/sites/events/files/slides/bpf_collabsummit_2015feb20.pdf)** — Alexei Starovoitov, Linux Collaboration Summit 2015（簡報）
   - **核心貢獻**：eBPF 主要設計者說明設計決策——為什麼擴充暫存器、為什麼加 maps、JIT 的實作細節
   - **讀哪裡**：整篇；這是歷史文件，幫助你理解設計背後的 WHY
   - **和本章的關聯**：理解 eBPF 和 Classic BPF 的技術差異

@@ -435,7 +435,7 @@ BootHole（CVE-2020-10713）之後 SBAT 才引入，設計目標是解決「dbx 
 
 ## 進階延伸
 
-- **Binarly FwHunt / FWID**（https://fwcheck.binarly.io）：免費韌體掃描服務，上傳 BIOS binary，自動比對已知 CVE 和弱點模式。比 CHIPSEC 更適合快速初步評估。
+- **Binarly FwHunt**（https://github.com/binarly-io/fwhunt-scan）：開源掃描工具，在本機用 FwHunt 規則檢查 UEFI 模組（原本的線上掃描服務網址已失效）。比 CHIPSEC 更適合快速初步評估。
 
 - **Microsoft Secured-core PC 規格**（https://aka.ms/SCPCwp）：官方白皮書，列出每項防線的硬體要求和配置測試方法，是評估目標機器「缺哪條防線」的最佳 checklist。
 

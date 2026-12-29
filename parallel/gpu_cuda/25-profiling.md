@@ -452,10 +452,10 @@ nvcc -I/path/to/nvtx3 -arch=sm_75 -o binary my.cu
 2. **Nsight Systems 官方文件：User Guide** — [官方](https://docs.nvidia.com/nsight-systems/UserGuide/index.html)
    - nsys CLI 的完整選項；NVTX 整合；如何在 Colab 上使用。
 
-3. **NVIDIA Developer Blog, "Using the NVIDIA Nsight Developer Tools"** — [連結](https://developer.nvidia.com/blog/using-nvidia-nsight-developer-tools/)
-   - nsys + ncu 協作的實際工作流範例，有截圖。入門讀這篇比直接看文件更快。
+3. **NVIDIA Developer Blog, "Using Nsight Compute to Inspect your Kernels"** — [連結](https://developer.nvidia.com/blog/using-nsight-compute-to-inspect-your-kernels/)
+   - 用 ncu 檢查 kernel 的實際工作流範例，有截圖。入門讀這篇比直接看文件更快。
 
-4. **NVIDIA Developer Blog, "Roofline Performance Model for Efficient GPU Kernels"** — [連結](https://developer.nvidia.com/blog/roofline-performance-model-for-efficient-gpu-kernels/)
+4. **NVIDIA Developer Blog, "Accelerating HPC Applications with NVIDIA Nsight Compute Roofline Analysis"** — [連結](https://developer.nvidia.com/blog/accelerating-hpc-applications-with-nsight-compute-roofline-analysis/)
    - 如何在 ncu 裡看 Roofline，算術強度怎麼算，memory-bound vs compute-bound 的決策樹。
 
 5. **Mark Harris, "CUDA Pro Tip: Nvprof is Your Handy Universal GPU Profiler"** — NVIDIA Developer Blog

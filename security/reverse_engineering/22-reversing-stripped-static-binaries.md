@@ -323,7 +323,7 @@ $ gdb -q /tmp/re_part3/static_ex
    - 學什麼：如何從 `.a` 靜態庫建立 FID database，以及如何對目標 binary 應用 FID——把手動隔離 libc 自動化
    - 前提：裝好 Ghidra，了解基本操作
 
-3. **BinExport + BinDiff 文件**（[https://google.github.io/binexport/](https://google.github.io/binexport/)）
+3. **BinDiff Manual**（[https://www.zynamics.com/bindiff/manual/](https://www.zynamics.com/bindiff/manual/)）
    - 學什麼：binary 函式相似度的工業級工具；靜態 binary 的 library 識別核心方法（Ch 28 的工業版）
    - 前提：有 IDA Pro 或 Ghidra BinExport plugin
 

@@ -551,7 +551,7 @@ LangChain 不是唯一的選擇。你應該知道替代方案存在：
 
 - **[LangChain 官方文件](https://python.langchain.com/docs/)** — 特別是 LCEL 的章節，理解 Runnable 如何組合
 - **[LangChain Expression Language Explained](https://python.langchain.com/docs/concepts/lcel/)** — LCEL 的設計理念和完整 API
-- **[Harrison Chase: Why LangChain](https://blog.langchain.dev/the-new-langchain-architecture-v0-2/)** — LangChain 0.2 架構重構的設計決策
+- **[LangChain v0.2: A Leap Towards Stability](https://www.langchain.com/blog/langchain-v02-leap-to-stability)** — LangChain 0.2 架構重構的設計決策
 
 ---
 

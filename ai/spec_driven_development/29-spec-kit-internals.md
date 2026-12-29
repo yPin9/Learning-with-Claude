@@ -534,7 +534,7 @@ cat specs/XXX-my-test-feature/spec.md  # 應該是 spec-template.md 的內容
 - **github/spec-kit — README（指令表格與 .specify/ 目錄樹）**：https://raw.githubusercontent.com/github/spec-kit/main/README.md
   完整的 Core / Optional 指令表格、`specify init` 的 flag 定義、scaffolded 目錄結構。每次 Spec Kit 發版後，從這裡確認指令名稱有沒有再改。與本章的關聯：Layer 1 的指令清單與 Layer 2 的腳本目錄結構以此為準。
 
-- **Supported Integrations — Spec Kit Docs**：https://github.github.io/spec-kit/reference/integrations.html
+- **Supported Integrations — Spec Kit Docs**：https://github.github.io/spec-kit/integrations/index.html
   各 agent 的安裝目錄（例如 Claude Code 的 `.claude/skills/`、Copilot 的 `.github/prompts/`）與 skills 模式說明。你想弄清楚「我用的 agent 的 prompt 檔在哪裡」，這頁是最快的答案。與本章的關聯：Layer 1 的 per-agent 安裝對應。
 
 - **GitHub Blog — Spec-driven development with AI（原始 launch 公告）**：https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/

@@ -132,12 +132,12 @@ CHIPSEC 的偵測邏輯是：**比較現在看到的 UEFI module 和預期的 ha
 
 ### Binarly FwHunt
 
-Binarly（https://fwcheck.binarly.io）提供免費的韌體掃描：
+Binarly 開源的 fwhunt-scan（https://github.com/binarly-io/fwhunt-scan）可以在本機掃描韌體（原本的線上掃描服務網址已失效）：
 
 工作原理：
-1. 上傳 BIOS binary（用 CH341A dump 或廠商更新包萃取）
-2. Binarly 用 AI-assisted pattern matching + 已知 CVE signature 比對
-3. 輸出報告：發現哪些 vulnerability、哪些 module 有已知問題
+1. 準備 BIOS binary（用 CH341A dump 或廠商更新包萃取）
+2. 用 FwHunt 規則比對其中的 UEFI 模組
+3. 列出命中規則的模組
 
 Binarly 發現的一些簽名（FWID）：
 - **BRLY-2022-005**：InsydeH2O SMM handler 系列（影響多家 OEM）

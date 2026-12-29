@@ -238,8 +238,8 @@ kill $SERVER_PID
 
 ### 文章
 
-- **[Debugging network issues with ss and tcpdump](https://www.brendangregg.com/blog/2021-09-26/tcp-tracing.html)** — Brendan Gregg
-  - **這篇說什麼**：用工具觀察 TCP 行為 debug
+- **[TCP Tracepoints](https://www.brendangregg.com/blog/2018-03-22/tcp-tracepoints.html)** — Brendan Gregg
+  - **這篇說什麼**：用 kernel tracepoint 觀察 TCP 行為，補 ss 與 tcpdump 看不到的部分
   - **為什麼值得讀**：把網路觀察放進 debug 脈絡
 
 ### 官方文件

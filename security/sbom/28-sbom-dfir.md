@@ -522,7 +522,7 @@ echo "如果看到 CVE-2021-44228 對應 log4j-core 2.14.1，代表流程正確�
   - **讀哪裡**：Analysis States 頁面——理解 D-T 裡 Finding 的各個狀態（NOT_AFFECTED、FALSE_POSITIVE 等）如何對應 VEX 的概念
   - **和本章的關聯**：D-T 的 IR 操作細節
 
-- **[CISA「Improving Security of Open Source Software in Operational Technology and Industrial Control Systems」（2023）](https://www.cisa.gov/sites/default/files/2023-10/CISA-Fact-Sheet-Improving-Security-of-OSSin-OT-ICS-508c.pdf)**
+- **[CISA「Improving Security of Open Source Software in Operational Technology and Industrial Control Systems」（2023）](https://www.cisa.gov/news-events/alerts/2023/10/10/cisa-fbi-nsa-and-treasury-release-guidance-oss-otics-environments)**
   - **讀哪裡**：SBOM 在工控/OT 環境的 IR 應用段落——OT 系統的修補比 IT 慢得多，SBOM 的影響面清點尤其重要
   - **和本章的關聯**：把這章的概念延伸到 patch 困難的 OT/ICS 場景
 

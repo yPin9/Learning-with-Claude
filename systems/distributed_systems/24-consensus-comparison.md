@@ -248,7 +248,7 @@
   - **讀哪裡**：整篇。作者逐點論證 Multi-Paxos 和 Raft 的異同，結論是「差別比想像小」
   - **為什麼值得讀**：Heidi Howard 也是 Flexible Paxos 作者，這篇是「四者本質相同」最權威的學術論證
 
-- **[ZooKeeper's atomic broadcast protocol: Theory and practice (Zab)](https://marcoserafini.github.io/papers/zab.pdf)** — Junqueira et al.
+- **[Zab: High-performance broadcast for primary-backup systems](https://marcoserafini.github.io/assets/pdf/zab.pdf)** — Junqueira et al.
   - **讀哪裡**：Zab 的 discovery/sync 兩階段恢復、FIFO 保證那幾節
   - **學什麼**：Zab 為什麼不直接用 Paxos、FIFO 保證怎麼影響設計。理解你手上真在用的 ZooKeeper
 

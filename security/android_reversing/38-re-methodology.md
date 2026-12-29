@@ -272,7 +272,7 @@ Phase 2 產出：把幾萬個方法縮到「這 3-5 個類/方法/native 函式�
 
 ### 方法論標準
 
-- **[OWASP MASTG — Android Reverse Engineering & Tampering](https://mas.owasp.org/MASTG/techniques/android/)**
+- **[OWASP MASTG — Android Reverse Engineering & Tampering](https://mas.owasp.org/MASTG/techniques/android/MASTG-TECH-0013/)**
   - **讀哪裡**：Android 的 "Reverse Engineering" 全節，特別是它把「靜態/動態/tampering」拆成有編號的 technique。
   - **和本章的關聯**：本章的 SOP 是它的濃縮版；想把 Phase 0-1 升級成有標準的稽核清單，這是一手依據。
 - **[OWASP MASVS — Resilience 需求（R 類）](https://mas.owasp.org/MASVS/)**

@@ -268,9 +268,9 @@ static const char _tracer_bpf_data[] = {
 
 ### 部落格
 
-- **[BPF skeleton and BPF app lifecycle](https://nakryiko.com/posts/bpf-skeleton-and-bpf-app-lifecycle/)** — Andrii Nakryiko
-  - **這篇說什麼**：skeleton 設計的動機、rodata/bss/data 的完整說明、embedded skeleton
-  - **讀哪裡**：整篇；這是 skeleton 最完整的設計文件
+- **[BCC to libbpf conversion guide](https://nakryiko.com/posts/bcc-to-libbpf-howto-guide/)** — Andrii Nakryiko
+  - **這篇說什麼**：從 BCC 搬到 libbpf 的完整步驟，其中一節專講 BPF skeleton 與 BPF app 的生命週期
+  - **讀哪裡**："BPF skeleton and BPF app lifecycle" 那節
   - **為什麼值得讀**：作者是 skeleton 的設計者
 
 → [Ch 17 cilium/ebpf：Go 生態系](./17-cilium-ebpf-go.md)

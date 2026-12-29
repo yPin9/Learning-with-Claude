@@ -323,7 +323,7 @@ warned     → 示警（帶「事前有預告」的意味）
 
 - **[BBC News](https://www.bbc.com/news)** — 你的一手練功場。本章示範段落是模擬其風格，真正的功力來自你自己在這裡精讀真文章。建議先只讀每篇第一段（倒金字塔核心），走五遍 SOP。
 - **[BBC News Style Guide](https://www.bbc.co.uk/newsstyleguide)** — BBC 自己給記者的寫作規範。讀「記者被要求怎麼寫 attribution、怎麼寫 lead、怎麼保持平衡」，你就反推出「該怎麼讀」。想深挖新聞句構指紋的權威來源。
-- **[The Elements of Journalism — Kovach & Rosenstiel](https://en.wikipedia.org/wiki/The_Elements_of_Journalism)** — 想理解「新聞為什麼把觀點歸給來源、為什麼要正反平衡」背後的新聞倫理原則。讀懂結構背後的邏輯，你的預測力會更強。
+- **[BBC Editorial Guidelines — Impartiality](https://www.bbc.co.uk/editorialguidelines/guidelines/impartiality)**，以及書籍《The Elements of Journalism》（Kovach & Rosenstiel）— 想理解「新聞為什麼把觀點歸給來源、為什麼要正反平衡」背後的新聞倫理原則。讀懂結構背後的邏輯，你的預測力會更強。
 - **[Cambridge Dictionary](https://dictionary.cambridge.org/)** — 查 `scheme`、`climbdown`、`stake on` 這類有歧義或慣用隱喻的字時的第一站，英式用法齊全、每條配例句。
 
 這一章我們在新聞上把整條精讀方法鏈演了一遍。但新聞和技術文的難點完全不同——新聞難在言外之意（attribution、被動的政治意涵），技術文難在**濃縮的資訊密度**（名詞化、被動、條件句、被嚴格定義的術語、RFC 的規範語氣）。下一章我們換一段技術原文，示範「領域知識在哪裡幫你、又在哪裡幫不上」，把同一套 SOP 套到完全不同的文體上。

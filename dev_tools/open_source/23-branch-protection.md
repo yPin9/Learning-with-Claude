@@ -175,7 +175,7 @@ GitHub 較新推出 **Rulesets**（Settings → Rules → Rulesets），是 bran
 
 ### 部落格 / 文章
 
-- **[Branch protection best practices](https://github.blog/2022-04-15-branch-protection-rules/)** 類 GitHub Blog
+- **[About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)** — GitHub Docs
   - **這篇說什麼**：保護規則的實務建議與常見組合。
   - **為什麼值得讀**：把規則放進真實團隊情境。
 

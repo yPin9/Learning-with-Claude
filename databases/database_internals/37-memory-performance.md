@@ -522,7 +522,7 @@ Linux 的 `posix_fadvise(POSIX_FADV_SEQUENTIAL)` 是告訴 OS 的 hint，io_urin
    理解 DB 為什麼偏好 jemalloc 而非 glibc malloc 的背景，slab/arena 設計思路的延伸。
 
 5. **io_uring 官方文件與 Lord of the io_uring**  
-   <https://unixism.net/lbyl/>  
+   <https://unixism.net/loti/>  
    io_uring 是未來非同步 I/O 的方向，RocksDB 已有 io_uring 後端，PostgreSQL 16 也在 patch。理解它的提交/完成環模型，和傳統 aio/epoll 的差異。
 
 ---

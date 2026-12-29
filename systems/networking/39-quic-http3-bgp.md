@@ -171,7 +171,7 @@ BGP 的脆弱性（為什麼它重要又危險）：
   - **讀哪裡**：整篇
   - **為什麼值得讀**：本章 BGP 那節的視覺化版
 
-- **[BGP 劫持事件分析](https://blog.cloudflare.com/rpki-and-the-art-of-the-routing/) / 各種 BGP incident 報告**
+- **[Cloudflare：Verizon 與 BGP 最佳化器造成的路由洩漏（2019）](https://blog.cloudflare.com/how-verizon-and-a-bgp-optimizer-knocked-large-parts-of-the-internet-offline-today/) / 各種 BGP incident 報告**
   - **這篇說什麼**：真實的 BGP 劫持/洩漏事件
   - **為什麼值得讀**：理解 BGP 脆弱性的真實影響
 

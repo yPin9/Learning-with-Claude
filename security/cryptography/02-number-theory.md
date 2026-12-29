@@ -535,7 +535,7 @@ DLP 的困難性是 DH key exchange 和 ECDSA 的安全基礎：
 
 ### SageMath 實驗
 
-- **[SageMath: Number Theory](https://doc.sagemath.org/html/en/reference/rings_standard/sage/rings/finite_rings/integer_mod.html)**
+- **[SageMath: Number Theory](https://doc.sagemath.org/html/en/reference/finite_rings/sage/rings/finite_rings/integer_mod.html)**
   - **讀哪裡**：IntegerModRing 的 API 文件
   - **學什麼**：怎麼用 SageMath 做本章所有運算（比 Python 原生更方便）
   - **前提**：SageMath 基礎（Ch 0）

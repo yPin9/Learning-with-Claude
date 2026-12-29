@@ -243,7 +243,7 @@ KVM 用 memslot dirty tracking（或 `KVM_GET_DIRTY_LOG`）實作這個功能。
 
 2. **Brandon Falk（gamozolabs）：Snapshots: a force multiplier for fuzzing**
    - 讀正文全篇——從效能工程角度解釋 snapshot 為什麼是 fuzzing 加速最重要的槓桿，包含真實 exec/s 測量方法，視角與 Nyx 論文互補
-   - https://gamozolabs.github.io/fuzzing/2019/12/05/vectorized_emulation.html
+   - https://gamozolabs.github.io/fuzzing/2018/10/14/vectorized_emulation.html
 
 3. **AFL++ persistent mode 文件（`docs/fuzzing_in_depth.md`）**
    - 讀 persistent mode 章節——persistent mode 是 snapshot 的 in-process 近似（不 fork、同進程內 reset 函數局部狀態），理解它的限制正好說明為什麼 VM-level snapshot 才能打更廣的目標

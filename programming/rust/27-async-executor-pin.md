@@ -432,7 +432,7 @@ fn block_on<F: Future>(fut: F) -> F::Output {
 
 ### 官方文件 / RFC
 
-- **[Async Book — "Executing Multiple Futures at a Time" 與 "Wakeups"](https://rust-lang.github.io/async-book/02_execution/03_wakeups_run_the_executor.html)**
+- **[Async Book — "Task Wakeups with Waker"](https://rust-lang.github.io/async-book/02_execution/03_wakeups.html)**
   - **讀哪裡**：2.3 節手把手做一個 `TimerFuture` + executor，跟本章的範例幾乎一模一樣但用 `RawWaker`（底層路徑）。對照本章的 `Wake` trait（高層路徑），你會同時懂兩條造 Waker 的路。
 
 Waker 和 Pin 都拆完了，你手上有一台能掛起、能喚醒的迷你 executor。下一章換生產級的：Tokio 怎麼把這套機制做成能跑真 TCP、work-stealing 排程、底層接 epoll 的 runtime。
