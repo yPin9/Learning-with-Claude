@@ -82,11 +82,14 @@ data = {
     "-O2 -march=native":[11500, 11520, 11480, 11510, 11490, 11530, 11505, 11495, 11515, 11485],
 }
 print(f"{'Flags':<22} {'Mean':<10} {'StdDev':<8} {'95% CI':<18}")
+# 只測幾次時，標準差本身也估不準，要用 t 分布的係數；1.96 是次數很多時才適用
+# 鍵是測量次數 n，值是自由度 n-1 的雙尾 95% t 值
+T95 = {5: 2.776, 6: 2.571, 7: 2.447, 8: 2.365, 9: 2.306, 10: 2.262}
 results = {}
 for flags, scores in data.items():
     mean = statistics.mean(scores)
     stdev = statistics.stdev(scores)
-    ci = 1.96 * stdev / math.sqrt(len(scores))   # 95% CI
+    ci = T95[len(scores)] * stdev / math.sqrt(len(scores))   # 95% CI
     results[flags] = (mean, ci)
     print(f"{flags:<22} {mean:<10.0f} {stdev:<8.1f} [{mean-ci:.0f}, {mean+ci:.0f}]")
 
@@ -122,12 +125,12 @@ PYEOF
 
 | Flags | Mean Coremark | StdDev | 95% CI |
 |---|---|---|---|
-| -O2 | 11023 | 16.2 | [11013, 11033] |
-| -O3 | 11103 | 16.2 | [11093, 11113] |
-| -O2 -march=native | 11503 | 16.2 | [11493, 11513] |
+| -O2 | 11023 | 16.0 | [11012, 11034] |
+| -O3 | 11103 | 16.0 | [11092, 11114] |
+| -O2 -march=native | 11503 | 16.0 | [11492, 11514] |
 
 ## 統計分析
-- **-O3 vs -O2**: O3 快 0.7%，CI [11093,11113] vs [11013,11033] 不重疊 → **顯著**
+- **-O3 vs -O2**: O3 快 0.7%，CI [11092,11114] vs [11012,11034] 不重疊 → **顯著**
 - **-march=native vs -O2**: 快 4.4%，明顯顯著
 - Coremark/MHz: [分數/頻率] = [值]（核心效率指標）
 

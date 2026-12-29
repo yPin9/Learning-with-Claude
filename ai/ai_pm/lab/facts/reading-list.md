@@ -938,7 +938,7 @@
 ### People + AI Guidebook
 
 - **作者／來源**：Google PAIR（People + AI Research）｜**年份**：持續更新｜**類型**：官方文件（設計指南）
-- **網址**：<https://pair.withgoogle.com/guidebook/>｜**查證**：2026-12-02，`curl -sL` HTTP 200，`<title>`「PAIR Guidebook」；頁面由 JavaScript 產生，章名取自網站程式包中的字串：User Needs + Defining Success、Data Collection + Evaluation、Mental Models、Explainability + Trust、Feedback + Control、Errors + Graceful Failure。各章沒有可單獨查證的網址：2026-12-03 續跑時測試，章節路徑與一個不存在的路徑都回 HTTP 200 且內容完全相同（前端路由），所以本條只列首頁網址，從首頁進入各章
+- **網址**：<https://pair.withgoogle.com/guidebook/>｜**查證**：2026-12-02，`curl -sL` HTTP 200，`<title>`「PAIR Guidebook」；頁面由 JavaScript 產生，章名取自網站程式包中的字串：User Needs + Defining Success、Data Collection + Evaluation、Mental Models、Explainability + Trust、Feedback + Control、Errors + Graceful Failure。各章沒有可單獨查證的網址：2026-12-03 續跑時測試，章節路徑與一個不存在的路徑都回 HTTP 200 且內容完全相同（前端路由），所以當時只列首頁網址。**2026-12-29 更新**：改用瀏覽器打開，各章有獨立網址（例如 <https://pair.withgoogle.com/guidebook/chapters/errors-and-graceful-failures>），章名也已改成 Trust + Explanations、Feedback + Controls、Errors + Graceful Failures
 - **讀哪裡**：User Needs + Defining Success、Errors + Graceful Failure、Feedback + Control 三章
 - **學到什麼**：哪些需求適合用 AI、AI 出錯時介面怎麼接住；Ch 7 能力邊界、Ch 16 PRD 的失敗退路、Ch 36 錯誤狀態
 - **前提知識**：無

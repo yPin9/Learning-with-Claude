@@ -453,7 +453,7 @@ PM 需要知道的有三件事：
   - **學到什麼**：載入狀態在什麼時間點要給什麼回饋的一般原則；讀完回來看第三節，想想本課為什麼沒有直接抄文中的秒數，而是用自己量的分布
   - **前提知識**：無
 - **[People + AI Guidebook](https://pair.withgoogle.com/guidebook/)** — Google PAIR（持續更新）
-  - **讀哪裡**：Explainability + Trust、Errors + Graceful Failure 兩章（從首頁進入，各章沒有獨立網址）
+  - **讀哪裡**：[Trust + Explanations](https://pair.withgoogle.com/guidebook/chapters/trust-and-explanations)、[Errors + Graceful Failures](https://pair.withgoogle.com/guidebook/chapters/errors-and-graceful-failures) 兩章
   - **學到什麼**：AI 出錯時介面怎麼接住、怎麼讓使用者知道該信多少；對應 U6 的三層來源與錯誤狀態
   - **前提知識**：無
 

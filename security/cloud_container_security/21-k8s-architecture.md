@@ -13,7 +13,7 @@
 現在換個場景：50 個微服務，200 台機器，每個服務各有不同的版本、依賴、資源需求，需要：
 
 - **自動重啟**：container 死掉要立刻在另一台機器拉起來
-- **滾動升級（rolling update）**：不能一口氣把所有 replica 都砍掉換新版，要逐步替換、失敗要自動回滾
+- **滾動升級（rolling update）**：不能一口氣把所有 replica 都砍掉換新版，要逐步替換，新版起不來時要停下來、保住舊版，並且退得回去（Kubernetes 的 Deployment 會停住，但**不會自動回滾**：超過 `progressDeadlineSeconds`、預設 600 秒，只會標記逾時，要由人或 CD 工具執行 `kubectl rollout undo`）
 - **負載分配**：流量要根據可用的 container 數量動態分配
 - **資源調度**：把 container 放到還有足夠 CPU/記憶體的機器上
 - **服務發現**：A 服務要找 B 服務，不能寫死 IP，機器一換 IP 就全炸
