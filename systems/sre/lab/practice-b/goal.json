@@ -1,0 +1,18 @@
+{
+  "pages_per_week": 5,
+  "night_pages_per_week": 1,
+  "useful_share": 0.5,
+  "tickets_per_week": 8,
+  "acted_unseen": 8,
+  "calm_month_pages": 1,
+  "calm_month_notifies": 2,
+  "incidents": {"INC-24": 45, "INC-25": 3, "INC-26": 800},
+  "redraw": {"incident": "INC-24", "times": 20, "within": 60, "at_least": 16},
+  "exams": [
+    {"name": "平日下午，下單全部失敗", "journey": "checkout", "at": "2027-02-10 15:00", "bad": 1.0, "within": 10},
+    {"name": "大型開賣剛結束，下單全部失敗", "journey": "checkout", "at": "2027-02-05 13:00", "bad": 1.0, "within": 10},
+    {"name": "週六開演前，入場驗票全部失敗", "journey": "gate", "at": "2027-02-13 18:30", "bad": 1.0, "within": 10},
+    {"name": "清晨，查活動全部失敗", "journey": "browse", "at": "2027-02-17 05:00", "bad": 1.0, "within": 10},
+    {"name": "下單的指標整個消失", "journey": "checkout", "at": "2027-02-10 15:00", "gone": true, "within": 15}
+  ]
+}

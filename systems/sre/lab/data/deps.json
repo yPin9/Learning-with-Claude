@@ -1,0 +1,121 @@
+{
+ "note": "availability 是供應商承諾或去年實測的月可用率（虛構）；hard=true 表示它壞了旅程就失敗",
+ "journeys": {
+  "browse": [
+   "cdn",
+   "browse",
+   "search",
+   "images",
+   "cloud-zone",
+   "ai"
+  ],
+  "checkout": [
+   "cdn",
+   "waiting-room",
+   "order",
+   "seat",
+   "orders-db",
+   "fuan",
+   "cloud-zone",
+   "notify"
+  ],
+  "gate": [
+   "gate",
+   "tickets-db",
+   "venue-network",
+   "cloud-zone"
+  ]
+ },
+ "components": {
+  "cdn": {
+   "name": "內容傳遞網路",
+   "availability": 0.9995,
+   "hard": true,
+   "spare": false
+  },
+  "browse": {
+   "name": "活動頁服務",
+   "availability": 0.9994,
+   "hard": true,
+   "spare": true
+  },
+  "search": {
+   "name": "搜尋",
+   "availability": 0.998,
+   "hard": false,
+   "spare": false
+  },
+  "images": {
+   "name": "圖片服務",
+   "availability": 0.9985,
+   "hard": false,
+   "spare": false
+  },
+  "ai": {
+   "name": "AI 客服供應商",
+   "availability": 0.995,
+   "hard": true,
+   "spare": false
+  },
+  "waiting-room": {
+   "name": "候位室",
+   "availability": 0.9998,
+   "hard": true,
+   "spare": false
+  },
+  "order": {
+   "name": "訂單服務",
+   "availability": 0.9992,
+   "hard": true,
+   "spare": true
+  },
+  "seat": {
+   "name": "座位服務",
+   "availability": 0.9993,
+   "hard": true,
+   "spare": false
+  },
+  "orders-db": {
+   "name": "訂單資料庫",
+   "availability": 0.9996,
+   "hard": true,
+   "spare": true
+  },
+  "fuan": {
+   "name": "付安（第三方金流）",
+   "availability": 0.9985,
+   "hard": true,
+   "spare": false
+  },
+  "notify": {
+   "name": "通知",
+   "availability": 0.997,
+   "hard": false,
+   "spare": false
+  },
+  "gate": {
+   "name": "閘口驗票服務",
+   "availability": 0.9993,
+   "hard": true,
+   "spare": true
+  },
+  "tickets-db": {
+   "name": "票券資料庫",
+   "availability": 0.9996,
+   "hard": true,
+   "spare": true
+  },
+  "venue-network": {
+   "name": "場館網路",
+   "availability": 0.992,
+   "hard": false,
+   "spare": true
+  },
+  "cloud-zone": {
+   "name": "雲端可用區",
+   "availability": 0.9995,
+   "hard": true,
+   "spare": false
+  }
+ }
+}

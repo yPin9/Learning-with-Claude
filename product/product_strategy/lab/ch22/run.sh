@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+for f in ai_margin tokens schemes; do uv run --quiet --locked python "ch22/$f.py"; done

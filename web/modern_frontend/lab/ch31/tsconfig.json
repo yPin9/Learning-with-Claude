@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "types": ["node", "react-dom", "vite/client"], "rootDirs": ["./src", "./csr/src"] },
+  "include": ["."]
+}

@@ -1,0 +1,80 @@
+# 立安的第一版：能跑、kubectl get 全綠。改到 check.sh 通過為止。
+# 標「固定」的參數代表程式本身，不能改；其他都可以動，也可以加新的物件。
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: order}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: order}}
+  template:
+    metadata: {labels: {app: order}}
+    spec:
+      containers:
+      - name: order
+        image: kaiyan/svc:v1                     # 固定
+        imagePullPolicy: Never
+        args:
+        - --name=order                           # 固定
+        - --boot=6                               # 固定：暖機 6 秒
+        - --work-ms=20                           # 固定：每筆 20 毫秒
+        - --down=http://seat/                    # 固定：下單要問座位服務
+        - --workers=16
+        - --down-timeout=2
+        - --down-retries=0
+        ports: [{containerPort: 8080, name: http}]
+        readinessProbe:
+          httpGet: {path: /, port: http}
+          periodSeconds: 2
+          failureThreshold: 2
+        livenessProbe:
+          httpGet: {path: /, port: http}
+          initialDelaySeconds: 10
+          periodSeconds: 3
+          failureThreshold: 3
+        resources:
+          requests: {cpu: 50m, memory: 48Mi}
+          limits: {memory: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: order}
+spec:
+  selector: {app: order}
+  ports: [{port: 80, targetPort: http}]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: order}
+spec:
+  minAvailable: 2
+  selector: {matchLabels: {app: order}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: seat}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: seat}}
+  template:
+    metadata: {labels: {app: seat}}
+    spec:
+      containers:
+      - name: seat
+        image: kaiyan/svc:v1                     # 固定
+        imagePullPolicy: Never
+        args:
+        - --name=seat                            # 固定
+        - --boot=6                               # 固定
+        - --work-ms=30                           # 固定：每筆 30 毫秒
+        - --workers=16
+        ports: [{containerPort: 8080, name: http}]
+        resources:
+          requests: {cpu: 50m, memory: 48Mi}
+          limits: {memory: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: seat}
+spec:
+  selector: {app: seat}
+  ports: [{port: 80, targetPort: http}]

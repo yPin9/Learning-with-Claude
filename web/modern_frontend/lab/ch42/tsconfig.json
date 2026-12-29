@@ -1,0 +1,1 @@
+{ "extends": "../tsconfig.base.json", "compilerOptions": { "lib": ["es2025", "dom", "dom.iterable"] }, "include": ["*.ts", "page/src/vite-env.d.ts", "app/src/monitor.ts"] }

@@ -1,0 +1,7 @@
+{
+  "pay_timeout_seconds": 30,
+  "refund_batch_limit": 50,
+  "search": {"indexes": ["活動", "場館"], "page_size": 20},
+  "email_dns": ["spf", "dkim", "dmarc"],
+  "flags": {"pay_button": true, "card": true, "atm": true, "new_checkout": false}
+}

@@ -1,0 +1,118 @@
+# 示範，不是唯一答案。每一段後面寫它在擋哪一件事。
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: order}
+spec:
+  replicas: 3
+  selector: {matchLabels: {app: order}}
+  minReadySeconds: 3
+  strategy: {rollingUpdate: {maxSurge: 1, maxUnavailable: 0}}        # 發布：先開新的，容量一份都不少
+  template:
+    metadata: {labels: {app: order}}
+    spec:
+      terminationGracePeriodSeconds: 20                              # 大於多接 5 秒＋最久一筆
+      topologySpreadConstraints:                                     # 排空：不要全部在同一個節點
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: DoNotSchedule
+        nodeTaintsPolicy: Honor                                      # 維護中的節點不算數，不然新的一份會沒地方放
+        labelSelector: {matchLabels: {app: order}}
+      containers:
+      - name: order
+        image: kaiyan/svc:v1
+        imagePullPolicy: Never
+        args:
+        - --name=order
+        - --boot=6
+        - --work-ms=20
+        - --down=http://seat/
+        - --workers=16
+        - --down-timeout=0.8                                         # 變慢：等 0.8 秒就換一份座位服務再試一次
+        - --down-retries=1
+        - --drain=5                                                  # 關機：多接 5 秒
+        ports: [{containerPort: 8080, name: http}]
+        readinessProbe:                                              # 只看自己
+          httpGet: {path: /readyz, port: http}
+          periodSeconds: 1
+          failureThreshold: 2
+        livenessProbe:                                               # 只看自己，而且要錯很久才動手
+          httpGet: {path: /healthz, port: http}
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 6
+        resources:
+          requests: {cpu: 50m, memory: 128Mi}
+          limits: {memory: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: order}
+spec:
+  selector: {app: order}
+  ports: [{port: 80, targetPort: http}]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: order}
+spec:
+  maxUnavailable: 1                                                  # 排空：一次只准請走一份
+  unhealthyPodEvictionPolicy: AlwaysAllow
+  selector: {matchLabels: {app: order}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: seat}
+spec:
+  replicas: 3
+  selector: {matchLabels: {app: seat}}
+  minReadySeconds: 3
+  strategy: {rollingUpdate: {maxSurge: 1, maxUnavailable: 0}}
+  template:
+    metadata: {labels: {app: seat}}
+    spec:
+      terminationGracePeriodSeconds: 20
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: DoNotSchedule
+        nodeTaintsPolicy: Honor
+        labelSelector: {matchLabels: {app: seat}}
+      containers:
+      - name: seat
+        image: kaiyan/svc:v1
+        imagePullPolicy: Never
+        args:
+        - --name=seat
+        - --boot=6
+        - --work-ms=30
+        - --workers=16
+        - --drain=5
+        ports: [{containerPort: 8080, name: http}]
+        startupProbe:                                                # 暖機完才開始問下面那一個
+          httpGet: {path: /readyz, port: http}
+          periodSeconds: 1
+          failureThreshold: 30
+        readinessProbe:                                              # 變慢：真的做一筆，1 秒做不完就先離開名單
+          httpGet: {path: /, port: http}
+          periodSeconds: 1
+          timeoutSeconds: 1
+          failureThreshold: 2
+        resources:
+          requests: {cpu: 50m, memory: 128Mi}
+          limits: {memory: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: seat}
+spec:
+  selector: {app: seat}
+  ports: [{port: 80, targetPort: http}]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: seat}
+spec:
+  maxUnavailable: 1
+  unhealthyPodEvictionPolicy: AlwaysAllow
+  selector: {matchLabels: {app: seat}}

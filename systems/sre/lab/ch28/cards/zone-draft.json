@@ -1,0 +1,19 @@
+{
+  "title": "關掉一個可用區",
+  "environment": "production",
+  "tested_in": "",
+  "steady_state": "系統正常",
+  "hypothesis": "應該不會有事",
+  "scope": "一個可用區",
+  "minutes": 60,
+  "stop_when": "情況不對的時候",
+  "no_data_means": "繼續",
+  "revert": "把它開回來",
+  "approved_by": "",
+  "operator": "立安",
+  "can_stop": ["立安"],
+  "told": [],
+  "days_to_big_onsale": 1,
+  "open_incident": false,
+  "budget_used": 0.8
+}

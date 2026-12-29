@@ -1,0 +1,134 @@
+{
+  "authors": [
+    "你"
+  ],
+  "approvers": {
+    "產品": "品妍",
+    "工程": "佩珊",
+    "技術長": "思妤"
+  },
+  "approved_on": "2027-03-08",
+  "review_on": "2028-03-08",
+  "escalate_to": "思妤",
+  "window_days": 30,
+  "journeys": [
+    {
+      "id": "browse",
+      "name": "查活動",
+      "services": [
+        "browse",
+        "ai"
+      ],
+      "valid": "真人瀏覽活動頁的請求",
+      "valid_excludes": [
+        "已辨識的機器人"
+      ],
+      "good": "2 秒內回應，而且名稱、時間、票價、主圖都在",
+      "good_seconds": 10,
+      "measured_at": "health-check",
+      "paired": "降級比例：缺 AI 客服或給舊頁面的有多少",
+      "not_seen": "內容正確與否，例如票價填錯",
+      "target": 0.999,
+      "why": "平常都有 99.98%",
+      "softened": []
+    },
+    {
+      "id": "checkout",
+      "name": "送出訂單",
+      "services": [
+        "order",
+        "seat",
+        "payment"
+      ],
+      "skip_onsale_hour": false,
+      "valid": "所有打到訂單服務的請求",
+      "valid_excludes": [
+        "4xx"
+      ],
+      "good": "3 秒內拿到訂單編號，或得知座位已售出",
+      "good_seconds": 3,
+      "measured_at": "edge-log",
+      "paired": "CPU 使用率",
+      "not_seen": "瀏覽器裡的錯誤，例如付款按鈕消失",
+      "target": 0.999,
+      "why": "雲端供應商也是這樣寫",
+      "softened": []
+    },
+    {
+      "id": "gate",
+      "name": "入場驗票",
+      "services": [
+        "gate"
+      ],
+      "valid": "閘口服務收到的請求",
+      "valid_excludes": [
+        "演出前的測試掃描"
+      ],
+      "good": "1 秒內顯示能否入場，事後同步時與票券資料庫一致",
+      "good_seconds": 1,
+      "measured_at": "gate-server",
+      "paired": "開演前一小時，離線名單在 10 分鐘內更新過的平板比例",
+      "not_seen": "平板沒電或打不開",
+      "target": 0.999,
+      "why": "很重要",
+      "softened": []
+    }
+  ],
+  "onsale": {
+    "name": "開賣第一小時",
+    "target": 0.99,
+    "rule": "一季最多一場沒達到",
+    "list_owner": "宗翰",
+    "list_days_before": 0,
+    "services": [
+      "order"
+    ],
+    "level": "停下",
+    "owner": "思妤",
+    "interim": "加強注意",
+    "exit": "28 天後自動恢復",
+    "escalate_after_days": 14
+  },
+  "levels": [
+    {
+      "name": "停下",
+      "used": 1.0,
+      "owner": "全體",
+      "require": [
+        "nothing"
+      ],
+      "do": "全部停止",
+      "exit": "28 天後"
+    }
+  ],
+  "never_block": [
+    "老闆交代的"
+  ],
+  "no_events": "keep",
+  "no_data": "放慢",
+  "features": [
+    {
+      "name": "活動頁倒數提醒",
+      "decision": "小量放行",
+      "tell_by": "2027-03-10"
+    },
+    {
+      "name": "團體訂票",
+      "decision": "小量放行",
+      "tell_by": "2027-03-12"
+    },
+    {
+      "name": "主辦報表：票種分析",
+      "decision": "上",
+      "tell_by": "2027-03-10"
+    }
+  ],
+  "contract": {
+    "target": 0.999,
+    "window": "每個曆月",
+    "formula": "月可用率",
+    "exclude": "提前七天通知的維護；不含開賣與演出當天",
+    "report_days": 30,
+    "sign_after": "立刻"
+  }
+}

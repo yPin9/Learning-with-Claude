@@ -1,0 +1,11 @@
+{
+ "title": "訂單加上付款狀態（草稿）",
+ "operator": "佩珊",
+ "watcher": "佩珊",
+ "stop_when": "情況不對的時候",
+ "steps": [
+  {"sql": "ALTER TABLE orders RENAME COLUMN paid TO pay_state", "undo": "改回來"},
+  {"sql": "UPDATE orders SET pay_state = 'paid' WHERE pay_state = 'true'"},
+  {"sql": "CREATE INDEX orders_pay_state ON orders(pay_state)", "undo": "刪掉索引"}
+ ]
+}

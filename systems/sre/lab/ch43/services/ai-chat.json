@@ -1,0 +1,52 @@
+{
+ "name": "AI 客服：可以查訂單",
+ "risks": {
+  "money": false,
+  "journey": false,
+  "personal": true,
+  "irreversible": false,
+  "peak": false
+ },
+ "expiry_used_by": [
+  "AI 客服"
+ ],
+ "answers": {
+  "owner": {
+   "answer": "冠宇"
+  },
+  "notice": {
+   "answer": "供應商錯誤率超過兩成時開票"
+  },
+  "rollback": {
+   "answer": "關掉 ai_chat 開關",
+   "date": "2027-03-18",
+   "evidence": "ch43/evidence/rollback.md"
+  },
+  "absent": {
+   "answer": "不顯示泡泡，活動頁其他部分照常"
+  },
+  "toil": {
+   "answer": ""
+  },
+  "slo": {
+   "answer": "",
+   "date": ""
+  },
+  "fallback": {
+   "answer": "逾時就不顯示",
+   "date": "2027-03-30",
+   "evidence": "ch43/evidence/fallback.md"
+  },
+  "timeouts": {
+   "answer": "0.3 秒、名額 4、不重試",
+   "date": "2027-03-19",
+   "evidence": "ch43/evidence/timeouts.md"
+  },
+  "runbook": {
+   "na": "不需要"
+  },
+  "expiry": {
+   "answer": "有，金鑰在冠宇手上"
+  }
+ }
+}

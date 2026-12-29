@@ -1,0 +1,5 @@
+name,license_when_adopted,license_now,owner,maintainers,last_release_days,our_version_supported,exit_path,exit_days,checked
+地址解析器（示範）,MIT,MIT,個人,1,410,yes,換成 API 或自己維護分支,12,2026-12-29
+郵遞區號檔,政府公開資料,政府公開資料,政府機關,,45,yes,自己抄一份,1,2026-12-29
+Terraform,MPL-2.0,BUSL-1.1,單一公司,,30,no,OpenTofu,,2026-12-29
+Redis,BSD-3-Clause,RSALv2/SSPLv1/AGPLv3,單一公司,,60,yes,Valkey,,2025-03-01

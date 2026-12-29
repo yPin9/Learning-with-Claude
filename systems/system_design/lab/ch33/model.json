@@ -1,0 +1,32 @@
+{
+  "system": "到哪了",
+  "checked": "2027-01-04",
+  "elements": {
+    "recipient": {"name": "收件人", "kind": "人", "does": "查自己的包裹"},
+    "shop": {"name": "店家", "kind": "人", "does": "付月費，用後台與 API"},
+    "support": {"name": "客服", "kind": "人", "does": "接電話、查包裹"},
+    "carriers": {"name": "六家物流商", "kind": "外部", "does": "提供包裹狀態與簽收照片"},
+    "channels": {"name": "通知供應商", "kind": "外部", "does": "送出 email、LINE、簡訊"},
+    "importer": {"name": "匯入器", "kind": "程式", "tech": "Python，1 個程序", "does": "每 15 分鐘拉狀態，寫入並送通知", "zone": "可用區 A", "config": ""},
+    "web": {"name": "網站與 API", "kind": "程式", "tech": "Python，4 台 32 個工作程序", "does": "查詢頁、店家後台、API", "zone": "可用區 A", "config": ""},
+    "auth": {"name": "登入服務", "kind": "程式", "tech": "Go", "does": "店家與客服登入", "zone": "可用區 A", "config": "auth"},
+    "db": {"name": "主資料庫", "kind": "資料", "tech": "PostgreSQL，16 vCPU", "does": "包裹、事件、統計", "zone": "可用區 A", "config": "postgres"},
+    "replica": {"name": "唯讀副本", "kind": "資料", "tech": "PostgreSQL", "does": "報表用", "zone": "可用區 A", "config": "replica"},
+    "photos": {"name": "照片庫", "kind": "資料", "tech": "物件儲存", "does": "簽收照片", "zone": "雲端代管", "config": "object_store"}
+  },
+  "lines": [
+    {"from": "recipient", "to": "web", "says": "打開連結看包裹到哪", "how": "HTTPS", "waits": true},
+    {"from": "shop", "to": "web", "says": "查包裹、下載貨款報表", "how": "HTTPS", "waits": true},
+    {"from": "support", "to": "web", "says": "用後台查任何一件", "how": "HTTPS", "waits": true},
+    {"from": "importer", "to": "carriers", "says": "依序拉六家的狀態與照片", "how": "HTTPS、檔案", "waits": true},
+    {"from": "importer", "to": "db", "says": "一筆一筆寫入事件", "how": "SQL", "waits": true},
+    {"from": "importer", "to": "photos", "says": "存簽收照片", "how": "HTTPS", "waits": true},
+    {"from": "importer", "to": "channels", "says": "送通知，等它送完", "how": "HTTPS", "waits": true},
+    {"from": "web", "to": "db", "says": "讀包裹與事件", "how": "SQL", "waits": true},
+    {"from": "web", "to": "auth", "says": "確認登入", "how": "HTTPS", "waits": true},
+    {"from": "web", "to": "replica", "says": "讀報表資料", "how": "SQL", "waits": true},
+    {"from": "web", "to": "photos", "says": "讀簽收照片", "how": "HTTPS", "waits": true},
+    {"from": "db", "to": "replica", "says": "複寫變更，不等副本", "how": "複寫", "waits": false}
+  ],
+  "modules": {"importer": ["db", "notify"], "tracking": ["db"], "reports": ["db"], "notify": ["db"], "db": []}
+}

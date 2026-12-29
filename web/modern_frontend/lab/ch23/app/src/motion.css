@@ -1,0 +1,16 @@
+/* 動畫期間，瀏覽器預設把整頁換成截圖，點什麼都沒反應。
+   第一行：不要替整頁拍照，只拍有標記的板子。第二行：讓點擊穿過最上層。兩行都要。 */
+:root { view-transition-name: none; }
+::view-transition { pointer-events: none; }
+
+/* 預設沒有動畫；使用者沒有要求減少動態，才加上去。 */
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(.slide-later), ::view-transition-old(.slide-earlier) { animation: fade-out 80ms ease-in both; }
+  ::view-transition-new(.slide-later) { animation: from-right 200ms ease-out both; }
+  ::view-transition-new(.slide-earlier) { animation: from-left 200ms ease-out both; }
+}
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes from-right { from { opacity: 0; transform: translateX(40px); } }
+@keyframes from-left { from { opacity: 0; transform: translateX(-40px); } }

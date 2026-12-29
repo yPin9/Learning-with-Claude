@@ -1,0 +1,87 @@
+{
+ "name": "團體訂票（假想：四月做完之後）",
+ "risks": {
+  "money": true,
+  "journey": true,
+  "personal": true,
+  "irreversible": true,
+  "peak": false
+ },
+ "datasets": [
+  "orders-db",
+  "seats-db"
+ ],
+ "expiry_used_by": [
+  "付款",
+  "訂單 API"
+ ],
+ "answers": {
+  "owner": {
+   "answer": "佩珊"
+  },
+  "notice": {
+   "answer": "團體單自己一條成功率，和一般訂票分開看"
+  },
+  "rollback": {
+   "answer": "關掉 group_order 開關",
+   "date": "2027-04-22",
+   "evidence": "ch43/evidence/rollback.md"
+  },
+  "absent": {
+   "answer": "看不到團體訂票的入口，一般訂票照常"
+  },
+  "toil": {
+   "answer": "改人數、退部分票做成主辦後台的功能；剩下每週約 1 次例外，由客服照手冊處理"
+  },
+  "slo": {
+   "answer": "併入送出訂單的目標",
+   "date": "2027-03-08",
+   "evidence": "practice-a/solution/slo.json"
+  },
+  "fallback": {
+   "answer": "付安中斷時先保留座位 30 分鐘",
+   "date": "2027-04-21",
+   "evidence": "ch43/evidence/fallback.md"
+  },
+  "timeouts": {
+   "answer": "入口 2.5 秒不重試；訂單服務 1 秒、最多 2 次、預算 10%",
+   "date": "2027-04-19",
+   "evidence": "ch43/evidence/timeouts.md"
+  },
+  "runbook": {
+   "answer": "團體單卡住",
+   "date": "2027-04-22",
+   "evidence": "ch43/evidence/runbooks.md"
+  },
+  "load": {
+   "answer": "每秒 90 筆，外加團體單；停頓 3 秒後會自己恢復",
+   "date": "2027-04-20",
+   "evidence": "ch43/evidence/load.md"
+  },
+  "restore": {
+   "answer": "每天有備份"
+  },
+  "onsale": {
+   "answer": "一張單一次鎖 40 個座位，所以大型開賣第一小時不開放團體單"
+  },
+  "rollout": {
+   "answer": "先開給 3 家主辦單位兩週，再開給全部"
+  },
+  "oncall": {
+   "answer": "四位值班的人都操作過",
+   "date": "2027-04-22",
+   "evidence": "ch43/evidence/oncall.md"
+  },
+  "stop": {
+   "answer": "值班的人與宗翰都能關，關完再說"
+  }
+ },
+ "waivers": [
+  {
+   "item": "restore",
+   "by": "思妤",
+   "until": "2027-04-30",
+   "why": "還原演練排在 4/30（A-27）；在那之前只開給 3 家"
+  }
+ ]
+}

@@ -1,0 +1,193 @@
+{
+  "system": "到哪了",
+  "checked": "2027-01-28",
+  "view": {
+    "question": "六月檔期那一晚，通知供應商或主資料庫停住，誰跟著停？",
+    "reader": "佳穎與評審的人",
+    "show": [
+      "importer",
+      "sender",
+      "web"
+    ],
+    "stop": [
+      "channels",
+      "db",
+      "replica"
+    ]
+  },
+  "elements": {
+    "recipient": {
+      "name": "收件人",
+      "kind": "人",
+      "does": "查自己的包裹"
+    },
+    "shop": {
+      "name": "店家與大象",
+      "kind": "人",
+      "does": "用後台、API 與變更清單"
+    },
+    "support": {
+      "name": "客服",
+      "kind": "人",
+      "does": "接電話、查包裹"
+    },
+    "carriers": {
+      "name": "六家物流商",
+      "kind": "外部",
+      "does": "提供包裹狀態與簽收照片"
+    },
+    "channels": {
+      "name": "通知供應商",
+      "kind": "外部",
+      "does": "送出 email、LINE、簡訊"
+    },
+    "importer": {
+      "name": "匯入器",
+      "kind": "程式",
+      "tech": "Python，先 1 個工作者，五月起 3 個",
+      "does": "持續拉狀態，寫入事件",
+      "zone": "可用區 A",
+      "config": ""
+    },
+    "web": {
+      "name": "網站與 API",
+      "kind": "程式",
+      "tech": "Python，4 台 32 個工作程序",
+      "does": "查詢頁、店家後台、API",
+      "zone": "可用區 A",
+      "config": ""
+    },
+    "auth": {
+      "name": "登入服務",
+      "kind": "程式",
+      "tech": "Go",
+      "does": "店家與客服登入",
+      "zone": "可用區 A",
+      "config": "auth"
+    },
+    "db": {
+      "name": "主資料庫",
+      "kind": "資料",
+      "tech": "PostgreSQL，16 個位置，5/18 起 32 個",
+      "does": "包裹、事件、統計、待辦",
+      "zone": "可用區 A",
+      "config": "postgres"
+    },
+    "replica": {
+      "name": "唯讀副本",
+      "kind": "資料",
+      "tech": "PostgreSQL",
+      "does": "報表用，主資料庫倒了由它接手",
+      "zone": "可用區 B",
+      "config": "replica"
+    },
+    "photos": {
+      "name": "照片庫",
+      "kind": "資料",
+      "tech": "物件儲存",
+      "does": "簽收照片",
+      "zone": "雲端代管",
+      "config": "object_store"
+    },
+    "sender": {
+      "name": "通知程序",
+      "kind": "程式",
+      "tech": "Python，先 1 個工作者，五月起 3 個",
+      "does": "取出待辦，需要作廢的快取先刪，再送通知",
+      "zone": "可用區 A"
+    }
+  },
+  "lines": [
+    {
+      "from": "recipient",
+      "to": "web",
+      "says": "打開連結看包裹到哪",
+      "how": "HTTPS",
+      "waits": true
+    },
+    {
+      "from": "shop",
+      "to": "web",
+      "says": "查包裹、下載貨款報表",
+      "how": "HTTPS",
+      "waits": true
+    },
+    {
+      "from": "support",
+      "to": "web",
+      "says": "用後台查任何一件",
+      "how": "HTTPS",
+      "waits": true
+    },
+    {
+      "from": "importer",
+      "to": "carriers",
+      "says": "拉六家的狀態與照片，同一家最多 1 個",
+      "how": "HTTPS、檔案",
+      "waits": true
+    },
+    {
+      "from": "importer",
+      "to": "db",
+      "says": "同一筆交易寫事件與待辦",
+      "how": "SQL",
+      "waits": true
+    },
+    {
+      "from": "importer",
+      "to": "photos",
+      "says": "存簽收照片",
+      "how": "HTTPS",
+      "waits": true
+    },
+    {
+      "from": "web",
+      "to": "db",
+      "says": "讀包裹與事件",
+      "how": "SQL",
+      "waits": true
+    },
+    {
+      "from": "web",
+      "to": "auth",
+      "says": "確認登入",
+      "how": "HTTPS",
+      "waits": true
+    },
+    {
+      "from": "web",
+      "to": "replica",
+      "says": "讀報表資料",
+      "how": "SQL",
+      "waits": true
+    },
+    {
+      "from": "web",
+      "to": "photos",
+      "says": "讀簽收照片",
+      "how": "HTTPS",
+      "waits": true
+    },
+    {
+      "from": "db",
+      "to": "replica",
+      "says": "複寫變更，不等副本",
+      "how": "複寫",
+      "waits": false
+    },
+    {
+      "from": "sender",
+      "to": "db",
+      "says": "取一則待辦，送完記結果",
+      "how": "SQL",
+      "waits": true
+    },
+    {
+      "from": "sender",
+      "to": "channels",
+      "says": "送出並等回覆，最多 30 秒",
+      "how": "HTTPS",
+      "waits": true
+    }
+  ]
+}

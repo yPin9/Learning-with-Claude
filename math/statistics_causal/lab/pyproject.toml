@@ -1,0 +1,6 @@
+[project]
+name = "stlab"
+version = "0.1.0"
+description = "math/statistics_causal 的實驗環境：已知真相的資料工廠與估計式"
+requires-python = ">=3.12,<3.13"
+dependencies = ["numpy==2.6.0", "scipy==1.18.1", "pandas==3.1.2", "statsmodels==0.15.0"]

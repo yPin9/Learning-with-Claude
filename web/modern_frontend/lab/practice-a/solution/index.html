@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>排程板（不用框架）</title>
+    <link rel="stylesheet" href="../../app/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header>
+        <h1>排程板</h1>
+        <div class="days">
+          <button type="button" id="prev">前一天</button>
+          <strong id="date"></strong>
+          <button type="button" id="next">後一天</button>
+        </div>
+        <label>找會議室 <input id="query" autocomplete="off" /></label>
+        <span id="picked"></span>
+      </header>
+      <p id="status" role="status"></p>
+      <section id="board"></section>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

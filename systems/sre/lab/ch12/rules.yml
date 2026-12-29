@@ -1,0 +1,53 @@
+# 平日下單 99.5%（滾動 28 天）與開賣第一小時 99% 的告警規則。
+# 門檻 ＝ 燃燒率 × 容許的失敗比例；燃燒率 ＝ 花掉的預算比例 × 672 小時 ÷ 長窗小時數。
+groups:
+  - name: checkout-ratio
+    interval: 1m
+    rules:
+      - record: checkout:bad_ratio:5m
+        expr: sum(rate(checkout_total{phase="normal",result="bad"}[5m])) / sum(rate(checkout_total{phase="normal"}[5m]))
+      - record: checkout:bad_ratio:30m
+        expr: sum(rate(checkout_total{phase="normal",result="bad"}[30m])) / sum(rate(checkout_total{phase="normal"}[30m]))
+      - record: checkout:bad_ratio:1h
+        expr: sum(rate(checkout_total{phase="normal",result="bad"}[1h])) / sum(rate(checkout_total{phase="normal"}[1h]))
+  - name: checkout-ratio-slow                 # 長窗變得慢，三分鐘算一次就夠，省下大部分的查詢
+    interval: 3m
+    rules:
+      - record: checkout:bad_ratio:6h
+        expr: sum(rate(checkout_total{phase="normal",result="bad"}[6h])) / sum(rate(checkout_total{phase="normal"}[6h]))
+      - record: checkout:bad_ratio:3d
+        expr: sum(rate(checkout_total{phase="normal",result="bad"}[3d])) / sum(rate(checkout_total{phase="normal"}[3d]))
+  - name: checkout-alerts
+    interval: 1m
+    rules:
+      - alert: CheckoutBurnFast
+        expr: |
+          checkout:bad_ratio:1h > 13.44 * 0.005
+          and checkout:bad_ratio:5m > 13.44 * 0.005
+          and sum(increase(checkout_total{phase="normal",result="bad"}[1h])) >= 3
+        labels: {severity: page}
+        annotations: {impact: "平日下單失敗，照這個速度一小時花掉 2% 的月預算"}
+      - alert: CheckoutBurnMedium
+        expr: |
+          checkout:bad_ratio:6h > 5.6 * 0.005
+          and checkout:bad_ratio:30m > 5.6 * 0.005
+          and sum(increase(checkout_total{phase="normal",result="bad"}[6h])) >= 3
+        labels: {severity: page}
+        annotations: {impact: "平日下單持續失敗，六小時花掉 5% 的月預算"}
+      - alert: CheckoutBurnSlow
+        expr: |
+          checkout:bad_ratio:3d > 0.9333 * 0.005
+          and checkout:bad_ratio:6h > 0.9333 * 0.005
+        labels: {severity: ticket}
+        annotations: {impact: "平日下單慢慢流失，三天花掉 10% 的月預算"}
+      - alert: CheckoutOnsaleFailing
+        expr: |
+          sum(rate(checkout_total{phase="onsale",result="bad"}[5m]))
+          / sum(rate(checkout_total{phase="onsale"}[5m])) > 0.05
+        labels: {severity: page}
+        annotations: {impact: "開賣中，五分鐘內超過 5% 的下單失敗"}
+      - alert: CheckoutNoData
+        expr: absent(checkout_total)
+        for: 5m
+        labels: {severity: page}
+        annotations: {impact: "看不到下單的數字；可能是監控壞了，也可能是訂單服務整個不見"}

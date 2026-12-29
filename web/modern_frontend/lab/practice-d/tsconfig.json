@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "paths": { "@picker": ["./solution/Picker.tsx"] } },
+  "include": ["*.ts", "*.tsx", "src", "starter", "solution", "alt"],
+  "exclude": ["calls.tsx"]
+}

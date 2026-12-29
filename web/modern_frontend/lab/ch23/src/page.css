@@ -1,0 +1,8 @@
+li { height: 40px; }
+@media (prefers-reduced-motion: no-preference) {
+  li { transition: opacity 400ms; }
+  @starting-style { li { opacity: 0; } } /* 第一次出現時，從這裡開始過渡 */
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

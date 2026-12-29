@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>開演：下單旅程（INC-25 重播）</title>
+<style>
+:root { color-scheme: light dark; --bg: #f6f6f6; --card: #fff; --ink: #191919; --soft: #666; --line: #e2e2e2; --data: #257de0; --bad: #dc3c3d; }
+@media (prefers-color-scheme: dark) { :root { --bg: #101010; --card: #191919; --ink: #efefef; --soft: #9c9c9c; --line: #333; --data: #338ced; } }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 1080px; padding: 20px; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, "PingFang TC", "Noto Sans TC", sans-serif; }
+h1 { font-size: 18px; margin: 0; } h2 { font-size: 14px; font-weight: 600; margin: 0; }
+header { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; margin-bottom: 14px; }
+header label { display: flex; gap: 10px; align-items: center; flex: 1 1 320px; } input[type=range] { flex: 1; }
+output { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 3.2em; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 12px; margin-top: 12px; }
+.big { font-size: 40px; font-weight: 650; line-height: 1.15; } .soft { color: var(--soft); font-size: 13px; }
+.now { font-size: 22px; font-weight: 600; } .flag { color: var(--ink); font-weight: 600; } .flag i { color: var(--bad); font-style: normal; }
+svg { display: block; width: 100%; height: 150px; margin-top: 6px; overflow: visible; } svg text { fill: var(--soft); font-size: 11px; }
+ul { margin: 6px 0 0; padding: 0; list-style: none; } li { display: flex; gap: 12px; } li time { font-variant-numeric: tabular-nums; color: var(--soft); }
+table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; } td, th { padding: 2px 12px 2px 0; text-align: right; }
+details { margin-top: 12px; } .scroll { overflow-x: auto; }
+</style>
+<header><h1>開演：下單旅程</h1><label>重播到 <input id="now" type="range" aria-label="重播到幾點"><output id="clock"></output></label></header>
+<section class="card" id="top"></section>
+<section class="card" style="margin-top:12px"><h2>變更與事件</h2><ul id="events"></ul></section>
+<div class="grid" id="charts"></div>
+<details class="card"><summary>用表格看</summary><div class="scroll"><table id="table"></table></div></details>
+<p class="soft">合成資料。座位服務每分鐘做得完 6,000 筆是假設；隊伍由「收到減去做得完」累加。圖上的直線是變更與事件。</p>
+<script>
+const D = /*DATA*/null;
+const $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg", fmt = n => Math.round(n).toLocaleString("en-US");
+const CHARTS = [
+  { key: "ok", name: "送出訂單成功率（%）", top: 100, ref: [D.target, "目標 99"], show: v => v + "%", bad: v => v < D.target },
+  { key: "seat", name: "座位服務每分鐘收到幾筆", top: 24000, ref: [D.cap, "做得完 6,000"], show: fmt, bad: v => v > D.cap },
+  { key: "amp", name: "每筆訂單讓座位服務被打幾次", top: 10, ref: [1, "平常 1"], show: v => v.toFixed(1) + " 次", bad: v => v > 1.5 },
+  { key: "queue", name: "座位服務排隊幾筆", top: 400000, show: v => fmt(v) + "（要做 " + Math.round(v / D.cap) + " 分鐘）", bad: v => v > 100 },
+];
+const el = (tag, attrs = {}, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const node = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const W = 460, H = 150, L = 46, R = 8, T = 8, B = 20, x = i => L + i / (D.t.length - 1) * (W - L - R), y = (v, top) => T + (1 - v / top) * (H - T - B);
+function flag(parent, bad, text) { const s = node("span", "flag"); if (bad) s.append(node("i", "", "▲ ")); s.append(text); parent.append(s); }
+function chart(c, now, at) {
+  const card = node("div", "card"), i = at ?? now, v = D[c.key][i];
+  card.append(node("h2", "", c.name));
+  const line = node("div"); line.append(node("span", "now", v === null ? "沒有事件" : c.show(v)), " ");
+  if (v !== null && c.bad(v)) flag(line, true, "不正常"); line.append(node("span", "soft", "　" + D.t[i])); card.append(line);
+  const s = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": c.name });
+  for (const f of [0, .5, 1]) { s.append(el("line", { x1: L, x2: W - R, y1: y(f, 1), y2: y(f, 1), stroke: "var(--line)" })); s.append(el("text", { x: L - 6, y: y(f, 1) + 4, "text-anchor": "end" }, c.top * f >= 1e4 ? c.top * f / 1000 + "K" : fmt(c.top * f))); }
+  D.t.forEach((t, k) => { if (t.endsWith("0") && k % 30 === 0) s.append(el("text", { x: x(k), y: H - 5, "text-anchor": "middle" }, t)); });
+  for (const e of D.events) { const k = D.t.indexOf(e.t); if (k >= 0 && k <= now) s.append(el("line", { x1: x(k), x2: x(k), y1: T, y2: H - B, stroke: "var(--soft)", opacity: .45 })); }
+  let p = "", pen = false; for (let k = 0; k <= now; k++) { const q = D[c.key][k]; if (q === null) { pen = false; continue; } p += (pen ? "L" : "M") + x(k).toFixed(1) + " " + y(Math.min(q, c.top), c.top).toFixed(1); pen = true; }
+  if (c.ref) { s.append(el("line", { x1: L, x2: W - R, y1: y(c.ref[0], c.top), y2: y(c.ref[0], c.top), stroke: "var(--soft)", "stroke-width": 1.5, "stroke-dasharray": "6 4" })); s.append(el("text", { x: W - R, y: y(c.ref[0], c.top) + (c.ref[0] > c.top * .9 ? 14 : -5), "text-anchor": "end" }, c.ref[1])); }
+  s.append(el("path", { d: p, fill: "none", stroke: "var(--data)", "stroke-width": 2, "stroke-linejoin": "round" }));
+  if (at !== undefined) s.append(el("line", { x1: x(i), x2: x(i), y1: T, y2: H - B, stroke: "var(--ink)" }));
+  if (v !== null) s.append(el("circle", { cx: x(i), cy: y(Math.min(v, c.top), c.top), r: 4.5, fill: "var(--data)", stroke: "var(--card)", "stroke-width": 2 }));
+  s.addEventListener("pointermove", e => { const b = s.getBoundingClientRect(), k = Math.round(((e.clientX - b.left) / b.width * W - L) / (W - L - R) * (D.t.length - 1)); hover = Math.max(0, Math.min(now, k)); schedule(); });
+  card.append(s); return card;
+}
+let hover, queued = false;
+function schedule() { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; draw(); }); } }
+function draw() {
+  const now = +$("now").value, ok = D.ok[now], held = D.held[now]; $("clock").textContent = D.t[now];
+  const top = $("top"); top.replaceChildren(node("div", "soft", "送出訂單（開賣中）　目標 99%"), node("div", "big", ok === null ? "沒有事件" : ok + "%"));
+  const l = node("div"); flag(l, ok !== null && ok < D.target, ok === null ? "沒有事件" : ok < D.target ? "低於目標" : "達到目標"); if (held) l.append(`　成功率只算放進來的人；另外有 ${Math.round(held)}% 的人被擋在排隊頁`); top.append(l);
+  $("events").replaceChildren(...D.events.filter(e => e.t <= D.t[now]).slice(-4).map(e => { const li = node("li"); li.append(node("time", "", e.t), node("span", "", e.what)); return li; }));
+  if (hover === undefined) $("charts").replaceChildren(...CHARTS.map(c => chart(c, now)));
+  else [...$("charts").children].forEach((card, k) => { const next = chart(CHARTS[k], now, hover), s = card.querySelector("svg"); card.children[1].replaceWith(next.children[1]); s.replaceChildren(...next.querySelector("svg").children); });
+}
+$("now").max = D.t.length - 1; $("now").value = D.t.indexOf(location.hash.slice(1)) >= 0 ? D.t.indexOf(location.hash.slice(1)) : D.t.indexOf("12:12");
+$("now").addEventListener("input", () => { hover = undefined; draw(); }); $("charts").addEventListener("pointerleave", () => { hover = undefined; draw(); });
+const head = node("tr"); for (const h of ["時間", "成功率 %", "被擋 %", "座位收到", "放大", "隊伍"]) head.append(node("th", "", h));
+$("table").append(head, ...D.t.map((t, i) => { const r = node("tr"); for (const v of [t, D.ok[i] ?? "沒有事件", D.held[i], fmt(D.seat[i]), D.amp[i], fmt(D.queue[i])]) r.append(node("td", "", v)); return r; }));
+draw();
+</script>
+</html>

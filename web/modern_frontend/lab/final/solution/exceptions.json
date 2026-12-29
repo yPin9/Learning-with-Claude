@@ -1,0 +1,12 @@
+[
+  {
+    "rule": "jsx-a11y/prefer-tag-over-role",
+    "files": ["Board.tsx", "Row.tsx", "Slot.tsx"],
+    "why": "板子用 CSS grid 排版，預約要橫跨好幾欄還能疊上拖曳的影子；用 role 說明結構，方向鍵與名稱另外有測試（Ch 22）"
+  },
+  {
+    "rule": "jsx-a11y/interactive-supports-focus",
+    "files": ["Board.tsx"],
+    "why": "焦點在格子上，不在外框；外框只負責收事件。Tab 停留點由格子輪流擔任（Ch 22）"
+  }
+]

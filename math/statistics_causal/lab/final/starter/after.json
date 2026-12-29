@@ -1,0 +1,12 @@
+{
+ "designs": {
+  "營運的前後比較": {"status": "", "answers": "", "why": ""},
+  "區的差異中的差異": {"status": "", "answers": "", "why": ""},
+  "店家門檻的斷點": {"status": "", "answers": "", "why": ""},
+  "隨機通知信": {"status": "", "answers": "", "why": ""},
+  "啟用的減沒啟用的": {"status": "", "answers": "", "why": ""}
+ },
+ "sensitivity": [{"kind": "", "value": null, "actual": ""}],
+ "decision": {"action": "", "reason": ""},
+ "numbers": {}
+}

@@ -1,0 +1,1 @@
+{ "extends": "../tsconfig.base.json", "compilerOptions": { "types": ["node", "vite/client"] }, "include": ["*.ts", "lazy", "../app/src/probe.ts"] }

@@ -1,0 +1,10 @@
+.waiting { grid-column: 2 / -1; grid-row: 1; margin: 12px 8px; border-radius: 4px; background: #e6e9ee; animation: waiting-in 0.2s 0.2s both; }
+.waiting.failed { background: repeating-linear-gradient(45deg, #f3d9d6 0 8px, #fbf1f0 8px 16px); animation: none; }
+@keyframes waiting-in { from { opacity: 0; } }
+#connection:not(:empty) { display: block; padding: 8px 20px; background: #fff3cd; border-bottom: 1px solid #e3cf8f; }
+#board-state, #mine-message span { display: block; min-height: 1.6em; }
+#edit { border: 1px solid var(--line); border-radius: 8px; }
+#edit label { display: block; margin-bottom: 8px; }
+#edit input { display: block; width: 100%; padding: 6px; font: inherit; }
+#clash { margin-top: 12px; padding: 8px 12px; max-width: 26em; background: #fff3cd; }
+button.block { border: 0; text-align: left; }

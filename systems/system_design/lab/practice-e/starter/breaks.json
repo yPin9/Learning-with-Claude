@@ -1,0 +1,4 @@
+[
+  {"rule": "F10", "expect": "red", "name": "怎樣算弄壞", "file": "importer/__init__.py", "old": "原本的字", "new": "改成的字"},
+  {"rule": "F10", "expect": "green", "name": "合理、不該被擋的改法", "file": "importer/__init__.py", "old": "原本的字", "new": "改成的字"}
+]

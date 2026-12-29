@@ -1,0 +1,81 @@
+{
+ "name": "閘口驗票（2025 年上線）",
+ "risks": {
+  "money": false,
+  "journey": true,
+  "personal": true,
+  "irreversible": false,
+  "peak": true
+ },
+ "datasets": [
+  "tickets-db",
+  "gate-lists"
+ ],
+ "expiry_used_by": [
+  "閘口驗票"
+ ],
+ "answers": {
+  "owner": {
+   "answer": "立安"
+  },
+  "notice": {
+   "answer": "入場成功率告警；現場工作人員打電話"
+  },
+  "rollback": {
+   "answer": "退回上一版",
+   "date": "2026-08-20",
+   "evidence": "ch43/evidence/rollback.md"
+  },
+  "absent": {
+   "answer": "平板改用離線名單"
+  },
+  "toil": {
+   "answer": "新場館要建帳號與網路，一次三小時；變三倍時平台組扛不住"
+  },
+  "slo": {
+   "answer": "99.9%，滾動 28 天",
+   "date": "2027-03-08",
+   "evidence": "practice-a/solution/slo.json"
+  },
+  "fallback": {
+   "answer": "離線名單",
+   "date": "2026-08-29",
+   "evidence": "ch43/evidence/fallback.md"
+  },
+  "timeouts": {
+   "answer": "平板等 1 秒就改用離線名單",
+   "date": "2027-03-02",
+   "evidence": "ch43/evidence/timeouts.md"
+  },
+  "runbook": {
+   "answer": "改離線驗票",
+   "date": "2027-03-02",
+   "evidence": "ch43/evidence/runbooks.md"
+  },
+  "expiry": {
+   "answer": "有，都有人管"
+  },
+  "load": {
+   "answer": "每秒 40 次掃描",
+   "date": "2026-12-22",
+   "evidence": "ch43/evidence/load.md"
+  },
+  "restore": {
+   "answer": "票券資料庫演練過"
+  },
+  "onsale": {
+   "answer": "入場和開賣同一天時，共用資料庫的連線"
+  },
+  "rollout": {
+   "answer": "每次先更新一個場館的平板"
+  },
+  "oncall": {
+   "answer": "入場事故桌上演練",
+   "date": "2027-03-25",
+   "evidence": "ch43/evidence/oncall.md"
+  },
+  "stop": {
+   "answer": "現場主管可以直接改離線，不必問"
+  }
+ }
+}

@@ -1,0 +1,5 @@
+{
+  "F1": ["reports → importer"],
+  "F2": ["reports：SELECT parcel_id count(*) FROM events WHERE day = ? GROUP BY parcel_id"],
+  "F3": ["notify：日誌寫了 phone"]
+}

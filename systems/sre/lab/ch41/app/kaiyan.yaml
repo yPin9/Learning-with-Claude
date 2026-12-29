@@ -1,0 +1,66 @@
+# 搬家要帶走的全部：訂單、座位，各自的門牌與中斷預算
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: order-cfg-1}
+data: {PAYMENT_TIMEOUT: "30"}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: order}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: order}}
+  strategy: {rollingUpdate: {maxSurge: 1, maxUnavailable: 0}}
+  template:
+    metadata: {labels: {app: order}}
+    spec:
+      topologySpreadConstraints:
+      - {maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: DoNotSchedule, nodeTaintsPolicy: Honor, labelSelector: {matchLabels: {app: order}}}
+      containers:
+      - name: c
+        image: kaiyan/svc:v1
+        imagePullPolicy: Never
+        envFrom: [{configMapRef: {name: order-cfg-1}}]
+        args: ["--name", "order", "--workers", "16", "--drain", "5", "--boot", "3", "--down", "http://seat/", "--down-timeout", "0.8", "--down-retries", "1"]
+        readinessProbe: {httpGet: {path: /readyz, port: 8080}, periodSeconds: 1, failureThreshold: 2}
+        resources: {requests: {cpu: 50m, memory: 48Mi}, limits: {memory: 128Mi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: order}
+spec: {selector: {app: order}, ports: [{port: 80, targetPort: 8080}]}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: order}
+spec: {maxUnavailable: 1, unhealthyPodEvictionPolicy: AlwaysAllow, selector: {matchLabels: {app: order}}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: seat}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: seat}}
+  strategy: {rollingUpdate: {maxSurge: 1, maxUnavailable: 0}}
+  template:
+    metadata: {labels: {app: seat}}
+    spec:
+      topologySpreadConstraints:
+      - {maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: DoNotSchedule, nodeTaintsPolicy: Honor, labelSelector: {matchLabels: {app: seat}}}
+      containers:
+      - name: c
+        image: kaiyan/svc:v1
+        imagePullPolicy: Never
+        args: ["--name", "seat", "--workers", "16", "--drain", "5", "--boot", "3"]
+        readinessProbe: {httpGet: {path: /readyz, port: 8080}, periodSeconds: 1, failureThreshold: 2}
+        resources: {requests: {cpu: 50m, memory: 48Mi}, limits: {memory: 128Mi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: seat}
+spec: {selector: {app: seat}, ports: [{port: 80, targetPort: 8080}]}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: seat}
+spec: {maxUnavailable: 1, unhealthyPodEvictionPolicy: AlwaysAllow, selector: {matchLabels: {app: seat}}}

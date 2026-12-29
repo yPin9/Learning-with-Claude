@@ -1,0 +1,12 @@
+{
+ "title": "",
+ "operator": "",
+ "watcher": "",
+ "rehearsed_minutes": 0,
+ "stop_when": "",
+ "expect": {"rows": 0, "if_different": ""},
+ "steps": [],
+ "rules": [
+  {"rule": "", "checked_by": "程式 或 人", "would_catch": ""}
+ ]
+}

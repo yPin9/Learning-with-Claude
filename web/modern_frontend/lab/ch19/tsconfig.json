@@ -1,0 +1,1 @@
+{ "extends": "../tsconfig.base.json", "include": ["*.ts", "src", "order/src", "order-layers/src", "order-modules/src", "../app/src/vite-env.d.ts"] }

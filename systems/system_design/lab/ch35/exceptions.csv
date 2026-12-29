@@ -1,0 +1,4 @@
+rule,key,reason,owner,until
+F2,tracking：SELECT tenant_id id FROM parcels WHERE tracking_no = ?,收件人只有單號；只回兩個編號,思妤,2027-06-25
+F8,最舊一筆個資,刪除工作還沒上線,阿倫,2027-04-30
+F9,匯入與通知半年內同時改,2026 下半年是 30 次；目標從 2027 上半年算,柏翰,2027-07-05

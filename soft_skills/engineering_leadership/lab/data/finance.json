@@ -1,0 +1,36 @@
+{
+  "note": "虛構公司。金額單位：新臺幣元。",
+  "as_of": "2026-12-31",
+  "customers": 172,
+  "avg_annual_contract": 800000,
+  "arr": 137600000,
+  "arr_growth_yoy": {
+    "2024": 0.46,
+    "2025": 0.31,
+    "2026": 0.12
+  },
+  "largest_customer_share_before_loss": 0.07,
+  "cash": 48000000,
+  "headcount": {
+    "engineering": 38,
+    "product_design": 8,
+    "sales_marketing": 24,
+    "support_onboarding": 22,
+    "g_and_a": 16
+  },
+  "avg_monthly_salary_non_engineering": 62000,
+  "months_per_year_paid": 14,
+  "employer_loading": 0.18,
+  "annual_other_costs": {
+    "cloud": 12500000,
+    "tools_and_ai": 5200000,
+    "office": 9000000,
+    "marketing": 11000000,
+    "professional_services": 3300000
+  },
+  "board_ask": {
+    "date": "2026-12-18",
+    "min_runway_months": 24,
+    "deadline": "2027-03-31"
+  }
+}

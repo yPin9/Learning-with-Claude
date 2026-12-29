@@ -1,0 +1,14 @@
+{
+  "queue": "table",
+  "steps": [
+    {"date": "", "what": "拆開", "importers": 1, "senders": 1, "every_min": 15}
+  ],
+  "changes_wait": {"live": "", "wait_seconds": 10, "event_tx_seconds": 8},
+  "sender": {"lease_seconds": 0, "timeout_seconds": 0},
+  "kinds": {
+    "已收件": {"expire_minutes": null, "if_unclear": ""},
+    "配送中": {"expire_minutes": null, "if_unclear": ""},
+    "已送達": {"expire_minutes": null, "if_unclear": ""}
+  },
+  "not_covered": []
+}

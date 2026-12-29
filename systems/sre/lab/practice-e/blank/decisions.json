@@ -1,0 +1,25 @@
+{
+ "canary": {
+  "choice": "rollback、hold、continue 三選一：退回舊版、停在一半、放大到全部",
+  "seen": {
+   "all": [0, 0, 0, 0],
+   "others": [0, 0, 0, 0],
+   "no_seat": [0, 0]
+  },
+  "because": "",
+  "change_mind": "",
+  "who": "",
+  "old_reads_new": "只有 rollback 要填",
+  "still_see": "只有 rollback 要填",
+  "until": "只有 hold 要填",
+  "need": 0
+ },
+ "stop": {
+  "scope": "events、seats、site 三選一：三場暫停販售、只鎖住被刪的座位、全站暫停",
+  "sold_again": 0,
+  "cost": "",
+  "until": "",
+  "ok_by": "",
+  "because": ""
+ }
+}

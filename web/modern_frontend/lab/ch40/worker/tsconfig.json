@@ -1,0 +1,1 @@
+{ "extends": "../../tsconfig.base.json", "compilerOptions": { "lib": ["es2025", "webworker"], "types": [] }, "include": ["*.ts"] }

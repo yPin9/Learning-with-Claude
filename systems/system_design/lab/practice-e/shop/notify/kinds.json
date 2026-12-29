@@ -1,0 +1,5 @@
+{
+  "已收件": {"expire_minutes": 30, "if_unclear": "resend"},
+  "配送中": {"expire_minutes": 120, "if_unclear": "resend"},
+  "已送達": {"expire_minutes": 1440, "if_unclear": "ask"}
+}

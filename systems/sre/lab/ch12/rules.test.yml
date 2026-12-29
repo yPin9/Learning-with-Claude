@@ -1,0 +1,69 @@
+# 執行：promtool test rules ch12/rules.test.yml
+rule_files: [rules.yml]
+evaluation_interval: 1m
+tests:
+  - name: 六小時都正常，然後全部失敗 30 分鐘，再恢復
+    interval: 1m
+    input_series:
+      - {series: 'checkout_total{phase="normal",result="good"}', values: '0+2x360 720x30 722+2x60'}
+      - {series: 'checkout_total{phase="normal",result="bad"}', values: '0x360 2+2x29 60x61'}
+    alert_rule_test:
+      - {eval_time: 6h3m, alertname: CheckoutBurnFast, exp_alerts: []}
+      - eval_time: 6h6m
+        alertname: CheckoutBurnFast
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations: {impact: "平日下單失敗，照這個速度一小時花掉 2% 的月預算"}
+      - {eval_time: 6h36m, alertname: CheckoutBurnFast, exp_alerts: []}   # 恢復後六分鐘就安靜
+  - name: INC-24 的形狀：6% 失敗 102 分鐘，叫人的兩條都不響（已知的漏洞，寫下來）
+    interval: 1m
+    input_series:
+      - {series: 'checkout_total{phase="normal",result="good"}', values: '0+100x360 36094+94x101'}
+      - {series: 'checkout_total{phase="normal",result="bad"}', values: '0x360 6+6x101'}
+    alert_rule_test:
+      - {eval_time: 7h40m, alertname: CheckoutBurnFast, exp_alerts: []}
+      - {eval_time: 7h40m, alertname: CheckoutBurnMedium, exp_alerts: []}
+  - name: 1% 失敗持續七小時，開票、不叫人
+    interval: 1m
+    input_series:
+      - {series: 'checkout_total{phase="normal",result="good"}', values: '0+99x420'}
+      - {series: 'checkout_total{phase="normal",result="bad"}', values: '0+1x420'}
+    alert_rule_test:
+      - {eval_time: 7h, alertname: CheckoutBurnMedium, exp_alerts: []}
+      - eval_time: 7h
+        alertname: CheckoutBurnSlow
+        exp_alerts:
+          - exp_labels: {severity: ticket}
+            exp_annotations: {impact: "平日下單慢慢流失，三天花掉 10% 的月預算"}
+  - name: 安靜時段一小時十筆，只有一筆失敗，不叫人
+    interval: 1m
+    input_series:                                     # 每六分鐘成功一筆；第 100 分鐘失敗一筆
+      - {series: 'checkout_total{phase="normal",result="good"}', values: '0x5 1x5 2x5 3x5 4x5 5x5 6x5 7x5 8x5 9x5 10x5 11x5 12x5 13x5 14x5 15x5 16x5 17x5 18x5 19x5'}
+      - {series: 'checkout_total{phase="normal",result="bad"}', values: '0x99 1x20'}
+    alert_rule_test:
+      - {eval_time: 1h41m, alertname: CheckoutBurnFast, exp_alerts: []}
+      - {eval_time: 1h43m, alertname: CheckoutBurnFast, exp_alerts: []}
+  - name: 開賣全部失敗，由開賣那條叫人，平日的不響
+    interval: 1m
+    input_series:
+      - {series: 'checkout_total{phase="onsale",result="good"}', values: '0+3000x2 6000x20'}
+      - {series: 'checkout_total{phase="onsale",result="bad"}', values: '0x2 3000+3000x19'}
+    alert_rule_test:
+      - {eval_time: 2m, alertname: CheckoutOnsaleFailing, exp_alerts: []}
+      - eval_time: 4m
+        alertname: CheckoutOnsaleFailing
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations: {impact: "開賣中，五分鐘內超過 5% 的下單失敗"}
+      - {eval_time: 4m, alertname: CheckoutBurnFast, exp_alerts: []}
+  - name: 指標整個消失，要叫人
+    interval: 1m
+    input_series:
+      - {series: 'checkout_total{phase="normal",result="good"}', values: '0+2x30 _x30'}
+    alert_rule_test:
+      - {eval_time: 30m, alertname: CheckoutNoData, exp_alerts: []}
+      - eval_time: 45m
+        alertname: CheckoutNoData
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations: {impact: "看不到下單的數字；可能是監控壞了，也可能是訂單服務整個不見"}

@@ -1,0 +1,36 @@
+{
+ "report": "甲",
+ "claim": "陪跑對新外送員的單數沒有值得付錢的效果，停辦，每年省 250 萬",
+ "final": "",
+ "action": "",
+ "key": "",
+ "drill": {
+  "kind": "",
+  "value": null
+ },
+ "recalc": {
+  "est": null,
+  "lo": null,
+  "hi": null,
+  "how": ""
+ },
+ "good": "",
+ "comments": [],
+ "conditions": [],
+ "why": "",
+ "answers": {
+  "A1": {"mark": "", "answer": "", "source": ""},
+  "A2": {"mark": "", "answer": "", "source": ""},
+  "A3": {"mark": "", "answer": "", "source": ""},
+  "A4": {"mark": "", "answer": "", "source": ""},
+  "B1": {"mark": "", "answer": "", "source": ""},
+  "B2": {"mark": "", "answer": "", "source": ""},
+  "B3": {"mark": "", "answer": "", "source": ""},
+  "B4": {"mark": "", "answer": "", "source": ""},
+  "C1": {"mark": "", "answer": "", "source": ""},
+  "C2": {"mark": "", "answer": "", "source": ""},
+  "C3": {"mark": "", "answer": "", "source": ""},
+  "C4": {"mark": "", "answer": "", "source": ""},
+  "C5": {"mark": "", "answer": "", "source": ""}
+ }
+}

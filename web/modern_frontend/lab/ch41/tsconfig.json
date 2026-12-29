@@ -1,0 +1,1 @@
+{ "extends": "../tsconfig.base.json", "compilerOptions": { "lib": ["es2025", "dom", "dom.iterable"] }, "include": ["*.ts", "src"] }

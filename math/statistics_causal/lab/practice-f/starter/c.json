@@ -1,0 +1,36 @@
+{
+ "report": "丙",
+ "claim": "辦公大樓自取櫃讓每千人每週多 15.6 單，再裝 24 區，每年 1,123 萬",
+ "final": "",
+ "action": "",
+ "key": "",
+ "drill": {
+  "kind": "",
+  "value": null
+ },
+ "recalc": {
+  "est": null,
+  "lo": null,
+  "hi": null,
+  "how": ""
+ },
+ "good": "",
+ "comments": [],
+ "conditions": [],
+ "why": "",
+ "answers": {
+  "A1": {"mark": "", "answer": "", "source": ""},
+  "A2": {"mark": "", "answer": "", "source": ""},
+  "A3": {"mark": "", "answer": "", "source": ""},
+  "A4": {"mark": "", "answer": "", "source": ""},
+  "B1": {"mark": "", "answer": "", "source": ""},
+  "B2": {"mark": "", "answer": "", "source": ""},
+  "B3": {"mark": "", "answer": "", "source": ""},
+  "B4": {"mark": "", "answer": "", "source": ""},
+  "C1": {"mark": "", "answer": "", "source": ""},
+  "C2": {"mark": "", "answer": "", "source": ""},
+  "C3": {"mark": "", "answer": "", "source": ""},
+  "C4": {"mark": "", "answer": "", "source": ""},
+  "C5": {"mark": "", "answer": "", "source": ""}
+ }
+}

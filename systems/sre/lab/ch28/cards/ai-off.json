@@ -1,0 +1,26 @@
+{
+  "title": "正式環境：讓一台活動頁連不到 AI 客服",
+  "environment": "production",
+  "tested_in": "測試環境 2027-03-19 兩次：逾時 2 秒推翻，改成 0.3 秒後成立",
+  "steady_state": "活動頁 2 秒內打開的比例，最近 30 分鐘在 99.5% 以上",
+  "hypothesis": "那一台 10 分鐘約 630 次瀏覽，失敗不超過 3 次，只是沒有泡泡",
+  "scope": "8 台活動頁裡的 1 台，約 12% 的瀏覽；不碰下單與閘口",
+  "minutes": 10,
+  "stop_when": "那一台失敗累計 6 次，或 1 分鐘沒有資料，或任何人喊停",
+  "no_data_means": "停止",
+  "revert": "移除那一台的封鎖規則；3/19 在測試環境量過，30 秒內生效",
+  "approved_by": "思妤",
+  "operator": "冠宇",
+  "can_stop": [
+    "冠宇",
+    "詠晴"
+  ],
+  "told": [
+    "客服",
+    "值班",
+    "營運"
+  ],
+  "days_to_big_onsale": 6,
+  "open_incident": false,
+  "budget_used": 0.05
+}

@@ -1,0 +1,15 @@
+id,kind,name,used_by,expires,owner,auto_renew,last_renewed
+E-01,tls,www.kaiyan.example,活動頁,2027-05-02,詠晴,yes,2027-02-01
+E-02,tls,api.kaiyan.example,訂單 API,2027-04-18,詠晴,yes,2027-01-18
+E-03,tls,gate.kaiyan.example,閘口驗票,2027-03-27,立安,no,2026-03-27
+E-04,tls,report.kaiyan.example,主辦報表,2027-03-09,,no,2026-02-20
+E-05,client-cert,付安商店憑證,付款,2027-06-30,佩珊,no,2025-06-30
+E-06,signing-key,票券 QR 簽章金鑰,票券、閘口驗票,2027-12-31,立安,no,2025-01-02
+E-07,api-key,簡訊商金鑰,通知,2027-03-15,,no,2026-03-15
+E-08,api-key,AI 客服供應商金鑰,AI 客服,2027-08-20,冠宇,no,2026-08-20
+E-09,domain,kaiyan.example,全部,2027-03-31,已離職員工,yes,2024-03-31
+E-10,domain,kaiyan-tickets.example,行銷活動頁,2027-04-11,行銷,no,2026-04-11
+E-11,quota,簡訊預付額度,通知,2027-03-20,宗翰,yes,2027-02-18
+E-12,license,座位圖編輯器授權,場館設定,2027-09-01,品妍,no,2026-09-01
+E-13,app,閘口平板的企業簽章,閘口驗票,2027-04-03,,no,2026-04-03
+E-14,payment-card,付雲端帳單的公司卡,全部,2027-05-31,財務,no,2024-05-31

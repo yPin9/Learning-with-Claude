@@ -1,0 +1,19 @@
+{
+ "title": "放掉已退款訂單還占著的座位（改寫版）",
+ "operator": "佩珊",
+ "watcher": "詠晴",
+ "rehearsed_minutes": 4,
+ "stop_when": "實際列數不是 38、同一場的空位一分鐘內多出 40 個以上、或任何一個數字看不到",
+ "expect": {"rows": 38, "if_different": "不提交，整個交易退回，把兩個數字貼到頻道"},
+ "steps": [
+  {"sql": "CREATE TABLE IF NOT EXISTS order_seats_removed (id INTEGER PRIMARY KEY, order_id INTEGER, seat_id INTEGER, gate TEXT, at TEXT)", "undo": "刪掉這張空的表"},
+  {"sql": "INSERT INTO order_seats_removed SELECT s.id, s.order_id, s.seat_id, s.gate, s.at FROM order_seats AS s JOIN orders AS o ON o.id = s.order_id JOIN refunds AS r ON r.order_ref = o.id WHERE o.event_id IN (3, 4, 5) AND o.status = 'refunded'", "undo": "清空這張表；正式的座位還沒動"},
+  {"sql": "DELETE FROM order_seats WHERE id IN (SELECT s.id FROM order_seats AS s JOIN order_seats_removed AS x ON x.id = s.id LIMIT 10)", "batch": 10, "pause_when": "前台最慢的寫入超過 0.3 秒，或累計刪除超過 38 列", "undo": "用同樣的票號從 order_seats_removed 搬回來；先看座位有沒有被買走"}
+ ],
+ "rules": [
+  {"rule": "修補腳本要帶預期列數，實際列數不同就不提交", "checked_by": "程式", "would_catch": "3,238 對 38，交易當場退回，沒有任何客人受影響"},
+  {"rule": "腳本裡每個欄位都寫「表名.欄位」，沒寫的不能執行", "checked_by": "程式", "would_catch": "refunds.order_id 不存在，資料庫會直接報錯"},
+  {"rule": "先在昨天還原出來的備份上跑一次，把刪掉的前三列貼進變更單給第二個人看", "checked_by": "人", "would_catch": "測試環境沒有退款資料，刪了 0 列看起來像成功；用真的資料會看到 3,238"},
+  {"rule": "刪除先搬到另一張表，留 30 天才真的刪", "checked_by": "程式", "would_catch": "不必等備份加日誌，幾分鐘就能搬回來"}
+ ]
+}

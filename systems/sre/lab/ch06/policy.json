@@ -1,0 +1,30 @@
+{
+  "title": "開演票務錯誤預算政策（提案）",
+  "approvers": {"產品": "品妍", "工程": "佩珊", "平台": "立安", "技術長": "思妤"},
+  "review_on": "2027-06-01",
+  "escalate_to": "思妤",
+  "window_days": 28,
+  "objectives": [
+    {"id": "browse", "name": "查活動", "target": 0.999, "services": ["browse", "ai"]},
+    {"id": "checkout", "name": "送出訂單（平日）", "target": 0.995, "skip_onsale_hour": true,
+     "services": ["order", "seat", "payment"]},
+    {"id": "gate", "name": "入場驗票", "target": 0.999, "services": ["gate"]}
+  ],
+  "levels": [
+    {"name": "提醒", "used": 0.50, "owner": "品妍", "require": ["reviewed"],
+     "do": "下一輪迭代至少一件工作，處理花掉最多預算的那一類失敗", "exit": "用掉的比例回到 50% 以下"},
+    {"name": "放慢", "used": 0.75, "owner": "佩珊", "require": ["reviewed", "canary"],
+     "do": "這條旅程的變更一律先小量放行", "exit": "用掉的比例回到 75% 以下"},
+    {"name": "停下", "used": 1.00, "owner": "佩珊", "require": ["nothing"],
+     "do": "相關工程師先做可靠性工作", "exit": "回到預算內，而且花掉最多預算的那一類已經修掉並驗證"}
+  ],
+  "onsale": {
+    "name": "開賣第一小時", "target": 0.99, "list_owner": "宗翰", "services": ["order", "seat", "payment"],
+    "level": "停下", "owner": "思妤",
+    "exit": "檢討指定的兩件工作完成並驗證過；下一場大型開賣之前，止血設定已經生效",
+    "escalate_after_days": 14
+  },
+  "never_block": ["退版", "修復可靠性", "安全修補", "憑證與金鑰更新", "法規要求"],
+  "no_events": "keep",
+  "no_data": "放慢"
+}

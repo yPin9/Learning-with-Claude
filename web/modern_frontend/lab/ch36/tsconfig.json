@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "types": ["node", "vite/client"], "paths": { "@app/*": ["../app/src/*"], "@shared/*": ["../shared/*"] } },
+  "include": ["."],
+  "exclude": ["changes"]
+}

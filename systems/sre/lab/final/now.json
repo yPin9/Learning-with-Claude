@@ -1,0 +1,14 @@
+{
+  "edge_timeout": 3.0,
+  "edge_tries": 3,
+  "order_timeout": 1.0,
+  "order_tries": 3,
+  "retry_budget": null,
+  "seat_queue": null,
+  "shed": null,
+  "report_off": false,
+  "seat_machines": 8,
+  "zones": 2,
+  "pay_timeout": 30,
+  "pay_slots": null
+}

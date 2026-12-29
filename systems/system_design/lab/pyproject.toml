@@ -1,0 +1,9 @@
+[project]
+name = "sdlab"
+version = "0.1.0"
+description = "systems/system_design 的模擬器與合成資料"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[tool.uv]
+package = false

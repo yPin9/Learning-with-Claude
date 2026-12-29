@@ -1,0 +1,4 @@
+/* 列高不變，資料到了才不會跳動。前 0.2 秒看起來是空白，回應快的時候就不會閃一下灰色。 */
+.board .waiting { grid-column: 2 / -1; grid-row: 1; margin: 12px 8px; border-radius: 4px; background: #e6e9ee; animation: waiting-in 0.2s 0.2s both; }
+.board .waiting.failed { background: repeating-linear-gradient(45deg, #f3d9d6 0 8px, #fbf1f0 8px 16px); animation: none; }
+@keyframes waiting-in { from { opacity: 0; } }

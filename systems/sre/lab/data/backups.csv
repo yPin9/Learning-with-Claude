@@ -1,0 +1,9 @@
+dataset,size_gb,tier,schedule_hours,last_success,last_restore_test,restore_minutes_measured,copies,same_account
+orders-db,420,A,24,2027-02-28 03:10,,,2,yes
+seats-db,85,A,24,2027-02-28 03:25,,,2,yes
+tickets-db,140,A,24,2027-02-28 03:40,2026-10-20,95,2,yes
+gate-lists,3,A,1,2027-02-28 23:00,,,1,yes
+events-content,60,B,24,2027-02-28 04:00,2026-06-11,40,2,yes
+report-warehouse,1900,C,168,2027-02-21 05:00,,,1,yes
+object-images,2600,B,24,2027-02-14 04:30,,,1,yes
+config-repo,1,A,24,2027-02-28 02:00,2026-09-30,5,3,no

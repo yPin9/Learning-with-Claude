@@ -1,0 +1,17 @@
+{
+  "queue": "table",
+  "steps": [
+    {"date": "2027-03-09", "what": "拆開", "importers": 1, "senders": 1, "every_min": 15}
+  ],
+  "changes_wait": {"live": "2027-03-16", "wait_seconds": 10, "event_tx_seconds": 8},
+  "sender": {"lease_seconds": 60, "timeout_seconds": 30},
+  "kinds": {
+    "已收件": {"expire_minutes": null, "if_unclear": "resend"},
+    "配送中": {"expire_minutes": null, "if_unclear": "resend"},
+    "已送達": {"expire_minutes": null, "if_unclear": "ask"}
+  },
+  "not_covered": [
+    "六月檔期加上大象，只做這一步狀態仍會晚 140 分鐘",
+    "4 月 1 日起五分鐘內看到狀態，這份做不到，因為班次還是 15 分鐘"
+  ]
+}

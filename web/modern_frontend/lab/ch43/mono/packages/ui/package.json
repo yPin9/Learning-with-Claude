@@ -1,0 +1,1 @@
+{ "name": "@bei/ui", "version": "1.0.0", "type": "module", "layer": "ui", "exports": "./src/index.js" }

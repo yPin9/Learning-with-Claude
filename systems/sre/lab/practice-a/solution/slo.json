@@ -1,0 +1,81 @@
+{
+  "authors": ["你", "詠晴"],
+  "approvers": {"產品": "品妍", "工程": "佩珊", "技術長": "思妤"},
+  "approved_on": "2027-03-08",
+  "review_on": "2027-06-07",
+  "escalate_to": "思妤",
+  "window_days": 28,
+  "journeys": [
+    {
+      "id": "browse", "name": "查活動", "services": ["browse", "ai"],
+      "valid": "真人瀏覽活動頁的請求", "valid_excludes": ["已辨識的機器人"],
+      "good": "2 秒內回應，而且名稱、時間、票價、主圖都在", "good_seconds": 2,
+      "measured_at": "cdn-log", "paired": "降級比例：缺 AI 客服或給舊頁面的有多少",
+      "not_seen": "內容正確與否，例如票價填錯",
+      "target": 0.999,
+      "why": "去年平常的月份 99.98%，十二個月都會達標；99.95% 會多兩個不及格的月",
+      "softened": [
+        {"dependency": "ai", "how": "一秒沒有回應就不顯示", "works": 1, "last_tested": "沒有測過", "owner": "冠宇", "due": "2027-03-19"},
+        {"dependency": "browse", "how": "內容傳遞網路給五分鐘內的舊頁面", "works": 0.9, "last_tested": "沒有測過", "owner": "詠晴", "due": "2027-04-30"},
+        {"dependency": "cloud-zone", "how": "同上", "works": 0.9, "last_tested": "沒有測過", "owner": "詠晴", "due": "2027-04-30"}
+      ]
+    },
+    {
+      "id": "checkout", "name": "送出訂單（平日）", "services": ["order", "seat", "payment"], "skip_onsale_hour": true,
+      "valid": "通過候位室、送出訂單的真人請求", "valid_excludes": ["已辨識的機器人", "付安回覆卡片被拒"],
+      "good": "3 秒內拿到訂單編號，或得知座位已售出", "good_seconds": 3,
+      "measured_at": "edge-log", "paired": "候位室放行比例；保留座位後 30 分鐘內完成付款的比例",
+      "not_seen": "瀏覽器裡的錯誤，例如付款按鈕消失",
+      "target": 0.995,
+      "why": "去年平常的月份 99.79%；99.8% 會有七個月不及格；付安只承諾 99.85%，99.9% 撐不起來",
+      "softened": [
+        {"dependency": "fuan", "how": "付款中斷時先保留座位、給訂單編號", "works": 0.8, "last_tested": "沒有測過", "owner": "佩珊", "due": "2027-05-28"}
+      ]
+    },
+    {
+      "id": "gate", "name": "入場驗票", "services": ["gate"],
+      "valid": "平板每一次掃描，包含離線模式", "valid_excludes": ["演出前的測試掃描"],
+      "good": "1 秒內顯示能否入場，事後同步時與票券資料庫一致", "good_seconds": 1,
+      "measured_at": "tablet", "paired": "開演前一小時，離線名單在 10 分鐘內更新過的平板比例",
+      "not_seen": "平板沒電或打不開",
+      "target": 0.999,
+      "why": "壞了有安全疑慮；去年三個不及格的月都是真的出了大事",
+      "softened": [
+        {"dependency": "gate", "how": "平板改用離線名單", "works": 0.95, "last_tested": "2026-08-29", "owner": "冠宇", "due": "2027-03-26"},
+        {"dependency": "tickets-db", "how": "同上", "works": 0.95, "last_tested": "2026-08-29", "owner": "冠宇", "due": "2027-03-26"},
+        {"dependency": "cloud-zone", "how": "同上", "works": 0.95, "last_tested": "2026-08-29", "owner": "冠宇", "due": "2027-03-26"}
+      ]
+    }
+  ],
+  "onsale": {
+    "name": "開賣第一小時", "target": 0.99, "rule": "每一場",
+    "list_owner": "宗翰", "list_days_before": 7,
+    "services": ["order", "seat", "payment"], "level": "停下", "owner": "思妤",
+    "interim": "下一場大型開賣之前，候位室放行速度調低，12:00 的排程移到凌晨",
+    "exit": "限制重試與隊伍已上線；開賣前壓測完成並驗證過 2 月 19 日的情況",
+    "escalate_after_days": 14
+  },
+  "levels": [
+    {"name": "提醒", "used": 0.50, "owner": "品妍", "require": ["reviewed"],
+     "do": "下一輪迭代至少一件工作，處理花掉最多預算的那一類失敗", "exit": "用掉的比例回到 50% 以下"},
+    {"name": "放慢", "used": 0.75, "owner": "佩珊", "require": ["reviewed", "canary"],
+     "do": "這條旅程的變更一律先小量放行", "exit": "用掉的比例回到 75% 以下"},
+    {"name": "停下", "used": 1.00, "owner": "佩珊", "require": ["nothing"],
+     "do": "相關工程師先做可靠性工作", "exit": "回到預算內，而且花掉最多預算的那一類已經修掉並驗證"}
+  ],
+  "never_block": ["退版", "修復可靠性", "安全修補", "憑證與金鑰更新", "法規要求"],
+  "no_events": "keep",
+  "no_data": "放慢",
+  "features": [
+    {"name": "活動頁倒數提醒", "decision": "小量放行", "tell_by": "2027-03-10"},
+    {"name": "團體訂票", "decision": "等", "tell_by": "2027-03-12"},
+    {"name": "主辦報表：票種分析", "decision": "上", "tell_by": "2027-03-10"}
+  ],
+  "contract": {
+    "target": 0.99, "window": "每個曆月",
+    "formula": "成功的送出 ÷ 有效的送出，定義沿用送出訂單的規格",
+    "exclude": "提前七天通知的維護；不含開賣與演出當天",
+    "report_days": 3,
+    "sign_after": "限制重試與隊伍上線、開賣前壓測通過之後；用語由法務審閱"
+  }
+}
