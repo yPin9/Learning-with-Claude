@@ -22,15 +22,15 @@
 - **Forrester**（企業軟體）
 - **Statista**（各類統計）
 - **Euromonitor**（消費品、零售）
-- **Nielsen**（消費、媒體）
-- **Canalys**、**Counterpoint**（手機、IoT）
-- **SEMI**（半導體）
+- **NielsenIQ（NIQ）**（零售消費）、**Nielsen**（媒體收視）
+- **Omdia**（Canalys 已併入）、**Counterpoint**（手機、IoT）
+- **TrendForce**（半導體、面板、記憶體）
 - **Wood Mackenzie**（能源）
 - **S&P Global Market Intelligence**（多產業）
 
 ### 類三：專家網路（Expert Networks）
 
-- **GLG**、**Third Bridge**、**AlphaSights**、**Tegus**、**Guidepoint**
+- **GLG**、**Third Bridge**、**AlphaSights**、**AlphaSense（2024 年併購 Tegus）**、**Guidepoint**
 - 付費訪談產業內專業人士（前員工、顧問、供應商）
 - 昂貴但深度極高
 
@@ -57,18 +57,17 @@
 
 **SEMI**（<https://www.semi.org>）
 - 半導體設備、材料的行業協會
-- 免費月報告（Billings Report）：半導體設備出貨量
-- 免費：全球晶圓廠設備支出
-- 付費：詳細的產業報告
+- 免費：每季新聞稿公布全球半導體設備銷售額（billings）與各地區金額，另有年度銷售預測
+- 付費：每月更新、分地區分設備類別的完整報告（WWSEMS）、各晶圓廠的支出資料
 
 **SIA**（Semiconductor Industry Association，美國）
 - 美國半導體產業協會
-- 月度全球銷售數據（billings）
+- 每月新聞稿公布全球晶片銷售額（資料來自 WSTS，是三個月移動平均，不是單月數字）
 - 年度產業展望
 
 **WSTS**（World Semiconductor Trade Statistics）
-- 全球半導體銷售統計
-- 每月更新
+- 全球半導體銷售統計與春、秋兩次市場預測
+- 完整資料要付費，免費看得到摘要
 
 **台灣半導體產業協會（TSIA）**
 - 台灣半導體數據
@@ -80,9 +79,9 @@
 - **NADA**：美國汽車經銷商協會
 - **CAAM**：中國汽車工業協會
 - **Cox Automotive**（美國）：二手車、新車數據
-- **IHS / S&P Global Mobility**：詳細汽車數據（付費）
+- **Mobility Global**（原 S&P Global Mobility，更早是 IHS Markit 的汽車部門，2026 年 7 月獨立上市）：詳細汽車數據（付費）
 
-### 其他重要產業的協會
+### 其他重要產業的協會與官方機構
 
 - **航空**：IATA、ICAO
 - **能源**：IEA（International Energy Agency）、EIA（美國能源資訊署）
@@ -107,17 +106,17 @@
 
 ### 例子：SEMI 的 Billings 資料
 
-SEMI 每月發布全球半導體設備出貨量（billings）。
+SEMI 每季發布全球半導體設備銷售額（billings）。例如 2026 年第三季是 488.4 億美元，比前一年同期多 45%。
 
 **讀法**：
 
-- **月月數據**：看趨勢（加速還是減速）
-- **geographic breakdown**：北美、歐洲、日本、中國、台灣、韓國分別多少
-- **product breakdown**：foundry、memory、test、packaging 等
+- **季增與年增**：看趨勢（加速還是減速）
+- **geographic breakdown**：北美、歐洲、日本、中國、台灣、韓國分別多少（免費新聞稿就有）
+- **product breakdown**：晶圓製程設備、測試、封裝等（細項多半在付費報告）
 
 **投資含義**：
 
-- Billings 加速 → 半導體產業 Capex 在增加 → 未來 2–3 年產能會出來
+- Billings 加速 → 半導體產業 Capex 在增加 → 之後產能會陸續開出來
 - Billings 連續下降 → Capex 萎縮 → 未來供給緊縮可能回來
 
 **這是你能從一個免費資源得到的產業級洞察**。
@@ -132,8 +131,10 @@ SEMI 每月發布全球半導體設備出貨量（billings）。
 
 ### 價格
 
-- 單份產業報告：$500–10,000
-- 年度訂閱：$10,000–100,000+
+- 單份產業報告：幾百到上萬美元
+- 年度訂閱：上萬到數十萬美元
+
+（粗估，多數機構不公布價目，要找業務報價）
 
 ### 新手如何取得（合法且免費）
 
@@ -151,10 +152,12 @@ SEMI 每月發布全球半導體設備出貨量（billings）。
 
 - 數十萬個統計圖表
 - 涵蓋幾百個產業
-- **個人版每月 $20–30**（相對便宜）
-- 大學生通常有校園帳號
+- **Basic 帳號免費**，只能看部分圖表；付費的 Starter 每月 199 美元、Personal 每月 599 美元，都要按年付（2026 年查詢，各地區價格不同），對散戶不便宜
+- 很多大學有校園授權，先查學校圖書館
 
 **好處**：快速查「某產業在某地區的市場規模」、「某產品的平均定價」、「某品牌的市佔」。
+
+**注意**：Statista 多半是轉載別人的數字。引用前點開圖表下方的原始來源，直接引用那個來源。
 
 ## 專家網路（Expert Networks）
 
@@ -173,12 +176,12 @@ SEMI 每月發布全球半導體設備出貨量（billings）。
 - **GLG**（Gerson Lehrman Group）：最大
 - **Third Bridge**
 - **AlphaSights**
-- **Tegus**：美國最熱門的專家網路平台
+- **AlphaSense**：併入 Tegus 之後，強項是可搜尋的專家訪談逐字稿庫
 - **Guidepoint**
 
 ### 對機構投資者
 
-大型投資機構花**幾十萬美元一年**訂這些服務，目的是：
+大型投資機構每年花**大筆預算**訂這些服務（常見說法是數十萬美元起，沒有公開價目），目的是：
 
 - 在買一家公司前跟它的客戶、供應商訪談
 - 了解競爭對手的動態
@@ -186,7 +189,7 @@ SEMI 每月發布全球半導體設備出貨量（billings）。
 
 ### 對散戶
 
-- **Tegus**：有部分免費訪談內容（expert calls archive）
+- **專家網路的訪談逐字稿**：要付費訂閱，沒有查到免費方案
 - **在 Substack 或 YouTube 上**：有些前產業專家會公開分享
 
 **退而求其次**：自己 LinkedIn 聯繫產業人士。這需要社交能力與誠意，但做得到的話是免費的專家網路。
@@ -199,16 +202,16 @@ SEMI 每月發布全球半導體設備出貨量（billings）。
 
 ### 衛星資料
 
-- **Orbital Insight**、**Spire Global**、**Planet Labs**
+- **Planet Labs**、**Privateer**（2024 年併購 Orbital Insight）、**Spire Global**
 - 看停車場佔用（Walmart、Costco 的流量）
 - 看工廠活動（煙囪的煙、燈光）
-- 看船運（SCFI 指數的原始資料）
+- 看船運（船舶位置、港口壅塞）。常被一起提到的 SCFI 運價指數**不是**衛星資料，是上海航運交易所每週向航商和貨代收集報價編出來的
 
 ### 信用卡交易數據
 
-- **Yodlee**、**SafeGraph**
+- **Bloomberg Second Measure**、**Yodlee**（刷卡與帳戶交易）；**SafeGraph** 給的是店家地點資料，不是刷卡資料
 - 彙整數百萬信用卡交易，看消費者實際花錢
-- 能在零售公司財報發布前**預測當季銷售**
+- 能在零售公司財報發布前**估計當季銷售**（樣本不等於全體，會估錯）
 
 ### 求職資料
 
@@ -220,7 +223,7 @@ SEMI 每月發布全球半導體設備出貨量（billings）。
 ### 網路流量 / App 下載
 
 - **Similarweb**（網路）
-- **Sensor Tower**、**data.ai**（App）
+- **Sensor Tower**（App，2024 年 3 月併購 data.ai，也就是以前的 App Annie）
 - 免費版可以看到基本趨勢
 - 例：看 TikTok vs Instagram 的 DAU 變化
 
@@ -255,7 +258,7 @@ SEMI 每月發布全球半導體設備出貨量（billings）。
 **Ben Thompson - Stratechery**
 - <https://stratechery.com>
 - 科技產業分析的最高水準
-- 部分免費 + 每週 4 篇付費訂閱 $10/月
+- 每週一篇免費長文 + 付費訂閱每週三篇更新，每月 15 美元或每年 150 美元（2026 年 12 月）
 - **最值得的付費訂閱之一**
 
 **Matt Levine - Money Stuff**（Bloomberg）
@@ -264,7 +267,7 @@ SEMI 每月發布全球半導體設備出貨量（billings）。
 - 文筆極佳，幽默又聰明
 
 **Byrne Hobart - The Diff**
-- <https://diff.substack.com>
+- <https://www.thediff.co>
 - 跨產業深度分析
 - 免費部分 + 付費
 
@@ -281,7 +284,7 @@ SEMI 每月發布全球半導體設備出貨量（billings）。
 
 **Doomberg**
 - 能源、大宗商品、工業
-- 免費版 + 付費
+- 免費只能看預覽，完整文章每年 389 美元（2026 年 12 月）
 
 **The Information**
 - <https://www.theinformation.com>
@@ -290,17 +293,17 @@ SEMI 每月發布全球半導體設備出貨量（billings）。
 
 ### 中文資源
 
-**PressPlay / Podcast**：
+**Podcast**：
 - 《股癌 Gooaye》（輕鬆但有見解）
-- 《財經一路發》
-- 《中研》節目（中國經濟、產業）
+- 《財經一路發》（阮慕驊主持，來賓常是投顧分析師，要分清楚資訊和推薦）
 
 **深度媒體**：
 - **商業周刊**、**天下雜誌**、**財訊**（台灣）
 - **風傳媒**、**關鍵評論網**（特定專題）
 
-**特別推薦**：
-- **鄭俊德、方恩格、Allen Liu 等台灣科技產業分析師**（Facebook、YouTube）
+**台灣研究機構的免費摘要**：
+- **TrendForce 集邦科技**的新聞稿（晶圓代工市占、記憶體報價）
+- **資策會 MIC**、**工研院產科國際所**的新聞稿與公開簡報
 
 ## 一個整合的資訊流程
 
@@ -315,11 +318,11 @@ SEMI 每月發布全球半導體設備出貨量（billings）。
 ### 每週（1 小時）
 
 - 讀 Stratechery、The Diff 等深度 Newsletter
-- 看 Matt Levine 的週末整合
+- 從當週的 Money Stuff 挑兩三篇細讀
 
 ### 每月（2–3 小時）
 
-- 看產業協會的月度報告（SEMI 等）
+- 看產業協會的月度新聞稿（例如 SIA 的晶片銷售額；SEMI 的設備銷售額是每季一次）
 - 整理本月讀到的重要觀點到筆記
 
 ### 每季（4–8 小時）
@@ -364,21 +367,25 @@ SEMI 每月發布全球半導體設備出貨量（billings）。
 - **刻意追蹤你不同意的人**：讀反面觀點不是讓你改變立場，是讓你的立場更堅實
 - 用「what would change my mind?」這個問題挑戰自己
 
-**例**：你看好 Tesla，就該認真讀看空 Tesla 的人的論點（如 Hindenburg Research、空方分析師）。
+**例**：你看好 Tesla，就該認真讀看空 Tesla 的分析師報告，還有 Tesla 自己在 10-K 裡列的風險因子。想看做空報告怎麼寫，可以讀 Hindenburg Research 留在網站上的舊報告（這家機構 2025 年 1 月已宣布解散）。
 
 ## 一個提醒：資訊不是判斷
 
 你可能從這一章感覺「需要找很多資料」。事實是：**資料再多，不做判斷就沒價值**。
 
-Warren Buffett 說：
-
-> *"I can't give you a formula. You have to take what we call general knowledge and condense it into a few powerful ideas."*
-
-翻譯：我沒辦法給你公式。你要把**一般知識**濃縮成**幾個有力的想法**。
+Charlie Munger 1994 年在南加大的演講裡談過這件事：只記得一堆零散的事實派不上用場，要把它們掛在腦中**少數幾個重要的模型**上。Ch 25 會專門談怎麼做。
 
 **讀資料的目的不是**「成為產業百科」，是「建立一個**一頁紙的 thesis**」。
 
 讀 100 頁的產業報告後，如果你只能歸納出 3–5 個關鍵觀點，那反而是成功的。如果你覺得「每件事都很重要」，你還沒真的讀懂。
+
+## 數字來源
+
+2026-12-29 至 12-30 查證：
+
+- **逐頁讀過**：Stratechery、The Diff、Doomberg、Hindenburg Research 的網站
+- **看到的是搜尋摘要，還沒逐字核對原文**：SEMI 2026 年第三季新聞稿、SIA／WSTS 的三個月移動平均說明、Statista 價格、AlphaSense 併購 Tegus、Sensor Tower 併購 data.ai、Privateer 併購 Orbital Insight、Canalys 併入 Omdia、Mobility Global 分拆、SCFI 的編製方式、SafeGraph 與 Second Measure 的產品範圍
+- 協會與研究機構的名單沒有逐一重查，用之前先確認網站還在更新
 
 ## 自我檢核
 
