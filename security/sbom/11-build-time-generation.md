@@ -522,7 +522,7 @@ CycloneDX 1.5+ 支援在 SBOM 裡聲明 `lifecyclePhasePrimary`：
   - **讀哪裡**：按語言篩選，看各生態的 build plugin 清單和狀態（maintained / deprecated）
   - **和本章的關聯**：本章講的 plugin 只是主流選項，這裡有完整清單，找你的生態的工具從這裡開始
 
-- **[npm sbom 文件](https://docs.npmjs.com/cli/v8/commands/npm-sbom)**（npm 官方）
+- **[npm sbom 文件](https://docs.npmjs.com/cli/v11/commands/npm-sbom)**（npm 官方）
   - **讀哪裡**：`--sbom-type` 和 `--sbom-format` 兩個 flag 的說明
   - **和本章的關聯**：npm 內建 SBOM 支援是 npm v8.3.0 的重要特性，這是最短路徑的 Node SBOM 生成
 

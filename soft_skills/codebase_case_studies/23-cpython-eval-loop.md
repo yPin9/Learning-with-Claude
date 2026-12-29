@@ -342,7 +342,7 @@ typedef struct _PyInterpreterFrame {
   - **讀哪裡**：DSL 語法段（`inst`/`op`/`macro`、stack effect 標記、`ERROR_IF`/`DEOPT_IF`）。
   - **學到什麼**：`bytecodes.c` 每個記號的精確語意——把本章的 DSL 直覺補成規格級理解。
   - **前提**：讀完本章的生成關係。
-- **[CPython devguide — "The bytecode interpreter"](https://devguide.python.org/internals/interpreter/)（官方）。**
+- **[CPython InternalDocs — "The bytecode interpreter"](https://github.com/python/cpython/blob/main/InternalDocs/interpreter.md)（官方）。**
   - **讀哪裡**：eval loop 概觀與 frame/stack 說明。
   - **學到什麼**：官方視角的 eval loop 導覽，補足本章沒展開的錯誤處理與 frame 生命週期。
   - **前提**：無。

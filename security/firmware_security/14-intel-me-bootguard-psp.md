@@ -396,19 +396,19 @@ AMD fTPM 實作在 PSP 的 ARM Cortex-A5 上，2023 年有研究發現 AMD fTPM 
 
 ## 延伸閱讀
 
-1. **"Intel ME: The Way of the Static Analysis"** — Mark Ermolov & Maxim Goryachy (Black Hat Europe 2017)  
-   讀哪裡：完整 slide deck（https://www.blackhat.com/docs/eu-17/materials/eu-17-Ermolov-Intel-ME-The-Way-Of-The-Static-Analysis.pdf）  
+1. **"Intel ME: The Way of the Static Analysis"** — Positive Technologies (TROOPERS17)  
+   讀哪裡：完整 slide deck（https://troopers.de/downloads/troopers17/TR17_ME11_Static.pdf）  
    學什麼：ME 韌體結構的逆向方法，Huffman 解壓縮，BUP/KERNEL 模組拆解；是公開 ME 逆向最完整的教材  
    關聯：本章「ME 韌體結構」一節的深化，配合 MEAnalyzer 使用
 
-2. **CVE-2017-5689 原始技術報告** — Embedi (Maksim Malyutin)  
-   讀哪裡：https://embedi.org/blog/bypassing-intel-amt-authentication/ 或 Intel 的 SA-00075 公告  
+2. **CVE-2017-5689 技術報告** — Embedi (Black Hat USA 2017 白皮書)  
+   讀哪裡：https://www.blackhat.com/docs/us-17/thursday/us-17-Evdokimov-Intel-AMT-Stealth-Breakthrough-wp.pdf 或 Intel 的 SA-00075 公告  
    學什麼：漏洞的精確技術細節，認證繞過的 HTTP request 格式，影響版本列表  
    關聯：本章「CVE-2017-5689」一節的一手來源
 
-3. **"How the NSA Compromises Intel ME" (HAP bit research)** — Ermolov & Goryachy (CCC 2019 / 公開部落格)  
-   讀哪裡：https://www.blackhat.com/docs/eu-17/materials/eu-17-Ermolov-Intel-ME-The-Way-Of-The-Static-Analysis.pdf 的後續更新，以及相關部落格  
-   學什麼：HAP bit 的發現過程，Flash Descriptor 如何控制 ME 模式，me_cleaner 的工作原理  
+3. **HAP AltMeDisable bit** — me_cleaner Wiki  
+   讀哪裡：https://github.com/corna/me_cleaner/wiki/HAP-AltMeDisable-bit  
+   學什麼：HAP bit 在 Flash Descriptor 的位置，以及 me_cleaner 怎麼用它  
    關聯：本章「ME 停用：HAP bit」一節
 
 4. **Intel BootGuard Overview** — EDK2 Wiki / Intel Platform Security  

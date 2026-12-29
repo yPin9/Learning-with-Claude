@@ -208,7 +208,7 @@ grep LAYERSERIES_COMPAT ~/yocto/meta-riscv/conf/layer.conf
   - **讀哪裡**：README（怎麼用）、machine config、layer.conf
   - **為什麼值得讀**：RISC-V Yocto BSP 的權威；實際的 RISC-V layer
 
-- **[Yocto BSP Guide](https://docs.yoctoproject.org/bsp-guide/index.html)** — Yocto Project
+- **[Yocto BSP Guide](https://docs.yoctoproject.org/bsp-manual/index.html)** — Yocto Project
   - **讀哪裡**：BSP layer 的結構、machine config
   - **為什麼值得讀**：BSP layer 的官方權威
 

@@ -393,16 +393,16 @@ T4（sm_75）不支援 CDP2，但概念相同。未來如果在 H100 上開發�
 
 ## 延伸閱讀
 
-1. **CUDA C++ Programming Guide, Chapter 3.2.7: CUDA Dynamic Parallelism** — [官方](https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#cuda-dynamic-parallelism)
+1. **CUDA C++ Programming Guide, Chapter 3.2.7: CUDA Dynamic Parallelism** — [官方](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#cuda-dynamic-parallelism)
    - CDP 的完整規範：巢狀深度、記憶體 visibility、同步語意。先修 Ch 23 streams。
 
 2. **NVIDIA Developer Blog, "Introduction to CUDA Dynamic Parallelism"** — [連結](https://developer.nvidia.com/blog/introduction-cuda-dynamic-parallelism/)
    - QuickSort 和 Mandelbrot 的完整 CDP 範例，有 profiling 對比。
 
-3. **CUDA C++ Programming Guide, Chapter 7.26: Cooperative Groups** — [官方](https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#cooperative-groups)
+3. **CUDA C++ Programming Guide, Chapter 7.26: Cooperative Groups** — [官方](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#cooperative-groups)
    - `grid.sync()` 的語意、cooperative launch API 的完整規範。注意 Grid Group 的限制。
 
-4. **CUDA C++ Programming Guide, Chapter 7.8: `__launch_bounds__`** — [官方](https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#launch-bounds)
+4. **CUDA C++ Programming Guide, Chapter 7.8: `__launch_bounds__`** — [官方](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#launch-bounds)
    - `__launch_bounds__` 怎麼影響 ptxas 的 register 分配；什麼情況下用，用了一定要 profile 驗證。
 
 5. **CUDA C++ Best Practices Guide, Chapter 10.3: Occupancy** — [官方](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#occupancy)

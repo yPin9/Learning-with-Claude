@@ -244,8 +244,8 @@ strcpy(dest, "hello world");
   - **讀哪裡**：strcpy/memcpy/reverse string 相關題。
   - **和本章的關聯**：MTK 上機考字串題的源頭。
 
-- **[Common C string function pitfalls](https://nrk.neocities.org/articles/c-strings)** 類 C 字串陷阱文
-  - **為什麼值得讀**：strncpy 不補 `\0`、overflow 等真實陷阱的整理。
+- **[I'm not a fan of strlcpy(3)](https://nrk.neocities.org/articles/not-a-fan-of-strlcpy)**
+  - **為什麼值得讀**：從 `strcpy`／`strncpy`／`strlcpy` 的取捨談起，把「截斷要不要緊」這個容易漏掉的問題講清楚。
 
 Part 1（C 核心）寫完了！用練習 A 模擬一次 MTK C 上機考，把這 12 章的考點綜合驗收。
 

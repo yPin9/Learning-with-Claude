@@ -214,16 +214,16 @@ HNDL 的威脅不是假設性的。情報機構有動機也有能力錄下大量
 
 ```
 破解 RSA-2048 需要什麼？
-  - 理論估計：~4,000 logical qubits + 數小時
-  - 但 1 logical qubit ≈ 1,000-10,000 physical qubits（糾錯開銷）
-  - 實際需要：~400 萬到 4,000 萬 physical qubits
+  - 2019 年估計（Gidney & Ekerå）：~2,000 萬 noisy physical qubits、8 小時
+  - 2025 年估計（Gidney, arXiv:2505.15917）：少於 100 萬 noisy physical qubits、不到一週
+  - 同樣的硬體假設，六年內門檻降了約 20 倍，靠的是演算法和糾錯的改進
 
 目前最大的量子電腦（2024-2025）：
   - IBM Condor: 1,121 physical qubits（2023 年底）
   - Google Willow: 105 physical qubits，但糾錯能力突破（2024）
   - Atom Computing: 1,225 physical qubits（2023）
   
-gap = 至少 3-4 個數量級
+gap = qubit 數約 3 個數量級，而且還要長時間維持糾錯
 
 樂觀估計：2035-2040 年可能有密碼學相關的量子電腦（CRQC）
 悲觀估計：2045-2050 年
@@ -279,7 +279,7 @@ gap = 至少 3-4 個數量級
 
 ## 踩雷集錦
 
-1. **「量子電腦已經能破 RSA」**：截至 2025 年初，最大的量子電腦有 ~1,100 physical qubits。破 RSA-2048 需要 ~400 萬 physical qubits。差距超過 3 個數量級。不要被媒體標題誤導——量子電腦對密碼學的威脅是真實的，但不是今天。
+1. **「量子電腦已經能破 RSA」**：截至 2025 年初，最大的量子電腦有 ~1,100 physical qubits。2025 年的最新估計是破 RSA-2048 需要接近 100 萬個 noisy physical qubits，仍差約 3 個數量級，但這個門檻一直在下降。不要被媒體標題誤導——量子電腦對密碼學的威脅是真實的，但不是今天。
 
 2. **「AES 也完了」**：Grover 只是把有效安全等級減半。AES-256 在量子攻擊下仍有 128-bit security，完全夠用。你不需要為對稱密碼擔心——把 AES-128 升級到 AES-256 就行。
 

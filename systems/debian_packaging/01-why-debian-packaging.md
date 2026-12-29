@@ -166,9 +166,9 @@ EDOS/Mancoosi 研究計畫專門研究這個，產出了 Debian 用來偵測「�
 
 ### 部落格 / 文章
 
-- **[How to Survive Debian's Dependency Hell](https://www.lucas-nussbaum.net/blog/)** 系列 — Lucas Nussbaum
-  - **這篇說什麼**：用真實 archive 資料分析依賴問題的規模與處理
-  - **讀哪裡**：搜尋他 blog 裡關於 archive QA、dependency 分析的文章
+- **[Version SAT](https://research.swtch.com/version-sat)** — Russ Cox
+  - **這篇說什麼**：證明套件版本選擇是 NP-complete，並討論各套件管理器怎麼應付
+  - **讀哪裡**：整篇
   - **為什麼值得讀**：讓你看到「管理 5 萬個套件的依賴」在工程上有多難，理解 Policy 與工具為何存在
 
 ### 書籍

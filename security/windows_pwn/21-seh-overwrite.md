@@ -568,7 +568,7 @@ Vectored Exception Handler（VEH）在 SEH chain 之前被呼叫。VEH handler �
 
 ### 論文 / 研究
 
-- **"Bypassing Browser Memory Protections"** — Alexander Sotirov & Mark Dowd（Black Hat US 2008）([bhusa08-sotirov-dowd-wp.pdf](https://www.blackhat.com/presentations/bh-usa-08/Sotirov_Dowd/bh08-sotirov-dowd-wp.pdf))
+- **"Bypassing Browser Memory Protections"** — Alexander Sotirov & Mark Dowd（Black Hat US 2008）([bhusa08-sotirov-dowd-wp.pdf](https://www.blackhat.com/presentations/bh-usa-08/Sotirov_Dowd/bh08-sotirov-dowd.pdf))
   - **讀哪裡**：第 4 節「SafeSEH」
   - **學什麼**：從攻擊者視角形式化分析 SafeSEH 的覆蓋面和盲點；比 Corelan 更系統性
   - **和本章關聯**：本章的 SafeSEH 繞過條件分析來自這篇的框架

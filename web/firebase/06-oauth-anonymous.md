@@ -75,7 +75,7 @@ async function signInWithGoogle() {
 
 **為什麼這樣設計很安全**：使用者是在 **Google 自己的頁面**輸入密碼，你的網站從頭到尾碰不到他的 Google 密碼——你只拿到「Google 幫你證明的身分 + 使用者授權你看的那些欄位」。這就是「用 Google 登入」能被信任的原因。
 
-> **`signInWithPopup` vs `signInWithRedirect`**：popup 開彈窗（體驗好，但可能被瀏覽器擋彈窗）；redirect 是整頁跳去 Google 再跳回來（相容性好，尤其行動裝置和嚴格的瀏覽器隱私設定下）。近年因瀏覽器封鎖第三方 cookie，redirect 在某些情境更可靠。先用 popup，遇到彈窗被擋或行動端問題時知道有 redirect 這個備案。
+> **`signInWithPopup` vs `signInWithRedirect`**：popup 開彈窗（體驗好，但可能被瀏覽器擋彈窗）；redirect 是整頁跳去 Google 再跳回來（不怕彈窗被擋）。但**瀏覽器封鎖第三方儲存時，出問題的是 redirect**：它靠 `authDomain` 上的跨網域 iframe 取回結果，App 和 `authDomain` 不同網域就可能登入後拿不到使用者，要照[官方做法](https://firebase.google.com/docs/auth/web/redirect-best-practices)調整。先用 popup；真的需要 redirect 再處理網域設定。
 
 ### 本地測試 Google 登入要注意
 

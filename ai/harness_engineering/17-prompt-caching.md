@@ -109,9 +109,10 @@ print(resp.usage)
 
 - **TTL（存活時間）**：快取有效期有限。預設的 ephemeral 快取存活時間是**約 5 分鐘**（每次命中會刷新這個計時）。也有較長（**約 1 小時**）的選項可用——在 `cache_control` 裡指定 `{"type": "ephemeral", "ttl": "1h"}`，但寫入成本較高（見下面成本那段）。含義：如果你的請求間隔超過 TTL，快取就過期了、下次要重建。對「使用者連續互動」的 agent，5 分鐘通常夠；對「偶爾跑一次」的場景，可考慮 1 小時 TTL，或接受每次重建。想知道某次寫入是 5 分鐘還是 1 小時的份額，可讀 `usage.cache_creation` 這個物件，裡面有 `ephemeral_5m_input_tokens` 與 `ephemeral_1h_input_tokens` 的拆分。
 - **最小可快取大小**：太短的內容不值得快取，API 有一個**最小 token 門檻，而且依模型而異**：
-  - Claude Opus 4.5 / 4.6 / 4.7、Haiku 4.5：**4096 token**
-  - Haiku 3.5：**2048 token**
-  - 其餘支援模型：**1024 token**
+  - Opus 5 / 5.5 / 5.6、Sonnet 5.5 / 5.6、Haiku 5.5、Fable 系列：**512 token**
+  - Opus 4.8、Sonnet 5、Sonnet 4.6：**1024 token**
+  - Opus 4.7：**2048 token**
+  - Opus 4.5 / 4.6、Haiku 4.5：**4096 token**
 
   你的 system prompt 如果低於對應門檻，設了 `cache_control` 也不會真的快取。所以快取對「大前綴」才有意義——這也呼應為什麼 agent（長 system + 一堆工具）是快取的理想受益者。**確切數字以官方文件為準、會隨模型更新調整。**
 

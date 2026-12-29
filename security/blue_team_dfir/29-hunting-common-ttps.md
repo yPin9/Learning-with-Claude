@@ -400,7 +400,7 @@ DeviceEvents
 
 2. **[FireEye/Mandiant 的 WMI Offense, Defense, and Forensics 白皮書](https://www.mandiant.com/resources/reports/wmi-offense-defense-and-forensics)** — WMI 攻防最完整的學術級文件，Filter/Consumer/Binding 的內部機制全部在這裡。
 
-3. **[PowerShell Logging for Incident Responders - SANS](https://www.sans.org/white-papers/38490/)** — 各個 PowerShell logging 機制的差異比較，哪個能被繞、哪個最可靠，實際設定步驟。
+3. **[Greater Visibility Through PowerShell Logging - Mandiant](https://cloud.google.com/blog/topics/threat-intelligence/greater-visibility/)** — 各個 PowerShell logging 機制的差異比較與實際設定步驟。
 
 4. **[Elastic Security 的 LOLBins hunting 博客系列](https://www.elastic.co/security-labs/)** — 有多篇文章針對具體 LOLBin（certutil/mshta/regsvr32）做深度 hunting query 分析，KQL/EQL 都有。
 

@@ -594,9 +594,9 @@ SBOM 計畫和 SLSA 框架（Ch 22-23）不是競爭關係，是互補的：SLSA
 
 ## 延伸閱讀
 
-- **[CISA「How-To Guide for SBOM」（2023）](https://www.cisa.gov/resources-tools/resources/sbom-tooling-and-implementation-how-guide)**（CISA）
-  - **讀哪裡**：Section 3「Producing SBOM」和 Section 4「Consuming SBOM」——這是這章兩個主軸的官方指南
-  - **和本章的關聯**：CI 產 SBOM 和 Dependency-Track 消費的實作細節，CISA 的推薦做法和這章的設計基本吻合
+- **[NTIA「How-To Guide for SBOM Generation」](https://www.ntia.gov/files/ntia/publications/howto_guide_for_sbom_generation_v1.pdf)**（NTIA Healthcare PoC）
+  - **讀哪裡**：準備資源與元件識別那幾節——對應這章「生產端」的流程
+  - **和本章的關聯**：把 CI 產 SBOM 之前要蒐集的資訊列成步驟，可以對照這章的設計
 
 - **[CISA「SBOM Sharing Roles and Considerations」（2023）](https://www.cisa.gov/resources-tools/resources/sbom-sharing-roles-and-considerations)**（CISA）
   - **讀哪裡**：責任分工那一節，CISA 對 producer / transformer / consumer 三個角色的定義
@@ -610,9 +610,9 @@ SBOM 計畫和 SLSA 框架（Ch 22-23）不是競爭關係，是互補的：SLSA
   - **讀哪裡**：「Sharing SBOM」那節，包含供應鏈場景的 SBOM 傳遞模式
   - **和本章的關聯**：供應商要求交 SBOM 那節的理論背景，NTIA 對「消費者有權要求 SBOM」的論述
 
-- **[CISA「SBOM Minimum Element Vendor Survey」](https://www.cisa.gov/resources-tools/resources/sbom-minimum-element-vendor-survey)**（CISA）
-  - **讀哪裡**：全文不長，重點看現有工具覆蓋 NTIA 最小元素的程度
-  - **和本章的關聯**：供應商 SBOM 品質評分的現實依據——大部分工具還是達不到全覆蓋，這解釋了為什麼驗收不能只做格式驗證
+- **[CISA「2025 Minimum Elements for a Software Bill of Materials (SBOM)」](https://www.cisa.gov/resources-tools/resources/2025-minimum-elements-software-bill-materials-sbom)**（CISA）
+  - **讀哪裡**：新增與修訂的最低必要元素，對照 NTIA 2021 版
+  - **和本章的關聯**：供應商 SBOM 品質評分的欄位依據，也說明驗收為什麼不能只做格式驗證
 
 ---
 

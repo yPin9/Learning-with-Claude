@@ -203,7 +203,7 @@ def relax():
                 target_vaddr = resolve_symbol_vaddr(reloc.symbol)
                 call_site_vaddr = sec.vaddr + reloc.offset
                 offset = target_vaddr - call_site_vaddr
-                if -1_MiB <= offset < 1_MiB:
+                if -(1 << 20) <= offset < (1 << 20):   # ±1 MiB
                     # 可以 relax
                     mark_relax(reloc)
                     # 標記後 4 byte 要砍

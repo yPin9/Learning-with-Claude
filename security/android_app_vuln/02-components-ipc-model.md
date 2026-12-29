@@ -379,7 +379,7 @@ adb shell am start -n com.example.target/.AdminActivity \
 
 ### 攻擊視角
 
-- **[OWASP MASTG — Android IPC 與元件測試](https://mas.owasp.org/MASTG/techniques/android/)**
+- **[OWASP MASTG — Android IPC 與元件測試](https://mas.owasp.org/MASTG/0x05h-Testing-Platform-Interaction/)**
   - **這篇說什麼**：怎麼系統化測試元件暴露與 IPC 安全（對應 MASVS-PLATFORM）
   - **讀哪裡**：Android platform 的 IPC / component 測試技術那幾節
   - **和本章的關聯**：本章教「機制」，這頁教「怎麼測」，Ch 3 起是「怎麼利用」

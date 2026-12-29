@@ -314,15 +314,15 @@ libbpf 在 load time 從 `/boot/config-$(uname -r)` 或 `/proc/config.gz` 讀取
   - **讀哪裡**：整篇；這是必讀的參考文件
   - **為什麼值得讀**：作者是 CO-RE 的設計者和 libbpf 的主要維護者；這是最準確的技術規格
 
-- **[Portability and CO-RE](https://ebpf.io/blog/bpf-portability-and-co-re/)** — Andrii Nakryiko, eBPF.io, 2020
+- **[BPF CO-RE (Compile Once – Run Everywhere)](https://nakryiko.com/posts/bpf-portability-and-co-re/)** — Andrii Nakryiko, 2020
   - **這篇說什麼**：從 problem statement 出發，說明為什麼需要 CO-RE，以及它的設計原則
-  - **讀哪裡**：整篇；特別是 "Before CO-RE" 那一節
+  - **讀哪裡**：整篇；特別是前面講可攜性問題的部分
   - **為什麼值得讀**：對照本章，給你更多歷史背景
 
 ### 官方文件
 
-- **[libbpf: BPF CO-RE](https://libbpf.readthedocs.io/en/latest/bpf_core_read.html)**
-  - **讀哪裡**：整頁；macro 和 helper function 的完整列表
-  - **學什麼**：所有 CO-RE API 的完整說明；作為參考文件查閱
+- **[libbpf Overview](https://docs.kernel.org/bpf/libbpf/libbpf_overview.html)**
+  - **讀哪裡**：講 CO-RE 與 skeleton 的段落
+  - **學什麼**：CO-RE 在 libbpf 整體設計裡的位置；macro 細節回頭查上面的 reference guide
 
 → [Ch 11 Helper Functions 系統](./11-helper-functions.md)

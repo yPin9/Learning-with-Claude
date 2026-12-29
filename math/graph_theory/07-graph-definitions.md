@@ -637,7 +637,7 @@ plt.show()
 
 ### 官方文件
 
-- **[NetworkX `is_graphical`](https://networkx.org/documentation/stable/reference/generated/networkx.algorithms.graphical.is_graphical.html)**
+- **[NetworkX `is_graphical`](https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.graphical.is_graphical.html)**
   - **讀哪裡**：`method` 參數——`'eg'`（Erdős–Gallai，預設）與 `'hh'`（Havel–Hakimi）。同一模組還有有向圖、多重圖版本的判定函式。
   - **注意**：它的 EG 實作用的是 Zverovich–Zverovich 的改寫形式（NetworkX 3.7 原始碼 `algorithms/graphical.py` 的註解有寫），檢查次數比本章逐個 `k` 直譯少，值得對照讀。
 

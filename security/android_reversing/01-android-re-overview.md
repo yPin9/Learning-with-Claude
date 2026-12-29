@@ -191,7 +191,7 @@
 
 ### 方法論指南
 
-- **[OWASP MASTG — Android 逆向與竄改](https://mas.owasp.org/MASTG/techniques/android/)**
+- **[OWASP MASTG — Android 逆向與竄改](https://mas.owasp.org/MASTG/techniques/)**
   - **這篇說什麼**：業界標準的安卓逆向技術清單，從靜態、動態到 tampering，跟本章 SOP 對應
   - **讀哪裡**：Android 的 "Reverse Engineering" 與 "Tampering" 章節
   - **為什麼值得讀**：這是把「逆向」系統化成可重複流程的標準參考，本課的 SOP 就是它的濃縮版

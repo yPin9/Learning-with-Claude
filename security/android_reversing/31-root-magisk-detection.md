@@ -273,7 +273,7 @@ Play Integrity 三個 verdict（由弱到強）：
 
 ## 延伸閱讀
 
-- **[OWASP MASTG — Testing Root Detection](https://mas.owasp.org/MASTG/techniques/android/MASTG-TECH-0032/)**
+- **[OWASP MASTG — Testing Root Detection](https://mas.owasp.org/MASTG/tests/android/MASVS-RESILIENCE/MASTG-TEST-0045/)**
   - **讀哪裡**：Android root detection 的測試案例，含 su 路徑、build tag、package 檢查的清單
   - **學什麼**：本章本地檢測的系統化測試方法，補齊你沒想到的檢測點
   - **關聯**：本章講原理與繞法，MASTG 給你完整的「App 可能怎麼檢」清單

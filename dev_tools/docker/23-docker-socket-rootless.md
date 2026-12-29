@@ -153,6 +153,8 @@ DinD 容器需要 `--privileged`，但它的 Docker daemon 和 host 的 Docker d
 
 ### Kaniko
 
+> **Kaniko 原專案已在 2025-06 封存、不再維護。** 這裡留著是因為既有的 CI 還很常見；新專案請用 rootless BuildKit 或下面的 Buildah。
+
 不需要 Docker daemon，直接在 container 裡 build image，讀 Dockerfile 產出 OCI image 推到 registry：
 
 ```yaml
@@ -173,7 +175,7 @@ spec:
             mountPath: /kaniko/.docker
 ```
 
-不需要 privileged，不需要 socket，Kubernetes 環境的主流選擇。
+不需要 privileged，不需要 socket，過去是 Kubernetes 環境的主流選擇。
 
 ### Buildah
 

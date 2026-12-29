@@ -460,7 +460,7 @@ ioctl(fd, VULN_IOCTL_WRITE, &req);
   - **讀哪裡**：整頁都短，直接通讀
   - **和本章的關聯**：`misc_register`/`misc_deregister` 的正式 API 文件,本章範例直接基於它
 
-- **[Documentation/kbuild/modules.rst](https://www.kernel.org/doc/html/latest/kbuild/modules.rst.html)**
+- **[Documentation/kbuild/modules.rst](https://www.kernel.org/doc/html/latest/kbuild/modules.html)**
   - **讀哪裡**：「Building External Modules」一節
   - **和本章的關聯**：本章的 Makefile 直接對應這份文件描述的 out-of-tree module 編譯標準流程,遇到編譯問題回來查
 

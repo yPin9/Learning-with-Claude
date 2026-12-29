@@ -72,9 +72,9 @@ News Review        用「講解 + 拆詞」控制真新聞語言 → 語言已�
 
 各家出版社的 headword 數不完全對齊（Oxford 的 Stage 3 是 1000、Penguin 的 Level 3 是 1200），跨家比較會亂。**Extensive Reading Foundation（ERF，廣泛閱讀基金會，推廣 extensive reading 的非營利組織）** 做了一把**統一量尺（ERF Graded Reader Scale）**，把各家的級別換算到同一條刻度上，從最低的 Alphabet 級（約 50 headwords）一路到 Near Native（約 18000 headwords），分成 5 大級、每級再分 3 小級。
 
-- 想跨出版社挑書、或不確定某本書在你的階梯上多高時，用它換算。入口：**[ERF Graded Reader Scale 介紹](https://erfoundation.org/GradedReaderScale/indexIntro.html)**。
+- 想跨出版社挑書、或不確定某本書在你的階梯上多高時，用它換算。入口：**[ERF Graded Reader Scale 介紹](https://erfoundation.org/wordpress/graded-readers/erf-graded-reader-scale/)**。
 - ERF 也維護一個**可搜尋的分級讀本資料庫**（[Graded Reader List](https://erfoundation.org/wordpress/graded-readers/graded-reader-list/)），能按級別、主題查書，是挑書時的總目錄。
-- ERF 還有一份免費的 **[廣泛閱讀指南（ERF Guide to Extensive Reading, PDF）](https://erfoundation.org/guide/ERF_Guide.pdf)**，把「為什麼、怎麼做 extensive reading」講得很實用，配 Part 3 讀效果最好。
+- ERF 還有一份免費的 **[廣泛閱讀指南（ERF Guide to Extensive Reading, PDF）](https://erfoundation.org/wordpress/wp-content/uploads/2024/03/ERF_Guide_English_2023.pdf)**，把「為什麼、怎麼做 extensive reading」講得很實用，配 Part 3 讀效果最好。
 
 ### 怎麼取得（來源）
 
@@ -410,8 +410,8 @@ News Review 通常拿一則當天新聞，挑出其中三個左右的關鍵詞�
 
 - **[News in Levels 官網](https://www.newsinlevels.com/)** 與 **[Simple English Wikipedia](https://simple.wikipedia.org/)** — 本章第 2–3 階的兩個免費主力，今天就能打開開始讀。News in Levels 練「真新聞入門 + 聽讀對照」，Simple English Wikipedia 練「興趣驅動的大量輸入」。
 - **[BBC Learning English 官網](https://www.bbc.co.uk/learningenglish)**（含 6 Minute English、News Review 等單元）與其 **[官方 YouTube 頻道](https://www.youtube.com/@bbclearningenglish)** — 第 4–5 階的核心，BBC 自製、免費、附逐字稿/字幕，是攻頂 BBC News 前最好的適應場。
-- **[The Extensive Reading Foundation — Graded Reader Scale 介紹](https://erfoundation.org/GradedReaderScale/indexIntro.html)** 與 **[Graded Reader List 資料庫](https://erfoundation.org/wordpress/graded-readers/graded-reader-list/)** — 跨出版社挑分級讀本、換算難度的權威量尺與總目錄。挑書卡住時來這裡。
-- **[ERF Guide to Extensive Reading（PDF）](https://erfoundation.org/guide/ERF_Guide.pdf)** — 免費的廣泛閱讀操作指南，把「怎麼用分級讀本做 extensive reading」講到很實用，配 Part 3 一起讀。
+- **[The Extensive Reading Foundation — Graded Reader Scale 介紹](https://erfoundation.org/wordpress/graded-readers/erf-graded-reader-scale/)** 與 **[Graded Reader List 資料庫](https://erfoundation.org/wordpress/graded-readers/graded-reader-list/)** — 跨出版社挑分級讀本、換算難度的權威量尺與總目錄。挑書卡住時來這裡。
+- **[ERF Guide to Extensive Reading（PDF）](https://erfoundation.org/wordpress/wp-content/uploads/2024/03/ERF_Guide_English_2023.pdf)** — 免費的廣泛閱讀操作指南，把「怎麼用分級讀本做 extensive reading」講到很實用，配 Part 3 一起讀。
 - **[Oxford Bookworms Library 官方目錄](https://elt.oup.com/catalogue/items/global/graded_readers/oxford_bookworms_library/)** — 看每一級有哪些書名，據此去圖書館借或購買。挑第一本分級讀本時的書單來源。
 
 底層五階的資源、用法、推進路線都到手了。你現在有一整條「打開瀏覽器就能開始爬」的坡道，一路鋪到 BBC News 的門口。但門口那道最後的坎——**BBC News 本身特有的新聞英文慣用語**（省略成分的標題、倒金字塔結構、消息來源的語氣密碼、新聞愛用的片語動詞與避險語言）——還沒攻。下一章，我們就站上頂階，把 BBC News 的語言指紋一條條拆開，讓你從「有人陪讀的新聞語言」正式跨進「獨自讀原生 BBC」。

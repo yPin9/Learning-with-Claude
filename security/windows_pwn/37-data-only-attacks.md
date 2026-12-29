@@ -656,9 +656,9 @@ int main(void) {
   - **和本章關聯**：從真實野外漏洞的視角看型別混淆 → data-only → 沙箱逃逸的完整鏈；補充 browser_pwn 和本章的實戰連結
   - **前提知識**：V8 物件模型（browser_pwn Ch 3–4）+ 本章型別欄位竄改
 
-- **[Connor McGarr — Exploit Development: Browser Exploitation on Windows — A Case Study of CVE-2019-0567](https://connormcgarr.github.io/browser-exploitation/)**
-  - **讀哪裡**：Data-only 段落與利用鏈分析
-  - **和本章關聯**：Windows 瀏覽器漏洞的 data-only 利用鏈，比學術論文更貼近實作；Connor McGarr 是 Windows 現代緩解研究的一線研究者
+- **[Connor McGarr — Exploit Development: Browser Exploitation on Windows — A Case Study of CVE-2019-0567](https://connormcgarr.github.io/type-confusion-part-1/)**
+  - **讀哪裡**：JavaScript 物件記憶體佈局與 type confusion 成因那幾節
+  - **和本章關聯**：用真實案例看型別欄位被混淆會造成什麼後果，比學術論文更貼近實作；Connor McGarr 是 Windows 現代緩解研究的一線研究者
   - **前提知識**：本章 + Ch 33（CFG bypass）的思路
 
 ### 書籍 / 教學材料

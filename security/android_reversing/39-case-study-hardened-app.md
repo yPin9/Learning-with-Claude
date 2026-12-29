@@ -353,7 +353,7 @@ print(build_signed_request("note_99"))
 
 ### 方法論對照
 
-- **[OWASP MASTG — Android Anti-Reversing Defenses 測試](https://mas.owasp.org/MASTG/techniques/android/)**
+- **[OWASP MASTG — Android Anti-Reversing Defenses 測試](https://mas.owasp.org/MASTG/0x05j-Testing-Resiliency-Against-Reverse-Engineering/)**
   - **讀哪裡**：反脫殼、反 hook、SSL pinning、完整性校驗的測試 technique，對照本案例每一層防護。
   - **為什麼值得讀**：它從「怎麼測這個防護有沒有做對」的角度寫，反過來就是你怎麼繞它。攻防同一張表，把本案例的三層放進更完整的防護地圖。
 

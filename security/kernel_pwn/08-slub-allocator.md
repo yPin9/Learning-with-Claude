@@ -2,7 +2,7 @@
 
 > **目標**：把 SLUB 內部從頭拆開——`kmem_cache` 結構、`kmalloc-N` size class 怎麼對齊、per-cpu fast path 怎麼在無鎖的情況下運作、freelist 怎麼靠 object 裡嵌的指標串起來、一次 `kmalloc`/`kfree` 完整路徑怎麼走、以及為什麼 SLUB 上的 UAF 幾乎等於「免費重拿同一塊記憶體」。這是本書最關鍵的一章，Part 3 全部站在這裡。
 
-> **環境**：Linux 6.6 LTS、x86-64。SLUB 是 6.5 之後**唯一**的 slab allocator——`CONFIG_SLAB`（舊的 SLAB allocator）已經在 kernel 開發上游走向移除：**依查證，2023 年 11 月有一輪「移除 SLAB allocator」的 patch series 送出，先把 `CONFIG_SLAB` 改名為 deprecated 讓使用者在 `make oldconfig` 時被提示切到 SLUB，再逐步刪除原始碼**；確切在哪個版本完全消失，請以你自己 kernel 原始碼裡還有沒有 `mm/slab.c` 這個檔案為準（6.6 LTS 上大概率已經只剩 SLUB，但本書不對這個版本號下絕對斷言）。本章完全不討論 SLAB，只在需要對照時簡短提及。
+> **環境**：Linux 6.6 LTS、x86-64。SLUB 是主流發行版的預設 slab allocator，**6.8 起則是唯一的一個**：舊的 SLAB 在 6.5 標為 deprecated，`mm/slab.c` 在 6.6、6.7 的原始碼裡都還在，6.8 才整個移除。所以在 6.6 LTS 上，請用 `grep CONFIG_SLUB .config` 確認你的 kernel 真的選了 SLUB。本章完全不討論 SLAB，只在需要對照時簡短提及。
 
 ## 為什麼需要這個？
 
@@ -440,7 +440,7 @@ kmalloc-64           18432  18432     64   64    1 : tunables ...
 
 ### 論文 / 原始設計文件
 
-- **[The Slab Allocator: An Object-Caching Kernel Memory Allocator](https://www.usenix.org/legacy/publications/library/proceedings/bos94/full_papers/bonwick.pdf)** — Jeff Bonwick，USENIX Summer 1994 Technical Conference
+- **[The Slab Allocator: An Object-Caching Kernel Memory Allocator](https://people.eecs.berkeley.edu/~kubitron/courses/cs194-24-S13/hand-outs/bonwick_slab.pdf)** — Jeff Bonwick，USENIX Summer 1994 Technical Conference
   - **核心貢獻**：SLAB 概念的原始論文（Solaris），奠定了「object caching」這個設計思路——SLUB 是這個思路在 Linux 上的後繼實作，理解原始動機有助於理解 SLUB 為什麼長這樣
   - **讀哪裡**：前半段關於 "object caching" 與 cache 設計動機的部分；具體資料結構章節可以跳過，因為 SLUB 的實作已經和原始 SLAB 差異很大
   - **和本章的關聯**：解釋「為什麼要有固定大小的 cache」這個最根本的設計哲學

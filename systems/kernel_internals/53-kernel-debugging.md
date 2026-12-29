@@ -628,7 +628,7 @@ echo 'file mm/page_alloc.c -p' > /proc/dynamic_debug/control
 
 ### 部落格 / 工具
 
-- **[Documentation/dev-tools/kgdb.rst](https://www.kernel.org/doc/html/latest/dev-tools/kgdb.html)** — kernel 官方
+- **[Documentation/dev-tools/kgdb.rst](https://www.kernel.org/doc/html/latest/process/debugging/kgdb.html)** — kernel 官方
   - **讀哪裡**：kgdboc 設定與連線那幾節。想在實體板子（如 MTK 的 UART）上除錯 kernel，這是起點
   - **和 gdb 課的關聯**：把 `gdb` 課的 remote protocol 概念落到 kernel stub 上
 

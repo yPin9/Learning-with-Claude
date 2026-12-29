@@ -275,7 +275,7 @@ App 方法數超過 65536 就會有 `classes.dex` + `classes2.dex` + ...，apkto
 
 ### 方法論
 
-- **[OWASP MASTG — Repackaging & Re-signing](https://mas.owasp.org/MASTG/techniques/android/MASTG-TECH-0016/)** — OWASP
+- **[OWASP MASTG — Repackaging & Re-signing](https://mas.owasp.org/MASTG/techniques/android/MASTG-TECH-0039/)** — OWASP
   - **這篇說什麼**：業界標準的重打包+重簽測試流程，跟本章的鏈一一對應
   - **讀哪裡**：patch → rebuild → align → sign 的完整步驟
   - **為什麼值得讀**：把本章流程放進標準化測試方法論的脈絡，之後做 App 安全評估會反覆用到

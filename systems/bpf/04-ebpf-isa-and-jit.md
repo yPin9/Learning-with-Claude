@@ -345,7 +345,7 @@ verifier 利用了 ISA 的幾個特性來做安全性分析：
   - **學什麼**：kernel 開發者對 ISA 設計決策的官方解釋；為什麼這樣設計，為什麼不那樣設計
   - **前提**：讀完本章之後
 
-- **[BPF ISA specification](https://www.kernel.org/doc/html/latest/bpf/instruction-set.html)**
+- **[BPF ISA specification](https://www.kernel.org/doc/html/latest/bpf/standardization/instruction-set.html)**
   - **讀哪裡**：完整指令集表格；特別是 opcode encoding 那一節
   - **學什麼**：所有 BPF 指令的完整規格；作為參考文件查閱
 

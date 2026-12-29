@@ -211,7 +211,7 @@ git commit -s -m "Fix the bug"    # -s 自動加 Signed-off-by（DCO）
 
 ### 部落格 / 文章
 
-- **[The first steps to contributing to open source](https://github.blog/2020-06-30-how-to-contribute-to-open-source-effectively/)** 類 GitHub Blog 文章
+- **[How to Contribute to Open Source](https://opensource.guide/how-to-contribute/)** — Open Source Guides
   - **這篇說什麼**：有效貢獻的準備工作（複現、溝通、認領）。
   - **為什麼值得讀**：把「功課」放進真實貢獻情境。
 

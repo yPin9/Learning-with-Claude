@@ -233,7 +233,7 @@ gdb -batch -ex 'bt' -ex 'frame 0' -ex 'print r' -ex 'print r->data' ./tricky_cra
 
 ### 文章
 
-- **[Core dump 完整指南](https://www.gnu.org/software/libc/manual/html_node/Program-Error-Signals.html) + [How to analyze core dumps](https://opensource.com/article/20/8/linux-systemd-coredumpctl)** — 各種
+- **[Core dump 完整指南](https://www.gnu.org/software/libc/manual/html_node/Program-Error-Signals.html) + [Creating and debugging Linux dump files](https://opensource.com/article/20/8/linux-dump)** — 各種
   - **這篇說什麼**：core dump 的啟用、產生、用 gdb/coredumpctl 分析
   - **為什麼值得讀**：本章的實戰擴充
 

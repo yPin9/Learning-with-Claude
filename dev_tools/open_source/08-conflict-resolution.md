@@ -227,7 +227,7 @@ git push --force-with-lease      # rebase 改寫了歷史（Ch 6）
 
 ### 部落格 / 文章
 
-- **[Better Git conflict resolution with zdiff3](https://blog.gitbutler.com/improving-merge-conflicts/)** 類介紹 zdiff3 的文章 / git 2.35 release notes
+- **[Highlights from Git 2.35](https://github.blog/open-source/git/highlights-from-git-2-35/)** — GitHub Blog（zdiff3 那節）
   - **這篇說什麼**：zdiff3 比預設的衝突顯示好在哪。
   - **為什麼值得讀**：本章「開 zdiff3」建議的論證。
 

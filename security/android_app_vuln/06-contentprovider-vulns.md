@@ -245,7 +245,7 @@ dz> run app.provider.read content://com.victim.provider/../../databases/users.db
 
 ## 延伸閱讀
 
-- **[OWASP MASTG — Testing Content Providers（SQLi / path traversal）](https://mas.owasp.org/MASTG/tests/android/MASVS-STORAGE/)**
+- **[OWASP MASTG — Content Provider 的 IPC 暴露測試（MASTG-TEST-0007）](https://mas.owasp.org/MASTG/tests/android/MASVS-PLATFORM/MASTG-TEST-0007/)**
   - **讀哪裡**：ContentProvider 的 SQL injection 與 path traversal test case（含 drozer 指令範例）
   - **和本章的關聯**：本章的枚舉→注入→穿越流程就是這些 test case 的實作；報告措辭與嚴重度以此為準
 - **[drozer — Content Provider 攻擊模組](https://github.com/WithSecureLabs/drozer)**

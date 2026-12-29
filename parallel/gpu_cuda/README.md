@@ -105,7 +105,7 @@
 
 ### 必讀基礎
 
-- **[CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/)** — NVIDIA 官方
+- **[CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/)** — NVIDIA 官方
   - 整門課的權威來源；行為不符預期時的最終仲裁。第 5 章（Performance Guidelines）、附錄 K（Compute Capabilities）反覆查
 - **[CUDA C++ Best Practices Guide](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/)** — NVIDIA 官方
   - Part 4 優化章的骨架；memory optimization、execution configuration 兩節必讀

@@ -353,7 +353,7 @@ for line in sample:
 
 ## 延伸閱讀
 
-- **[OWASP MASTG — Anti-Debugging / Anti-Tampering 測試](https://mas.owasp.org/MASTG/techniques/android/MASTG-TECH-0035/)**
+- **[OWASP MASTG — Testing Anti-Debugging Detection](https://mas.owasp.org/MASTG/tests/android/MASVS-RESILIENCE/MASTG-TEST-0046/)**
   - **讀哪裡**：Android 的 "Testing Anti-Debugging Detection"、"Anti-Tampering" 系列 TEST 案例
   - **學什麼**：把本章的偵測技術系統化成可勾選的測試清單，含 ptrace/TracerPid/timing 各種變體
   - **關聯**：本章講原理，MASTG 給你「還漏了哪些偵測」的完整檢查表

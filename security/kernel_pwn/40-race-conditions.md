@@ -282,7 +282,7 @@ TOCTOU 不是 kernel 專屬概念——user-space 的 `access()`/`open()` race�
 
 ### 官方文件
 
-- **[Documentation/RCU/whatisrcu.rst](https://docs.kernel.org/RCU/whatisrcu.html) 與 [Ch 39](./39-concurrency-model.md) 的延伸閱讀**
+- **[Documentation/RCU/whatisrcu.rst](https://docs.kernel.org/RCU/whatisRCU.html) 與 [Ch 39](./39-concurrency-model.md) 的延伸閱讀**
   - **讀哪裡**：RCU 讀者保證的精確邊界——理解「哪些同步機制其實不能擋住本章的某種 race」時的對照來源。
   - **和本章的關聯**：補強本章對「哪些 race 需要哪種同步手段才擋得住」的判斷依據。
 

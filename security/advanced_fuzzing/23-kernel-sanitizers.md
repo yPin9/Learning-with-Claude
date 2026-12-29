@@ -403,9 +403,9 @@ KASAN 的 inline check 覆蓋 kmalloc/vmalloc 等主要配置器，但有些 ker
    - 學什麼：KMSAN 的設計比 KASAN 更複雜（需要追蹤 "origin" 讓你知道未初始化資料的來源）；這篇 LWN 文章是最清楚的入門，包含真實的 infoleak 案例。
    - 關聯：本章 KMSAN 段落，以及 kernel_pwn 課的 infoleak 利用技術。
 
-4. **[CVE-2022-1048 KASAN 報告原始來源（syzbot）](https://syzkaller.appspot.com/bug?extid=9d616de01e9b9cca8f0b)**
-   - 讀哪段：「Crash log」欄位的完整 KASAN splat，以及「Reproducer」欄位的 C 程式碼。
-   - 學什麼：真實 CVE 的 KASAN 報告和 reproducer 長什麼樣——對比本章的解讀範例，確認你能獨立分析一份真實的報告。
+4. **[CVE-2022-1048 — Red Hat Bugzilla](https://bugzilla.redhat.com/show_bug.cgi?id=2066706)**
+   - 讀哪段：漏洞說明與後續留言，看它怎麼描述 `snd_pcm_hw_free` 的 race condition。
+   - 學什麼：同一個 use-after-free 在漏洞追蹤系統裡怎麼被描述——對比本章的 KASAN 解讀，確認兩邊說的是同一條路徑。
    - 關聯：本章的「真實 KASAN splat 解讀」段落。
 
 → [下一章：syzkaller 架構](./24-syzkaller-architecture.md)

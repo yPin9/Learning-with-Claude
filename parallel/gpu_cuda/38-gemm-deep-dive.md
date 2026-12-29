@@ -605,9 +605,9 @@ T4 是 sm_75，`cp.async` 是 sm_80（Ampere）才引入的 ISA extension。Cola
   https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#memory-chart  
   Bank conflict 診斷的官方工具說明。
 
-- **Lei Mao, "CUTLASS Tutorial"**  
-  https://leimao.github.io/blog/CUTLASS-Thread-Block-Level-GEMM/  
-  用視覺化圖解 CUTLASS 的 thread block 級 GEMM，補充本章 ASCII 圖無法展示的細節。
+- **Lei Mao, "CUDA Matrix Multiplication Optimization"**  
+  https://leimao.github.io/article/CUDA-Matrix-Multiplication-Optimization/  
+  從 naive 寫法逐步最佳化 GEMM 的完整推導，附程式碼與圖解，補充本章 ASCII 圖無法展示的細節。
 
 - **NVIDIA "Matrix Multiplication Background User's Guide"**  
   https://docs.nvidia.com/deeplearning/performance/dl-performance-matrix-multiplication/  

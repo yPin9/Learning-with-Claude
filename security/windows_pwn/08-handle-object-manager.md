@@ -438,7 +438,7 @@ object pointer 的低 3 bits 用作旗標（bit 0 = lock bit，bit 1 = inherit�
 
 ### 官方文件
 
-- **[Object Manager — Microsoft Learn（WDK）](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/object-manager)**
+- **[Object Manager — Microsoft Learn（WDK）](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/windows-kernel-mode-object-manager)**
   - **讀哪裡**：「About Object Manager」概覽；`ObReferenceObject`、`ObDereferenceObject` 的 API 說明
   - **和本章的關聯**：本章的 PointerCount / HandleCount 雙計數機制的官方說明
 

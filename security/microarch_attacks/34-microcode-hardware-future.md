@@ -137,9 +137,9 @@ static inline void enable_dit(void) {
 
 ARM Cortex-A55、A75 以後的核心已實作 DIT。確認方式：讀取 `ID_AA64PFR0_EL1` 的 DIT bits（位元 51:48）。
 
-### Intel DOIT 提案
+### Intel DOIT
 
-Intel 提出了類似的 **DOIT（Data-Operand-Independent Timing）** 概念，針對 AVX-512（Advanced Vector Extensions 512-bit）部分指令：設定特定控制旗標後，保證向量整數運算的 latency 不依賴操作數值。截至 2026 年，DOIT 仍在提案/實驗階段，尚未進入量產 CPU 的 ISA 規格。
+Intel 對應的機制是 **DOIT（Data-Operand-Independent Timing）**，已經在量產 CPU 上：Ice Lake 之後的核心透過 `IA32_UARCH_MISC_CTL` MSR 的 bit 0（DOITM）開啟，Intel 公布的 DOIT 指令清單在這個模式下 latency 不依賴操作數值。和 ARM 的差別是 MSR 只有 kernel 能寫，user space 不能像 `PSTATE.DIT` 那樣自己切換；[Linux 社群討論過預設開啟](https://lwn.net/Articles/922430/)，主要顧慮是效能。
 
 ### DIT 的意義和限制
 
@@ -251,7 +251,7 @@ Spectre/Meltdown 在 2018 年初公開，第一批「設計層面有緩解」的
 | 防禦方向 | 防禦覆蓋面 | 性能代價 | 部署時間線 | 備注 |
 |---------|-----------|---------|-----------|------|
 | 微碼更新（Microcode）| 解碼層行為；不含物理電路 | 低~中（視更新內容）| 數月（BIOS/OS 更新）| 不覆蓋 Rowhammer；舊 CPU 可能不支援 |
-| DOIT/DIT bit | 指令層面 timing contract | 低（僅影響設定位元的 routine）| ARMv8.4 已量產；Intel DOIT 未量產 | 不保證 cache timing；不保護 branch |
+| DOIT/DIT bit | 指令層面 timing contract | 低（僅影響設定位元的 routine）| ARMv8.4 已量產；Intel Ice Lake 之後已量產（要由 kernel 開啟） | 不保證 cache timing；不保護 branch |
 | 推測隔離（eIBRS/完整沙盒）| Spectre-v2 家族 | 中（eIBRS 2–5%；完整沙盒可達 20%+）| eIBRS 已量產；完整沙盒是研究方向 | Retbleed 繞過 eIBRS；完整沙盒無量產計畫 |
 | STT/DOLMA | 理論上覆蓋所有 transient execution | 高（5–15%，且有設計難點）| 無量產實作 | 學術提案；面積/功耗成本未解決 |
 | MTE | 記憶體存取合法性（非直接防 Spectre）| 低（5% 以下）| ARMv8.5 已量產 | 間接協助 Rowhammer 偵測；不阻止 bit flip |
@@ -338,7 +338,7 @@ grep -m1 "model name" /proc/cpuinfo
 # 找你的 stepping (Family/Model/Stepping)，確認是否有 Spectre/MDS 相關更新
 ```
 
-找出你的 CPU 在 INTEL-SA-00075（Meltdown）和 INTEL-SA-00115（MDS）的微碼版本需求，比對你目前的版本是否達標。
+找出你的 CPU 在 INTEL-SA-00088（Spectre/Meltdown）和 INTEL-SA-00233（MDS）的微碼版本需求，比對你目前的版本是否達標。
 
 **練習 2：列出 CPU 的安全 capability flags**
 

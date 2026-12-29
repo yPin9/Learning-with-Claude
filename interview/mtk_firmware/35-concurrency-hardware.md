@@ -207,7 +207,7 @@ memory barrier 強制「屏障前的操作在屏障後之前對其他核可見�
 
 ### 文章
 
-- **[Memory Barriers: a Hardware View for Software Hackers](https://www.cs.columbia.edu/~junfeng/12fa-cs5118/papers/whymb.pdf)** — Paul McKenney
+- **[Memory Barriers: a Hardware View for Software Hackers](http://www.rdrop.com/users/paulmck/scalability/paper/whymb.2010.07.23a.pdf)** — Paul McKenney
   - **讀哪裡**：開頭的 cache coherence、store buffer、barrier 動機（後面很深可跳）。
   - **為什麼值得讀**：memory barrier 與多核並行的權威，理解為什麼需要 barrier。
 

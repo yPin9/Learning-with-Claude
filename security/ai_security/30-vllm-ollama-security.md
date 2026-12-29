@@ -435,11 +435,9 @@ API Gateway                        Inference Server
   - **讀哪裡**：Serving → Engine Arguments 段落，特別是 `--api-key` 和 `--trust-remote-code`
   - **學什麼**：vLLM 的所有安全相關 flag
 
-### 部落格
-
-- **[Securing LLM Inference Endpoints](https://developer.nvidia.com/blog/securing-llm-inference-endpoints/)**（NVIDIA Blog）
-  - **讀哪裡**：全文——涵蓋 auth、network isolation、monitoring
-  - **學什麼**：NVIDIA 推薦的 inference server 安全架構
+- **[vLLM — Security](https://docs.vllm.ai/en/latest/usage/security/)**
+  - **讀哪裡**：防火牆設定與 API key 驗證那幾節
+  - **學什麼**：vLLM 官方對部署時網路隔離與驗證範圍的說明
 
 ### 工具
 

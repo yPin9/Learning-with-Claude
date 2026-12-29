@@ -283,7 +283,7 @@
 
 - **[Lextutor VocabProfile 入口](https://www.lextutor.ca/vp/)**（經典版 [VP-Classic](https://www.lextutor.ca/vp/eng/)、進階版 [VP-Compleat](https://www.lextutor.ca/vp/comp/)）— 本章「用工具替材料選階」的主角。把任一材料貼進去，量化它的詞彙難度分佈，是你按階爬時的客觀羅盤。
 - **[Nation, "How Large a Vocabulary Is Needed For Reading and Listening?"（2006）](https://www.lextutor.ca/cover/papers/nation_2006.pdf)** — 本章「95% 最低門檻 / 98% 獨立閱讀門檻」的原始來源。想搞懂「一頁法則」背後的數字從哪來，讀這篇（Ch 1 已引用，這裡是它在選階上的直接應用）。
-- **[The Extensive Reading Foundation（ERF）官網](https://erfoundation.org/wordpress/)** 與其 **[Graded Reader Scale 介紹](https://erfoundation.org/GradedReaderScale/indexIntro.html)** — 用統一量尺對照各家分級讀本難度的權威。本章「用 ERF 級別當低階階梯」的依據，Ch 15 會實際用到這個量尺。
+- **[The Extensive Reading Foundation（ERF）官網](https://erfoundation.org/wordpress/)** 與其 **[Graded Reader Scale 介紹](https://erfoundation.org/wordpress/graded-readers/erf-graded-reader-scale/)** — 用統一量尺對照各家分級讀本難度的權威。本章「用 ERF 級別當低階階梯」的依據，Ch 15 會實際用到這個量尺。
 - **Stephen Krashen, *The Power of Reading*（2nd ed., 2004）** — 把「大量、可理解、有興趣的輸入」為什麼有效講到底。本章的階梯設計、以及「興趣是最強燃料」的主張，理論根子都在這裡。
 
 這章給了你地圖與升階規則。但地圖上每一階的具體資源——哪本 graded reader、News in Levels 怎麼操作、BBC Learning English 的哪個單元怎麼用——還沒展開。下一章我們就走進**底層每一階**，把第 1 到第 5 階的每個資源，一個一個查證網址、示範怎麼用、給出由淺到深的推進路線。地圖看懂了，接著就是實地踩點。

@@ -165,7 +165,7 @@ call malloc                   ; 若 total_len < header_len，eax 下溢成一個
 
 ## 延伸閱讀
 
-- **[Microsoft Learn — Buffer Overflow（Security Development Lifecycle 相關文件）](https://learn.microsoft.com/en-us/previous-versions/ms972827(v=msdn.10))**
+- **[Microsoft Learn — Security Features in the CRT](https://learn.microsoft.com/en-us/cpp/c-runtime-library/security-features-in-the-crt?view=msvc-170)**
   - **讀哪裡**：unsafe 函式清單與建議替代函式（`strcpy_s` 等）段落。
   - **學什麼**：官方對這些危險函式的定性,以及微軟自己建議的 safe 版本,反過來理解為什麼舊 binary 還在用不安全版本就是漏洞候選。
   - **前提**：無。

@@ -192,7 +192,7 @@ gh pr create --repo owner/project --base main \
 
 ### 部落格 / 文章
 
-- **[How to make your first open source contribution](https://www.freecodecamp.org/news/a-beginners-guide-to-open-source/)** 類 freeCodeCamp 指南
+- **[How to Contribute to Open Source Projects – A Beginner's Guide](https://www.freecodecamp.org/news/how-to-contribute-to-open-source-projects-beginners-guide/)** — freeCodeCamp
   - **這篇說什麼**：第一次貢獻的完整心態與步驟。
   - **為什麼值得讀**：補充本章的鼓勵與實例（挑近年、有作者的版本）。
 

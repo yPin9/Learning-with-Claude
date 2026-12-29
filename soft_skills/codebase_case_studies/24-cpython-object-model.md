@@ -323,7 +323,7 @@ gc_refs
 
 ## 延伸閱讀
 
-- **[CPython devguide — "Garbage collector design"](https://devguide.python.org/internals/garbage-collector/)（官方）。**
+- **[CPython InternalDocs — "Garbage collector design"](https://github.com/python/cpython/blob/main/InternalDocs/garbage_collector.md)（官方）。**
   - **讀哪裡**：整頁，尤其「Reference counting」與「Handling cyclic references」兩節。
   - **學到什麼**：`gc.c` 的 `update_refs`/`subtract_refs` 演算法的官方導讀——把本章的試除法補成完整規格。
   - **前提**：理解引用計數的環洩漏問題。

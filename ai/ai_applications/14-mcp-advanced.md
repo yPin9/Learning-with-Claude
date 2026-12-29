@@ -61,7 +61,7 @@ Prompts = **server 提供的 prompt template**,讓 user 或 agent 可選。
 
 ### 基本
 
-```python
+````python
 @app.prompt()
 def code_review(language: str, code: str) -> str:
     """Generate a code review prompt."""
@@ -77,7 +77,7 @@ Output:
 - Overall quality: 1-10
 - Refactoring suggestions
 """
-```
+````
 
 Client 看到 `code_review(language, code)` 這個 prompt。User 在 UI 選它、填 args,server 回一段 string 或 message list,client 把它當 user message 送給 LLM。
 

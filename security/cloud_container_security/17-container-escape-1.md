@@ -606,7 +606,7 @@ Docker socket 的 Unix 權限是 `0660 root:docker`，任何在 `docker` group �
 
 3. **Docker Security Documentation** — https://docs.docker.com/engine/security/ — 涵蓋 AppArmor profile、seccomp 預設黑名單（包含完整 44 個被封鎖的 syscall 清單）、rootless mode 和 user namespace 的官方說明。
 
-4. **HackTricks: Docker Security / Container Escape** — https://book.hacktricks.xyz/linux-hardening/privilege-escalation/docker-security — 攻擊者視角的系統整理，涵蓋本章所有向量加上更多 edge case（`/proc/sysrq-trigger`、`/dev/mem` 直接讀取、namespace fd 利用），適合快速複習完整的配置類逃逸清單。
+4. **HackTricks: Docker Security / Container Escape** — https://hacktricks.wiki/en/linux-hardening/containers-namespaces/container-security/index.html — 攻擊者視角的系統整理，涵蓋本章所有向量加上更多 edge case（`/proc/sysrq-trigger`、`/dev/mem` 直接讀取、namespace fd 利用），適合快速複習完整的配置類逃逸清單。
 
 5. **NCC Group: Understanding and Hardening Linux Containers（2016）** — https://research.nccgroup.com/2016/05/19/understanding-and-hardening-linux-containers/ — 對 namespace/capability/seccomp 三層模型最清晰的學術性參考，雖然發表於 2016 年，基礎原理至今不變，是理解為什麼每一層防護存在的最佳背景材料。
 

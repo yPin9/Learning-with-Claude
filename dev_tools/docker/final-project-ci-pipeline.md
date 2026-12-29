@@ -361,7 +361,7 @@ jobs:
 
       # Trivy 掃描（針對 build 出來的 image）
       - name: Run Trivy vulnerability scanner
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
         with:
           image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
           format: table
@@ -372,7 +372,7 @@ jobs:
 
       # 把 trivy 結果也存成 SARIF 上傳到 GitHub Security tab
       - name: Trivy SARIF upload
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
         if: always()    # 即使前一步失敗也跑，確保 report 上傳
         with:
           image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest

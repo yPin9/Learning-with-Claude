@@ -6,7 +6,7 @@
 
 正式名稱：**Arm Architecture Reference Manual for A-profile architecture**。
 
-最新版（J.a, 2024）：**9536 頁**。這還只是 A-profile。M-profile 另有一本（短一點，1500+ 頁）。
+頁數以 J.a 版為例：**9536 頁**。手冊持續更新，之後已有 K、L 系列，最新版以下載頁為準。這還只是 A-profile。M-profile 另有一本（短一點，1500+ 頁）。
 
 下載：<https://developer.arm.com/documentation/ddi0487/latest>（免費，要登入）
 

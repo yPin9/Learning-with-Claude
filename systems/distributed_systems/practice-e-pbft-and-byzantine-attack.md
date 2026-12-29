@@ -670,7 +670,7 @@ func (s *SilentByz) OnTick(now int, net *Net)      {}
   - **讀哪裡**：§4.1（Normal-case operation）把 PRE-PREPARE/PREPARE/COMMIT 的訊息格式和條件一字一句寫清楚；§4.4（View changes）是 view change 的完整設計
   - **前提**：本練習做完後讀，對照實作加深理解
 
-- **[BFT Protocols Under Fire](https://www.usenix.org/conference/nsdi2008/technical-sessions/presentation/singh)** — Singh et al., NSDI 2008
+- **[BFT Protocols Under Fire](https://www.usenix.org/conference/nsdi-08/bft-protocols-under-fire)** — Singh et al., NSDI 2008
   - **這篇說什麼**：在真實 LAN/WAN 環境下測試 PBFT 和其他 BFT 協定在各種攻擊（equivocation、delay injection、flood）下的性能表現
   - **讀哪裡**：§3（攻擊分類）和 §4（實驗結果）
   - **前提**：理解 PBFT 基本協定（本練習 + Ch 33）

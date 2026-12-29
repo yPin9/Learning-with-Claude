@@ -360,7 +360,7 @@ frida-trace -U -f com.demo.app -j "com.demo.crypto.*!*"
 - **[frida-trace 手冊](https://frida.re/docs/frida-trace/)** — Frida 官方
   - **讀哪裡**：`-I`/`-X`(include/exclude)、`-j` Java 模式、handler 自動生成機制
   - **前提知識**：讀過本章 frida-trace 段，這頁補齊所有 glob 與模式選項
-- **[OWASP MASTG — Dynamic Analysis (Android)](https://mas.owasp.org/MASTG/techniques/android/)**
+- **[OWASP MASTG — Dynamic Analysis (Android)](https://mas.owasp.org/MASTG/techniques/android/MASTG-TECH-0015/)**
   - **讀哪裡**：Dynamic Analysis 與 Memory dump 相關技術
   - **和本章的關聯**：把本章工具放進標準測試方法論的脈絡，理解它們在完整評估流程裡的位置
 

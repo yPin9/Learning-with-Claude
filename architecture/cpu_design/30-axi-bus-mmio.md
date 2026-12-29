@@ -262,7 +262,7 @@ led_reg 現在 = 0xa5a5a5a5
 
 - **[ARM AMBA AXI Protocol Specification (IHI 0022)](https://developer.arm.com/documentation/ihi0022/latest/)**：權威來源。AXI4-Lite 的定義在其中一節（"AXI4-Lite" 附錄），但先讀主體的通道定義與 handshake 規則（尤其「Dependencies between channel handshake signals」那張表，講死了誰能相依誰——本章雷 1 的規範依據）。實作任何 AXI 介面，這是最終仲裁。
 - **《Digital Design and Computer Architecture, RISC-V Edition》(Harris & Harris) 第 9 章「I/O Systems」**：從 microarchitecture 角度講 memory-mapped I/O、周邊怎麼接、bus 怎麼運作。它的 MMIO 範例（GPIO、UART、timer）和本章 slave 一脈相承，補足「周邊暫存器在系統裡怎麼被軟體驅動」這一層。
-- **[SiFive TileLink Spec](https://www.sifive.com/documents/91/spec) 與 rocket-chip 的 bus 實作**：RISC-V 生態的另一條路。TileLink 是 SiFive 為 coherence 設計的 bus，rocket-chip 內部用它。讀它和 AXI 對照，你會理解「為什麼 RISC-V 世界有自己的 bus」——AXI 對 cache coherence 支援較弱，TileLink 內建 coherence 訊息。做完本章 AXI，看 TileLink 會很快。
+- **[SiFive TileLink Spec](https://www.sifive.com/document-file/tilelink-spec-1.9.3) 與 rocket-chip 的 bus 實作**：RISC-V 生態的另一條路。TileLink 是 SiFive 為 coherence 設計的 bus，rocket-chip 內部用它。讀它和 AXI 對照，你會理解「為什麼 RISC-V 世界有自己的 bus」——AXI 對 cache coherence 支援較弱，TileLink 內建 coherence 訊息。做完本章 AXI，看 TileLink 會很快。
 - **[picorv32 的 memory interface 與 PicoRV32 AXI wrapper](https://github.com/YosysHQ/picorv32)**：一個真實小 core 怎麼接記憶體/bus 的極簡範例。picorv32 原生用自訂的簡單介面，但 repo 附了一個 AXI4-Lite wrapper，把原生介面轉成標準 AXI——正好示範「core 的記憶體介面怎麼包成 AXI master」，是本章進階延伸「接進 core」的現成參考。
 
 這章結束了 Part 4 的記憶體階層與 bus。你現在有 cache（I/D）、虛擬記憶體（Sv32 + TLB）、和接周邊的 AXI bus——core 的記憶體子系統完整了。練習 D 會讓你親手把 I-cache 做深：實作、量 hit rate、掃 block size / cache size、挑戰改成 set-associative。之後 Part 5 進入 CSR、trap、中斷，讓 core 真正能跑作業系統。

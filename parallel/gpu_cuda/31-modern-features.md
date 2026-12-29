@@ -483,7 +483,7 @@ cp.async 解決的是「register 被搬資料的路徑佔用」這個根本問�
 
 1. **NVIDIA Ampere Tuning Guide**（[docs.nvidia.com/cuda/ampere-tuning-guide](https://docs.nvidia.com/cuda/ampere-tuning-guide/)）—— cp.async 使用指南，包含對齊要求和 pipeline depth 的建議。
 
-2. **CUDA C++ Programming Guide：Pipeline 章節**（[docs.nvidia.com/cuda/cuda-c-programming-guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/)）—— `cuda::pipeline` 和 `cooperative_groups::memcpy_async` 的完整 API 文件，包含 pipeline 的 producer/consumer 模型說明。
+2. **CUDA C++ Programming Guide：Pipeline 章節**（[docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/)）—— `cuda::pipeline` 和 `cooperative_groups::memcpy_async` 的完整 API 文件，包含 pipeline 的 producer/consumer 模型說明。
 
 3. **FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision**（Dao et al., 2024）—— TMA 在真實 production kernel 裡的用法，warp specialization 架構，以及 FP8 的數值穩定性處理方式。H100 GEMM/Attention 的 state of the art。
 

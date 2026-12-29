@@ -432,8 +432,8 @@ syft 有個有趣的 `sbom-cataloger`：如果在目錄裡找到了現有的 SBO
   - **讀哪裡**：README 的「How it works」，以及 Motivation 部分
   - **和本章的關聯**：理解 Rust 生態為什麼需要一個獨立工具做 Go 原生就支援的事，以及它在 binary 裡嵌了什麼
 
-- **[NTIA Framing SBOM: What About the Unknown Unknowns?](https://www.cisa.gov/sites/default/files/publications/SBOM_Myths%20vs%20Facts_Nov2021_0.pdf)**（NTIA/CISA）
-  - **讀哪裡**：「Myths vs. Facts」整份文件，特別是關於生成完整度的那幾條
+- **[SBOM Myths vs. Facts](https://www.ntia.gov/files/ntia/publications/sbom_myths_vs_facts_nov2021.pdf)**（NTIA）
+  - **讀哪裡**：整份文件（兩頁），特別是關於生成完整度的那幾條
   - **為什麼值得讀**：官方承認 SBOM 生成有盲點，這份文件正視了「沒有工具能 100% 完整」這件事，是 Ch 12 品質章的好前導
 
 理解了 syft 怎麼工作之後，下一章進入各語言生態的 build-time 生成：在 build 過程中主動記錄，比事後掃 artifact 能得到什麼額外的準確性。

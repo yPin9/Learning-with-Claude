@@ -364,9 +364,9 @@ docker pull ollama/ollama:latest
 
 ### NVIDIA GPU 安全
 
-- **[NVIDIA Container Toolkit Security](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/security-best-practices.html)**
-  - **讀哪裡**：Security best practices 段落
-  - **學什麼**：GPU passthrough 的安全限制和 MIG 隔離
+- **[NVIDIA Multi-Instance GPU User Guide](https://docs.nvidia.com/datacenter/tesla/mig-user-guide/latest/index.html)**
+  - **讀哪裡**：Introduction 與 Concepts
+  - **學什麼**：MIG 怎麼把一張 GPU 切成運算與記憶體各自獨立的隔離實例
 
 ---
 

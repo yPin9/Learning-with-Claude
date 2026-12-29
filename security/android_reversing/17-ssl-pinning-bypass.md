@@ -283,7 +283,7 @@ Java.perform(function () {
 
 ## 延伸閱讀
 
-- **[OWASP MASTG — Testing Network Communication / Certificate Pinning](https://mas.owasp.org/MASTG/techniques/android/)**
+- **[OWASP MASTG — Bypassing Certificate Pinning](https://mas.owasp.org/MASTG/techniques/android/MASTG-TECH-0012/)**
   - **讀哪裡**：Android 的 network communication 與 certificate pinning bypass 技術段
   - **和本章的關聯**：本章繞 pinning 流程的業界標準版，含更多實作的判斷與繞法
 - **[mitmproxy 官方文件](https://docs.mitmproxy.org/stable/)** — mitmproxy

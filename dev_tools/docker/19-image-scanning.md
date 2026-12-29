@@ -29,9 +29,10 @@ trivy（Aqua Security 開源）是目前功能最完整、最好用的 container
 brew install trivy
 
 # Debian/Ubuntu
-sudo apt-get install wget apt-transport-https gnupg lsb-release
-wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | sudo apt-key add -
-echo "deb https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" \
+sudo apt-get install wget gnupg
+wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key \
+    | gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
+echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb generic main" \
     | sudo tee /etc/apt/sources.list.d/trivy.list
 sudo apt-get update && sudo apt-get install trivy
 
@@ -180,11 +181,11 @@ trivy image \
 # --ignore-unfixed 跳過沒有修復版本的 CVE（避免被卡死）
 ```
 
-GitHub Actions 範例：
+GitHub Actions 範例。`uses:` 釘在 commit SHA，不用 `@master` 或 tag：tag 可以被改指到別的 commit，這個 action 在 2026 年 3 月就[因此被植入惡意程式](https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23)。
 
 ```yaml
 - name: Run Trivy vulnerability scanner
-  uses: aquasecurity/trivy-action@master
+  uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
   with:
     image-ref: myapp:${{ github.sha }}
     format: sarif

@@ -414,7 +414,7 @@ int cpu_sampler(struct bpf_perf_event_data *ctx)
 
 ### 官方文件
 
-- **[Linux kernel: BPF program types](https://www.kernel.org/doc/html/latest/bpf/bpf_prog_types.html)**
+- **[Linux kernel: BPF program types](https://www.kernel.org/doc/html/latest/bpf/libbpf/program_types.html)**
   - **讀哪裡**：每個 program type 的描述；這是最完整的官方列表
   - **學什麼**：每個 type 的 kernel 版本需求和具體的 context 型別
 

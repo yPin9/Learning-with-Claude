@@ -285,11 +285,11 @@ VS Code 和 JetBrains 裝 Claude Code extension 後:
 
 | 模型 | 何時用 |
 |---|---|
-| **Sonnet 4.6** | 日常寫 code、改 code、debug,性價比最高 |
-| **Opus 4.7** | 難的架構設計、需要深度思考的 debug、大規模重構 |
-| **Haiku 4.5** | 大量簡單任務、cost 敏感、快速 prototype |
+| **Sonnet 5.6** | 日常寫 code、改 code、debug,性價比最高 |
+| **Opus 5.6** | 難的架構設計、需要深度思考的 debug、大規模重構 |
+| **Haiku 5.5** | 大量簡單任務、cost 敏感、快速 prototype |
 
-**Fast mode**(Opus 4.6):更快的 Opus,犧牲一點最新度。`/fast` 切換,只在 Opus 4.6 有效。
+**Fast mode**:同一個模型換成更快的輸出速度,單價較高。`/fast` 切換,只有部分模型支援;Opus 4.6 已不支援,支援清單會變動,以[官方文件](https://code.claude.com/docs/en/fast-mode)為準。
 
 實務上:多數人 default 用 Sonnet,遇到真難的切 Opus,做 batch 用 Haiku。
 

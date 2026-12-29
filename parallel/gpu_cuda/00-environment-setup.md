@@ -417,7 +417,7 @@ nvidia-smi
 ## 延伸閱讀
 
 1. **CUDA C++ Programming Guide — Chapter 1: Introduction**
-   NVIDIA 官方文件，[docs.nvidia.com/cuda/cuda-c-programming-guide/](https://docs.nvidia.com/cuda/cuda-c-programming-guide/)。Ch 1 講 GPU 架構動機（latency vs throughput），2-3 小時讀完。和本章的「為什麼用 GPU」直接呼應。前提：看得懂 C。
+   NVIDIA 官方文件，[docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/)。Ch 1 講 GPU 架構動機（latency vs throughput），2-3 小時讀完。和本章的「為什麼用 GPU」直接呼應。前提：看得懂 C。
 
 2. **NVIDIA T4 Datasheet**
    [nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet-951643.pdf](https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet-951643.pdf)。一頁規格表：FP32 8.1 TFLOPS、記憶體頻寬 300 GB/s（部分文件標 320 GB/s，視測試方法）、TDP 70W。讀本章前確認數字出處。

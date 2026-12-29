@@ -270,7 +270,7 @@ HOOKED   .text hash : c7e1b45f89a20d3e6f1c8a94 ...
 
 ## 延伸閱讀
 
-- **[OWASP MASTG — Anti-Tampering / File Integrity Checks](https://mas.owasp.org/MASTG/techniques/android/MASTG-TECH-0035/)**
+- **[OWASP MASTG — Testing File Integrity Checks](https://mas.owasp.org/MASTG/tests/android/MASVS-RESILIENCE/MASTG-TEST-0047/)**
   - **讀哪裡**：Android 的 signature verification、file integrity、code integrity 測試案例
   - **學什麼**：本章三種校驗的系統化測試方法與更多變體（含 native 自校驗）
   - **關聯**：本章講原理與繞法，MASTG 給你完整的「App 可能怎麼校驗」清單

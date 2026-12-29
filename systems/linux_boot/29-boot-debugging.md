@@ -293,9 +293,9 @@ QEMU 的價值在「安全反覆實驗」——把問題磁碟（或它的副本
 
 ### 部落格 / 文章
 
-- **[Recovering from boot failures](https://opensource.com/article/themes-on-boot-recovery)** 類的實戰文
-  - **這篇說什麼**：常見開機失敗的救援案例
-  - **讀哪裡**：案例那部分
-  - **為什麼值得讀**：實戰案例補充本章的系統性框架
+- **[Diagnosing Boot Problems](https://systemd.io/DEBUGGING/)** — systemd
+  - **這篇說什麼**：開機卡住時怎麼判斷停在哪一段、怎麼取得 shell 與 log
+  - **讀哪裡**：整頁
+  - **為什麼值得讀**：官方的實際排查步驟，補充本章的系統性框架
 
 → [Ch 30 ARM 與其他架構的開機差異](./30-arm-boot.md)

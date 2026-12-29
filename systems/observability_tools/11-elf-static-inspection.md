@@ -207,7 +207,7 @@ ltrace ./prog                    # 實際呼叫哪些 library 函式
 
 ### 文章
 
-- **[ELF 格式詳解](https://www.intezer.com/blog/research/executable-and-linkable-format-101-part1-sections-and-segments/)** — Intezer
+- **[ELF 格式詳解](https://intezer.com/blog/executable-and-linkable-format-101-part-1-sections-and-segments)** — Intezer
   - **這篇說什麼**：ELF 的段/符號/動態連結的詳解（資安角度）
   - **讀哪裡**：Part 1-2
   - **為什麼值得讀**：本章 ELF 結構的權威深入版

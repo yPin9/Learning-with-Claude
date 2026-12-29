@@ -230,7 +230,7 @@ fence.i
 
 沒有這條的世界：JIT 寫 code、CPU 還在讀 old cache → 跑舊 code 或 crash。
 
-**這條在 RVA23 profile 被標為廢棄**（2024 年後的新 CPU 會用 `cbo.inval` / `sfence` 之類的取代）。Zifencei 在現階段的 toolchain 仍是基本裝備，但它快退場了。
+**RVA23 仍把 Zifencei 列為強制**：[profile 規格](https://github.com/riscv/riscv-profiles/blob/main/src/rva23-profile.adoc)寫明它是目前唯一的標準做法。要注意 `fence.i` 只管執行它的那顆 hart；多核心或行程可能被搬走時，Linux user space 應該走 `riscv_flush_icache` 系統呼叫，由 kernel 處理其他核心。
 
 ## 組合起來：`rv64gc` / `rv64imafdc_zicsr_zifencei`
 
@@ -248,7 +248,7 @@ Zifencei    + 指令 fence
 
 這些是 glibc 的假設、是 Linux kernel 的假設、是 Rust / Go / Python / Node build RISC-V 版的假設。
 
-**2023 年後 RVA23 profile 把 baseline 往上拉**，加入 B（bit manipulation）、V（vector）、Zicbom（cache block ops）等。新的 Linux distro（Ubuntu 24.04+）可能會預設 RVA23。Ch 19 講 profile 制度。
+**2023 年後 RVA23 profile 把 baseline 往上拉**，加入 B（bit manipulation）、V（vector）、Zicbom（cache block ops）等。Linux distro 已開始跟進：[Ubuntu 25.10](https://documentation.ubuntu.com/release-notes/25.10/) 起要求 RVA23 硬體，24.04 LTS 則繼續支援 RVA20。Ch 19 講 profile 制度。
 
 ## 一個字串看清所有 variant
 

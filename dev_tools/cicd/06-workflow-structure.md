@@ -117,7 +117,7 @@ Runner 選項：
 | `runs-on:` | 用途 |
 |---|---|
 | `ubuntu-latest` | 最常用，免費額度涵蓋 |
-| `ubuntu-22.04` / `ubuntu-20.04` | pin 版本 |
+| `ubuntu-24.04` / `ubuntu-22.04` | pin 版本（`ubuntu-20.04` 已在 2025-04 停用） |
 | `macos-latest` | Mac，更貴（x10 分鐘計價） |
 | `windows-latest` | Windows，x2 分鐘計價 |
 | `self-hosted` | 你自己的機器（Ch 14） |

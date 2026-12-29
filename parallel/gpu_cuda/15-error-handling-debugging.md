@@ -712,8 +712,8 @@ int main() {
    學什麼：每個工具的輸出格式、suppression（忽略特定錯誤）、multi-process 模式  
    前提：本章看完即可
 
-2. **[CUDA C++ Programming Guide — Error Handling](https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#error-handling)**  
-   讀哪裡：Programming Interface → Error Handling 小節  
+2. **[CUDA C++ Programming Guide — Error Handling](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#error-checking)**  
+   讀哪裡：Programming Interface → Error Checking 小節  
    學什麼：cudaError_t 完整列舉、異步錯誤的完整行為規格  
    前提：本章
 
@@ -727,8 +727,8 @@ int main() {
    學什麼：CUDA_LAUNCH_BLOCKING 環境變數強制同步執行（debug 用）、device assertion  
    前提：本章
 
-5. **[NVIDIA Developer Blog: CUDA Pro Tip — Pinpoint Failure with Compute Sanitizer](https://developer.nvidia.com/blog/cuda-pro-tip-pinpoint-failure-with-compute-sanitizer/)**  
-   讀哪裡：全文（短，10 分鐘）  
+5. **[NVIDIA Technical Blog: Efficient CUDA Debugging — How to Hunt Bugs with NVIDIA Compute Sanitizer](https://developer.nvidia.com/blog/debugging-cuda-more-efficiently-with-nvidia-compute-sanitizer/)**  
+   讀哪裡：全文  
    學什麼：compute-sanitizer 的實際 workflow，比文件更接地氣的使用例子  
    前提：本章
 

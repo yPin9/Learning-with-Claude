@@ -570,12 +570,12 @@ EC2 的出口流量應該受限，不允許對任意 internet IP 發出 API 呼�
    <https://www.occ.gov/news-issuances/news-releases/2020/nr-occ-2020-98.html>
    讀這個學：監管機構如何評估「過度授權 IAM role」和「SSRF 防禦不足」的法律責任，理解雲端資安問題的合規後果，對照本章的技術教訓看雙線敘事。
 
-3. **Datadog Security Labs：Bypassing IMDSv2（實驗性繞過研究）**
-   <https://securitylabs.datadoghq.com/articles/bypassing-imdsv2/>
-   讀這個學：header forwarding 在 Nginx/ALB 設定下如何讓 SSRF 重新可利用、open redirect chain 的實際操作，以及研究人員測試 IMDSv2 邊界的方法論。本章「IMDSv2 擋不住什麼」段落的深化版。
+3. **Datadog Security Labs：Misconfiguration Spotlight — Securing the EC2 Instance Metadata Service**
+   <https://securitylabs.datadoghq.com/articles/misconfiguration-spotlight-imds/>
+   讀這個學：IMDSv1 為什麼特別容易被 SSRF 利用、IMDSv2 的 token 與 hop limit 擋在哪裡，以及怎麼強制整個環境改用 IMDSv2。
 
 4. **HackTricks：AWS SSRF 與 IMDS 攻擊技術彙整**
-   <https://cloud.hacktricks.xyz/pentesting-cloud/aws-security/aws-services/aws-ec2-ebs-elb-ssm-and-more/aws-ec2-instances-ssrf>
+   <https://book.hacktricks.wiki/en/pentesting-web/ssrf-server-side-request-forgery/cloud-ssrf.html>
    讀這個學：各種 SSRF 變體（URL scheme 差異、blind SSRF 偵測）在 EC2 環境的利用技巧，以及不同 SSRF 庫對 PUT 方法的支援情況，是本章攻擊面的實戰補充。
 
 5. **AWS Security Blog：Defense in depth using IAM Access Analyzer, IMDS, and GuardDuty**

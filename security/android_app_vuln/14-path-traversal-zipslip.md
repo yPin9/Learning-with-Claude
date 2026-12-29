@@ -284,7 +284,7 @@ run scanner.provider.traversal -a com.victim   # drozer 內建的穿越掃描
 - **[Snyk — Zip Slip 漏洞研究](https://security.snyk.io/research/zip-slip-vulnerability)**
   - **讀哪裡**：漏洞原理與「哪些語言/函式庫中招」清單，以及正確修補範例
   - **和本章的關聯**：這是把 zip slip 系統化命名並揭露大量函式庫受影響的原始研究；本章 Java 修法與它的建議一致
-- **[OWASP MASTG — Testing Local Storage / File Handling (MASVS-STORAGE)](https://mas.owasp.org/MASTG/tests/android/MASVS-STORAGE/)**
+- **[OWASP MASTG — Android Data Storage（MASVS-STORAGE）](https://mas.owasp.org/MASTG/0x05d-Testing-Data-Storage/)**
   - **讀哪裡**：檔案處理與 Provider 檔案暴露相關測試案例
   - **和本章的關聯**：把 zip slip / openFile 穿越對齊 MASVS-STORAGE 需求編號，報告可直接引用測試流程
 - **[Android 開發者文件 — FileProvider](https://developer.android.com/reference/androidx/core/content/FileProvider)**

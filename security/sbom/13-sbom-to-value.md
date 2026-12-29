@@ -273,7 +273,7 @@ grype sbom:sbom.spdx.json --fail-on high
 ## 延伸閱讀
 
 - **[grype README — SBOM Scanning](https://github.com/anchore/grype#supported-sources)** — 列出 grype 支援的輸入來源（image / dir / sbom / archive 等），讀「Supported Sources」那節了解 `sbom:` 前綴的完整語法
-- **[CISA VEX Use Cases](https://www.cisa.gov/resources-tools/resources/vex-use-cases-and-sharing-guidance)** — 說明 SBOM + VEX 的配合方式，很具體地描述「為什麼光有漏洞清單不夠，還需要可利用性評估」
+- **[CISA VEX Use Cases](https://www.cisa.gov/sites/default/files/publications/VEX_Use_Cases_Aprill2022.pdf)** — 說明 SBOM + VEX 的配合方式，很具體地描述「為什麼光有漏洞清單不夠，還需要可利用性評估」
 - **[FIRST EPSS](https://www.first.org/epss/)** — 說明 EPSS（Exploit Prediction Scoring System）的方法論；了解這個分數能讓你更合理地排優先順序，而不是一律看 CVSS severity
 - **[Anchore: Scanning SBOM with Grype](https://anchore.com/sbom/)** — 工具作者的實務部落格，含 CI 整合範例
 

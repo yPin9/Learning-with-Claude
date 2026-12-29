@@ -846,7 +846,7 @@ __global__ void count_positive(float* data, int* warp_counts, int N) {
 
 1. **CUDA C++ Programming Guide, "Control Flow" 章**
    — 官方對 warp divergence、predication、branch efficiency 的完整說明。
-   https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#control-flow-instructions
+   https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#control-flow-instructions
 
 2. **CUDA C++ Best Practices Guide, "Control Flow" 章**
    — 實務消除 divergence 的建議，包括 branch efficiency 的量測方式。
@@ -862,7 +862,7 @@ __global__ void count_positive(float* data, int* warp_counts, int N) {
 
 5. **CUB Device-Level Primitives — `cub::DevicePartition`**
    — 高效的 stream compaction 實作，用於把走同一條路的 element 聚集在一起，是資料重排技巧的生產級工具。
-   https://nvidia.github.io/cccl/cub/api/structcub_1_1DevicePartition.html
+   https://nvidia.github.io/cccl/unstable/cub/api/structcub_1_1DevicePartition.html
 
 ---
 

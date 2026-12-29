@@ -63,7 +63,16 @@ cache key = hash(system text 1 + system text 2)
 
 ### 最小 cacheable 長度
 
-**1024 tokens**(Sonnet / Opus)或 **2048 tokens**(Haiku)。太短的片段不會被 cache。
+門檻依模型而異(2026-12 查):
+
+| 模型 | 最小長度 |
+|---|---|
+| Opus 5 / 5.5 / 5.6、Sonnet 5.5 / 5.6、Haiku 5.5、Fable 系列 | 512 tokens |
+| Opus 4.8、Sonnet 5、Sonnet 4.6 | 1,024 tokens |
+| Opus 4.7 | 2,048 tokens |
+| Opus 4.6 / 4.5、Haiku 4.5 | 4,096 tokens |
+
+太短的片段不會被 cache。下文以本課預設的 Sonnet 4.6(1,024)為例,其他模型查[官方文件](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)。
 
 ---
 
@@ -196,11 +205,11 @@ resp.usage
 **有 cache(5 分鐘 TTL)**:
 - 每 5 分鐘 1 次 cache write:12 次/小時
 - 12 次 × 10,000 tokens × 1.25x = 150,000 tokens at write price = $0.45
-- 其餘 1188 次 read:1188 × 10,000 × 0.1x = 1,188,000 tokens at read price
-- 1,188,000 tokens at $0.3/M:$0.36
-- 每小時:**$0.81**
+- 其餘 1188 次 read:1188 × 10,000 = 11,880,000 tokens
+- read 單價是 input 的 0.1x,也就是 $0.3/M:11.88 × $0.3 ≈ $3.56
+- 每小時:**約 $4.01**
 
-**節省 97.8%**。Numbers approximate,但這個量級是對的。
+**節省約 89%**。注意 0.1x 只能打一次折:要嘛乘在 token 數上、要嘛乘在單價上,兩邊都乘會把 read 費用低估 10 倍。(以 Sonnet 4.6 的價格計;較新的模型 read 折扣更大,以官方價目表為準。)
 
 ---
 

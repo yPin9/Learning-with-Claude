@@ -634,7 +634,7 @@ Ghidra 的 IR 叫 P-code，底層的指令集描述語言叫 Sleigh。如果你�
 
 ## 延伸閱讀
 
-1. **angr 官方文件** — [angr.io/api-doc](https://angr.io/api-doc)：Simulation Manager、Exploration Techniques（DFS/BFS/Veritesting）、Hook API 完整說明。
+1. **angr 官方文件** — [docs.angr.io/en/latest/api.html](https://docs.angr.io/en/latest/api.html)：Simulation Manager、Exploration Techniques（DFS/BFS/Veritesting）、Hook API 完整說明。
 2. **Ghidra API Javadoc** — Ghidra 安裝目錄下 `docs/GhidraAPI_javadoc.zip`：`FunctionManager`、`ReferenceManager`、`DecompInterface` 是最常用的三個入口。
 3. **「The angr Book」** — [docs.angr.io](https://docs.angr.io)：從 CTF crackme 到真實 CVE 路徑探索的完整教程，Ch 4（Symbolic Memory）和 Ch 6（Veritesting）是解決路徑爆炸的關鍵章節。
 4. **r2pipe Python examples** — radare2 GitHub wiki [r2pipe](https://github.com/radareorg/radare2-r2pipe)：包含批次分析、CFG 匯出、與 Frida 整合的真實範例。

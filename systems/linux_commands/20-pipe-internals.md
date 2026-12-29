@@ -287,7 +287,7 @@ mkfifo /tmp/mypipe
 
 ### 歷史
 
-- **[The origin of the pipe](https://www.bell-labs.com/usr/dmr/www/hist.html)** — Dennis Ritchie
+- **[The Evolution of the Unix Time-sharing System](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/hist.html)** — Dennis Ritchie
   - **讀哪裡**：搜尋 "pipe" 段落，Doug McIlroy 提出管線的故事
   - **為什麼值得讀**：管線是 Unix 哲學的起源，理解它的歷史背景（McIlroy 堅持要這個功能）能理解 Ch 21 的哲學
 

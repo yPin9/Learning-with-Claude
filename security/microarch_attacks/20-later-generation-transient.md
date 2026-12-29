@@ -102,7 +102,7 @@ tsx_async_abort:          Not affected
 重點解碼 `mmio_stale_data` 那一行：
 
 - **`Clear CPU buffers attempted`**：核心在特權轉換時確實有執行 VERW，試圖清空緩衝。
-- **`no microcode`**：Intel 針對 i7-10700 (Comet Lake) 這一批 CPU **尚未發布能讓 VERW 覆蓋 MMIO 路徑的 microcode 更新**。因此 VERW 的清除動作對 MMIO 相關緩衝實際上沒有效果。
+- **`no microcode`**：**這台機器目前載入的 microcode** 沒有讓 VERW 清除這些緩衝的能力，核心只能盡力嘗試。這不代表 Intel 沒發布更新：[Intel 的 microcode 倉庫](https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files/blob/main/releasenote.md)從 2022 年 5 月起就有這批 CPU 的新版。看到這行，先更新 `intel-microcode` 套件或 BIOS 再重看一次。
 - **`Vulnerable`**：最終結論——這台機器在 MMIO Stale Data 這個攻擊向量上是漏洞狀態。
 
 受影響範圍：Intel 第 6 代（Skylake）到第 11 代（Tiger Lake），Comet Lake 正好在其中。AMD 不受影響。
@@ -351,7 +351,7 @@ dmesg | grep -i microcode
 cat /sys/devices/system/cpu/vulnerabilities/mmio_stale_data
 ```
 
-比對 Intel 的官方 microcode advisory（INTEL-SA-00615）確認 i7-10700 是否列在「需要更新但尚未發布」的清單中。
+對照 Intel 的公告（INTEL-SA-00615）和 `/proc/cpuinfo` 的 `microcode` 欄位，確認你載入的版本是不是已修正的版本；不是就更新後重跑一次。
 
 **練習 3：效能代價量化**
 

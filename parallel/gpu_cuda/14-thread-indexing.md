@@ -729,7 +729,7 @@ __global__ void batch_relu(float *act, int HW, int N) {
 ## 延伸閱讀
 
 1. **CUDA C++ Programming Guide — Ch 2.2: Thread Hierarchy**
-   - 讀哪裡：[docs.nvidia.com/cuda/cuda-c-programming-guide/#thread-hierarchy](https://docs.nvidia.com/cuda/cuda-c-programming-guide/#thread-hierarchy)
+   - 讀哪裡：[docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/#thread-hierarchy](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/#thread-hierarchy)
    - 學什麼：`dim3`、gridDim/blockDim 的完整說明和硬體限制表（Appendix K 的 Compute Capability 表），以及 CUDA 對 thread 線性化的規則（warp 怎麼從 block 的 thread 組成）。
    - 前提：本章讀完即可。
 
@@ -744,7 +744,7 @@ __global__ void batch_relu(float *act, int HW, int N) {
    - 前提：本章同等程度。
 
 4. **CUDA C++ Programming Guide — Appendix K: Compute Capabilities（Sections K.1 - K.3）**
-   - 讀哪裡：[docs.nvidia.com/cuda/cuda-c-programming-guide/#features-and-technical-specifications](https://docs.nvidia.com/cuda/cuda-c-programming-guide/#features-and-technical-specifications)
+   - 讀哪裡：[docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/#features-and-technical-specifications](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/#features-and-technical-specifications)
    - 學什麼：各架構（Kepler 到 Hopper）的 gridDim/blockDim 硬體上限、最大 thread 數、warp 大小——確認本章引用的 T4（Turing, sm_75）數字來源。
    - 前提：隨時可查。
 

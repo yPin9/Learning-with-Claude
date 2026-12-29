@@ -373,8 +373,8 @@ https://evil.example/x                => 拒絕: host not in allowlist: 'evil.ex
 
 ### 部落格 / 研究
 
-- **[A New Era of SSRF — Exploiting URL Parser in Trending Programming Languages](https://blog.orange.tw/posts/2017-07-a-new-era-of-ssrf-exploiting-url-parser-in-trending-programming-languages/)** — Orange Tsai（Black Hat USA 2017）
-  - **這篇說什麼**：系統性地比較各語言 URL parser 對畸形 URL 的分歧，並接到 SSRF——本章的研究源頭之一
+- **[A New Era of SSRF — Exploiting URL Parser in Trending Programming Languages](https://www.blackhat.com/docs/us-17/thursday/us-17-Tsai-A-New-Era-Of-SSRF-Exploiting-URL-Parser-In-Trending-Programming-Languages.pdf)** — Orange Tsai（Black Hat USA 2017）
+  - **這篇說什麼**：（簡報）系統性地比較各語言 URL parser 對畸形 URL 的分歧，並接到 SSRF——本章的研究源頭之一
   - **讀哪裡**：它那張「各 parser 對同一畸形 URL 的解析結果」對照表，和你用 `ch18_url.py` 跑出來的是同一回事，只是語言更多
   - **為什麼值得讀**：它示範了「把 parser 分歧對準 SSRF 信任邊界」的完整思路，正是本章偵測／修補要防的東西
 

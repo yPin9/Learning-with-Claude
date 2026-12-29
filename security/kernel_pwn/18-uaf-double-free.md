@@ -176,7 +176,7 @@ freelist poisoning 太好用，於是有了 hardening（[Ch 9](./09-slub-hardeni
 
 ## 延伸閱讀
 
-- **[pawnyable — Linux Kernel: Use-after-Free（Holstein v4）](https://pawnyable.cafe/linux-kernel/LK01-4/)**
+- **[pawnyable — Linux Kernel: Use-after-Free（Holstein v3）](https://pawnyable.cafe/linux-kernel/LK01/use_after_free.html)**
   - **這篇說什麼**：用同構的靶示範 UAF free→spray→use，含 `tty_struct` 佔位與控流，附完整 code。
   - **讀哪裡**：整篇；對照本章三拍節奏與 spray 選擇。
   - **為什麼值得讀**：把本章骨架落到可直接照打的 exploit。

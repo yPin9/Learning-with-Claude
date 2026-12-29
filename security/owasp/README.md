@@ -98,7 +98,7 @@
 
 - 《The Web Application Hacker's Handbook》— 經典中的經典
 - OWASP 官方 Top 10：https://owasp.org/Top10/
-- OWASP Top 10:2025 RC：https://owasp.org/Top10/2025/
+- OWASP Top 10:2025（現行版）：https://owasp.org/Top10/2025/
 - OWASP API Security Top 10：https://owasp.org/API-Security/
 - OWASP Cheat Sheet Series：https://cheatsheetseries.owasp.org/
 - PortSwigger Web Security Academy：https://portswigger.net/web-security （免費 lab）

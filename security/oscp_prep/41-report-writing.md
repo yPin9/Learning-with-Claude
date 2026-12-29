@@ -151,7 +151,7 @@ OffSec 提供官方的 Word / LibreOffice 模板，在你的控制面板可以�
 
 存成 `template.md` 備用：
 
-```markdown
+````markdown
 ## Machine – <hostname> (10.10.10.x)
 
 ### Service Enumeration
@@ -214,7 +214,7 @@ Identified Services:
 [flag 內容]
 ```
 [截圖：cat proof.txt && ifconfig（以 root 身份）]
-```
+````
 
 ## 自我檢核
 

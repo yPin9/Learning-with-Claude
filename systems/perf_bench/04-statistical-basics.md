@@ -212,7 +212,7 @@ hyperfine './version_a' './version_b'
 
 ### 文章
 
-- **[Statistically rigorous benchmarking](https://easyperf.net/blog/2019/12/30/Cpu-Microarchitecture-And-Performance-Counters)** — Denis Bakhvalov / 各種統計 benchmark 文章
+- **[Benchmarking: compare measurements and check which is faster](https://easyperf.net/blog/2019/12/30/Comparing-performance-measurements)** — Denis Bakhvalov
   - **這篇說什麼**：benchmark 的統計嚴謹性
   - **為什麼值得讀**：本章統計的實用版
 

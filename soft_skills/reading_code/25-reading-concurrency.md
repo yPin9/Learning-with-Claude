@@ -293,7 +293,7 @@ bio 執行緒寫 `aof_bio_fsync_status`，別處讀它，兩邊**沒有共用的
   - **學到什麼**：一個乾淨的生產者—消費者 + event-loop 通知的真實工業實作。註解品質高，是「好並發 code 長什麼樣」的範本。
   - **前提**：本章 + 基本 pthread API。
 
-- **[ThreadSanitizer 手冊（Clang 文件）](https://clang.llvm.org/docs/ThreadSanitizerManual.html)**
+- **[ThreadSanitizer 手冊（Clang 文件）](https://clang.llvm.org/docs/ThreadSanitizer.html)**
   - **讀哪裡**："Introduction" 與 "Usage"，了解怎麼編譯、報告怎麼讀、有哪些限制（只抓跑到的路徑、有開銷）。
   - **學到什麼**：把「抓 data race」從肉眼推理升級成自動工具。讀陌生並發 code 時的強力外掛。
   - **前提**：會用 clang/gcc 編譯；懂 data race 的定義（本章有）。

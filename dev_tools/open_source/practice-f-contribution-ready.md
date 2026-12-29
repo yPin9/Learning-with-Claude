@@ -117,7 +117,7 @@ mytool/
 
 ### README.md（門面）
 
-```markdown
+````markdown
 # mytool
 
 > A tiny CLI to do X quickly. （一句話講清楚）
@@ -145,7 +145,7 @@ Look for [good first issues](https://github.com/you/mytool/labels/good%20first%2
 
 ## License
 MIT
-```
+````
 
 ### SECURITY.md（Ch 34）
 

@@ -214,7 +214,7 @@ debug 別的架構，暫存器與 calling convention 都不同（Ch 11 是 x86-6
 
 ### 部落格 / 文章
 
-- **[Debugging the Linux kernel with QEMU and GDB](https://www.kernel.org/doc/html/latest/dev-tools/gdb-kernel-debugging.html)** — kernel docs
+- **[Debugging the Linux kernel with QEMU and GDB](https://www.kernel.org/doc/html/latest/process/debugging/gdb-kernel-debugging.html)** — kernel docs
   - **讀哪裡**：QEMU+gdb 設定、`lx-*` 指令。
   - **和本章的關聯**：kernel debug 入門的權威；Part 5 Python API 的大型實戰。
 

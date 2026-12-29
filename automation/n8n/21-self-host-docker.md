@@ -62,10 +62,9 @@ N8N_PROTOCOL=https
 WEBHOOK_URL=https://n8n.yourdomain.com/
 N8N_ENCRYPTION_KEY=32位元隨機字串   # openssl rand -hex 16
 GENERIC_TIMEZONE=Asia/Taipei
-N8N_BASIC_AUTH_ACTIVE=true
-N8N_BASIC_AUTH_USER=admin
-N8N_BASIC_AUTH_PASSWORD=你的管理員密碼
 ```
+
+> **不要再設 `N8N_BASIC_AUTH_*`**：[n8n 1.0 起已移除 Basic Auth](https://docs.n8n.io/changelog/v10-migration-guide)，設了不會報錯，但也不會有任何保護。現在靠內建的使用者管理：第一次打開網頁時建立 owner 帳號。服務一上線就馬上建立，否則先連進來的人就能搶走 owner。
 
 ---
 
@@ -111,9 +110,6 @@ services:
       DB_POSTGRESDB_DATABASE: ${POSTGRES_DB}
       DB_POSTGRESDB_USER:   ${POSTGRES_USER}
       DB_POSTGRESDB_PASSWORD: ${POSTGRES_PASSWORD}
-      N8N_BASIC_AUTH_ACTIVE:   ${N8N_BASIC_AUTH_ACTIVE}
-      N8N_BASIC_AUTH_USER:     ${N8N_BASIC_AUTH_USER}
-      N8N_BASIC_AUTH_PASSWORD: ${N8N_BASIC_AUTH_PASSWORD}
     volumes:
       - n8n_data:/home/node/.n8n
     expose:

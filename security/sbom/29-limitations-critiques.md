@@ -406,11 +406,11 @@ grep -E "(CURL_WITH|pkg_check_modules|find_package)" /tmp/curl-sbom/CMakeLists.t
   - **讀哪裡**：「Sharing & Considerations」和相關的 white paper——官方對 SBOM 已知局限的誠實描述
   - **和本章的關聯**：本章批評的官方版本，適合拿來對照
 
-- **[Anchore「The State of Software Supply Chain Security」年度報告](https://anchore.com/software-supply-chain-security-report/)**（Anchore）
+- **[Anchore「The State of Software Supply Chain Security」年度報告](https://anchore.com/reports/)**（Anchore）
   - **讀哪裡**：「SBOM adoption」和「quality gaps」章節——真實數據看業界的 SBOM 品質現況
   - **和本章的關聯**：「收到的 SBOM 可能是敷衍的」這個批評的資料支撐
 
-- **[EPSS 模型說明](https://www.first.org/epss/model)**（FIRST.org）
+- **[EPSS 模型說明](https://www.first.org/epss/)**（FIRST.org）
   - **讀哪裡**：首頁的模型概述和 FAQ——理解 EPSS 如何預測利用機率，和 CVSS 的比較
   - **和本章的關聯**：假陽性疲勞的解法之一，EPSS 優先排序的理論基礎
 

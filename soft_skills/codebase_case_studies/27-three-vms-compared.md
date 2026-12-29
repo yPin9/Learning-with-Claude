@@ -392,7 +392,7 @@ jv jq_next(jq_state *jq) {
 - **Lua 官方論文《The Implementation of Lua 5.0》**（Ierusalimschy 等，2005）
   - **讀哪裡**：第 7 節「The Virtual Machine」與 register-based 設計的動機；本課讀 `luaV_execute` 前後看，理解「為什麼 Lua 5.0 從 stack 改成 register VM」
   - **前提**：讀過 Part 1 的 Lua VM 章
-- **CPython Developer's Guide — Changing CPython's Bytecode / Interpreter**（[devguide.python.org/internals](https://devguide.python.org/internals/interpreter/)）
+- **CPython Developer's Guide — Changing CPython's Bytecode / Interpreter**（[devguide.python.org/internals](https://github.com/python/cpython/blob/main/InternalDocs/interpreter.md)）
   - **讀哪裡**：解釋 `bytecodes.c` 的 DSL 與 `generated_cases.c.h` 怎麼生成；本課 Ch 23 的官方補充，讀懂 `(left, right -- res)` 語法從哪來
   - **前提**：讀過 Part 5 的 ceval 章
 - **《Crafting Interpreters》** — Robert Nystrom（第 III 部 clox）

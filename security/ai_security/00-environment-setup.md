@@ -413,7 +413,7 @@ from langchain.embeddings import OllamaEmbeddings
 
 - **[Ollama 官方文件](https://github.com/ollama/ollama/blob/main/README.md)** — 模型清單、API 文件、進階設定
 - **[LangChain 安裝指南](https://python.langchain.com/docs/get_started/installation/)** — 套件拆分說明、版本相容性
-- **[ChromaDB Getting Started](https://docs.trychroma.com/getting-started)** — 向量資料庫基礎操作
+- **[ChromaDB Getting Started](https://docs.trychroma.com/docs/overview/getting-started)** — 向量資料庫基礎操作
 
 ---
 

@@ -358,7 +358,7 @@ echo "Triage done: $OUT"
 2. **[The DFIR Report](https://thedfirreport.com/)** — 找標籤 "Linux" 的案例；看職業藍隊在真實 Linux 入侵（例如 cryptominer、ransomware）中怎麼從 /proc 和 auth.log 重建攻擊鏈。
 3. **[Linux Forensics Cheat Sheet（SANS Posters）](https://www.sans.org/posters/)** — artifact 路徑速查表，鑑識現場旁邊開著用。
 4. **Hal Pomeranz, "Linux Forensics"（DFIR.training）** — 深挖 Linux artifact 細節，特別是 timestamp 與 journal 解析，補本章沒有展開的部分。
-5. **[osquery 文件 — process_events table](https://osquery.io/schema/)** — 了解如何用 SQL 介面做系統化 triage，比手寫 shell script 更可維護。
+5. **[osquery `process_events` table（Fleet 文件）](https://fleetdm.com/tables/process_events)** — 了解如何用 SQL 介面做系統化 triage，比手寫 shell script 更可維護。
 
 ---
 
