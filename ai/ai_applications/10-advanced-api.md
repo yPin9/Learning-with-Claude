@@ -17,9 +17,9 @@
 | | 舊 CoT | Extended Thinking |
 |---|---|---|
 | 推理是否在 output | 是,污染結果 | 否,分開 |
-| 用 token | 吃 output 額度 | 獨立額度 |
+| 用 token | 吃 output 額度 | 一樣算進 `max_tokens` |
 | 品質 | 跟一般輸出差不多 | 針對推理優化 |
-| Cost | 算 output 錢 | 算 thinking 的 token 錢(類 input) |
+| Cost | 算 output 錢 | thinking token 也算 output 錢 |
 
 **適用場景**:
 
@@ -36,12 +36,10 @@
 
 ```python
 resp = client.messages.create(
-    model="claude-opus-4-7",        # thinking 目前偏向大模型
-    max_tokens=4096,
-    thinking={
-        "type": "enabled",
-        "budget_tokens": 10000      # thinking 最多 10k tokens
-    },
+    model="claude-opus-5-6",
+    max_tokens=16000,                       # thinking 也算在這個上限內
+    thinking={"type": "adaptive", "display": "summarized"},  # 要看到摘要才需要 display
+    output_config={"effort": "high"},       # 用 effort 調深度,不是給 token 預算
     messages=[
         {"role": "user", "content": "Debug this race condition in ..."}
     ]
@@ -55,20 +53,22 @@ for block in resp.content:
         print(f"ANSWER: {block.text}")
 ```
 
-### `budget_tokens`
+### `effort` 取代了 `budget_tokens`
 
-Thinking 的上限。Claude 會在這 budget 內盡可能推理。
+Adaptive thinking 由 Claude 自己決定要不要想、想多久,你用 `effort` 調傾向:
 
-- 簡單問題:1k
-- 中等:5k
-- 複雜:10k–20k
-- 極複雜:30k+(上限視模型)
+- `low`:盡量不想,速度優先
+- `medium`:適量,一般問題可能直接答
+- `high`:多數有幫助的題目都會想
+- `xhigh` / `max`:長時間探索、最難的題目
 
-**budget 大 ≠ 效果好**,超過問題本身需求會浪費。
+**effort 高 ≠ 效果好**,超過問題本身需求只是多花錢和時間。
+
+> 舊寫法 `thinking={"type": "enabled", "budget_tokens": N}` 在 Opus 4.6、Sonnet 4.6 已棄用,之後的模型不接受。看到舊程式碼,照[遷移說明](https://platform.claude.com/docs/en/build-with-claude/extended-thinking/migration)改。
 
 ### 在 Claude Code 的 thinking
 
-Claude Code 有 `/think`、`/think hard`、`/ultrathink` 三個 trigger,依序給更多 budget。日常寫 code 偶爾用 `/think hard` 讓 Claude 多想想,對大重構有幫助。
+平常用 `/effort` 調整深度。只想讓某一次多想,在 prompt 裡寫 `ultrathink`;舊教學裡的 `think`、`think hard` 現在只是普通文字,不會觸發任何設定。
 
 ---
 
@@ -340,7 +340,7 @@ stop_sequences=["\n\nHuman:", "```"]
 with client.messages.stream(
     model="claude-sonnet-4-6",
     max_tokens=2048,
-    thinking={"type": "enabled", "budget_tokens": 5000},
+    thinking={"type": "adaptive"},
     system=[
         {"type": "text", "text": "You are a support agent."},
         {"type": "text", "text": KNOWLEDGE_BASE, "cache_control": {"type": "ephemeral"}}

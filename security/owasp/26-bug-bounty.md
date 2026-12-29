@@ -161,7 +161,7 @@ triager 拒，因為：
 
 **好**：
 
-```
+````
 # Stored XSS in user comment field allows session hijacking
 
 ## Summary
@@ -208,7 +208,7 @@ curl -X POST https://target.com/api/comments \
 ## References
 - OWASP XSS Prevention Cheat Sheet
 - CWE-79
-```
+````
 
 triager 30 秒看完，立刻知道嚴重度、能重現、修法明確 → 接受 + 高賞金。
 

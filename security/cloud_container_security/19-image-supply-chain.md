@@ -269,7 +269,7 @@ trivy 也**不掃 BuildKit cache layer**：如果你的 CI 用 `--mount=type=cac
 |---|---|---|---|
 | `FROM ubuntu:22.04`（latest tag）| 高：套件多、CVE 多、tag 可換 | 低 | 快速 PoC、開發環境 |
 | `FROM ubuntu@sha256:abc123`（digest pin）| 中：固定版本但套件仍多 | 低 | 生產環境最低要求 |
-| `FROM ubuntu:22.04-slim`（slim 變體）| 較低：移掉文件與部分工具 | 低 | 多數生產 workload |
+| `FROM debian:bookworm-slim`（slim 變體；ubuntu 官方映像沒有 slim tag）| 較低：移掉文件與部分工具 | 低 | 多數生產 workload |
 | `FROM gcr.io/distroless/base`（distroless）| 很低：無 shell、無 package manager | 高：debug 困難 | 安全優先的 API server |
 | `FROM scratch`（空 image）| 最低：只有你放進去的 | 最高：需要靜態 binary | Go / Rust 靜態 binary |
 | multi-stage build + distroless final| 低：build 工具不進 final image | 中 | 最佳實踐，C/Go/Java 適用 |

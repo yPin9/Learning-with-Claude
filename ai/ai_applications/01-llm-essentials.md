@@ -61,12 +61,12 @@ print(resp.input_tokens)
 
 **Context window = 一次 API 呼叫能塞的 input + output token 總數**。
 
-Claude 目前主流 context size:
+Claude 各模型的 context size(2026-12 查):
 
 | 模型 | Context window |
 |---|---|
-| Claude Sonnet 4.6 | 1M |
-| Claude Opus 4.7 | 1M |
+| Claude Opus 5.6 / Sonnet 5.6 / Fable 5.2 / Haiku 5.5(現行) | 1M |
+| Claude Sonnet 4.6 / Opus 4.7(本課範例沿用) | 1M |
 | Claude Haiku 4.5 | 200k |
 
 **200k token 大約是**:

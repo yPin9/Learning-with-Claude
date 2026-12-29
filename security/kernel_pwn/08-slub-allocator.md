@@ -2,7 +2,7 @@
 
 > **目標**：把 SLUB 內部從頭拆開——`kmem_cache` 結構、`kmalloc-N` size class 怎麼對齊、per-cpu fast path 怎麼在無鎖的情況下運作、freelist 怎麼靠 object 裡嵌的指標串起來、一次 `kmalloc`/`kfree` 完整路徑怎麼走、以及為什麼 SLUB 上的 UAF 幾乎等於「免費重拿同一塊記憶體」。這是本書最關鍵的一章，Part 3 全部站在這裡。
 
-> **環境**：Linux 6.6 LTS、x86-64。SLUB 是 6.5 之後**唯一**的 slab allocator——`CONFIG_SLAB`（舊的 SLAB allocator）已經在 kernel 開發上游走向移除：**依查證，2023 年 11 月有一輪「移除 SLAB allocator」的 patch series 送出，先把 `CONFIG_SLAB` 改名為 deprecated 讓使用者在 `make oldconfig` 時被提示切到 SLUB，再逐步刪除原始碼**；確切在哪個版本完全消失，請以你自己 kernel 原始碼裡還有沒有 `mm/slab.c` 這個檔案為準（6.6 LTS 上大概率已經只剩 SLUB，但本書不對這個版本號下絕對斷言）。本章完全不討論 SLAB，只在需要對照時簡短提及。
+> **環境**：Linux 6.6 LTS、x86-64。SLUB 是主流發行版的預設 slab allocator，**6.8 起則是唯一的一個**：舊的 SLAB 在 6.5 標為 deprecated，`mm/slab.c` 在 6.6、6.7 的原始碼裡都還在，6.8 才整個移除。所以在 6.6 LTS 上，請用 `grep CONFIG_SLUB .config` 確認你的 kernel 真的選了 SLUB。本章完全不討論 SLAB，只在需要對照時簡短提及。
 
 ## 為什麼需要這個？
 

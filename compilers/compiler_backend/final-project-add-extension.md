@@ -380,7 +380,7 @@ int dot(int *a, int *b, int n) {
 
 ## README 範本
 
-```markdown
+````markdown
 # LLVM RISC-V XMyMA Extension
 
 Adds support for XMyMA (My Multiply-Add) extension to LLVM RISC-V backend.
@@ -418,7 +418,7 @@ clang -march=rv64g_xmyma test.c -o test
 - MC layer encoding
 - Scheduling model basics
 - FileCheck testing methodology
-```
+````
 
 ## 評估標準
 

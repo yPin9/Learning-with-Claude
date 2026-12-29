@@ -233,7 +233,7 @@ EARS 句型要求你明確化每一個參數（罰金多少？應還期限幾天
 <details>
 <summary>展開參考解答（spec.md 完整版）</summary>
 
-```markdown
+````markdown
 # spec.md — 借書功能（Borrow Book Feature）
 
 **版本：** 0.1 草稿  
@@ -446,7 +446,7 @@ Scenario: 會員查看借閱紀錄，其中含有逾期項目
 3. **預約系統（Reservation）：** 當書目無在庫時讓會員排隊等候。
 4. **推薦功能：** 根據借閱紀錄推薦類似書目。
 5. **電子書借閱：** 本 spec 僅涵蓋實體書冊（BookCopy）。
-```
+````
 
 ---
 

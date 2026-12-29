@@ -32,7 +32,7 @@
 
 README 是第一印象，最重要的檔案。一個好 README 回答「這是什麼、為什麼用、怎麼用」：
 
-```markdown
+````markdown
 # 專案名
 
 > 一句話說清楚這是什麼、解決什麼問題。
@@ -60,7 +60,7 @@ pip install yourproject      # 最快上手的方式
 
 ## License
 MIT（連到 LICENSE）
-```
+````
 
 README 的關鍵：
 

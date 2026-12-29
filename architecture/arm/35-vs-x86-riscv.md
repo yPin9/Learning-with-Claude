@@ -151,7 +151,7 @@ RISC-V：完全開放
 
 | | x86 | ARM | RISC-V |
 |---|---|---|---|
-| Pointer auth | ❌ | ✅ PAC | 提案中 (Zicfilp / Zicfiss) |
+| Pointer auth | ❌ | ✅ PAC | ❌（返回位址改用 Zicfiss shadow stack 保護） |
 | Branch target ID | ✅ CET IBT | ✅ BTI | ✅ Zicfilp |
 | Memory tagging | ❌ | ✅ MTE | 提案中 |
 | TEE | SGX (deprecated)、TDX | TrustZone | Keystone 等 |

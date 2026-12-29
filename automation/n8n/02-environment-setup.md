@@ -166,12 +166,12 @@ n8n 更新很頻繁，有兩個 tag：
 | tag | 說明 |
 |---|---|
 | `latest` | 最新穩定版，適合本地練習 |
-| `1.x.x` | 固定版本，適合生產環境 |
+| `x.y.z` | 固定版本，適合生產環境 |
 
 本套教材用 `latest`，但你如果想固定版本：
 
 ```yaml
-image: docker.n8n.io/n8nio/n8n:1.40.0
+image: docker.n8n.io/n8nio/n8n:3.7.6
 ```
 
 版本號查 https://github.com/n8n-io/n8n/releases

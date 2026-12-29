@@ -249,7 +249,7 @@ emit 時 `.bss` 只佔 VA、不寫 data 到檔案。file offset 的計算小心�
 
 ## README 建議結構
 
-```markdown
+````markdown
 # mini-riscv-ld
 
 A minimal static linker for RV64 ELF, from scratch in C++.
@@ -302,7 +302,7 @@ See `tests/`. Each test has `expected.elf` from GNU ld for diff.
 - RISC-V ELF psABI
 - LLD source (especially lld/ELF/Arch/RISCV.cpp)
 - mold early commits for inspiration
-```
+````
 
 ## 評估標準
 

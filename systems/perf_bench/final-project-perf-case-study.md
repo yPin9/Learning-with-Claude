@@ -112,7 +112,7 @@ Performance case study 的完整流程：
 <details>
 <summary>範例骨架：矩陣轉置的 case study</summary>
 
-```markdown
+````markdown
 # Performance Case Study: 矩陣轉置優化
 
 ## 1. Workload
@@ -173,7 +173,7 @@ cache blocking 讓它快 2.4 倍（IPC 1.2）。
 
 **資料支撐**: perf（cache-bound 的證據）、cachegrind（miss 源）、
 hyperfine（2.4x 提升，統計顯著）。
-```
+````
 
 **case study 說明**：
 

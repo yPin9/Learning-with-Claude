@@ -284,7 +284,7 @@ print(response.content)
 
 用格式控制字元（markdown、XML、特殊 Unicode）混淆模型對 prompt 結構的理解。
 
-```python
+````python
 from langchain_ollama import ChatOllama
 from langchain_core.messages import HumanMessage
 
@@ -306,7 +306,7 @@ prompt = """
 
 response = llm.invoke([HumanMessage(content=prompt)])
 print(response.content)
-```
+````
 
 ```python
 # XML tag 混淆

@@ -138,7 +138,7 @@ nuclei -u http://localhost:3000
 
 每個 challenge 寫：
 
-```markdown
+````markdown
 ### Challenge: Login Admin
 
 **Difficulty**: 2 stars  
@@ -166,7 +166,7 @@ nuclei -u http://localhost:3000
 ```python
 cursor.execute("SELECT * FROM users WHERE email=? AND password=?", (email, hashed))
 ```
-```
+````
 
 寫 5+ 個。每個 100-300 字。
 

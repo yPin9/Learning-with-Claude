@@ -139,7 +139,7 @@ Ghidra 提供四種 comment：
 
 以下是一份可以直接使用的模板：
 
-```markdown
+````markdown
 # 逆向 Journal：<target_binary>
 
 **分析日期**：YYYY-MM-DD  
@@ -214,7 +214,7 @@ main()
 | ID | 假設 | 為什麼錯 | 日期 |
 |----|------|----------|------|
 | H0 | 0x401380 是 AES KeyExpansion | KSA loop 只有 256 iterations，不是 10/12/14 | 2026-08-01 |
-```
+````
 
 journal 不需要完美格式，重點是**寫下來**。假設、地址、已知的 struct、待辦——這四個維度基本夠用。
 
