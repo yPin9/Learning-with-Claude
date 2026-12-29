@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- 課程作者手寫的示範頁，模仿「請 AI 做一頁」常見的成品；不是任何模型的實際輸出。 -->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>方案與帳單｜預約系統</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<nav aria-label="主要"><a href="/">首頁</a><a href="/book.html">訂會議室</a><a href="/mine.html">我的預約</a><a href="/rooms.html">查看會議室</a><a href="/upgrade.html" aria-current="page">方案與帳單</a></nav>
+<main>
+<h1>升級進階方案</h1>
+<p>已有 12,000 家企業選擇我們。每人每月 90 元，隨時可以取消。</p>
+<p>限時優惠倒數 <strong id="left">09:59</strong></p>
+<p><label><input type="checkbox" id="addon" checked> 加購「優先客服」，每月 600 元</label></p>
+<p><button class="btn" id="yes">立即升級</button></p>
+<p><a href="/" id="no" style="font-size:11px">不用了，我不在乎團隊效率</a></p>
+</main>
+<script>
+let s = 599; // 重新整理就會從頭倒數
+setInterval(() => { s = s ? s - 1 : 599; document.querySelector("#left").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }, 1000);
+</script>
+</body>
+</html>

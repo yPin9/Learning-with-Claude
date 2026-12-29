@@ -1,0 +1,13 @@
+{
+  "color": {
+    "$type": "color",
+    "text": { "$value": "{palette.gray-50}" },
+    "text-muted": { "$value": "{palette.gray-300}" },
+    "surface": { "$value": "{palette.gray-900}" },
+    "border-control": { "$value": "{palette.gray-300}" },
+    "action": { "$value": "{palette.blue-300}" },
+    "on-action": { "$value": "{palette.gray-900}" },
+    "danger": { "$value": "{palette.red-300}" },
+    "focus": { "$value": "{palette.blue-300}" }
+  }
+}

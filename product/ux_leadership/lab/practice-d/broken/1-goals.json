@@ -1,0 +1,6 @@
+[
+  { "id": "G1", "main": true, "kind": "比例", "text": "訂房成功率衝上 90%", "who": "所有使用者", "situation": "訂會議室時", "behavior": "訂到一間會議室",
+    "metric": "訂房完成率", "denominator": "送出表單的人", "baseline": 73.5, "target": 90, "deadline": "2027-03", "guardrail": "無" },
+  { "id": "G2", "main": true, "kind": "比例", "text": "手機體驗全面提升", "who": "手機使用者", "situation": "外出時", "behavior": "訂到一間會議室",
+    "metric": "手機訂房完成率", "denominator": "用手機打開表單的嘗試", "baseline": 50.5, "target": 53, "deadline": "2027-03", "guardrail": "無" }
+]

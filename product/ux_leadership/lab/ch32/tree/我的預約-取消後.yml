@@ -1,0 +1,40 @@
+- navigation "主要":
+  - link "首頁":
+    - /url: /
+  - link "訂會議室":
+    - /url: /book.html
+  - link "我的預約":
+    - /url: /mine.html
+  - link "查看會議室":
+    - /url: /rooms.html
+  - link "方案與帳單":
+    - /url: /upgrade.html
+- main:
+  - heading "我的預約" [level=1]
+  - status: 「週會」已取消，可以按「復原」救回來。
+  - table:
+    - rowgroup:
+      - row "主旨 會議室 日期 時間 狀態 操作":
+        - columnheader "主旨"
+        - columnheader "會議室"
+        - columnheader "日期"
+        - columnheader "時間"
+        - columnheader "狀態"
+        - columnheader "操作"
+    - rowgroup:
+      - row "週會 Taipei 2026-12-03 10:00-11:00 已取消 復原：週會":
+        - cell "週會"
+        - cell "Taipei"
+        - cell "2026-12-03"
+        - cell "10:00-11:00"
+        - cell "已取消"
+        - cell "復原：週會":
+          - button "復原：週會": 復原
+      - row "設計評審 Taipei 2026-12-04 14:00-15:30 已預約 取消預約：設計評審":
+        - cell "設計評審"
+        - cell "Taipei"
+        - cell "2026-12-04"
+        - cell "14:00-15:30"
+        - cell "已預約"
+        - cell "取消預約：設計評審":
+          - button "取消預約：設計評審": 取消預約

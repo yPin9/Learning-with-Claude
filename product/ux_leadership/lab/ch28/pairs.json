@@ -1,0 +1,8 @@
+[
+  ["color.text", "color.surface", 4.5, "內文"],
+  ["color.text-muted", "color.surface", 4.5, "次要說明"],
+  ["color.danger", "color.surface", 4.5, "錯誤訊息"],
+  ["color.on-action", "color.action", 4.5, "主要按鈕的字"],
+  ["color.border-control", "color.surface", 3, "輸入框外框"],
+  ["color.focus", "color.surface", 3, "焦點外框"]
+]

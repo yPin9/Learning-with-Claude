@@ -1,0 +1,57 @@
+/* 顏色只在這裡定義，名稱和 Ch 28 的語意 token 相同。間距只用 4、8、16、24、32；字級只用 14、16、24。 */
+:root {
+  --color-text: #2a323b;
+  --color-text-muted: #55606d;
+  --color-surface: #fff;
+  --color-border-control: #6b7785;
+  --color-line: #d5dade;
+  --color-action: #1f5fbf;
+  --color-on-action: #fff;
+  --color-danger: #b3261e;
+  --color-success: #1e6b3a;
+  --color-nav: #34495e;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.6 -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; color: var(--color-text); background: var(--color-surface); }
+h1 { font-size: 24px; line-height: 1.3; margin: 16px 0 24px; }
+h1:focus { outline: none; }
+p { max-width: 40em; } /* 中文一行最多約 40 字 */
+main { max-width: 860px; margin: 0 auto; padding: 16px; }
+
+nav { display: flex; flex-wrap: wrap; gap: 4px; background: var(--color-nav); padding: 0 16px; }
+nav a { color: #fff; padding: 8px 16px; text-decoration: none; }
+nav a[aria-current] { text-decoration: underline; text-underline-offset: 6px; }
+
+/* 表單：標籤貼著自己的欄位（4px），離上一欄遠（24px） */
+form { max-width: 420px; }
+form > .help { margin-bottom: 16px; }
+.field { margin-bottom: 24px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+label { display: block; font-weight: 600; margin-bottom: 4px; }
+input, select { width: 100%; padding: 8px; border: 1px solid var(--color-border-control); font: inherit; background: var(--color-surface); color: inherit; }
+.help, .err { margin: 4px 0 0; font-size: 14px; }
+.help { color: var(--color-text-muted); }
+.err { color: var(--color-danger); }
+.err:empty { display: none; }
+[aria-invalid="true"] { border: 2px solid var(--color-danger); }
+
+/* 按鈕三級：.btn 是預設的次要；.primary 一個畫面最多一個；.quiet 給很少用到的動作 */
+.btn { padding: 8px 16px; border: 1px solid var(--color-border-control); background: var(--color-surface); color: var(--color-text); font: inherit; cursor: pointer; }
+.btn.primary { border-color: var(--color-action); background: var(--color-action); color: var(--color-on-action); font-weight: 600; }
+.btn.quiet { border-color: transparent; background: none; color: var(--color-text-muted); text-decoration: underline; }
+.btn[aria-disabled="true"] { border-color: var(--color-text-muted); background: var(--color-text-muted); color: var(--color-on-action); cursor: default; }
+.btn:disabled { color: var(--color-text-muted); cursor: default; }
+.actions { display: flex; flex-wrap: wrap; gap: 24px; }
+
+.msg { min-height: 24px; margin-top: 16px; color: var(--color-danger); }
+.msg.ok { color: var(--color-success); }
+.hint, .status { color: var(--color-text-muted); }
+
+table { width: 100%; border-collapse: collapse; }
+td, th { border-bottom: 1px solid var(--color-line); padding: 8px; text-align: left; }
+tr.off td:not(.status, :last-child) { text-decoration: line-through; }
+
+.card { border: 1px solid var(--color-line); margin-bottom: 16px; }
+.card p { margin: 8px; }
+.banner { background: #fff3cd; padding: 24px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

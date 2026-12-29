@@ -1,0 +1,34 @@
+- navigation "主要":
+  - link "首頁":
+    - /url: /
+  - link "訂會議室":
+    - /url: /book.html
+  - link "我的預約":
+    - /url: /mine.html
+  - link "查看會議室":
+    - /url: /rooms.html
+  - link "方案與帳單":
+    - /url: /upgrade.html
+- main:
+  - heading "訂會議室" [level=1]
+  - paragraph: 每一欄都要填。
+  - text: 會議室
+  - combobox "會議室" [required]:
+    - option "請選擇" [selected]
+    - option "Taipei"
+    - option "Tokyo"
+    - option "Seoul"
+  - text: 主旨
+  - textbox "主旨" [required]
+  - text: 日期
+  - textbox "日期" [required]
+  - paragraph: 例如 12/17、2026-12-17 或「明天」
+  - text: 開始時間
+  - textbox "開始時間" [required]
+  - paragraph: 例如 10:00 或「下午 2 點」
+  - text: 結束時間
+  - textbox "結束時間" [required]
+  - paragraph: 最長 4 小時
+  - button "清空表單"
+  - button "訂會議室"
+  - status

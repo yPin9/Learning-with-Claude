@@ -1,0 +1,7 @@
+{
+  "slo": { "sli": "送出過表單的嘗試，最後訂到", "now": null, "slo": null, "window": "四週", "budget": null, "used": null, "owner": "", "next": "",
+    "policy": [ { "over": 75, "do": "", "who": "" }, { "over": 100, "do": "", "who": "" } ] },
+  "gate": { "block": [], "warn": [], "baseline": { "created": "", "due": "", "owner": "", "approver": "" },
+    "waiver": { "dark": "", "facts": "", "其他": "" } },
+  "flags": []
+}

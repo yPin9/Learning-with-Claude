@@ -1,0 +1,22 @@
+- navigation "主要":
+  - link "首頁":
+    - /url: /
+  - link "訂會議室":
+    - /url: /book.html
+  - link "我的預約":
+    - /url: /mine.html
+  - link "查看會議室":
+    - /url: /rooms.html
+  - link "方案與帳單":
+    - /url: /upgrade.html
+- main:
+  - heading "方案與帳單" [level=1]
+  - paragraph: 升級為進階方案，即可使用視訊整合。每人每月 90 元。
+  - paragraph:
+    - checkbox "同時加購「優先客服」，每月 600 元" [checked]
+    - text: 同時加購「優先客服」，每月 600 元
+  - paragraph:
+    - button "立即升級"
+  - paragraph:
+    - link "不用了，我願意繼續浪費團隊的時間":
+      - /url: /

@@ -1,0 +1,15 @@
+{
+  "slo": { "sli": "送出過表單的嘗試，最後訂到", "now": 73.5, "slo": 72, "window": "四週", "budget": 550, "used": 95,
+    "owner": "作業隊 PM", "next": "2027-04-02 檢討；S07 與 S15 上線滿四週後，目標是提高到 75",
+    "policy": [
+      { "over": 75, "do": "新功能照做，下一輪至少排一件花掉最多預算的那一類", "who": "產品負責人" },
+      { "over": 100, "do": "訂房流程不上新功能，AI 的 flag 先關，直到回到 SLO 內；標案與安全修補例外", "who": "技術主管" }
+    ] },
+  "gate": { "block": ["page", "axe", "control", "walk", "flow", "words", "dark", "facts"], "warn": ["vitals"],
+    "baseline": { "created": "2027-01-29", "due": "2027-03-26", "owner": "平台組長", "approver": "技術主管" },
+    "waiver": { "dark": "產品負責人", "facts": "產品負責人", "其他": "技術主管" } },
+  "flags": [
+    { "name": "ai-fill-form", "covers": ["S41"], "kind": "release", "audience": "指定名單：自己公司，再加五家裡願意試的",
+      "owner": "作業隊 PM", "off_means": "同一張表單，只是沒有那一行輸入框", "drill": "2027-03-24", "expires": "2027-06-30" }
+  ]
+}

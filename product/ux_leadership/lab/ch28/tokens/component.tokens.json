@@ -1,0 +1,14 @@
+{
+  "button": {
+    "$type": "color",
+    "primary-background": { "$value": "{color.action}" },
+    "primary-text": { "$value": "{color.on-action}" },
+    "min-height": { "$type": "dimension", "$value": "{size.1100}" }
+  },
+  "field": {
+    "$type": "color",
+    "border": { "$value": "{color.border-control}" },
+    "border-invalid": { "$value": "{color.danger}" },
+    "gap": { "$type": "dimension", "$value": "{size.100}" }
+  }
+}

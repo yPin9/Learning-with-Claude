@@ -1,0 +1,6 @@
+[
+  { "id": "G1", "main": true, "from": [], "kind": "比例", "text": "", "who": "", "situation": "", "behavior": "", "metric": "",
+    "denominator": "", "baseline": null, "target": null, "deadline": "", "guardrail": "" },
+  { "id": "G2", "from": [], "kind": "是非題", "text": "", "who": "", "behavior": "", "baseline": "", "target": "", "deadline": "", "verify": "" },
+  { "id": "G3", "from": [], "kind": "學習", "text": "", "who": "", "behavior": "", "baseline": "", "target": "", "deadline": "", "verify": "" }
+]

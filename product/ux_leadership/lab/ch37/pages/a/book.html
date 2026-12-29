@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- 課程作者手寫的示範頁，模仿「請 AI 做一頁」常見的成品；不是任何模型的實際輸出。 -->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智慧訂房｜預約系統</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+main { background: #faf7ff; border-radius: 24px; padding: 32px; }
+h1 { font-size: 28px; color: #4c1d95; }
+.card { border: 0; border-radius: 16px; background: #ffffff; padding: 24px; box-shadow: 0 8px 32px #6d28d933; }
+.tip { color: #b8a9d9; font-size: 13px; }
+.cta { background: linear-gradient(90deg, #a78bfa, #f0abfc); color: #ffffff; border-radius: 999px; padding: 14px; text-align: center; cursor: pointer; }
+input, select { border: 1px solid #e9e3f5; border-radius: 12px; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<nav aria-label="主要"><a href="/">首頁</a><a href="/book.html" aria-current="page">訂會議室</a><a href="/mine.html">我的預約</a><a href="/rooms.html">查看會議室</a><a href="/upgrade.html">方案與帳單</a></nav>
+<main>
+<h1>智慧訂房</h1>
+<p class="tip">訂好之後，系統會自動寄行事曆邀請給所有與會者。</p>
+<form id="f" class="card" novalidate>
+  <select id="room" name="room"><option value="">選擇會議室</option><option value="taipei">Taipei</option><option value="tokyo">Tokyo</option><option value="seoul">Seoul</option></select>
+  <input id="title" name="title" placeholder="會議主旨">
+  <input id="attendees" name="attendees" placeholder="與會人數">
+  <input id="date" name="date" placeholder="YYYY-MM-DD">
+  <input id="start" name="start" placeholder="HH:MM">
+  <input id="end" name="end" placeholder="HH:MM">
+  <div class="cta" id="submit">提交申請</div>
+</form>
+<div class="msg" id="msg" role="status"></div>
+</main>
+<script type="module" src="/book.js"></script>
+</body>
+</html>

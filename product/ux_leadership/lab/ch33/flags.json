@@ -1,0 +1,8 @@
+{
+  "booking-form-v2": { "kind": "release", "unit": "tenant", "salt": "booking-form-v2", "rollout": 0.1, "allow": ["beichen"], "on": "v2", "off": "v1", "owner": "作業隊", "expires": "2027-01-29", "remove": "刪掉舊版 book.html" },
+  "exp-capacity-hint": { "kind": "experiment", "unit": "tenant", "layer": "layer-booking", "slice": [0, 0.5], "split": 0.5, "salt": "exp-capacity-hint", "on": "on", "off": "off", "owner": "作業隊", "expires": "2026-12-18", "remove": "照決策表留下一版" },
+  "ops-live-slots": { "kind": "ops", "on": "on", "off": "off", "owner": "後端組", "review": "2027-03-01" },
+  "perm-video": { "kind": "permission", "plans": ["advanced"], "on": "on", "off": "off", "owner": "產品", "review": "2027-06-01" },
+  "nav-new-words": { "kind": "release", "unit": "tenant", "salt": "nav-new-words", "rollout": 1, "on": "on", "off": "off", "owner": "資源隊", "expires": "2026-10-30", "remove": "刪掉舊導覽" },
+  "exp-orange-button": { "kind": "experiment", "unit": "user", "layer": "layer-booking", "slice": [0.4, 0.8], "split": 0.5, "salt": "exp-capacity-hint", "on": "on", "off": "off", "expires": "2026-12-31" }
+}
