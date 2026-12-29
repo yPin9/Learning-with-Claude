@@ -16,7 +16,7 @@
 
 ## 預設讀者
 
-- **完全沒有投資經驗**：前五章（Part 0）會把所有基礎 — 什麼是股票、財報怎麼讀、PE 是什麼 — 從零建立。
+- **完全沒有投資經驗**：前六章（Part 0，Ch 0–5）會把所有基礎 — 什麼是股票、財報怎麼讀、PE 是什麼 — 從零建立。
 - **略有投資經驗，但卡在「拆產業」這關**：可以從 Part 1 或 Part 2 開始，不懂的再回去翻 Part 0。
 - **市場覆蓋**：以**美股為主骨**（揭露最完整、分析框架最成熟），**台股為對照**（在地例子、部分 KPI 說明）。
 
@@ -83,13 +83,13 @@
 
 ### Part 7 — 實戰拆解
 - [Ch 28 拆解一：半導體（週期 + 高資本密度）](./28-case-semiconductors.md)
-- [Ch 29 拆解二：SaaS（訂閱經濟）](./29-case-saas.md)
+- [Ch 29 拆解二：SaaS（訂閱軟體）](./29-case-saas.md)
 - [Ch 30 拆解三：消費品（品牌 + 通路）](./30-case-consumer.md)
 
 ## 使用方式
 
-- **從頭讀**。如果你真的是新手，Part 0 的五章順序不能跳。財報觀念沒建好，後面所有分析都是漂浮的。
-- **每章都有例子**。以美國公司為主，關鍵處配台灣公司（台積電、統一、富邦金、聯發科等）。
+- **從頭讀**。如果你真的是新手，Part 0 的六章順序不能跳。財報觀念沒建好，後面所有分析都是漂浮的。
+- **每章都有例子**。以美國公司為主，關鍵處配台灣公司（台積電、統一、聯發科等）。
 - **不含練習**。這門課是心法 + 例子，不給你作業。但學完 Part 7 的三個產業拆解後，你應該有能力模仿這個架構去拆第四個產業 — 那才是真正的練習。
 - **搭配實際看一家公司**。建議你讀課的同時，挑一家你感興趣的公司（例如台積電或 Apple），一邊學一邊用這家公司的財報、法說會、產業報告對照。純讀理論沒用。
 
@@ -106,7 +106,7 @@
 讀完這門課後，可以繼續的書單（依難度排）：
 
 - **入門**：Peter Lynch《One Up on Wall Street》、《Beating the Street》
-- **中階**：Michael Mauboussin《The Success Equation》、《Expectations Investing》
+- **中階**：Michael Mauboussin《The Success Equation》、《Expectations Investing》（與 Alfred Rappaport 合著）
 - **產業分析經典**：Porter《Competitive Strategy》、《Competitive Advantage》
 - **護城河專書**：Pat Dorsey《The Little Book That Builds Wealth》
 - **估值聖經**：Aswath Damodaran 的任一本（免費：他的 YouTube 頻道與個人網站）
