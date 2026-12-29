@@ -231,7 +231,7 @@ e820 就是用來告訴你這些洞在哪。kernel 用 e820（或 UEFI memory ma
 
 ### 部落格 / 文章
 
-- **[The 0x7C00 mystery](https://www.glamenapp.com/blog/why-bootloader-0x7c00/)** 或 OSDev 的 boot sector 歷史討論
+- **[Why BIOS loads MBR into 0x7C00 in x86?](https://www.glamenv-septzen.net/en/view/6)** 或 OSDev 的 boot sector 歷史討論
   - **這篇說什麼**：0x7C00 這個 magic number 的歷史考據
   - **讀哪裡**：歷史解釋那段
   - **為什麼值得讀**：理解這個「沒有技術必然性的永久約定」如何形成

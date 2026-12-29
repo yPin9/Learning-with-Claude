@@ -477,7 +477,7 @@ StateAFL 的做法：
 ## 延伸閱讀
 
 1. **StateAFL 原始論文**
-   Natella, R. (2022). *StateAFL: Reusable State Coverage-guided Fuzzing for Network Protocols*. Empirical Software Engineering, Springer.
+   Natella, R. (2022). *[StateAFL: Greybox Fuzzing for Stateful Network Servers](https://arxiv.org/abs/2110.06253)*. Empirical Software Engineering, Springer.
    **讀什麼**：第 3 節說明 LSH 的選型決策（為什麼是 MinHash 而非 SimHash），第 4 節詳述靜態分析如何識別 state 變數，第 6 節的 evaluation 量化了「記憶體選擇正確性」對 bug 發現率的影響。
    **相關性**：本章所有核心機制的原始出處，讀論文比讀二手摘要準確得多。
 

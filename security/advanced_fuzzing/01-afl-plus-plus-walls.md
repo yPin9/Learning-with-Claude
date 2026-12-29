@@ -403,7 +403,7 @@ corpus 在長 = 有新 edge 被發現，但不代表那些 edge 在你關心的�
 
 - **IJON（USENIX Security 2020）**：系統性分析了 coverage-guided fuzzing 的「annotation 問題」——用來跑遊戲 AI 的 IJON 框架揭示了「coverage bitmap 有盲點」這個更深的問題，是牆 4 的延伸思考。
 
-- **StateAFL（RAID 2022）**：直接針對牆 2，提出在 network server 裡用 protocol state 作為 feedback 的方法。Part 3 Ch 18 會細讀。
+- **StateAFL（Empirical Software Engineering 2022）**：直接針對牆 2，提出在 network server 裡用 protocol state 作為 feedback 的方法。Part 3 Ch 18 會細讀。
 
 - **Sok: The Progress, Challenges, and Perils of Firmware Security（SP 2020）**：把韌體 fuzzing 的挑戰正式分類，和牆 3 的討論對應。
 
@@ -444,7 +444,7 @@ corpus 在長 = 有新 edge 被發現，但不代表那些 edge 在你關心的�
 
 1. **[AFL++ 論文](https://www.usenix.org/conference/woot20/presentation/fioraldi)**（WOOT 2020）的 §3 和 §4——回顧 afl 的設計空間（instrumentation/mutator/scheduler），對照本章四道牆，哪些設計選擇製造了哪些限制；Section 4 的 CmpLog 和 REDQUEEN 直接對應牆 4。
 
-2. **[StateAFL 論文](https://arxiv.org/abs/2110.06253)**（RAID 2022）的 §1 Introduction——這篇論文的 introduction 對 stateful target 的挑戰有精確的分類，可以對照本章牆 2 的討論；它提出的 in-memory protocol state inference 是 Part 3 Ch 18 的主線。
+2. **[StateAFL 論文](https://arxiv.org/abs/2110.06253)**（Empirical Software Engineering 2022）的 §1 Introduction——這篇論文的 introduction 對 stateful target 的挑戰有精確的分類，可以對照本章牆 2 的討論；它提出的 in-memory protocol state inference 是 Part 3 Ch 18 的主線。
 
 3. **[Fuzzing: Challenges and Reflections](https://ieeexplore.ieee.org/document/9130354)**（IEEE S&P Magazine 2020，Böhme et al.）——以偏哲學的角度回顧 fuzzing 的挑戰，包括 semantic validity（對應牆 4）和 oracle 問題；短文，30 分鐘讀完，適合對照本章建立全局觀。
 

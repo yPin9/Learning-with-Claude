@@ -256,7 +256,7 @@ drozer 沒有專打 redirection 的一鍵 module，但可以用 `run app.activit
 - **[Android 官方 — App security best practices: Intent redirection](https://developer.android.com/privacy-and-security/security-tips#intents)**
   - **讀哪裡**："Use intents to defer permissions" 與處理外來 Intent 的安全建議那段
   - **和本章的關聯**：官方對「轉發外來 Intent」給的防禦準則，就是範例三防線的權威依據
-- **[OWASP MASTG — Testing for Vulnerable Implementation of PendingIntent / IPC](https://mas.owasp.org/MASTG/tests/android/MASVS-PLATFORM/)**
+- **[OWASP MASTG — Testing for Vulnerable Implementation of PendingIntent / IPC](https://mas.owasp.org/MASTG/tests/android/MASVS-PLATFORM/MASTG-TEST-0030/)**
   - **讀哪裡**：IPC 與 intent 處理相關的 test case
   - **前提知識**：讀過本章，這裡給你把 redirection 寫進評估報告的標準措辭與嚴重度依據
 - **[HackTricks — Android intent injection / redirection](https://book.hacktricks.wiki/en/mobile-pentesting/android-app-pentesting/index.html)**

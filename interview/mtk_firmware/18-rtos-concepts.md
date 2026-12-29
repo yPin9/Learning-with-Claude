@@ -226,7 +226,7 @@ ISR 不能用會阻塞的 mutex（Ch 15，ISR 不可阻塞/重入問題）。要
 
 ### 案例
 
-- **[What really happened on Mars (Pathfinder priority inversion)](http://www.cs.cmu.edu/~rajkumar/15-745/papers/pathfinder.html)** — Mike Jones
+- **[What really happened on Mars (Pathfinder priority inversion)](https://www.cs.cornell.edu/courses/cs614/1999sp/papers/pathfinder.html)** — Mike Jones
   - **這篇說什麼**：火星探路者號的優先序反轉事故與 priority inheritance 修復。
   - **為什麼值得讀**：優先序反轉最有名的真實案例，面試講這個加分。
 

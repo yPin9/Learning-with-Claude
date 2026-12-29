@@ -390,7 +390,7 @@ PeerReview 不能「阻止」拜占庭節點偏離——這是 BFT 協定的工�
   - **讀哪裡**：§2（quorum 系統定義）、§3（拜占庭 quorum）、§4（實例）；數學推導可以跳過先看結論
   - **前提**：理解傳統 quorum 系統（Ch 13）
 
-- **[PeerReview: Practical Accountability for Distributed Systems](https://www.sosp2007.org/papers/sosp213-haeberlen.pdf)** — Haeberlen et al., SOSP 2007
+- **[PeerReview: Practical Accountability for Distributed Systems](https://people.mpi-sws.org/~druschel/publications/peerreview-sosp07.pdf)** — Haeberlen et al., SOSP 2007
   - **這篇說什麼**：可歸責性的完整設計，包括 authenticated log、witness protocol、定罪和脫罪的算法
   - **讀哪裡**：§3（問題形式化）、§4（PeerReview 協定）；§5 的評估可以快速瀏覽
   - **前提**：理解數位簽章和基本分散式系統概念

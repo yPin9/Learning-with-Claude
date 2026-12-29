@@ -437,7 +437,7 @@ Custom mutator（Ch 18 詳述）透過 C API 插入 mutation pipeline。它可�
   - **讀哪裡**："Mutating the input" 節，約 400 字，10 分鐘內讀完
   - **和本章的關聯**：本章所有 deterministic 操作的設計思路都來自這裡
 
-- **[Learning-Guided Network Fuzzing for Testing Stateful Network Protocol Implementations (AFLNet)](https://dl.acm.org/doi/10.1145/3293882.3330575)** — Pham, Böhme, Santosa, Căciulescu, Roychoudhury, ISSTA 2019
+- **[AFLNet: A Greybox Fuzzer for Network Protocols](https://doi.org/10.1109/ICST46399.2020.00062)** — Pham, Böhme, Santosa, Căciulescu, Roychoudhury, ICST 2020
   - **核心貢獻**：把 AFL 的 mutation 策略延伸到有狀態的 network protocol，展示如何在 message-level 而非 byte-level 做 mutation
   - **讀哪裡**：Section 3（mutation 策略的調整）和 Section 4（和原版 AFL havoc 的對比實驗）
   - **和本章的關聯**：展示本章的 havoc/splice 在 stateful protocol 場景下的限制，以及怎麼用 custom mutator 思路解決

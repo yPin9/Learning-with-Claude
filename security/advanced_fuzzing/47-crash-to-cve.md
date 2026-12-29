@@ -439,7 +439,7 @@ Day 60: Public disclosure（Project Zero issue tracker）
 
 ## 動手練習
 
-1. 選一個 OSS-Fuzz 的 public bug（`https://bugs.chromium.org/p/oss-fuzz/issues/list`），找一個 Fixed 狀態的 heap-buffer-overflow，讀它的 ASan stack trace，練習：（a）找出 crash 的那一行；（b）根據報告判斷 severity；（c）在 GitHub 上找對應的 fix commit。
+1. 選一個 OSS-Fuzz 的 public bug（`https://issues.oss-fuzz.com/issues`），找一個 Fixed 狀態的 heap-buffer-overflow，讀它的 ASan stack trace，練習：（a）找出 crash 的那一行；（b）根據報告判斷 severity；（c）在 GitHub 上找對應的 fix commit。
 2. 對你在 Ch 44 或其他章節跑出的 crash（如果有的話），完整走過 minimize → ASan 解讀 → gdb root cause 三個步驟，寫一份 500 字以內的 bug report（格式參照本章範例）。
 3. 去 HackerOne 或 Bugcrowd 找一個你熟悉的開源 library 的 bug bounty program，閱讀它的 scope 頁面，列出：（a）哪些 bug type 有獎金；（b）RCE 和 DoS 的獎金差距；（c）他們要求的 report 格式與本章範例的差異。
 

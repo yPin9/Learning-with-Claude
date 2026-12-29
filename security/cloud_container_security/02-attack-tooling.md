@@ -550,7 +550,7 @@ enumerate-iam --access-key AKIAIOSFODNN7EXAMPLE \
 3. **[CloudFox GitHub — AWS Checks 清單](https://github.com/BishopFox/cloudfox)**
    看 `all-checks` 背後實際跑了哪些 check，以及每個 check 輸出存在哪個目錄。了解這個能讓你在 engagement 後更快找到有用的資訊。
 
-4. **[Prowler 文件 — Compliance Frameworks](https://docs.prowler.cloud/en/latest/tutorials/compliance/)**
+4. **[Prowler 文件 — Compliance Frameworks](https://docs.prowler.com/user-guide/compliance/tutorials/compliance)**
    看 CIS AWS Foundations Benchmark 的結構——每個 check 的 ID、描述、修補建議。這個和 Ch 34（防禦基本功）直接對應，先看一遍有助於攻防對照。
 
 5. **[Aqua Security — kube-bench GitHub](https://github.com/aquasecurity/kube-bench)**

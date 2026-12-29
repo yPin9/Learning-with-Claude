@@ -289,9 +289,9 @@ systemd 的全程整合：
   - **讀哪裡**：前幾篇（unit、依賴、socket activation）
   - **為什麼值得讀**：來自創造者，理解 systemd 的設計意圖（雖然要帶批判眼光看）
 
-- **[The systemd controversy](https://www.linuxjournal.com/content/init-freedom-and-systemd-controversy)** 或類似的爭議討論
-  - **這篇說什麼**：systemd 爭議的雙方論點
-  - **讀哪裡**：論點對比那部分
+- **[Systemd as tragedy](https://lwn.net/Articles/777595/)** — LWN（2019）
+  - **這篇說什麼**：報導 Benno Rice 的演講，談 init 的歷史、systemd 解決了什麼、為什麼引起反彈
+  - **讀哪裡**：整篇；留言區也看得到反方意見
   - **為什麼值得讀**：平衡地理解這場辯論，不只聽一面之詞
 
 ### 書籍

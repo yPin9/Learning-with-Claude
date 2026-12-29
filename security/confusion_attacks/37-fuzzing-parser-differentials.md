@@ -293,7 +293,7 @@ triage 的完整流程串起來：**去重（δ-bucket）→ 最小化（ddmin�
 
 ### 論文
 
-- **[NEZHA: Efficient Domain-Independent Differential Testing](https://www.ieee-security.org/TC/SP2017/papers/555.pdf)** — Petsios 等（IEEE S&P，2017）
+- **[NEZHA: Efficient Domain-Independent Differential Testing](https://www.cs.columbia.edu/~suman/docs/nezha.pdf)** — Petsios 等（IEEE S&P，2017）
   - **核心貢獻**：δ-diversity——把「輸出行為的多樣性」當 fuzzing 導引訊號，在 X.509、ELF、PDF 等格式上找出真實 parser differential。
   - **讀哪裡**：Section 3（δ-diversity 的三種變體）與 Section 5（評估）；本章的 `delta_bucket` 與「用新 bucket 當 coverage」都源於此。
   - **和本章的關聯**：本章兩方去重與進階「分歧多樣性當 coverage」的學術原型。

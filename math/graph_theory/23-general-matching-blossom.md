@@ -601,7 +601,7 @@ n=3000 |E|= 9013  |M|=1496  自刻  0.108s  nx  2.874s
 
 ### 講義
 
-- **[Lecture Notes on Non-bipartite Matching](https://people.math.umass.edu/~raymond/nonbip.pdf)** — Michel X. Goemans（MIT 18.433 Combinatorial Optimization 講義，2015 年版；連結是 UMass 鏡像）
+- **[Lecture Notes on Non-bipartite Matching](https://math.mit.edu/~goemans/18433S15/matching-nonbip-notes.pdf)** — Michel X. Goemans（MIT 18.433 Combinatorial Optimization 講義，2015 年版）
   - **這篇說什麼**：從 Tutte–Berge 公式出發，用交錯樹與縮花證明 Edmonds 演算法正確，最後收斂出 Tutte–Berge 的證書。
   - **讀哪裡**：整份；縮花引理的證明與本章同一路線，可以互相對照。
   - **為什麼值得讀**：Goemans 是組合最佳化的權威，這份講義比教科書精簡、比論文好讀；同一門課的 bipartite matching 講義也可以回頭補 Ch 22。

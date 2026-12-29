@@ -180,7 +180,7 @@ inferior 停下來後，看它的內部、必要時改它。
   - **讀哪裡**：整篇都短而精；本章的「兩個 process」模型在這裡有可跑的 code 版本。
   - **為什麼值得讀**：Eli 的系統文章是出了名的清楚；這是理解 Ch 2 的最佳暖身。
 
-- **[Writing a Linux Debugger: Setup](https://blog.tartanllama.com/writing-a-linux-debugger-setup/)** — Sy Brand
+- **[Writing a Linux Debugger: Setup](https://tartanllama.xyz/posts/writing-a-linux-debugger/setup/)** — Sy Brand
   - **這篇說什麼**：從零寫 debugger 的系列開篇，講清楚 debugger 的責任分工。
   - **和本章的關聯**：本章的三件核心工作，這個系列會用 code 一件件實作；Ch 41 mini debugger 與它同路。
 

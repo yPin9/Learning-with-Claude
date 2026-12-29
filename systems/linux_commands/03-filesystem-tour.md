@@ -269,9 +269,9 @@ ls //usr///bin         # = /usr/bin（多餘斜線被忽略）
 
 ### 部落格 / 文章
 
-- **[Understanding the Linux filesystem hierarchy](https://opensource.com/article/linux-filesystem-explained)** 或類似系統性介紹
-  - **這篇說什麼**：FHS 各目錄的實務說明和歷史由來
-  - **讀哪裡**：各目錄的解釋
-  - **為什麼值得讀**：補充本章沒展開的歷史（為什麼有 /bin 和 /usr/bin 兩個、usr-merge 的演進）
+- **[An introduction to Linux filesystems](https://opensource.com/life/16/10/introduction-linux-filesystems)** — Opensource.com
+  - **這篇說什麼**：「filesystem」一詞的幾種意思，以及各標準目錄的用途
+  - **讀哪裡**：目錄結構那一節
+  - **為什麼值得讀**：把目錄樹、掛載與檔案系統類型放在一起看
 
 → [Ch 4 VFS 與 inode](./04-vfs-inode.md)

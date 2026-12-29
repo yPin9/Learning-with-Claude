@@ -416,7 +416,7 @@ KiSystemCall64 (ntoskrnl.exe)
 
 ### 官方文件 / 規格
 
-- **[AMD64 Architecture Programmer's Manual, Vol. 2 — System Programming（syscall/sysret 指令）](https://www.amd.com/content/dam/amd/en/documents/processor-tech-docs/programmer-references/24593.pdf)**
+- **[AMD64 Architecture Programmer's Manual, Vol. 2 — System Programming（syscall/sysret 指令）](https://www.scs.stanford.edu/~zyedidia/docs/x86/amd-manual.pdf)**（文件編號 24593；連結是 Stanford 上的 3.38 版副本，最新版請到 [AMD 文件中心](https://www.amd.com/en/search/documentation/hub.html) 搜尋編號）
   - **讀哪裡**：Section 6.1「SYSCALL/SYSRET Instructions」，精讀 CPU 做了什麼（LSTAR、STAR、SFMASK MSR）
   - **和本章的關聯**：本章說「CPU 做 X」的底層依據都在這裡；和 Intel SDM Vol. 3 的 `SYSCALL` 指令對照看可以發現細微差異
 
@@ -426,7 +426,7 @@ KiSystemCall64 (ntoskrnl.exe)
   - **讀哪裡**：直接用來驗證本章練習的 SSN；觀察哪些函式的 SSN 最穩定、哪些最常漂移
   - **和本章的關聯**：最直觀的「SSN 漂移」實證資料
 
-- **[Hell's Gate（原始論文/PoC）— vx-underground](https://vxug.fakedoma.in/papers/VXUG/Exclusive/HellsGate.pdf)**
+- **[Hell's Gate（原始論文/PoC）— am0nsec](https://github.com/am0nsec/HellsGate)**（論文是 repo 裡的 `hells-gate.pdf`）
   - **讀哪裡**：前半的動機與原理；看 C 實作裡怎麼掃 ntdll 記憶體
   - **和本章的關聯**：Hell's Gate 的第一手資料，本章概念直接取自這裡
   - **前提**：x64 彙編基礎（本課讀者具備）

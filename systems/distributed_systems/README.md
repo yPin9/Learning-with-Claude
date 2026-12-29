@@ -109,7 +109,7 @@
   - Raft 原始論文，可讀性極高；本課 Ch 20–23 逐節對照它
 - **[Impossibility of Distributed Consensus with One Faulty Process (FLP)](https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf)** — Fischer, Lynch, Paterson, JACM（1985）
   - 分散式系統最重要的不可能結果；Ch 16 帶你讀懂證明骨架
-- **[Practical Byzantine Fault Tolerance](https://pmg.csail.mit.edu/papers/osdi99.pdf)** — Castro & Liskov, OSDI（1999）
+- **[Practical Byzantine Fault Tolerance](https://www.usenix.org/conference/osdi-99/practical-byzantine-fault-tolerance)** — Castro & Liskov, OSDI（1999）
   - BFT 的奠基作，Part 5 的核心；Ch 33 逐階段拆解
 
 ### 推薦部落格 / 文章

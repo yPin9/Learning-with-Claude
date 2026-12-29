@@ -131,12 +131,12 @@ Ch 0 會一次把環境弄好。
 
 - **[DWARF Debugging Information Format v5](https://dwarfstd.org/doc/DWARF5.pdf)** — DWARF 標準委員會（2017）
   - Part 8 的 DWARF 章直接根據它；先讀 §1–2 概論、§6.2 line number program。
-- **[rr: Lightweight Recording & Deterministic Debugging](https://arxiv.org/abs/1705.05937)** — O'Callahan et al., USENIX ATC（2017）
+- **[Engineering Record and Replay for Deployability（rr 論文，延伸版）](https://arxiv.org/abs/1705.05937)** — O'Callahan et al., USENIX ATC（2017）
   - Ch 35 的理論基礎；解釋 rr 怎麼用 record-replay 做到確定性重播。
 
 ### 推薦部落格 / 文章
 
-- **[Writing a Linux Debugger](https://blog.tartanllama.com/writing-a-linux-debugger-setup/)** — Sy Brand（系列）
+- **[Writing a Linux Debugger](https://tartanllama.xyz/posts/writing-a-linux-debugger/setup/)** — Sy Brand（系列）
   - Ch 41 mini debugger 的思路來源；用 C++ 從零寫一個 ptrace + DWARF debugger。
 - **[Undo / GDB 官方 blog 的 Python API 系列](https://developers.redhat.com/blog/2017/11/10/gdb-python-api)** — Red Hat Developers
   - Part 5 的實用補充，講 Python API 在真實除錯場景的用法。

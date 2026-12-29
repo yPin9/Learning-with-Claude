@@ -171,7 +171,8 @@ Frida 分兩半：**你電腦上的 client**（pip 裝）與 **guest 裡的 serv
 
 ```bash
 # host 端：裝 client（frida + frida-tools）
-pip install frida-tools
+# 本課以 Frida 16.x 為準；不指定版本會裝到 17，課文裡 Module.findExportByName 等舊寫法已被移除
+pip install "frida==16.5.9" "frida-tools<14"
 frida --version        # 16.5.9  ← 記住這個版本號
 ```
 

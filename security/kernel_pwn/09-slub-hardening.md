@@ -306,9 +306,9 @@ Ch 26（Part 4）會細講，這裡先點名方向：`CONFIG_SLAB_VIRTUAL`（以
   - **讀哪裡**：mitigation / hardening 相關章節
   - **為什麼值得讀**：操作導向，補足本章理論部分沒有示範的「拿到一個題目怎麼第一步判斷環境」流程
 
-- **[Attacking the Linux Kernel（lrh2000）](https://lrh2000.com/)**
-  - **這篇說什麼**：對 random kmalloc caches、cache merge 等現代機制有更深入的原始碼層級追蹤
-  - **讀哪裡**：涉及現代 SLUB hardening 與繞過策略的文章
+- **[StackRot 分析（lrh2000）](https://github.com/lrh2000/StackRot)**
+  - **這篇說什麼**：CVE-2023-3269 的完整分析，會討論 `CONFIG_SLAB_MERGE_DEFAULT`（cache merge）開或關的差別
+  - **讀哪裡**：README 裡「From slab UAF to page UAF」一節
   - **為什麼值得讀**：這本書 Part 4（Ch 26-27）會大量引用這類分析，提前讀過會讓後面章節跟得更快
 
 ### 讀完本章之後

@@ -322,7 +322,7 @@ int main(void) {
 - **從防禦角度量化風險**：如果你要寫一份 hardening 評估報告，別只寫「nf_tables 有歷史漏洞」，試著統計近三年 `net/netfilter/nf_tables_api.c` 的 CVE 修補 commit 數量與分布（用 `git log --grep=CVE -- net/netfilter/`），量化「這條程式碼的歷史 bug 密度」。
 - **netlink 屬性解析的通用防禦模式**：讀 `lib/nlattr.c` 的 `nla_parse()`/`nla_validate()` 系列函式，理解 kernel 近年怎麼用 `struct nla_policy` 把「這個屬性應該長什麼樣」宣告成資料而不是寫成散落各處的手寫檢查——這是一種把驗證邏輯集中化、降低遺漏機率的設計，值得和 [Ch 34](./34-filesystem-attack-surface.md) 的 fs sanity_check 函式比較異同。
 - **和 eBPF 的對照**：[Ch 32](./32-ebpf.md) 的 eBPF verifier 是「用一個集中的驗證器去擋所有可能的惡意程式」，nf_tables 沒有類似的集中驗證層——它的驗證邏輯分散在每個 netlink handler 裡。思考一下：如果 nf_tables 也有一個類似 verifier 的集中驗證層，CVE-2024-1086 這類「單一欄位沒驗證」的 bug 會不會更容易被系統性擋掉？這也是部分 kernel 開發者主張「用更強的型別系統與集中驗證取代手寫檢查」的論點來源。
-- **追蹤最新狀態**：nf_tables 的 bug 修補持續在進行,訂閱 [netfilter-devel mailing list](https://lists.netfilter.org/mailman3/postorang/netfilter-devel/) 或定期看 kernel.org 的 `net/netfilter/` 目錄 commit log,是追蹤這個子系統最新動態最直接的方式。
+- **追蹤最新狀態**：nf_tables 的 bug 修補持續在進行,訂閱 [netfilter-devel mailing list](https://lore.kernel.org/netfilter-devel/) 或定期看 kernel.org 的 `net/netfilter/` 目錄 commit log,是追蹤這個子系統最新動態最直接的方式。
 
 ## 動手練習
 

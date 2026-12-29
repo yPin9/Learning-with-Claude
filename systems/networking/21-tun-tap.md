@@ -220,9 +220,9 @@ sudo ip link del tun0
   - **讀哪裡**：整篇
   - **為什麼值得讀**：把 tun 從概念到 C 程式講透，理解 VPN 底層
 
-- **[Write your own VPN](https://github.com/gsliepen/tinc) / [Building a simple VPN](https://www.cisco.com/c/en/us/support/docs/security-vpn/...)**
-  - **這篇說什麼**：用 tun 寫一個最簡 VPN
-  - **為什麼值得讀**：動手體會 VPN = tun + 加密 + 隧道
+- **[tinc](https://github.com/gsliepen/tinc)** — 開源 VPN 的原始碼
+  - **這篇說什麼**：一個實際在用的 VPN，底層就是 tun/tap
+  - **為什麼值得讀**：在真實專案裡看到 VPN = tun + 加密 + 隧道
 
 ### 書籍
 

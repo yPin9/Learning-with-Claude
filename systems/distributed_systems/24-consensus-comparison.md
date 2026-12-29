@@ -240,7 +240,7 @@
 
 ## 延伸閱讀
 
-- **[Viewstamped Replication Revisited](https://pmg.csail.mit.edu/papers/vr-revisited.pdf)** — Liskov & Cowling, MIT-CSAIL-TR 2012
+- **[Viewstamped Replication Revisited](https://dspace.mit.edu/handle/1721.1/71763)** — Liskov & Cowling, MIT-CSAIL-TR 2012
   - **讀哪裡**：整篇不長，view change 那節與 Raft 的 leader election 對照著讀
   - **為什麼值得讀**：親眼確認「Raft ≈ VR」。讀完你對「Raft 是不是原創」會有更成熟的看法，也更懂 view change 的本質
 

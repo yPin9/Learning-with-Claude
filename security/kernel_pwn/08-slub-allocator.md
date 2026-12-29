@@ -452,10 +452,10 @@ kmalloc-64           18432  18432     64   64    1 : tunables ...
   - **讀哪裡**：涉及 heap/SLUB 內部結構的章節
   - **為什麼值得讀**：目前中文/日文圈對 SLUB 攻擊面講得最細的教材之一，和本章的理論可以互相驗證
 
-- **[Attacking the Linux Kernel（lrh2000）](https://lrh2000.com/)**
-  - **這篇說什麼**：深入現代 SLUB 內部機制與對應的利用技巧，含 per-cpu 結構的細節討論
-  - **讀哪裡**：SLUB 內部機制相關的系列文章
-  - **為什麼值得讀**：作者對 SLUB 原始碼的追蹤深度很高，適合在本章之後進一步確認版本差異細節
+- **[StackRot 分析（lrh2000）](https://github.com/lrh2000/StackRot)**
+  - **這篇說什麼**：CVE-2023-3269 的完整分析，其中一段說明 slab 物件與底層 page 的關係
+  - **讀哪裡**：README 裡「From slab UAF to page UAF」一節
+  - **為什麼值得讀**：用真實案例看 slab 什麼時候會把 page 還回去，適合在本章之後對照
 
 ### 官方文件 / 原始碼
 

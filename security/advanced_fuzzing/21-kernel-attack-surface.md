@@ -249,9 +249,9 @@ syzlang 的描述品質決定了 fuzzer 能探索到的攻擊面深度。如果�
    - 學什麼：syzkaller 的開發者自己記錄了打 filesystem 的方法論和找到的 bug 列表，是 filesystem 攻擊面的第一手資料。
    - 關聯：Ch 21 的 filesystem image 攻擊面。
 
-2. **[Dmitry Vyukov — "Coverage-guided kernel fuzzing with syzkaller"（LinuxCon 2016 slides）](https://events.static.linuxfoundation.org/sites/events/files/slides/Coverage-guided%20kernel%20fuzzing%20with%20syzkaller.pdf)**
-   - 讀哪段：第 5–20 頁，syzkaller 設計動機和架構概覽。
-   - 學什麼：syzkaller 原作者解釋他為什麼設計 syzlang 和 resource type，是理解 Ch 24–25 的背景必讀。
+2. **[David Drysdale — "Coverage-guided kernel fuzzing with syzkaller"（LWN，2016）](https://lwn.net/Articles/677764/)**
+   - 讀哪段：整篇，重點是 syzkaller 的運作方式和 syscall 描述那幾段。
+   - 學什麼：為什麼要用 coverage 引導、為什麼要描述 syscall 的參數型別，是理解 Ch 24–25 的背景必讀。
    - 關聯：Ch 24 syzkaller 架構的歷史脈絡。
 
 3. **[Healer: Relation Learning Guided Kernel Fuzzing（SOSP 2021）](https://dl.acm.org/doi/10.1145/3477132.3483547)**

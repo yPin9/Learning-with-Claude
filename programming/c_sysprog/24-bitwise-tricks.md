@@ -1487,7 +1487,7 @@ combined: PIN=4271
 
 ### 論文
 
-- **[Using de Bruijn Sequences to Index a 1 in a Computer Word](http://supertech.csail.mit.edu/papers/debruijn.pdf)** — Charles E. Leiserson, Harald Prokop, Keith H. Randall（MIT 技術報告，1998）
+- **[Using de Bruijn Sequences to Index a 1 in a Computer Word](https://supertech.mit.edu/biblio/using-de-bruijn-sequences-index-1-computer-word/)** — Charles E. Leiserson, Harald Prokop, Keith H. Randall（MIT 技術報告，1998）
   - **核心貢獻**：提出以 de Bruijn 序列乘法加查表計算 ctz 的方法，並證明正確性。
   - **讀哪裡**：Section 2–3（構造與證明），只有幾頁。
   - **和本章的關聯**：`ctz_debruijn` 與 `log2_32` 的原始出處。

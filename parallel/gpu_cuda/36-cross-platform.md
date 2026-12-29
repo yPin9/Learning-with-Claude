@@ -348,7 +348,7 @@ hipify 只處理 CUDA runtime / driver API，不處理高階函式庫的轉換�
 
 練習 C（思考）：如果你的目標是「寫一份訓練 ResNet-50 的程式碼，同時在 NVIDIA A100 和 AMD MI300X 上跑，效能損失低於 20%」，你會選哪個方案？列出你的理由和風險。
 
-練習 D（Colab）：用 SYCL/DPC++ 的 [Intel DevCloud](https://console.intel.com/devcloud/) 免費環境，跑官方的 vector add 範例，比較和 CUDA 版本的語法差異。（不需要跑完整評測，只需要編譯通過）
+練習 D（本機或 Colab）：安裝 Intel 開源的 [DPC++ 編譯器](https://github.com/intel/llvm)（原本的 Intel DevCloud 免費環境已連不上），用 SYCL 跑官方的 vector add 範例，比較和 CUDA 版本的語法差異。（不需要跑完整評測，只需要編譯通過）
 
 ---
 

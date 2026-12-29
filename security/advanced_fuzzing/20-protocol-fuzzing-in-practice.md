@@ -475,10 +475,10 @@ AFL++ 有 custom mutator API，可以掛一個知道 DNS 格式的 mutator（例
 
 ## 延伸閱讀
 
-1. **AFLNet: A Greybox Fuzzer for Network Protocols（ICST 2021，Van-Thuan Pham 等）**
-   ICST 2021 論文原文（arXiv:2004.13897）。第 3–4 節詳述 M2S 函數的設計原則，第 5 節的評估數據可以幫你判斷 AFLNet 在不同協定上的實際效益，避免在不適合的場景強行使用。
+1. **AFLNet: A Greybox Fuzzer for Network Protocols（ICST 2020，Van-Thuan Pham 等）**
+   ICST 2020 論文原文（DOI: [10.1109/ICST46399.2020.00062](https://doi.org/10.1109/ICST46399.2020.00062)）。第 3–4 節詳述 M2S 函數的設計原則，第 5 節的評估數據可以幫你判斷 AFLNet 在不同協定上的實際效益，避免在不適合的場景強行使用。
 
-2. **"Evaluating Fuzz Testing"（NDSS 2018，Klees 等）**
+2. **"Evaluating Fuzz Testing"（ACM CCS 2018，Klees 等）**
    評估方法論論文。重點在第 4 節（什麼是正確的 unique crash 計數方式）和第 5 節（coverage 指標的選擇）。讀完之後你會改變對「crash 數量」的看法，也會更嚴謹地設計 campaign 的評估方式。
 
 3. **AddressSanitizer: A Fast Address Sanity Checker（USENIX ATC 2012，Serebryany 等）**

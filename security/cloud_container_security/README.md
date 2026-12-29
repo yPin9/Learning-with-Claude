@@ -114,5 +114,5 @@
 
 ### 讀完本課之後
 
-- **[PortSwigger / PentesterLab 之外的雲端靶場：flaws.cloud、CloudGoat、IAM Vulnerable、kube-hunter demo](https://cloudgoat.readthedocs.io/)**（自架 CloudGoat 打完整場景，是 Final Project 之後最好的續戰）
+- **[PortSwigger / PentesterLab 之外的雲端靶場：flaws.cloud、CloudGoat、IAM Vulnerable、kube-hunter demo](https://github.com/RhinoSecurityLabs/cloudgoat)**（自架 CloudGoat 打完整場景，是 Final Project 之後最好的續戰）
 - **CKS（Certified Kubernetes Security Specialist）與 AWS Security Specialty 考綱**（本課涵蓋兩者大半內容，想拿證可對照補齊）

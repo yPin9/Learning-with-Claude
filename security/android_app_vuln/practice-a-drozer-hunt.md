@@ -240,7 +240,7 @@ print(posixpath.normpath(base + "../../databases/mydb.db"))  # -> /data/data/com
 - **[InsecureBankv2 — 靶場說明與 walkthrough](https://github.com/dineshshetty/Android-InsecureBankv2)**
   - **讀哪裡**：README 的漏洞清單；對照你枚舉出的元件，確認有沒有漏打
   - **注意**：先自己打，卡住再看 walkthrough，別直接抄答案——手感是練出來的
-- **[OWASP MASTG — Android IPC / Content Provider 測試流程](https://mas.owasp.org/MASTG/tests/android/)**
+- **[OWASP MASTG — Android IPC / Content Provider 測試流程](https://mas.owasp.org/MASTG/tests/)**
   - **讀哪裡**：元件與 Provider 的 test case，把你的打靶紀錄對齊到標準測試項與嚴重度分級
   - **和本練習的關聯**：交付紀錄的格式與措辭以此為準，這是通往 final 完整評估報告的橋
 - **[HackTricks — Android Pentesting（drozer 段）](https://book.hacktricks.wiki/en/mobile-pentesting/android-app-pentesting/index.html)**

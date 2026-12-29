@@ -252,10 +252,10 @@ Provider 若設 `android:grantUriPermissions="true"`，即使有 read/write perm
 - **[Android 開發者文件 — 定義自訂權限](https://developer.android.com/guide/topics/permissions/defining)**
   - **讀哪裡**：`<permission>` 的 `protectionLevel` 各值語意，以及 `knownSigner`（API 31+）那節
   - **和本章的關聯**：這是 `protectionLevel` 語意的權威定義，本章三種等級的「誰能拿到」全出自這頁；`knownSigner` 是緩解 signature 連坐的官方方案
-- **[OWASP MASTG — Testing App Permissions (MASVS-PLATFORM)](https://mas.owasp.org/MASTG/tests/android/MASVS-PLATFORM/)**
+- **[OWASP MASTG — Testing App Permissions (MASVS-PLATFORM)](https://mas.owasp.org/MASTG/tests/)**
   - **讀哪裡**：Android Platform APIs 下 permission 與 IPC 相關測試案例
   - **和本章的關聯**：把本章的攻擊面對齊 MASVS-PLATFORM 需求編號，報告可直接引用；教你系統化地測「permission 保護是真是假」
-- **[Android Security — Permission overriding 風險](https://developer.android.com/topic/security/risks/permission-overriding)**
+- **[Android Security — Custom Permissions 風險](https://developer.android.com/privacy-and-security/risks/custom-permissions)**
   - **讀哪裡**：Google 對 custom permission 定義衝突/覆蓋風險的官方說明與緩解建議
   - **為什麼值得讀**：這是搶註冊漏洞從「奇技淫巧」變成 Google 正式承認並收緊的紀錄，讀它你會知道 Android 12+ 到底改了什麼、還剩哪些縫
 - **[HackTricks — Android Applications Basics（permissions 段）](https://book.hacktricks.wiki/en/mobile-pentesting/android-app-pentesting/index.html)**

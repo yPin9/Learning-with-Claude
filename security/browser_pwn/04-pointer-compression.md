@@ -169,7 +169,7 @@ DebugPrint: 0x2320104b261: [JSArrayBuffer]
   - **這篇說什麼**：sandbox 如何建立在 cage 之上——把 backing store 指標移進 external pointer table、限制堆內破壞的殺傷範圍。
   - **讀哪裡**：現在先讀「Motivation」和「The Sandbox」開頭，理解「cage 是 sandbox 的地基」。細節留到 [Ch 34](./34-v8-sandbox.md)。
   - **關聯**：本章的「兩層牢籠」在這篇是完整版；你會懂為什麼 external_pointer 長成 `cage_base + 小常數`。
-- **[saelo 的 V8 exploitation 系列 / Phrack “Exploiting Logic Bugs in JavaScript JIT Engines”](http://www.phrack.org/papers/jit_exploitation.html)**
+- **[saelo 的 V8 exploitation 系列 / Phrack “Exploiting Logic Bugs in JavaScript JIT Engines”](https://phrack.org/issues/70/9)**
   - **這篇說什麼**：實戰角度講 V8 利用原語，其中對「cage / sandbox 前後利用差異」有精準的操作級描述。
   - **讀哪裡**：先看它對 addrof/fakeobj 與「為什麼要 leak cage base」的段落。
   - **關聯**：把本章的抽象牢籠模型，落地成真實 exploit 步驟；是通往 Part 3 的最佳實戰橋樑。

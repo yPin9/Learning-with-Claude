@@ -296,7 +296,7 @@ for x in "${arr[@]}"; do echo "[$x]"; done  # [a b][c d]（對）
 
 ### 文章
 
-- **[Parameter expansion cheat sheet](https://wiki.bash-hackers.org/syntax/pe)** — Bash Hackers Wiki
+- **[Parameter expansion cheat sheet](https://bash-hackers.gabe565.com/syntax/pe/)** — Bash Hackers Wiki
   - **這篇說什麼**：所有參數展開的速查表 + 範例
   - **為什麼值得讀**：放手邊查 `${var...}` 各種變形的最快參考
 

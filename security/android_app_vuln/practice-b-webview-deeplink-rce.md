@@ -283,7 +283,7 @@ adb shell am start -a android.intent.action.VIEW \
 
 ## 延伸閱讀
 
-- **[OWASP MASTG — WebView / Deep Link 測試](https://mas.owasp.org/MASTG/tests/android/MASVS-PLATFORM/)**
+- **[OWASP MASTG — WebView / Deep Link 測試](https://mas.owasp.org/MASTG/tests/)**
   - **讀哪裡**：WebView JavaScript execution 與 deep link 兩節的測試流程
   - **學什麼**：把這條鏈的每一階段對回標準測試項，方便寫報告
   - **關聯**：本練習的方法論來源，final 報告的依據

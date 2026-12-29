@@ -369,7 +369,7 @@ rip = 0x40113a
 
 ### 部落格 / 文章（核心參考）
 
-- **[Writing a Linux Debugger](https://blog.tartanllama.com/writing-a-linux-debugger-setup/)** — Sy Brand（10 篇系列）
+- **[Writing a Linux Debugger](https://tartanllama.xyz/posts/writing-a-linux-debugger/setup/)** — Sy Brand（10 篇系列）
   - **這篇說什麼**：用 C++ + libelfin 從零寫一個完整的 ptrace+DWARF debugger，含斷點、step、變數讀取、backtrace、unwinding。
   - **讀哪裡**：全系列；本章是它的 Python 濃縮版，想做更完整（變數/backtrace）就跟這個。
   - **為什麼值得讀**：最完整、最清楚的「自寫 debugger」教材；Ch 41 的延伸挑戰全在裡面。

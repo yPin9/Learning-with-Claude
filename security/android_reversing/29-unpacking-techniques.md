@@ -95,7 +95,7 @@ found DEX @ offset  223  version=038  file_size=240
 
 ## 技術二：frida-dexdump —— 遍歷 ClassLoader + 掃記憶體
 
-`frida-dexdump`（`pip install frida-dexdump`）是把上面的掃描包成一鍵工具。它做兩件事的組合：
+`frida-dexdump`（`pip install "frida<17" "frida-tools<14" frida-dexdump`，一起指定版本才不會把 Frida 升到 17）是把上面的掃描包成一鍵工具。它做兩件事的組合：
 
 1. **遍歷 ClassLoader 找 DexFile**：殼載入真 DEX 後，DEX 掛在某個 ClassLoader 的 `DexFile` 上。frida-dexdump 用 Frida 遍歷所有 ClassLoader → 拿到 `DexFile` 物件 → 讀出它在記憶體的起始位址與大小。
 2. **掃記憶體補漏**：對 ClassLoader 遍歷不到的（例如殼用底層 API 載入、沒掛在標準 ClassLoader 上），退回「掃 `dex\n035` magic」那條路（技術一），把整個進程可讀記憶體掃一遍撈 DEX。
