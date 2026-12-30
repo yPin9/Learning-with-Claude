@@ -1111,7 +1111,7 @@ cluster-admin 控制。
 
 如果你走到這裡，你已經能對一個雲環境做完整 kill chain 了。接下來的路：
 
-**繼續打靶**：CloudGoat 所有 scenario 全部打完（共 14 個），重點在 `detection_evasion`、`rce_web_app`、`cloud_breach_s3`。文件在 [cloudgoat.readthedocs.io](https://cloudgoat.readthedocs.io/)。
+**繼續打靶**：CloudGoat 所有 scenario 全部打完（共 14 個），重點在 `detection_evasion`、`rce_web_app`、`cloud_breach_s3`。文件在 [RhinoSecurityLabs/cloudgoat](https://github.com/RhinoSecurityLabs/cloudgoat)。
 
 **考證**：CKS 和 AWS Security Specialty 是最接近本課內容的兩張認證。本課涵蓋 CKS 考綱的約 80%、AWS Security Specialty 的約 60%（那 40% 是 AWS 原生安全服務的設定細節，Udemy 課補）。CKS 考試是 killer.sh 模擬器 + 真實 cluster，比 CKA 難很多。
 

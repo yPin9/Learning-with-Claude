@@ -437,7 +437,7 @@ grep -n "KVM_EXIT_MMIO" accel/kvm/kvm-all.c
 - `softmmu/memory.c`：`address_space_rw()`、`memory_region_dispatch_read/write()` 實作
 - `linux/kvm.h`：所有 exit reason 定義和 `struct kvm_run` 完整宣告
 - [KVM API 文件](https://www.kernel.org/doc/html/latest/virt/kvm/api.html)：官方 API 文件，`KVM_RUN` 一節完整描述 exit reason 語意
-- [VENOM（CVE-2015-3456）](https://venom.crowdstrike.com/)：透過 `KVM_EXIT_IO` 觸發的 FDC 設備漏洞，最著名的 MMIO/PIO escape 案例之一
+- [VENOM（CVE-2015-3456）](https://www.crowdstrike.com/en-us/blog/venom-vulnerability-details/)：透過 `KVM_EXIT_IO` 觸發的 FDC 設備漏洞，最著名的 MMIO/PIO escape 案例之一
 - [Ch 4](./04-intel-vtx.md)：VMEXIT 機制底層
 - [Ch 5](./05-ept-second-level-paging.md)：EPT violation 如何產生
 - [Ch 6](./06-kvm-architecture.md)：KVM ioctl 和 kvm_run 共享記憶體建立方式

@@ -259,7 +259,7 @@ PendingIntent pi = PendingIntent.getBroadcast(this, 0, base,
 - **[Android Developers Blog — Making PendingIntents safe(r)](https://android-developers.googleblog.com/)**
   - **讀哪裡**：官方解釋為什麼引入強制 mutability、開發者該怎麼選 IMMUTABLE 的那篇
   - **和本章的關聯**：從防禦者/平台角度看這條防線的設計動機，補齊攻擊視角
-- **[OWASP MASTG — Testing PendingIntent 使用](https://mas.owasp.org/MASTG/tests/android/MASVS-PLATFORM/)**
+- **[OWASP MASTG — Testing PendingIntent 使用](https://mas.owasp.org/MASTG/tests/android/MASVS-PLATFORM/MASTG-TEST-0030/)**
   - **讀哪裡**：PendingIntent 與 IPC 相關 test case
   - **前提知識**：讀過本章，這裡給你把 PendingIntent 劫持寫進評估報告的標準流程與嚴重度依據
 

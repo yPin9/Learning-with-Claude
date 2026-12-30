@@ -267,7 +267,7 @@ def fetch(u: ValidatedUrl):                           # 型別簽章只收 Valid
 
 ### 部落格 / 研究
 
-- **[How to Break XML Signature and XML Encryption](https://www.nds.rub.de/research/publications/)** 一類 XML 簽章防禦研究（Ruhr-Uni Bochum NDS 團隊）
+- **[On Breaking SAML: Be Whoever You Want to Be](https://www.usenix.org/conference/usenixsecurity12/technical-sessions/presentation/somorovsky)** — Somorovsky 等（USENIX Security，2012）
   - **這篇說什麼**：XML 簽章繞過的根因與防禦——結論正是本章原則 1、5：驗簽與取值必須看同一份、同一個 parser 的結果。
   - **讀哪裡**：防禦建議一節；對照本課 [Ch 22–24](./22-xml-canonicalization.md)。
   - **為什麼值得讀**：它示範了「防禦原則收斂」——一個看似 XML 專屬的洞，根治法和 URL/路徑完全同構。

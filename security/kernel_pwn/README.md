@@ -131,10 +131,10 @@
 
 - **[pawnyable — Linux Kernel](https://pawnyable.cafe/linux-kernel/)**
   - 目前中文/日文圈最完整的 kernel pwn 教材；本書多章的靶題設計參考它
-- **[Attacking the Linux Kernel（lrh2000）](https://lrh2000.com/)**
-  - 把 cross-cache、Dirty Pagetable 等現代技術講得很透的系列
-- **[smallkirby — kernel exploit 101 系列](https://smallkirby.hatenablog.com/)**
-  - 從環境到實戰的完整路徑，和本書 Part 0–2 對應得很好
+- **[StackRot 分析（lrh2000）](https://github.com/lrh2000/StackRot)**
+  - CVE-2023-3269 的完整分析，含 slab 到 page 層級的說明
+- **[smallkirby — kernelpwn](https://github.com/smallkirby/kernelpwn)**
+  - kernel pwn 題目與 writeup 整理，可搭配本書 Part 0–2 練習
 - **[Google Project Zero blog（Linux kernel 系列）](https://googleprojectzero.blogspot.com/)**
   - 每篇都是教科書等級的 root cause + exploit writeup
 

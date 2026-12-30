@@ -377,7 +377,7 @@ dz> run app.broadcast.send --action com.victim.LOGIN_SUCCESS \
 
 ## 延伸閱讀
 
-- **[OWASP MASTG — Android Platform APIs / IPC 測試](https://mas.owasp.org/MASTG/tests/android/MASVS-PLATFORM/)**
+- **[OWASP MASTG — Android Platform APIs / IPC 測試](https://mas.owasp.org/MASTG/tests/android/MASVS-PLATFORM/MASTG-TEST-0029/)**
   - **讀哪裡**：測試 exported Activity/Service/Receiver 那幾個 test case（MASTG-TEST 系列，關鍵字 "app components" / "IPC"）
   - **和本章的關聯**：本章的枚舉與判定流程就是這些 test case 的濃縮；報告時的措辭與嚴重度分級以此為準
 - **[Android 官方 — App Manifest `<activity>` / `android:exported`](https://developer.android.com/guide/topics/manifest/activity-element#exported)**

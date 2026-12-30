@@ -492,8 +492,8 @@ CPU 的承諾邊界：
   - **讀哪裡**：Section II（Background）——這一節對 OoO 和分支預測器的描述正是本章的攻擊者視角。
   - **學什麼**：學術論文怎麼把微架構知識和攻擊設計串起來；本章學的概念在那裡直接被用上。
 
-- **[Out-of-Order Execution and Its Implications for Speculative Attack Research](https://arxiv.org/abs/1902.08698)** — 未必存在的引用，請查 USENIX ATI/Oakland 相關綜述
-  - 若要深入 OoO 和推測執行的安全含義，可搜尋「speculative execution security model」找 Mosier/Cauligi 等人 2021–2023 年在 S&P/CCS 的形式化分析論文。
+- **[A Systematic Evaluation of Transient Execution Attacks and Defenses](https://arxiv.org/abs/1811.05441)** — Canella et al., USENIX Security 2019
+  - 若要再深入 OoO 和推測執行的安全含義，可搜尋「speculative execution security model」找 Mosier/Cauligi 等人 2021–2023 年在 S&P/CCS 的形式化分析論文。
 
 ### 工具
 

@@ -203,7 +203,7 @@ displaced stepping 讓「跨過斷點」期間原位址的 INT3 不用移除，�
   - **讀哪裡**：整篇；Ch 41 的直接前置，本章的可跑 code 版。
   - **為什麼值得讀**：理論變實作，做完你就會寫斷點了。
 
-- **[Writing a Linux Debugger: Breakpoints](https://blog.tartanllama.com/writing-a-linux-debugger-breakpoints/)** — Sy Brand
+- **[Writing a Linux Debugger: Breakpoints](https://tartanllama.xyz/posts/writing-a-linux-debugger/breakpoints/)** — Sy Brand
   - **這篇說什麼**：C++ 版的斷點實作，含 enable/disable 的 byte 還原。
   - **和本章的關聯**：Ch 41 mini debugger 的參考實作。
 

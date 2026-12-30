@@ -665,7 +665,7 @@ func (s *SilentByz) OnTick(now int, net *Net)      {}
 
 ## 延伸閱讀
 
-- **[Practical Byzantine Fault Tolerance](https://pmg.csail.mit.edu/papers/osdi99.pdf)** — Castro & Liskov, OSDI 1999
+- **[Practical Byzantine Fault Tolerance](https://www.usenix.org/conference/osdi-99/practical-byzantine-fault-tolerance)** — Castro & Liskov, OSDI 1999
   - **這篇說什麼**：本練習的原始論文；§4 的詳細協定和 §5 的 view change 機制是你做延伸挑戰 B 的直接參考
   - **讀哪裡**：§4.1（Normal-case operation）把 PRE-PREPARE/PREPARE/COMMIT 的訊息格式和條件一字一句寫清楚；§4.4（View changes）是 view change 的完整設計
   - **前提**：本練習做完後讀，對照實作加深理解

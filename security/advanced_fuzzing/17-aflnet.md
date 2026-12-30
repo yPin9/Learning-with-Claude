@@ -631,10 +631,10 @@ AFLNet 也支援 UDP：`-N udp://127.0.0.1/PORT`。UDP 沒有連線狀態，M2S 
 
 ## 延伸閱讀
 
-1. **Van-Thuan Pham, Marcel Böhme, Andrew E. Santosa, Alexandru Razvan Caciulescu, Abhik Roychoudhury. "AFLNet: A Greybox Fuzzer for Network Protocols." ICST 2021.**
+1. **Van-Thuan Pham, Marcel Böhme, Andrew E. Santosa, Alexandru Razvan Caciulescu, Abhik Roychoudhury. "AFLNet: A Greybox Fuzzer for Network Protocols." ICST 2020.**
    — §3 "Design" 完整說明 M2S 映射的推導方式和 seed corpus 的狀態分區邏輯；§4 "Evaluation" 對 live555/LightFTP/TinyDTLS 的實測數據直接回答「AFLNet 比 afl++ 多找多少 bug」的問題；§5 的 limitations 段落誠實說明了回應碼代理的限制，是理解本章踩雷 2 的原始資料。
 
-2. **Roberto Copik, Giorgi Matiashvili, Flavio Toffalini, Andrea Giallanza, Mathias Payer, Edouard Bugnion. "StateAFL: Greybox Fuzzing for Stateful Network Servers." arXiv 2022.**
+2. **Roberto Natella. "[StateAFL: Greybox Fuzzing for Stateful Network Servers](https://arxiv.org/abs/2110.06253)." Empirical Software Engineering 27, 191 (2022).**
    — §2 說明 M2S 回應碼方式的根本限制（binary 協定、同碼多狀態問題）；§3 提出用記憶體快照 hash 替代回應碼來做狀態推斷——這是 Ch 18 的核心，在讀 Ch 18 前先掃這篇的 §2–§3 能讓你對比兩套方法的設計取捨。
 
 3. **AFLNet GitHub Wiki（https://github.com/aflnet/aflnet/wiki）**

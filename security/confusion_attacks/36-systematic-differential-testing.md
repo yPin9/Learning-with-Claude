@@ -305,7 +305,7 @@ def delta_bucket(results, classify):
   - **和本章的關聯**：本章 `ddmin` 就是這篇的直接實作；它解釋了「增大粒度」那段 for 迴圈在做什麼。
   - **前提知識**：本章讀完即可。
 
-- **[NEZHA: Efficient Domain-Independent Differential Testing](https://www.ieee-security.org/TC/SP2017/papers/555.pdf)** — Petsios 等（IEEE S&P，2017）
+- **[NEZHA: Efficient Domain-Independent Differential Testing](https://www.cs.columbia.edu/~suman/docs/nezha.pdf)** — Petsios 等（IEEE S&P，2017）
   - **核心貢獻**：提出 δ-diversity，把「輸出行為的差異」當 fuzzing 導引訊號，兩方差分 triage 的學術基礎。
   - **讀哪裡**：Section 2–3（δ-diversity 的定義）；本章進階「兩方退回輸出類別聚類」就是它。
   - **和本章的關聯**：補上「只有兩個 parser 時怎麼 triage」這條本章只埋伏筆的線；[Ch 37](./37-fuzzing-parser-differentials.md) 的骨架。

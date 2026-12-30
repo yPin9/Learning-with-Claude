@@ -237,9 +237,9 @@ find . -name "*.txt" -print0 | xargs -0 rm
 
 ### 文章
 
-- **[Using xargs safely](https://www.gnu.org/software/findutils/manual/html_node/find_html/Safe-File-Name-Handling.html)** — GNU findutils manual
-  - **這篇說什麼**：詳述檔名特殊字元的危險和 -print0/-0 的解法
-  - **讀哪裡**：Safe File Name Handling 整節
+- **[xargs(1)](https://man7.org/linux/man-pages/man1/xargs.1.html)** — Linux man-pages（GNU findutils）
+  - **這篇說什麼**：說明檔名含空白或換行時的問題和 -print0/-0 的解法
+  - **讀哪裡**：DESCRIPTION 與 BUGS
   - **為什麼值得讀**：官方對「為什麼 ls | xargs 危險」的權威說明，本章踩雷的完整版
 
 - **[BashFAQ/020 — find files with special characters](https://mywiki.wooledge.org/BashFAQ/020)** — Greg's Wiki

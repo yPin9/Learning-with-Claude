@@ -466,7 +466,7 @@ Step 5 → 動態驗證
 
 1. **HBFA（Host-Based Firmware Analyzer）**（Intel, GitHub）— edk2 library 的 host-build + libFuzzer 整合框架，設置步驟在 README；理解它如何 stub 掉 `gBS`/`gST` 是讀懂 edk2 host build 的最快路徑。[https://github.com/intel/hbfa-fl](https://github.com/intel/hbfa-fl)
 
-2. **PixieFail Analysis**（Quarkslab, 2024）— 詳細分析九個 NetworkPkg 漏洞的靜態分析過程和成因；是「用靜態分析找 edk2 bug」最好的案例研究，與本章方法論直接對應。[https://blog.quarkslab.com/pixiefail.html](https://blog.quarkslab.com/pixiefail.html)
+2. **PixieFail Analysis**（Quarkslab, 2024）— 詳細分析九個 NetworkPkg 漏洞的靜態分析過程和成因；是「用靜態分析找 edk2 bug」最好的案例研究，與本章方法論直接對應。[https://blog.quarkslab.com/pixiefail-nine-vulnerabilities-in-tianocores-edk-ii-ipv6-network-stack.html](https://blog.quarkslab.com/pixiefail-nine-vulnerabilities-in-tianocores-edk-ii-ipv6-network-stack.html)
 
 3. **CodeQL for C/C++ UEFI**（GitHub Security Lab）— 用 CodeQL 寫 query 找 edk2 裡的 CopyMem 長度問題；學會寫 CodeQL query 可以把本章的「手動 grep」升級成「自動語義分析」。[https://securitylab.github.com/research/codeql-uefi/](https://securitylab.github.com/research/codeql-uefi/)
 

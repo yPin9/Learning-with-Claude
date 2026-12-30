@@ -519,7 +519,7 @@ jobs:
 
 ## 延伸閱讀
 
-- [Cider Security — Top 10 CI/CD Security Risks](https://www.cidersecurity.io/top-10-cicd-security-risks/)（PPE 的原始分類框架，現在改為 Palo Alto 維護）
+- [OWASP Top 10 CI/CD Security Risks](https://owasp.org/www-project-top-10-ci-cd-security-risks/)（PPE 的分類框架，最早由 Cider Security 提出，現為 OWASP 專案）
 - [GitHub Security Lab — Keeping your GitHub Actions and workflows secure](https://securitylab.github.com/research/github-actions-preventing-pwn-requests/)（`pull_request_target` 危險組合的官方分析）
 - [CNCF — Software Supply Chain Security Paper](https://github.com/cncf/tag-security/blob/main/supply-chain-security/supply-chain-security-paper/CNCF_SSCP_v1.pdf)（供應鏈安全的全面框架）
 - [Praetorian — GitHub OIDC Deep Dive](https://www.praetorian.com/blog/aws-iam-assume-role-via-github-actions-oidc/)（OIDC trust policy 的具體攻擊與防禦分析）

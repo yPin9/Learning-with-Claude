@@ -125,7 +125,7 @@ WASM 沒有完全失去價值，只是「一步登天」沒了：
   - **這篇說什麼**：黃金時代「任意寫 → WASM RWX → shell」的完整示範。
   - **讀哪裡**：code-exec 段落。對照本章的死因，理解為什麼不能照抄。
 
-- **[“Attacking Client-Side JIT Compilers” — Chris Rohlf & Yan Ivnitskiy（JIT spray 經典）](https://www.matasano.com/research/AttackingClientSideJITCompilers_Paper.pdf)**
+- **[“Attacking Client-Side JIT Compilers” — Chris Rohlf & Yan Ivnitskiy（JIT spray 經典）](https://media.blackhat.com/bh-us-11/Rohlf/BH_US_11_RohlfIvnitskiy_Attacking_Client_Side_JIT_Compilers_WP.pdf)**
   - **這篇說什麼**：JIT spray 與 constant blinding 的原始論述。
   - **和本章的關聯**：本章 JIT spray 段落的一手來源，含防禦設計動機。
 

@@ -528,9 +528,9 @@ Wei et al. (NeurIPS 2023) 在 "Jailbroken: How Does LLM Safety Training Fail?" �
 
 ### 部落格
 
-- **[Jailbreak Chat](https://www.jailbreakchat.com/)** — 社群收集的 jailbreak prompt 資料庫
-  - **讀哪裡**：瀏覽最新的 jailbreak prompt，觀察社群如何迭代繞過最新的防禦
-  - **學什麼**：jailbreak 的「野生」演化速度和創意
+- **[JailbreakBench](https://jailbreakbench.github.io/)** — 公開的 jailbreak 評測基準與排行榜（原本常被引用的 Jailbreak Chat 網站已連不上）
+  - **讀哪裡**：排行榜與評測方法，看攻擊與防禦怎麼用同一套標準比較
+  - **學什麼**：怎麼客觀衡量模型抵抗 jailbreak 的能力
   - **和本章的關聯**：六種技術分類的實際案例來源
 
 ### 技術報告

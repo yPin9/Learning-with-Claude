@@ -353,7 +353,7 @@ afl-cmin -i combined/ -o minimized/ -- ./target_afl @@
 
 1. 在有 AFL++ 的環境，對一個現有的 target 跑 30 分鐘，然後用 `afl-cmin` 精簡 corpus，記錄「精簡前 input 數量 / 精簡後 input 數量 / afl-fuzz 重啟後 exec/s 的差異」。
 2. 用上面的 Python corpus minimize 腳本，把 `mock_coverage` 函式替換成「真的執行 binary 並解析 gcov 輸出」，讓它變成一個實際可用的 coverage-based minimizer（不依賴 AFL 格式）。
-3. 找一個有 ClusterFuzz 接入的開源專案（例如 curl 或 libpng），在 OSS-Fuzz 的 public bug tracker（https://bugs.chromium.org）上找一個已修復的 crash，閱讀 stack trace，練習判斷 crash 的去重邏輯：同一個 signature 底下有幾個不同的 reproducer？
+3. 找一個有 ClusterFuzz 接入的開源專案（例如 curl 或 libpng），在 OSS-Fuzz 的 public bug tracker（https://issues.oss-fuzz.com/issues）上找一個已修復的 crash，閱讀 stack trace，練習判斷 crash 的去重邏輯：同一個 signature 底下有幾個不同的 reproducer？
 
 ## 本章重點
 

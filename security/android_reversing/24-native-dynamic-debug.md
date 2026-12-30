@@ -229,7 +229,7 @@ def trace(debugger, n=50):
 
 ## 延伸閱讀
 
-- **[Android NDK — Debug your app with LLDB / lldb-server](https://developer.android.com/ndk/guides/lldb)** — Android Developers
+- **[LLDB — Remote Debugging（lldb-server）](https://lldb.llvm.org/use/remote.html)** — LLVM 專案
   - **讀哪裡**：lldb-server 部署與 `platform connect` 流程
   - **和本章的關聯**：路線二的官方權威依據；lldb 指令細節查它
 - **[ptrace(2) man page](https://man7.org/linux/man-pages/man2/ptrace.2.html)** — Linux man-pages

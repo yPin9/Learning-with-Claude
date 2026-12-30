@@ -651,7 +651,7 @@ Falco 的限制：它偵測的是行為發生後的事件，不能阻止。預�
 ## 延伸閱讀
 
 - **[Kubernetes Pod Security Standards 官方文件](https://kubernetes.io/docs/concepts/security/pod-security-standards/)**：PSS 三個 level 的完整 policy 定義，逐條列出哪些欄位被限制；讀這份文件可以反推所有配置類逃逸向量。
-- **[OWASP Kubernetes Security Cheat Sheet](https://cheatsheats.owasp.org/cheatsheets/Kubernetes_Security_Cheat_Sheet.html)**：從 OWASP 視角整理的 K8s 安全設定清單，含 hostPath、privileged 的防禦建議和範例 PSS label。
+- **[OWASP Kubernetes Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Kubernetes_Security_Cheat_Sheet.html)**：從 OWASP 視角整理的 K8s 安全設定清單，含 hostPath、privileged 的防禦建議和範例 PSS label。
 - **[Falco 官方規則庫 falco-rules](https://github.com/falcosecurity/rules)**：Falco 社群維護的完整規則清單，`container_escape.yaml` 和 `kubernetes.yaml` 直接對應本章的偵測需求；看規則就能反推哪些行為在生產環境被認定為高危。
 - **[NCC Group — Understanding and Hardening Linux Containers](https://research.nccgroup.com/wp-content/uploads/2020/07/ncc_group_understanding_hardening_linux_containers-1-1.pdf)**：深入分析 Linux namespace 隔離的可繞過面；本章 nsenter 技術的底層原理在這份報告的 Section 4 有完整推導。
 

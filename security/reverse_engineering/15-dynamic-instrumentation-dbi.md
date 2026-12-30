@@ -240,7 +240,7 @@ DynamoRIO 的 client 概念類似（C API，`dr_insert_clean_call` 插 callback�
 
 - **[Frida 官方文件](https://frida.re/docs/home/)**
   - **讀哪裡**：JavaScript API 的 `Interceptor`、`Module`、`Memory`、`Stalker`；「Functions」與「Messages」教學。逆向 hook 的一手參考
-  - **前提**：`pip install frida-tools`（本課用 16.1.x 相容舊 Python）
+  - **前提**：`pip install "frida==16.1.11" "frida-tools==12.3.0"`（本課用 16.1.x 相容舊 Python；不指定版本會裝到 17，舊 API 有變動）
 - **[Intel Pin — User Guide](https://www.intel.com/content/www/us/en/developer/articles/tool/pin-a-dynamic-binary-instrumentation-tool.html)** 與 **[DynamoRIO](https://dynamorio.org/)**
   - **讀哪裡**：Pin 的 MyPinTool 範例、Instruction/Trace 插樁；DynamoRIO 的 client API 教學。想做指令級測量才需要
 

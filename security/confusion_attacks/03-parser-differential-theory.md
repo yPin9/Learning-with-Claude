@@ -366,7 +366,7 @@ for u in [r"http://example.com\@evil.com/", "http://safe.example/"]:
   - **和本章的關聯**：本章的 `differential()` 就是這篇思路的最小實作；它解釋了為什麼不需要 oracle。
   - **前提知識**：本章讀完即可，不需要形式方法背景。
 
-- **[NEZHA: Efficient Domain-Independent Differential Testing](https://www.ieee-security.org/TC/SP2017/papers/555.pdf)** — Petsios 等（IEEE S&P，2017）
+- **[NEZHA: Efficient Domain-Independent Differential Testing](https://www.cs.columbia.edu/~suman/docs/nezha.pdf)** — Petsios 等（IEEE S&P，2017）
   - **核心貢獻**：把「行為不一致」當成 fuzzing 的導引訊號，大幅提高撞出 parser 分歧的效率，用在 X.509、ELF 等格式上找出真實 bug。
   - **讀哪裡**：Section 2–3（δ-diversity 的定義與動機）；實驗細節可選讀。
   - **和本章的關聯**：本章手挑輸入的差分測試，升級成自動化就是這篇；[Ch 37](./37-fuzzing-parser-differentials.md) 的技術骨架。

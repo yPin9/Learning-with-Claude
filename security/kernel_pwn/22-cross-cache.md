@@ -126,10 +126,10 @@ cross-cache 教會你一個更大的觀念：**當 object 層被 hardening 封�
 
 ## 延伸閱讀
 
-- **[Attacking the Linux Kernel: cross-cache（lrh2000）](https://lrh2000.com/)**
-  - **這篇說什麼**：把 cross-cache 的 page 回收/再分配時機講得很透，含 min_partial 與 grooming 細節。
-  - **讀哪裡**：cross-cache 相關文章整篇。
-  - **為什麼值得讀**：本章機制的最佳延伸，補上「怎麼把時機調穩」的實務。
+- **[StackRot 分析（lrh2000）](https://github.com/lrh2000/StackRot)**
+  - **這篇說什麼**：CVE-2023-3269 的完整分析，說明 slab 的 page 在什麼條件下被回收。
+  - **讀哪裡**：README 裡「From slab UAF to page UAF」一節。
+  - **為什麼值得讀**：本章機制的真實案例延伸。
 - **[CVE-2022-29582 / 各 kernelCTF cross-cache writeup](https://github.com/google/security-research/tree/master/pocs/linux/kernelctf)**
   - **這篇說什麼**：真實用 cross-cache 打專用 cache 的 submission。
   - **讀哪裡**：挑一篇標題或 writeup 提到 cross-cache 的，看它釋放什麼、spray 什麼。

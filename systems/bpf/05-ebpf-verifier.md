@@ -363,9 +363,9 @@ verifier 做的是 **over-approximation**：它維護每個暫存器在每個程
   - **讀哪裡**：函式 `do_check_insn()` 和 `check_mem_access()`；這兩個函式是 verifier 核心邏輯
   - **為什麼值得讀**：沒有比 source 更權威的文件
 
-- **[How BPF achieves safety](https://confused.ai/posts/bpf-safety)** — confused.ai
-  - **這篇說什麼**：從 formal methods 角度解釋 verifier 的 abstract interpretation 框架
-  - **讀哪裡**：整篇；特別是 "Register States" 和 "Memory Safety" 兩節
+- **[Simple and Precise Static Analysis of Untrusted Linux Kernel Extensions](https://vbpf.github.io/assets/prevail-paper.pdf)** — Gershuni et al.（PLDI 2019，PREVAIL）
+  - **這篇說什麼**：用 abstract interpretation 做另一個 eBPF verifier，並和 kernel 內建的 verifier 比較
+  - **讀哪裡**：前言與背景；看 kernel verifier 為什麼會誤拒安全的程式
   - **為什麼值得讀**：比 kernel docs 更有理論深度，幫助你建立 mental model
 
 → [練習 A：bpftool 全面探索](./practice-a-bpftool-exploration.md)

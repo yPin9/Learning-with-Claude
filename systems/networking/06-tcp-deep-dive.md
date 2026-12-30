@@ -287,8 +287,8 @@ curl -s --max-time 3 http://192.0.2.1:80       # 連一個不存在/被防火牆
   - **讀哪裡**：整篇（長但值得）
   - **和本章的關聯**：本章 TIME_WAIT 那節的權威深入版
 
-- **[How TCP works](https://www.brendangregg.com/blog/2022-01-09/tcp-tracing.html)** — Brendan Gregg
-  - **這篇說什麼**：用 tracing 工具觀察 TCP 內部機制
+- **[TCP Tracepoints](https://www.brendangregg.com/blog/2018-03-22/tcp-tracepoints.html)** — Brendan Gregg（2018）
+  - **這篇說什麼**：用 kernel 的 TCP tracepoint 觀察重傳、狀態變化等內部機制
   - **為什麼值得讀**：把 TCP 機制和「怎麼觀測它」連起來（接 bpf 課）
 
 ### 官方文件

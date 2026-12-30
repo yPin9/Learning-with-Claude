@@ -176,7 +176,7 @@ rr record --chaos ./prog   # chaos mode：故意擾動排程，更容易錄到 r
 
 ### 論文 / 官方
 
-- **[rr: Lightweight Recording & Deterministic Debugging](https://arxiv.org/abs/1705.05937)** — O'Callahan, Jones, Froyd, Huey, Noll, Partush（USENIX ATC 2017）
+- **[Engineering Record and Replay for Deployability（rr 論文，延伸版）](https://arxiv.org/abs/1705.05937)** — O'Callahan, Jones, Froyd, Huey, Noll, Partush（USENIX ATC 2017）
   - **核心貢獻**：記錄非確定性輸入而非全狀態，達到低開銷的確定性 record-replay。
   - **讀哪裡**：§2 設計概覽、§3 怎麼處理非確定性（syscall/signal/排程）。
   - **和本章的關聯**：本章機制解釋的權威來源；想真懂 rr 必讀。

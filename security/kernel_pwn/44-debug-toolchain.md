@@ -327,9 +327,9 @@ Linux kernel 原始碼樹的 `scripts/gdb/` 目錄提供一組 gdb python 輔助
 
 ### 部落格 / 技術文章
 
-- **[Brendan Gregg — ftrace 系列文章](https://www.brendangregg.com/blog/2019-09-02/learn-ebpf-tracing.html)**（含其對傳統 tracing 工具鏈的整理）
-  - **這篇說什麼**：Brendan Gregg 長年維護 Linux tracing/效能分析生態的系統性整理，雖然近年重心偏向 eBPF,但對 ftrace/kprobe 這類傳統機制的定位解說非常清楚。
-  - **讀哪裡**：文章前半段對 ftrace/kprobe 與新一代 eBPF-based tracing 的比較。
+- **[Choosing a Linux Tracer（2015）](https://www.brendangregg.com/blog/2015-07-08/choosing-a-linux-tracer.html)** — Brendan Gregg
+  - **這篇說什麼**：逐一比較 ftrace、perf_events、eBPF、SystemTap 等工具各自適合什麼。文章寫於 2015 年，eBPF 的部分已經過時，但對 ftrace/kprobe 這類傳統機制的定位解說仍然清楚。
+  - **讀哪裡**：各工具逐一說明那一段，先看 ftrace。
   - **為什麼值得讀**：作者是這個領域公認的權威，對「該用哪個 tracing 工具」這類決策給的建議經過大量實戰驗證。
 
 ### 原始碼 / 權威來源

@@ -463,7 +463,7 @@ Worker 透過 TCP socket 和 master 同步 corpus，master 負責去重和篩選
 
 ## 延伸閱讀
 
-1. **Fuzzilli: Fuzzing for JavaScript JIT Compiler Vulnerabilities** — Samuel Groß, Simon Koch, Lukas Bernhard, Thorsten Holz, Martin Johns（IEEE S&P 2023 / arXiv:2007.12899）— 讀 Section II（Background）、Section III（FuzzIL Design）、Section IV（Mutators）— 學習 FuzzIL 型別系統的完整設計決策，以及各 mutator 的 coverage 統計 — 本課 Ch 38 的直接理論基礎，論文 Fig. 2 和 Fig. 3 是 FuzzIL 架構的權威圖示
+1. **Fuzzilli: Fuzzing for JavaScript JIT Compiler Vulnerabilities** — Samuel Groß, Simon Koch, Lukas Bernhard, Thorsten Holz, Martin Johns（[NDSS 2023](https://www.ndss-symposium.org/ndss-paper/fuzzilli-fuzzing-for-javascript-jit-compiler-vulnerabilities/)）— 讀 Section II（Background）、Section III（FuzzIL Design）、Section IV（Mutators）— 學習 FuzzIL 型別系統的完整設計決策，以及各 mutator 的 coverage 統計 — 本課 Ch 38 的直接理論基礎，論文 Fig. 2 和 Fig. 3 是 FuzzIL 架構的權威圖示
 
 2. **Fuzzilli GitHub Repository** — googleprojectzero/fuzzilli（README + `Sources/Fuzzilli/` Swift 源碼）— 讀 `FuzzIL/` 目錄（Operation 型別定義）、`Mutators/` 目錄（mutator 實作）、`Targets/*/README.md`（各引擎 build 說明）— 學習真實實作和論文之間的差距，以及如何擴充新 Operation — 本課 Ch 38 動手練習的第一手資料
 

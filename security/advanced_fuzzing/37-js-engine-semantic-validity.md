@@ -311,7 +311,7 @@ brick_3: requires={x: Number, y: Number}, provides={}
 | 到達 JIT 的比例 | 極低（多死於 ReferenceError） | 中高（取決於 brick 設計） | 高（熱迴圈可刻意生成） |
 | Mutation 自由度 | 高（可任意重組規則） | 中（受 brick dependency 限制） | 高（IL 層 mutation 靈活） |
 | 需要 patched 引擎 | 否 | 否 | 通常是（coverage 需要） |
-| 代表工具/論文 | jsfunfuzz（早期）、Dharma | CodeAlchemist (NDSS 2019) | Fuzzilli (S&P 2023) |
+| 代表工具/論文 | jsfunfuzz（早期）、Dharma | CodeAlchemist (NDSS 2019) | Fuzzilli (NDSS 2023) |
 
 ---
 
@@ -425,7 +425,7 @@ try {
 
 ## 延伸閱讀
 
-1. **"Fuzzilli: Fuzzing for JavaScript JIT Compiler Vulnerabilities"** — Samuel Gross et al., IEEE S&P 2023 / arXiv:2110.06958
+1. **["Fuzzilli: Fuzzing for JavaScript JIT Compiler Vulnerabilities"](https://www.ndss-symposium.org/ndss-paper/fuzzilli-fuzzing-for-javascript-jit-compiler-vulnerabilities/)** — Samuel Groß et al., NDSS 2023
    - 讀哪段：Section 3（動機與語意有效性的定義）、Section 4（FuzzIL 設計）
    - 學什麼：為何在 IL 層操作能保證語意有效性；FuzzIL 的 Variable → typed output 設計如何避免 ReferenceError
    - 本課關聯：本章三條路的第三條，下一章（Ch 38）的主角；本章的 pipeline 圖對應論文 Figure 1
