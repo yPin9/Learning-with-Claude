@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>io_uring 互動教材 · 目錄</title>
+<meta name="description" content="io_uring 與 Linux async I/O 全解——互動動畫教材目錄。點任一章直接進去。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/README.md">文字版課程</a> · io_uring 與 Linux async I/O 全解</p>
+<h1>io_uring，一步一步看它動起來</h1>
+<p class="lead">這門課我們不背 API——我們把 io_uring 攤在桌上，一個請求一個請求地看它怎麼進 kernel、怎麼回來。打了 <b>✓</b> 的章節是做好的互動動畫；其餘先連到文字版，我會陸續補上。點任何一章，從那裡開始。</p>
+
+<section id="p0" data-title="Part 0 入門">
+<div class="ix-part"><h2>Part 0 · 入門與環境</h2><p class="pmeta">先把機器架好，再把「為什麼要有它」弄懂。</p>
+<div class="ix-grid">
+<a class="ix-card done" href="00-environment-setup.html"><span class="n">Ch 0</span><span class="t">環境搭建：編 liburing、第一個程式</span></a>
+<a class="ix-card done" href="01-why-io-uring.html"><span class="n">Ch 1</span><span class="t">為什麼需要 io_uring：readiness → completion</span></a>
+<a class="ix-card done" href="02-thirty-minute-tour.html"><span class="n">Ch 2</span><span class="t">三十分鐘全貌：SQ/CQ ring 的旅程</span></a>
+</div></div>
+</section>
+
+<section id="p1" data-title="Part 1 核心模型">
+<div class="ix-part"><h2>Part 1 · 核心模型</h2><p class="pmeta">三個 syscall、兩個環、一組 memory ordering 規則。</p>
+<div class="ix-grid">
+<a class="ix-card done" href="03-three-syscalls.html"><span class="n">Ch 3</span><span class="t">三個 syscall：setup / enter / register</span></a>
+<a class="ix-card done" href="04-shared-ring-memory.html"><span class="n">Ch 4</span><span class="t">共享記憶體環：佈局與 mmap</span></a>
+<a class="ix-card done" href="05-submit-complete-ordering.html"><span class="n">Ch 5</span><span class="t">提交與完成的 memory ordering</span></a>
+<a class="ix-card done" href="06-liburing-intro.html"><span class="n">Ch 6</span><span class="t">liburing 入門</span></a>
+<a class="ix-card done" href="07-sqe-anatomy.html"><span class="n">Ch 7</span><span class="t">SQE 詳解</span></a>
+<a class="ix-card done" href="08-cqe-anatomy.html"><span class="n">Ch 8</span><span class="t">CQE 詳解與 CQ overflow</span></a>
+<a class="ix-card done" href="09-submission-models.html"><span class="n">Ch 9</span><span class="t">提交模型：SQPOLL、batching</span></a>
+<a class="ix-card todo" href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/practice-a-raw-cat.md"><span class="n">練習 A</span><span class="t">手刻 raw io_uring cat</span></a>
+</div></div>
+</section>
+
+<section id="p2" data-title="Part 2 操作全集">
+<div class="ix-part"><h2>Part 2 · 操作全集</h2><p class="pmeta">檔案、網路、multishot、buffer ring、linked ops。</p>
+<div class="ix-grid">
+<a class="ix-card done" href="10-file-io.html"><span class="n">Ch 10</span><span class="t">檔案 I/O：read/write、O_DIRECT</span></a>
+<a class="ix-card done" href="11-metadata-ops.html"><span class="n">Ch 11</span><span class="t">metadata ops：fsync/statx/openat</span></a>
+<a class="ix-card done" href="12-network-io.html"><span class="n">Ch 12</span><span class="t">網路 I/O：accept/connect/send/recv</span></a>
+<a class="ix-card done" href="13-multishot.html"><span class="n">Ch 13</span><span class="t">multishot 與 sendmsg/recvmsg</span></a>
+<a class="ix-card done" href="14-provided-buffers.html"><span class="n">Ch 14</span><span class="t">Provided buffers 與 buffer ring</span></a>
+<a class="ix-card done" href="15-registered-files-buffers.html"><span class="n">Ch 15</span><span class="t">Registered files &amp; buffers</span></a>
+<a class="ix-card done" href="16-linked-operations.html"><span class="n">Ch 16</span><span class="t">Linked operations 與 drain</span></a>
+<a class="ix-card done" href="17-timeouts-cancel.html"><span class="n">Ch 17</span><span class="t">Timeouts 與 cancel</span></a>
+<a class="ix-card done" href="18-cross-mechanism.html"><span class="n">Ch 18</span><span class="t">跨機制整合：poll/eventfd/futex/msg_ring</span></a>
+<a class="ix-card todo" href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/practice-b-echo-server.md"><span class="n">練習 B</span><span class="t">multishot echo server</span></a>
+<a class="ix-card todo" href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/practice-c-buffer-ring.md"><span class="n">練習 C</span><span class="t">buffer ring + zero-copy</span></a>
+</div></div>
+</section>
+
+<section id="p3" data-title="Part 3 kernel 內部">
+<div class="ix-part"><h2>Part 3 · kernel 內部實作</h2><p class="pmeta">對照 Linux 6.18，一行行看請求在 kernel 裡怎麼走。</p>
+<div class="ix-grid">
+<a class="ix-card done" href="19-source-map.html"><span class="n">Ch 19</span><span class="t">原始碼地圖：io_uring/ 目錄</span></a>
+<a class="ix-card done" href="20-io-ring-ctx.html"><span class="n">Ch 20</span><span class="t">io_ring_ctx 全解剖</span></a>
+<a class="ix-card done" href="21-io-kiocb-lifecycle.html"><span class="n">Ch 21</span><span class="t">io_kiocb：request 生命週期</span></a>
+<a class="ix-card done" href="22-setup-internals.html"><span class="n">Ch 22</span><span class="t">io_uring_setup 內部</span></a>
+<a class="ix-card done" href="23-submission-path.html"><span class="n">Ch 23</span><span class="t">提交路徑：io_submit_sqes</span></a>
+<a class="ix-card done" href="24-issue-sqe.html"><span class="n">Ch 24</span><span class="t">io_issue_sqe 與 NONBLOCK</span></a>
+<a class="ix-card done" href="25-completion-path.html"><span class="n">Ch 25</span><span class="t">完成路徑：io_req_complete</span></a>
+<a class="ix-card done" href="26-io-wq.html"><span class="n">Ch 26</span><span class="t">async 的祕密：io-wq worker pool</span></a>
+<a class="ix-card done" href="27-task-work-defer.html"><span class="n">Ch 27</span><span class="t">task_work、DEFER_TASKRUN</span></a>
+<a class="ix-card done" href="28-poll-internals.html"><span class="n">Ch 28</span><span class="t">poll 機制內部</span></a>
+<a class="ix-card done" href="29-rsrc-internals.html"><span class="n">Ch 29</span><span class="t">資源管理內部：io_rsrc_node、RCU</span></a>
+<a class="ix-card done" href="30-cancel-teardown.html"><span class="n">Ch 30</span><span class="t">cancel 與 teardown</span></a>
+<a class="ix-card todo" href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/practice-d-custom-opcode.md"><span class="n">練習 D</span><span class="t">給 kernel 加一個自訂 opcode</span></a>
+</div></div>
+</section>
+
+<section id="p4" data-title="Part 4 安全面">
+<div class="ix-part"><h2>Part 4 · 安全面</h2><p class="pmeta">為什麼 io_uring 是漏洞溫床，以及 CVE 怎麼拆。</p>
+<div class="ix-grid">
+<a class="ix-card done" href="31-attack-surface.html"><span class="n">Ch 31</span><span class="t">攻擊面分析</span></a>
+<a class="ix-card done" href="32-uaf-patterns.html"><span class="n">Ch 32</span><span class="t">UAF 模式總論：引用計數陷阱</span></a>
+<a class="ix-card done" href="33-race-patterns.html"><span class="n">Ch 33</span><span class="t">競態類漏洞：io-wq / task_work race</span></a>
+<a class="ix-card done" href="34-cve-case-one.html"><span class="n">Ch 34</span><span class="t">CVE 一：type confusion → UAF</span></a>
+<a class="ix-card done" href="35-cve-case-two.html"><span class="n">Ch 35</span><span class="t">CVE 二：timeout/poll race UAF</span></a>
+<a class="ix-card done" href="36-cve-case-three.html"><span class="n">Ch 36</span><span class="t">CVE 三：buffer ring OOB</span></a>
+<a class="ix-card done" href="37-cve-case-four.html"><span class="n">Ch 37</span><span class="t">CVE 四：rsrc / msg_ring 類</span></a>
+<a class="ix-card done" href="38-exploit-primitives.html"><span class="n">Ch 38</span><span class="t">kernel 記憶體配置與加固</span></a>
+<a class="ix-card done" href="39-mitigations-detection.html"><span class="n">Ch 39</span><span class="t">緩解與偵測：io_uring_disabled、LSM</span></a>
+<a class="ix-card done" href="40-defender-view.html"><span class="n">Ch 40</span><span class="t">防禦者視角：審計與 fuzzing</span></a>
+<a class="ix-card todo" href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/practice-e-uaf-poc.md"><span class="n">練習 E</span><span class="t">最小 UAF PoC（受控環境）</span></a>
+</div></div>
+</section>
+
+<section id="p5" data-title="Part 5 進階整合">
+<div class="ix-part"><h2>Part 5 · 進階與整合</h2><p class="pmeta">效能、生態系、橫向對比、未來，以及總結專案。</p>
+<div class="ix-grid">
+<a class="ix-card done" href="41-performance-engineering.html"><span class="n">Ch 41</span><span class="t">效能工程：polling、NAPI busy poll</span></a>
+<a class="ix-card done" href="42-ecosystem.html"><span class="n">Ch 42</span><span class="t">生態系：tokio-uring、PostgreSQL/Ceph</span></a>
+<a class="ix-card done" href="43-comparison.html"><span class="n">Ch 43</span><span class="t">橫向對比：epoll / libaio / SPDK</span></a>
+<a class="ix-card done" href="44-future.html"><span class="n">Ch 44</span><span class="t">未來：zero-copy rx、ublk</span></a>
+<a class="ix-card todo" href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/final-project-cve-reproduction.md"><span class="n">Final</span><span class="t">io_uring CVE 重現 + 分析</span></a>
+</div></div>
+</section>
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+</body>
+</html>

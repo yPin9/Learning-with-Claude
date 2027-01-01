@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>multishot：一次提交、多次完成 — io_uring 全解 第 13 章</title>
+<meta name="description" content="用動畫對比 one-shot 與 multishot accept：為什麼 multishot 一個 SQE 提交後能持續吐 CQE，靠 IORING_CQE_F_MORE 判斷『還會再來』；再演 sendmsg/recvmsg 的 scatter-gather 比 send/recv 多了什麼。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 13 章</p>
+<h1>multishot：一次提交、多次完成</h1>
+<p class="lead">Ch 12 學的 accept，每接一條連線都得重新提交一個 SQE。這章給你一個更省的招：提交<strong>一次</strong>，之後連線一條條進來，kernel 就一個個 CQE 吐給你，你完全不用再碰 SQE。先問你一句——一個 SQE，最多能產生幾個 CQE？</p>
+
+<section id="oneshot" data-title="一次提交、多次完成">
+<h2>一個 SQE 服務無數連線</h2>
+<p>先把兩種 accept 擺在一起看。<strong>one-shot</strong>（Ch 12 那種）接一條就退場，想再接得自己重新武裝；<strong>multishot</strong> 提交一次就一直活著，連線來就吐 CQE。差別全濃縮在一個旗子：<code>IORING_CQE_F_MORE</code>——<span class="addr">它還在（=1）</span>代表「這個 SQE 還活著、之後還會給你 CQE」。兩個分頁對照看。</p>
+<div class="demo" id="demo-accept"></div>
+<p>一句話收束：<strong>multishot 把「重複武裝」的成本從每條連線攤平成一次。</strong>規則只有一條——每收一個 multishot CQE，看 <code>F_MORE</code>：還在就什麼都別做、繼續等；清掉了（=0）才重新 arm。最害人的 bug 就是忘了這一步：某次瞬時 <code>-EMFILE</code> 讓 accept 悄悄退場，你沒重新 arm，server 從此永遠停止接客。另外提醒：這三個 CQE 全是同一個 SQE 產生的，<code>user_data</code> 一模一樣，production 一律靠 <code>user_data</code> + <code>res</code> 認領，<strong>別靠順序</strong>。</p>
+</section>
+
+<section id="msg" data-title="scatter-gather 與 msghdr">
+<h2>sendmsg / recvmsg 比 send / recv 多了什麼</h2>
+<p><code>send</code>/<code>recv</code> 只能搬<strong>一塊連續</strong> buffer。真實的訊息常常 header 和 body 分在兩塊記憶體，用 <code>send</code> 就得先 <code>memcpy</code> 拼成一塊。<code>sendmsg</code>/<code>recvmsg</code> 用一個 <code>struct msghdr</code> 把多塊 buffer 包起來，省掉拼接。看它怎麼把兩塊 gather 成一條流、再 scatter 回兩塊。</p>
+<div class="demo" id="demo-msg"></div>
+<p>這就是 <code>readv</code>/<code>writev</code>（Ch 10）在 socket 上的版本。<code>msghdr</code> 除了 scatter-gather，還能帶 <code>msg_name</code>（UDP 目的位址）和 <code>msg_control</code>（用 <code>SCM_RIGHTS</code> 傳 fd、用 <code>SO_TIMESTAMPING</code> 收時間戳）——這三樣 <code>send</code>/<code>recv</code> 都給不了。代價是所有權規則更嚴：<code>msghdr</code> 本身、它指的 <code>iovec</code> 陣列、每個 <code>iov_base</code>、以及 <code>msg_control</code>，從提交到 CQE 回來之前<strong>全程歸 kernel</strong>，千萬別讓 <code>recvmsg</code> 的 <code>msghdr</code> 是提交後就離開 scope 的 stack 變數。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把 multishot recv 補完整</h2>
+<p>這兩段動畫演的是 multishot 的骨架與 <code>sendmsg</code> 的 scatter-gather。multishot accept 的完整實測輸出、<code>F_MORE</code> 清除的各種原因（CQ overflow、<code>MULTISHOT_MAX_RETRY=32</code> 的公平性護欄）、為什麼 <strong>multishot recv 必須搭 provided buffers</strong>（普通 buffer 會回 <code>-EINVAL</code>）、以及 <code>msg_control</code> 傳 fd 的完整寫法，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/13-multishot.md">第 13 章的文字版</a>。而「為什麼 multishot recv 綁 provided buffers」正是下一章的主角——<a href="14-provided-buffers.html">Ch 14 Provided buffers</a> 會把那一池輪流用的 buffer ring 從頭建起來，讀完你就能把 recv 也升級成最省 syscall 的 multishot + buffer ring。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="12-network-io.html">← 上一章<b>Ch 12 網路 I/O</b></a>
+<a class="next" href="14-provided-buffers.html">下一章 →<b>Ch 14 Provided buffers</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：one-shot vs multishot accept ============ */
+  const CQX = 356, CQW = 182, CQH = 36, CQY = [54, 98, 142, 186];
+  function acc(c) {
+    c = c || {};
+    const armed = c.armed || 'on';
+    const n = [
+      box('llab', 24, 30, 170, 20, '你的 accept 迴圈', { c: 'lab plain' }),
+      box('sqe', 24, 96, 150, 50, armed === 'off' ? 'accept 退場' : 'accept SQE',
+          { c: armed === 'off' ? 'dash' : 'ring' }),
+      box('sst', 24, 152, 170, 20,
+          armed === 'off' ? '需重新 prep + submit'
+          : armed === 're' ? '剛重新武裝一次' : '武裝著，等連線',
+          { c: 'lab plain' }),
+      box('clab', 356, 28, 182, 20, 'CQ：完成佇列', { c: 'lab plain' }),
+    ];
+    if (c.conn != null)
+      n.push(box('conn', 196, 100, 120, 42, '連線 #' + c.conn, { c: 'tok' }));
+    const cq = c.cqes || [];
+    cq.forEach((q, i) => {
+      const cls = q.err ? 'bad' : c.cqeHit === i ? 'hit' : q.more ? 'adr' : 'tok';
+      n.push(box('cqe' + i, CQX, CQY[i], CQW, CQH, q.t, { c: cls }));
+    });
+    const last = cq.length - 1;
+    if (c.arrow && last >= 0)
+      n.push(arr('pr', 316, 121, CQX - 6, CQY[last] + CQH / 2, { b: -18 }));
+    if (c.note)
+      n.push(box('note', 24, 220, 430, 26, c.note, { c: 'lab plain' + (c.noteBad ? ' bad' : '') }));
+    return n;
+  }
+  const CQ1 = { t: 'fd=7   F_MORE=1', more: 1 };
+  const CQ2 = { t: 'fd=9   F_MORE=1', more: 1 };
+  const CQ3 = { t: 'fd=11  F_MORE=1', more: 1 };
+  const O1 = { t: 'fd=7   F_MORE=0', more: 0 };
+  const O2 = { t: 'fd=9   F_MORE=0', more: 0 };
+  const ERR = { t: 'res<0  F_MORE=0', more: 0, err: true };
+
+  tabs($('#demo-accept'), [
+    ['one-shot：接一條就要重武裝', () => ({
+      h: 260,
+      code:
+        'io_uring_prep_accept(sqe, lfd, ...);\n' +
+        'io_uring_submit(&ring);              // 提交一個 SQE\n' +
+        'io_uring_wait_cqe(&ring, &cqe);      // 收到一條連線\n' +
+        '// cqe->flags & F_MORE == 0：accept 結束\n' +
+        'io_uring_prep_accept(sqe, lfd, ...); // 要再接,重新 prep\n' +
+        'io_uring_submit(&ring);              // 再提交一次',
+      steps: [
+        { line: 1, say: '先看 one-shot。你 prep 一個 accept、提交一次。這個 SQE 現在<strong>武裝著</strong>，等一條連線進來。',
+          nodes: acc({ armed: 'on' }) },
+        { line: 3, say: '第一條連線進來，accept 接到了，吐<strong>一個</strong> CQE：<code>fd=7</code>。注意旗子是 <code>F_MORE=0</code>。',
+          nodes: acc({ armed: 'on', conn: 1, cqes: [O1], cqeHit: 0, arrow: true }) },
+        { line: 4, say: '<code>F_MORE=0</code> 的意思是：這個 accept <strong>到此為止</strong>，SQE 退場了。你想接第二條？它已經不在了。',
+          nodes: acc({ armed: 'off', cqes: [O1] }) },
+        { line: 5, move: 1200, say: '所以得<strong>重新 prep + 重新 submit</strong>，再武裝一次，才接得到第二條 <code>fd=9</code>——一樣 <code>F_MORE=0</code>，一樣用完就退場。',
+          nodes: acc({ armed: 're', conn: 2, cqes: [O1, O2], cqeHit: 1, arrow: true }) },
+        { say: '看出代價了嗎：每一條連線 = 一次 prep + 一次 submit + 一次退場。高併發 server 每秒幾萬條連線，就是每秒幾萬次重新武裝。這些全是能省掉的開銷。',
+          nodes: acc({ armed: 'off', cqes: [O1, O2], note: '每條連線都要重新武裝 → 高併發下全是開銷' }) },
+      ],
+    })],
+    ['multishot：提交一次、持續吐', () => ({
+      h: 260,
+      code:
+        'io_uring_prep_multishot_accept(sqe, lfd, ...);\n' +
+        'sqe->user_data = 42;\n' +
+        'io_uring_submit(&ring);          // 只提交這一次\n' +
+        'for (;;) {\n' +
+        '    io_uring_wait_cqe(&ring, &cqe);   // 連線來就吐一個\n' +
+        '    // cqe->flags & F_MORE：還會不會再來\n' +
+        '}',
+      steps: [
+        { line: 1, say: '換 multishot。差別只有一個字：<code>prep_multishot_accept</code>。一樣提交一次，但這個 SQE 提交後<strong>一直武裝著</strong>（粗框代表它持續在線）。',
+          nodes: acc({ armed: 'on' }) },
+        { line: 5, say: '第一條連線進來，吐 CQE：<code>fd=7</code>。看旗子——<span class="addr">F_MORE=1</span>，意思是「這個 SQE 還活著，之後還會給你 CQE」。',
+          nodes: acc({ armed: 'on', conn: 1, cqes: [CQ1], cqeHit: 0, arrow: true }) },
+        { line: 5, say: '第二條——又一個 CQE，<code>fd=9</code>，一樣 <span class="addr">F_MORE=1</span>。你<strong>什麼都沒做</strong>：沒重新 prep、沒重新 submit，SQE 還在原地。',
+          nodes: acc({ armed: 'on', conn: 2, cqes: [CQ1, CQ2], cqeHit: 1, arrow: true }) },
+        { line: 5, say: '第三條，<code>fd=11</code>，還是 <span class="addr">F_MORE=1</span>。一個 SQE，服務無數連線——這就是 multishot 省 SQE 的實感。',
+          nodes: acc({ armed: 'on', conn: 3, cqes: [CQ1, CQ2, CQ3], cqeHit: 2, arrow: true, note: '三個 CQE 全部 user_data=42（同一個 SQE 產生）' }) },
+        { line: 6, say: '那什麼時候停？直到某次 accept 出錯（例如 fd 用盡 <code>-EMFILE</code>），kernel 給最後一個 CQE，這次 <span class="addr">F_MORE=0</span>——SQE 退場了。<strong>看到 F_MORE=0，才</strong>重新 arm；忘了檢查，server 就永久失聯。',
+          nodes: acc({ armed: 'off', cqes: [CQ1, CQ2, CQ3, ERR], cqeHit: 3 }) },
+      ],
+    })],
+  ]);
+
+  /* ============ 動畫二：sendmsg / recvmsg 的 scatter-gather ============ */
+  const clientBufs = hit => [
+    box('ct', 14, 44, 180, 18, 'send 端：兩塊 buffer', { c: 'lab plain' }),
+    box('hdr', 14, 70, 126, 42, 'HEADER:', { c: hit ? 'hit' : 'tok' }),
+    box('hl', 14, 114, 126, 16, 'header · 7B', { c: 'lab plain' }),
+    box('pay', 14, 150, 126, 42, 'payload-data', { c: hit ? 'hit' : 'tok' }),
+    box('pl', 14, 194, 126, 16, 'payload · 12B', { c: 'lab plain' }),
+  ];
+  const wireBlock = () => [
+    box('wire', 208, 106, 184, 46, 'HEADER:payload-data', { c: 'hit' }),
+    box('wl', 208, 156, 184, 16, 'wire：一條 19B 連續流', { c: 'lab plain' }),
+  ];
+  const serverBufs = fill => [
+    box('st', 368, 44, 172, 18, 'recv 端：兩塊 buffer', { c: 'lab plain' }),
+    box('sh', 414, 70, 126, 42, fill ? 'HEADER:' : 'h[7]', { c: fill ? 'hit' : 'slot' }),
+    box('shl', 414, 114, 126, 16, 'h · 前 7B', { c: 'lab plain' }),
+    box('sp', 414, 150, 126, 42, fill ? 'payload-data' : 'p[64]', { c: fill ? 'hit' : 'slot' }),
+    box('spl', 414, 194, 126, 16, 'p · 其餘', { c: 'lab plain' }),
+  ];
+  const gather = () => [
+    arr('g0', 140, 90, 206, 120, { b: 16 }),
+    arr('g1', 140, 172, 206, 140, { b: -16 }),
+  ];
+  const scatter = () => [
+    arr('s0', 392, 120, 412, 90, { b: 16 }),
+    arr('s1', 392, 140, 412, 172, { b: -16 }),
+  ];
+
+  anim($('#demo-msg'), {
+    h: 240,
+    code:
+      'struct iovec iov[2] = {\n' +
+      '  { "HEADER:",      7 },   // 第一塊\n' +
+      '  { "payload-data", 12 },  // 第二塊\n' +
+      '};\n' +
+      'struct msghdr msg = {0};\n' +
+      'msg.msg_iov    = iov;      // 指向 iovec 陣列\n' +
+      'msg.msg_iovlen = 2;        // 兩塊\n' +
+      'io_uring_prep_sendmsg(sqe, fd, &msg, 0);',
+    steps: [
+      { say: '先講 <code>send</code> 的限制：它只能送<strong>一塊連續</strong>記憶體。可是你的 header 和 payload 分在<strong>兩塊</strong> buffer——用 send 就得先 <code>memcpy</code> 拼成一塊，才送得出去。',
+        nodes: clientBufs(false) },
+      { line: 6, say: '<code>sendmsg</code> 省掉這道拼接。你填一個 <code>msghdr</code>，它的 <code>msg_iov</code> 指向一個 <strong>iovec 陣列</strong>，每個 iovec 就是一塊 buffer：第一塊 <code>HEADER:</code>（7B）、第二塊 <code>payload-data</code>（12B）。',
+        nodes: clientBufs(true) },
+      { line: 8, move: 1200, say: '提交 <code>sendmsg</code>。kernel 照 iovec 順序，把兩塊<strong>一次 gather</strong> 送上線——合成一條 <code>7 + 12 = 19</code> byte 的連續流，<code>res=19</code>。',
+        nodes: [...clientBufs(false), ...wireBlock(), ...gather()] },
+      { say: '接收端對稱：<code>recvmsg</code> 也給一個 iovec，<code>h[7]</code> 和 <code>p[64]</code> 兩塊空 buffer，等著接。',
+        nodes: [...clientBufs(false), ...wireBlock(), ...serverBufs(false)] },
+      { move: 1200, say: 'kernel 把那 19 bytes <strong>scatter</strong> 回兩塊：前 7 bytes 進 <code>h</code>、其餘 12 bytes 進 <code>p</code>。header 和 body 從頭到尾<strong>不必在同一塊記憶體</strong>，也不用先拼再拆。',
+        nodes: [...clientBufs(false), ...wireBlock(), ...serverBufs(true), ...scatter()] },
+      { say: '這是 <code>sendmsg</code>/<code>recvmsg</code> 多的第一樣能力：<strong>scatter-gather</strong>。還有兩樣——<code>msg_name</code> 帶 UDP 目的位址、<code>msg_control</code> 傳 fd（<code>SCM_RIGHTS</code>）或收時間戳。代價：整組 <code>msghdr</code> 記憶體提交後全程歸 kernel，不能是離開 scope 的 stack 變數。',
+        nodes: [...clientBufs(false), ...wireBlock(), ...serverBufs(true),
+                box('ctrl', 70, 210, 420, 26, 'msg_name（位址）· msg_control（傳 fd / timestamp）', { c: 'lab plain' })] },
+    ],
+  });
+})();
+</script>
+</body>
+</html>

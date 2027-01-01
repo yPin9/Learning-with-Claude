@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>io_uring_setup 內部：ctx 怎麼生出來 — io_uring 全解 第 22 章</title>
+<meta name="description" content="用動畫走一遍 io_uring_setup → io_uring_create 的建構序列：配 ctx、算 ring 大小、分配共享記憶體、回填 offset、綁 anon inode、最後才裝 fd；再拆 entries 取整與每個欄位 byte offset 怎麼填進 params。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 22 章</p>
+<h1>io_uring_setup 內部：ctx 怎麼生出來</h1>
+<p class="lead">Ch 2 你在 user 端呼叫過 <code>io_uring_setup(8, &amp;p)</code>，拿到一個 fd 就開始用。這章翻到 kernel 這一面：那一個 syscall 底下，kernel 要把一整套東西生出來、全部就緒，才肯把 fd 交到你手上。先問你一句——你覺得 fd 是第一個建好的，還是最後一個？</p>
+
+<section id="build" data-title="建構序列">
+<h2>一條建構流，fd 擺在最後</h2>
+<p><code>io_uring_create</code> 看起來只是「建個 ring」，其實它一次做完四件彼此牽連的事：配一個 <code>io_ring_ctx</code>、分配一塊和你共享的記憶體、把每個欄位的 offset 回填進 <code>params</code>、再綁一個 fd。按「下一步」，看這些東西一塊一塊長出來，特別盯著 fd 是什麼時候才出現的。</p>
+<div class="demo" id="demo-build"></div>
+<p>記住這個順序的用意：<strong>fd 是最後才裝的</strong>。fd 一旦露出去，另一個 thread 就可能馬上 <code>close</code> 它、觸發拆除流程；等 ctx 全部就緒才讓 fd 曝光，就沒有「你拿到 fd，裡面卻還沒建好」的空窗。還有一個對照——<code>copy_to_user</code> 把 offset 交回給你，是在 fd <strong>之前</strong>，因為那些 offset 你要先備好，等拿到 fd 之後才用得上。</p>
+</section>
+
+<section id="numbers" data-title="取整與 offset">
+<h2>你傳的數字會變，欄位位置 kernel 幫你算</h2>
+<p>這一段把上面「<code>fill_params</code>」那一格拆開看。它做兩件事：把你傳的 <code>entries</code> 正規化，以及把每個欄位的 byte offset 算好填進 <code>params</code>。兩個分頁分別演。</p>
+<div class="demo" id="demo-numbers"></div>
+<p>兩個結論。其一，<strong>你傳進去的 <code>entries</code> 幾乎不等於你拿到的深度</strong>——會被 <code>roundup_pow_of_two</code> 頂到 2 的次方，CQ 預設又是 SQ 的兩倍，所以一定要讀回填後的 <code>p.sq_entries</code> / <code>p.cq_entries</code>，別用你傳進去的值。其二，<strong>offset 由 kernel 用 <code>offsetof</code> 算、不由你硬編</strong>：你寫 <code>sq_ring_ptr + p.sq_off.tail</code>，kernel 哪天改了 <code>io_rings</code> 佈局，<code>offsetof</code> 自動算出新值回填，你的 code 一行都不用動。這就是 Ch 4 那句「用基底加 offset 定位」的 kernel 根源。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把每一步對回 6.18 原始碼</h2>
+<p>這兩段動畫是骨架。完整的 <code>io_uring_allowed</code> 三層權限閘、<code>sanitise_params</code> 的 flag 互斥規則、<code>io_allocate_scq_urings</code> 怎麼靠 <code>rings_size()</code> 算出那塊記憶體的佈局（<code>io_rings</code> + CQE 陣列 +（選配）<code>sq_array</code>）、那一堆 <code>check_shl_overflow</code> 溢位檢查為什麼是 Part 4 的攻擊面起點、以及 <code>IORING_SETUP_NO_MMAP</code> / <code>R_DISABLED</code> 等 flag 怎麼改變整條流程，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/22-setup-internals.md">第 22 章的文字版</a>。接著 <a href="23-submission-path.html">Ch 23</a> 跟著一個 <code>io_uring_enter</code>，看 kernel 怎麼從 SQ 把 SQE 一個個取出、解析成 <code>io_kiocb</code>、再依 opcode 派去執行——而你現在已經知道那個 fd 背後的 <code>private_data</code> 就是這章生出來的 ctx。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="21-io-kiocb-lifecycle.html">← 上一章<b>Ch 21 io_kiocb 生命週期</b></a>
+<a class="next" href="23-submission-path.html">下一章 →<b>Ch 23 提交路徑</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：io_uring_create 的建構序列 ============ */
+  function stage(c) {
+    c = c || {};
+    const n = [box('klab', 36, 14, 180, 18, 'kernel 建構區', { c: 'lab plain' })];
+    if (c.gate) n.push(box('gate', 196, 28, 240, 40, 'allowed + sanitise', { c: c.gate }));
+    if (c.ctx) {
+      n.push(box('ctx', 36, 92, 150, 54, 'io_ring_ctx', { c: c.ctx }));
+      n.push(box('ctxc', 36, 148, 150, 18, '鎖 / list / 旗標', { c: 'lab plain' }));
+    }
+    if (c.rings) {
+      n.push(box('ringsc', 205, 60, 165, 18, 'SQ/CQ meta + CQE', { c: 'lab plain' }));
+      n.push(box('rings', 205, 78, 165, 40, 'rings 區', { c: c.rings }));
+    }
+    if (c.sqes) n.push(box('sqes', 205, 124, 165, 38, 'sqes[] 本體', { c: c.sqes }));
+    if (c.fd) {
+      n.push(box('fd', 396, 92, 144, 54, 'anon fd', { c: c.fd }));
+      n.push(box('fdc', 396, 148, 144, 18, 'file → ctx', { c: 'lab plain' }));
+    }
+    n.push(box('user', 384, 206, 156, 58, '你的行程', { c: c.userCls || 'slot' }));
+    n.push(box('ufd', 384, 266, 156, 20, c.ufd || 'fd = ?', { c: 'lab plain' + (c.ufdAdr ? ' adr' : '') }));
+    if (c.prm) {
+      n.push(box('prm', 36, 214, 160, 54, 'params (p)', { c: c.prm }));
+      n.push(box('prmc', 36, 270, 160, 18, c.prmc || '', { c: 'lab plain' + (c.prmAdr ? ' adr' : '') }));
+    }
+    if (c.copy) n.push(arr('copy', 116, 186, 116, 212, { b: 0 }));
+    if (c.fdArr) n.push(arr('fdArr', 462, 148, 462, 204, { b: 0 }));
+    return n;
+  }
+  anim($('#demo-build'), {
+    h: 300,
+    code:
+      'io_uring_create(entries, p) {\n' +
+      '  io_uring_allowed();            // 權限閘\n' +
+      '  io_uring_sanitise_params(p);   // flag 組合?\n' +
+      '  io_uring_fill_params(e, p);    // 算大小、回填 offset\n' +
+      '  ctx = io_ring_ctx_alloc(p);    // 配 ctx\n' +
+      '  io_allocate_scq_urings(ctx);   // rings + sqes\n' +
+      '  copy_to_user(params, p);       // 把 offset 交回\n' +
+      '  file = io_uring_get_file(ctx); // anon inode, 綁 ctx\n' +
+      '  io_uring_install_fd(file);     // 最後才裝 fd\n' +
+      '}',
+    steps: [
+      { line: 1, say: '你呼叫一次 <code>io_uring_setup</code>，kernel 轉進 <code>io_uring_create</code>。它要把左邊這一串東西全部生出來、確認就緒，才會把 fd 交到右下角的你手上。先看你手上的 <code>fd</code> 現在是空的。',
+        nodes: stage({ ufd: 'fd = ?' }) },
+      { line: 2, say: '第一關是權限加參數檢查。<code>io_uring_allowed</code> 看 sysctl 讓不讓你用，<code>sanitise_params</code> 擋掉不合法的 flag 組合——像 DEFER_TASKRUN 沒配 SINGLE_ISSUER。過不了，這裡直接回錯，後面一塊都不會建。',
+        nodes: stage({ gate: 'hit' }) },
+      { line: 4, say: '過關了。<code>fill_params</code> 把你傳的 <code>entries</code> 正規化成 2 的次方，順便把每個欄位的 <span class="addr">offset</span> 都算好填進 <code>params</code>。細節等第二段動畫再拆，先記得：這一步的產出是「大小」和「offset」。',
+        nodes: stage({ prm: 'hit', prmc: '大小 · offset 算好', prmAdr: true }) },
+      { line: 5, say: '有了大小，才配 <code>io_ring_ctx</code>——這個 ring 的大腦。鎖、各種 list、alloc_cache，還有從 flag 一次推導出來的那些 1-bit 旗標（<code>task_complete</code> / <code>lockless_cq</code>⋯），全在這裡初始化。',
+        nodes: stage({ ctx: 'hit', prm: 'tok', prmc: '大小 · offset 算好', prmAdr: true }) },
+      { line: 6, say: '接著 <code>io_allocate_scq_urings</code> 用剛算的大小配兩塊共享記憶體：一塊放 SQ/CQ 的 meta 和 CQE 陣列，另一塊放 SQE 本體。這兩塊，正是你 Ch 2 要 mmap 的東西。',
+        nodes: stage({ ctx: 'tok', rings: 'hit', sqes: 'hit', prm: 'tok', prmc: '大小 · offset 算好', prmAdr: true }) },
+      { line: 7, say: '記憶體備好，kernel 把回填好的 <code>params</code>（含那些 <span class="addr">offset</span>）<code>copy_to_user</code> 還給你。注意這個時間點——offset 已經在你手上了，<strong>可是 fd 還沒給</strong>。',
+        nodes: stage({ ctx: 'tok', rings: 'tok', sqes: 'tok', prm: 'good', prmc: 'offset 已交回', prmAdr: true, copy: true }) },
+      { line: 8, say: '現在才建 fd：一個 anon inode，<code>file->private_data</code> 指向剛配好的 <code>ctx</code>（所以 ctx 這裡標成藍的——它被指向了）。這條綁定讓你之後每次 <code>io_uring_enter(fd)</code> 都能從 fd 找回 ctx。',
+        nodes: stage({ ctx: 'adr', rings: 'tok', sqes: 'tok', prm: 'good', prmc: 'offset 已交回', prmAdr: true, fd: 'hit' }) },
+      { line: 9, say: '最後一步，才把 fd 裝進你的行程、回傳。為什麼擺最後？fd 一露出去，別的 thread 就可能馬上 <code>close</code> 它、觸發拆除。等 ctx 全就緒才曝光 fd，就沒有「拿到半成品」的空窗。這下你手上的 <code>fd = 3</code> 背後，是一整套建好的 ctx。',
+        nodes: stage({ ctx: 'tok', rings: 'tok', sqes: 'tok', prm: 'good', prmc: 'offset 已交回', prmAdr: true, fd: 'good', fdArr: true, userCls: 'good', ufd: 'fd = 3', ufdAdr: true }) },
+    ],
+  });
+
+  /* ============ 動畫二：entries 取整 + offset 回填 ============ */
+  const SQX = i => 60 + i * 46, CQX = i => 44 + i * 31;
+
+  tabs($('#demo-numbers'), [
+    ['entries 怎麼取整', () => {
+      const top = (sqnCls, sqnOn) => [
+        box('in', 70, 24, 170, 40, 'entries = 5', { c: 'adr' }),
+        box('rul', 240, 4, 170, 18, 'roundup_pow_of_two', { c: 'lab plain' }),
+        arr('ar', 242, 44, 308, 44, { b: 0 }),
+        box('sqn', 310, 24, 180, 40, 'sq_entries = 8', { c: sqnCls }),
+      ];
+      const sqRow = extra => {
+        const n = [box('sql', 4, 96, 50, 40, 'SQ', { c: 'lab plain' })];
+        for (let i = 0; i < 8; i++) {
+          const cls = extra ? (i < 5 ? 'tok' : 'hit') : 'slot';
+          n.push(box('sq' + i, SQX(i), 96, 40, 40, '', { c: cls }));
+        }
+        return n;
+      };
+      const cqRow = hit => {
+        const n = [box('cql', 4, 176, 36, 34, 'CQ', { c: 'lab plain' })];
+        for (let i = 0; i < 16; i++) n.push(box('cq' + i, CQX(i), 176, 28, 34, '', { c: hit ? 'hit' : 'tok' }));
+        return n;
+      };
+      const excap = box('ex', 290, 140, 132, 18, '↑ 多給的 3 格', { c: 'lab plain' });
+      const cqcap = box('cqc', 44, 214, 320, 18, 'CQ 預設 = 2 × SQ = 16 格', { c: 'lab plain adr' });
+      return {
+        h: 240,
+        code:
+          'int io_uring_fill_params(unsigned entries, params *p) {\n' +
+          '  if (!entries) return -EINVAL;\n' +
+          '  p->sq_entries = roundup_pow_of_two(entries);\n' +
+          '  if (p->flags & IORING_SETUP_CQSIZE)\n' +
+          '    ;             // user 自訂 cq_entries\n' +
+          '  else\n' +
+          '    p->cq_entries = 2 * p->sq_entries;\n' +
+          '}',
+        steps: [
+          { line: 2, say: '你傳 <code>entries = 5</code> 進去。先別以為 SQ 就是 5 格——這個數字馬上要被動手腳。',
+            nodes: [box('in', 190, 24, 180, 40, 'entries = 5', { c: 'hit' })] },
+          { line: 3, say: '<code>roundup_pow_of_two</code> 把 5 頂到上面最近的 2 的次方——<span class="addr">8</span>。環的大小一定是 2 的次方，因為折槽用 <code>&amp; mask</code>（Ch 2）只有 2 的次方才成立。',
+            nodes: [...top('hit'), ...sqRow(false)] },
+          { say: '攤開這 8 格看清楚：你要 5，實際拿到 <span class="addr">8</span>。黃色這 3 格是進位送你的。<strong>所以一定要讀回填後的 <code>p.sq_entries</code></strong>，別用你傳進去的 5。',
+            nodes: [...top('adr'), ...sqRow(true), excap] },
+          { line: 7, say: 'CQ 不跟 SQ 一樣大。沒設 <code>CQSIZE</code> 時，kernel 預設給 SQ 的<strong>兩倍</strong>——<span class="addr">16</span> 格。為什麼？SQE 一提交完就釋放，in-flight 的請求可以比 SQ 深度還多，CQ 多留空間當緩衝。',
+            nodes: [...top('adr'), ...sqRow(true), excap, ...cqRow(true), cqcap] },
+          { say: '收束成一條：你傳 <code>entries = 5</code>，最後 SQ = 8、CQ = 16。<strong>三個數字沒有一個是你給的那個。</strong>把回傳值當真，不要自己猜。',
+            nodes: [...top('adr'), ...sqRow(true), excap, ...cqRow(false), cqcap] },
+        ],
+      };
+    }],
+    ['offset 怎麼回填', () => {
+      const ROWS = [
+        ['0', 'sq.head', 'head'],
+        ['4', 'sq.tail', 'tail'],
+        ['⋮', '…（略）', null],
+        ['64', 'cqes[ ]', 'cqes'],
+      ];
+      const RY = i => 52 + i * 36;
+      const left = hot => {
+        const n = [box('st', 20, 20, 210, 24, 'struct io_rings 的真實佈局', { c: 'lab plain' })];
+        ROWS.forEach((r, i) => {
+          const isHot = hot && r[2] === hot;
+          n.push(box('off' + i, 20, RY(i), 52, 34, r[0], { c: r[0] === '⋮' ? 'lab plain' : 'adr' }));
+          n.push(box('fld' + i, 76, RY(i), 154, 34, r[1], { c: r[1].indexOf('略') >= 0 ? 'dash' : (isHot ? 'hit' : 'tok') }));
+        });
+        return n;
+      };
+      const right = c => {
+        const n = [
+          box('pt', 330, 20, 210, 24, 'params（回給 user）', { c: 'lab plain' }),
+          box('f1l', 330, RY(1), 128, 34, 'sq_off.tail', { c: c.v1 ? 'tok' : 'slot' }),
+          box('f1v', 462, RY(1), 68, 34, c.v1 || '', { c: c.v1 ? 'adr' : 'slot' }),
+          box('f2l', 330, RY(3), 128, 34, 'cq_off.cqes', { c: c.v2 ? 'tok' : 'slot' }),
+          box('f2v', 462, RY(3), 68, 34, c.v2 || '', { c: c.v2 ? 'adr' : 'slot' }),
+        ];
+        return n;
+      };
+      return {
+        h: 252,
+        code:
+          '// kernel: io_uring_fill_params\n' +
+          'p->sq_off.tail = offsetof(io_rings, sq.tail);\n' +
+          'p->cq_off.cqes = offsetof(io_rings, cqes);\n' +
+          'copy_to_user(params, p);\n' +
+          '\n' +
+          '// user: 用基底 + offset, 不硬編\n' +
+          'tail = sq_ring_ptr + p->sq_off.tail;',
+        steps: [
+          { line: 1, say: 'kernel 手上有 <code>struct io_rings</code> 這塊的真實佈局。每個欄位住在第幾個 byte 是編譯期就定死的——<code>sq.tail</code> 在第 <span class="addr">4</span> 個 byte、<code>cqes</code> 在第 <span class="addr">64</span>。右邊 <code>params</code> 的格子現在還是空的。',
+            nodes: [...left(null), ...right({})] },
+          { line: 2, say: '<code>offsetof(io_rings, sq.tail)</code> 算出 <code>sq.tail</code> 的 byte offset 是 <span class="addr">4</span>，填進要回給你的 <code>params.sq_off.tail</code>。kernel 沒告訴你「位址」，只告訴你「位移」。',
+            nodes: [...left('tail'), ...right({ v1: '= 4' }), arr('a1', 232, RY(1) + 17, 324, RY(1) + 17, { b: 0 })] },
+          { line: 3, say: '同樣，<code>cqes</code> 的 offset <span class="addr">64</span> 填進 <code>cq_off.cqes</code>。每一個欄位都這樣跑一遍 <code>offsetof</code>、填一格——sq_off 和 cq_off 整組就是這樣來的。',
+            nodes: [...left('cqes'), ...right({ v1: '= 4', v2: '= 64' }),
+                    arr('a1', 232, RY(1) + 17, 324, RY(1) + 17, { b: 0 }),
+                    arr('a2', 232, RY(3) + 17, 324, RY(3) + 17, { b: 0 })] },
+          { line: 7, say: '回到 user，你不是硬編 <code>4</code>，而是寫 <code>sq_ring_ptr + p.sq_off.tail</code>。kernel 哪天改了 <code>io_rings</code> 佈局，<code>offsetof</code> 自動算出新數字回填，你這行一個字都不用改——這就是 io_uring ABI 往前相容的做法。硬編那個 4，才是真正會爆的寫法。',
+            nodes: [...left('tail'), ...right({ v1: '= 4', v2: '= 64' }),
+                    arr('a1', 232, RY(1) + 17, 324, RY(1) + 17, { b: 0 }),
+                    arr('a2', 232, RY(3) + 17, 324, RY(3) + 17, { b: 0 }),
+                    box('ub', 20, 210, 360, 32, 'user: sq_ring_ptr + p.sq_off.tail', { c: 'good' })] },
+        ],
+      };
+    }],
+  ]);
+})();
+</script>
+</body>
+</html>

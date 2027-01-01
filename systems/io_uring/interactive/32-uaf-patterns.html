@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UAF 模式總論：引用計數陷阱 — io_uring 全解 第 32 章</title>
+<meta name="description" content="用動畫演 io_uring UAF 的通用形狀：兩條路徑持有同一個 req,一邊 put 到 0 釋放、一邊還在用——少 put 是洩漏、多 put 是 UAF;再看被釋放的 io_kiocb 被 slab 重用後,舊指標讀到別人的欄位,UAF 怎麼變成型別混淆。防禦視角,不給可操作的 exploit。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 32 章</p>
+<h1>UAF 模式總論：引用計數陷阱</h1>
+<p class="lead">UAF 的 CVE 一個一個看，你會覺得每個都不一樣。但退一步看,它們是同一個形狀:一個物件被放掉了,還有另一條路握著它、拿去用。io_uring 把這件事放大成系統性問題,因為它有一大堆互相引用的請求物件,所有權在好幾條 context 之間反覆轉手。這一章我們不拆個案,先把「形狀」看清楚——你會發現,案發現場幾乎永遠是<strong>某條路徑上的引用計數算錯了</strong>。看懂這個形狀,後面 Ch 34–37 的個案才讀得進去。</p>
+
+<section id="shape" data-title="引用計數陷阱的通用形狀">
+<h2>兩條路徑、一個 req：多一次 put 和少一次 put</h2>
+<p>先把場景擺好。一個 <code>io_kiocb</code> 被兩方持有——比如一條完成路徑、一條 cancel 路徑——所以它一開始就 <code>io_req_set_refcount</code> 把 <code>refs</code> 設成 2,一人一份。正常情況下,兩邊各自用完各 put 一次,refs 歸零剛好釋放。問題都出在這個收支<strong>不平衡</strong>的時候。三個分頁對照看:先看對的,再看多 put、少 put 各自會怎樣。</p>
+<div class="demo" id="demo-shape"></div>
+<p>把三個分頁疊在一起看,你會抓到一件 Ch 21 就埋下的事:<strong>UAF 和洩漏是同一個失衡的兩面。</strong>少一次 put,物件永遠到不了 0——洩漏;多一次 put(或根本忘了開 refcount),物件提早歸零被釋放,而還有人握著它——UAF。審計時看到一條路徑的 get/put 收支對不上,先別急著分類是哪一種,<strong>「不平衡」本身就是 bug</strong>,方向只決定它今天長成洩漏還是 UAF。而 io_uring 裡這種不平衡,十之八九躲在 error path:<code>goto fail</code> 之後那幾行,才是該逐行數 refs 的地方。</p>
+</section>
+
+<section id="confusion" data-title="釋放後被重用 → 型別混淆">
+<h2>位址還在，內容已經是別人的</h2>
+<p>上一段停在「物件被提早釋放、還有人握著舊指標」。那拿舊指標去用,到底會讀到什麼?這就是 UAF 之所以<strong>危險</strong>的那一半。被釋放的 <code>io_kiocb</code> 回到 slab,那塊記憶體位址仍然合法,但很快會被別的請求、或攻擊者噴上來的物件佔回去。舊指標再解參考,讀的是同一個 offset,拿到的卻是「別人的欄位」。按「下一步」,看這塊記憶體怎麼從 io_kiocb 變成別人的東西。</p>
+<div class="demo" id="demo-confuse"></div>
+<p>這就是 UAF 轉成的<strong>型別混淆</strong>:kernel 照 <code>io_kiocb</code> 的版面去讀一塊已經是別人內容的記憶體。防禦視角要帶走的一句話是——<strong>指標在物件釋放後還被解參考,位址合法不代表內容還是你的</strong>。這正是 Ch 21 說的那半個 <code>SLAB_TYPESAFE_BY_RCU</code> 保證:slab 保證那塊記憶體「型別名義上還是 io_kiocb」,但完全不保證「還是剛剛那個請求」。至於攻擊者怎麼穩定地把物件噴到那個位址、怎麼一路推到提權,那是拍 2、拍 3 的事,本章刻意不展開——我們的任務是辨識拍 1,讓錯誤的 free 不要發生。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把這個形狀對到原始碼與個案</h2>
+<p>這兩段動畫只演了引用計數陷阱的骨架。完整的四個通用模式(req refcount、async 生命週期、rsrc node、共享 buffer)、6.18 <code>refs.h</code> / <code>rsrc.c</code> 的逐行對照、<code>io_rsrc_node</code> 為什麼在 6.18 是 lock 保護的普通 <code>int</code> 而非舊版 RCU、以及一份「拿到一段 io_uring 程式碼就能跑」的四問審計清單,都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/32-uaf-patterns.md">第 32 章的文字版</a>。我們把 UAF 拆成了「誰在什麼時候釋放」的問題,核心都落在引用計數算錯。但那個錯誤的 free 為什麼會<strong>剛好</strong>在另一方還握著指標時發生?往往是一個競態。接著 <a href="33-race-patterns.html">Ch 33</a> 轉到硬幣的另一面:io_uring 的並發來源怎麼製造 race window,防禦者怎麼在 code review 裡認出這些窗。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="31-attack-surface.html">← 上一章<b>Ch 31 攻擊面分析</b></a>
+<a class="next" href="33-race-patterns.html">下一章 →<b>Ch 33 競態類漏洞</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：引用計數陷阱的通用形狀 ============ */
+  function ref(c) {
+    c = c || {};
+    const n = [
+      box('pa', 24, 64, 150, 48, '路徑 A（完成）', { c: c.aCls || 'slot' }),
+      box('pb', 386, 64, 150, 48, c.bLabel || '路徑 B（cancel）', { c: c.bCls || 'slot' }),
+      box('req', 210, 70, 140, 56, c.reqText || 'io_kiocb', { c: c.reqCls || 'tok' }),
+      box('reflab', 232, 134, 96, 18, 'refcount', { c: 'lab plain' }),
+      box('refs', 232, 154, 96, 40, c.refs || 'refs = 2', { c: c.refsCls || 'tok' }),
+    ];
+    if (c.aArr) n.push(arr('aa', 174, 92, 208, 96, { b: 0, c: c.aArrCls || '' }));
+    if (c.bArr) n.push(arr('ba', 386, 92, 352, 96, { b: 0, c: c.bArrCls || '' }));
+    if (c.note) n.push(box('note', 44, 214, 472, 24, c.note, { c: 'lab plain ' + (c.noteCls || '') }));
+    return n;
+  }
+
+  tabs($('#demo-shape'), [
+    ['正確（收支平衡）', () => ({
+      h: 252,
+      code:
+        'io_req_set_refcount(req);        // refs = 2:A、B 各持一份\n' +
+        '/* 路徑 A（完成）*/\n' +
+        'req_ref_put_and_test(req);       // 2 → 1,還有 B,不釋放\n' +
+        '/* 路徑 B（cancel fire）*/\n' +
+        'req_ref_put_and_test(req);       // 1 → 0,最後一個才釋放',
+      steps: [
+        { line: 1, say: '這個 req 會被<strong>兩方</strong>持有——A 的完成路徑、B 的 cancel 路徑。所以一開始就把 <code>refs</code> 設成 2,一人一份。這一步是全章的起點。',
+          nodes: ref({ refs: 'refs = 2', aArr: true, bArr: true }) },
+        { line: 3, say: '路徑 A 用完了,put 一次。<code>refs</code> 從 2 掉到 1——但 B 還握著,所以 req <strong>不釋放</strong>。這一步對了。',
+          nodes: ref({ refs: 'refs 2 → 1', refsCls: 'hit', aCls: 'hit', aArr: false, bArr: true }) },
+        { line: 5, say: '路徑 B 也用完,put 第二次。<code>refs</code> 歸零——它確實是最後一個持有者,現在釋放<strong>剛剛好</strong>。沒人會再碰它。收支平衡,這就是正確的樣子。',
+          nodes: ref({ refs: 'refs 1 → 0', refsCls: 'good', reqText: '已釋放 ✓', reqCls: 'dash', bCls: 'hit',
+            note: '兩方各 put 一次,refs 歸零才釋放 → 安全' }) },
+      ],
+    })],
+    ['多 put → UAF', () => ({
+      h: 252,
+      code:
+        'io_req_set_refcount(req);        // refs = 2\n' +
+        '/* 路徑 A（完成）*/\n' +
+        'req_ref_put_and_test(req);       // 2 → 1\n' +
+        'if (err)                         // error path 又 put 一次!\n' +
+        '    req_ref_put_and_test(req);   // 1 → 0,提早釋放\n' +
+        '/* 路徑 B 稍後醒來,還握著指標 */\n' +
+        'use(req);                        // 解參考已釋放的 req → UAF',
+      steps: [
+        { line: 1, say: '一樣的起點:兩方持有,<code>refs = 2</code>。',
+          nodes: ref({ refs: 'refs = 2', aArr: true, bArr: true }) },
+        { line: 3, say: '路徑 A 正常 put 一次,<code>refs</code> 2 → 1。到這裡都還好。',
+          nodes: ref({ refs: 'refs 2 → 1', refsCls: 'hit', aCls: 'hit', bArr: true }) },
+        { line: 5, say: '問題來了:A 的 <strong>error path 又 put 了一次</strong>。<code>refs</code> 直接掉到 0,req 被釋放——可是路徑 B 根本還沒用!',
+          nodes: ref({ refs: 'refs 1 → 0', refsCls: 'bad', reqText: '被提早釋放', reqCls: 'bad', bArr: true,
+            note: 'error path 多 put 一次 → refs 提早歸零,B 卻還握著它' }) },
+        { line: 7, say: '路徑 B 稍後醒來,還握著那個指標,拿去 <code>use</code>——它碰的是<strong>已經釋放</strong>的記憶體。這就是 UAF。多 put 一次,等於提早釋放。',
+          nodes: ref({ refs: 'refs = 0', refsCls: 'bad', reqText: 'UAF', reqCls: 'bad', bCls: 'hit', bArr: true, bArrCls: 'bad',
+            note: 'B 解參考已釋放的 req → use-after-free' }) },
+      ],
+    })],
+    ['少 put → 洩漏', () => ({
+      h: 252,
+      code:
+        'io_req_set_refcount(req);        // refs = 2\n' +
+        '/* 路徑 A（完成）*/\n' +
+        'req_ref_put_and_test(req);       // 2 → 1\n' +
+        '/* 路徑 B：error path 提早 return */\n' +
+        'if (err) return;                 // 跳過了該做的 put!\n' +
+        'req_ref_put_and_test(req);       // 這行沒跑到 → refs 卡在 1',
+      steps: [
+        { line: 1, say: '同樣的起點:兩方持有,<code>refs = 2</code>。',
+          nodes: ref({ refs: 'refs = 2', aArr: true, bArr: true }) },
+        { line: 3, say: '路徑 A 正常 put,<code>refs</code> 2 → 1。',
+          nodes: ref({ refs: 'refs 2 → 1', refsCls: 'hit', aCls: 'hit', bArr: true }) },
+        { line: 5, say: '這次相反:路徑 B 的 error path <strong>提早 return</strong>,跳過了它該做的那次 put。該減的沒減。',
+          nodes: ref({ refs: 'refs 卡在 1', refsCls: 'bad', bCls: 'hit', bArr: true,
+            note: 'B 提早 return,跳過 put → 該歸零的沒歸零' }) },
+        { line: 6, say: '再沒有人會 put 它了。<code>refs</code> 永遠停在 1,到不了 0,req <strong>永遠不被釋放</strong>——記憶體洩漏。少 put 一次,等於洩漏。',
+          nodes: ref({ refs: 'refs = 1（永遠）', refsCls: 'bad', reqText: 'io_kiocb（洩漏）', reqCls: 'tok',
+            note: 'UAF 與洩漏是同一個失衡的兩面:多 put=UAF、少 put=洩漏' }) },
+      ],
+    })],
+  ]);
+
+  /* ============ 動畫二：釋放後被重用 → 型別混淆 ============ */
+  function confuse(c) {
+    c = c || {};
+    const n = [
+      box('plab', 24, 60, 130, 20, '舊指標', { c: 'lab plain' }),
+      box('p', 24, 90, 130, 44, c.p || 'p = 0x…8000', { c: c.pCls || 'adr' }),
+      box('slab', 300, 44, 230, 22, 'slab 記憶體 0x…8000', { c: 'lab plain adr' }),
+      box('sf', 300, 70, 230, 150, '', { c: 'frame' + (c.sfDash ? ' dash' : '') }),
+      box('tlab', 300, 226, 230, 22, c.typeLab || '型別：io_kiocb', { c: 'lab plain ' + (c.typeCls || 'good') }),
+    ];
+    const rows = c.rows || [];
+    const ry = [82, 120, 158];
+    for (let i = 0; i < 3; i++) {
+      const r = rows[i];
+      n.push(box('r' + i, 312, ry[i], 206, 32, r ? r[0] : '', { c: r ? (r[1] || 'tok') : 'slot' }));
+    }
+    if (c.pArr) n.push(arr('pa', 154, 112, 298, 112, { b: 0, c: c.pArrCls || '' }));
+    if (c.note) n.push(box('note', 24, 162, 250, 44, c.note, { c: 'lab plain ' + (c.noteCls || '') }));
+    return n;
+  }
+
+  const LIVE = [['ctx = 有效', 'tok'], ['file = fd 5', 'tok'], ['refs = 1', 'tok']];
+
+  anim($('#demo-confuse'), {
+    h: 258,
+    code:
+      'struct io_kiocb *p = req;      // 手上這個指標\n' +
+      '\n' +
+      'io_free_req(req);              // refs = 0,釋放回 slab\n' +
+      '/* 這塊 slab 很快被物件 B 佔回 */\n' +
+      '\n' +
+      'x = p->refs;                   // 舊指標照 io_kiocb 版面讀',
+    steps: [
+      { line: 1, say: '一個活著的 <code>io_kiocb</code>,躺在 slab 的某個位址上。你手上的指標 <span class="addr">p</span> 指著它,欄位都正常:ctx、file、refs。',
+        nodes: confuse({ rows: LIVE, pArr: true }) },
+      { line: 3, move: 1200, say: '<code>io_free_req</code> 把它釋放回 slab,<code>refs</code> 歸零,內容作廢。<strong>但你的指標 <span class="addr">p</span> 沒變</strong>——它還指著同一個位址。這叫懸空指標。',
+        nodes: confuse({ sfDash: true, typeLab: '已釋放（refs = 0）', typeCls: 'bad', pArr: true,
+          rows: [['（已釋放）', 'dash'], ['', 'dash'], ['refs = 0', 'bad']],
+          note: 'p 沒更新,仍指向 0x…8000' }) },
+      { line: 4, move: 1200, say: '很快,這塊 slab 被另一個請求、或攻擊者噴上來的物件 B 佔回。<strong>位址一模一樣,內容整個換掉</strong>——這裡現在是 B 的 len、ptr、flags。',
+        nodes: confuse({ typeLab: '實際內容：物件 B', typeCls: 'bad', pArr: true,
+          rows: [['B.len = 0x100', 'tok'], ['B.ptr = 0x…', 'adr'], ['B.flags', 'tok']] }) },
+      { line: 6, move: 1200, say: '現在程式用舊指標讀 <code>p-&gt;refs</code>。它照 <code>io_kiocb</code> 的版面去讀那個 offset,拿到的卻是 <strong>B 的欄位值</strong>。kernel 以為是 io_kiocb,實際是 B——型別混淆。',
+        nodes: confuse({ typeLab: '以 io_kiocb 版面讀 B', typeCls: 'bad', pArr: true, pArrCls: 'bad',
+          rows: [['B.len = 0x100', 'tok'], ['被當成 p->refs', 'bad'], ['B.flags', 'tok']],
+          note: '讀到 B 的欄位,當成 io_kiocb 的 refs' }) },
+      { line: 6, say: '讀到、甚至寫到別人的欄位,就是 UAF 轉成的型別混淆。防禦視角記這一句:<strong>物件釋放後指標還被解參考,位址合法不代表內容還是你的</strong>。回扣 Ch 21 那半個 SLAB_TYPESAFE_BY_RCU 保證。',
+        nodes: confuse({ typeLab: '型別混淆', typeCls: 'bad', pArr: true, pArrCls: 'bad',
+          rows: [['B.len = 0x100', 'tok'], ['被當成 p->refs', 'bad'], ['B.flags', 'tok']],
+          note: '辨識拍 1:讓錯誤的 free 不發生' }) },
+    ],
+  });
+})();
+</script>
+</body>
+</html>

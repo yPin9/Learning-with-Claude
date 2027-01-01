@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>task_work 與 DEFER_TASKRUN：完成節奏 — io_uring 全解 第 27 章</title>
+<meta name="description" content="用動畫看 io_uring 怎麼把完成收尾排回提交者 task 去跑（task_work），以及預設 IPI、COOP_TASKRUN、DEFER_TASKRUN 三種完成節奏差在哪個時點。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 27 章</p>
+<h1>task_work 與 DEFER_TASKRUN：完成的節奏</h1>
+<p class="lead">很多請求不是在你的 thread 上完成的——block 的 IRQ、io-wq worker、別顆 CPU 都可能把它做完。問題來了：這些 context 不能直接幫你填 CQE。這章我們就看 io_uring 怎麼把「完成收尾」繞一圈送回你的 task 去做，以及三種不同的「什麼時候送回去」節奏，為什麼最穩的那個反而是最會拖的那個。</p>
+
+<section id="taskwork" data-title="完成排回原 task">
+<h2>完成了，卻不能當場填 CQE</h2>
+<p>先想清楚一件事：一個請求在 block IRQ 裡完成了，這個 IRQ context <strong>不是</strong>你提交那個 task。它想當場填 CQE 嗎？不行——填完 CQE 還有收尾（釋放 buffer、推進 link），那些動作要你的 <code>mm</code>、creds、file table；而且 IRQ 裡不能睡、不能拿 mutex。更關鍵的是 Ch 25 那個「只有提交者填 CQE」的免鎖假設，一旦別人也填就破了。</p>
+<p>所以 Linux 有個通用機制叫 <strong>task_work</strong>：把一段收尾掛到某個 task 上，等那個 task 下次進 kernel 時再跑。按「下一步」，看一筆完成怎麼繞這一圈回到你身上。</p>
+<div class="demo" id="demo-tw"></div>
+<p>一句話收束：<strong>碰 ring 的動作永遠發生在同一個 task、同一把 <code>uring_lock</code> 底下</strong>，所以免鎖、能睡、context 對。<code>llist</code> 是 lock-free 單向鏈——IRQ、worker、別的 CPU 都能無鎖把 node 推進去，提交者這端再用 <code>llist_del_all</code> 一次摘走整條慢慢跑。這就是「多 producer 無鎖推入、單 consumer 批次取出」。</p>
+</section>
+
+<section id="rhythm" data-title="三種完成節奏">
+<h2>同一筆完成，三種「什麼時候跑」</h2>
+<p>work 掛上去了，但<strong>什麼時候</strong>真正去跑它、填 CQE？這就是 Ch 9 埋的那個伏筆。三個 setup flag 給你三種節奏，差別全在時點。三個分頁對照著看，盯住「完成發生」到「CQE 填好」中間隔了多遠。</p>
+<div class="demo" id="demo-rhythm"></div>
+<p>看懂這張對照就懂了整件事：<strong>預設</strong>用 IPI 換最低延遲，代價是硬打斷別顆 CPU；<strong>COOP_TASKRUN</strong> 不發 IPI、等你自然進 kernel，對一直在 <code>enter</code> 的 app 幾乎無感卻省掉 IPI；<strong>DEFER_TASKRUN</strong> 乾脆把完成全攢著，等你 <code>GETEVENTS</code> 來收那一刻集中跑。DEFER 看起來最拖，但它沒有隨機 IPI、沒有隨機喚醒，完成都落在你預期的那一點——<strong>延遲抖動最小</strong>，所以它才是高吞吐單 issuer 服務的推薦配置（它必須配 <code>SINGLE_ISSUER</code>，理由接 Ch 25 的免鎖 CQ）。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>兩條路徑的真正原始碼</h2>
+<p>這兩段動畫只演了骨架。兩條 task_work 路徑（<code>io_req_normal_work_add</code> 掛 <code>tctx-&gt;task_list</code> vs <code>io_req_local_work_add</code> 掛 <code>ctx-&gt;work_llist</code>）逐行的 kernel 6.18 原始碼、<code>TWA_SIGNAL</code> 到底做了什麼、<code>DEFER_TASKRUN</code> 那段條件式喚醒（<code>nr_tw</code> 攢夠 <code>cq_wait_nr</code> 才叫醒）、以及所有 flag 的互斥約束表，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/27-task-work-defer.md">第 27 章的文字版</a>。接著 <a href="28-poll-internals.html">Ch 28</a> 轉去另一類情況：一個 socket 此刻沒資料、但 fd 可以 poll——io_uring 的 armed poll 機制怎麼不開 worker 空等也能高效處理它。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="26-io-wq.html">← 上一章<b>Ch 26 io-wq worker pool</b></a>
+<a class="next" href="28-poll-internals.html">下一章 →<b>Ch 28 poll 機制內部</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：task_work 把完成排回原 task ============ */
+  function tw(c) {
+    c = c || {};
+    const n = [
+      box('ctxl', 16, 40, 150, 22, c.ctx || 'block IRQ context', { c: 'lab plain' }),
+      box('ctx', 16, 66, 150, 84, '', { c: 'frame' }),
+      box('ll', 230, 26, 124, 22, 'task_list（llist）', { c: 'lab plain' }),
+      box('lf', 230, 52, 124, 168, '', { c: 'frame' }),
+      box('owl', 408, 40, 136, 22, c.state || '在 user space 跑', { c: 'lab plain' }),
+      box('ow', 408, 66, 136, 84, '提交者 task', { c: 'frame' }),
+    ];
+    if (c.a1) n.push(arr('a1', 166, 108, 230, 86, { b: 0 }));
+    if (c.a2) n.push(arr('a2', 354, 108, 408, 108, { b: 0 }));
+    // req 這個 token 跟著步驟從 ctx → list → owner 移動
+    if (c.req === 'ctx') n.push(box('req', 36, 92, 110, 34, 'req', { c: 'tok' }));
+    else if (c.req === 'list') n.push(box('req', 246, 70, 92, 32, 'req', { c: 'tok' }));
+    else if (c.req === 'own') n.push(box('req', 430, 92, 92, 32, c.reqt || 'req', { c: 'hit' }));
+    if (c.req2) n.push(box('req2', 246, 112, 92, 32, 'req 2', { c: 'tok' }));
+    if (c.cqe) n.push(box('cqe', 408, 160, 136, 30, 'CQE → CQ ring', { c: 'good' }));
+    return n;
+  }
+  anim($('#demo-tw'), {
+    h: 256,
+    code:
+      '// 完成發生在別的 context（如 block IRQ）\n' +
+      'req->io_task_work.func = io_req_task_complete;\n' +
+      'io_req_task_work_add(req);\n' +
+      '  // 無 DEFER_TASKRUN → normal path\n' +
+      '  llist_add(&req->io_task_work.node,\n' +
+      '            &tctx->task_list);\n' +
+      '// 提交者 task 下次進 kernel：\n' +
+      'tctx_task_work();        // 跑掛上的 func\n' +
+      '  io_req_complete_defer(req);  // 批次填 CQE',
+    steps: [
+      { line: 1, say: '一個 <code>req</code> 在 <strong>block IRQ</strong> 裡完成了。這個 context 不是你提交那個 task，它<strong>不能</strong>當場碰 ring 填 CQE——身份不對、又不能睡。',
+        nodes: tw({ req: 'ctx' }) },
+      { line: 2, say: '先把收尾動作記下來：<code>req->io_task_work.func = io_req_task_complete</code>。這就是「等一下回到正確 context 要跑的那段」。',
+        nodes: tw({ req: 'ctx', reqt: 'req' }) },
+      { line: 5, move: 1100, say: '<code>llist_add</code> 把這個 req 掛進<strong>提交者 task 的</strong> <code>task_list</code>。這是 lock-free 鏈——IRQ、worker、別的 CPU 都能無鎖推進去，不會卡在 spinlock。',
+        nodes: tw({ req: 'list', a1: true }) },
+      { line: 6, say: '提交者此刻還在 user space 算東西，先不吵它。又一筆完成來了也一樣掛上來——<code>llist_add</code> 回傳「不是第一個」，就不再重複通知，<strong>一批完成只戳一次</strong>。',
+        nodes: tw({ req: 'list', req2: true }) },
+      { line: 7, say: '時機到了：提交者 task <strong>下次進 kernel</strong>——可能是 syscall 返回路上，也可能被 signal／IPI 戳進來。',
+        nodes: tw({ req: 'list', req2: true, state: '→ 進 kernel' }) },
+      { line: 8, move: 1100, say: '返回 user 前，核心 kernel 跑掛上去的 <code>tctx_task_work</code>：<code>llist_del_all</code> 一次摘走整條、翻回正序，<strong>逐個</strong>呼叫 <code>func</code>。',
+        nodes: tw({ req: 'own', reqt: 'func(req)', state: '跑 tctx_task_work', a2: true }) },
+      { line: 9, say: '<code>func</code> 走到 <code>io_req_complete_defer</code> → 批次填 CQE。全程在<strong>單一 task</strong>、持 <code>uring_lock</code>——所以免鎖、能睡、context 對。繞這一圈的終點就是這裡。',
+        nodes: tw({ req: 'own', reqt: 'func(req)', state: '持 uring_lock', cqe: true }) },
+    ],
+  });
+
+  /* ============ 動畫二：三種完成節奏（時間軸對照） ============ */
+  function tl(c) {
+    c = c || {};
+    const n = [
+      box('lanel', 24, 26, 512, 22, '提交者 task 的時間軸（→ 越右越晚）', { c: 'lab plain' }),
+      box('lane', 24, 54, 512, 40, '', { c: 'frame' }),
+    ];
+    if (c.gap != null && c.run != null) {
+      const gx = c.gap, gw = (c.run - c.rw / 2) - gx;
+      if (gw > 8) n.push(box('gap', gx, 60, gw, 28, '延遲', { c: 'dash' }));
+    }
+    (c.comp || []).forEach((x, i) => {
+      n.push(box('cp' + i, x - 40, 150, 80, 30, '完成 ' + (i + 1), { c: 'tok' }));
+      n.push(arr('ca' + i, x, 150, x, 96, { c: c.ipi && i === 0 ? 'bad' : '' }));
+    });
+    if (c.ipilab != null) n.push(box('ipi', c.ipilab - 70, 8, 140, 26, 'IPI 打斷', { c: 'bad' }));
+    if (c.run != null) n.push(box('run', c.run - c.rw / 2, 56, c.rw, 36, c.rt, { c: c.rc || 'hit' }));
+    if (c.note) n.push(box('note', 24, 198, 512, 26, c.note, { c: 'lab plain' }));
+    return n;
+  }
+
+  tabs($('#demo-rhythm'), [
+    ['預設：IPI 立刻打斷', () => ({
+      h: 232,
+      code:
+        '// 預設：ctx->notify_method = TWA_SIGNAL\n' +
+        'io_req_task_work_add(req);\n' +
+        '  task_work_add(task, cb, TWA_SIGNAL);\n' +
+        '  // task 在別顆 CPU 跑 → 發 IPI\n' +
+        '  //   把它踢進 kernel，馬上跑',
+      steps: [
+        { line: 1, say: '一個請求完成了。提交者 task 這時正在<strong>別顆 CPU</strong>上，忙著算 user space 的東西。',
+          nodes: tl({ comp: [200] }) },
+        { line: 4, say: '預設 <code>notify_method</code> 是 <code>TWA_SIGNAL</code>：掛上 task_work 後，發現 task 在別顆 CPU 跑，就發一個 <strong>IPI</strong> 立刻把它打斷。',
+          nodes: tl({ comp: [200], ipi: true, ipilab: 205 }) },
+        { line: 5, move: 1100, say: 'task 被踢進 kernel，<strong>當場</strong>跑 task_work、填好 CQE。完成到 CQE 幾乎沒間隔——延遲最低。代價：IPI 很貴，硬打斷了另一顆 CPU 正在做的事。',
+          nodes: tl({ comp: [200], ipi: true, ipilab: 205, run: 210, rw: 140, rt: '跑 → CQE', rc: 'hit', note: '延遲最低，但每筆完成都付一次 IPI' }) },
+      ],
+    })],
+    ['COOP：不 IPI，等你進來', () => ({
+      h: 232,
+      code:
+        '// COOP_TASKRUN:\n' +
+        '//   notify_method = TWA_SIGNAL_NO_IPI\n' +
+        'io_req_task_work_add(req);\n' +
+        '  task_work_add(task, cb, TWA_SIGNAL_NO_IPI);\n' +
+        '  // 只設 flag，不發 IPI',
+      steps: [
+        { line: 2, say: '同一筆完成。這次開了 <code>COOP_TASKRUN</code>——它只把 notify 從 <code>TWA_SIGNAL</code> 換成 <code>TWA_SIGNAL_NO_IPI</code>，其他照舊走 normal path。',
+          nodes: tl({ comp: [190] }) },
+        { line: 5, say: '掛上 task_work，只設 <code>TIF_NOTIFY_SIGNAL</code> 這個 flag，<strong>不發 IPI</strong>。task 繼續在 user space 跑，完全沒被打斷。',
+          nodes: tl({ comp: [190] }) },
+        { move: 1200, say: '等 task <strong>自己</strong>下次自然進 kernel（下個 syscall、下次 <code>enter</code>），返回前才跑 task_work、填 CQE。延遲比預設高一段，但 IPI 省掉了。',
+          nodes: tl({ comp: [190], gap: 190, run: 380, rw: 140, rt: '跑 → CQE', rc: 'hit', note: '對一直在進 kernel 的 app，這段延遲幾乎感覺不到，省下的 IPI 是純賺' }) },
+      ],
+    })],
+    ['DEFER：延到你收割', () => ({
+      h: 232,
+      code:
+        '// DEFER_TASKRUN（必須配 SINGLE_ISSUER）\n' +
+        'io_req_local_work_add(req);\n' +
+        '  // 掛進 ctx->work_llist，條件式喚醒\n' +
+        '  // 常常根本不喚醒提交者\n' +
+        'io_run_local_work();  // enter 時這刻集中收',
+      steps: [
+        { line: 2, say: '開了 <code>DEFER_TASKRUN</code>。完成 1 來了——走的是另一條路：掛進 <code>ctx->work_llist</code>，<strong>不戳</strong>提交者。',
+          nodes: tl({ comp: [140] }) },
+        { line: 3, say: '完成 2、完成 3 接著來，全攢在 <code>work_llist</code> 上。提交者沒被 IPI、沒被喚醒，繼續跑自己的——work 就這樣一直堆著。',
+          nodes: tl({ comp: [140, 230, 320] }) },
+        { line: 5, move: 1200, say: '提交者<strong>自己</strong> <code>io_uring_enter(GETEVENTS)</code> 來收割——這一刻 <code>io_run_local_work</code> 把攢著的<strong>一次全跑完</strong>、批次填 CQE。',
+          nodes: tl({ comp: [140, 230, 320], gap: 140, run: 440, rw: 150, rt: '集中收割 → CQE', rc: 'good' }) },
+        { say: '沒有 IPI、沒有隨機喚醒，完成都落在「你來收」那一刻——可預測、cache 熱、<strong>延遲抖動最小</strong>。這就是 Ch 9 說的推薦配置，代價是只能有一個提交者。',
+          nodes: tl({ comp: [140, 230, 320], gap: 140, run: 440, rw: 150, rt: '集中收割 → CQE', rc: 'good', note: 'DEFER_TASKRUN | SINGLE_ISSUER：削掉 IPI、喚醒，再配 lockless CQ 削掉鎖' }) },
+      ],
+    })],
+  ]);
+})();
+</script>
+</body>
+</html>

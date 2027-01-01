@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQE 詳解：一塊 union 的多重身分 — io_uring 全解 第 7 章</title>
+<meta name="description" content="用動畫演 SQE 的 64 byte 佈局：同一塊 union 記憶體，opcode 一變、意義就變；以及 IOSQE_IO_LINK 把請求串成鏈，一個斷了後面整鏈取消。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 7 章</p>
+<h1>SQE 詳解：一塊 union 的多重身分</h1>
+<p class="lead">前幾章我們一直用 <code>io_uring_prep_read</code> 把 SQE 填好，很舒服，但也把這 64 bytes 藏起來了。今天把它攤開。先記住一句話：SQE 是你給 kernel 的<strong>唯一一張工單</strong>——做什麼、對誰做、資料在哪、做完怎麼認，全寫在這 64 bytes 裡。而這張工單最聰明、也最容易讓人栽跟頭的地方，是它塞滿了 <code>union</code>。</p>
+
+<section id="union" data-title="同一塊 union 的多重身分">
+<h2>同一格 byte，opcode 一變、意義就變</h2>
+<p>你先別急著背欄位。我們只盯著 offset 28 那一塊 <code>__u32</code>——它是個大 union。它到底代表什麼，不是它自己說了算，是<strong>第 0 格的 <code>opcode</code> 說了算</strong>。opcode 就像一個「解讀模式」的開關。按「下一步」，看同一格記憶體怎麼在不同 opcode 下變成完全不同的東西。</p>
+<div class="demo" id="demo-union"></div>
+<p>看懂這件事，很多困惑就解開了：那塊 byte 從頭到尾<strong>沒搬過家</strong>，變的只是 kernel 讀它的方式。所以手工構造 SQE（或讀 CVE writeup）時，填錯名字——給一個 read 設了 <code>timeout_flags</code>——不是寫到別的地方，是<strong>寫對了地方、卻給錯了語意</strong>。平常 liburing 的 prep helper 幫你碰對那個名字，你才無感。最後那一步的 <code>user_data</code> 也要記牢：它是整張工單裡 kernel <strong>唯一完全不看</strong>的欄位，你放什麼進去，CQE 原封不動還你什麼——因為完成是亂序的，這 8 bytes 是你認得出「哪個請求回來了」的唯一憑證。</p>
+</section>
+
+<section id="flags" data-title="七個通用 IOSQE_* flag">
+<h2>offset 1 的 flags：七個和 opcode 無關的修飾符</h2>
+<p>offset 28 那塊是「這個 op 專屬」的 flags；但 offset 1 還有另一個 <code>flags</code> 欄位，裝的是七個<strong>通用</strong>修飾符，任何 op 都能疊。別把兩者搞混——這是最常見的其中一個雷。七個一句話各講一遍：</p>
+<ul>
+<li><code>IOSQE_FIXED_FILE</code>——<code>fd</code> 欄填的不再是真 fd，是你事先註冊好的 file 的<strong>索引</strong>，省掉每次查 fd 表。</li>
+<li><code>IOSQE_IO_DRAIN</code>——這個請求要等<strong>先前全部</strong>請求都做完才開始，像一道屏障。</li>
+<li><code>IOSQE_IO_LINK</code>——把下一個 SQE 串成鏈、<strong>依序</strong>執行；前一個失敗，後面整條取消（下一節就演它）。</li>
+<li><code>IOSQE_IO_HARDLINK</code>——一樣串鏈，但前一個失敗後面<strong>照跑</strong>，不因錯中斷。和 LINK 的差別就在這一點。</li>
+<li><code>IOSQE_ASYNC</code>——強迫走背景 worker 執行，不先試 inline 快路徑。</li>
+<li><code>IOSQE_BUFFER_SELECT</code>——不自帶 buffer，從一個 provided buffer 池裡現挑一塊。</li>
+<li><code>IOSQE_CQE_SKIP_SUCCESS</code>——這個請求<strong>成功就不發 CQE</strong>，只有失敗才吭聲，用來省 CQE 流量。</li>
+</ul>
+<p>這七個是正交的，可以疊著用，例如 <code>IOSQE_IO_LINK | IOSQE_FIXED_FILE</code>。最值得你親手操作一遍的是 LINK——它改變的不是一個請求，是<strong>一整串</strong>請求的命運。</p>
+</section>
+
+<section id="link" data-title="IOSQE_IO_LINK：一個斷了整鏈取消">
+<h2>LINK 把請求串成鏈：依序執行，一個斷了後面全取消</h2>
+<p>想像一個很自然的需求：open 一個檔、write 進去、fsync 落盤、再 close。這四步<strong>順序不能亂</strong>——還沒 open 就 write 是沒意義的。沒有 LINK 時 kernel 可能併發或亂序處理它們；設了 <code>IOSQE_IO_LINK</code>，kernel 保證前一個完成才做下一個。左邊分頁看一切順利的樣子，右邊分頁看其中一步失敗會怎樣。</p>
+<div class="demo" id="demo-link"></div>
+<p>右邊那個行為是重點，也是很多人第一次用 LINK 被嚇到的地方：中間一步失敗，<strong>它後面整條鏈直接取消</strong>，根本不執行，每個被取消的請求回 <code>-ECANCELED</code>。這正是 LINK 的語意——「要嘛照順序全做完，要嘛從失敗那一刻起全停」。如果你反而希望「就算前面錯了後面也照做」，那要用的是 <code>IOSQE_IO_HARDLINK</code>，兩者就差這一條。還有一個搭配雷：鏈中前面幾步常設 <code>IOSQE_CQE_SKIP_SUCCESS</code>（成功靜默）、只留最後一步發 CQE——這時你若靠 CQE 數量對帳，數字會對不上，不是漏了，是你自己 skip 掉的。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把這張工單讀到滾瓜爛熟</h2>
+<p>這兩段動畫是骨架。完整的 64 bytes 逐欄拆解、union 疊放的實測 offset（<code>off</code>/<code>addr2</code> 同在 8、<code>rw_flags</code>/<code>fsync_flags</code> 同在 28 的那支佈局程式）、opcode 在 6.18 連號到第 62 號的總表、<code>IOSQE_CQE_SKIP_SUCCESS</code> 真的跑一遍只收回一個 CQE 的實驗，以及 <code>user_data</code> 塞指標還是塞 ID 的選擇準則，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/07-sqe-anatomy.md">第 7 章的文字版</a>。你把這張工單讀熟，<a href="08-cqe-anatomy.html">第 8 章</a>就接著把 kernel 回給你的那張<strong>收據</strong>——CQE——攤開：<code>res</code> 的負 errno 慣例、那幾個 <code>IORING_CQE_F_*</code>，還有 CQ 滿了放不下時 kernel 怎麼辦。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="06-liburing-intro.html">← 上一章<b>Ch 6 liburing 入門</b></a>
+<a class="next" href="08-cqe-anatomy.html">下一章 →<b>Ch 8 CQE 詳解</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：同一塊 union，opcode 決定它是什麼 ============ */
+  const F = [
+    ['opcode', 20, 78, '@0'],
+    ['fd', 104, 48, '@4'],
+    ['off', 158, 56, '@8'],
+    ['addr', 220, 64, '@16'],
+    ['op-flags', 290, 96, '@28'],
+    ['user_data', 392, 96, '@32'],
+  ];
+  const SY = 52, SH = 44;
+  function strip(o) {
+    o = o || {};
+    const hit = o.hit || [];
+    const t = o.t || {};
+    const n = [];
+    F.forEach((f, i) => {
+      const name = f[0], x = f[1], w = f[2], off = f[3];
+      let c = 'slot';
+      if (hit.indexOf(i) >= 0) c = 'hit';
+      if (o.adr === i) c = 'adr';
+      n.push(box('f' + i, x, SY, w, SH, t[i] != null ? t[i] : name, { c }));
+      n.push(box('o' + i, x, SY + SH + 3, w, 18, off, { c: 'lab plain' }));
+    });
+    return n;
+  }
+  const big = label => [
+    box('big', 190, 150, 200, 48, label, { c: 'hit' }),
+    box('bigl', 190, 202, 200, 18, '@28 的同一塊 __u32', { c: 'lab plain' }),
+    arr('sw', 59, 96, 290, 150, { b: 28, c: 'adr' }),
+  ];
+  anim($('#demo-union'), {
+    h: 232,
+    code:
+      'struct io_uring_sqe {\n' +
+      '  __u8  opcode;      // [0] 解讀模式開關\n' +
+      '  __s32 fd;          // [4] 對哪個 fd\n' +
+      '  __u64 off;         // [8]（= addr2, union）\n' +
+      '  union {            // [28] 同一塊 __u32\n' +
+      '    __u32 rw_flags;    // READ / WRITE\n' +
+      '    __u32 fsync_flags; // FSYNC\n' +
+      '    __u32 msg_flags;   // SEND / RECV\n' +
+      '  };\n' +
+      '  __u64 user_data;   // [32] CQE 原樣帶回\n' +
+      '};',
+    steps: [
+      { line: 1, say: '這就是那張工單，固定 64 bytes。我只畫了關鍵幾格（<code>flags[1]</code>、<code>len[24]</code> 先略過）。每格下面是它的 byte offset。',
+        nodes: strip({}) },
+      { line: 5, say: '先盯住 <code>@28</code> 這一格——還有 <code>@8</code>，<code>off</code> 和 <code>addr2</code> 疊在同一個 offset。它們都是 <strong>union</strong>：同一塊 byte，被好幾個名字共用。',
+        nodes: strip({ hit: [2, 4] }) },
+      { line: 6, say: '現在把 <code>opcode</code> 設成 <span class="addr">READ</span>。kernel 一看是 READ，<code>@28</code> 這塊就讀成 <code>rw_flags</code>（像 <code>RWF_NOWAIT</code>）。',
+        nodes: strip({ adr: 0, hit: [4], t: { 0: 'READ' } }).concat(big('rw_flags')) },
+      { line: 7, say: '把 opcode 改成 <span class="addr">FSYNC</span>——<strong>同一格 byte 動都沒動</strong>，但它現在是 <code>fsync_flags</code> 了。開關一撥，意義就換。',
+        nodes: strip({ adr: 0, hit: [4], t: { 0: 'FSYNC' } }).concat(big('fsync_flags')) },
+      { line: 8, say: '再撥到 <span class="addr">RECV</span>：還是那塊 byte，這次是 <code>msg_flags</code>。（連 <code>ioprio[2]</code> 都被 recv 借去放 multishot flag——同一招。）',
+        nodes: strip({ adr: 0, hit: [4], t: { 0: 'RECV' } }).concat(big('msg_flags')) },
+      { line: 10, say: '最後看 <code>user_data</code>。你塞 <span class="addr">0x1234</span> 進去，kernel 一眼都不看；完成時 CQE 把 <code>0x1234</code> 原封帶回——這就是你認出「哪個請求回來了」的憑證。',
+        nodes: strip({ hit: [5], t: { 5: '0x1234' } }).concat([
+          box('cqe', 392, 150, 96, 46, '0x1234', { c: 'tok' }),
+          box('cqel', 392, 200, 96, 18, 'CQE 帶回', { c: 'lab plain' }),
+          arr('ud', 440, 96, 440, 150, { b: 0, c: 'adr' }),
+        ]) },
+    ],
+  });
+
+  /* ============ 動畫二：IOSQE_IO_LINK 串鏈 ============ */
+  const XS = [20, 150, 280, 410], BW = 96, BY = 78, BH = 52;
+  const OPN = ['open', 'write', 'fsync', 'close'];
+  const CLS = { wait: 'slot', run: 'hit', ok: 'tok', fail: 'bad', cancel: 'dash' };
+  const RES = { wait: '', run: '執行中', ok: 'res=0', fail: '-EINVAL', cancel: '-ECANCELED' };
+  function chain(st, broken) {
+    const n = [box('flag', 20, 18, 486, 22, 'IOSQE_IO_LINK：前三個設了 LINK，串成一條鏈', { c: 'lab plain adr' })];
+    for (let i = 0; i < 4; i++) {
+      const s = st[i] || 'wait';
+      n.push(box('b' + i, XS[i], BY, BW, BH, OPN[i], { c: CLS[s] }));
+      const rc = 'lab plain ' + ((s === 'fail' || s === 'cancel') ? 'bad' : '');
+      n.push(box('r' + i, XS[i], BY + BH + 6, BW, 20, RES[s], { c: rc }));
+    }
+    for (let i = 0; i < 3; i++) {
+      const bad = broken != null && i >= broken;
+      n.push(arr('a' + i, XS[i] + BW, BY + BH / 2, XS[i + 1], BY + BH / 2, { b: 0, c: bad ? 'bad' : '' }));
+    }
+    return n;
+  }
+  const LINKCODE =
+    'io_uring_prep_openat(a, ...);\n' +
+    'a->flags |= IOSQE_IO_LINK;    // 串到下一個\n' +
+    'io_uring_prep_write (b, ...);\n' +
+    'b->flags |= IOSQE_IO_LINK;\n' +
+    'io_uring_prep_fsync (c, ...);\n' +
+    'c->flags |= IOSQE_IO_LINK;\n' +
+    'io_uring_prep_close (d, ...); // 最後一個不設\n' +
+    'io_uring_submit(&ring);       // 整條鏈一起送';
+  const okTab = () => ({
+    h: 172,
+    code: LINKCODE,
+    steps: [
+      { line: 2, say: 'open → write → fsync → close，順序不能亂。用 <code>IOSQE_IO_LINK</code> 把前三個串成鏈，kernel 保證前一個做完才做下一個。',
+        nodes: chain(['wait', 'wait', 'wait', 'wait']) },
+      { line: 1, say: '鏈頭先跑：<code>open</code> 執行中。後面三個還在排隊，一步都不會搶先。',
+        nodes: chain(['run', 'wait', 'wait', 'wait']) },
+      { line: 3, say: '<code>open</code> 回 <code>res=0</code>，成功。鏈往下走一格，換 <code>write</code>。',
+        nodes: chain(['ok', 'run', 'wait', 'wait']) },
+      { line: 5, say: '<code>write</code> 也成功。輪到 <code>fsync</code> 把資料落盤。',
+        nodes: chain(['ok', 'ok', 'run', 'wait']) },
+      { line: 7, say: '<code>fsync</code> 完成，最後 <code>close</code>（它沒設 LINK，是鏈尾）。',
+        nodes: chain(['ok', 'ok', 'ok', 'run']) },
+      { line: 8, say: '四個穩穩依序跑完。沒有 LINK 的話 kernel 大可併發或亂序——你要的就是這份「做完一個才下一個」的保證。',
+        nodes: chain(['ok', 'ok', 'ok', 'ok']) },
+    ],
+  });
+  const breakTab = () => ({
+    h: 172,
+    code: LINKCODE,
+    steps: [
+      { line: 2, say: '同一條鏈，這次我讓中間的 <code>write</code> 失敗，看後面會怎樣。',
+        nodes: chain(['wait', 'wait', 'wait', 'wait']) },
+      { line: 1, say: '鏈頭 <code>open</code> 照樣成功，<code>res=0</code>。鏈往下走，<code>write</code> 開始跑。',
+        nodes: chain(['ok', 'run', 'wait', 'wait']) },
+      { line: 3, say: '出事了——<code>write</code> 回 <code>-EINVAL</code>，<strong>鏈斷在這裡</strong>。注意後面那兩段連線也紅了。',
+        nodes: chain(['ok', 'fail', 'wait', 'wait'], 1) },
+      { line: 8, say: '結果：<code>fsync</code>、<code>close</code> <strong>根本不執行</strong>，各回一個 <code>-ECANCELED</code>。一個斷了，後面整鏈取消——這就是 LINK。想讓後面照跑，得改用 <code>IOSQE_IO_HARDLINK</code>。',
+        nodes: chain(['ok', 'fail', 'cancel', 'cancel'], 1) },
+    ],
+  });
+  tabs($('#demo-link'), [
+    ['一切順利：依序跑完', okTab],
+    ['一個斷了：整鏈取消', breakTab],
+  ]);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>io_ring_ctx 全解剖 — io_uring 全解 第 20 章</title>
+<meta name="description" content="用動畫看 io_ring_ctx：一個實例掛著哪些子系統（rings、SQE 區、registered 表、io-wq、鎖、等待佇列），以及它為什麼把提交側與完成側的熱欄位刻意放到不同 cacheline 以避開 false sharing。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 20 章</p>
+<h1>io_ring_ctx 全解剖</h1>
+<p class="lead">你在 Part 3 會一直撞見 <code>ctx-&gt;這個</code>、<code>ctx-&gt;那個</code>。先別急著背欄位——我們先搞懂一件事：這個 <code>io_ring_ctx</code> 到底是什麼、為什麼一個 struct 就裝得下一個 io_uring 實例的全部狀態。然後再看它一個最漂亮的設計：為什麼提交和完成的熱欄位要<strong>刻意分開放</strong>。</p>
+
+<section id="central" data-title="ctx 是實例的中樞">
+<h2>一個 fd，一個 ctx，掛著一整棟大樓</h2>
+<p>Ch 2 你在 user 端建了一個 ring：一個 fd、三塊 mmap。在 kernel 這一側，那個 fd 的 <code>file-&gt;private_data</code> 指的，就是<strong>一個 <code>io_ring_ctx</code></strong>。按「下一步」，我們一根線一根線，把這個實例掛著的東西擺出來。</p>
+<div class="demo" id="demo-ctx"></div>
+<p>你看這棟大樓——ctx 把一個實例會用到的所有子系統，全掛在自己身上。這也是為什麼讀 io_uring 原始碼，第一件事就是把 ctx 的欄位分組記熟：每個函式第一個參數幾乎都是 <code>ctx</code>，不認得這些分組，讀那些函式就像讀一本每個代名詞都不知道指誰的小說。</p>
+</section>
+
+<section id="cacheline" data-title="提交側與完成側分開放">
+<h2>兩組熱欄位，兩條 cacheline</h2>
+<p>ctx 的欄位不是隨便宣告的。它把「提交時一直寫的欄位」和「完成時一直寫的欄位」刻意擺到兩條不同的 cacheline。這不是潔癖——少了這一步，兩顆 CPU 會為同一條 cacheline 打架。兩個分頁對照看：先看分開放，再看擠在一起會怎樣。</p>
+<div class="demo" id="demo-cacheline"></div>
+<p>記住這個反直覺的結論：<strong>這個 struct 的欄位排法不是按邏輯分類，是按「誰在哪顆 CPU 上碰它」排的。</strong> <code>____cacheline_aligned_in_smp</code> 把提交側、完成側、還有會跨 CPU bounce 的 task_work 各隔到一條 cacheline。讀懂這個排版，你就讀懂了 io_uring 效能設計的一半——它把硬體 cache 的行為當成第一準則。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把六組欄位逐一對回原始碼</h2>
+<p>這兩段動畫各挑了 ctx 的一個面：它<strong>掛了什麼</strong>、它<strong>怎麼排</strong>。完整的六組欄位逐一拆解（read-mostly 熱資料、提交側、完成側、task_work、timeouts，以及鎖/list/SQPOLL/teardown）、每組被哪把鎖保護、怎麼用 <code>__must_hold</code> 註解反查鎖、以及 <code>lockless_cq</code> 為什麼能讓完成端完全不上鎖，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/20-io-ring-ctx.md">第 20 章的文字版</a>。接著 <a href="21-io-kiocb-lifecycle.html">Ch 21</a> 換個視角：ctx 是「實例」的中樞，<code>io_kiocb</code> 則是「一個請求」的中樞——我們看它從 SQE 誕生到回收的完整生命週期，那正是 Part 4 所有 UAF 的案發現場。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="19-source-map.html">← 上一章<b>Ch 19 原始碼地圖</b></a>
+<a class="next" href="21-io-kiocb-lifecycle.html">下一章 →<b>Ch 21 io_kiocb 生命週期</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：ctx 掛著一整棟大樓 ============ */
+  const SX = 320, SW = 214, SH = 34, SROW = [40, 80, 120, 160, 200, 240];
+  // [標籤, 平時的 class, 對應程式碼行]
+  const SAT = [
+    ['rings：SQ/CQ 環', 'adr', 2],
+    ['sq_sqes：SQE 本體', 'tok', 3],
+    ['registered 資源表', 'tok', 4],
+    ['hash_map → io-wq', 'tok', 6],
+    ['uring_lock 等鎖', 'tok', 7],
+    ['cq_wait / work_llist', 'tok', 9],
+  ];
+  function stage1(shown, cur) {
+    const n = [
+      box('fd', 8, 132, 84, 42, 'ring fd', { c: 'slot' }),
+      box('ctx', 148, 66, 120, 172, 'io_ring_ctx', { c: 'tok' }),
+      box('ctxl', 148, 240, 120, 18, '一個實例的狀態', { c: 'lab plain' }),
+      arr('pd', 92, 153, 148, 153, { b: 0 }),
+    ];
+    for (let i = 0; i < shown; i++) {
+      const cls = i === cur ? 'hit' : SAT[i][1];
+      n.push(box('s' + i, SX, SROW[i], SW, SH, SAT[i][0], { c: cls, from: [268, 152] }));
+      n.push(arr('as' + i, 268, 152, SX, SROW[i] + SH / 2, { b: 0 }));
+    }
+    return n;
+  }
+  anim($('#demo-ctx'), {
+    h: 300,
+    code:
+      'struct io_ring_ctx {\n' +
+      '  struct io_rings      *rings;     // 與 user 共享\n' +
+      '  struct io_uring_sqe  *sq_sqes;   // SQE 本體\n' +
+      '  struct io_file_table  file_table;// registered\n' +
+      '  struct io_rsrc_data   buf_table; //  files/buffers\n' +
+      '  struct io_wq_hash    *hash_map;  // io-wq 序列化\n' +
+      '  struct mutex          uring_lock;      // 提交鎖\n' +
+      '  spinlock_t            completion_lock; // 完成鎖\n' +
+      '  struct wait_queue_head cq_wait;  // 等 CQE\n' +
+      '};',
+    steps: [
+      { say: '你手上那個 <span class="addr">ring fd</span>——kernel 這邊，它的 <code>file-&gt;private_data</code> 指的就是這一個 <code>io_ring_ctx</code>。一個實例的全部狀態，都掛在它身上。先把它單獨擺出來。',
+        nodes: stage1(0, -1) },
+      { line: 2, say: '第一個掛上來：<code>rings</code>。這塊很特別——它是 ctx 裡<strong>唯一和 user 共享物理頁</strong>的部分，你 <code>mmap</code> 到的 SQ/CQ 環就是它。其餘欄位 user 一概碰不到。',
+        nodes: stage1(1, 0) },
+      { line: 3, say: '<code>sq_sqes</code>：你填的 SQE 本體陣列住這。<code>rings</code> 裡的 <code>sq_array</code> 只存索引，真正 64 byte 的請求在 <code>sq_sqes</code>——第 4 章那層間接，kernel 端就錨在這兩個欄位。',
+        nodes: stage1(2, 1) },
+      { line: 4, say: 'registered 資源表：<code>file_table</code> 和 <code>buf_table</code>。你 register 進來的 fixed files / buffers 存這兒，之後的請求用 index 直接點名，省掉每次都查 fd 表。',
+        nodes: stage1(3, 2) },
+      { line: 6, say: '<code>hash_map</code>：io-wq 的序列化錨點。同一個檔的 buffered write 不能並行跑，靠它雜湊到<strong>同一條 worker</strong> 依序執行。別小看這欄位——「為什麼有些 work 不能平行」的根源就在這。',
+        nodes: stage1(4, 3) },
+      { line: 7, say: '兩把主鎖：<code>uring_lock</code>（提交側 mutex，可睡）和 <code>completion_lock</code>（完成側 spinlock，不可睡）。把這兩把當成同一把，推理 race 時會全盤皆錯——這是最常見的雷。',
+        nodes: stage1(5, 4) },
+      { line: 9, say: '最後掛上等待與喚醒：<code>cq_wait</code> 是等 CQE 的 wait queue，<code>work_llist</code> 收其他 CPU 送來的 task_work。提交者 task 睡在前者、被完成端叫醒。',
+        nodes: stage1(6, 5) },
+      { say: '退一步看整棟大樓。ctx 不是一個普通 struct——它是一個實例掛著的所有子系統：共享環、SQE 區、registered 表、io-wq、兩把鎖、等待佇列。你在 Part 3 讀到的每個 <code>ctx-&gt;xxx</code>，都是從這裡某一根線掛出去的。',
+        nodes: stage1(6, -1) },
+    ],
+  });
+
+  /* ============ 動畫二：提交側 / 完成側的 cacheline 分離 ============ */
+
+  /* ---- 分頁一：分開放（正確） ---- */
+  function good(c) {
+    c = c || {};
+    return [
+      box('cpu0', 20, 46, 90, 42, 'CPU 0', { c: c.w0 ? 'hit' : 'slot' }),
+      box('cpu1', 20, 146, 90, 42, 'CPU 1', { c: c.w1 ? 'hit' : 'slot' }),
+      box('la', 200, 22, 300, 18, 'cacheline A（提交側）', { c: 'lab plain adr' }),
+      box('fa', 200, 42, 300, 52, '', { c: 'frame' }),
+      box('sqh', 216, 54, 268, 30, 'cached_sq_head', { c: c.w0 ? 'good' : 'tok' }),
+      box('lb', 200, 120, 300, 18, 'cacheline B（完成側）', { c: 'lab plain adr' }),
+      box('fb', 200, 140, 300, 52, '', { c: 'frame' }),
+      box('cqt', 216, 152, 268, 30, 'cached_cq_tail', { c: c.w1 ? 'good' : 'tok' }),
+      ...(c.a0 ? [arr('a0', 110, 68, 200, 68, { b: 0 })] : []),
+      ...(c.a1 ? [arr('a1', 110, 167, 200, 167, { b: 0 })] : []),
+    ];
+  }
+  const GOOD = {
+    h: 210,
+    code:
+      'struct {\n' +
+      '  struct mutex uring_lock;\n' +
+      '  unsigned cached_sq_head;      // 提交端一直寫\n' +
+      '} ____cacheline_aligned_in_smp; // 獨佔 cacheline A\n' +
+      '\n' +
+      'struct {\n' +
+      '  unsigned cached_cq_tail;      // 完成端一直寫\n' +
+      '} ____cacheline_aligned_in_smp; // 獨佔 cacheline B',
+    steps: [
+      { say: 'ctx 把提交熱欄位（<code>cached_sq_head</code>…）和完成熱欄位（<code>cached_cq_tail</code>…）<strong>刻意放到兩條不同的 cacheline</strong>。先看正常情況。',
+        nodes: good({}) },
+      { line: 3, say: '<code>CPU 0</code> 在跑提交，一直寫 <code>cached_sq_head</code>。它碰的是 <strong>cacheline A</strong>，整條搬進 CPU 0 的快取。',
+        nodes: good({ w0: true, a0: true }) },
+      { line: 7, say: '同時 <code>CPU 1</code> 在跑完成，一直寫 <code>cached_cq_tail</code>——那是 <strong>cacheline B</strong>，另一條，在 CPU 1 自己的快取裡。',
+        nodes: good({ w1: true, a1: true }) },
+      { say: '現在兩顆 CPU <strong>同時</strong>各寫各的。A 歸 CPU 0、B 歸 CPU 1，兩條 cacheline 從不碰頭——硬體層面零爭用。DEFER_TASKRUN 下「提交在一顆 CPU、完成在另一顆」天天如此。',
+        nodes: good({ w0: true, w1: true, a0: true, a1: true }) },
+    ],
+  };
+
+  /* ---- 分頁二：擠在一起（false sharing） ---- */
+  function bad(c) {
+    c = c || {};
+    const n = [
+      box('cpu0', 20, 74, 90, 42, 'CPU 0', { c: c.w0 ? 'hit' : 'slot' }),
+      box('cpu1', 20, 122, 90, 42, 'CPU 1', { c: c.w1 ? 'hit' : 'slot' }),
+      box('lc', 200, 36, 300, 18, '同一條 cacheline', { c: 'lab plain ' + (c.bounce ? 'bad' : 'adr') }),
+      box('fc', 200, 58, 300, 120, '', { c: c.bounce ? 'ring bad' : 'frame' }),
+      box('sqh', 216, 74, 268, 42, 'cached_sq_head', { c: c.sqc || 'tok' }),
+      box('cqt', 216, 122, 268, 42, 'cached_cq_tail', { c: c.cqc || 'tok' }),
+    ];
+    if (c.a0) n.push(arr('a0', 110, 95, 200, 95, { b: 0, c: c.a0bad ? 'bad' : '' }));
+    if (c.a1) n.push(arr('a1', 110, 143, 200, 143, { b: 0, c: c.a1bad ? 'bad' : '' }));
+    if (c.boom) n.push(box('boom', 200, 186, 300, 30, c.boom, { c: 'bad' }));
+    return n;
+  }
+  const BAD = {
+    h: 236,
+    code:
+      '/* 假想：拿掉對齊，擠在一起 */\n' +
+      'struct {\n' +
+      '  unsigned cached_sq_head;  // CPU0 提交端寫\n' +
+      '  unsigned cached_cq_tail;  // CPU1 完成端寫\n' +
+      '};  // 兩個欄位 → 同一條 cacheline!',
+    steps: [
+      { say: '假設設計者偷懶，把 <code>cached_sq_head</code> 和 <code>cached_cq_tail</code> 塞進<strong>同一條</strong> cacheline。看起來省空間——問題馬上就來。',
+        nodes: bad({}) },
+      { line: 3, say: '<code>CPU 0</code> 寫 <code>cached_sq_head</code>。這條 cacheline 被搬進 CPU 0 的快取，<strong>整條</strong>歸它——注意，是整條，不是只有那個欄位。',
+        nodes: bad({ w0: true, a0: true, sqc: 'hit' }) },
+      { line: 4, move: 1200, say: '換 <code>CPU 1</code> 要寫 <code>cached_cq_tail</code>。它和 sq_head 在同一條 line，CPU 1 得把<strong>整條</strong>搶過來——CPU 0 剛才那份副本，<strong>當場作廢</strong>。',
+        nodes: bad({ w1: true, a1: true, a1bad: true, bounce: true, sqc: 'bad', cqc: 'hit' }) },
+      { line: 3, move: 1200, say: 'CPU 0 下一次再寫 sq_head，又得把 line 搶回來，CPU 1 的副本又作廢。兩顆 CPU 明明碰的是<strong>不同變數</strong>，卻為同一條 line 來回拉扯。',
+        nodes: bad({ w0: true, a0: true, a0bad: true, bounce: true, sqc: 'hit', cqc: 'bad' }) },
+      { say: '這就是 <strong>false sharing</strong>：cacheline 在兩顆 CPU 之間來回彈，每彈一次就是一次跨核心同步。提交和完成的熱路徑會被它活活拖垮——所以 ctx 寧可浪費一點空間，也要用 <code>____cacheline_aligned_in_smp</code> 把兩組欄位隔到不同 line。',
+        nodes: bad({ bounce: true, sqc: 'bad', cqc: 'bad', boom: 'false sharing：line 在兩核間 bounce' }) },
+    ],
+  };
+
+  tabs($('#demo-cacheline'), [
+    ['分開放 → 零爭用', () => GOOD],
+    ['擠在一起 → false sharing', () => BAD],
+  ]);
+})();
+</script>
+</body>
+</html>

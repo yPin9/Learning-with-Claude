@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>檔案 I/O：read/write 與 O_DIRECT — io_uring 全解 第 10 章</title>
+<meta name="description" content="用動畫演 io_uring 檔案讀寫的兩個核心：每個 read/write 自帶 offset（對比傳統共享 f_pos 游標的 race），以及 O_DIRECT 怎麼繞過 page cache 直接 DMA、代價是對齊。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 10 章</p>
+<h1>檔案 I/O：read/write 與 O_DIRECT</h1>
+<p class="lead">同步的 <code>read()</code> 身上藏了一個你平常不太在意的狀態——fd 的游標。io_uring 把它拿掉了，改成每個讀寫自己帶著位置。這一章我們演兩件事：先看「自帶 offset」比起共享游標好在哪、不然會怎麼撞車；再看 <code>O_DIRECT</code> 怎麼連 page cache 都繞過去。</p>
+
+<section id="offset" data-title="每個 I/O 自帶 offset">
+<h2>自帶 offset，還是共用一個游標？</h2>
+<p>同步 <code>read(fd, buf, n)</code> 讀完會把 fd 的游標往前推，下一個 read 接著走——方便，但那個游標是<strong>共用</strong>的。io_uring 反過來：每個 SQE 自己寫明「這次從第幾 byte 讀」。差別在並發時最要命。左邊切兩個分頁對照：先看 io_uring 三個讀各帶 offset、互不干擾，再看傳統共享游標怎麼撞車。</p>
+<div class="demo" id="demo-offset"></div>
+<p>一句話收束：<strong>io_uring 要你自己管位置，換來的是真正的並行。</strong>共享游標那條路看似省事，一旦兩個操作同時讀、游標還沒來得及推進，兩邊就快照到同一個起點，重疊讀、漏讀。io_uring 的 <code>offset = -1</code> 其實就是在模擬這個共享游標——所以<strong>並發用 -1 會中一模一樣的雷</strong>。檔案讀寫，永遠傳明確 offset。</p>
+</section>
+
+<section id="odirect" data-title="O_DIRECT vs buffered">
+<h2>繞過 page cache，直接跟裝置 DMA</h2>
+<p>一般讀檔，資料不會直接進你的 buffer——它先落在 kernel 的 page cache，再拷貝一份給你。<code>O_DIRECT</code> 把中間這層整個拿掉，讓裝置和你的 buffer 直接 DMA。省一次拷貝，但有門檻。兩個分頁對照：先看 buffered 的兩段路，再看 O_DIRECT 的直達與它的對齊要求。</p>
+<div class="demo" id="demo-odirect"></div>
+<p>一句話收束：<strong>O_DIRECT 少一次拷貝、延遲更可預測，代價是 buffer 位址、offset、長度三者都要對齊區塊大小（通常 4096）。</strong>拿 <code>malloc</code> 的 buffer 丟 O_DIRECT，位址幾乎不會對齊，kernel 連 I/O 都不做就回 <code>-EINVAL</code>，一定要用 <code>posix_memalign</code>。io_uring 和 O_DIRECT 天生一對：真會阻塞的 I/O 上 async 賺最多，而 IOPOLL 更是以 O_DIRECT 為前提。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把這兩件事對到實測</h2>
+<p>這兩段動畫是直覺骨架。完整的六種 read/write helper（含 <code>readv</code>/<code>writev</code> scatter-gather、<code>read_fixed</code>）、<code>offset = -1</code> 在 kernel 怎麼快照又回寫 <code>f_pos</code>、short read 為什麼是常態還會斷 <code>IOSQE_IO_LINK</code> 鏈、O_DIRECT 對齊的實測 <code>-EINVAL</code>，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/10-file-io.md">第 10 章的文字版</a>。接著 <a href="11-metadata-ops.html">Ch 11</a> 處理「圍繞檔案的其他操作」：開檔、關檔、fsync、查 metadata、改檔名——你會看到 <code>openat</code> 開出來的 fd 怎麼直接鏈給後面的操作。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="09-submission-models.html">← 上一章<b>Ch 9 提交模型</b></a>
+<a class="next" href="11-metadata-ops.html">下一章 →<b>Ch 11 metadata ops</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：自帶 offset vs 共享游標 ============ */
+  const F1X = [150, 274, 398], F1W = 120, F1Y = 56, F1H = 44, Q1Y = 190;
+  const SEGLAB = ['byte 0–4K', 'byte 4K–8K', 'byte 8K–12K'];
+  function fileStrip(segs) {
+    const n = [box('flab', 8, F1Y, 134, F1H, '一個檔案', { c: 'lab plain' })];
+    for (let i = 0; i < 3; i++) {
+      const s = (segs && segs[i]) || ['slot', ''];
+      n.push(box('seg' + i, F1X[i], F1Y, F1W, F1H, s[1] || '', { c: s[0] }));
+      n.push(box('sl' + i, F1X[i], F1Y + F1H + 4, F1W, 18, SEGLAB[i], { c: 'lab plain' }));
+    }
+    return n;
+  }
+
+  /* ---- 分頁 A：io_uring 各帶 offset ---- */
+  const OFF = ['off=0', 'off=4K', 'off=8K'];
+  function iou(c) {
+    c = c || {};
+    const n = fileStrip(c.seg);
+    for (let i = 0; i < 3; i++) {
+      if (c.q && c.q[i]) n.push(box('q' + i, F1X[i], Q1Y, F1W, F1H, OFF[i], { c: c.qHit === i ? 'hit' : 'adr' }));
+      else n.push(box('q' + i, F1X[i], Q1Y, F1W, F1H, '', { c: 'slot' }));
+    }
+    n.push(box('qlab', 8, Q1Y, 134, F1H, '三個 SQE', { c: 'lab plain' }));
+    (c.links || []).forEach(i =>
+      n.push(arr('lk' + i, F1X[i] + F1W / 2, Q1Y, F1X[i] + F1W / 2, F1Y + F1H + 2, {})));
+    return n;
+  }
+  const iouCfg = {
+    h: 270,
+    code:
+      '// 三個 read，各自在 SQE 裡帶 offset\n' +
+      'prep_read(s0, fd, b0, 4096,    0);\n' +
+      'prep_read(s1, fd, b1, 4096, 4096);\n' +
+      'prep_read(s2, fd, b2, 4096, 8192);\n' +
+      'io_uring_submit(&ring);  // 一次送三個',
+    steps: [
+      { say: '同一個檔案，我想一次讀三段。先看 io_uring 怎麼做——重點在下面那排 SQE，每個都自己寫明從哪個 byte 開始。',
+        nodes: iou({}) },
+      { line: 2, say: '第一個 read：SQE 裡填 <span class="addr">off=0</span>，指第一段。offset 是它自己帶著的，不靠任何共享狀態。',
+        nodes: iou({ q: [1, 0, 0], qHit: 0, seg: [['hit', ''], 0, 0], links: [0] }) },
+      { line: 3, say: '第二個 read 填 <span class="addr">off=4K</span>。注意——它<strong>不用等</strong>第一個讀到哪，offset 寫死在 SQE 裡，直接指第二段。',
+        nodes: iou({ q: [1, 1, 0], qHit: 1, seg: [['adr', ''], ['hit', ''], 0], links: [0, 1] }) },
+      { line: 4, say: '第三個填 <span class="addr">off=8K</span>，指第三段。三個 SQE 排好，<code>submit</code> 一次送出去。',
+        nodes: iou({ q: [1, 1, 1], qHit: 2, seg: [['adr', ''], ['adr', ''], ['hit', '']], links: [0, 1, 2] }) },
+      { say: '三段同時在飛，各讀各的——沒有共享游標，誰先完成、完成順序如何都無所謂。這就是「自帶 offset」換來的真並行。',
+        nodes: iou({ q: [1, 1, 1], seg: [['adr', ''], ['adr', ''], ['adr', '']], links: [0, 1, 2] }) },
+    ],
+  };
+
+  /* ---- 分頁 B：傳統共享游標的 race ---- */
+  function trad(c) {
+    c = c || {};
+    const n = fileStrip(c.seg);
+    n.push(box('rA', 150, Q1Y, 120, F1H, 'read() A', { c: c.aCls || 'tok' }));
+    n.push(box('fp', 274, Q1Y, 120, F1H, c.fp || 'f_pos=0', { c: c.fpCls || 'adr' }));
+    n.push(box('rB', 398, Q1Y, 120, F1H, 'read() B', { c: c.bCls || 'tok' }));
+    if (c.aArr) n.push(arr('ra', 210, Q1Y, 210, F1Y + F1H + 2, { c: c.aArr === 'bad' ? 'bad' : '' }));
+    if (c.bArr) n.push(arr('rb', 458, Q1Y, 214, F1Y + F1H + 2, { b: 46, c: c.bArr === 'bad' ? 'bad' : '' }));
+    if (c.note) n.push(box('note', 8, 238, 540, 24, c.note, { c: 'lab plain' }));
+    return n;
+  }
+  const tradCfg = {
+    h: 270,
+    code:
+      '// 傳統 read：共用 fd 的游標 f_pos\n' +
+      'read(fd, bA, 4096);   // 執行緒 A\n' +
+      'read(fd, bB, 4096);   // 執行緒 B（幾乎同時）\n' +
+      '// 兩邊都讀「當前 f_pos」──\n' +
+      '// 誰先把游標推前?',
+    steps: [
+      { say: '同樣要讀兩段，但傳統 <code>read()</code> 沒有自帶 offset——大家共用<strong>一個</strong>游標 <code>f_pos</code>。現在兩條執行緒同時要讀。',
+        nodes: trad({}) },
+      { line: 2, say: 'A 先動：讀 <span class="addr">f_pos</span> 指的位置，也就是 0，瞄準第一段。照理它讀完會把游標推到 4K。',
+        nodes: trad({ aCls: 'hit', aArr: 'ok', seg: [['hit', ''], 0, 0] }) },
+      { line: 3, say: '糟了——B 幾乎同時也讀了 <code>f_pos</code>，可是 A 還<strong>沒來得及把游標推前</strong>。B 拿到的也是 0。',
+        nodes: trad({ aCls: 'hit', bCls: 'hit', fpCls: 'bad', aArr: 'ok', bArr: 'bad', seg: [['bad', ''], 0, 0] }) },
+      { line: 4, say: '結果兩個都讀了第一段：同一份資料拿兩次，第二段整個被<strong>跳過</strong>。這就是共享游標的 race。',
+        nodes: trad({ aCls: 'hit', bCls: 'hit', fpCls: 'bad', aArr: 'bad', bArr: 'bad',
+          seg: [['bad', '讀 2 次'], ['dash', '跳過'], 0] }) },
+      { say: 'io_uring 的 <code>offset = -1</code> 就是在模擬這個共享游標。所以你要是並發丟好幾個 -1，中的是<strong>一模一樣</strong>的雷——永遠傳明確 offset。',
+        nodes: trad({ aCls: 'hit', bCls: 'hit', fpCls: 'bad', aArr: 'bad', bArr: 'bad',
+          seg: [['bad', '讀 2 次'], ['dash', '跳過'], 0], note: '並發 offset=-1 → 同樣會重疊讀、漏讀' }) },
+    ],
+  };
+
+  tabs($('#demo-offset'), [
+    ['io_uring：各帶 offset', () => iouCfg],
+    ['傳統：共享游標 → race', () => tradCfg],
+  ]);
+
+  /* ============ 動畫二：O_DIRECT vs buffered ============ */
+  const DKX = 20, PCX = 216, UBX = 410, BY = 92, BW = 128, BH = 62;
+  function flow(c) {
+    c = c || {};
+    const n = [
+      box('disk', DKX, BY, BW, BH, '儲存裝置', { c: c.disk || 'slot' }),
+      box('dl', DKX, BY + BH + 6, BW, 18, 'disk / NVMe', { c: 'lab plain' }),
+      box('ub', UBX, BY, BW, BH, '你的 buffer', { c: c.ub || 'slot' }),
+      box('ul', UBX, BY + BH + 6, BW, 18, c.ubAddr || 'user space', { c: 'lab plain' + (c.ubAddr ? ' adr' : '') }),
+    ];
+    if (c.bypass) {
+      n.push(box('pc', PCX, BY, BW, BH, 'page cache', { c: 'dash' }));
+      n.push(box('pcl', PCX, BY + BH + 6, BW, 18, '繞過', { c: 'lab plain' }));
+    } else {
+      n.push(box('pc', PCX, BY, BW, BH, 'page cache', { c: c.pc || 'slot' }));
+      n.push(box('pcl', PCX, BY + BH + 6, BW, 18, 'kernel', { c: 'lab plain' }));
+    }
+    (c.arrows || []).forEach((a, i) =>
+      n.push(arr('ar' + i, a[0], a[1], a[2], a[3], { b: a[4] || 0, c: a[5] || '' })));
+    if (c.copyLab) n.push(box('cl', PCX - 6, BY - 28, BW + 12, 20, c.copyLab, { c: 'lab plain bad' }));
+    if (c.err) n.push(box('err', UBX - 10, BY - 30, BW + 20, 24, c.err, { c: 'bad' }));
+    if (c.note) n.push(box('note', 8, BY + BH + 34, 540, 24, c.note, { c: 'lab plain' }));
+    return n;
+  }
+  const MIDY = BY + BH / 2;
+
+  const bufCfg = {
+    h: 220,
+    code:
+      'int fd = open(path, O_RDWR);   // 一般開檔\n' +
+      'prep_read(sqe, fd, buf, 4096, 0);\n' +
+      '// 路徑：裝置 → page cache → 你的 buffer',
+    steps: [
+      { say: '一般開檔的讀（buffered）。資料從裝置來，但它<strong>不會</strong>直接進你的 buffer，中間隔著 kernel 的 page cache。',
+        nodes: flow({}) },
+      { line: 2, move: 1100, say: '第一段路：裝置先把資料 DMA 進 <code>page cache</code>。這塊 cache 是 kernel 管的，不是你的。',
+        nodes: flow({ disk: 'hit', pc: 'hit', arrows: [[DKX + BW, MIDY, PCX, MIDY]] }) },
+      { line: 2, move: 1100, say: '第二段路：再從 page cache <strong>拷貝一份</strong>到你的 buffer。看到了嗎——同一份資料，被搬了兩次。',
+        nodes: flow({ pc: 'adr', ub: 'hit', copyLab: '多一次拷貝',
+          arrows: [[DKX + BW, MIDY, PCX, MIDY], [PCX + BW, MIDY, UBX, MIDY]] }) },
+      { say: '好處是：下次再讀同一塊、命中 cache 就免碰裝置。代價是每次多一次記憶體拷貝，而且 cache 的 writeback 與鎖你插不了手——資料庫最不想要這個。',
+        nodes: flow({ pc: 'adr', ub: 'adr',
+          arrows: [[DKX + BW, MIDY, PCX, MIDY], [PCX + BW, MIDY, UBX, MIDY]],
+          note: 'buffered：再讀命中 cache 快；代價是每次多一次拷貝' }) },
+    ],
+  };
+
+  const dirCfg = {
+    h: 220,
+    code:
+      'int fd = open(path, O_RDWR | O_DIRECT);\n' +
+      'posix_memalign(&buf, 4096, 4096);  // 對齊!\n' +
+      'prep_read(sqe, fd, buf, 4096, 0);\n' +
+      '// 裝置 ──DMA──► 你的 buffer（繞過 cache）',
+    steps: [
+      { line: 1, say: '換成 <code>O_DIRECT</code> 開檔。它把 page cache 整個<strong>繞過</strong>——資料要直接在裝置和你的 buffer 之間 DMA。',
+        nodes: flow({ bypass: true }) },
+      { line: 2, say: '但有門檻：你的 buffer <strong>位址必須對齊</strong>區塊大小，通常 4096。所以用 <code>posix_memalign</code> 配一塊對齊的，位址尾巴是 <span class="addr">0x…000</span>。',
+        nodes: flow({ bypass: true, ub: 'adr', ubAddr: '0x…000 已對齊' }) },
+      { line: 4, move: 1100, say: 'DMA 一步到位：裝置直接寫進你的 buffer，不經 page cache，<strong>少一次拷貝</strong>。路徑更短、延遲的尾巴更可預測。',
+        nodes: flow({ bypass: true, disk: 'hit', ub: 'hit', ubAddr: '0x…000 已對齊',
+          arrows: [[DKX + BW, MIDY, UBX, MIDY, 96]] }) },
+      { say: '要是圖省事丟 <code>malloc</code> 的 buffer——位址很可能沒對齊。kernel 連 I/O 都不做，直接回 <code>-EINVAL(-22)</code>。這是 O_DIRECT 新手第一個踩的雷。',
+        nodes: flow({ bypass: true, ub: 'bad', ubAddr: 'malloc 位址 +1', err: '-EINVAL (-22)' }) },
+    ],
+  };
+
+  tabs($('#demo-odirect'), [
+    ['buffered：走 page cache', () => bufCfg],
+    ['O_DIRECT：繞過、直接 DMA', () => dirCfg],
+  ]);
+})();
+</script>
+</body>
+</html>

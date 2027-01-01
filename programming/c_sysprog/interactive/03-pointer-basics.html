@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 3 指標入門（動畫版）｜你所不知道的 C 語言</title>
+<meta name="description" content="用動畫看位址、解參考、指標算術和五種指標錯誤在記憶體裡怎麼發生。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/programming/c_sysprog/README.md">你所不知道的 C 語言</a>，第 3 章</p>
+<h1>指標就是一個存放位址的變數</h1>
+<p class="lead">看四行程式怎麼改動 12 個 bytes。<span class="addr">藍色代表位址</span>，黃色代表正在讀寫的地方。按「下一步」，或直接點圖。</p>
+
+<section id="deref" data-title="取位址與解參考">
+<div class="demo" id="d-deref"></div>
+<p><code>p</code> 牽涉三個不同的值：它自己的位址 <code>&amp;p</code>、它的內容 <code>p</code>，以及它指向的內容 <code>*p</code>。卡在指標的人，多半是把後兩個混在一起。</p>
+<p>每次執行，這些位址都會不同，因為 ASLR 會隨機化 stack 的起點。</p>
+</section>
+
+<section id="types" data-title="型別決定步伐">
+<h2>同一個位址，換個型別就走不同步伐</h2>
+<p>所有物件指標在 x86-64 上都是 8 bytes。型別決定的是另外兩件事：<code>+1</code> 走幾個 bytes，以及解參考時讀幾個 bytes。</p>
+<div class="demo" id="d-types"></div>
+<p>用 <code>uint16_t *</code> 去讀 <code>uint32_t</code> 物件是未定義行為（N1570 6.5p7），所以動畫裡它只移動、不讀取。要重新解讀 bytes，請用 <code>memcpy</code>。</p>
+</section>
+
+<section id="walk" data-title="走訪陣列">
+<h2>指標走訪陣列，終點是最後一格的下一格</h2>
+<p><code>a[i]</code> 的定義就是 <code>*(a + i)</code>，所以走訪陣列只需要移動指標。</p>
+<div class="demo" id="d-walk"></div>
+</section>
+
+<section id="incr" data-title="*p++ 遞增了誰">
+<h2><code>*p++</code>、<code>(*p)++</code>、<code>*++p</code> 差在先後順序</h2>
+<p>後置 <code>++</code> 的優先順序高於 <code>*</code>，所以 <code>*p++</code> 等於 <code>*(p++)</code>。關鍵是 <code>p++</code> 交出來的是舊的 <code>p</code>。</p>
+<div class="demo" id="d-incr"></div>
+</section>
+
+<section id="gdb" data-title="GDB 怎麼看記憶體">
+<h2>記憶體沒變，變的是 GDB 的分組方式</h2>
+<p>陣列 <code>{10, 20}</code> 在記憶體裡是 8 個 bytes。<code>x</code> 指令的單位字母決定幾個 bytes 併成一個數字：<code>b</code> 是 1，<code>w</code> 是 4，<code>g</code> 是 8。</p>
+<div class="demo" id="d-gdb"></div>
+</section>
+
+<section id="swap" data-title="C 只有傳值">
+<h2>C 一律傳值，只是那個值可以是位址</h2>
+<div class="demo" id="d-swap"></div>
+<p><code>free(p)</code> 不會把 <code>p</code> 變成 <code>NULL</code>，也是同一個道理：<code>free</code> 拿到的是副本。</p>
+</section>
+
+<section id="crash" data-title="五種指標錯誤">
+<h2>最危險的錯誤不會崩潰</h2>
+<p>選一種錯誤，看記憶體裡發生了什麼。執行結果取自 gcc 11.4、不開 sanitizer 的實際輸出。</p>
+<div class="demo" id="d-crash"></div>
+</section>
+
+<section id="over" data-title="差一個 byte 的溢位">
+<h2>只多寫 1 個 byte，canary 看不出來</h2>
+<p>編譯器在 <code>buf</code> 後面放了一個隨機值，叫 stack canary。函式返回前會檢查它有沒有被改。比較三種長度的輸入。</p>
+<div class="demo" id="d-over"></div>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>在自己的機器上看一次</h2>
+<p>用 GDB 停在 <code>sum</code> 的迴圈裡，下 <code>display *p</code> 和 <code>x/20xb a</code>，就能看到動畫裡的每一步。完整程式碼、ASan 報告和規格書條款都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/programming/c_sysprog/03-pointer-basics.md">第 3 章的文字版</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. &x 與 *p ===== */
+  {
+    const W = 46, X0 = 4, Y = 212, H = 42, TOP = 62;
+    const cx = i => X0 + i * W;
+    const A = '0x7ffd87843a7c', XB = ['0a', '00', '00', '00'], PB = ['7c', '3a', '84', '87', 'fd', '7f', '00', '00'];
+    const slots = hit => [...Array(12)].map((_, i) => box('s' + i, cx(i), Y, W, H, '', { c: hit === (i < 4 ? 'x' : 'p') ? 'hit' : 'slot' }));
+    const names = [lab('nx', cx(0), Y + H + 4, W * 4, 'x'), lab('np', cx(4), Y + H + 4, W * 8, 'p')];
+    const adr = hit => box('ax', cx(0), Y - 32, 172, 26, A, { c: (hit ? 'hit' : 'plain') + ' adr' });
+    const xs = (b = XB, o = {}) => b.map((v, i) => box((o.k || 'x') + i, cx(i), Y, W, H, v, { c: 'plain', ...(o.from ? { from: o.from(i), d: i * .12 } : {}) }));
+    const ps = () => PB.map((v, i) => box('p' + i, cx(4 + i), Y, W, H, v, { c: 'plain adr', d: i * .06 }));
+    const top = (k, v, i, n, o) => box(k, 280 - n * W / 2 + i * W, TOP, W, H, v, o);
+    const what = (t, c) => lab('what', 80, TOP - 40, 400, t, c);
+    const link = arr('link', cx(8), Y + H + 30, cx(2), Y + H + 30, { b: 56 });
+    const base = [...names, adr()];
+    anim($('#d-deref'), {
+      h: 320,
+      code: 'int x = 10;\nint *p = &x;\nint y = *p;\n*p = 20;',
+      steps: [
+        { say: 'stack 上的 12 個 bytes。前 4 個給 <code>int x</code>，後 8 個給 <code>int *p</code>。每個 byte 都有自己的位址，這裡只標出 <code>x</code> 的第一個。', nodes: [...slots(), ...base] },
+        { line: 1, say: '要把 10 存進 <code>x</code>。<code>int</code> 是 4 個 bytes，所以 10 寫成十六進位是 <code>00 00 00 0a</code>。', nodes: [...slots(), ...base, what('10 = 0x0000000a'), ...XB.map((v, i) => top('x' + i, v, 3 - i, 4, { c: 'tok' }))] },
+        { line: 1, say: '最低的位元組 <code>0a</code> 先放，放在最低的位址。這種排法叫 little-endian。', move: 1700, nodes: [...slots('x'), ...base, ...XB.map((v, i) => box('x' + i, cx(i), Y, W, H, v, { c: 'plain', d: i * .18 }))] },
+        { line: 2, say: '<code>&amp;x</code> 問的是「<code>x</code> 住在哪裡」。答案是它第一個 byte 的位址。', nodes: [...slots(), ...names, adr(true), ...xs(), what('&x 的值'), box('tok', 190, TOP, 180, H, A, { c: 'tok adr', from: [cx(0), Y - 40] })] },
+        { line: 2, say: '位址也只是一個數字，佔 8 個 bytes。', nodes: [...slots(), ...base, ...xs(), what('同一個位址，拆成 8 個 bytes'), ...PB.map((v, i) => top('p' + i, v, 7 - i, 8, { c: 'tok adr', from: [257, TOP] }))] },
+        { line: 2, say: '一樣從最低的位元組開始，放進 <code>p</code>。現在 <code>p</code> 的內容就是 <code>x</code> 的位址。', move: 1900, nodes: [...slots('p'), ...base, ...xs(), ...ps()] },
+        { line: 2, say: '我們說「<code>p</code> 指向 <code>x</code>」，畫成箭頭。箭頭是給人看的，記憶體裡只有這 8 個 bytes。', nodes: [...slots(), ...base, ...xs(), ...ps(), link] },
+        { line: 3, say: '<code>*p</code> 的第一步：讀出 <code>p</code> 的內容，把 8 個 bytes 組回一個位址。', move: 1400, nodes: [...slots('p'), ...base, ...xs(), ...ps(), link, what('p 的內容'), box('go', 190, TOP, 180, H, A, { c: 'tok adr', from: [cx(6), Y] })] },
+        { line: 3, say: '第二步：照這個位址走過去。<code>p</code> 是 <code>int *</code>，所以從這裡開始看 4 個 bytes。', move: 1400, nodes: [...slots('x'), ...names, ...xs(), ...ps(), link, box('go', cx(0), Y - 36, 180, 30, A, { c: 'hit adr' })] },
+        { line: 3, say: '第三步：把這 4 個 bytes 當成 <code>int</code> 讀回來，得到 10。<code>y</code> 就是 10。', move: 1700, nodes: [...slots('x'), ...base, ...xs(), ...ps(), link, what('*p 的值是 0x0000000a，也就是 10'), ...XB.map((v, i) => top('r' + i, v, 3 - i, 4, { c: 'tok', from: [cx(i), Y], d: i * .1 }))] },
+        { line: 4, say: '放在等號左邊時，<code>*p</code> 是「要寫入的地方」。同樣先讀出 <code>p</code> 的位址，再把 20（<code>0x14</code>）送過去。', nodes: [...slots(), ...names, adr(true), ...xs(), ...ps(), link, what('20 = 0x00000014'), ...['14', '00', '00', '00'].map((v, i) => top('w' + i, v, 3 - i, 4, { c: 'tok' }))] },
+        { line: 4, say: '<code>x</code> 變成 20 了，雖然這行程式沒有提到 <code>x</code>。<code>p</code> 的 8 個 bytes 完全沒變。', move: 1700, nodes: [...slots('x'), ...base, ...ps(), link, ...['14', '00', '00', '00'].map((v, i) => box('w' + i, cx(i), Y, W, H, v, { c: 'plain', d: i * .15 }))] },
+      ],
+    });
+  }
+
+  /* ===== 2. 型別與步伐 ===== */
+  {
+    const W = 50, X0 = 150, Y = 40, B = ['44', '33', '22', '11'];
+    const cx = i => X0 + i * W;
+    const L = [['p8', 1, 118], ['p16', 2, 186], ['p32', 4, 254]];
+    const mem = on => [...[0, 1, 2, 3].map(i => box('m' + i, cx(i), Y, W, 42, B[i], { c: i < on ? 'hit' : '' })), ...[4, 5, 6, 7].map(i => box('m' + i, cx(i), Y, W, 42, '', { c: 'dash' })), lab('v', cx(0), Y - 30, 200, 'v = 0x11223344')];
+    const lanes = (n, o = {}) => L.flatMap(([t, s, y], j) => [
+      box('t' + j, 0, y, 145, 40, `${t}，${s} byte${s > 1 ? 's' : ''}`, { c: 'lab plain left' }),
+      box('w' + j, cx(n * s), y, W * s, 40, 'p' + (n ? '+' + n : ''), { c: o.on === j ? 'hit' : 'tok', d: j * .15 }),
+      ...(n ? [lab('b' + j, cx(0), y + 8, W * s, `+${s}`, 'adr')] : []),
+    ]);
+    const code = 'uint32_t v = 0x11223344;\n\nunsigned char *p8  = &v;\nuint16_t      *p16 = &v;\nuint32_t      *p32 = &v;\n/* 前兩個要轉型，此處省略 */';
+    anim($('#d-types'), {
+      h: 390, code,
+      steps: [
+        { line: 1, say: '<code>v</code> 佔 4 個 bytes，最低的位元組 <code>44</code> 在最前面。', nodes: mem(0) },
+        { say: '三個指標都存著同一個位址，也就是 <code>v</code> 的開頭。方塊的寬度是它「看得到」的 bytes 數。', nodes: [...mem(0), ...lanes(0)] },
+        { say: '三個都加 1。步伐是<strong>所指型別的大小</strong>：1、2、4 個 bytes。編譯器自動把 1 乘上 <code>sizeof(*p)</code>。', move: 2000, nodes: [...mem(0), ...lanes(1)] },
+        { say: '走回開頭，換成解參考。', nodes: [...mem(0), ...lanes(0)] },
+        { line: 3, say: '<code>*p8</code> 只讀 1 個 byte，得到 <code>0x44</code>。', move: 1400, nodes: [...mem(1), ...lanes(0, { on: 0 }), lab('r', 0, 332, 145, '*p8 =', 'left'), box('q0', cx(0), 322, W, 42, '44', { c: 'tok', from: [cx(0), Y] })] },
+        { line: 5, say: '<code>*p32</code> 從同一個位址讀 4 個 bytes。', move: 1400, nodes: [...mem(4), ...lanes(0, { on: 2 }), lab('r', 0, 332, 145, '*p32 =', 'left'), ...B.map((v, i) => box('q' + i, cx(i), 322, W, 42, v, { c: 'tok', from: [cx(i), Y] }))] },
+        { line: 5, say: '低位址的 byte 是數字的低位，所以順序要反過來，組成 <code>0x11223344</code>。', move: 1800, nodes: [...mem(4), ...lanes(0, { on: 2 }), lab('r', 0, 332, 145, '*p32 =', 'left'), ...B.map((v, i) => box('q' + i, cx(3 - i), 322, W, 42, v, { c: 'tok' }))] },
+      ],
+    });
+  }
+
+  /* ===== 3. 走訪陣列 ===== */
+  {
+    const W = 78, X0 = 20, Y = 128, A = [10, 20, 30, 40, 50];
+    const cx = i => X0 + i * W;
+    const mem = hit => [...A.map((v, i) => box('m' + i, cx(i), Y, W, 48, v, { c: i === hit ? 'hit' : '' })), ...A.map((v, i) => lab('i' + i, cx(i), Y - 28, W, `a[${i}]`)), box('m5', cx(5), Y, W, 48, '', { c: 'dash' })];
+    const ptr = (i, c = '') => [box('p', cx(i) + 19, Y + 98, 40, 34, 'p', { c: 'tok adr ' + c }), arr('pa', cx(i) + 39, Y + 97, cx(i) + 39, Y + 52, { c })];
+    const end = [box('e', cx(5) + 9, 22, 60, 34, 'end', { c: 'tok adr' }), arr('ea', cx(5) + 39, 57, cx(5) + 39, Y - 3)];
+    const sum = (v, c = 'tok') => box('s', cx(0), 22, 150, 40, 's = ' + v, { c });
+    const steps = [
+      { line: 1, say: '陣列是 5 個連續的 <code>int</code>。虛線那格不屬於陣列。', nodes: mem() },
+      { line: 3, say: '<code>end = a + 5</code> 指向最後一個元素的下一格。算出這個位址是合法的，只是不能讀它。', nodes: [...mem(), sum(0), ...end] },
+      { line: 4, say: '<code>p = a</code>：陣列名稱在這裡轉換成第一個元素的位址。', nodes: [...mem(), sum(0), ...end, ...ptr(0)] },
+    ];
+    let s = 0;
+    A.forEach((v, i) => {
+      const old = s; s += v;
+      steps.push({ line: 5, move: i < 2 ? 1100 : 700, chain: i >= 2, say: i === 0 ? '<code>p &lt; end</code> 成立，讀出 <code>*p</code> 加進 <code>s</code>。' : `讀出 ${v}，<code>s</code> 從 ${old} 變成 ${s}。`, nodes: [...mem(i), ...end, ...ptr(i), sum(s, 'hit'), box('f' + i, cx(0) + 100, 24, 48, 36, '', { c: 'plain', from: [cx(i) + 15, Y] })] });
+      steps.push({ line: 4, move: i < 2 ? 1000 : 600, chain: i === 2 || i === 3, say: i === 4 ? '<code>p</code> 走到 <code>end</code>，<code>p &lt; end</code> 不再成立，迴圈結束。總和是 150。' : '<code>p++</code> 往前走一個元素，也就是 4 個 bytes。', nodes: [...mem(), ...end, ...ptr(i + 1), sum(s)] });
+    });
+    // 飛行中的數字：讓它帶著值，落進 s 後消失
+    A.forEach((v, i) => { const n = steps[3 + i * 2].nodes.find(x => x.k === 'f' + i); n.t = v; n.y = 66; n.x = cx(0) + 52; n.c = 'tok'; });
+    steps.push({ say: '<strong>再往外走就是未定義行為。</strong>不必等到解參考，光是算出這個位址就違規了（N1570 6.5.6p8）。編譯器會依賴這條規則做最佳化。', move: 1300, nodes: [...mem(), ...end, sum(150), ...ptr(6, 'bad')] });
+    anim($('#d-walk'), { h: 280, code: 'int a[5] = {10, 20, 30, 40, 50};\nint s = 0;\nint *end = a + 5;\nfor (int *p = a; p < end; p++)\n    s += *p;', steps });
+  }
+
+  /* ===== 4. ++ 的三種寫法 ===== */
+  {
+    const W = 120, X0 = 100, Y = 116;
+    const cx = i => X0 + i * W;
+    const mem = (a, hit) => a.flatMap((v, i) => [box('m' + i, cx(i), Y, W, 50, v, { c: i === hit ? 'hit' : '' }), lab('i' + i, cx(i), Y - 28, W, `a[${i}]`)]);
+    const ptr = i => [box('p', cx(i) + 38, Y + 104, 44, 34, 'p', { c: 'tok adr' }), arr('pa', cx(i) + 60, Y + 103, cx(i) + 60, Y + 54)];
+    const old = (i, at = i) => [box('o', cx(i) - 76, Y + 104, 96, 34, '舊的 p', { c: 'dash adr' }), arr('oa', cx(i) - 10, Y + 103, cx(i) + 24, Y + 54)];
+    const res = (n, v, from) => box('r' + n, 200, 18, 160, 42, `${n} = ${v}`, { c: 'tok', ...(from != null ? { from: [cx(from) - 20, Y] } : {}) });
+    const A = [10, 20, 30], B = [10, 21, 30];
+    anim($('#d-incr'), {
+      h: 270, code: 'int a[3] = {10, 20, 30};\nint *p = a;\nint x = *p++;\nint y = (*p)++;\nint z = *++p;',
+      steps: [
+        { line: 2, say: '<code>p</code> 指向 <code>a[0]</code>。', nodes: [...mem(A), ...ptr(0)] },
+        { line: 3, say: '<code>*p++</code>：後置 <code>++</code> 先留下一份舊的 <code>p</code>，再讓 <code>p</code> 前進。', move: 1500, nodes: [...mem(A), ...ptr(1), ...old(0)] },
+        { line: 3, say: '<code>*</code> 作用在舊的那一份上，所以讀到 <code>a[0]</code>，<code>x</code> 是 10。', move: 1200, nodes: [...mem(A, 0), ...ptr(1), ...old(0), res('x', 10, 0)] },
+        { line: 4, say: '<code>(*p)++</code>：括號先把 <code>*p</code> 圈起來。讀出舊的值 20 給 <code>y</code>。', move: 1200, nodes: [...mem(A, 1), ...ptr(1), res('y', 20, 1)] },
+        { line: 4, say: '然後加一的是<strong>數字</strong>：<code>a[1]</code> 變成 21。<code>p</code> 沒有移動。', nodes: [...mem(B, 1), ...ptr(1), res('y', 20)] },
+        { line: 5, say: '<code>*++p</code>：前置 <code>++</code> 先讓 <code>p</code> 前進。', move: 1300, nodes: [...mem(B), ...ptr(2)] },
+        { line: 5, say: '再從新的位置讀值，<code>z</code> 是 30。', move: 1200, nodes: [...mem(B, 2), ...ptr(2), res('z', 30, 2)] },
+      ],
+    });
+  }
+
+  /* ===== 5. GDB 分組 ===== */
+  {
+    const W = 60, X0 = 40, B = ['0a', '00', '00', '00', '14', '00', '00', '00'];
+    const mem = [...B.map((v, i) => box('m' + i, X0 + i * W, 46, W, 44, v)), lab('n0', X0, 14, W * 4, 'a[0] = 10'), lab('n1', X0 + W * 4, 14, W * 4, 'a[1] = 20')];
+    const w = 48;
+    const out = (pos, c, o = {}) => B.map((v, i) => box('o' + i, pos(i), 178, w, 42, v, { c: c(i), ...o }));
+    const cmd = t => lab('cmd', X0, 122, 300, t, 'left');
+    const plain = i => X0 + i * W + 6;
+    const wpos = i => X0 + (i < 4 ? 0 : 260) + 24 + (3 - i % 4) * w, gpos = i => 88 + (7 - i) * w;
+    const two = i => i < 4 ? 'tok' : 'hit';
+    const pre = xs => xs.map((x, j) => box('0x' + j, x, 178, 26, 42, '0x', { c: 'plain' }));
+    anim($('#d-gdb'), {
+      h: 250, code: '(gdb) x/8xb a\n(gdb) x/2xw a\n(gdb) x/1xg a',
+      steps: [
+        { say: '這 8 個 bytes 接下來都不會變。', nodes: mem },
+        { line: 1, say: '<code>b</code>：每個 byte 自成一組，照位址順序印出來。和記憶體的樣子完全相同。', move: 1500, nodes: [...mem, cmd('8 組，每組 1 byte'), ...out(plain, two, {}).map((n, i) => ({ ...n, from: [X0 + i * W + 6, 46], d: i * .06 }))] },
+        { line: 2, say: '<code>w</code>：先每 4 個 bytes 分成一組。', nodes: [...mem, cmd('2 組，每組 4 bytes'), ...out(i => X0 + (i < 4 ? 0 : 260) + 24 + (i % 4) * w, two)] },
+        { line: 2, say: '再把每組當成一個數字。低位址是低位，要寫在右邊，所以組內順序反轉：<code>0x0000000a</code> 和 <code>0x00000014</code>。', move: 2000, nodes: [...mem, cmd('2 組，每組 4 bytes'), ...pre([X0 - 4, X0 + 256]), ...out(wpos, two)] },
+        { line: 3, say: '<code>g</code>：8 個 bytes 併成一個數字。<code>a[1]</code> 在高位址，跑到了左半邊。', move: 2200, nodes: [...mem, cmd('1 組，8 bytes'), ...pre([60]), ...out(gpos, two)] },
+        { line: 3, say: '於是印出 <code>0x000000140000000a</code>：右半邊是 <code>a[0]</code> 的 10，左半邊是 <code>a[1]</code> 的 20。', nodes: [...mem, cmd('1 組，8 bytes'), ...pre([60]), ...out(gpos, two)] },
+      ],
+    });
+  }
+
+  /* ===== 6. swap ===== */
+  {
+    const AX = '…e0e0', AY = '…e0e4';
+    const main = (x, y, h) => [box('F', 20, 14, 520, 104, 'main', { c: 'frame left', top: 18 }),
+      ...[['x', x, 120, AX], ['y', y, 320, AY]].flatMap(([n, v, X, a]) => [box('v' + n, X, 54, 120, 44, v, { c: h === n ? 'hit' : '' }), lab('l' + n, X - 34, 64, 30, n), lab('d' + n, X, 28, 120, a, 'adr')])];
+    const fn = (name, a, b, t, h, ref) => [box('G', 20, 206, 520, 104, name, { c: 'frame left', top: 18 }),
+      ...[['a', a, 70], ['b', b, 240], ['t', t, 410]].flatMap(([n, v, X]) => [box('v' + n, X, 246, 110, 44, v, { c: (h === n ? 'hit' : '') + (ref && n !== 't' ? ' adr' : ''), ...(name && n !== 't' && h === 'copy' ? { from: [n === 'a' ? 125 : 325, 54] } : {}) }), lab('l' + n, X - 32, 256, 30, n)])];
+    const links = [arr('ka', 150, 244, 172, 101), arr('kb', 310, 244, 372, 101)];
+    const fly = (v, from, to) => box('fly', to[0], to[1], 44, 34, v, { c: 'tok', from });
+    const wrong = () => ({
+      h: 330, code: 'void swap_wrong(int a, int b)\n{\n    int t = a;\n    a = b;\n    b = t;\n}\n\nint x = 1, y = 2;\nswap_wrong(x, y);',
+      steps: [
+        { line: 8, say: '<code>x</code> 和 <code>y</code> 在 <code>main</code> 的 stack frame 裡。', nodes: main(1, 2) },
+        { line: 1, say: '呼叫函式會開一個新的 frame。<code>x</code> 和 <code>y</code> 的值被<strong>複製</strong>進去，成為 <code>a</code> 和 <code>b</code>。', move: 1800, nodes: [...main(1, 2), ...fn('swap_wrong', 1, 2, '', 'copy')] },
+        { line: 3, say: '<code>t</code> 記住 <code>a</code> 的值。', nodes: [...main(1, 2), ...fn('swap_wrong', 1, 2, 1, 't')] },
+        { line: 4, say: '<code>a = b</code> 改的是這個 frame 裡的 <code>a</code>。', nodes: [...main(1, 2), ...fn('swap_wrong', 2, 2, 1, 'a')] },
+        { line: 5, say: '<code>b = t</code>。副本確實交換了，但上面的 <code>x</code> 和 <code>y</code> 從來沒被碰過。', nodes: [...main(1, 2), ...fn('swap_wrong', 2, 1, 1, 'b')] },
+        { line: 9, say: '函式返回，整個 frame 消失，交換的成果也跟著消失。<code>x</code> 還是 1，<code>y</code> 還是 2。', move: 1600, nodes: main(1, 2) },
+      ],
+    });
+    const right = () => ({
+      h: 330, code: 'void swap(int *a, int *b)\n{\n    int t = *a;\n    *a = *b;\n    *b = t;\n}\n\nint x = 1, y = 2;\nswap(&x, &y);',
+      steps: [
+        { line: 8, say: '同樣的 <code>x</code> 和 <code>y</code>。這次把它們的<strong>位址</strong>傳進去。', nodes: main(1, 2) },
+        { line: 1, say: '仍然是複製，只是被複製的值是位址。', move: 1800, nodes: [...main(1, 2), ...fn('swap', AX, AY, '', 'copy', true).map(n => n.from ? { ...n, from: [n.from[0], 20] } : n)] },
+        { line: 1, say: '所以 <code>a</code> 指向 <code>main</code> 的 <code>x</code>，<code>b</code> 指向 <code>main</code> 的 <code>y</code>。', nodes: [...main(1, 2), ...fn('swap', AX, AY, '', '', true), ...links] },
+        { line: 3, say: '<code>*a</code>：沿著 <code>a</code> 走到 <code>x</code>，讀出 1，存進 <code>t</code>。', move: 1500, nodes: [...main(1, 2, 'x'), ...fn('swap', AX, AY, '', 't', true), ...links, fly(1, [158, 58], [443, 251])] },
+        { line: 4, say: '<code>*a = *b</code>：從 <code>y</code> 讀出 2，寫進 <code>x</code>。這次改到的是 <code>main</code> 的變數。', move: 1500, nodes: [...main('', 2, 'x'), ...fn('swap', AX, AY, 1, '', true), ...links, { ...fly(2, [358, 58], [158, 59]), k: 'fly2' }] },
+        { line: 5, say: '<code>*b = t</code>：把 <code>t</code> 裡的 1 寫進 <code>y</code>。', move: 1500, nodes: [...main(2, '', 'y'), ...fn('swap', AX, AY, 1, '', true), ...links, { ...fly(1, [443, 251], [358, 59]), k: 'fly3' }] },
+        { line: 9, say: '函式返回，<code>a</code>、<code>b</code>、<code>t</code> 都消失，但 <code>x</code> 和 <code>y</code> 已經換好了。', move: 1600, nodes: main(2, 1) },
+      ],
+    });
+    tabs($('#d-swap'), [['傳值：swap_wrong(x, y)', wrong], ['傳位址：swap(&x, &y)', right]]);
+  }
+
+  /* ===== 7. 五種錯誤 ===== */
+  {
+    const P = (t, c = '') => [box('p', 30, 60, 150, 46, t, { c: 'adr ' + c }), lab('pl', 30, 32, 150, 'p')];
+    const out = (t, c = 'tok') => box('out', 30, 226, 500, 42, t, { c });
+    const link = (c = '') => arr('l', 182, 83, 316, 83, { c });
+    const heap = (t, name, c = '') => [box('h', 320, 60, 210, 46, t, { c }), lab('hl', 320, 32, 210, name)];
+    const tc = c => [box('tc', 320, 146, 210, 42, 'tcache：可重用', { c: c || 'dash' })];
+    const nul = () => ({
+      h: 290, code: 'int *p = NULL;\nprintf("%d\\n", *p);',
+      steps: [
+        { line: 1, say: '<code>p</code> 的內容是位址 0。', nodes: P('0x0') },
+        { line: 2, say: '要讀 <code>*p</code>，CPU 把位址 0 交給 MMU，查它對應到哪一頁實體記憶體。', nodes: [...P('0x0'), box('mmu', 240, 50, 90, 66, 'MMU', { c: 'tok' }), arr('l', 182, 83, 237, 83)] },
+        { line: 2, say: 'Linux 不允許一般程式映射最低的位址，所以查不到對應的頁面。', nodes: [...P('0x0'), box('mmu', 240, 50, 90, 66, 'MMU', { c: 'tok' }), arr('l', 182, 83, 237, 83), box('pg', 400, 50, 140, 66, '沒有映射', { c: 'bad' }), arr('l2', 332, 83, 397, 83, { c: 'bad' })] },
+        { line: 2, say: '硬體觸發頁錯誤，核心送出 SIGSEGV，程式當場停止。這反而是五種裡最好抓的。', nodes: [...P('0x0'), box('mmu', 240, 50, 90, 66, 'MMU', { c: 'tok' }), arr('l', 182, 83, 237, 83), box('pg', 400, 50, 140, 66, '沒有映射', { c: 'bad' }), arr('l2', 332, 83, 397, 83, { c: 'bad' }), out('Segmentation fault', 'bad')] },
+      ],
+    });
+    const uaf = () => ({
+      h: 290, code: 'int *p = malloc(sizeof *p);\n*p = 42;\nfree(p);\nprintf("%d\\n", *p);',
+      steps: [
+        { line: 1, say: '<code>malloc</code> 從 heap 切出一塊，把位址交給 <code>p</code>。', nodes: [...P('heap 位址'), ...heap('?', 'heap 區塊'), link()] },
+        { line: 2, say: '寫入 42，一切正常。', nodes: [...P('heap 位址'), ...heap('42', 'heap 區塊', 'hit'), link()] },
+        { line: 3, say: '<code>free</code> 把區塊掛回配置器的清單 tcache，並在裡面<strong>寫入管理資料</strong>。42 被蓋掉了。', move: 1500, nodes: [...P('heap 位址'), ...heap('管理資料', '已釋放的區塊', 'dash'), link(), ...tc(), arr('tl', 425, 144, 425, 109)] },
+        { line: 3, say: '但 <code>p</code> 沒有變，仍然指著那裡。這叫懸空指標。', nodes: [...P('heap 位址', 'hit'), ...heap('管理資料', '已釋放的區塊', 'dash'), link('bad'), ...tc(), arr('tl', 425, 144, 425, 109)] },
+        { line: 4, say: '讀 <code>*p</code> 時，位址仍有映射，硬體不會攔。管理資料被當成 <code>int</code> 印出來，<strong>程式正常結束</strong>。', move: 1500, nodes: [...P('heap 位址'), ...heap('管理資料', '已釋放的區塊', 'bad'), link('bad'), ...tc(), arr('tl', 425, 144, 425, 109), box('out', 30, 226, 500, 42, '-804239015', { c: 'bad', from: [175, 62] })] },
+      ],
+    });
+    const uar = () => {
+      const m = (t, c = '') => [box('F', 20, 12, 520, 84, 'main', { c: 'frame left', top: 18 }), box('p', 90, 40, 150, 42, t, { c: 'adr ' + c }), lab('pl', 56, 49, 30, 'p')];
+      const f = (name, v, dead, vc) => [box('G', 20, 126, 520, 84, name, { c: 'frame left ' + (dead ? 'dash' : ''), top: 18 }), box('v', 330, 154, 150, 42, v, { c: vc || '' }), lab('vl', 260, 163, 64, dead ? '' : 'local')];
+      const k = c => arr('l', 240, 68, 332, 152, { c });
+      return {
+        h: 290, code: 'int *dangling_stack(void)\n{\n    int local = 123;\n    int *p = &local;\n    return p;\n}\n\nint *p = dangling_stack();\nprintf("%d\\n", *p);',
+        steps: [
+          { line: 3, say: '呼叫函式，開了一個新的 frame，<code>local</code> 住在裡面。', nodes: [...m(''), ...f('dangling_stack', 123)] },
+          { line: 5, say: '函式回傳 <code>local</code> 的位址，存進 <code>main</code> 的 <code>p</code>。', move: 1400, nodes: [...m('&local'), ...f('dangling_stack', 123), k('')] },
+          { line: 8, say: '函式返回，frame 已經歸還，<code>local</code> 的生命週期結束。可是<strong>沒有人清掉那塊記憶體</strong>，123 還留在那裡。', move: 1500, nodes: [...m('&local'), ...f('已歸還的 stack', 123, true, 'dash'), k('bad')] },
+          { line: 9, say: '這時讀 <code>*p</code>，碰巧讀到殘留的 123。輸出看起來完全正確，這正是它危險的地方。', move: 1500, nodes: [...m('&local'), ...f('已歸還的 stack', 123, true, 'bad'), k('bad'), box('out', 30, 236, 500, 42, '123', { c: 'tok', from: [155, 154] })] },
+          { line: 9, say: '接著 <code>printf</code> 開始執行，它的 frame 很可能用到同一塊 stack，123 隨時可能被蓋掉。之後再讀 <code>*p</code>，結果就無法預測。', move: 1500, nodes: [...m('&local'), ...f('printf 的 frame', '別的資料', true, 'bad'), k('bad'), box('out', 30, 236, 500, 42, '123', { c: 'tok' })] },
+        ],
+      };
+    };
+    const ovr = () => {
+      const W = 46, S = '0123456789'.split('').concat('\\0');
+      const slots = (bad) => [...Array(12)].map((_, i) => box('s' + i, 4 + i * W, 116, W, 44, '', { c: i < 8 ? '' : bad ? 'bad' : 'slot' }));
+      const n = [lab('n', 4, 84, W * 8, 'buf[8]'), lab('c', 4 + 8 * W, 84, W * 4, 'canary')];
+      return {
+        h: 290, code: 'char buf[8];\nstrcpy(buf, "0123456789");\nprintf("%s\\n", buf);\n/* 函式返回 */',
+        steps: [
+          { line: 1, say: '<code>buf</code> 有 8 個 bytes，緊接在後面的是 canary。', nodes: [...slots(), ...n] },
+          { line: 2, say: '<code>strcpy</code> 一直複製到 <code>\\0</code> 才停。它不知道目的地多大，所以寫了 11 個 bytes，蓋到 canary。', move: 3200, nodes: [...slots(true), ...n, ...S.map((v, i) => box('b' + i, 4 + i * W, 116, W, 44, v, { c: 'plain', from: [4 + i * W, 10], d: i * .07 }))] },
+          { line: 4, say: '出事的當下沒有人發現。直到函式返回前檢查 canary，才發現它變了，程式中止。', nodes: [...slots(true), ...n, ...S.map((v, i) => box('b' + i, 4 + i * W, 116, W, 44, v, { c: 'plain' })), out('stack smashing detected', 'bad')] },
+        ],
+      };
+    };
+    const dbl = () => ({
+      h: 290, code: 'int *p = malloc(16);\nfree(p);\nfree(p);',
+      steps: [
+        { line: 1, say: '<code>p</code> 指向一塊剛配置的記憶體。', nodes: [...P('heap 位址'), ...heap('使用中', 'heap 區塊'), link()] },
+        { line: 2, say: '第一次 <code>free</code>：區塊掛進 tcache，glibc 同時在區塊裡留下一個記號。', move: 1400, nodes: [...P('heap 位址'), ...heap('有記號', '已釋放的區塊', 'dash'), link(), ...tc(), arr('tl', 425, 144, 425, 109)] },
+        { line: 3, say: '第二次 <code>free</code> 收到同一個位址。glibc 看到記號，再到 tcache 裡找，發現它已經在清單上。', move: 1400, nodes: [...P('heap 位址', 'hit'), ...heap('有記號', '已釋放的區塊', 'hit'), link('bad'), ...tc('hit'), arr('tl', 425, 144, 425, 109)] },
+        { line: 3, say: 'glibc 中止程式。如果沒擋下來，同一塊記憶體會被發出去兩次。這項檢查不保證每次都有效。', nodes: [...P('heap 位址'), ...heap('有記號', '已釋放的區塊', 'bad'), link('bad'), ...tc('bad'), arr('tl', 425, 144, 425, 109), out('free(): double free detected in tcache 2', 'bad')] },
+      ],
+    });
+    tabs($('#d-crash'), [['NULL 解參考', nul], ['use-after-free', uaf], ['use-after-return', uar], ['stack 越界', ovr], ['double free', dbl]]);
+  }
+
+  /* ===== 8. 差一個 byte ===== */
+  {
+    const W = 46, Y = 104, CAN = ['00', '??', '??', '??'];
+    const make = str => () => {
+      const S = [...str, '\\0'], n = S.length, over = n - 8, broke = over > 1;
+      const slots = [...Array(12)].map((_, i) => box('s' + i, 4 + i * W, Y, W, 44, '', { c: i >= 8 ? 'slot' : '' }));
+      const names = [lab('n', 4, Y - 32, W * 8, 'buf[8]'), lab('c', 4 + 8 * W, Y - 32, W * 4, 'canary')];
+      const can = from => CAN.map((v, i) => [v, i]).slice(from).map(([v, i]) => box('k' + i, 4 + (8 + i) * W, Y, W, 44, v, { c: 'plain' }));
+      const inn = (fly, last) => S.map((v, i) => box('b' + i, 4 + i * W, Y, W, 44, last && i >= 8 ? { 8: broke ? '38' : '00', 9: '00' }[i] : v, { c: i >= 8 ? 'bad' : 'plain', ...(fly ? { from: [4 + i * W, 6], d: i * .08 } : {}) }));
+      const o = Math.max(0, over);
+      return {
+        h: 270, code: `char buf[8];\nstrcpy(buf, "${str}");\n/* 函式返回前檢查 canary */`,
+        steps: [
+          { line: 1, say: 'canary 的最低位元組固定是 <code>00</code>，其他是隨機值。這裡只畫出它的前 4 個 bytes。', nodes: [...slots, ...names, ...can(0)] },
+          { line: 2, say: `<code>strcpy</code> 複製 ${n - 1} 個字，再補上結尾的 <code>\\0</code>，一共寫入 ${n} 個 bytes。` + (over > 0 ? `超出 <code>buf</code> ${over} 個 byte${over > 1 ? 's' : ''}。` : '剛好放得下。'), move: 2600, nodes: [...slots, ...names, ...can(o), ...inn(true)] },
+          { line: 3, say: over <= 0 ? '檢查 canary：沒有變。程式正常結束，也確實沒有錯誤。'
+              : broke ? '檢查 canary：最低位元組從 <code>00</code> 變成了 <code>38</code>，也就是字元 <code>8</code>。程式中止。'
+              : '檢查 canary：<code>\\0</code> 就是 <code>00</code>，蓋在原本的 <code>00</code> 上，<strong>值沒有變</strong>。程式照常結束，錯誤溜過去了。',
+            nodes: [...slots, ...names, ...can(o), ...inn(false, true), box('ring', 4 + 8 * W, Y - 3, W * 4, 50, '', { c: 'ring' + (broke ? ' bad' : '') }), box('out', 4, 200, 552, 44, broke ? 'stack smashing detected' : 'canary 相同，正常結束', { c: broke ? 'bad' : 'tok' })] },
+          ...(over > 0 ? [{ line: 2, say: `用 <code>-fsanitize=address</code> 編譯就不同了：ASan 在 <code>buf</code> 兩側放了禁區，<code>strcpy</code> 一碰到就報錯，指出 <code>WRITE of size ${n}</code>。`, nodes: [...slots.slice(0, 8), ...[...Array(4)].map((_, i) => box('s' + (8 + i), 4 + (8 + i) * W, Y, W, 44, '禁', { c: 'bad' })), names[0], lab('c', 4 + 8 * W, Y - 32, W * 4, 'ASan 的禁區'), ...S.slice(0, 8).map((v, i) => box('b' + i, 4 + i * W, Y, W, 44, v, { c: 'plain' })), box('out', 4, 200, 552, 44, 'stack-buffer-overflow', { c: 'bad' })] }] : []),
+        ],
+      };
+    };
+    tabs($('#d-over'), [['8 個字，多 1 byte', make('01234567')], ['7 個字，剛好', make('0123456')], ['9 個字，多 2 bytes', make('012345678')]]);
+  }
+})();
+</script>
+</body>
+</html>

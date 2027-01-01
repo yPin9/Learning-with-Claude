@@ -1,0 +1,142 @@
+/* 互動教材共用樣式。視覺來源：印 hexdump 的綠條報表紙。
+   規則：藍色只代表「位址」，黃底只代表「現在看的這塊」。 */
+:root{
+  color-scheme:light;
+  --paper:#fbfdfb; --band:#e6f2e8; --rule:#b9d0be; --ink:#14241a; --soft:#4d6355;
+  --addr:#1746c7; --mark:#ffe45c; --mark-ink:#14241a; --hit:var(--mark); --hit-line:var(--mark-ink); --hit-ink:var(--mark-ink); --hit-addr:#1746c7; --bad:#b3261e; --bad-bg:#fbe6e3; --good:#17693a; --good-bg:#d8efdd;
+  --mono:"Cascadia Code","JetBrains Mono","SFMono-Regular",Menlo,Consolas,"Noto Sans TC","PingFang TC","Microsoft JhengHei",monospace;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --paper:#10201a; --band:#182d24; --rule:#34523f; --ink:#e3eee6; --soft:#a0b6a7;
+  --addr:#8fb4ff; --mark:#f2d64b; --hit:#4d420c; --hit-line:var(--mark); --hit-ink:#fff; --hit-addr:#b9d0ff; --bad:#ff9d92; --bad-bg:#42211e; --good:#86d9a2; --good-bg:#1c4029;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.85 var(--sans);overflow-wrap:break-word}
+a{color:inherit;text-decoration-color:var(--rule);text-decoration-thickness:2px;text-underline-offset:4px}
+.skip{position:absolute;left:16px;top:-60px;z-index:1;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:5px}
+.skip:focus{top:12px}
+main:focus{outline:none}
+a:hover{text-decoration-color:currentColor}
+:focus-visible{outline:3px solid var(--addr);outline-offset:2px}
+code,pre,.mono{font-family:var(--mono);font-size:.88em;font-variant-ligatures:none}
+p code,li code,td code{background:var(--band);padding:.1em .35em;border-radius:3px}
+
+.layout{display:grid;grid-template-columns:230px minmax(0,900px);gap:56px;max-width:1250px;margin:0 auto;padding:0 32px}
+.side{position:sticky;top:0;align-self:start;height:100vh;height:100dvh;padding:44px 0 24px;display:flex;flex-direction:column;gap:20px;font-size:15px;line-height:1.5;overflow:auto}
+.side ol{list-style:none;margin:0;padding:0}
+.side li a{display:flex;gap:10px;padding:7px 0;text-decoration:none;color:var(--soft)}
+.side li a:hover,.side li a[aria-current]{color:var(--ink)}
+.side li a[aria-current]{font-weight:700}
+.side .foot{margin-top:auto;display:grid;gap:8px;justify-items:start}
+
+main{padding:40px 0 120px;min-width:0}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.25;margin:0 0 18px;font-weight:800;text-wrap:balance}
+h2{font-size:28px;line-height:1.35;margin:88px 0 16px;font-weight:800;text-wrap:balance}
+h3{font-size:19px;margin:40px 0 8px}
+p{margin:0 0 18px;max-width:780px}
+.lead{font-size:19px;color:var(--soft)}
+.crumb{font-size:15px;color:var(--soft);margin-bottom:26px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+.scroll{overflow-x:auto;margin:20px 0}
+th,td{text-align:left;padding:9px 12px;vertical-align:top}
+th{border-bottom:2px solid var(--rule)}
+tbody tr:nth-child(odd){background:var(--band)}
+
+button,.btn,.side button{background:var(--paper);border:1.5px solid var(--rule);border-radius:5px;padding:5px 16px;min-height:44px;cursor:pointer;font-size:15px;line-height:1.6;touch-action:manipulation}
+.btn:hover:not(:disabled),.side button:hover{border-color:var(--ink)}
+.btn:active:not(:disabled),.side button:active{transform:translateY(1px)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.main{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn[aria-pressed=true]{background:var(--mark);color:var(--mark-ink);border-color:var(--mark-ink)}
+.btn.mono{font-size:14.5px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* 動畫區塊：左邊程式碼，右邊舞台，下面旁白與控制列 */
+.demo{margin:28px 0 40px;padding:22px 0;border-top:2px solid var(--ink);border-bottom:2px solid var(--rule)}
+.tabs{margin-bottom:18px}
+.anim{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px 24px;align-items:center}
+.anim svg{touch-action:manipulation;cursor:pointer;display:block;width:100%;height:auto}
+.anim .say{grid-column:1/-1;margin:0;font-size:18px}
+.anim .ctl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.anim .ctl .pos{color:var(--soft);font-size:15px;margin-left:6px}
+.anim .ctl .btn{min-width:72px}
+.addr{color:var(--addr)}
+
+/* 報表紙：程式碼與輸出 */
+pre.sheet{margin:0;padding:0;line-height:28px;overflow-x:auto;font-size:14.5px;
+  background:repeating-linear-gradient(var(--band) 0 28px,transparent 28px 56px)}
+pre.sheet .ln{display:block;padding:0 14px;min-width:max-content;min-height:28px;white-space:pre}
+pre.sheet .ln.now{background:var(--mark);color:var(--mark-ink)}
+pre.sheet .ln.now *{color:inherit}
+.tk-c{color:var(--soft)} .tk-k{font-weight:700}
+main>section>pre.sheet{margin:20px 0}
+
+/* 舞台上的東西 */
+.anim svg text{font-family:var(--mono);font-size:17px;fill:var(--ink);text-anchor:middle;dominant-baseline:central;font-variant-ligatures:none}
+.anim svg .lab text{font-family:var(--sans);font-size:16px}
+.anim svg .left text{text-anchor:start}
+.anim svg rect{fill:var(--band);stroke:var(--rule);stroke-width:1.5}
+.anim svg .slot rect{fill:var(--paper)}
+.anim svg .tok rect{fill:var(--band);stroke:var(--ink)}
+.anim svg .plain rect{fill:none;stroke:none}
+.anim svg .adr rect{stroke:var(--addr)}
+.anim svg .adr text,.anim svg .plain.adr text{fill:var(--addr);font-weight:700}
+.anim svg .plain.adr rect{stroke:none}
+.anim svg .hit rect{fill:var(--hit);stroke:var(--hit-line)}
+.anim svg .hit text{fill:var(--hit-ink);font-weight:700}
+.anim svg .hit.adr text{fill:var(--hit-addr)}
+.anim svg .ring rect{fill:none;stroke:var(--ink);stroke-width:3}
+.anim svg .bad rect{fill:var(--bad-bg);stroke:var(--bad)}
+.anim svg .bad text{fill:var(--bad);font-weight:700}
+.anim svg .lab.bad rect,.anim svg .plain.bad rect{fill:none;stroke:none}
+.anim svg .ring.bad rect{fill:none;stroke:var(--bad)}
+.anim svg .good rect{fill:var(--good-bg);stroke:var(--good)}
+.anim svg .good text{fill:var(--good);font-weight:700}
+.anim svg .lab.good rect,.anim svg .plain.good rect{fill:none;stroke:none}
+.anim svg .dash rect{fill:none;stroke-dasharray:5 5}
+.anim svg .dash text{fill:var(--soft)}
+.anim svg .frame rect{fill:none;stroke:var(--ink);stroke-width:2}
+.anim svg .frame.dash rect{stroke:var(--rule)}
+.anim svg .arr path{fill:none;stroke:var(--addr);stroke-width:3}
+.anim svg .arr polygon{fill:var(--addr)}
+.anim svg .arr.bad path{stroke:var(--bad)} .anim svg .arr.bad polygon{fill:var(--bad)}
+
+@media (max-width:920px){
+  .layout{display:block;padding:0 20px}
+  .anim{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;height:auto;padding:20px 0 0}
+  .side nav{display:none}
+  .side .foot{margin:0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+  main{padding-top:28px}
+  h2{margin-top:68px}
+}
+@media (max-width:600px){
+  body{font-size:16px}
+  .anim svg{width:calc(100% + 28px);margin:0 -14px}
+  .anim svg text,.anim svg .lab text{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* ===== 章末導覽 pager（上一章 / 下一章）===== */
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:88px 0 0}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1.5px solid var(--rule);border-radius:8px;padding:13px 16px;text-decoration:none;color:var(--soft);font-size:14px;min-height:60px;justify-content:center}
+.pager a:hover{border-color:var(--ink);color:var(--ink)}
+.pager a b{color:var(--ink);font-size:16px;font-weight:700;line-height:1.3}
+.pager .next{text-align:right}
+@media (max-width:600px){.pager{grid-template-columns:1fr}.pager .next{text-align:left}}
+
+/* ===== 課程索引頁 ===== */
+.ix-part{margin:52px 0 0}
+.ix-part h2{margin:0 0 2px}
+.ix-part .pmeta{color:var(--soft);font-size:14.5px;margin:0 0 16px}
+.ix-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.ix-card{display:block;border:1.5px solid var(--rule);border-radius:9px;padding:13px 15px;text-decoration:none;color:var(--ink)}
+.ix-card:hover{border-color:var(--ink)}
+.ix-card .n{font-family:var(--mono);font-size:12.5px;color:var(--soft)}
+.ix-card .t{display:block;margin-top:4px;font-size:15.5px;line-height:1.45}
+.ix-card.done .n::after{content:" ✓";color:var(--good)}
+.ix-card.todo{opacity:.52}
+.ix-card.todo .n::after{content:" · 文字版";color:var(--soft)}

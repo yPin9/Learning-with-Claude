@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>效能工程：polling、NAPI busy poll、benchmark — io_uring 全解 第 41 章</title>
+<meta name="description" content="用動畫看 io_uring 兩種省法：批次 + SQPOLL 怎麼把每批的 enter 次數從每個 I/O 一次壓到零、吞吐拉起來；NAPI busy poll 又怎麼用主動輪詢換掉中斷的延遲抖動。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 41 章</p>
+<h1>效能工程：少進 kernel、少等中斷</h1>
+<p class="lead">io_uring 存在的理由是<strong>快</strong>，但快不是「開了就有」——是一層層設計出來的。這章只挑兩個最能看出差別的旋鈕：提交端怎麼把 <code>io_uring_enter</code> 的次數壓到零，網路收包端怎麼把「等中斷」的延遲抖動砍掉。兩個都盯著一個數字看：<span class="addr">進 kernel 幾次</span>、延遲多少。</p>
+
+<section id="syscall" data-title="批次 + SQPOLL 壓 syscall">
+<h2>同樣 4 個 read，進 kernel 幾次？</h2>
+<p>回扣 <a href="09-submission-models.html">Ch 9</a> 的提交模型，這次換個角度看效能面。盯住兩個數字：<strong>進 kernel 的次數</strong>（每次 enter 都是幾百 cycle 的固定成本），以及<strong>吞吐</strong>。按「下一步」，看批次和 SQPOLL 怎麼一步步把 enter 壓掉、吞吐拉上來。</p>
+<div class="demo" id="demo-syscall"></div>
+<p>關鍵是把 enter 的固定成本<strong>攤到多個 I/O 上</strong>：批次填一把 SQE 只 enter 一次，固定成本除以批量大小就小了；SQPOLL 更乾脆——kernel 開一條 poll thread 自己盯著 SQ，提交端連 enter 都不用，直接歸零。代價是那條 thread <strong>燒掉一整顆 CPU</strong> 空轉，只有「有專用核又提交極密集」才划算。這跟文字版 benchmark 的結論一致：<code>qd=1</code>（每個 I/O 一次 enter）時 io_uring 反而比同步 read <strong>慢</strong>，要 <code>qd≥16</code> 把 syscall 攤掉才穩定贏約 1.3×。</p>
+</section>
+
+<section id="napi" data-title="NAPI busy poll 砍延遲">
+<h2>等中斷 vs 主動輪詢</h2>
+<p>前面省的是<strong>提交端</strong>的 syscall，這裡換到<strong>完成端</strong>，而且是網路收包。預設的收包靠中斷：封包到了 NIC 發 IRQ，CPU 要排程進中斷處理、跑 softirq(NAPI)、再喚醒你的 task——層層轉手，每次等多久還不一定。io_uring 從 6.9 起可以註冊 <strong>NAPI busy poll</strong>，等完成時順手主動輪詢 NIC。兩個分頁對照看延遲差在哪。</p>
+<div class="demo" id="demo-napi"></div>
+<p>概念上它和 storage 側的 <code>IORING_SETUP_IOPOLL</code> 完全對稱：都是<strong>拿 CPU 空轉換掉中斷延遲</strong>，一個輪 network 佇列、一個輪 storage 佇列。所以報效能時不能只報「延遲低了」，還要報「多燒了一顆核」——正確的指標是<strong>每 I/O 的 CPU cycles</strong>。另外提醒：這兩個都需要硬體支援（NAPI 要支援 busy poll 的實體 NIC、IOPOLL 要有 poll queue 的 NVMe），在 WSL 的虛擬裝置上都無法真的示範，文字版有實測 <code>-EOPNOTSUPP</code> 的誠實記錄。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把旋鈕拿去真機量</h2>
+<p>這兩段動畫演的是「機制為什麼省」，但要說服人得有數字。完整的 qd 掃描實測表（<code>qd=1</code> 的 0.73× 幻滅點）、registered files + fixed buffers 再擠出約一成、IOPOLL 在 WSL 回 <code>-EOPNOTSUPP</code> 的現場、以及 <code>DEFER_TASKRUN</code>/<code>SINGLE_ISSUER</code> 的架構取捨、fio 對照與「怎麼量才算數」的方法學，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/41-performance-engineering.md">第 41 章文字版</a>。記住全章最重要那句：<strong>任何調優都要有 before/after 的數字，而且能重現；沒量就是沒有。</strong>下一章 <a href="42-ecosystem.html">Ch 42</a> 看生態系——誰在用 io_uring、怎麼用，以及為什麼幾乎都走 thread-per-core 架構，正是為了能開這些 flag。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="40-defender-view.html">← 上一章<b>Ch 40 防禦者視角</b></a>
+<a class="next" href="42-ecosystem.html">下一章 →<b>Ch 42 生態系</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：批次 + SQPOLL 壓 syscall ============ */
+  const US = [16, 74, 96, 56], KER = [430, 74, 110, 56];
+  const SL = [160, 218, 276, 334], SY = 86, SW = 52, SH = 40;
+  function s1(o) {
+    o = o || {};
+    const n = [
+      box('cnt', 16, 16, 240, 28, o.cnt || '進 kernel：0 次', { c: 'lab plain left ' + (o.cntCls || '') }),
+      box('us', US[0], US[1], US[2], US[3], '你的 thread', { c: 'frame' }),
+      box('sqlab', 150, 48, 120, 18, 'SQ ring', { c: 'lab plain left' }),
+      box('sqf', 150, 66, 248, 72, '', { c: 'frame' }),
+      box('ker', KER[0], KER[1], KER[2], KER[3], o.ker || 'kernel', { c: o.kerCls || 'slot' }),
+      box('tlab', 16, 188, 70, 26, '吞吐', { c: 'lab plain left' }),
+      box('trk', 92, 192, 420, 22, '', { c: 'slot' }),
+      box('bar', 92, 192, o.barW == null ? 24 : o.barW, 22, '', { c: o.barCls || 'slot' }),
+    ];
+    const st = o.slots || ['', '', '', ''];
+    for (let i = 0; i < 4; i++) {
+      const s = st[i];
+      n.push(box('sl' + i, SL[i], SY, SW, SH, s ? 'SQE' : '', { c: s === 'h' ? 'hit' : s === 't' ? 'tok' : 'slot' }));
+    }
+    if (o.enter) n.push(arr('ent', US[0] + US[2], 88, KER[0], 88, { b: 46 }));
+    if (o.poll) n.push(arr('poll', KER[0], 112, 398, 112, { b: 0 }));
+    if (o.note) n.push(box('note', 150, 150, 248, 22, o.note, { c: 'lab plain ' + (o.noteCls || '') }));
+    return n;
+  }
+  anim($('#demo-syscall'), {
+    h: 226,
+    code:
+      '// 送 4 個 read，數 io_uring_enter 次數\n' +
+      'for (i=0;i<4;i++){ fill_sqe(); enter(); }  // 一個一次 enter\n' +
+      'fill 4 sqe; enter();            // 批次：一次 enter\n' +
+      'IORING_SETUP_SQPOLL;            // kernel 輪詢，零 enter',
+    steps: [
+      { line: 1, say: '情境：4 個 <code>read</code> 要送進 kernel。盯住兩個數字——<strong>進 kernel 幾次</strong>、<strong>吞吐多高</strong>。先看最直覺的寫法。',
+        nodes: s1({ cnt: '進 kernel：0 次', barW: 24 }) },
+      { line: 2, chain: true, say: '第一個 read：填一格 SQE，<code>enter</code> 一次進 kernel。',
+        nodes: s1({ slots: ['h', '', '', ''], enter: true, cnt: '進 kernel：1 次', cntCls: 'bad', barW: 60, barCls: 'bad' }) },
+      { line: 2, chain: true, say: '第二個：又填、又 <code>enter</code>。',
+        nodes: s1({ slots: ['h', '', '', ''], enter: true, cnt: '進 kernel：2 次', cntCls: 'bad', barW: 80, barCls: 'bad' }) },
+      { line: 2, chain: true, say: '第三個，再一次。',
+        nodes: s1({ slots: ['h', '', '', ''], enter: true, cnt: '進 kernel：3 次', cntCls: 'bad', barW: 100, barCls: 'bad' }) },
+      { line: 2, say: '4 個 read ＝ <strong>4 次 enter</strong>。每次 enter 都是幾百 cycle 的固定成本，全加在吞吐頭上——這就是文字版 <code>qd=1</code> 比同步 read 還慢的原因。',
+        nodes: s1({ slots: ['h', '', '', ''], enter: true, cnt: '進 kernel：4 次', cntCls: 'bad', barW: 120, barCls: 'bad' }) },
+      { line: 3, say: '<strong>批次</strong>：先把 4 格 SQE 都填好，再<strong>一次</strong> <code>submit</code>。4 個 I/O 共用一次 enter，固定成本除以 4。進 kernel 次數掉到 1，吞吐拉起來。',
+        nodes: s1({ slots: ['t', 't', 't', 't'], enter: true, cnt: '進 kernel：1 次', cntCls: 'good', barW: 360, barCls: 'good' }) },
+      { line: 4, say: '<strong>SQPOLL</strong> 更狠：kernel 開一條 poll thread 自己盯著 SQ tail，你推完它自己取走，<strong>連 enter 都不用</strong>。提交端零 syscall——代價是那條 thread 燒掉一整顆 CPU 空轉。',
+        nodes: s1({ slots: ['t', 't', 't', 't'], poll: true, cnt: '進 kernel：0 次', cntCls: 'good', barW: 420, barCls: 'good', ker: 'poll thread 輪詢', kerCls: 'hit', note: 'user 完全不呼叫 enter' }) },
+    ],
+  });
+
+  /* ============ 動畫二：NAPI busy poll 砍延遲（tabs 對照） ============ */
+  function s2(o) {
+    o = o || {};
+    const n = [
+      box('mlab', 16, 56, 240, 18, o.mode || '', { c: 'lab plain left' }),
+      box('task', 16, 80, 150, 56, o.task || '你的 task', { c: o.taskCls || 'frame' }),
+      box('nic', 400, 80, 140, 56, o.nic || 'NIC（網卡）', { c: o.nicCls || 'slot' }),
+      box('latlab', 16, 188, 70, 26, '延遲', { c: 'lab plain left' }),
+      box('ltrk', 92, 192, 420, 22, '', { c: 'slot' }),
+      box('lbar', 92, 192, o.lat == null ? 24 : o.lat, 22, '', { c: o.latCls || 'slot' }),
+    ];
+    if (o.pkt) n.push(box('pkt', 450, 44, 60, 26, '封包', { c: o.pktCls || 'tok' }));
+    if (o.irq) n.push(arr('irq', 400, 100, 166, 100, { b: -34, c: 'bad' }));
+    if (o.poll) n.push(arr('poll', 166, 108, 400, 108, { b: 0 }));
+    if (o.deliver) n.push(arr('dl', 400, 124, 166, 124, { b: 34 }));
+    if (o.wait) n.push(box('wait', 206, 158, 190, 22, o.wait, { c: 'lab plain bad' }));
+    if (o.note) n.push(box('note', 180, 158, 240, 22, o.note, { c: 'lab plain ' + (o.noteCls || '') }));
+    return n;
+  }
+
+  const IRQ_CODE =
+    '// 預設：中斷驅動收包\n' +
+    'wait_cqe();           // 你的 task 在等\n' +
+    '// 封包到 → NIC 發 IRQ\n' +
+    '// CPU 排程進中斷處理（抖動）\n' +
+    '// softirq(NAPI) → 喚醒 task\n' +
+    '// 延遲大、每次長短不一';
+  const NAPI_CODE =
+    'io_uring_register_napi(&ring, &p);\n' +
+    'wait_cqe();           // 內部主動輪詢 NIC\n' +
+    '// 封包到 → 下一圈立刻看到\n' +
+    '// 不等中斷、不排程、不 softirq\n' +
+    '// 延遲小又穩\n' +
+    '// 代價：CPU 這段一直空轉';
+
+  tabs($('#demo-napi'), [
+    ['中斷驅動（預設）→ 延遲抖', () => ({
+      h: 224,
+      code: IRQ_CODE,
+      steps: [
+        { line: 2, say: '預設的網路收包：你的 task 在 <code>wait_cqe</code> 睡著等，NIC 這邊還沒事。延遲先記 0。',
+          nodes: s2({ mode: '中斷驅動（預設）', task: '你的 task（睡）', lat: 24 }) },
+        { line: 3, say: '封包到了 <strong>NIC</strong>。資料就在網卡上，但你的 task 還不知道。',
+          nodes: s2({ mode: '中斷驅動（預設）', task: '你的 task（睡）', pkt: true, pktCls: 'hit', nicCls: 'hit', lat: 24 }) },
+        { line: 4, say: 'NIC 發 <strong>IRQ</strong>。但 CPU 可能正忙別的、或剛睡著，要先排程進中斷處理——這段等待每次長短不一，<span class="addr">就是抖動</span>。',
+          nodes: s2({ mode: '中斷驅動（預設）', task: '你的 task（睡）', pkt: true, pktCls: 'hit', nicCls: 'hit', irq: true, wait: '等中斷排程…（抖動）', lat: 160, latCls: 'bad' }) },
+        { line: 5, say: '進中斷、跑 <code>softirq</code>(NAPI)、再喚醒你的 task。層層轉手，延遲一路疊加。',
+          nodes: s2({ mode: '中斷驅動（預設）', task: '你的 task（被喚醒）', pkt: true, pktCls: 'hit', nicCls: 'hit', irq: true, lat: 320, latCls: 'bad' }) },
+        { line: 6, say: '資料終於到你手上。延遲<strong>大</strong>、而且每次抖動——這是中斷模型的通病。',
+          nodes: s2({ mode: '中斷驅動（預設）', task: '你的 task', taskCls: 'hit', deliver: true, lat: 420, latCls: 'bad' }) },
+      ],
+    })],
+    ['NAPI busy poll → 延遲低又穩', () => ({
+      h: 224,
+      code: NAPI_CODE,
+      steps: [
+        { line: 1, say: '註冊 <strong>NAPI busy poll</strong> 後：你 <code>wait_cqe</code> 等完成時<strong>不睡</strong>，直接一圈圈主動問 NIC「有封包沒」。',
+          nodes: s2({ mode: 'NAPI busy poll', task: '你的 task 輪詢', taskCls: 'hit', poll: true, lat: 24, latCls: 'good' }) },
+        { line: 3, say: '封包到了 <strong>NIC</strong>——你還在輪詢的迴圈裡。',
+          nodes: s2({ mode: 'NAPI busy poll', task: '你的 task 輪詢', taskCls: 'hit', poll: true, pkt: true, pktCls: 'hit', nicCls: 'hit', lat: 40, latCls: 'good' }) },
+        { line: 4, say: '下一圈輪詢<strong>馬上</strong>看到——不等中斷、不排程、不 softirq 轉手。拿到就走。',
+          nodes: s2({ mode: 'NAPI busy poll', task: '你的 task 輪詢', taskCls: 'hit', poll: true, pkt: true, pktCls: 'hit', deliver: true, lat: 90, latCls: 'good' }) },
+        { line: 6, say: '延遲<strong>小又穩</strong>，尾延遲不被中斷打斷。代價：CPU 這段一直空轉——跟 IOPOLL 一樣，拿 CPU 換延遲。',
+          nodes: s2({ mode: 'NAPI busy poll', task: '你的 task', taskCls: 'hit', deliver: true, lat: 100, latCls: 'good', note: '代價：CPU 全程空轉', noteCls: 'bad' }) },
+      ],
+    })],
+  ]);
+})();
+</script>
+</body>
+</html>

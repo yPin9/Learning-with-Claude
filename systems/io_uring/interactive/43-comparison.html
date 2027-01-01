@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>橫向對比：io_uring vs epoll vs libaio vs SPDK — io_uring 全解 第 43 章</title>
+<meta name="description" content="用動畫把同一個工作負載丟進 epoll、libaio、io_uring 各跑一遍數 syscall，再用一張可逐步點亮的決策圖演「你的場景該選哪個」。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 43 章</p>
+<h1>橫向對比：io_uring vs epoll vs libaio vs SPDK</h1>
+<p class="lead">io_uring 的教材很容易寫成傳教——「它取代一切、它是未來」。這對學習有害。真相是：這幾種機制<strong>各自佔著一塊最適合的生態位</strong>。一個工程師的價值不在知道「io_uring 很快」，而在能說出「這個 workload 我選 X，因為 Y」。這一章就給你那套判斷依據：先把同一個工作丟進三種機制各跑一遍，再學怎麼選。</p>
+
+<section id="race" data-title="同一個工作，三種機制">
+<h2>同一個工作，三種機制各跑一遍</h2>
+<p>把同樣的「3 筆 I/O」分別交給 epoll、libaio、io_uring，盯兩件事：<strong>進出 kernel 幾次（syscall 次數）</strong>、以及<strong>資料到底是誰搬的</strong>。切分頁各跑一遍，每種的死穴會在最後一步現形——這正好回扣 <a href="01-why-io-uring.html">Ch 1</a> 的 readiness vs completion。</p>
+<div class="demo" id="demo-race"></div>
+<p>一句話收束：<strong>epoll</strong> 是 readiness，只給通知、搬運你自己來，而且對一般檔案根本無效；<strong>libaio</strong> 是 completion 的先驅，批次省 syscall，但只在 <code>O_DIRECT</code> 真 async，碰 buffered 就偷偷退化成同步；<strong>io_uring</strong> 把這些一次修掉——真 async、批次、可達零 syscall，還通用到檔案 / 網路 / <code>fsync</code> 同一個 ring。代價是複雜與攻擊面（Part 3、4）。</p>
+</section>
+
+<section id="decide" data-title="怎麼選：決策圖">
+<h2>怎麼選：一刀一刀砍掉不適合的</h2>
+<p>強不等於到處都該用。選型的做法不是記住誰快，而是<strong>照順序問</strong>：每問一刀，砍掉一個不適合 io_uring 的場景，剩下的才輪到它。按「下一步」，看這張圖一路點亮——每一格<span class="addr">綠色</span>是「這個場景的最佳解」。</p>
+<div class="demo" id="demo-decide"></div>
+<p>看懂這張圖，比記住任何「X 比 Y 快幾倍」都有用：<strong>不會有贏家通吃</strong>。epoll 守著「簡單 + 可攜 + 省 CPU」，SPDK 守著「延遲物理極限」，io_uring 守著「通用 + 真 async + 低 syscall」——三個頂點佔著互斥的權衡點。io_uring 會繼續吃掉 libaio（在那個權衡點上它嚴格更好），但碰不到 epoll 與 SPDK 各自的極值。真實系統常常<strong>混用</strong>：storage 走 io_uring、network 走 epoll，各守各的生態位。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把座標系補成完整的取捨表</h2>
+<p>這兩段動畫給你骨架：三機制的 syscall 差別、五刀決策。完整的四範式取捨總表（模型 / kernel 管理 vs bypass / 延遲極限 / CPU / 攻擊面 / 典型採用）、四個具體選型場景的逐條推理、libaio「假 async」的機制細節、以及「為什麼不會贏家通吃」的完整論證，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/43-comparison.md">第 43 章文字版</a>。接著 <a href="44-future.html">Ch 44</a> 收尾：看 io_uring 往哪裡長——zero-copy receive、ublk、NVMe passthrough，以及「把更多系統介面拉進通用 completion 這個格子」的最大願景。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="42-ecosystem.html">← 上一章<b>Ch 42 生態系</b></a>
+<a class="next" href="44-future.html">下一章 →<b>Ch 44 未來</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：同一個工作，三種機制各跑一遍 ============ */
+  function scene(c) {
+    c = c || {};
+    const reqs = c.reqs || ['idle', 'idle', 'idle'];
+    const n = [
+      box('cnt', 16, 14, 330, 24, 'syscall 次數：' + (c.sys == null ? 0 : c.sys), { c: 'lab plain adr' }),
+      box('ulab', 28, 40, 160, 20, '你的 3 筆 I/O', { c: 'lab plain' }),
+      box('kn', 404, 80, 130, 70, 'kernel', { c: c.kOn ? 'hit' : 'slot' }),
+    ];
+    const RY = [64, 102, 140];
+    for (let i = 0; i < 3; i++) {
+      const s = reqs[i];
+      let t = '讀 #' + (i + 1), cl = 'slot';
+      if (s === 'sqe') { t = 'SQE #' + (i + 1); cl = 'tok'; }
+      else if (s === 'busy') { cl = 'tok'; }
+      else if (s === 'done') { t = '#' + (i + 1) + ' ✓'; cl = 'good'; }
+      else if (s === 'bad') { t = '#' + (i + 1) + ' ✗'; cl = 'bad'; }
+      n.push(box('r' + i, 28, RY[i], 150, 32, t, { c: cl }));
+    }
+    if (c.op) n.push(box('op', 186, 54, 214, 22, c.op, { c: 'lab plain' }));
+    if (c.dir === 'req') n.push(arr('fl', 182, 114, 402, 114, { b: 30 }));
+    if (c.dir === 'rep') n.push(arr('fl', 402, 122, 182, 122, { b: 30 }));
+    if (c.bad) n.push(box('nt', 22, 186, 516, 30, c.bad, { c: 'bad' }));
+    if (c.good) n.push(box('nt', 22, 186, 516, 30, c.good, { c: 'good' }));
+    return n;
+  }
+
+  const epoll = () => ({
+    h: 236,
+    code:
+      'epoll_wait(ep, evs, 64, -1);   // 說誰 ready\n' +
+      'for (i = 0; i < 3; i++)\n' +
+      '  read(evs[i].fd, buf, len);   // 你自己讀',
+    steps: [
+      { say: '同一個工作：把 3 筆 I/O 非阻塞地做完。先看 epoll——它是 readiness 模型。',
+        nodes: scene({ sys: 0, op: '工作：3 筆 I/O' }) },
+      { line: 1, say: '① <code>epoll_wait</code>（syscall 1）：問 kernel「誰 ready」。',
+        nodes: scene({ sys: 1, dir: 'req', op: 'epoll_wait：誰 ready?' }) },
+      { say: 'kernel 回「3 個都 ready」——注意，它<strong>只給就緒通知，沒有資料</strong>。',
+        nodes: scene({ sys: 1, dir: 'rep', kOn: true, op: '「3 個都 ready」', reqs: ['busy', 'busy', 'busy'] }) },
+      { line: 3, say: '② 你得<strong>自己</strong> <code>read</code> 三次（syscall 2、3、4）把資料搬出來。資料路徑：通知歸 kernel，搬運歸你。',
+        nodes: scene({ sys: 4, dir: 'req', op: 'read ×3：自己搬資料', reqs: ['done', 'done', 'done'] }) },
+      { say: '共 <strong>4 個 syscall</strong>。更致命的死穴：對<strong>一般檔案</strong>那個 ready 是騙你的——磁碟檔永遠「ready」，<code>read</code> 仍卡磁碟。epoll 做不了檔案 async I/O。',
+        nodes: scene({ sys: 4, reqs: ['done', 'done', 'done'], bad: '檔案永遠「ready」,read 仍卡磁碟 → epoll 做不了檔案 async' }) },
+    ],
+  });
+
+  const libaio = () => ({
+    h: 236,
+    code:
+      'io_submit(ctx, 3, iocbs);    // 批次提交 3 個\n' +
+      'io_getevents(ctx, 3, evs);   // 一次收 3 個完成',
+    steps: [
+      { say: '同一個工作，換 libaio——它是 completion 模型的先驅。',
+        nodes: scene({ sys: 0, op: '工作：3 筆 I/O' }) },
+      { line: 1, say: '① <code>io_submit</code>：一個 syscall 批次送 3 個。這點它做對了，比 epoll 省。',
+        nodes: scene({ sys: 1, dir: 'req', kOn: true, op: 'io_submit：一次送 3 個', reqs: ['busy', 'busy', 'busy'] }) },
+      { line: 2, say: '② <code>io_getevents</code> 一次收 3 個完成，kernel 幫你讀完、<strong>資料直接回</strong>。completion：syscall 只用了 epoll 的一半。',
+        nodes: scene({ sys: 2, dir: 'rep', op: 'io_getevents：一次收 3 個', reqs: ['done', 'done', 'done'] }) },
+      { say: '但這只在 <code>O_DIRECT</code> 成立。一碰 <strong>buffered</strong>（走 page cache），<code>io_submit</code> 遇到要阻塞就<strong>悄悄退化成同步</strong>，沒有警告——這就是惡名昭彰的「假 async」。也不支援網路、<code>openat</code>、<code>fsync</code>。',
+        nodes: scene({ sys: 2, reqs: ['done', 'bad', 'done'], bad: 'buffered → io_submit 悄悄變同步阻塞（假 async）' }) },
+    ],
+  });
+
+  const uring = () => ({
+    h: 236,
+    code:
+      'io_uring_submit(&ring);         // 1 個 enter 送 3 個 SQE\n' +
+      'io_uring_wait_cqe(&ring, &cqe); // completion 一次收\n' +
+      '// SQPOLL 下甚至 0 syscall',
+    steps: [
+      { say: '同樣 3 筆 I/O，SQE 已經填進 ring。看 io_uring 怎麼收。',
+        nodes: scene({ sys: 0, op: '3 個 SQE 已填好', reqs: ['sqe', 'sqe', 'sqe'] }) },
+      { line: 1, say: '① 一個 <code>io_uring_enter</code> 把 3 個 SQE 一起交給 kernel。',
+        nodes: scene({ sys: 1, dir: 'req', kOn: true, op: 'enter：一次送 3 個 SQE', reqs: ['sqe', 'sqe', 'sqe'] }) },
+      { say: 'kernel <strong>真 async</strong> 把三個 read 做完——buffered、metadata 都不退化（不像 libaio）。',
+        nodes: scene({ sys: 1, kOn: true, op: 'kernel 真 async 做完 3 個', reqs: ['busy', 'busy', 'busy'] }) },
+      { line: 2, say: '② 從 CQ 一次收 3 個完成，資料已在裡面，<strong>收割不花額外 syscall</strong>。全程 1 個 syscall——SQPOLL 下連這個都省，變 <strong>0</strong>。',
+        nodes: scene({ sys: '1（SQPOLL→0）', dir: 'rep', op: '一次收 3 個 CQE,資料已在', reqs: ['done', 'done', 'done'] }) },
+      { say: '而且<strong>通用</strong>：檔案、網路、<code>fsync</code>、<code>openat</code> 混在同一個 ring。這是它吃掉 libaio、從 epoll 搶地盤的本錢——代價是複雜與攻擊面（Part 3、4）。',
+        nodes: scene({ sys: '1（或 0）', reqs: ['done', 'done', 'done'], good: '檔案 + 網路 + fsync 同一個 ring,通用 completion' }) },
+    ],
+  });
+
+  tabs($('#demo-race'), [
+    ['epoll（readiness·4 syscall）', epoll],
+    ['libaio（只 O_DIRECT·2）', libaio],
+    ['io_uring（通用·1→0）', uring],
+  ]);
+
+  /* ============ 動畫二：決策圖，一刀一刀砍 ============ */
+  const Q = ['並行深度 qd>1?', '純網路·要可攜?', '延遲至上·次微秒?', '會被停用/攻擊面?', '通用·混檔+網路?'];
+  const L = ['否 → 同步 read', 'epoll', 'SPDK / DPDK', 'epoll + thread pool', 'io_uring'];
+  const DY = [56, 104, 152, 200, 248];
+  function deci(k) {
+    const n = [box('root', 140, 6, 280, 30, '一個 I/O workload,怎麼選?', { c: 'frame' })];
+    for (let i = 0; i < 5; i++) {
+      const qcls = i === k ? 'hit' : (i < k ? 'tok' : 'slot');
+      n.push(box('q' + i, 20, DY[i], 250, 36, Q[i], { c: qcls }));
+      if (i <= k) {
+        n.push(arr('a' + i, 272, DY[i] + 18, 314, DY[i] + 18, { b: 0 }));
+        n.push(box('l' + i, 316, DY[i], 224, 36, L[i], { c: 'good' }));
+      } else {
+        n.push(box('l' + i, 316, DY[i], 224, 36, '', { c: 'slot' }));
+      }
+    }
+    return n;
+  }
+
+  anim($('#demo-decide'), {
+    h: 300,
+    code:
+      '// 不是「誰最快」,是照順序問:\n' +
+      'if (qd == 1)                   選同步 read\n' +
+      'else if (純網路 && 要可攜)      選 epoll\n' +
+      'else if (延遲至上 && 要確定性)  選 SPDK/DPDK\n' +
+      'else if (會被停用 || 攻擊面大)  選 epoll + pool\n' +
+      'else                           選 io_uring',
+    steps: [
+      { say: '別背「誰最快」。給你一個 workload，照這張圖一路問下去——每問一刀，砍掉一個不適合 io_uring 的場景。',
+        nodes: deci(-1) },
+      { line: 2, say: '先問最基本的：<strong>有並行深度嗎？</strong>一次只有一個 in-flight I/O（qd=1）時，io_uring 比同步 read 還慢（Ch 41 實測過）。沒並行深度，別自找複雜。',
+        nodes: deci(0) },
+      { line: 3, say: '<strong>純網路、連線多而資料少、要極致可攜？</strong>epoll 是家。它在這塊省的 syscall 不明顯，卻最成熟可攜——Go、Node 不換它是理性的。',
+        nodes: deci(1) },
+      { line: 4, say: '<strong>延遲是唯一指標、要次微秒的確定性？</strong>kernel bypass（SPDK/DPDK）才是物理答案。io_uring 再快也還在 kernel 裡，有 syscall、有中斷路徑，到不了那個數量級。',
+        nodes: deci(2) },
+      { line: 5, say: '<strong>環境會把 io_uring 關掉（加固系統、seccomp 沙箱），或你扛不起它的 kernel 攻擊面？</strong>用 epoll + thread pool 保底。可用性壓倒效能。',
+        nodes: deci(3) },
+      { line: 6, say: '前面都「不是」，才輪到它：<strong>通用、高並行、混檔案 + 網路 + metadata、能跑新 kernel、願按 completion 設計</strong>——這就是 io_uring 的甜蜜點。PostgreSQL 18、ScyllaDB 正站在這裡。',
+        nodes: deci(4) },
+    ],
+  });
+})();
+</script>
+</body>
+</html>

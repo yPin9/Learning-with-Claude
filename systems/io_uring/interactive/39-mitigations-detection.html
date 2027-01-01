@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>緩解與偵測：io_uring_disabled、seccomp、LSM — io_uring 全解 第 39 章</title>
+<meta name="description" content="用動畫演 io_uring 的兩道防禦骨架：io_uring_disabled sysctl 的三級閘門（0 全開 / 1 白名單 / 2 全禁）在 setup 當下怎麼放行或回 -EPERM，以及 seccomp、disabled、LSM 三道防線各坐在 syscall 路徑的哪一層、為什麼 io_uring 操作會繞過 seccomp。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 39 章</p>
+<h1>緩解與偵測：io_uring_disabled、seccomp、LSM</h1>
+<p class="lead">辨識完攻擊面，防禦者的下一個問題很具體：我手上有哪些開關、各自擋住什麼、擋在哪一層？io_uring 特別之處在於它有一套<strong>系統級的 kill switch</strong>——不像一般子系統只能等修 bug。這一章我們不背設定表，直接看兩件事動起來：一個 <code>setup</code> 請求撞上三種閘門各自的下場，以及一個請求從 user 下到 kernel 要穿過幾道關卡。</p>
+
+<section id="gate" data-title="io_uring_disabled 三級閘門">
+<h2>全系統總閘：io_uring_disabled 的三級</h2>
+<p>這是最重要、也最粗的一道開關——kernel <strong>6.6</strong> 加進來的 <code>kernel.io_uring_disabled</code>。它只有三個值 0 / 1 / 2，但每個值在 <code>io_uring_setup</code> 當下的放行邏輯完全不同。與其背表格，不如看同一個 setup 請求撞上三種閘門各自的下場。切上面的分頁，比較三級。</p>
+<div class="demo" id="demo-gate"></div>
+<p>一句話收束：<strong>2 是總關、1 是白名單（<span class="addr">CAP_SYS_ADMIN</span> 或 <span class="addr">io_uring_group</span>，不是只有 root）、0 是全開</strong>。三者都還要再過最後的 LSM 那關。最常被講錯的是 1——別把它讀成「只有 root 能用」，設了 <code>io_uring_group</code> 卻忘了這點，可能意外放行一整個群組。</p>
+</section>
+
+<section id="layers" data-title="三道防線在路徑的哪一層">
+<h2>三道防線，各坐在路徑的哪一層</h2>
+<p>光有一個總閘不夠。真正要理解的是：<strong>seccomp、io_uring_disabled、LSM 這三道防線不在同一層</strong>，一個請求從 user 下到 kernel，會依序撞上它們。更關鍵的是——ring 一旦建好，後面的 io_uring 操作會<strong>繞過其中一層</strong>。按「下一步」，跟著一個請求走完全程。</p>
+<div class="demo" id="demo-layers"></div>
+<p>一句話收束：<strong>擋 io_uring 要擋 syscall 入口（<code>io_uring_setup</code>），不是擋操作。</strong>因為操作（<code>IORING_OP_OPENAT</code>）不是 syscall，seccomp 看不到；能守住的是物件層 LSM，但那守的是「開這個檔可不可以」，不是「能不能用 io_uring」。任何「擋了 openat 就以為安全」的沙箱，只要還能建 ring 就是漏的。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把閘門對回原始碼與決策</h2>
+<p>這兩段動畫把「閘門在哪、擋在哪一層」演出來了。完整的內容——<code>io_uring_allowed()</code> 的逐行原始碼、seccomp 繞過的那段歷史（Kees Cook、Andy Lutomirski 的原話）、三個 LSM hook（<code>security_uring_allowed</code> / <code>security_uring_sqpoll</code> / <code>security_uring_override_creds</code>）、以及「該不該停用 io_uring」的決策表與 WSL 實測輸出，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/39-mitigations-detection.md">第 39 章的文字版</a>。下一章 <a href="40-defender-view.html">Ch 40</a> 把視角從「堵」轉到「找」——怎麼審計 io_uring 原始碼、用 syzkaller fuzz 它、讀 patch 學新的 bug 類型，收束成一套可持續的防禦工作流。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="38-exploit-primitives.html">← 上一章<b>Ch 38 記憶體配置與加固</b></a>
+<a class="next" href="40-defender-view.html">下一章 →<b>Ch 40 防禦者視角</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：io_uring_disabled 三級閘門 ============ */
+  const GX = 160, GW = 256, GH = 34;
+  const CHK = [
+    { k: 'c2',  y: 54,  t: 'disabled == 2 ?' },
+    { k: 'c0',  y: 100, t: 'disabled==0 或 CAP_ADMIN ?' },
+    { k: 'cg',  y: 146, t: '屬於 io_uring_group ?' },
+    { k: 'lsm', y: 192, t: 'security_uring_allowed()' },
+  ];
+  function gate(c) {
+    c = c || {};
+    const passed = c.passed || [], skip = c.skip || [];
+    const n = [box('val', 16, 16, 340, 22, 'kernel.io_uring_disabled = ' + c.val, { c: 'lab plain adr' })];
+    CHK.forEach((ck, i) => {
+      let cls = 'slot';
+      if (skip.includes(ck.k)) cls = 'dash';
+      else if (passed.includes(ck.k)) cls = 'good';
+      if (c.at === i) cls = 'hit';
+      if (c.block === i) cls = 'bad';
+      n.push(box(ck.k, GX, ck.y, GW, GH, ck.t, { c: cls }));
+    });
+    if (c.at != null) {
+      const y = CHK[c.at].y;
+      n.push(box('req', 10, y + 2, 130, 30, 'setup()', { c: 'adr' }));
+      n.push(arr('ra', 140, y + GH / 2, GX, y + GH / 2, {}));
+    }
+    if (c.block != null) {
+      const y = CHK[c.block].y;
+      n.push(box('out', 444, y, 96, GH, '-EPERM', { c: 'bad' }));
+      n.push(arr('oa', GX + GW, y + GH / 2, 444, y + GH / 2, { c: 'bad' }));
+    }
+    if (c.allowed) {
+      const y = CHK[3].y;
+      n.push(box('out', 444, y, 96, GH, 'ring_fd', { c: 'good' }));
+      n.push(arr('oa', GX + GW, y + GH / 2, 444, y + GH / 2, {}));
+    }
+    if (c.survive) n.push(box('out2', 424, CHK[3].y, 116, GH, '既有 ring 續用', { c: 'good' }));
+    return n;
+  }
+  const CODE1 =
+    'disabled = READ_ONCE(sysctl_io_uring_disabled);\n' +
+    'if (disabled == 2)\n' +
+    '    return -EPERM;              // 全系統禁\n' +
+    'if (disabled == 0 || CAP_SYS_ADMIN)\n' +
+    '    goto allowed_lsm;           // 放行\n' +
+    'if (!in_group_p(io_uring_group))\n' +
+    '    return -EPERM;              // 不在白名單\n' +
+    'allowed_lsm:\n' +
+    '    return security_uring_allowed();';
+
+  tabs($('#demo-gate'), [
+    ['disabled = 0 全開', () => ({
+      h: 244, code: CODE1,
+      steps: [
+        { line: 1, say: '全開，<span class="addr">disabled = 0</span>。一個 <code>io_uring_setup()</code> 進來，撞上第一道閘門，先把設定值讀出來。',
+          nodes: gate({ val: 0, at: 0 }) },
+        { line: 2, say: '第一關問：<code>disabled == 2</code>？是 0 → 不是 → 這關過。',
+          nodes: gate({ val: 0, at: 0 }) },
+        { line: 4, say: '<code>disabled == 0</code>？是！→ 直接 <code>goto allowed_lsm</code>，<strong>跳過</strong>群組那關。',
+          nodes: gate({ val: 0, at: 1, passed: ['c2'], skip: ['cg'] }) },
+        { line: 9, say: '最後一關是 LSM：<code>security_uring_allowed()</code>。沒有特別策略 → 放行。',
+          nodes: gate({ val: 0, at: 3, passed: ['c2', 'c0'], skip: ['cg'] }) },
+        { say: 'ring 建成。全開之下<strong>任何程序</strong>都走到這——這是預設值，也是攻擊面最大的狀態。',
+          nodes: gate({ val: 0, passed: ['c2', 'c0', 'lsm'], skip: ['cg'], allowed: true }) },
+      ],
+    })],
+    ['disabled = 1 限特定人', () => ({
+      h: 244, code: CODE1,
+      steps: [
+        { line: 1, say: '限特定人，<span class="addr">disabled = 1</span>。這次進來的是一個<strong>一般使用者</strong>的 setup。',
+          nodes: gate({ val: 1, at: 0 }) },
+        { line: 2, say: '<code>disabled == 2</code>？是 1 → 不是 → 過。',
+          nodes: gate({ val: 1, at: 0 }) },
+        { line: 4, say: '<code>disabled==0 或 CAP_SYS_ADMIN</code>？disabled 是 1、又沒有 CAP → 都不成立，<strong>不</strong> goto，要往下查群組。',
+          nodes: gate({ val: 1, at: 1, passed: ['c2'] }) },
+        { line: 6, say: '改查：你在 <code>io_uring_group</code> 白名單裡嗎？這位使用者<strong>不在</strong>。',
+          nodes: gate({ val: 1, at: 2, passed: ['c2'] }) },
+        { line: 7, say: '不在白名單 → <code>return -EPERM</code>。擋下。',
+          nodes: gate({ val: 1, at: 2, block: 2, passed: ['c2'] }) },
+        { say: '關鍵更正：換成<strong>有 CAP_SYS_ADMIN</strong> 或<strong>在 io_uring_group</strong> 的人，群組那關就放行、接著過 LSM、建成 ring。disabled=1 是「這兩種人可用」，<strong>不是只有 root</strong>。',
+          nodes: gate({ val: 1, passed: ['c2', 'cg', 'lsm'], allowed: true }) },
+      ],
+    })],
+    ['disabled = 2 全禁', () => ({
+      h: 244, code: CODE1,
+      steps: [
+        { line: 1, say: '全禁，<span class="addr">disabled = 2</span>。setup 進來撞上第一關。',
+          nodes: gate({ val: 2, at: 0 }) },
+        { line: 2, say: '<code>disabled == 2</code>？<strong>是</strong>。',
+          nodes: gate({ val: 2, at: 0 }) },
+        { line: 3, say: '直接 <code>return -EPERM</code>。第一行就擋死，後面三關<strong>看都不看</strong>——不管你是誰，連 root、CAP_SYS_ADMIN 也擋。這是整台機器的總閘。',
+          nodes: gate({ val: 2, at: 0, block: 0 }) },
+        { say: '但注意：擋的是<strong>建新 ring</strong>。<strong>已存在的 ring 還能繼續用</strong>——切到 2 不會打斷正在跑的服務，這是刻意的設計。',
+          nodes: gate({ val: 2, block: 0, survive: true }) },
+      ],
+    })],
+  ]);
+
+  /* ============ 動畫二：三道防線在 syscall 路徑的哪一層 ============ */
+  const LX = 170, LW = 270, LH = 32, RING_Y = 214;
+  const LAYERS = [
+    { k: 'sec', y: 58,  t: 'seccomp-bpf',                tag: 'syscall 層' },
+    { k: 'dis', y: 112, t: 'io_uring_disabled / group',  tag: '防線一' },
+    { k: 'lsm', y: 166, t: 'security_uring_allowed()',   tag: '防線三' },
+    { k: 'obj', y: 256, t: 'security_file_open() (vfs)', tag: '物件層' },
+  ];
+  function path(c) {
+    c = c || {};
+    const passed = c.passed || [], bypass = c.bypass || [];
+    const n = [];
+    LAYERS.forEach(L => {
+      let cls = 'slot';
+      if (bypass.includes(L.k)) cls = 'dash';
+      else if (passed.includes(L.k)) cls = 'good';
+      if (c.at === L.k) cls = 'hit';
+      if (c.block === L.k) cls = 'bad';
+      n.push(box(L.k, LX, L.y, LW, LH, L.t, { c: cls }));
+      n.push(box(L.k + 't', 448, L.y + 5, 92, 22, L.tag, { c: 'lab plain' }));
+    });
+    if (c.ring) n.push(box('ring', LX, RING_Y, LW, 30, 'ring 建立完成', { c: 'good' }));
+    if (c.reqAt) {
+      const L = LAYERS.find(x => x.k === c.reqAt);
+      n.push(box('req', 10, L.y + 1, 132, 30, 'setup()', { c: 'adr' }));
+      n.push(arr('ra', 142, L.y + LH / 2, LX, L.y + LH / 2, {}));
+    }
+    if (c.op) {
+      n.push(box('op', 10, RING_Y, 132, 30, 'OP_OPENAT', { c: 'adr' }));
+      n.push(arr('oparr', 76, RING_Y + 15, LX, LAYERS[3].y + LH / 2, { b: -24 }));
+    }
+    return n;
+  }
+  const CODE2 =
+    'io_uring_setup();       // syscall：能擋就擋這裡\n' +
+    'io_uring_enter();       // syscall\n' +
+    'io_uring_register();    // syscall\n' +
+    '/* ring 建好後 ↓ */\n' +
+    'sqe->opcode = IORING_OP_OPENAT;  // 不是 syscall\n' +
+    'io_uring_submit(ring);   // open 不經 openat';
+
+  anim($('#demo-layers'), {
+    h: 300, code: CODE2,
+    steps: [
+      { line: 1, say: 'io_uring 對外只有三道 syscall 門：<code>setup / enter / register</code>。要擋 io_uring，唯一能下手的就是這三個。送一個 <code>setup</code> 下去，看它要穿過幾層。',
+        nodes: path({ reqAt: 'sec' }) },
+      { line: 1, say: '第一層：<strong>seccomp-bpf</strong>。它只看一件事——syscall 號是不是這三個。<strong>要擋就擋在這裡</strong>，per-process、不需 root。這次放行。',
+        nodes: path({ at: 'sec', reqAt: 'sec' }) },
+      { line: 1, say: '過了 seccomp，進 <code>io_uring_allowed</code>：先查 <strong>disabled / group</strong>（防線一）。放行。',
+        nodes: path({ at: 'dis', reqAt: 'dis', passed: ['sec'] }) },
+      { line: 1, say: '同一個函式尾端呼叫 <code>security_uring_allowed()</code>——這是 <strong>LSM hook</strong>（防線三），策略能再細擋一層。放行。',
+        nodes: path({ at: 'lsm', reqAt: 'lsm', passed: ['sec', 'dis'] }) },
+      { say: '三關全過 → <strong>ring 建成</strong>。數一下：<code>setup</code> 穿過了 seccomp → disabled/group → LSM <strong>三道關卡</strong>。',
+        nodes: path({ ring: true, passed: ['sec', 'dis', 'lsm'] }) },
+      { line: 5, say: 'ring 建好後，你提交 <code>IORING_OP_OPENAT</code> 要開檔。它<strong>不是 syscall</strong>，不經 openat。看 seccomp 這層——它只認 syscall 號，這個 open 沒有 syscall 經過它 → 整層被<strong>繞過</strong>（變虛線）。你擋 <code>openat</code> 的 filter 完全看不到。',
+        nodes: path({ line: 5, ring: true, passed: ['dis', 'lsm'], bypass: ['sec'], op: true }) },
+      { line: 6, say: '但 open 真正做的時候仍會走 vfs → 觸發物件層的 <code>security_file_open()</code>（LSM）。<strong>這一層不會被繞過。</strong>',
+        nodes: path({ at: 'obj', ring: true, passed: ['dis', 'lsm'], bypass: ['sec'], op: true }) },
+      { line: 6, say: '釘死這條分層：<strong>seccomp（syscall 層）會被 io_uring 繞過；LSM（物件層）不會。</strong>所以擋 io_uring 唯一可靠的姿勢——從源頭擋掉 <code>io_uring_setup</code>。',
+        nodes: path({ ring: true, passed: ['dis', 'lsm', 'obj'], bypass: ['sec'], op: true }) },
+    ],
+  });
+})();
+</script>
+</body>
+</html>

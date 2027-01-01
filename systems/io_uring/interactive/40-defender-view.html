@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>防禦者視角：審計與 syzkaller fuzzing — io_uring 全解 第 40 章</title>
+<meta name="description" content="用動畫演防禦者怎麼主動找 io_uring 的 bug：syzkaller 的「生成→執行→偵測→縮小重現」閉環怎麼靠海量亂序輸入把 race 逼出來、KASAN 在 free 後存取的當場亮紅；再拆 KASAN 的影子記憶體怎麼標記已釋放區、以及藍隊在正式機上能盯的三個行為訊號（io_uring_setup、SQPOLL thread、異常 opcode 頻率）。純防禦研究，對照 Linux 6.18。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 40 章</p>
+<h1>防禦者視角：審計與 syzkaller fuzzing</h1>
+<p class="lead">Part 4 前面九章，我們練的是「看懂一個已經被發現的漏洞」。這一章要把它翻過來——怎麼<strong>主動</strong>把下一個 bug 找出來。Ch 39 教的「堵」有天花板：堵掉就沒了效能，而且只擋得住已知的。真正讓一個子系統長期變安全的，是維護者、安全研究者、藍隊一起把 bug 持續挖出來修掉。先問你一句：race 那種「跑一萬次才中一次」的偶發 bug，你要怎麼主動撞到它、又怎麼在它一閃而過時當場抓住？這一章就看防禦者的兩台機器。</p>
+
+<section id="fuzz" data-title="syzkaller 的閉環">
+<h2>fuzzer 怎麼自己撞出 bug</h2>
+<p>syzkaller 不是對著 kernel 亂按鍵盤。它繞著一個固定的圈跑：生成一串結構合法的系統呼叫 → 丟進 kernel 真的執行 → 全程用 sanitizer 盯著 → 崩了就縮小成最小重現。一天幾百萬輪。按「下一步」，我們先走一輪乾淨的，再看它某一輪怎麼剛好撞進那個 race 窗口、KASAN 當場亮紅。</p>
+<div class="demo" id="demo-loop"></div>
+<p>一句話收束：<strong>fuzzer 的本事是「量」。</strong>它不懂語意——它說不出「因為這條 error path 少了一次 <code>req_ref_get</code>」——但它能用海量亂序輸入，把 Ch 33 那種靠精確時序、偶發難重現的 race，逼成一個可觀測的崩潰。關鍵零件有三個：<strong>descriptions</strong>（syzlang 寫的「io_uring 每個 syscall 長怎樣」）讓它生得出結構合法的輸入、<strong>kcov</strong> 記覆蓋率導引它往沒走過的路鑽、<strong>KASAN/KCSAN</strong> 負責判斷「記憶體壞了沒」。它碰不到的那些需要語意才構造得出的深路徑，才輪到人工審計補位。</p>
+</section>
+
+<section id="kasan" data-title="KASAN 與防禦訊號">
+<h2>防禦者在看什麼</h2>
+<p>上一段 KASAN 只是「當場亮紅」，但它憑什麼這麼準、這麼快？第一個分頁把它的祕密武器——<strong>影子記憶體（shadow memory）</strong>——拆開給你看。第二個分頁換個視角：KASAN 要改 kernel、只在測試機跑，那藍隊在<strong>正式機</strong>上不改 kernel，又能盯什麼？看 io_uring 在系統呼叫層留下的行為痕跡。兩個分頁對照看。</p>
+<div class="demo" id="demo-defend"></div>
+<p>一句話收束：這兩件事是<strong>互補、不是二選一</strong>。KASAN 是「主機裡」的精準偵測——free 時在影子表留記號、存取時查記號，UAF 在發生那一瞬就被串起來抓住，代價是記憶體與速度，所以只在 fuzzing/測試 kernel 開。藍隊的行為監控是「正式機上」的粗粒度旁證——setup 呼叫、SQPOLL 執行緒、opcode 分布形狀，抓的是「異常」不是「鐵證」。偵測到可疑，真正的 root cause 還是得回到前面那套人工審計加 sanitizer 重現。偵測和修補，是要一起做的兩件事。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把這兩台機器接回完整工作流</h2>
+<p>這兩段動畫演的是「怎麼找」的骨架。完整的防禦工作流有三條互補的路——<strong>人工審計</strong>（跟著一個 opcode 的請求走完 prep→free，套三張檢查表：引用計數、async 生命週期、double-fetch）、<strong>syzkaller/syzbot</strong>（怎麼讀一份現成的 KASAN report、先類型再 free 再 alloc 最後才看 use）、<strong>讀 patch</strong>（五步：讀 message 定類別 → 看 diff 形狀 → 模式歸類 → 反推觸發 → 擴散到同類路徑），以及怎麼把三條路接成一個循環、累積你自己的「io_uring bug 模式庫」，還有真找到 bug 時的負責任揭露流程，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/40-defender-view.md">第 40 章的文字版</a>。到這裡 Part 4 走完了一條完整弧線：辨識（Ch 31–33）→ 實證（Ch 34–37）→ 評估（Ch 38–39）→ 主動（本章）。接著 <a href="41-performance-engineering.html">Ch 41</a> 翻開 Part 5，把視角從「安全」切回「效能」——io_uring 到底快在哪、怎麼把它榨到極限。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="39-mitigations-detection.html">← 上一章<b>Ch 39 緩解與偵測</b></a>
+<a class="next" href="41-performance-engineering.html">下一章 →<b>Ch 41 效能工程</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：syzkaller 閉環 生成→執行→偵測→縮小重現 ============ */
+  function loop(c) {
+    c = c || {};
+    const n = [
+      box('glab', 16, 44, 150, 18, '① 生成 / 變異', { c: 'lab plain' }),
+      box('gen', 16, 64, 150, 58, c.genT || 'SQE 程式串', { c: c.genCls || 'slot' }),
+      box('rlab', 205, 44, 150, 18, '② kernel 執行', { c: 'lab plain' }),
+      box('run', 215, 64, 130, 58, c.runT || '跑這一串', { c: c.runCls || 'slot' }),
+      box('dlab', 400, 44, 140, 18, '③ KASAN 盯著', { c: 'lab plain' }),
+      box('det', 405, 64, 130, 58, c.detT || '壞了沒?', { c: c.detCls || 'slot' }),
+    ];
+    if (c.a1) n.push(arr('a1', 166, 93, 213, 93, {}));
+    if (c.a2) n.push(arr('a2', 345, 93, 403, 93, {}));
+    if (c.clean) {
+      n.push(arr('ac', 470, 124, 82, 124, { b: 40 }));
+      if (c.cleanT) n.push(box('clab', 175, 150, 250, 18, c.cleanT, { c: 'lab plain' }));
+    }
+    if (c.round != null) n.push(box('rnd', 16, 150, 150, 18, c.round, { c: 'lab plain' }));
+    if (c.bug) {
+      n.push(arr('ab', 470, 124, 470, 206, { c: 'bad' }));
+      n.push(box('repro', 405, 208, 130, 56, c.reproT || '④ reproducer', { c: c.reproCls || 'slot' }));
+    }
+    if (c.boom) n.push(box('boom', 150, 230, 240, 26, c.boom, { c: 'bad' }));
+    if (c.sum) n.push(box('sum', 16, 236, 370, 20, c.sum, { c: 'lab plain' }));
+    return n;
+  }
+  anim($('#demo-loop'), {
+    h: 290,
+    code:
+      'fd = io_uring_setup(8, &p);        // 開一個 ring\n' +
+      'io_uring_register(fd, BUFFERS…);   // 註冊 buffer\n' +
+      'sqe->opcode    = rand_opcode();    // 亂數挑 opcode\n' +
+      'sqe->buf_index = rand();           // 亂數填欄位\n' +
+      'io_uring_enter(fd, 1, 1, …);       // 丟進 kernel 跑\n' +
+      '/* kcov 記覆蓋率 · KASAN 盯著記憶體 */\n' +
+      '/* 乾淨→變異再跑;崩了→縮小成 reproducer */',
+    steps: [
+      { say: 'syzkaller 不是對著 kernel 亂按。它繞著一個圈跑——我先把三站畫出來：<strong>生成</strong>、<strong>執行</strong>、<strong>偵測</strong>。一輪一輪，一天幾百萬輪。',
+        nodes: loop({ round: '第 0 輪' }) },
+      { line: 3, say: '① 生成。它照 <code>descriptions</code>（一份寫明 io_uring 每個 syscall 長怎樣的描述）拼出一串<strong>結構合法</strong>的呼叫：開 ring、註冊 buffer、再發一個亂數挑的 opcode。合法，kernel 才肯往深處走。',
+        nodes: loop({ genCls: 'hit', genT: '一串 SQE', round: '第 1 輪' }) },
+      { line: 5, say: '② 丟進 kernel 真的跑。背後 <code>kcov</code> 默默記下這串輸入讓 kernel 走過<strong>哪些程式碼行</strong>——這就是 coverage-guided：覆蓋率有沒有長，決定這串值不值得留著繼續變異。',
+        nodes: loop({ genCls: 'tok', a1: true, runCls: 'hit', round: '第 1 輪' }) },
+      { line: 6, say: '③ KASAN 全程盯著記憶體。這一輪——<span class="addr" style="color:var(--good)">乾淨</span>。沒有 free 後亂碰的事。覆蓋率沒長就丟掉，變個欄位，回去再跑。<strong>絕大多數輪都長這樣</strong>，什麼都沒發生。',
+        nodes: loop({ genCls: 'tok', a1: true, runCls: 'tok', a2: true, detCls: 'good', detT: '乾淨 ✓', clean: true, cleanT: '沒崩 → 變異，再一輪', round: '第 2、3、4… 輪' }) },
+      { line: 4, say: '快轉幾十萬輪。這一輪變異出的欄位組合，剛好拼出一條<strong>沒人走過的新路徑</strong>——下一行就丟進去跑。fuzzer 自己不知道這輪特別，它只是照常變異。',
+        nodes: loop({ genCls: 'hit', genT: '變異命中', round: '第 48 萬輪' }) },
+      { line: 6, say: '③ 就是這一輪。kernel 在那條路徑上 free 了一個 <code>io_kiocb</code>，又回頭讀它。KASAN <strong>當場亮紅</strong>——use-after-free，連是哪個物件、剛剛在哪 free 的都一併記下來。偵測成功。',
+        nodes: loop({ genCls: 'tok', a1: true, runCls: 'tok', a2: true, detCls: 'bad', detT: 'UAF 紅線', boom: 'KASAN: use-after-free' }) },
+      { line: 7, say: '④ 但那一串輸入裡大半是沒用的雜訊。fuzzer 自動<strong>縮小</strong>——一條條刪掉不影響崩潰的呼叫，留下能穩定重現的最小 <code>.c</code>。這份 reproducer，就是你之後拿來推 root cause 的起點。',
+        nodes: loop({ a1: true, a2: true, detCls: 'bad', detT: 'UAF', bug: true, reproT: '最小 .c ✓', reproCls: 'good' }) },
+      { say: '收束一下。<strong>生成 → 執行 → 偵測 → 縮小</strong>，四步繞成一個圈。它的本事是「量」：把 race 那種跑一萬次才中一次的機率事件，用海量亂序輸入逼出來，再靠 KASAN 在崩潰當下定位。它碰不到的——需要語意才構造得出的深路徑——才輪到人工審計。',
+        nodes: loop({ a1: true, a2: true, clean: true, detCls: 'bad', detT: 'UAF', bug: true, reproT: 'reproducer', reproCls: 'good', sum: '一天數百萬輪，把偶發 race 逼成可觀測' }) },
+    ],
+  });
+
+  /* ============ 動畫二：KASAN 影子記憶體 vs 藍隊行為訊號（tabs）============ */
+
+  /* ---- 分頁 A：KASAN shadow memory ---- */
+  const OX = [36, 160, 284, 408], OW = 116, OY = 76, OH = 42;
+  const SY = 164, SH = 34;
+  function kasan(c) {
+    c = c || {};
+    const sh = c.shadow || ['00', '00', '00', '00'];
+    const n = [
+      box('ol', 36, 52, 360, 18, 'io_kiocb 真實記憶體（8 bytes 一格）', { c: 'lab plain left' }),
+      box('sl', 36, 140, 380, 18, '影子 shadow（每格對應正上方那 8 bytes）', { c: 'lab plain left' }),
+    ];
+    for (let i = 0; i < 4; i++) {
+      const oc = (c.objCls && c.objCls[i]) || (c.freed ? 'dash' : 'slot');
+      n.push(box('o' + i, OX[i], OY, OW, OH, (c.objT && c.objT[i]) || '', { c: oc }));
+      const sc = (c.shCls && c.shCls[i]) || (sh[i] === '00' ? 'good' : 'bad');
+      n.push(box('s' + i, OX[i], SY, OW, SH, sh[i], { c: sc }));
+    }
+    if (c.boom) n.push(box('boom', 150, 210, 260, 28, c.boom, { c: 'bad' }));
+    if (c.ok) n.push(box('ok', 150, 210, 260, 28, c.ok, { c: 'good' }));
+    return n;
+  }
+  const KCODE =
+    'p = kmem_cache_alloc(io_kiocb);  // 配一個請求\n' +
+    'x = READ_ONCE(p->refs);          // 活著時存取\n' +
+    'kmem_cache_free(p);              // 釋放\n' +
+    'x = READ_ONCE(p->refs);          // 舊指標回頭讀';
+
+  /* ---- 分頁 B：藍隊在正式機上盯的行為訊號 ---- */
+  const RY = [92, 142, 192], RH = 36, RNAME = ['io_uring_setup() 呼叫', 'SQPOLL kernel thread', 'opcode 分布形狀'];
+  function watch(c) {
+    c = c || {};
+    const n = [box('mon', 150, 28, 260, 34, c.monT || 'io_uring 行為監控', { c: c.monCls || 'tok' })];
+    for (let i = 0; i < 3; i++) {
+      n.push(box('rl' + i, 16, RY[i], 212, RH, RNAME[i], { c: 'lab plain left' }));
+      n.push(box('rv' + i, 240, RY[i], 300, RH, (c.val && c.val[i]) || '—', { c: (c.cls && c.cls[i]) || 'slot' }));
+    }
+    if (c.arrAt != null) n.push(arr('al', 280, 62, 280, RY[c.arrAt] - 2, { c: c.arrBad ? 'bad' : '' }));
+    return n;
+  }
+  const WCODE =
+    '/* 不改 kernel,只看 syscall 層的痕跡 */\n' +
+    'trace(io_uring_setup)    // 誰在開 ring?\n' +
+    'trace(sched: iou-sqp-*)  // 有 SQPOLL 執行緒?\n' +
+    'hist(sqe->opcode)        // opcode 分布正常嗎?\n' +
+    'if (非典型組合) alert();';
+
+  tabs($('#demo-defend'), [
+    ['KASAN 影子記憶體', () => ({
+      h: 252,
+      code: KCODE,
+      steps: [
+        { say: 'KASAN 的祕密武器是一張<strong>影子表</strong>。kernel 每 8 bytes 真實記憶體，配 1 格影子，記這 8 bytes 現在能不能碰。先看一個剛配好的 <code>io_kiocb</code>：四格都活著，影子全是 <code>00</code>——意思是「隨便讀寫」。',
+          line: 1, nodes: kasan({ objT: ['refs', 'flags', 'file', '…'], objCls: ['tok', 'tok', 'tok', 'tok'] }) },
+        { say: '程式要讀第 1 格。KASAN 在<strong>每一次</strong>存取前偷插一段檢查：先去問正下方那格影子。影子說 <code>00</code>，合法——放行。你平常根本感覺不到它在。',
+          line: 2, nodes: kasan({ objT: ['refs', 'flags', 'file', '…'], objCls: ['hit', 'tok', 'tok', 'tok'], ok: '影子 = 00 → 合法，放行' }) },
+        { say: '現在這個請求被 <code>free</code> 了。就在 free 的那一刻，KASAN 順手把它那幾格影子全塗成「已釋放」（<code>poison</code>）。注意——物件本身的位元<strong>還在</strong>（這正是攻擊者有機可乘的地方），但影子已經記下：這裡不准碰了。',
+          line: 3, nodes: kasan({ freed: true, shadow: ['FF', 'FF', 'FF', 'FF'] }) },
+        { say: '麻煩來了：另一條路還握著<strong>舊指標</strong>，回頭讀第 1 格——這就是 UAF 的那一下。KASAN 照樣先問影子，這次影子說「已釋放」。它不放行，<strong>當場</strong>報 use-after-free，並印出是哪個物件、剛剛在哪 free 的。',
+          line: 4, nodes: kasan({ freed: true, shadow: ['FF', 'FF', 'FF', 'FF'], objCls: ['bad', 'dash', 'dash', 'dash'], boom: 'KASAN: use-after-free' }) },
+        { say: '看懂這張影子表，就看懂 KASAN 為什麼這麼準：它不等程式當機，而是把「free」和「存取」兩個時刻用影子<strong>串起來</strong>——free 時留記號，存取時查記號，UAF 在發生那一瞬就被抓住。代價是記憶體和速度，所以只在測試/fuzzing kernel 開，不在正式機跑。',
+          nodes: kasan({ freed: true, shadow: ['FF', 'FF', 'FF', 'FF'], objCls: ['bad', 'dash', 'dash', 'dash'], boom: 'free 留記號 · 存取查記號' }) },
+      ],
+    })],
+    ['藍隊的行為訊號', () => ({
+      h: 252,
+      code: WCODE,
+      steps: [
+        { say: 'KASAN 要改 kernel、只在測試機跑。那藍隊在<strong>正式機</strong>上不改 kernel，能看什麼？看 io_uring 在系統呼叫層留下的痕跡。有三個訊號特別值得盯。',
+          line: 1, nodes: watch({ monT: 'io_uring 行為監控' }) },
+        { say: '訊號一：誰在呼叫 <code>io_uring_setup</code>？多數應用程式一輩子不碰它。一支平常不用 io_uring 的進程（例如某個被打下來的服務）<strong>突然</strong>開始 setup ring——這本身就值得一個告警。',
+          line: 2, nodes: watch({ val: ['某服務：第一次呼叫 ⚠', '—', '—'], cls: ['bad', 'slot', 'slot'], arrAt: 0, arrBad: true }) },
+        { say: '訊號二：SQPOLL 模式會讓 kernel 幫你開一條輪詢執行緒（名字像 <code>iou-sqp-1234</code>）。它能在你<strong>完全不下 syscall</strong> 的情況下替你發 I/O——對攻擊者是躲避 syscall 監控的好工具。看到非預期的 <code>iou-sqp</code> / <code>iou-wrk</code> 冒出來，要問為什麼。',
+          line: 3, nodes: watch({ val: ['已知，正常', 'iou-sqp-1234 出現 ⚠', '—'], cls: ['good', 'bad', 'slot'], arrAt: 1, arrBad: true }) },
+        { say: '訊號三：opcode 的<strong>分布形狀</strong>。正常負載大多是 READ/WRITE/RECV/SEND。忽然冒出大量冷門 opcode、或異常高頻的 cancel/poll——很多 race exploit 正是靠狂發 cancel 去撞那個窗口——分布就變形了。盯的是形狀，不是單一呼叫。',
+          line: 4, nodes: watch({ val: ['已知，正常', '已確認', '狂發 cancel/poll ⚠'], cls: ['good', 'good', 'bad'], arrAt: 2, arrBad: true }) },
+        { say: '三個訊號湊起來，監控就能升一個「這台機器上有人在玩 io_uring，且不像正常用法」的告警。但要誠實：這些是<strong>行為旁證，不是鐵證</strong>——正常程式也會 setup、也會用 SQPOLL。它抓的是「異常」；真正的 root cause，還是得回到前面那套人工審計加 KASAN 重現。',
+          line: 5, nodes: watch({ monT: '⚠ 可疑：非典型 io_uring 使用', monCls: 'bad', val: ['第一次 ⚠', 'iou-sqp ⚠', 'cancel 洪水 ⚠'], cls: ['bad', 'bad', 'bad'] }) },
+      ],
+    })],
+  ]);
+})();
+</script>
+</body>
+</html>

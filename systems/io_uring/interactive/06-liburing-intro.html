@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>liburing 入門：helper 藏了什麼 — io_uring 全解 第 6 章</title>
+<meta name="description" content="用動畫拆開 liburing 的 helper：每個 io_uring_xxx() 其實藏了 Ch 2 的哪個手工步驟，再走一輪完整事件迴圈，盯住最容易漏掉的 cqe_seen。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 6 章</p>
+<h1>liburing 入門：helper 藏了什麼</h1>
+<p class="lead">liburing 不是魔法。它就是把你在 Ch 2 手刻的那堆樣板——三次 <code>mmap</code>、推 tail、memory barrier、<code>&amp; mask</code> 折槽——包成一組名字很有規律的函式。這一章做兩件事：先拆開每個 helper，看它底下藏了哪個手工動作；再走一整輪事件迴圈，特別盯住最多人漏掉的 <code>cqe_seen</code>。</p>
+
+<section id="helpers" data-title="helper 藏了什麼">
+<h2>每個 helper，對回 raw 的哪幾行</h2>
+<p>先別急著背函式名。左邊這支 liburing 程式，每一行都對應 Ch 2 你手寫過的一段樣板。按「下一步」，右邊會把當下這個 helper <strong>攤開</strong>，告訴你它私底下替你做了什麼。你會發現沒有一步是憑空多出來的——liburing 只是把危險又無聊的那幾段收進函式。</p>
+<div class="demo" id="demo-helpers"></div>
+<p>收斂成一句：liburing 封裝的核心，是<strong>記憶體佈局</strong>和 <strong>memory ordering</strong> 這兩件最容易錯、又和你的業務邏輯無關的事。barrier 收在 <code>submit</code> / <code>wait_cqe</code> / <code>cqe_seen</code> 三處，其餘控制權都還在你手上。這也是為什麼它既服務「我只想讀個檔案」，也服務「每秒數百萬請求的 proxy」。</p>
+</section>
+
+<section id="loop" data-title="一輪事件迴圈">
+<h2>走一輪生命週期，再看漏掉 cqe_seen 會怎樣</h2>
+<p>把 helper 串起來就是一輪事件迴圈：<code>get_sqe</code> → <code>prep</code> → <code>submit</code> → <code>wait_cqe</code> → 處理 → <code>cqe_seen</code>。左分頁完整走一遍，看每個 helper 推動哪個環。走熟之後切右分頁——我把 <code>cqe_seen</code> 那行拿掉，看環怎麼一格一格被塞死。</p>
+<div class="demo" id="demo-loop"></div>
+<p>記住這個反射：<strong>收一個就 <code>cqe_seen</code> 一個，收一批就 <code>cq_advance</code> 一批</strong>。<code>cqe_seen</code> 做的事只有一件——用 release 把 CQ head 往前推，把讀完的槽還給 kernel。漏掉它，head 不動、槽不回收，CQ 很快 overflow，新完成被擠進 overflow list 甚至直接丟失。這是真實程式最常見的隱形 bug 之一。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把圖變回能跑的 code</h2>
+<p>這兩段動畫是骨架。完整的兩欄對照表（raw 的每一步落在哪個 helper）、<code>submit_and_wait</code> / <code>for_each_cqe</code> / <code>cq_advance</code> 批次收割的慣用寫法、<code>sqe_set_data</code> / <code>cqe_get_data</code> 怎麼用 <code>user_data</code> 認請求，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/06-liburing-intro.md">第 6 章的文字版</a>。接著 <a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/07-sqe-anatomy.md">Ch 7</a> 把我們一直當黑盒在填的 SQE 整個攤開：<code>prep_read</code> 到底設了哪些欄位、那些 <code>IOSQE_*</code> flag 各做什麼、<code>user_data</code> 以外還有哪些欄位能用。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="05-submit-complete-ordering.html">← 上一章<b>Ch 5 提交與完成的 ordering</b></a>
+<a class="next" href="07-sqe-anatomy.html">下一章 →<b>Ch 7 SQE 詳解</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：每個 helper 藏了哪些手工步驟 ============ */
+  const HELP = [
+    { name: 'io_uring_queue_init', tag: 'queue_init', line: 1, raw: [
+      'io_uring_setup(entries, &p)',
+      'mmap × 3：SQ 環 / CQ 環 / SQE 陣列',
+      'sq_off、cq_off 定位每個欄位',
+      '判斷 SINGLE_MMAP 合併兩環',
+    ] },
+    { name: 'io_uring_get_sqe', tag: 'get_sqe', line: 2, raw: [
+      'tail & mask 折出槽位',
+      'sqe = &sqes[idx]',
+      '本地 sqe_tail 往前推一格',
+      '環滿就回 NULL（記得檢查）',
+    ] },
+    { name: 'io_uring_prep_read', tag: 'prep_read', line: 3, raw: [
+      'opcode = IORING_OP_READ',
+      '填 fd / addr / len / off',
+      '其餘欄位先歸零',
+    ] },
+    { name: 'io_uring_submit', tag: 'submit', line: 4, raw: [
+      'store-release 發佈 SQ tail',
+      'io_uring_enter() 通知 kernel',
+    ] },
+    { name: 'io_uring_wait_cqe', tag: 'wait_cqe', line: 5, raw: [
+      'io_uring_enter(GETEVENTS) 阻塞等',
+      'acquire 讀 CQ tail',
+      '取出 &cqes[head & mask]',
+    ] },
+    { name: 'io_uring_cqe_seen', tag: 'cqe_seen', line: 7, raw: [
+      'release 推 CQ head',
+      '把這格還給 kernel 回收',
+    ] },
+    { name: 'io_uring_queue_exit', tag: 'queue_exit', line: 8, raw: [
+      'munmap × 3',
+      'close(ring_fd)',
+    ] },
+  ];
+  function stage1(idx) {
+    const n = [];
+    for (let i = 0; i < HELP.length; i++) {
+      n.push(box('h' + i, 18, 16 + i * 40, 150, 30, HELP[i].tag, { c: i === idx ? 'hit' : 'slot' }));
+    }
+    n.push(box('exh', 188, 16, 352, 24, HELP[idx].name, { c: 'lab plain adr' }));
+    HELP[idx].raw.forEach((t, j) => n.push(box('ex' + j, 188, 50 + j * 40, 352, 30, t, { c: 'tok' })));
+    n.push(arr('pt', 170, 31 + idx * 40, 188, 28, { b: 0 }));
+    return n;
+  }
+  const helperSay = [
+    '開場第一個問題：你那行 <code>io_uring_queue_init</code>，kernel 其實替你做了四件事。右邊這些，全是 Ch 2 你手刻過的樣板——setup、三次 mmap、offset 定位。',
+    '<code>get_sqe</code> 不是憑空生一個 SQE——它在 tail 折出一格、把本地 <code>sqe_tail</code> 往前推。盯住最後這條：環滿它回 <strong>NULL</strong>，不檢查就對 NULL 解參考 segfault。',
+    '<code>prep_read</code> 就是幫你手填那幾個欄位。你只給 fd / buf / len / off，<code>opcode</code> 和「其餘歸零」它包了。',
+    '<code>submit</code> 是靈魂兩步合一：先 <strong>store-release</strong> 把 tail 真正發佈給 kernel，再 <code>enter</code> 通知它。Ch 5 讓你流汗的那個 barrier，就收在這裡。',
+    '<code>wait_cqe</code> 幫你阻塞等、<strong>acquire</strong> 讀 CQ tail、把 CQE 取出來。記得：它回傳的是「取 CQE 這件事」成不成，讀檔的成敗在 <code>cqe-&gt;res</code>。',
+    '<code>cqe_seen</code> 只做一件事，但很關鍵：<strong>release 推 CQ head</strong>，把這格還給 kernel。下一段我專門演漏掉它會怎樣。',
+    '最後 <code>queue_exit</code> 把三塊 mmap 收掉、<code>close</code> 掉 ring_fd。短程式不呼叫也沒事，長命伺服器漏了就一路漏 pinned 記憶體。',
+  ];
+  anim($('#demo-helpers'), {
+    h: 300,
+    code:
+      'io_uring_queue_init(8, &ring, 0);\n' +
+      'sqe = io_uring_get_sqe(&ring);\n' +
+      'io_uring_prep_read(sqe, fd, buf, n, 0);\n' +
+      'io_uring_submit(&ring);\n' +
+      'io_uring_wait_cqe(&ring, &cqe);\n' +
+      '/* 用 cqe->res、cqe->user_data */\n' +
+      'io_uring_cqe_seen(&ring, cqe);\n' +
+      'io_uring_queue_exit(&ring);',
+    steps: HELP.map((hp, i) => ({ line: hp.line, say: helperSay[i], nodes: stage1(i) })),
+  });
+
+  /* ============ 動畫二：一輪事件迴圈 + 漏掉 cqe_seen ============ */
+  const lab = (k, x, y, w, t, c) => box(k, x, y, w, 20, t, { c: 'lab plain ' + (c || '') });
+
+  /* ---- 左分頁：完整走一輪，看每個 helper 推哪個環 ---- */
+  const SW = 80, SH = 48, XS = [92, 178, 264, 350], SY = 72, CY = 196;
+  function stageA(s) {
+    const n = [
+      box('sqlab', 6, SY, 72, SH, 'SQ', { c: 'lab plain' }),
+      box('cqlab', 6, CY, 72, SH, 'CQ', { c: 'lab plain' }),
+    ];
+    for (let i = 0; i < 4; i++) n.push(box('sq' + i, XS[i], SY, SW, SH, i === 0 ? s.s0t : '', { c: i === 0 ? s.s0c : 'slot' }));
+    for (let i = 0; i < 4; i++) n.push(box('cq' + i, XS[i], CY, SW, SH, i === 0 ? s.c0t : '', { c: i === 0 ? s.c0c : 'slot' }));
+    n.push(lab('sqt', XS[s.sqT % 4], SY - 24, SW, '▼ tail', 'adr'));
+    n.push(lab('sqh', XS[s.sqH % 4], SY + SH + 4, SW, '▲ head'));
+    n.push(lab('cqt', XS[s.cqT % 4], CY - 24, SW, '▼ tail', 'adr'));
+    n.push(lab('cqh', XS[s.cqH % 4], CY + SH + 4, SW, '▲ head'));
+    if (s.xfer) n.push(arr('xfer', 132, SY + SH + 2, 132, CY - 2, { b: 0 }));
+    return n;
+  }
+  const A0 = { sqT: 0, sqH: 0, cqT: 0, cqH: 0, s0c: 'slot', s0t: '', c0c: 'slot', c0t: '' };
+  const loopA = () => ({
+    h: 290,
+    code:
+      'sqe = io_uring_get_sqe(&ring);\n' +
+      'io_uring_prep_read(sqe, fd, buf, n, 0);\n' +
+      'io_uring_submit(&ring);\n' +
+      '/* kernel 取 SQE、做 read、寫 CQE */\n' +
+      'io_uring_wait_cqe(&ring, &cqe);\n' +
+      'printf("res=%d", cqe->res);\n' +
+      'io_uring_cqe_seen(&ring, cqe);',
+    steps: [
+      { say: '<code>queue_init</code> 已經把環建好，兩邊都空。來送一個 read，盯住每個 helper 動了哪個環。', nodes: stageA(A0) },
+      { line: 1, say: '<code>get_sqe</code> 在 SQ tail 折出第 0 格給你填。先別急——kernel 這時還<strong>看不到</strong>，只是本地佔住一格。', nodes: stageA({ ...A0, s0c: 'hit', s0t: 'SQE' }) },
+      { line: 2, say: '<code>prep_read</code> 把 <code>opcode</code> / fd / len 填進這格。還是本地草稿，tail 一步都沒動。', nodes: stageA({ ...A0, s0c: 'hit', s0t: 'READ' }) },
+      { line: 3, move: 1200, say: '<code>submit</code>：store-release 把 SQ tail 推到 1 發佈，再 <code>enter</code> 通知 kernel。到這一步，請求才真的交出去。', nodes: stageA({ ...A0, s0c: 'tok', s0t: 'READ', sqT: 1 }) },
+      { line: 4, move: 1200, say: 'kernel 從 SQ head 取走那格，head 也推到 1——SQ 又 <code>head==tail</code>，空了。', nodes: stageA({ ...A0, s0c: 'dash', s0t: '取走', sqT: 1, sqH: 1 }) },
+      { line: 4, move: 1400, say: 'read 做完（16 bytes），kernel 把結果寫進 CQ 第 0 格、CQ tail 推到 1。請求變成了完成。', nodes: stageA({ ...A0, s0c: 'dash', s0t: '取走', sqT: 1, sqH: 1, cqT: 1, c0c: 'hit', c0t: 'res=16', xfer: true }) },
+      { line: 5, say: '<code>wait_cqe</code> 幫你 acquire 讀 CQ tail，發現 <code>head(0) ≠ tail(1)</code>——有一筆！把 <code>cqe</code> 指到這格。', nodes: stageA({ ...A0, s0c: 'dash', s0t: '取走', sqT: 1, sqH: 1, cqT: 1, c0c: 'hit', c0t: 'res=16' }) },
+      { line: 6, say: '你讀 <code>cqe-&gt;res = 16</code>。這一步純粹是你的程式在<strong>用</strong>資料，環沒動。', nodes: stageA({ ...A0, s0c: 'dash', s0t: '取走', sqT: 1, sqH: 1, cqT: 1, c0c: 'hit', c0t: 'res=16' }) },
+      { line: 7, move: 1200, say: '關鍵收尾：<code>cqe_seen</code> 用 release 把 CQ head 推到 1，這格還給 kernel。整輪走完，兩個環又都空了。', nodes: stageA({ ...A0, s0c: 'dash', s0t: '', sqT: 1, sqH: 1, cqT: 1, cqH: 1, c0c: 'dash', c0t: '已收' }) },
+    ],
+  });
+
+  /* ---- 右分頁：拿掉 cqe_seen，看 CQ 一格一格塞死 ---- */
+  const CXS = [110, 206, 302, 398], CW = 90, CH = 52, CCY = 108;
+  function stageB(s) {
+    const n = [box('clab', 6, CCY, 96, CH, 'CQ 環', { c: 'lab plain' })];
+    for (let i = 0; i < 4; i++) n.push(box('c' + i, CXS[i], CCY, CW, CH, s.t[i] || '', { c: s.cls[i] || 'slot' }));
+    n.push(lab('ct', CXS[s.tail % 4], CCY - 24, CW, '▼ tail', 'adr'));
+    n.push(lab('ch', CXS[s.head % 4], CCY + CH + 4, CW, '▲ head'));
+    if (s.of) n.push(box('of', 160, 8, 290, 26, 'CQ overflow — 新完成無處可放', { c: 'bad' }));
+    return n;
+  }
+  const loopB = () => ({
+    h: 200,
+    code:
+      'while (running) {\n' +
+      '    io_uring_wait_cqe(&ring, &cqe);\n' +
+      '    handle(cqe);\n' +
+      '    /* 漏了：io_uring_cqe_seen(&ring,cqe) */\n' +
+      '}',
+    steps: [
+      { line: 1, say: '正常時你每收一個就 <code>cqe_seen</code> 一個，head 跟著 tail 跑，環永遠有空位。現在把第 4 行那句拿掉，看會怎樣。', nodes: stageB({ t: [], cls: [], tail: 0, head: 0 }) },
+      { line: 2, say: '第一輪：kernel 寫完成到第 0 格，tail → 1。你 <code>handle</code> 了資料——但<strong>沒 cqe_seen</strong>，head 還停在 0。', nodes: stageB({ t: ['res'], cls: ['hit'], tail: 1, head: 0 }) },
+      { line: 2, say: '第二輪：第 1 格又來一筆，tail → 2。head 動不了，已經兩格被佔住沒還。', nodes: stageB({ t: ['res', 'res'], cls: ['tok', 'hit'], tail: 2, head: 0 }) },
+      { line: 2, say: '第三輪：tail → 3。三格了，只剩最後一格。你大概已經聞到味道了。', nodes: stageB({ t: ['res', 'res', 'res'], cls: ['tok', 'tok', 'hit'], tail: 3, head: 0 }) },
+      { line: 2, say: '第四輪：tail → 4，折回和 head 同一格。head 和 tail 差滿 4——整個 CQ <strong>塞滿</strong>了。', nodes: stageB({ t: ['res', 'res', 'res', 'res'], cls: ['tok', 'tok', 'tok', 'hit'], tail: 4, head: 0 }) },
+      { line: 4, move: 1000, say: '第五輪 kernel 又做完一筆，想寫進 <code>tail % 4 = 0</code> 這格——可是第一輪那筆還賴在這沒被 seen。<strong>撞上了</strong>：新完成放不進環，進 overflow list，環若也滿就直接丟。這就是漏掉 cqe_seen 的下場。', nodes: stageB({ t: ['res', 'res', 'res', 'res'], cls: ['bad', 'tok', 'tok', 'tok'], tail: 4, head: 0, of: true }) },
+      { line: 3, move: 1200, say: '補救很單純：把 <code>cqe_seen</code>（或批次的 <code>cq_advance</code>）加回去。它 release 推 head，每推一格就讓出一個空位——head 追上 tail，環立刻復活。', nodes: stageB({ t: [], cls: [], tail: 4, head: 4 }) },
+    ],
+  });
+
+  tabs($('#demo-loop'), [
+    ['一輪的生命週期', loopA],
+    ['漏掉 cqe_seen', loopB],
+  ]);
+})();
+</script>
+</body>
+</html>

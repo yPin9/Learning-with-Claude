@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cancel 與 teardown：乾淨地關掉一個 ring — io_uring 全解 第 30 章</title>
+<meta name="description" content="用動畫演 io_uring 怎麼乾淨地拆掉一個 ring：先 percpu_ref_kill 封死、exit_work 反覆取消所有 in-flight、等 refs 歸零、synchronize_rcu，才 free——以及把這個順序搞錯一步，就是 Part 4 一整類 UAF 的根。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 30 章</p>
+<h1>cancel 與 teardown：乾淨地關掉一個 ring</h1>
+<p class="lead">你以為 <code>close(ring_fd)</code> 一返回，ring 就沒了？沒那麼乾脆。那一刻通常還有一堆請求在飛——有的在 io-wq worker 上跑磁碟 I/O、有的掛在 socket 的 waitqueue 上等、有的排在 task_work 裡還沒跑，而它們<strong>全都還指著 ctx</strong>。要是直接 <code>kfree(ctx)</code>，這些人回頭一碰就是 use-after-free。這一章我們盯著「關掉一個 ring」這件事，看 kernel 怎麼<strong>等所有人放手</strong>才動手拆——以及把這個順序弄錯一步，會變成什麼。</p>
+
+<section id="teardown" data-title="三階段收尾">
+<h2>先封死、再等排空、最後才拆</h2>
+<p>io_uring 用一顆 <code>percpu_ref</code>（per-CPU 引用計數）當整個 ctx 的生死總開關。拆除分三階段，各在不同 context 做。按「下一步」，看一個還有 4 個 in-flight 請求的 ring，怎麼一步步走到乾淨消失。</p>
+<div class="demo" id="demo-teardown"></div>
+<p>一句話收束：<strong>teardown 不是「關掉」，是「等所有人放手」。</strong>每個 in-flight 的東西都持著 ctx 的一個 ref，kill 之後不准再有新的進來，舊的一個個被取消、放手，<code>percpu_ref</code> 歸零那一刻才保證「沒有人還指著它」——到這裡 free 才安全。這也解釋了為什麼真活要丟到 kworker 上慢慢做：等 worker 跑完磁碟 I/O 可能要很久，不能卡住 <code>close</code>。</p>
+</section>
+
+<section id="ordering" data-title="順序為什麼要命">
+<h2>先排空再釋放，還是亂序踩到已釋放</h2>
+<p>上面那個順序不是潔癖，是硬約束。把「等 refs 歸零」這一步省掉會怎樣？兩個分頁對照看：同一個「worker 還在跑、等會兒要回頭碰 <code>ctx-&gt;rings</code>」的場景，正確的先排空再 free，和搶跑的亂序 free，差在哪一碰。</p>
+<div class="demo" id="demo-ordering"></div>
+<p>記住這個對照：<strong>in-flight 請求持著 ctx 的引用，就等於持著「ctx 這段時間不准死」的保證。</strong>先取消完、等 refs 歸零再 free，那個回頭填 CQE 的動作碰到的是活的 ctx；搶在前面 free，同一個動作碰到的就是已經還給 allocator、可能被別人佔用的記憶體——一個現成的 UAF 原語。io_uring 的 teardown 之所以是重災區，正因為它要協調散落在 io-wq thread、別的 CPU、RCU 讀區裡的大量 in-flight 狀態，漏掉任何一個「還活著的引用」，free 之後都是一個洞。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把這張拆除圖對到 kernel 原始碼</h2>
+<p>這兩段動畫是骨架。完整的 <code>io_ring_ctx_wait_and_kill</code> / <code>io_ring_exit_work</code> / <code>io_ring_ctx_free</code> 逐行拆解、<code>io_try_cancel</code> 怎麼輪詢 io-wq / poll / waitid / futex / timeout 各子系統找請求、<code>close</code> 路徑（拆一個 ctx）和 process exit 路徑（清一個 task 對所有 ring 的使用）的分工、以及 <code>percpu_ref</code> 為什麼「活著走 per-CPU、kill 後切原子」，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/30-cancel-teardown.md">第 30 章的文字版</a>。Part 3 到此走完，你手上有一張完整的 io_uring kernel 內部地圖——接著 <a href="31-attack-surface.html">Ch 31</a> 翻到 Part 4 的第一頁，開始做攻擊面分析：你剛看到的那幾條順序約束，每一條都對應過真實 CVE，我們要拿這張地圖回去把它們一個個拆開。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="29-rsrc-internals.html">← 上一章<b>Ch 29 資源管理內部</b></a>
+<a class="next" href="31-attack-surface.html">下一章 →<b>Ch 31 攻擊面分析</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：三階段 teardown ============ */
+  const ITEMS = ['armed poll', 'io-wq work', 'task_work', 'timeout'];
+  const IY = [70, 108, 146, 184];
+  function scene1(c) {
+    c = c || {};
+    const live = c.live == null ? 4 : c.live;
+    const n = [
+      box('ctxlab', 20, 44, 206, 20, 'ctx（ring 實例）', { c: 'lab plain' }),
+      box('ctxf', 20, 66, 206, 196, '', { c: 'frame' + (c.freed ? ' dash' : '') }),
+    ];
+    if (!c.freed) {
+      n.push(box('phase', 36, 80, 174, 28, c.phase || '活著', { c: c.phaseCls || 'slot' }));
+      n.push(box('refs', 36, 122, 174, 38, 'refs = ' + live, { c: c.refsCls || 'tok' }));
+      n.push(box('note', 36, 168, 174, 20, c.note || 'per-CPU 計數', { c: 'lab plain' }));
+      if (c.killed) n.push(box('kn', 36, 196, 174, 22, '✗ 不准再拿 ref', { c: 'lab plain bad' }));
+      if (c.refComp) n.push(box('rc', 36, 224, 174, 22, 'ref_comp 觸發', { c: 'lab plain good' }));
+      for (let i = 0; i < 4; i++) {
+        const alive = i < live;
+        n.push(box('it' + i, 324, IY[i], 200, 30, ITEMS[i], { c: alive ? 'tok' : 'dash' }));
+        if (alive) n.push(arr('ar' + i, 322, IY[i] + 15, 228, 141, { b: [20, 7, -7, -20][i] }));
+      }
+    } else {
+      n.push(box('gone', 36, 120, 174, 40, 'kfree(ctx)', { c: 'good' }));
+      n.push(box('gnote', 36, 172, 174, 20, 'ctx 乾淨消失', { c: 'lab plain good' }));
+    }
+    n.push(box('ilab', 296, 44, 244, 20, 'in-flight（各持 ref）', { c: 'lab plain' }));
+    if (c.rcu) n.push(box('rcu', 296, 232, 244, 22, 'synchronize_rcu 等讀區', { c: 'lab plain' }));
+    return n;
+  }
+  anim($('#demo-teardown'), {
+    h: 296,
+    code:
+      'io_ring_ctx_wait_and_kill(ctx) {\n' +
+      '  percpu_ref_kill(&ctx->refs);    // 階段1 封死\n' +
+      '  queue_work(iou_wq, exit_work);  // 慢活丟 kworker\n' +
+      '}\n' +
+      'io_ring_exit_work(ctx) {          // 在 kworker 上\n' +
+      '  while (try_cancel_requests(ctx))// 階段2 反覆取消\n' +
+      '    cond_resched();\n' +
+      '  wait_for_completion(&ref_comp); // 等 refs 歸零\n' +
+      '  synchronize_rcu();              // 等 RCU 讀區\n' +
+      '  io_ring_ctx_free(ctx);          // 階段3 真正拆\n' +
+      '}',
+    steps: [
+      { line: 1, say: '<code>close(ring_fd)</code> 的這一刻——ctx 還活著。右邊有 4 個 in-flight 的東西，各持一個 ref 指著它：armed poll、io-wq work、task_work、timeout。現在就 <code>kfree</code>？它們回頭一碰就是 UAF。',
+        nodes: scene1({ live: 4, phase: '活著', note: 'per-CPU 計數（快）' }) },
+      { line: 2, say: '<strong>階段 1：kill。</strong><code>percpu_ref_kill</code> 把計數切成原子模式、標記死亡——從現在起<strong>沒人能再拿新 ref</strong>。舊的那 4 個還在。做完排 exit_work 到 kworker，<code>close</code> 就返回了。',
+        nodes: scene1({ live: 4, phase: '階段1：kill', phaseCls: 'hit', refsCls: 'hit', killed: true, note: '原子模式·精確' }) },
+      { line: 6, say: '<strong>階段 2 開始，在 kworker 上。</strong><code>io_ring_exit_work</code> 反覆呼叫 <code>try_cancel_requests</code>，一輪一輪把 in-flight 全取消。點「下一步」，看這個迴圈一個個清。',
+        nodes: scene1({ live: 4, phase: '階段2：取消', phaseCls: 'hit', refsCls: 'tok', killed: true, note: '原子模式·精確' }) },
+      { line: 6, chain: true, say: '取消 <strong>armed poll</strong>：從 socket 的 waitqueue 上摘下來，它放掉 ref。refs 4 → 3。',
+        nodes: scene1({ live: 3, phase: '階段2：取消', phaseCls: 'hit', refsCls: 'hit', killed: true, note: '原子模式·精確' }) },
+      { line: 6, chain: true, say: '取消 <strong>io-wq work</strong>，放掉一個 ref。refs 3 → 2。',
+        nodes: scene1({ live: 2, phase: '階段2：取消', phaseCls: 'hit', refsCls: 'hit', killed: true, note: '原子模式·精確' }) },
+      { line: 7, chain: true, say: '清掉排著的 <strong>task_work</strong>。refs 2 → 1。',
+        nodes: scene1({ live: 1, phase: '階段2：取消', phaseCls: 'hit', refsCls: 'hit', killed: true, note: '原子模式·精確' }) },
+      { line: 8, move: 1200, say: '最後一個 <strong>timeout</strong> 也取消，refs <strong>歸零</strong>。percpu_ref 的 release callback 觸發 <code>ref_comp</code> 這個 completion——這就是「所有人都放手了」的信號，kworker 醒來往下走。',
+        nodes: scene1({ live: 0, phase: '等歸零', phaseCls: 'good', refsCls: 'good', killed: true, refComp: true, note: '原子模式·精確' }) },
+      { line: 9, say: '還沒完。DEFER_TASKRUN 的 ring 這裡要 <code>synchronize_rcu()</code>，等所有還在 RCU 讀區裡碰 <code>ctx</code> 的人（<code>io_req_local_work_add</code>）離開。少了它，就是一個經典的 RCU UAF。',
+        nodes: scene1({ live: 0, phase: '等 RCU', phaseCls: 'good', refsCls: 'good', killed: true, refComp: true, rcu: true, note: '原子模式·精確' }) },
+      { line: 10, move: 1200, say: '<strong>階段 3：free。</strong>現在保證沒有任何人還指著 ctx——<code>io_ring_ctx_free</code> 才動手：放掉 registered 資源、釋放 ring 記憶體、<code>percpu_ref_exit</code>，最後 <code>kfree(ctx)</code>。乾淨地消失。',
+        nodes: scene1({ freed: true }) },
+    ],
+  });
+
+  /* ============ 動畫二：順序為什麼要命 ============ */
+  function scene2(c) {
+    c = c || {};
+    const n = [
+      box('ctxlab', 40, 44, 200, 20, 'ctx（含 rings）', { c: 'lab plain' }),
+      box('ctxf', 40, 66, 200, 130, '', { c: c.ctxCls || 'frame' }),
+      box('phase', 56, 80, 168, 28, c.phase || '活著', { c: c.phaseCls || 'slot' }),
+      box('refs', 56, 120, 168, 32, c.refs || 'refs = 1', { c: c.refsCls || 'tok' }),
+      box('rings', 56, 158, 168, 30, c.rings || 'ctx->rings', { c: c.ringsCls || 'slot' }),
+      box('req', 336, 96, 188, 64, c.req || 'io-wq 上的 req', { c: c.reqCls || 'tok' }),
+    ];
+    if (c.touch) n.push(arr('t', 334, 150, 226, 173, { b: 14, c: c.touchBad ? 'bad' : '' }));
+    if (c.boom) n.push(box('boom', 286, 206, 240, 30, c.boom, { c: 'bad' }));
+    return n;
+  }
+
+  tabs($('#demo-ordering'), [
+    ['先排空再釋放（正確）', () => ({
+      h: 250,
+      code:
+        'io_ring_exit_work(ctx) {\n' +
+        '  while (try_cancel_requests(ctx))\n' +
+        '    cond_resched();               // 先排空\n' +
+        '  wait_for_completion(&ref_comp); // 等 refs → 0\n' +
+        '  io_ring_ctx_free(ctx);          // 歸零後才 free\n' +
+        '}',
+      steps: [
+        { say: '關一個 ring，但還有一個 req 在 io-wq worker 上跑磁碟 I/O。它等會兒要回頭碰 <code>ctx-&gt;rings</code> 填 CQE，所以它持著 ctx 的一個 ref。',
+          nodes: scene2({}) },
+        { line: 3, say: '<strong>正確做法：先等。</strong>exit_work 的迴圈試著取消、<code>wait_for_completion</code> 等 refs 歸零——<strong>絕不</strong>在還有 in-flight 時就 free。',
+          nodes: scene2({ phase: '排空中', phaseCls: 'hit', reqCls: 'dash' }) },
+        { line: 4, move: 1200, say: 'req 在 worker 上跑完了，回頭碰 <code>ctx-&gt;rings</code> 填 CQE——此刻 ctx <strong>還活著</strong>，碰得到。填完放掉 ref，refs 1 → 0。',
+          nodes: scene2({ phase: '活著', refs: 'refs = 0', refsCls: 'good', ringsCls: 'good', reqCls: 'good', req: 'req 填 CQE 完成', touch: true }) },
+        { line: 5, say: 'refs 歸零了，<code>io_ring_ctx_free</code> 這才動手。沒有人還指著它，拆得乾乾淨淨。<strong>順序對了，就沒有洞。</strong>',
+          nodes: scene2({ phase: 'free', phaseCls: 'good', refs: 'refs = 0', refsCls: 'good', rings: 'rings 已釋放', ringsCls: 'good', ctxCls: 'frame dash', reqCls: 'good', req: 'req 已完成' }) },
+      ],
+    })],
+    ['亂序：還有 in-flight 就 free（UAF）', () => ({
+      h: 250,
+      code:
+        'io_ring_exit_work_BUG(ctx) {\n' +
+        '  // 少等了：refs 還 > 0\n' +
+        '  io_ring_ctx_free(ctx);          // 直接 free!\n' +
+        '  /* ...稍後,worker 跑完... */\n' +
+        '  io_fill_cqe(ctx->rings, res);   // 碰已釋放 → UAF\n' +
+        '}',
+      steps: [
+        { say: '同一個場景：ctx 活著、refs = 1、一個 req 還在 worker 上跑。但這次 teardown 把順序搞錯了。',
+          nodes: scene2({}) },
+        { line: 3, move: 1200, say: '<strong>搶跑。</strong>沒等 refs 歸零就 <code>io_ring_ctx_free</code>——ctx 的記憶體被還回去了。可是那個 req 還在 worker 上跑，<strong>refs 其實還是 1</strong>。這一步就埋下了洞。',
+          nodes: scene2({ phase: '已釋放', phaseCls: 'bad', refs: 'refs 還是 1!', refsCls: 'bad', rings: 'rings 已釋放', ringsCls: 'dash', ctxCls: 'frame dash', reqCls: 'tok' }) },
+        { line: 5, move: 1200, say: 'worker 跑完，回頭要填 CQE，碰 <code>ctx-&gt;rings</code>——但這塊記憶體<strong>已經被釋放</strong>了。這一碰就是 use-after-free。',
+          nodes: scene2({ phase: '已釋放', phaseCls: 'bad', refs: 'refs 還是 1!', refsCls: 'bad', rings: 'rings', ringsCls: 'bad', ctxCls: 'bad', reqCls: 'hit', req: 'req 醒來填 CQE', touch: true, touchBad: true }) },
+        { say: '寫進一塊已經還給 allocator、可能已被別的物件佔用的記憶體。<strong>teardown 少等一步，就從乾淨收尾變成一個 UAF 原語</strong>——這正是 Part 4 一整類 io_uring 漏洞的根。',
+          nodes: scene2({ phase: '已釋放', phaseCls: 'bad', refs: 'refs 還是 1!', refsCls: 'bad', rings: 'rings', ringsCls: 'bad', ctxCls: 'bad', reqCls: 'hit', req: 'req 醒來填 CQE', touch: true, touchBad: true, boom: 'UAF：寫進已釋放的 ctx' }) },
+      ],
+    })],
+  ]);
+})();
+</script>
+</body>
+</html>

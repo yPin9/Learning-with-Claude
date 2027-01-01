@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>io_kiocb：request 的一生 — io_uring 全解 第 21 章</title>
+<meta name="description" content="用動畫走一遍 io_kiocb 的四個階段——從 free_list 撿一個、綁 opcode、issue 執行、填 CQE、回收重用——再看 REQ_F_* 旗標怎麼決定這個請求走 inline、link 還是 io-wq 的路。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 21 章</p>
+<h1>io_kiocb：request 的一生</h1>
+<p class="lead">一個 <code>read(2)</code> 進 kernel、做事、回來，生命週期就是那個 stack frame。io_uring 的一個 read 請求可沒這麼乾脆——它掛在一個叫 <code>io_kiocb</code> 的物件上，可能跨好幾個 context、好幾個時間點。這一章我們盯著這一個物件看：它從哪來、綁上什麼、怎麼執行完成、又回到哪去。把它的一生刻進腦子，後面 Part 4 那些 UAF 的 CVE 才讀得懂——因為案發現場幾乎都在它身上。</p>
+
+<section id="life" data-title="一個 io_kiocb 的一生">
+<h2>從撿回收的那一刻，到再被撿走</h2>
+<p>先說一件反直覺的事：請求物件<strong>不是臨時 malloc 的</strong>。每個 ctx 自己留著一排用過的 <code>io_kiocb</code>（<code>free_list</code>），新請求來了就撿一個回收的，填上新內容。按「下一步」，看這一塊記憶體怎麼走完四個階段——誕生、執行、完成、回收——然後回到起點等下一個 SQE。</p>
+<div class="demo" id="demo-life"></div>
+<p>看懂這條線，你就抓到 io_uring 的命脈：<code>io_kiocb</code> 很少真的還給 slab，它在 <code>free_list</code> 和「使用中」之間<strong>反覆循環</strong>。所以同一塊位址，這一輪是你的 read，下一輪可能是別人的 send。位址沒變、型別還是 <code>io_kiocb</code>（這就是 <code>SLAB_TYPESAFE_BY_RCU</code> 保證的），但內容早已不是剛剛那個請求——這半個保證，正是許多 io_uring UAF 的微妙之處。</p>
+</section>
+
+<section id="flags" data-title="REQ_F_* 決定走哪條路">
+<h2>同一個物件，旗標叫它走不同的路</h2>
+<p>誕生時 <code>io_init_req</code> 會把 SQE 的 <code>IOSQE_*</code> 複製進 <code>req-&gt;flags</code>，變成 <code>REQ_F_*</code>。這排旗標不是裝飾——它們是一台狀態機，<strong>決定這個請求接下來走哪條路</strong>。同一個 <code>io_kiocb</code>，三種旗標、三條命運。三個分頁對照看，特別留意第三條：為什麼它非得把引用計數打開不可。</p>
+<div class="demo" id="demo-flags"></div>
+<p>一句話收束：<strong>旗標決定持有者的數量，持有者的數量決定要不要計數。</strong>最常見的無旗標請求是單一擁有者，<code>refs</code> 根本不開，省掉每個請求一對 atomic——這是 io_uring 快的原因之一。可是一旦退到 io-wq（或 arm poll、linked timeout），這個物件就被<strong>兩方同時持有</strong>，必須開 <code>REQ_F_REFCOUNT</code> 把計數設成 2。少 put 一次會洩漏，多 put 一次就是 UAF——Part 4 反覆看到的那類 bug，追的往往就是「某條新路徑誤判了這個請求現在有幾個持有者」。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把這一生對到 kernel 原始碼</h2>
+<p>這兩段動畫是骨架。完整的 <code>struct io_kiocb</code> 欄位佈局（那一堆省空間的 union）、<code>SLAB_TYPESAFE_BY_RCU</code> 的精確語意、條件式 refcount 的取捨帳、以及一個 recv 請求「哪個欄位在哪個 context 被誰寫」的完整軌跡表，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/21-io-kiocb-lifecycle.md">第 21 章的文字版</a>。這一章我們一直說「誕生」是從 SQE 變成 <code>io_kiocb</code>，但那塊 ring 記憶體本身是怎麼來的？接著 <a href="22-setup-internals.html">Ch 22</a> 回到最前面，把 <code>io_uring_setup</code> 在 kernel 裡到底建了什麼、ctx 和 ring 記憶體怎麼分配、fd 怎麼綁上去，一刀一刀拆開。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="20-io-ring-ctx.html">← 上一章<b>Ch 20 io_ring_ctx 解剖</b></a>
+<a class="next" href="22-setup-internals.html">下一章 →<b>Ch 22 setup 內部</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：一個 io_kiocb 的一生 ============ */
+  function life(c) {
+    c = c || {};
+    const n = [
+      box('fllab', 18, 48, 120, 22, 'ctx free_list', { c: 'lab plain' }),
+      box('flf', 18, 74, 120, 168, '', { c: 'frame' }),
+      box('flnote', 18, 244, 120, 20, '↑ 撿回收重用', { c: 'lab plain' }),
+    ];
+    const cached = c.cached == null ? 3 : c.cached;
+    const cy = [90, 130, 170];
+    for (let i = 0; i < 3; i++) {
+      const on = i < cached;
+      n.push(box('c' + i, 34, cy[i], 88, 34, on ? 'io_kiocb' : '', { c: on ? (c.reuseHit === i ? 'hit' : 'tok') : 'slot' }));
+    }
+    n.push(box('phase', 246, 24, 104, 24, c.phase || '等待', { c: c.phaseCls || 'slot' }));
+    n.push(box('olab', 206, 50, 184, 20, 'io_kiocb（這個請求）', { c: 'lab plain' }));
+    n.push(box('of', 206, 74, 184, 168, '', { c: 'frame' + (c.frameDash ? ' dash' : '') }));
+    const f = c.fields || {};
+    const cls = c.fieldCls || {};
+    const rows = [['op', 86, f.op || 'opcode'], ['fl', 122, f.fl || 'flags'], ['cq', 158, f.cq || 'cqe'], ['rf', 194, f.rf || 'refs']];
+    rows.forEach(r => n.push(box(r[0], 220, r[1], 156, 30, r[2], { c: cls[r[0]] || 'slot' })));
+    n.push(box('cqlab', 430, 66, 110, 22, 'CQ 環', { c: 'lab plain' }));
+    n.push(box('cqf', 430, 92, 110, 90, '', { c: 'frame' }));
+    n.push(box('cqe', 444, 116, 82, 44, c.cqText || '', { c: c.cqCls || 'slot' }));
+    if (c.toCQ) n.push(arr('tcq', 378, 173, 442, 138, { b: 16 }));
+    if (c.takeArrow) n.push(arr('take', 126, 150, 204, 150, { b: 0 }));
+    if (c.backArrow) n.push(arr('back', 204, 206, 126, 196, { b: 22 }));
+    if (c.warn) n.push(box('warn', 150, 250, 390, 20, c.warn, { c: 'lab plain bad' }));
+    return n;
+  }
+  anim($('#demo-life'), {
+    h: 278,
+    code:
+      'io_alloc_req(ctx, &req);        // 從 free_list 撿一個\n' +
+      'io_init_req(req, sqe);          // 綁 opcode / flags / user_data\n' +
+      'io_issue_sqe(req);              // 執行：它就是這個 read 的化身\n' +
+      'io_req_complete(req);           // 填 cqe,搬進 CQ 環\n' +
+      'io_req_add_to_cache(req, ctx);  // 回 free_list,不還 slab',
+    steps: [
+      { say: '<code>free_list</code> 裡躺著幾個用過的 <code>io_kiocb</code>，等著被撿回來。一個新 SQE 要變成請求，第一步不是配記憶體——是從這裡挑一個。',
+        nodes: life({ phase: '等待', frameDash: true, cached: 3 }) },
+      { line: 1, say: '<strong>誕生。</strong><code>io_alloc_req</code> 從 <code>free_list</code> 撿一個回來。<strong>不是新 malloc</strong>，是回收再利用——快取空了才會去 slab 批次補 8 個。',
+        nodes: life({ phase: '誕生', phaseCls: 'hit', cached: 2, takeArrow: true }) },
+      { line: 2, say: '<code>io_init_req</code> 把 SQE 解析進來：綁上 <code>opcode=READ</code>、<code>flags</code>、<code>user_data=<span class="addr">0x1234</span></code>。注意最後一格——<code>refs</code> 這時<strong>還沒開</strong>，預設單一擁有者。',
+        nodes: life({ phase: '誕生', phaseCls: 'hit', cached: 2,
+          fields: { op: 'opcode=READ', fl: 'flags=0', cq: 'user_data', rf: 'refs 未啟用' },
+          fieldCls: { op: 'tok', fl: 'tok', cq: 'tok', rf: 'dash' } }) },
+      { line: 3, say: '<strong>執行。</strong><code>io_issue_sqe</code> 把它交給 opcode 的 <code>issue()</code> 去做。此刻這個 <code>io_kiocb</code> 就是那個 <code>read</code> 在 kernel 裡的<strong>化身</strong>——它所有狀態都在這塊裡。',
+        nodes: life({ phase: '執行中', phaseCls: 'hit', cached: 2,
+          fields: { op: 'opcode=READ', fl: 'flags=0', cq: 'user_data', rf: 'refs 未啟用' },
+          fieldCls: { op: 'hit', fl: 'tok', cq: 'tok', rf: 'dash' } }) },
+      { line: 4, move: 1200, say: '<strong>完成。</strong>read 讀到 16 bytes，就地填進 <code>cqe.res</code>，整筆 <code>cqe</code>（<code>user_data</code> + <code>res</code>）搬進右邊的 <strong>CQ 環</strong>。使用者端等會兒就收得到。',
+        nodes: life({ phase: '完成', phaseCls: 'good', cached: 2,
+          fields: { op: 'opcode=READ', fl: 'flags=0', cq: 'res = 16', rf: 'refs 未啟用' },
+          fieldCls: { op: 'tok', fl: 'tok', cq: 'good', rf: 'dash' },
+          toCQ: true, cqText: 'CQE', cqCls: 'good' }) },
+      { line: 5, say: '<strong>回收。</strong>沒有別人持有它（refs 沒開 = 放掉就是釋放），<code>io_req_add_to_cache</code> 把它推回 <code>free_list</code>——<strong>不還 slab</strong>，留著重用。CQE 已經交出去了（右邊還在）。',
+        nodes: life({ phase: '回收', phaseCls: 'slot', cached: 3, frameDash: true,
+          fieldCls: { op: 'dash', fl: 'dash', cq: 'dash', rf: 'dash' },
+          fields: { op: '', fl: '', cq: '', rf: '' },
+          backArrow: true, cqText: 'CQE', cqCls: 'good' }) },
+      { line: 1, say: '下一個 SQE 來，<code>io_alloc_req</code> 撿到的<strong>可能正是這一塊</strong>。位址沒變、型別還是 <code>io_kiocb</code>，但內容早就是別的請求了。這個「半個保證」就是後面 UAF 的伏筆——別以為指標還在、就是你那個請求。',
+        nodes: life({ phase: '誕生', phaseCls: 'hit', cached: 3, reuseHit: 0, frameDash: true,
+          fieldCls: { op: 'dash', fl: 'dash', cq: 'dash', rf: 'dash' },
+          fields: { op: '', fl: '', cq: '', rf: '' },
+          cqText: 'CQE', cqCls: 'good',
+          warn: 'SLAB_TYPESAFE_BY_RCU：位址合法，請求已不同' }) },
+    ],
+  });
+
+  /* ============ 動畫二：REQ_F_* 決定走哪條路 ============ */
+  function scene(c) {
+    c = c || {};
+    const n = [
+      box('flab', 30, 48, 150, 26, c.flag || 'flags = 0', { c: c.flagCls || 'slot' }),
+      box('req', 30, 82, 150, 58, 'io_kiocb', { c: c.reqCls || 'tok' }),
+    ];
+    if (c.link != null) n.push(box('req2', 30, 152, 150, 34, c.link, { c: c.linkCls || 'dash' }));
+    else n.push(box('refs', 30, 152, 150, 34, c.refs || 'refs 未啟用', { c: c.refsCls || 'lab plain' }));
+    n.push(box('dinline', 372, 38, 164, 50, 'inline → 填 CQE', { c: c.inline || 'slot' }));
+    n.push(box('diowq', 372, 108, 164, 50, 'io-wq worker', { c: c.iowq || 'slot' }));
+    n.push(box('dlink', 372, 178, 164, 50, 'req->link 下一個', { c: c.dlink || 'slot' }));
+    if (c.to === 'inline') n.push(arr('ar', 182, 108, 370, 63, { b: 20, c: c.arrBad ? 'bad' : '' }));
+    if (c.to === 'iowq') n.push(arr('ar', 182, 110, 370, 133, { b: 0, c: c.arrBad ? 'bad' : '' }));
+    if (c.to === 'link') n.push(arr('ar', 182, 114, 370, 203, { b: -22, c: c.arrBad ? 'bad' : '' }));
+    return n;
+  }
+
+  tabs($('#demo-flags'), [
+    ['無旗標（最常見）', () => ({
+      h: 256,
+      code:
+        'io_issue_sqe(req);           // inline 當場做\n' +
+        'io_req_complete_defer(req);  // 直接填 CQE\n' +
+        '// flags = 0,refs 預設沒開',
+      steps: [
+        { say: '最常見的請求，<code>flags</code> 幾乎是 0。沒有 link、沒有 async，就是一個普通的 read。',
+          nodes: scene({ flag: 'flags = 0' }) },
+        { line: 1, say: '<code>io_issue_sqe</code> 當場就把它做完了——非阻塞路徑一次成功，不用退到別的 context。',
+          nodes: scene({ flag: 'flags = 0', reqCls: 'hit', to: 'inline', inline: 'hit' }) },
+        { line: 2, say: '直接填 CQE、完成。從頭到尾在<strong>同一個 context</strong>，單一擁有者，<code>refs</code> 一次都沒碰。這就是 io_uring 的快路徑。',
+          nodes: scene({ flag: 'flags = 0', to: 'inline', inline: 'good', refs: 'refs 整路沒開', refsCls: 'lab plain' }) },
+      ],
+    })],
+    ['REQ_F_LINK', () => ({
+      h: 256,
+      code:
+        'req->flags |= REQ_F_LINK;    // 後面還拴一個\n' +
+        'io_issue_sqe(req);           // 先做完自己\n' +
+        'if (!(res < 0))              // 成功才放行\n' +
+        '    io_queue_next(req);      // req->link 上場',
+      steps: [
+        { line: 1, say: '使用者下了 <code>IOSQE_IO_LINK</code>，<code>flags</code> 點上 <strong>REQ_F_LINK</strong>。它後面用 <code>req->link</code> 拴著下一個請求——這條鏈要照順序走。',
+          nodes: scene({ flag: 'REQ_F_LINK', flagCls: 'hit', link: 'req->link（下一個）', linkCls: 'dash' }) },
+        { line: 2, say: '先把自己做完、填好 CQE。鏈頭不特殊，一樣是 issue → complete。',
+          nodes: scene({ flag: 'REQ_F_LINK', flagCls: 'hit', link: 'req->link（等著）', linkCls: 'dash', to: 'inline', inline: 'good' }) },
+        { line: 4, say: '關鍵在這：<strong>成功了才放行</strong> <code>req->link</code> 的下一個。要是我這個失敗（<code>res &lt; 0</code>），整條鏈會被取消——後面的根本不會跑。這就是 link 的語意。',
+          nodes: scene({ flag: 'REQ_F_LINK', flagCls: 'hit', link: '下一個 req 上場', linkCls: 'good', to: 'link', dlink: 'hit' }) },
+      ],
+    })],
+    ['REQ_F_FORCE_ASYNC', () => ({
+      h: 256,
+      code:
+        'req->flags |= REQ_F_FORCE_ASYNC;\n' +
+        'if (!(req->flags & REQ_F_REFCOUNT))\n' +
+        '    __io_req_set_refcount(req, 2);  // 開到 2!\n' +
+        'io_queue_iowq(req);          // 丟 worker thread',
+      steps: [
+        { line: 1, say: '使用者下了 <code>IOSQE_ASYNC</code>，<code>flags</code> 點上 <strong>REQ_F_FORCE_ASYNC</strong>：別在提交 context 做，直接丟給背景的 io-wq worker。',
+          nodes: scene({ flag: 'REQ_F_FORCE_ASYNC', flagCls: 'hit', refs: 'refs 未啟用', refsCls: 'lab plain' }) },
+        { line: 3, move: 1200, say: '丟出去<strong>之前</strong>，<code>io_wq_submit_work</code> 先把 <code>refcount</code> 開到 <strong>2</strong>。為什麼是 2？因為現在有<strong>兩方</strong>要持有它：worker 一份、事後的 free_work 一份。',
+          nodes: scene({ flag: 'REQ_F_FORCE_ASYNC', flagCls: 'hit', refs: 'refs 0 → 2', refsCls: 'hit', to: 'iowq', iowq: 'hit' }) },
+        { line: 4, say: 'worker 在<strong>自己的 thread</strong> 做完、填 CQE，放掉一份；回到 io-wq 再放一份，<strong>歸零</strong>才真的回收。少放一次會卡死洩漏，多放一次——物件被提早釋放，就是 UAF。',
+          nodes: scene({ flag: 'REQ_F_FORCE_ASYNC', flagCls: 'hit', refs: 'refs 2 → 0 才回收', refsCls: 'good', to: 'iowq', iowq: 'good' }) },
+      ],
+    })],
+  ]);
+})();
+</script>
+</body>
+</html>

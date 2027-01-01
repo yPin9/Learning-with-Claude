@@ -486,6 +486,63 @@ magic number、常數、效能倍率、複雜度——每一個都要能說出�
 
 ---
 
+## 互動 HTML 教材（動畫版）
+
+有些課除了 markdown 文字版，還要做一套**互動動畫**：用可操作的動畫把原理演出來——不是把文字搬成漂亮網頁，也不放測驗。觸發語：「做成互動教材／動畫教材／HTML 互動版」。`c_sysprog`、`kernel_pwn`、`io_uring` 都用同一套引擎，新課一律沿用，不要自造。
+
+### 鐵則
+
+- **沿用共用引擎**：`assets/lesson.js` + `assets/lesson.css`。不自製 CSS/JS、不引 CDN、不 fetch 任何東西——頁面自包含，使用者雙擊 `file://` 要能開。
+- **動畫演出原理**：每個概念配一段可逐步播放的動畫（點「下一步」演一步，程式碼同步高亮）。不是靜態圖、不是測驗、不是把 md 段落貼上來。
+- **老師口吻**（見下）。
+
+### 檔案結構
+
+```
+<category>/<topic>/interactive/
+├── index.html          # 課程目錄：分 Part 列所有章節，點進任一章
+├── 01-xxx.html         # 檔名對應 md（01-xxx.html ↔ 01-xxx.md）
+├── 02-xxx.html
+└── ...
+```
+
+`index.html` 把每章做成卡片：做好的標 `class="ix-card done"`、連本地 `.html`；還沒做的標 `class="ix-card todo"`、連 GitHub md 文字版。每做好一章就把那張卡從 todo 改成 done、改連 `.html`。
+
+### 頁面骨架（照抄 `templates/interactive.html`）
+
+- `<head>` 只引 `../../../assets/lesson.css`；`</body>` 前只引 `../../../assets/lesson.js`。
+- `<div class="layout"><aside class="side"></aside><main>…</main></div>`——引擎會自動從 `main` 裡的 `<section data-title>` 生左側目錄、加深/淺色切換與 skip link，你不用自己寫。
+- `main` 順序：`<p class="crumb"><a href="index.html">…互動教材</a> · 第 N 章</p>` → `<h1>` → `<p class="lead">` → 數個 `<section id data-title>`（一段一個概念，內含動畫 `<div class="demo" id>` + 文字）→ 收尾 `<section>` 指回 md 文字版 → `<nav class="pager">` 上一章/下一章。
+- pager：鄰章做好了連 `.html`，還沒做就連 md 並標「（文字版）」，讓「下一章」永遠走得下去。
+
+### 動畫 API（`window.Lesson`）
+
+- `Lesson.anim(root, {h, code, steps})`：舞台寬**固定 560**、高 `h`。`code` 是左側程式碼字串（引擎自己上色、自己 escape `< & >`）。`steps` 每步 `{line, say, move, chain, hold, nodes}`，**只描述「這一步結束時的畫面」**，引擎用節點的 `k` 自動在前後兩步間補間。
+- `Lesson.tabs(root, [[標籤, () => 設定], …])`：同一塊舞台切不同動畫（例如 epoll vs io_uring 對照）。
+- 節點：`box(k, x, y, w, h, t, {c, from, d, top})`、`arr(k, x1, y1, x2, y2, {b, c})`。常用 class：`slot`（空格）、`tok`（資料塊）、`adr`（位址，藍）、`hit`（現在這格，黃）、`ring`、`bad`（錯誤，紅）、`dash`（虛線/已淡出）、`frame`、`lab plain`（純文字標籤）、`left`。
+- **顏色語意固定**：藍 = 位址／「現在輪到你」，黃（`hit`）= 現在看的這一格。別亂套。
+- 要讓**旁白 `say` 或內文**裡一段文字變藍，用 HTML 的 `<span class="addr">…</span>`（是 `addr`，兩個 d，`.addr{color}` 給 HTML 文字）；SVG 節點才用 `c:'adr'`（`.anim svg .adr` 給 fill/stroke）。兩者別混。
+- 寫完**一定** `node --check` 內嵌的 `<script>`（抽出來存檔跑一次），語法錯會讓整頁掛掉而你看不到。
+
+### 口吻：像老師在上課，不是 AI 在生成
+
+這是使用者明確要求的。對照：
+
+- ✅「你看這一格——就是剛剛填進去的那個 SQE。現在 kernel 要把它取走了。」
+- ❌「如本節所示，kernel 將從提交佇列中取出對應的提交佇列項目。值得注意的是……」
+
+落地規則：
+
+- **對著學生講話**：用「你看這裡」「先別急，想一下」「我們一步步來」「這一格就是剛剛那個」。順著動畫這一步講，一次只講一件事。
+- **刪掉 AI 過場詞**：「在本節中我們將」「綜上所述」「值得注意的是」「總的來說」「接下來，讓我們」。旁白是短句，不是段落。
+- **可以有判斷與情緒**：「這就是最容易踩雷的地方」「別被名字唬住」「這裡很多人卡住，包括我」。
+- 旁白（`say`）會被引擎固定成最長那句的高度，所以每句講清「這一步在幹嘛、為什麼」就好，不要塞成一大段。
+
+### 加這種課時的收尾
+
+- 更新該課 `interactive/index.html`（把做好的章改 done）。
+- 若 memory 還沒有這門課的互動版紀錄，寫一條 `user_<topic>_html.md`（`type: project`）記：沿用共用引擎、放 `interactive/`、動畫優先、進度到哪，並在 `MEMORY.md` 加一行。和文字版的 `user_<topic>_learning.md` 並列、互相 `[[連結]]`。
+
 ## 範例參考
 
 當不確定寫法時，打開這幾個檔案參考格式與口吻。它們比現行的長度標準短（章節 191 行、練習 330 行、README 55 行），長度與深度照上面的標準，不要照它們：

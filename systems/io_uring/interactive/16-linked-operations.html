@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linked operations 與 drain — io_uring 全解 第 16 章</title>
+<meta name="description" content="用動畫演 io_uring 的鏈與屏障：IO_LINK 碰到 short read 會斷鏈、連帶取消後面的 close，IO_HARDLINK 同樣的 short read 卻照做；再看 IOSQE_IO_DRAIN 怎麼像一道牆，擋著自己、也擋著後面，等前面全清空才放行。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 16 章</p>
+<h1>Linked operations 與 drain</h1>
+<p class="lead">io_uring 預設讓你丟進去的 SQE 互不相干、愛怎麼排就怎麼排。可是「先 open 才能 read、先 read 才能 write」這種天生有順序的工作怎麼辦？這章我們把兩個最愛被人搞錯的機制演給你看：鏈（LINK / HARDLINK）碰到 short read 時的差別，還有 DRAIN 這道橫跨整個 ring 的牆。先問你一句——read 回了正值，就代表這一步成功了嗎？</p>
+
+<section id="link" data-title="LINK vs HARDLINK">
+<h2>同樣的 short read，一個斷鏈、一個照做</h2>
+<p>一條 <code>open → read → close</code> 的鏈，檔案只有 16 bytes，我們故意叫 read 去要 63。接下來這一步是整章最陰險的坑：read 會回 <code>res=16</code>——看起來成功了。可是鏈斷不斷，兩種旗標給你完全不同的答案。左右兩個分頁對照看。</p>
+<div class="demo" id="demo-link"></div>
+<p>記住這句話：<strong>鏈的「成功」判準不是「res 正不正」，是「有沒有做滿你要求的量」。</strong>read 要 63、只給 16，kernel 內部就把它標成失敗（<code>REQ_F_FAIL</code>）。<code>IO_LINK</code> 看到失敗就斷鏈，後面全 <code>-ECANCELED</code>；<code>IO_HARDLINK</code> 只保證順序、不管前一個成敗，所以 close 照樣跑。鏈裡放 read/recv，要嘛你確定讀得滿，要嘛別放進鏈。</p>
+</section>
+
+<section id="drain" data-title="IO_DRAIN 屏障">
+<h2>DRAIN：等前面全清空才放行的牆</h2>
+<p>LINK 約束的是「鏈內」的先後。但有時你要的是全域屏障：「在我之前提交的<strong>所有</strong>請求都完成了，才准我跑」。這就是 <code>IOSQE_IO_DRAIN</code>。看它怎麼擋在中間、把平行的 ring 硬生生切成兩段。</p>
+<div class="demo" id="demo-drain"></div>
+<p>一句話收束：<strong>DRAIN 是一道橫跨整個 ring 的牆——它等前面全部清空才開始，後面的也要等它跑完。</strong>代價是把 io_uring 的平行性打斷、強制序列化，所以只在真的需要全域順序時用（例如「一批 write 全刷完再 fsync」）。要「鏈內順序」請用 LINK，別用 DRAIN。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把鏈接到更完整的細節</h2>
+<p>這兩段動畫挑了鏈最容易踩的兩個點。完整的 <code>IOSQE_CQE_SKIP_SUCCESS</code>（長鏈只收尾步結果、省 CQ 壓力）、鏈的原子性（一條鏈必須在同一次 <code>io_uring_submit</code> 裡整條送）、鏈尾忘了拿掉 <code>IO_LINK</code> 會把下一個無關請求吞進來，還有 kernel 6.18 裡 <code>io_fail_links</code> / <code>IO_DISARM_MASK</code> 怎麼沿鏈傳播失敗，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/16-linked-operations.md">第 16 章的文字版</a>。鏈讓操作有了順序，但「永遠不完成的操作」還是會卡死整條鏈——接著 <a href="17-timeouts-cancel.html">Ch 17</a> 給它們裝上時限：timeout、linked timeout，以及主動取消 in-flight 請求的 cancel。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="15-registered-files-buffers.html">← 上一章<b>Ch 15 Registered files &amp; buffers</b></a>
+<a class="next" href="17-timeouts-cancel.html">下一章 →<b>Ch 17 Timeouts 與 cancel</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：LINK vs HARDLINK 對 short read 的反應 ============ */
+  // 左邊三格操作 open/read/close，右邊各自的 CQE 結果。
+  const OX = 28, OW = 168, OH = 40, OY = [56, 114, 172];
+  const RX = 320, RW = 214;
+  const OPS = ['open  → slot 0', 'read  (要 63 bytes)', 'close → slot 0'];
+  function chain(c) {
+    c = c || {};
+    const flag = c.flag === 'HARD' ? 'HARDLINK' : 'LINK';
+    const st = c.st || ['slot', 'slot', 'slot'];
+    const res = c.res || ['', '', ''];
+    const rc = c.rc || ['slot', 'slot', 'slot'];
+    const n = [
+      box('hO', OX, 24, 220, 18, '鏈：open → read → close', { c: 'lab plain' }),
+      box('hR', RX, 24, RW, 18, 'CQE（kernel 回給你的）', { c: 'lab plain' }),
+    ];
+    for (let i = 0; i < 3; i++) {
+      n.push(box('o' + i, OX, OY[i], OW, OH, OPS[i], { c: st[i] }));
+      n.push(box('r' + i, RX, OY[i], RW, OH, res[i], { c: rc[i] }));
+    }
+    // 兩環之間的鏈標籤
+    n.push(box('l0', OX + OW / 2 - 44, OY[0] + OH - 1, 88, 16, flag, { c: 'lab plain' }));
+    n.push(box('l1', OX + OW / 2 - 44, OY[1] + OH - 1, 88, 16, flag, { c: 'lab plain' }));
+    if (c.note) n.push(box('nt', OX, 226, 506, 22, c.note, { c: 'lab plain' + (c.noteBad ? ' bad' : '') }));
+    return n;
+  }
+  const LINK_CODE =
+    'prep_openat_direct(sqe, path, SLOT);\n' +
+    'sqe->flags |= IOSQE_IO_LINK;\n' +
+    'prep_read(sqe, SLOT, buf, 63, 0);   // 要 63\n' +
+    'sqe->flags |= IOSQE_FIXED_FILE | IOSQE_IO_LINK;\n' +
+    'prep_close_direct(sqe, SLOT);\n' +
+    'io_uring_submit(ring);              // 一次送三步';
+  const HARD_CODE = LINK_CODE.replace(/IOSQE_IO_LINK/g, 'IOSQE_IO_HARDLINK');
+
+  tabs($('#demo-link'), [
+    ['IO_LINK：斷鏈', () => ({
+      h: 256,
+      code: LINK_CODE,
+      steps: [
+        { line: 6, say: '三步掛 <code>IO_LINK</code> 串成一條鏈：前一個<strong>成功</strong>，才輪到下一個。檔案只有 16 bytes，但我們故意叫 read 去要 63。按下一步開始跑。',
+          nodes: chain({}) },
+        { line: 1, say: 'open 先跑，開進 fixed slot 0——成功。<code>res=0</code>，鏈往下放行。',
+          nodes: chain({ st: ['good', 'slot', 'slot'], res: ['res=0', '', ''], rc: ['good', 'slot', 'slot'] }) },
+        { line: 3, say: 'read 回來了：<code>res=16</code>。你看這個 CQE——正值，看起來成功對吧？先別急著高興。',
+          nodes: chain({ st: ['good', 'hit', 'slot'], res: ['res=0', 'res=16', ''], rc: ['good', 'hit', 'slot'], note: '你要 63，檔案只有 16 → short read（沒讀滿）' }) },
+        { line: 3, say: '關鍵在這：你要 63，只給你 16，沒做滿。kernel 內部就把這一步標成 <code>REQ_F_FAIL</code>——CQE 給你看 16，鏈眼中它其實是<strong>失敗</strong>。',
+          nodes: chain({ st: ['good', 'bad', 'slot'], res: ['res=0', 'res=16', ''], rc: ['good', 'bad', 'slot'], note: 'short read 被標 REQ_F_FAIL：res 正值，鏈卻當它失敗', noteBad: true }) },
+        { line: 5, say: 'read 既然算失敗，<code>IO_LINK</code> 就斷鏈：後面的 close <strong>根本沒跑</strong>，直接收到 <code>-ECANCELED</code>（-125）。',
+          nodes: chain({ st: ['good', 'bad', 'bad'], res: ['res=0', 'res=16', 'res=-125'], rc: ['good', 'bad', 'bad'], note: '-ECANCELED 代表「沒執行」，不是做到一半被砍', noteBad: true }) },
+        { say: 'LINK 的結論：一個 short read 就讓後面整串陪葬。鏈裡的 read/recv，要嘛你確定讀得滿，要嘛別放進鏈。切到右邊分頁，看 HARDLINK 怎麼反應。',
+          nodes: chain({ st: ['good', 'bad', 'bad'], res: ['res=0', 'res=16', 'res=-125'], rc: ['good', 'bad', 'bad'], note: 'LINK：short read → 斷鏈 → close 被 -ECANCELED', noteBad: true }) },
+      ],
+    })],
+    ['IO_HARDLINK：照做', () => ({
+      h: 256,
+      code: HARD_CODE,
+      steps: [
+        { line: 6, say: '同一條鏈，旗標換成 <code>IO_HARDLINK</code>。差別只有一句話：前一個就算失敗，照樣做下一個——硬鏈只保證<strong>順序</strong>，不管成敗。一樣 read 要 63、檔案只有 16。',
+          nodes: chain({ flag: 'HARD' }) },
+        { line: 1, say: 'open 一樣先成功，<code>res=0</code>。到這裡和 LINK 沒差別。',
+          nodes: chain({ flag: 'HARD', st: ['good', 'slot', 'slot'], res: ['res=0', '', ''], rc: ['good', 'slot', 'slot'] }) },
+        { line: 3, say: 'read 回 <code>res=16</code>，一樣的 short read——要 63、只給 16。kernel 內部一樣把它標成 <code>REQ_F_FAIL</code>。到這一刻，和 LINK 完全一樣。',
+          nodes: chain({ flag: 'HARD', st: ['good', 'bad', 'slot'], res: ['res=0', 'res=16', ''], rc: ['good', 'bad', 'slot'], note: 'short read 照樣被標失敗——這一步 LINK / HARDLINK 相同', noteBad: true }) },
+        { line: 5, say: '看這裡，差別來了：close <strong>照樣跑了</strong>，<code>res=0</code>。HARDLINK 不理前一步是成是敗，就照這個順序把後面做完。',
+          nodes: chain({ flag: 'HARD', st: ['good', 'bad', 'good'], res: ['res=0', 'res=16', 'res=0'], rc: ['good', 'bad', 'good'], note: 'HARDLINK：read 失敗照樣往下，close 真的執行了' }) },
+        { say: '擺在一起看就清楚了：<strong>同樣的 short read，LINK 把 close 取消掉、HARDLINK 把 close 做完</strong>。要相依（壞了就別做了）用 LINK；只要順序、每步各自獨立用 HARDLINK。',
+          nodes: chain({ flag: 'HARD', st: ['good', 'bad', 'good'], res: ['res=0', 'res=16', 'res=0'], rc: ['good', 'bad', 'good'], note: 'HARDLINK = 不管成敗、只照順序；多數相依鏈其實要的是 LINK' }) },
+      ],
+    })],
+  ]);
+
+  /* ============ 動畫二：IOSQE_IO_DRAIN 排空屏障 ============ */
+  const DY = 72, DW = 90, DH = 44;
+  const DX = { A: 20, B: 118, C: 222, D: 330, E: 430 };
+  const DNAME = { A: 'A', B: 'B', C: 'C', D: 'D', E: 'E' };
+  function drain(c) {
+    c = c || {};
+    const s = c.s || {};
+    const n = [
+      box('hd', 20, 26, 300, 18, '一次提交：A  B  C  D  E  →', { c: 'lab plain' }),
+      box('dl', DX.C, 48, DW, 16, 'DRAIN', { c: 'lab plain' }),
+    ];
+    for (const k of ['A', 'B', 'C', 'D', 'E']) {
+      n.push(box(k, DX[k], DY, DW, DH, DNAME[k], { c: s[k] || 'slot' }));
+    }
+    if (c.wall) n.push(box('wall', DX.C - 10, 52, 6, DH + 36, '', { c: 'frame' }));
+    if (c.note) n.push(box('nt', 20, 148, 506, 22, c.note, { c: 'lab plain' }));
+    return n;
+  }
+  anim($('#demo-drain'), {
+    h: 190,
+    code:
+      'prep_write(A);\n' +
+      'prep_write(B);\n' +
+      'sqe = io_uring_get_sqe(ring);\n' +
+      'prep_fsync(sqe);              // C\n' +
+      'sqe->flags |= IOSQE_IO_DRAIN; // C 是屏障\n' +
+      'prep_read(D);\n' +
+      'prep_read(E);\n' +
+      'io_uring_submit(ring);        // A B C D E 一起送',
+    steps: [
+      { line: 8, say: '五個請求一次送出，順序 <strong>A B C D E</strong>。C 掛了 <code>IOSQE_IO_DRAIN</code>——它不是普通請求，是一道牆。',
+        nodes: drain({ wall: true }) },
+      { line: 5, say: 'A、B 彼此無關，kernel 讓它們<strong>平行</strong>跑（黃色＝正在跑）。C 想跑？不行，被 DRAIN 擋著——它要等「在它之前提交的」全部完成。',
+        nodes: drain({ wall: true, s: { A: 'hit', B: 'hit' } }) },
+      { line: 5, say: 'A、B 都完成了（綠色）。注意是「<strong>全部</strong>」——少一個，C 都不放行。這就是屏障的意思。',
+        nodes: drain({ wall: true, s: { A: 'good', B: 'good' } }) },
+      { line: 4, say: '前面清空，牆才撤掉。現在才輪到 C（這裡是 fsync）開始跑。',
+        nodes: drain({ s: { A: 'good', B: 'good', C: 'hit' } }) },
+      { line: 6, say: 'C 跑完。換 D、E——它們在 C 之後提交，一樣被 DRAIN 擋在後面，等 C 好了才動。',
+        nodes: drain({ s: { A: 'good', B: 'good', C: 'good', D: 'hit', E: 'hit' } }) },
+      { say: 'D、E 完成，收工。DRAIN 把一條平行的 ring 硬切成兩段：等前面全清空、擋住後面，代價是序列化。要鏈內順序用 LINK，這種全域屏障才用 DRAIN。',
+        nodes: drain({ s: { A: 'good', B: 'good', C: 'good', D: 'good', E: 'good' }, note: 'DRAIN = 橫跨整個 ring 的牆：擋前也擋後，打斷平行性' }) },
+    ],
+  });
+})();
+</script>
+</body>
+</html>

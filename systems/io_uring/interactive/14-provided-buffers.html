@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Provided buffers 與 buffer ring — io_uring 全解 第 14 章</title>
+<meta name="description" content="用動畫演 provided buffers：為什麼 recv 不自帶 buffer、kernel 怎麼從池子挑一塊、bid 怎麼塞進 CQE 的 flags 高位；再演 buffer ring 的環狀結構、mask 索引與歸還，以及 -ENOBUFS 從哪來。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 14 章</p>
+<h1>Provided buffers 與 buffer ring</h1>
+<p class="lead">先問你一個很實際的問題：一台 server 掛著一萬條連線，每條都在等 recv，而這一秒真正有資料進來的可能只有幾條。那另外九千多塊 recv buffer，是不是整路都白佔著記憶體？這一章就是在解這件事——把 buffer 的命運，從「你提交的那一刻」延到「資料真的到的那一刻」。</p>
+
+<section id="why" data-title="為什麼 recv 不自帶 buffer">
+<h2>倒過來：先給一池，kernel 自己挑</h2>
+<p>一般的 recv，你提交時就得把 <code>buf</code> 的位址寫死進去——可是你根本不知道資料什麼時候來。provided buffers 把這件事倒過來：你先丟給 kernel 一<strong>池</strong> buffer，recv 時不指定要哪一塊；等資料真的到了，kernel 才從池子挑一塊填進去，再在 CQE 告訴你它挑了哪一塊。按「下一步」，我們一步步看這個池子怎麼運作。</p>
+<div class="demo" id="demo-pool"></div>
+<p>收束一句：沒資料的連線<strong>一塊 buffer 都不佔</strong>。一萬條連線可以共用一池幾百塊的 buffer，因為同一瞬間真正有資料的，遠少於一萬。而「kernel 挑了哪塊」這個答案，就藏在 <code>cqe-&gt;flags</code> 的高 16 位——CQE 的欄位就那幾個，沒別的地方放 bid。</p>
+</section>
+
+<section id="ring" data-title="buffer ring 怎麼轉">
+<h2>buffer ring：一圈 slot，你推 tail、kernel 推 head</h2>
+<p>池子有兩代實作。舊式 <code>IORING_OP_PROVIDE_BUFFERS</code> 走 linked list、補 buffer 要再送一個 SQE、還要上鎖。5.19 起有更快的 <strong>buffer ring</strong>：一塊和 SQ/CQ 同款的共享環形記憶體，你是生產者（放 buffer）、kernel 是消費者（取 buffer），兩邊各推一個指標，<strong>不走 syscall、不上鎖</strong>。這跟 Ch 2 的 SQ 環是同一套心法。看它怎麼轉——特別留意最後 <code>-ENOBUFS</code> 是從哪一步冒出來的。</p>
+<div class="demo" id="demo-ring"></div>
+<p>收束一句：歸還 buffer 不過是往 ring 寫一格、再 store-release 推一下 <span class="addr">tail</span>，和提交 SQE 同一個物理機制。而 <code>tail == head</code> 代表池空——這一條判斷，就是 kernel 原始碼裡 <code>-ENOBUFS</code> 的源頭。所以 provided buffers 的鐵律只有一句：<strong>挑了就要還</strong>。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把這兩段接回真實的 recv 迴圈</h2>
+<p>這兩段動畫是骨架。完整的 recv 範例（怎麼從 <code>cqe-&gt;flags &gt;&gt; IORING_CQE_BUFFER_SHIFT</code> 解出 bid）、multishot recv 搭 buffer ring 把池子抽乾時那個 <code>-ENOBUFS</code> + <code>F_MORE=0</code> 的實測輸出、以及 incremental consumption 與 bundle 這些進階優化，都在 <a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/14-provided-buffers.md">第 14 章的文字版</a>。接著 <a href="15-registered-files-buffers.html">Ch 15</a> 把這個「先註冊、省掉每次查詢」的思路，從 buffer 推廣到 fd 與記憶體本身：registered files 與 registered buffers。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="13-multishot.html">← 上一章<b>Ch 13 multishot</b></a>
+<a class="next" href="15-registered-files-buffers.html">下一章 →<b>Ch 15 Registered files &amp; buffers</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, box, arr } = Lesson;
+
+  /* ============ 動畫一：buffer 池 + kernel 挑 + bid 回報 + 歸還 ============ */
+  const XS = [206, 288, 370, 452], BW = 72, BY = 62, BH = 42;
+  const READY = ['就緒', '就緒', '就緒', '就緒'];
+  function pool(c) {
+    c = c || {};
+    const fill = c.fill || ['', '', '', ''];
+    const n = [
+      box('plab', 196, 38, 344, 18, 'buffer 池  bgid = 1', { c: 'lab plain' }),
+      box('pf', 196, 56, 344, 72, '', { c: 'frame' }),
+      box('rlab', 18, 38, 150, 18, 'recv SQE', { c: 'lab plain' }),
+      box('recv', 18, BY, 150, BH, c.recv || 'buf = NULL', { c: c.recvCls || 'slot' }),
+      box('rsel', 18, BY + BH + 4, 150, 16, '+ BUFFER_SELECT', { c: 'lab plain' }),
+    ];
+    for (let i = 0; i < 4; i++) {
+      const v = fill[i] || '';
+      let cls = 'slot';
+      if (c.pick === i) cls = 'hit';
+      else if (c.ret === i) cls = 'good';
+      else if (v !== '') cls = 'tok';
+      n.push(box('b' + i, XS[i], BY, BW, BH, v || '空', { c: cls }));
+      n.push(box('bl' + i, XS[i], BY + BH + 4, BW, 16, 'b' + i, { c: 'lab plain' }));
+    }
+    if (c.arrive) {
+      n.push(box('dlab', 118, 40, 70, 16, 'data', { c: 'lab plain' }));
+      n.push(arr('din', 174, 83, 206, 83, {}));
+    }
+    if (c.cqe) {
+      n.push(box('clab', 18, 140, 96, 16, 'CQE', { c: 'lab plain' }));
+      n.push(box('cres', 18, 158, 90, 40, 'res = 17', { c: 'tok' }));
+      n.push(box('flab', 120, 140, 200, 16, 'cqe->flags', { c: 'lab plain' }));
+      n.push(box('ff', 120, 158, 300, 40, '', { c: 'frame' }));
+      n.push(box('fhi', 128, 162, 128, 32, 'bid = 0', { c: c.shift ? 'hit adr' : 'adr' }));
+      n.push(box('flo', 260, 162, 154, 32, 'F_BUFFER', { c: 'slot' }));
+      n.push(box('fhil', 128, 200, 128, 16, '高 16 位', { c: 'lab plain' }));
+      n.push(box('flol', 260, 200, 154, 16, '低位 · 旗標', { c: 'lab plain' }));
+    }
+    return n;
+  }
+  anim($('#demo-pool'), {
+    h: 228,
+    code:
+      'io_uring_prep_recv(sqe, fd, NULL, 0, 0);   // buf = NULL\n' +
+      'sqe->flags |= IOSQE_BUFFER_SELECT;         // kernel 自己挑\n' +
+      'sqe->buf_group = 1;                        // 從 bgid=1 這池挑\n' +
+      'io_uring_submit(ring);                     // 沒資料就不佔 buffer\n' +
+      '/* 資料到了,kernel 從池裡挑一塊填進去 */\n' +
+      'bid = cqe->flags >> IORING_CQE_BUFFER_SHIFT;\n' +
+      '/* res = 收到的長度; bid = kernel 挑中的那塊 */\n' +
+      'io_uring_buf_ring_add(br, bufs[bid], SZ, bid, mask, 0);  // 歸還',
+    steps: [
+      { line: 1, say: '先看這個 recv——它跟平常不一樣，<code>buf</code> 填 <code>NULL</code>。它不自帶 buffer，只掛一個 <code>IOSQE_BUFFER_SELECT</code>：意思是「資料到了，你 kernel 自己從池子挑一塊」。',
+        nodes: pool({}) },
+      { line: 3, say: '挑哪個池子？開跑前你先給 kernel 一池 buffer，掛在 <code>bgid = 1</code> 底下。四塊都<strong>就緒</strong>擺著，一塊都還沒被佔用。',
+        nodes: pool({ fill: READY }) },
+      { line: 4, say: '這是重點：沒資料的時候，這個 recv <strong>一塊 buffer 都不綁</strong>。一萬條閒著的連線，就省下一萬塊記憶體。現在，連線上來資料了——',
+        nodes: pool({ fill: READY, recv: '等資料', recvCls: 'adr', arrive: true }) },
+      { line: 5, say: 'kernel 這才動作，從池子挑一塊填進去——它挑了 <strong>b0</strong>。注意是 kernel 挑的，不是你指定的，你根本沒說要哪一塊。',
+        nodes: pool({ fill: ['hello', '就緒', '就緒', '就緒'], pick: 0, recv: '等資料', recvCls: 'adr' }) },
+      { line: 5, say: '收到 CQE。問題來了：kernel 挑的是 b0，它怎麼告訴你？<code>res = 17</code> 只說收了 17 byte，CQE 欄位就那幾個，沒地方放 bid。於是 bid 被塞進了 <code>flags</code>。',
+        nodes: pool({ fill: ['hello', '就緒', '就緒', '就緒'], pick: 0, recv: '完成', recvCls: 'adr', cqe: true }) },
+      { line: 6, say: '你看 <code>flags</code> 的<strong>高 16 位</strong>——bid 就藏在這。<code>cqe->flags >> IORING_CQE_BUFFER_SHIFT</code>（右移 16）取出 <span class="addr">bid = 0</span>，這下你知道資料落在 b0 了。低位留給 <code>F_BUFFER</code> 這些旗標。',
+        nodes: pool({ fill: ['hello', '就緒', '就緒', '就緒'], pick: 0, recv: '完成', recvCls: 'adr', cqe: true, shift: true }) },
+      { line: 8, say: '最後一件事，也是最多人忘的：處理完 b0，要<strong>歸還</strong>回池子。挑了就要還——忘了還，池子只出不進，用著用著就全空了，之後每個 recv 都挑不到 buffer。',
+        nodes: pool({ fill: READY, ret: 0, recv: '完成', recvCls: 'adr', cqe: true }) },
+    ],
+  });
+
+  /* ============ 動畫二：buffer ring 的環狀結構與回收 ============ */
+  const X0 = 48, GAP = 58, SW = 54, SY = 96, SH = 46;
+  const xs = i => X0 + i * GAP;
+  const FULL = ['b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'];
+  const EMPTY = ['', '', '', '', '', '', '', ''];
+  function ring(c) {
+    c = c || {};
+    const slots = c.slots || EMPTY;
+    const n = [
+      box('mk', 40, 18, 258, 18, 'mask = 7   (slot = i & mask)', { c: 'lab plain' }),
+      box('fr', 40, SY - 8, 476, SH + 16, '', { c: 'frame' }),
+    ];
+    for (let i = 0; i < 8; i++) {
+      const v = slots[i] || '';
+      let cls = 'dash';
+      if (c.hit === i) cls = 'hit';
+      else if (c.good === i) cls = 'good';
+      else if (v !== '') cls = 'tok';
+      n.push(box('s' + i, xs(i), SY, SW, SH, v || '·', { c: cls }));
+      n.push(box('xl' + i, xs(i), SY + SH + 6, SW, 16, String(i), { c: 'lab plain' }));
+    }
+    if (c.tail != null) {
+      const col = c.tail & 7;
+      n.push(box('tl', xs(col) - 3, 54, 60, 18, 'tail=' + c.tail, { c: 'lab plain adr' }));
+      n.push(arr('tar', xs(col) + SW / 2, 74, xs(col) + SW / 2, SY, {}));
+    }
+    if (c.head != null) {
+      const col = c.head & 7;
+      n.push(box('hl', xs(col) - 3, SY + SH + 28, 60, 18, 'head=' + c.head, { c: 'lab plain' }));
+      n.push(arr('har', xs(col) + SW / 2, SY + SH + 28, xs(col) + SW / 2, SY + SH, {}));
+    }
+    if (c.note) n.push(box('nt', 314, 18, 202, 18, c.note, { c: 'lab plain' }));
+    if (c.enob) n.push(box('eb', 150, 196, 300, 24, 'CQE → -ENOBUFS (池空)', { c: 'bad' }));
+    return n;
+  }
+  anim($('#demo-ring'), {
+    h: 226,
+    code:
+      'mask = io_uring_buf_ring_mask(8);      // = 7\n' +
+      'for (i = 0; i < 8; i++)\n' +
+      '    io_uring_buf_ring_add(br, bufs[i], SZ, i, mask, i);\n' +
+      'io_uring_buf_ring_advance(br, 8);      // 發佈:release 推 tail\n' +
+      '/* kernel: recv 完成,從 head 端取一塊 */\n' +
+      'buf = bufs[ head & mask ];  head++;\n' +
+      '/* app: 處理完歸還,再推一格 tail */\n' +
+      'io_uring_buf_ring_add(br, bufs[bid], SZ, bid, mask, 0);\n' +
+      'io_uring_buf_ring_advance(br, 1);',
+    steps: [
+      { line: 1, say: 'buffer ring 就是一圈 slot，數量<strong>必是 2 的次方</strong>（這裡 8），索引靠 <code>&amp; mask</code>（<code>mask = 7</code>）折算。<span class="addr">tail</span> 歸你放、<code>head</code> 歸 kernel 取，一開始都停在 0。',
+        nodes: ring({ head: 0, tail: 0 }) },
+      { line: 3, say: '開跑先填：<code>buf_ring_add</code> 一格一格把 buffer 的位址和 bid 寫進去，八格填滿。但先別以為 kernel 看得到了——<span class="addr">tail</span> 還停在 0 沒動。',
+        nodes: ring({ slots: FULL, head: 0, tail: 0, note: 'tail 還沒推,kernel 看不到' }) },
+      { line: 4, move: 1200, say: '<code>buf_ring_advance(8)</code> 把 <span class="addr">tail</span> 一次推到 8——這一推是 <strong>store-release</strong>，才算「發佈」。跟 Ch 2 推 SQ tail 同一套。kernel 現在看得到這 8 塊了。',
+        nodes: ring({ slots: FULL, head: 0, tail: 8 }) },
+      { line: 6, say: 'recv 完成要填資料，kernel 從 <code>head</code> 端取：<code>head &amp; mask = 0</code>，拿 b0 那塊。取完把 <code>head</code> 往前推到 1——那一格就空了。',
+        nodes: ring({ slots: ['', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'], head: 1, tail: 8, note: 'kernel 取走 b0' }) },
+      { line: 6, say: '再一個完成，再從 <code>head = 1</code> 取 b1。<code>head</code> 一路往前追，<span class="addr">tail</span> 不動——池子正在縮。',
+        nodes: ring({ slots: ['', '', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'], head: 2, tail: 8, note: 'kernel 取走 b1' }) },
+      { line: 9, move: 1200, say: '你處理完 b0，歸還：寫回 <code>tail &amp; mask = 8 &amp; 7 = 0</code> 那格（<strong>繞回開頭了</strong>，這就是「環」），再推 <span class="addr">tail</span> 到 9。寫一格、推一下 tail，沒 syscall、沒鎖。',
+        nodes: ring({ slots: ['b0', '', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'], good: 0, head: 2, tail: 9 }) },
+      { line: 6, say: '反過來想：要是你還得太慢，kernel 的 <code>head</code> 一路追上 <span class="addr">tail</span>——<code>head == tail</code>，池子空了。下一個 recv 挑不到 buffer，那個 CQE 就回 <strong>-ENOBUFS</strong>。這一條判斷，就是源碼裡的 <code>tail == head</code>。',
+        nodes: ring({ slots: EMPTY, head: 9, tail: 9, enob: true }) },
+    ],
+  });
+})();
+</script>
+</body>
+</html>

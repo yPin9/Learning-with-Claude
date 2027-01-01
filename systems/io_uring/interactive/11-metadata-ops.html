@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>metadata ops：fsync / statx / openat — io_uring 全解 第 11 章</title>
+<meta name="description" content="用動畫演兩件事：openat 也是一個 op，開檔結果從 CQE 的 res 回來，再用 direct descriptor 把 open→read→close 串成一條不離開 ring 的鏈；以及 fsync 丟進 ring 怎麼從阻塞變非同步，fsync 與 fdatasync 刷的範圍差在哪。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 11 章</p>
+<h1>metadata ops：fsync / statx / openat</h1>
+<p class="lead">這一章講的是「圍著檔案轉、但不是讀寫內容」的那一整組操作——開檔、落盤、查 metadata。它們有個共同點：全都會阻塞，所以 kernel 一律把它們丟到背景 worker 去跑。我挑兩件最值得看的事情演給你：<strong>openat 的結果怎麼從 CQE 回來</strong>，還有 <strong>fsync 進了 ring 之後發生什麼事</strong>。</p>
+
+<section id="openat" data-title="openat：fd 從 CQE 回來">
+<h2>連開檔都是一個 op，fd 從 res 回來</h2>
+<p>你可能會想：開檔用普通的 <code>open()</code> 不就好了，幹嘛塞進 ring？因為在一個高吞吐的事件迴圈裡，一個同步 <code>open()</code>（要走 path walk、甚至碰磁碟讀 inode）卡住整條 thread 是災難。把它丟進 ring，它在背景阻塞，你的 thread 繼續收割別的完成。先看最單純的一次 openat——重點只有一句：<strong>開檔的結果就是 <code>cqe-&gt;res</code></strong>。</p>
+<div class="demo" id="demo-open"></div>
+<p>看懂這個，才看得懂 io_uring 真正的招牌：把相依的操作<strong>串成一條鏈</strong>。開 → 讀 → 關，一次提交、kernel 依序跑、中間不回 user-space。但這裡有個坑：read 需要 fd，而提交時 open 根本還沒跑、fd 還不存在。解法是 <strong>direct descriptor</strong>——第二個分頁演給你看。</p>
+</section>
+
+<section id="fsync" data-title="fsync 進 ring">
+<h2>fsync 丟進 ring：從卡死變成非同步</h2>
+<p>write 的 <code>res</code> 等於長度，只代表資料進了 page cache，<strong>不代表落盤</strong>。要確保落盤得用 fsync。傳統 fsync 會卡住整條 thread 直到資料真的寫到磁碟；io_uring 把它變成一個 SQE，非同步等完成。第一個分頁看這個「阻塞變非同步」，第二個分頁看 <code>fsync</code> 和 <code>fdatasync</code> 到底刷了哪些東西、差在哪。</p>
+<div class="demo" id="demo-fsync"></div>
+<p>一句話收束：<strong>metadata ops 在 kernel 裡一律 <code>REQ_F_FORCE_ASYNC</code></strong>，不像 read/write 有「資料在 cache 就當場完成」的快路徑，全部送 io-wq 背景 worker。好處是它們天生非同步、很適合跟別的操作鏈在一起；代價是延遲多一次 worker 排程，而且狂開小檔時瓶頸會落在 worker 數，不在你的提交 thread。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>剩下的 metadata op 與完整鏈語意</h2>
+<p>這兩段動畫抓的是最核心的兩個直覺。其餘的 metadata op（<code>statx</code> 查 size/權限、<code>fallocate</code> 預配空間、<code>mkdirat</code>/<code>renameat</code>/<code>unlinkat</code> 目錄與路徑操作）語意都和對應的 <code>*at</code> syscall 一樣，只是改從 ring 提交；還有鏈的鐵律——<strong>前一個不「完全成功」後面全 <code>-ECANCELED</code>，而 short read 就算不完全成功</strong>，這個新手最常中的雷——都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/11-metadata-ops.md">第 11 章的文字版</a>。接著 <a href="12-network-io.html">Ch 12</a> 離開磁碟、進到網路：accept/connect/send/recv，以及 io_uring 的 completion 模型和 epoll 的 readiness 模型到底差在哪。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="10-file-io.html">← 上一章<b>Ch 10 檔案 I/O</b></a>
+<a class="next" href="12-network-io.html">下一章 →<b>Ch 12 網路 I/O</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============================================================
+     動畫一：openat —— 分頁 A「fd 從 res 回來」、分頁 B「串成一條鏈」
+     ============================================================ */
+
+  /* ---- 分頁 A：單純一次 openat，結果就是 res ---- */
+  const openPlain = () => ({
+    h: 244,
+    code:
+      'io_uring_prep_openat(sqe, AT_FDCWD, path,\n' +
+      '                     O_RDWR | O_CREAT, 0644);\n' +
+      'io_uring_submit(&ring);\n' +
+      'cqe = wait_cqe();\n' +
+      'int fd = cqe->res;   // res 就是新 fd！',
+    steps: [
+      { line: 1, say: '連「開檔」都能塞進 ring。你 prep 一個 <code>openat</code> SQE——跟 <code>open()</code> 一樣吃 path、flags、mode，只是交給 kernel 在背景做。',
+        nodes: [
+          box('sqe', 24, 66, 200, 48, 'openat(path)', { c: 'tok' }),
+          box('kn', 250, 66, 140, 48, 'kernel', { c: 'slot' }),
+        ] },
+      { line: 3, move: 1200, say: 'submit 之後 kernel 去做苦工：path walk、讀 inode、真的把檔案開起來。這段可能碰磁碟——所以才值得丟到背景，不卡你的 thread。',
+        nodes: [
+          box('sqe', 24, 66, 200, 48, 'openat(path)', { c: 'tok' }),
+          arr('a1', 224, 90, 248, 90, { b: 0 }),
+          box('kn', 250, 66, 140, 48, '開檔中…', { c: 'hit' }),
+          arr('a2', 390, 90, 406, 90, { b: 0 }),
+          box('disk', 408, 66, 124, 48, 'inode / 磁碟', { c: 'slot' }),
+        ] },
+      { line: 5, move: 1200, say: '重點在這裡：<strong>開檔的結果就是 <code>cqe-&gt;res</code></strong>。成功時 res 不是 0，而是 <span class="addr">新的 fd 數字（這裡是 4）</span>。io_uring 把「開檔」也變成一個會回 res 的非同步操作。',
+        nodes: [
+          box('sqe', 24, 66, 200, 48, 'openat(path)', { c: 'dash' }),
+          box('kn', 250, 66, 140, 48, '開好了', { c: 'good' }),
+          box('disk', 408, 66, 124, 48, 'inode / 磁碟', { c: 'slot' }),
+          box('cqe', 206, 150, 140, 48, 'cqe->res →', { c: 'tok' }),
+          arr('a3', 318, 118, 278, 150, { b: -8 }),
+          box('fd', 360, 150, 120, 48, 'fd = 4', { c: 'adr' }),
+        ] },
+      { line: 5, say: '別和 fsync 那種 op 搞混：<strong>fsync 成功回 <code>res=0</code>，openat 成功 res 就是 fd</strong>。這個 fd 你要留著去 read / close，不是當成功/失敗的布林丟掉。失敗時才是負 errno。',
+        nodes: [
+          box('cqe', 206, 150, 140, 48, 'cqe->res →', { c: 'tok' }),
+          arr('a3', 318, 118, 278, 150, { b: -8 }),
+          box('kn', 250, 66, 140, 48, '開好了', { c: 'good' }),
+          box('fd', 360, 150, 120, 48, 'fd = 4', { c: 'adr' }),
+          box('note', 24, 206, 508, 28, 'openat 成功 → res = fd；fsync 成功 → res = 0。別搞混', { c: 'lab plain adr' }),
+        ] },
+    ],
+  });
+
+  /* ---- 分頁 B：open → read → close 串成一條鏈 ---- */
+  const CHAIN_CODE =
+    'io_uring_prep_openat_direct(sqe, AT_FDCWD, src,\n' +
+    '                      O_RDONLY, 0, /*slot*/ 2);\n' +
+    'sqe->flags |= IOSQE_IO_LINK;          // 鏈到下一個\n' +
+    'io_uring_prep_read(sqe, 2, buf, sz, 0);  // fd=2=slot\n' +
+    'sqe->flags |= IOSQE_FIXED_FILE | IOSQE_IO_LINK;\n' +
+    'io_uring_prep_close_direct(sqe, 2);\n' +
+    'io_uring_submit(&ring);               // 一次提交三個';
+
+  const SLOTS = [[0, 60], [1, 96], [2, 132], [3, 168]];
+  function chainScene(c) {
+    c = c || {};
+    const act = c.act;
+    const n = [
+      box('clab', 150, 36, 150, 18, 'IOSQE_IO_LINK 一條鏈', { c: 'lab plain adr' }),
+      box('s1', 14, 66, 228, 40, '① openat_direct', { c: act === 1 ? 'hit' : 'tok' }),
+      box('s2', 14, 112, 228, 40, c.s2bad ? '② read  fd=？' : '② read (FIXED)', { c: act === 2 ? 'hit' : (c.s2bad ? 'bad' : 'tok') }),
+      box('s3', 14, 158, 228, 40, '③ close_direct', { c: act === 3 ? 'hit' : 'tok' }),
+      arr('chain', 250, 72, 250, 192, { b: 0 }),
+      box('tlab', 300, 32, 236, 18, '註冊檔案表 fixed files', { c: 'lab plain' }),
+      box('tbl', 300, 50, 236, 156, '', { c: 'frame' }),
+    ];
+    for (const [i, y] of SLOTS) {
+      let t = 'slot ' + i + '  —', cls = 'slot';
+      if (i === 2) {
+        if (c.slot === 'resv') { t = 'slot 2（保留）'; cls = 'adr'; }
+        else if (c.slot === 'fill') { t = 'slot 2: data.txt'; cls = c.slotHit ? 'hit' : 'good'; }
+      }
+      n.push(box('sl' + i, 312, y, 212, 26, t, { c: cls }));
+    }
+    if (c.a1) n.push(arr('a1', 242, 86, 310, 145, { b: 12 }));
+    if (c.a2) n.push(arr('a2', 242, 132, 310, 145, { b: 0 }));
+    if (c.cqe) n.push(box('cqe', 14, 212, 522, 28, c.cqe, { c: 'lab plain ' + (c.cqeBad ? 'bad' : 'adr') }));
+    return n;
+  }
+  const openChain = () => ({
+    h: 248,
+    code: CHAIN_CODE,
+    steps: [
+      { say: 'io_uring 真正的招牌：把相依的操作<strong>串成一條鏈</strong>。開 → 讀 → 關，三個 SQE 一次提交，kernel 依序執行，中間完全不回 user-space。<code>IOSQE_IO_LINK</code> 就是把它們釘在一起的膠水。',
+        nodes: chainScene({}) },
+      { line: 4, say: '先看坑在哪。② read 要有 fd 才能讀——可是提交的這一刻，① open <strong>還沒跑</strong>，fd 根本<strong>還不存在</strong>。普通 fd 編號你填不進去。',
+        nodes: chainScene({ s2bad: true }) },
+      { line: 2, say: '解法是 <strong>direct descriptor</strong>：<code>openat_direct</code> 不回傳普通 fd，而是把開好的 fd 放進註冊檔案表的 <span class="addr">slot 2</span>。slot 編號在提交時就固定，所以你<strong>現在就能</strong>先寫「我要 slot 2」。',
+        nodes: chainScene({ slot: 'resv' }) },
+      { line: 5, say: '② read 加上 <code>IOSQE_FIXED_FILE</code>，意思是「我的 fd 欄位填的 <span class="addr">2</span> 是 slot 索引，不是普通 fd」。這樣提交時就引用得到那個還沒開出來的檔。',
+        nodes: chainScene({ slot: 'resv', s2bad: false }) },
+      { line: 1, move: 1200, say: '一次 submit 三個。kernel 先跑 ① <code>openat_direct</code>：開檔，fd 塞進 slot 2。注意它的 CQE 是 <code>res=0</code>——fd 在 slot 裡，不在 res（和分頁 A 的普通 openat 不同）。',
+        nodes: chainScene({ act: 1, slot: 'fill', slotHit: true, a1: true, cqe: 'CQE  user_data=100  res=0   ← open 成功，fd 進 slot 2' }) },
+      { line: 4, move: 1200, say: '<code>IOSQE_IO_LINK</code> 保證 ① 成功後才輪到 ②。read 的 fd=2 指到 slot 2，讀的正是剛開好的那個檔，讀到 28 bytes。',
+        nodes: chainScene({ act: 2, slot: 'fill', a2: true, cqe: 'CQE  user_data=101  res=28  ← read 用 slot 2，讀到 28 bytes' }) },
+      { line: 6, move: 1000, say: '最後 ③ <code>close_direct</code> 關掉 slot 2，騰出位子。<code>res=0</code>。三個操作在 kernel 裡一條龍跑完。',
+        nodes: chainScene({ act: 3, slot: 'fill', cqe: 'CQE  user_data=102  res=0   ← close 掉 slot 2' }) },
+      { say: '收束：一次提交、三個操作依序完成，read 正確用到了 open 剛放進 slot 2 的檔，全程不回 user-space。<strong>這就是 Ch 16 linked ops 的雛形。</strong>（小心：鏈中若 read short 了會斷鏈，後面全 <code>-ECANCELED</code>——文字版細講。）',
+        nodes: chainScene({ cqe: '一次提交 → open → read → close，中間不回 user-space' }) },
+    ],
+  });
+
+  tabs($('#demo-open'), [
+    ['fd 從 res 回來', openPlain],
+    ['串成一條鏈', openChain],
+  ]);
+
+  /* ============================================================
+     動畫二：fsync —— 分頁 A「阻塞變非同步」、分頁 B「fsync vs fdatasync」
+     ============================================================ */
+
+  /* ---- 分頁 A：傳統 fsync 卡死 → 進 ring 變非同步 ---- */
+  const fsyncAsync = () => ({
+    h: 238,
+    code:
+      '/* 傳統：同步，整條 thread 卡住 */\n' +
+      'fsync(fd);            // 回來時才保證落盤\n' +
+      '\n' +
+      '/* io_uring：丟一個 SQE，非同步 */\n' +
+      'io_uring_prep_fsync(sqe, fd, 0);\n' +
+      'io_uring_submit(&ring);   // 不等,繼續跑\n' +
+      'cqe = wait_cqe();     // 落盤完成才回 res=0',
+    steps: [
+      { line: 2, say: '先看傳統做法。你呼叫 <code>fsync(fd)</code>，資料還在 page cache，得等它真的寫到磁碟——這整段時間 thread <strong>當場卡死</strong>，什麼都做不了。',
+        nodes: [
+          box('thr', 20, 64, 160, 46, '你的 thread', { c: 'bad' }),
+          arr('atd', 182, 87, 288, 87, { b: 0, c: 'bad' }),
+          box('disk', 290, 64, 140, 46, '磁碟寫入中…', { c: 'hit' }),
+          box('stall', 20, 128, 410, 28, '← thread 卡在這裡，好幾毫秒動不了', { c: 'lab plain bad' }),
+        ] },
+      { line: 5, say: '換 io_uring 的做法：fsync 只是一個 <strong>SQE</strong>，你把它 prep 好、丟進 ring。目前還沒 submit。',
+        nodes: [
+          box('thr', 20, 64, 160, 46, '你的 thread', { c: 'tok' }),
+          arr('ats', 182, 87, 228, 87, { b: 0 }),
+          box('sqe', 230, 64, 150, 46, 'fsync SQE', { c: 'hit' }),
+        ] },
+      { line: 6, move: 1000, say: 'submit 之後 thread <strong>不等</strong>——立刻回去提交別的請求、收別的完成。它沒有停在 fsync 上。',
+        nodes: [
+          box('thr', 20, 64, 160, 46, 'thread 繼續跑', { c: 'adr' }),
+          box('sqe', 230, 64, 150, 46, 'fsync 已提交', { c: 'tok' }),
+        ] },
+      { say: '落盤的苦工交給背景 <strong>io-wq worker</strong> 去阻塞做。metadata ops 在 kernel 裡一律這樣跑（<code>REQ_F_FORCE_ASYNC</code>），不佔你的 thread。',
+        nodes: [
+          box('thr', 20, 64, 160, 46, 'thread 繼續跑', { c: 'adr' }),
+          box('wrk', 170, 128, 150, 46, 'io-wq worker', { c: 'hit' }),
+          arr('awd', 322, 151, 398, 151, { b: 0 }),
+          box('disk', 400, 128, 132, 46, '磁碟落盤', { c: 'hit' }),
+        ] },
+      { line: 7, move: 1000, say: 'worker 落盤完成，寫一個 <code>res=0</code> 的 CQE 回來，thread 這時才順手收割。整件事<strong>從沒卡住你</strong>。',
+        nodes: [
+          box('thr', 20, 64, 160, 46, '順手收 CQE', { c: 'tok' }),
+          box('wrk', 170, 128, 150, 46, 'worker 做完', { c: 'good' }),
+          box('disk', 400, 128, 132, 46, '已落盤', { c: 'good' }),
+          box('cqe', 190, 64, 150, 46, 'cqe->res = 0', { c: 'good' }),
+          arr('awc', 245, 110, 245, 128, { b: 0 }),
+        ] },
+    ],
+  });
+
+  /* ---- 分頁 B：fsync 刷什麼 vs fdatasync 刷什麼 ---- */
+  const ITEMS = [['data', '檔案資料', 72], ['size', 'inode: 大小', 114], ['meta', 'mtime / 權限', 156]];
+  function flushScene(c) {
+    c = c || {};
+    const land = c.land || [];
+    const n = [
+      box('cl', 16, 40, 232, 18, 'page cache（還沒落盤）', { c: 'lab plain' }),
+      box('cf', 16, 58, 232, 150, '', { c: 'frame' }),
+      box('dl', 312, 40, 232, 18, '磁碟（持久）', { c: 'lab plain' }),
+      box('df', 312, 58, 232, 150, '', { c: 'frame' }),
+    ];
+    for (const [k, t, y] of ITEMS) {
+      let cls = 'tok';
+      if (c.skip === k) cls = 'bad';
+      n.push(box('c_' + k, 30, y, 204, 36, c.skip === k ? t + '（略過）' : t, { c: cls }));
+    }
+    for (const k of land) {
+      const it = ITEMS.find(x => x[0] === k);
+      n.push(box('d_' + k, 326, it[2], 204, 36, it[1], { c: (c.landHit || []).includes(k) ? 'hit' : 'good' }));
+      n.push(arr('a_' + k, 234, it[2] + 18, 326, it[2] + 18, { b: 0 }));
+    }
+    if (c.note) n.push(box('note', 16, 214, 528, 26, c.note, { c: 'lab plain ' + (c.noteBad ? 'bad' : 'adr') }));
+    return n;
+  }
+  const fsyncScope = () => ({
+    h: 248,
+    code:
+      'io_uring_prep_fsync(sqe, fd, 0);\n' +
+      '// → 資料 + 大小 + mtime + 權限,全刷\n' +
+      '\n' +
+      'io_uring_prep_fsync(sqe, fd,\n' +
+      '                    IORING_FSYNC_DATASYNC);\n' +
+      '// → 只刷資料 + 讀回必需的 metadata',
+    steps: [
+      { say: 'page cache 裡有三樣東西等著落盤：<strong>檔案資料</strong>本身、inode 的<strong>大小</strong>、還有 inode 的 <strong>mtime / 權限</strong>。先全部放在左邊。',
+        nodes: flushScene({}) },
+      { line: 1, move: 1200, say: '<code>fsync(fd, 0)</code> 是完整落盤：資料、大小、mtime、權限，<strong>三樣全刷</strong>到磁碟。',
+        nodes: flushScene({ land: ['data', 'size', 'meta'], landHit: ['data', 'size', 'meta'] }) },
+      { line: 2, say: '<code>res=0</code> 回來，一切都在磁碟上了。代價是：連你根本不在乎的 <strong>mtime</strong> 也刷了一次，多一趟 I/O。',
+        nodes: flushScene({ land: ['data', 'size', 'meta'], note: 'fsync：資料 + 大小 + mtime + 權限，全部落盤' }) },
+      { line: 4, move: 1000, say: '換 <code>IORING_FSYNC_DATASYNC</code>（對應 <code>fdatasync</code>）。它只保證<strong>資料</strong>、以及<strong>讀回資料必需的 metadata</strong>——例如檔案被 extend 後的新<strong>大小</strong>。',
+        nodes: flushScene({ land: ['data', 'size'], landHit: ['data', 'size'] }) },
+      { line: 6, say: 'mtime、權限這種「不影響讀回資料」的 metadata，fdatasync <strong>直接略過</strong>，留在 cache 不刷。',
+        nodes: flushScene({ land: ['data', 'size'], skip: 'meta' }) },
+      { say: '少刷一次 metadata，就少一點延遲。資料庫寫 WAL 常用 fdatasync：它不在乎 mtime，只要<strong>資料</strong>和<strong>長度</strong>可靠就好。',
+        nodes: flushScene({ land: ['data', 'size'], skip: 'meta', note: 'fdatasync：資料 + 大小落盤；mtime / 權限略過 → 更省' }) },
+    ],
+  });
+
+  tabs($('#demo-fsync'), [
+    ['阻塞變非同步', fsyncAsync],
+    ['fsync vs fdatasync', fsyncScope],
+  ]);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>原始碼地圖：io_uring/ 目錄 — io_uring 全解 第 19 章</title>
+<meta name="description" content="用動畫把 io_uring/ 目錄的地圖演活：一個 read 請求跑一趟會碰過哪幾個原始碼檔，以及一個 byte 的 opcode 怎麼靠 io_issue_defs[] 查表跳進對的 per-op 檔，而不是靠 switch。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 19 章</p>
+<h1>原始碼地圖：io_uring/ 目錄</h1>
+<p class="lead">你手上有一個函式名、一行 CVE patch、或一個 trace point，想三秒內知道「它住在哪個檔」——這一章就是那張地圖。我先問你一件事：你以為一個小小的 <code>read</code> 只會進一個檔？它其實一趟就踩過四個檔，還在中間切了兩次 context。我們不背目錄，挑兩件最能看清楚的事演給你看。</p>
+
+<section id="journey" data-title="一個 read 碰過哪些檔">
+<h2>一個 read，四個檔，兩次 context 切換</h2>
+<p>把 Ch 2 那個「一個 read 的旅程」疊到原始碼上：這趟路每走一步，就落在 <code>io_uring/</code> 的一個檔裡。按「下一步」，盯著請求這塊方塊在四個檔之間跳——特別留意它<strong>一直跳回 <code>io_uring.c</code></strong>。</p>
+<div class="demo" id="demo-journey"></div>
+<p>一句話收束：<strong><code>io_uring.c</code> 是引擎（中樞），<code>rw.c</code> / <code>poll.c</code> 這些只是葉子。</strong>一個普通 read 就橫跨引擎、dispatch 表、opcode 檔、async 機制四個檔，外加中斷和 task_work 兩次 context 切換。這張地圖的用處，就是你讀到 <code>io_arm_poll_handler</code> 時，立刻知道「該翻 <code>poll.c</code> 了」。</p>
+</section>
+
+<section id="dispatch" data-title="opcode 怎麼跳到對的檔">
+<h2>一個 byte，怎麼跳到對的檔</h2>
+<p>剛剛那趟路有個關鍵動作被我一筆帶過：引擎看到 <code>READ</code>，怎麼就知道要去 <code>rw.c</code>？答案不是 <code>switch</code>。io_uring 用一張函式指標表 <code>io_issue_defs[]</code>（在 <code>opdef.c</code>），用 opcode 當索引查出 <code>.issue</code> 函式。兩個分頁對照看：同一套機制，換個 opcode 就自己跳到別的檔。</p>
+<div class="demo" id="demo-dispatch"></div>
+<p>所以你 grep <code>case IORING_OP_READ</code> 一個都找不到——要 grep <code>[IORING_OP_READ] =</code>。引擎完全不認識任何一個 op 的語意，它只做一件事：<code>io_issue_defs[op].issue(req)</code>。這個解耦，就是 io_uring 能幾乎每個 kernel release 都塞進新 op 的原因：引擎不動，只長葉子。代價是那個 index 來自 user，必須 <code>array_index_nospec</code> 消毒（Ch 23）。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把地圖對到完整的檔案清單</h2>
+<p>這兩段動畫只演了地圖最核心的兩個動作。完整的三層切分（引擎 / 共用機制 / opcode 葉子）、權威的 <code>Makefile</code> <code>obj-$(CONFIG_…)</code> 清單、每個檔的行數與職責表、uapi header 與內部 <code>.h</code> 的分工，還有自己 grep / trace / git blame 的實戰技巧，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/19-source-map.md">第 19 章的文字版</a>。地圖在手，接著 <a href="20-io-ring-ctx.html">Ch 20</a> 就從型別層的中樞開始，把 <code>struct io_ring_ctx</code>——一個 io_uring 實例的全部狀態——逐欄位拆開。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="18-cross-mechanism.html">← 上一章<b>Ch 18 跨機制整合</b></a>
+<a class="next" href="20-io-ring-ctx.html">下一章 →<b>Ch 20 io_ring_ctx 解剖</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：一個 read 碰過哪些檔 ============ */
+  const FX = 322, FW = 204, FH = 42, FY = [54, 108, 162, 216];
+  const ROLE = ['引擎', 'dispatch', 'opcode', 'async'];
+  const NAME = ['io_uring.c', 'opdef.c', 'rw.c', 'poll.c'];
+  function jscene(c) {
+    c = c || {};
+    const act = (c.act == null) ? -1 : c.act;
+    const n = [box('jlab', 322, 28, 204, 20, 'io_uring/ 目錄', { c: 'lab plain' })];
+    for (let i = 0; i < 4; i++) {
+      n.push(box('role' + i, 6, FY[i], 96, FH, ROLE[i], { c: 'lab plain' }));
+      const cls = act === i ? 'hit' : (i === 0 ? 'ring' : 'slot');
+      n.push(box('fn' + i, FX, FY[i], FW, FH, NAME[i], { c: cls }));
+    }
+    if (c.req != null) {
+      const y = FY[act];
+      const rc = c.good ? 'good' : c.bad ? 'bad' : c.suspend ? 'dash' : 'tok';
+      n.push(box('req', 150, y, 150, FH, c.req, { c: rc }));
+      n.push(arr('ra', 300, y + FH / 2, FX, y + FH / 2, { b: 0, c: c.bad ? 'bad' : '' }));
+    }
+    if (c.note) n.push(box('jnote', 6, 272, 320, 24, c.note, { c: 'lab plain' }));
+    return n;
+  }
+  anim($('#demo-journey'), {
+    h: 300,
+    code:
+      'io_uring_enter();              // 引擎進來\n' +
+      '  io_submit_sqes();            // 取出 SQE\n' +
+      '  def = io_issue_defs[opcode]; // 查表\n' +
+      '  def->prep(req);              // -> io_prep_read\n' +
+      '  def->issue(req);             // -> io_read 試讀\n' +
+      '  ret = -EAGAIN;               // socket 沒資料\n' +
+      '  io_arm_poll_handler(req);    // 退 poll\n' +
+      '  /* 資料到, 中斷 context */\n' +
+      '  task_work: io_read(req);     // 再試, 讀到\n' +
+      '  io_req_complete(req);        // 寫 CQE',
+    steps: [
+      { say: '先把地圖擺好。右邊是這趟會碰到的四個檔：引擎 <code>io_uring.c</code>（粗框那個，它是中樞）、dispatch 表 <code>opdef.c</code>、READ 的 <code>rw.c</code>、async 的 <code>poll.c</code>。',
+        nodes: jscene({}) },
+      { line: 2, say: '請求從引擎進來。<code>io_uring_enter</code> 這個 syscall 喚醒 kernel，<code>io_submit_sqes</code> 從 SQ 取出你填的那個 SQE，解析成一個 <code>io_kiocb</code>。我們就是這塊 <strong>READ 請求</strong>。',
+        nodes: jscene({ act: 0, req: 'READ 請求' }) },
+      { line: 3, say: '引擎<strong>不認識</strong> READ 是什麼。它拿 opcode 去 <code>opdef.c</code> 查那張 <code>io_issue_defs[]</code> 表——這是第二段動畫的主角，先記住這一跳。',
+        nodes: jscene({ act: 1, req: '查 opcode' }) },
+      { line: 4, say: '表格說 READ 的 <code>.prep</code> 是 <code>io_prep_read</code>，在 <code>rw.c</code>。於是跳進 <code>rw.c</code>，把 SQE 的 buf / len / off 解析進 <code>struct io_rw</code>。',
+        nodes: jscene({ act: 2, req: 'io_prep_read' }) },
+      { line: 5, say: '引擎再查一次表，這次要 <code>.issue = io_read</code>，還是在 <code>rw.c</code>。<code>io_read</code> 帶 <code>NONBLOCK</code> 先試讀一次——別忘了這是個還沒來資料的 socket。',
+        nodes: jscene({ act: 2, req: 'io_read 試讀' }) },
+      { line: 6, say: 'socket 沒資料！<code>io_read</code> 回 <code>-EAGAIN</code>，請求退回引擎手上。這一步很關鍵——io_uring 的非同步不是「一開始就丟背景」，是<strong>先試一次，不行才補救</strong>。',
+        nodes: jscene({ act: 0, req: '-EAGAIN', bad: true }) },
+      { line: 7, say: '引擎決定怎麼補救：socket 可以 poll，就交給 <code>poll.c</code> 的 <code>io_arm_poll_handler</code>，在 socket 的 wait queue 上掛一個 callback，請求<strong>掛起</strong>——先退場等。',
+        nodes: jscene({ act: 3, req: '掛 callback 等', suspend: true }) },
+      { line: 8, say: '時間過去……資料到了。這是在<strong>中斷 context</strong>裡，<code>poll.c</code> 的 callback 被觸發，它不當場做事，只排一個 <code>task_work</code>。這是第一次 context 切換。',
+        nodes: jscene({ act: 3, req: 'callback 觸發 → 排 task_work' }) },
+      { line: 9, say: '回到你的 task，<code>task_work</code> 跑起來，又進 <code>rw.c</code> 的 <code>io_read</code> 再試一次——這次 socket 有資料了，<strong>讀到</strong>。第二次 context 切換。',
+        nodes: jscene({ act: 2, req: 'io_read 讀到', good: true }) },
+      { line: 10, say: '最後回引擎，<code>io_req_complete</code> 把結果填成 CQE 貼回 CQ，請求回收。數一下：<code>io_uring.c</code> 碰了四次、<code>rw.c</code> 三次——<strong>引擎是中樞，op 檔只是葉子</strong>。',
+        nodes: jscene({ act: 0, req: '寫 CQE 回 CQ', good: true, note: '一個 read：io_uring.c + opdef.c + rw.c + poll.c，兩次 context 切換' }) },
+    ],
+  });
+
+  /* ============ 動畫二：opcode 查表跳到對的檔 ============ */
+  const ROWS = [[0, 'io_nop'], [6, 'io_poll_add'], [13, 'io_accept'], [22, 'io_read'], [23, 'io_write']];
+  const RY = [52, 90, 128, 166, 204];
+  const FILES2 = ['nop.c', 'poll.c', 'net.c', 'rw.c'];
+  const FY2 = [56, 104, 152, 200];
+  function dscene(t, c) {
+    c = c || {};
+    const n = [
+      box('dlab', 150, 24, 206, 20, 'io_issue_defs[ ]', { c: 'lab plain' }),
+      box('oplab', 8, 68, 116, 18, 'opcode (1 byte)', { c: 'lab plain' }),
+      box('opv', 8, 90, 116, 46, String(t.op), { c: 'adr' }),
+      box('opn', 8, 138, 116, 18, t.name, { c: 'lab plain adr' }),
+    ];
+    for (let i = 0; i < ROWS.length; i++) {
+      const hit = c.row && i === t.rowIdx;
+      n.push(box('row' + i, 150, RY[i], 206, 32, '[' + ROWS[i][0] + '] ' + ROWS[i][1], { c: hit ? 'hit' : 'slot' }));
+    }
+    for (let i = 0; i < FILES2.length; i++) {
+      const hit = c.file && i === t.fileIdx;
+      n.push(box('file' + i, 398, FY2[i], 142, 40, FILES2[i], { c: hit ? 'hit' : 'slot' }));
+    }
+    if (c.a1) n.push(arr('a1', 124, 113, 150, RY[t.rowIdx] + 16, { b: 0 }));
+    if (c.a2) n.push(arr('a2', 356, RY[t.rowIdx] + 16, 398, FY2[t.fileIdx] + 20, { b: 0 }));
+    if (c.note) n.push(box('dnote', 8, 246, 420, 22, c.note, { c: 'lab plain' }));
+    return n;
+  }
+  function build(t) {
+    return {
+      h: 272,
+      code:
+        'u8 op = sqe->opcode;        // 一個 byte\n' +
+        'req->opcode = op;\n' +
+        'def = &io_issue_defs[op];   // 查表, 不是 switch\n' +
+        'def->issue(req, flags);     // 跳進對的檔',
+      steps: [
+        { line: 1, say: 'SQE 裡有一個 byte：<code>opcode</code>。這次是 <span class="addr">' + t.op + '</span>（' + t.name + '）。光一個數字，kernel 怎麼知道要做什麼、去哪個檔？',
+          nodes: dscene(t, {}) },
+        { line: 3, say: '關鍵：io_uring <strong>沒有 <code>switch(opcode)</code></strong>。它拿 <span class="addr">' + t.op + '</span> 直接當<strong>陣列索引</strong>，查 <code>io_issue_defs[]</code>——落在第 <span class="addr">' + t.op + '</span> 列。',
+          nodes: dscene(t, { a1: true, row: true }) },
+        { line: 3, say: '這一列就是這個 op 的全部性質。我們現在要的，是裡面那個 <code>.issue</code> 欄位——它是個<strong>函式指標</strong>，指向 <code>' + t.fn + '</code>。',
+          nodes: dscene(t, { a1: true, row: true }) },
+        { line: 4, say: '引擎呼叫 <code>def->issue(req)</code>——就跳進 <code>' + t.fn + '</code>，它住在 <strong>' + t.file + '</strong>。注意：引擎從頭到尾<strong>不認識</strong> ' + t.name + ' 是什麼，它只會「查表、呼叫」。',
+          nodes: dscene(t, { row: true, a2: true, file: true }) },
+        { say: t.close,
+          nodes: dscene(t, { row: true, file: true, note: t.note }) },
+      ],
+    };
+  }
+  const READ_T = {
+    op: 22, name: 'READ', rowIdx: 3, fn: 'io_read', file: 'rw.c', fileIdx: 3,
+    close: '一個 byte、一次陣列索引，就跳到了 <code>rw.c</code>。這就是全部——沒有 switch、沒有一長串 case。',
+    note: '沒有 switch：只有 io_issue_defs[op].issue()',
+  };
+  const ACC_T = {
+    op: 13, name: 'ACCEPT', rowIdx: 2, fn: 'io_accept', file: 'net.c', fileIdx: 2,
+    close: '同一套機制，opcode 換成 <span class="addr">13</span>，就自己跳到 <code>net.c</code>。核心引擎<strong>一行都沒改</strong>——加新 op 只是在表裡多加一列。',
+    note: '換 op = 換一列；引擎不動，這就是解耦',
+  };
+  tabs($('#demo-dispatch'), [
+    ['READ → rw.c', () => build(READ_T)],
+    ['ACCEPT → net.c', () => build(ACC_T)],
+  ]);
+})();
+</script>
+</body>
+</html>

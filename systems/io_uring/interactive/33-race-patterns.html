@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>競態類漏洞：io-wq / task_work race — io_uring 全解 第 33 章</title>
+<meta name="description" content="用兩條時間線演 io_uring 的 completion vs cancel 競態：io-wq worker 正在完成一個 poll 請求、主 task 同時在取消它，兩邊對狀態與 refcount 的檢查和動作交錯落進同一個窗口，就是 double free / UAF；再把同樣的操作換個交錯順序，看它怎麼從安全變成踩雷，以及為什麼這種 bug 偶發難重現、要靠 KASAN 與 syzkaller。純防禦研究。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 33 章</p>
+<h1>競態類漏洞：io-wq / task_work race</h1>
+<p class="lead">Ch 32 我們看了 UAF 長什麼樣子，但一直沒說清楚那個「錯誤的 free」是<strong>怎麼被觸發</strong>的。答案十之八九是 race。io_uring 刻意讓一個請求能在好幾條執行流裡被推進——io-wq worker、task_work、poll 回呼、提交 task——於是隨時可能有兩條路同時碰同一個 <code>io_kiocb</code>。先問你一句：如果「完成這個請求」和「取消這個請求」這兩件事幾乎同時發生，誰先誰後，差別有多大？這一章就盯著這個問題看。</p>
+
+<section id="toctou" data-title="兩條路爭同一個 req">
+<h2>worker 要完成它，主 task 要取消它</h2>
+<p>最典型的競態是 completion vs cancel：一個 poll 請求此刻正被 io-wq worker 完成，同時使用者又下了一個 cancel，主 task 想把它拆掉。兩邊都是「先檢查請求的狀態、再動手」。按「下一步」，盯著中間這個共享的 <code>io_kiocb</code>——看兩邊的檢查和動作怎麼交錯，落進同一個窗口。</p>
+<div class="demo" id="demo-toctou"></div>
+<p>一句話收束：<strong>出事的不是某一行,是兩次「檢查」之間那個窗口。</strong>兩條路都在窗口裡讀到同一個舊狀態，然後各自依這個過期的判斷往下動手——worker 合法地釋放了請求，主 task 卻拿著幾奈秒前的結論繼續 put。這就是 TOCTOU（check 的時間 ≠ use 的時間）。6.18 的 <code>poll_refs</code> ownership 機制正是來關這個窗口的：誰把 ref 從 0 拉到 1 誰才取得所有權、有權動請求，另一條只留下一個 +1 的痕跡然後退開，等 owner 收尾時再檢查「我忙的時候有沒有人來過」。</p>
+</section>
+
+<section id="ordering" data-title="同樣的操作,換個交錯就出事">
+<h2>正常序安全,壞序 UAF——差在幾奈秒</h2>
+<p>race 最反直覺的地方是：<strong>同一份 code、同樣的操作，只是交錯順序不同，一邊安全、一邊踩到已釋放的記憶體。</strong>這和 Ch 5 那個「同一份漏屏障的 code 在 x86 藏得住、在 ARM 會爆」是一樣的味道——正確性不能靠跑測試證明。兩個分頁對照看：先看好的時序，再看只差幾奈秒的壞序。</p>
+<div class="demo" id="demo-ordering"></div>
+<p>記住這個結論：<strong>race bug 偶發、極難重現——跑一萬次可能才中一次。</strong>它不是「某次剛好錯了」，而是「大多數時候剛好對了，把 bug 遮起來」。所以防禦端不靠肉眼跑測試：<code>KASAN</code> 在「free 之後還去存取」的當下當場抓，<code>syzkaller</code> 用大量亂序的併發系統呼叫去反覆撞那個窗口，把一次性的機率事件逼成可觀測。攻擊方則反過來，用 userfaultfd、FUSE、調度操控把窗口<strong>拉長</strong>，把「跑一萬次中一次」變成穩定命中——這是下一冊 kernel_pwn 的題目。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把這兩條時間線對到 kernel 原始碼</h2>
+<p>這兩段動畫把 completion vs cancel 的骨架演出來了。完整的三種 race 模式（double-fetch 的 SQE TOCTOU、completion vs cancel、teardown race）、<code>poll_refs</code> ownership 的 <code>atomic_fetch_inc</code> 取得所有權與 <code>atomic_sub_return</code> 收尾迴圈怎麼「減完發現別人來過就再跑一輪」、task_work 的無鎖 llist 與 <code>PF_EXITING</code> fallback、以及一張「哪個並發來源製造哪種 window」的審計清單，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/33-race-patterns.md">第 33 章的文字版</a>。到這裡，Ch 31 的地圖、Ch 32 的 UAF 模式、Ch 33 的 race 模式，就湊齊了讀懂任何一個 io_uring 記憶體漏洞的框架。接著 <a href="34-cve-case-one.html">Ch 34</a> 用第一個真實 CVE 把這套框架跑實戰——fixed buffer type confusion 怎麼一步步變成 UAF，正好同時用到 Ch 32 的型別混淆和這章的序列化視角。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="32-uaf-patterns.html">← 上一章<b>Ch 32 UAF 模式總論</b></a>
+<a class="next" href="34-cve-case-one.html">下一章 →<b>Ch 34 CVE 一</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：completion vs cancel 的 TOCTOU 交錯窗口 ============ */
+  function race(c) {
+    c = c || {};
+    const fr = c.freed;
+    const n = [
+      box('rlab', 168, 14, 224, 20, '共享的 io_kiocb（poll 請求）', { c: 'lab plain' }),
+      box('rframe', 190, 36, 180, 76, '', { c: 'frame' + (fr ? ' dash' : '') }),
+      box('rc', 202, 46, 156, 28, c.completed ? 'completed = 1' : 'completed = 0', { c: c.cCls || (fr ? 'dash' : 'slot') }),
+      box('rf', 202, 78, 156, 28, c.refs || 'refs = 1', { c: c.fCls || (fr ? 'dash' : 'slot') }),
+      box('wlab', 24, 124, 238, 18, 'io-wq worker ── 完成路', { c: 'lab plain' }),
+      box('wframe', 24, 142, 238, 108, '', { c: 'frame' }),
+      box('mlab', 298, 124, 238, 18, '主 task ── 取消路', { c: 'lab plain' }),
+      box('mframe', 298, 142, 238, 108, '', { c: 'frame' }),
+    ];
+    if (c.wop) n.push(box('wop', 40, 176, 206, 42, c.wop, { c: c.wopCls || 'slot' }));
+    if (c.mop) n.push(box('mop', 314, 176, 206, 42, c.mop, { c: c.mopCls || 'slot' }));
+    if (c.wread) n.push(arr('wr', 150, 174, 255, 114, { b: -26, c: c.wreadBad ? 'bad' : '' }));
+    if (c.mread) n.push(arr('mr', 410, 174, 305, 114, { b: 26, c: c.mreadBad ? 'bad' : '' }));
+    if (c.boom) n.push(box('boom', 150, 256, 260, 24, c.boom, { c: 'bad' }));
+    return n;
+  }
+
+  anim($('#demo-toctou'), {
+    h: 284,
+    code:
+      '/* io-wq worker ── 完成路 */\n' +
+      'if (!req->completed) {\n' +
+      '    io_fill_cqe(req);\n' +
+      '    req->completed = 1;\n' +
+      '    req_put(req);            // 最後一個 ref → free\n' +
+      '}\n' +
+      '/* 主 task ── 取消路 */\n' +
+      'if (!req->completed)         // 同一個欄位\n' +
+      '    req_put(req);            // 也放一個 ref',
+    steps: [
+      { say: '先把場景擺好。中間這一個 <code>io_kiocb</code> 是一個 poll 請求，<code>completed=0</code>、<code>refs=1</code>。兩條路都可能碰它：左邊 io-wq worker 想<strong>完成</strong>它，右邊主 task 收到使用者的 cancel，想<strong>取消</strong>它。',
+        nodes: race({}) },
+      { line: 2, say: 'worker 先動。它的第一步是<strong>檢查</strong>：這個請求完成了嗎？讀 <code>completed</code>——讀到 0，還沒。worker 心想：「好，換我來把它完成。」',
+        nodes: race({ wop: '① 檢查 completed=0', wopCls: 'hit', wread: true }) },
+      { line: 8, say: '窗口就開在這裡。worker 檢查完、<strong>還沒動手</strong>的這個空檔，主 task 也來讀<strong>同一個</strong> <code>completed</code>——worker 還沒寫回去，所以它也讀到 0。兩條路現在都以為「請求還活著，該我處理」。',
+        nodes: race({ wop: '① 檢查 completed=0', wopCls: 'tok', mop: '① 檢查 completed=0', mopCls: 'hit', mread: true }) },
+      { line: 3, say: 'worker 依它剛才的判斷動手：填好 CQE、<code>completed=1</code>、<code>req_put</code> 把最後一個 ref 放掉——<code>refs</code> 歸 0，請求被<strong>釋放</strong>，推回 free_list。到這裡 worker 一步都沒做錯。',
+        nodes: race({ completed: true, refs: 'refs = 0 → free', freed: true, cCls: 'hit', wop: '②③ 填 CQE · free', wopCls: 'hit', wread: true, mop: '① 檢查 completed=0', mopCls: 'tok' }) },
+      { line: 9, say: '輪到主 task 把它那一步做完——可是它手上還握著「completed=0，請求還在」這個<strong>幾奈秒前就過期</strong>的結論，照樣 <code>req_put</code> 下去。但這塊記憶體已經被 worker 釋放了。<code>refs</code> 再減一，就是 <strong>double free / UAF</strong>。',
+        nodes: race({ completed: true, refs: 'refs = -1', freed: true, fCls: 'bad', mop: '② put → 動到已釋放的 req', mopCls: 'bad', mread: true, mreadBad: true, boom: 'double free / UAF' }) },
+      { say: '看清楚出事的地方：不是哪一行寫錯，是第 1 步和第 2 步<strong>之間那個窗口</strong>——兩條路都在裡面讀到同一個舊狀態，然後各自往下動手。只要沒有「同一時間只准一條路碰這個 req」的序列化，這個窗口就一直開著。6.18 的 <code>poll_refs</code> ownership 機制就是來關它的：誰把 ref 從 0 拉到 1 誰才有權動，另一條只留個 +1 的痕跡然後退開。',
+        nodes: race({ completed: true, refs: 'refs = -1', freed: true, fCls: 'bad', boom: 'double free / UAF' }) },
+    ],
+  });
+
+  /* ============ 動畫二：正常序 vs 壞序（同樣的操作,換個交錯） ============ */
+  function tl(c) {
+    c = c || {};
+    const n = [
+      box('wlab', 18, 38, 220, 20, 'worker（完成路）', { c: 'lab plain' }),
+      box('mlab', 18, 118, 220, 20, '主 task（取消路）', { c: 'lab plain' }),
+      box('axis', 36, 204, 498, 2, '', { c: 'frame' }),
+      box('tmark', 458, 210, 76, 20, '時間 →', { c: 'lab plain' }),
+    ];
+    if (c.win) n.push(box('win', 178, 56, 150, 130, c.winT || '危險窗口', { c: c.winCls || 'bad', top: 18 }));
+    if (c.wchk) n.push(box('wchk', 46, 60, 126, 40, '檢查狀態', { c: c.wchkCls || 'tok' }));
+    if (c.wfree) n.push(box('wfree', 334, 60, 150, 40, '填 CQE · free', { c: c.wfreeCls || 'tok' }));
+    if (c.mchk) n.push(box('mchk', c.mchkX, 140, c.mchkW || 150, 40, '檢查狀態', { c: c.mchkCls || 'tok' }));
+    if (c.mact) n.push(box('mact', c.mactX, 140, c.mactW || 150, 40, c.mactT || 'put ref', { c: c.mactCls || 'tok' }));
+    return n;
+  }
+
+  const CODE =
+    '/* worker（完成路） */\n' +
+    'if (!req->completed) {\n' +
+    '    io_fill_cqe(req);\n' +
+    '    req->completed = 1;\n' +
+    '    req_put(req);          // 最後一個 ref → free\n' +
+    '}\n' +
+    '/* 主 task（取消路） */\n' +
+    'if (!req->completed)       // 這個檢查何時跑,全看時序\n' +
+    '    req_put(req);';
+
+  tabs($('#demo-ordering'), [
+    ['正常序 → 安全', () => ({
+      h: 244,
+      code: CODE,
+      steps: [
+        { say: '一模一樣的兩段 code。先看<strong>好的時序</strong>：worker 這一輪<strong>完整跑完</strong>，主 task 的檢查才開始。',
+          nodes: tl({}) },
+        { line: 2, say: 'worker 檢查：<code>completed=0</code>，進去處理。',
+          nodes: tl({ wchk: true, wchkCls: 'hit' }) },
+        { line: 5, say: 'worker 一路做到底：填 CQE、<code>completed=1</code>、<code>req_put</code> 釋放。這一輪<strong>收乾淨了</strong>才放手。',
+          nodes: tl({ wchk: true, wfree: true, wfreeCls: 'hit' }) },
+        { line: 8, say: '現在主 task 的檢查才跑。它讀到的是 worker 寫好的 <code>completed=1</code>——條件不成立。它<strong>不動手</strong>，安全退出。',
+          nodes: tl({ wchk: true, wfree: true, wfreeCls: 'good', mchk: true, mchkX: 360, mchkCls: 'good' }) },
+        { say: '為什麼安全？因為兩次「檢查 → 動作」<strong>沒有交疊</strong>：取消看到的是完成<strong>之後</strong>的狀態。這正是序列化要達到的效果——同一個 req，同一時間只有一條路在動。',
+          nodes: tl({ wchk: true, wfree: true, wfreeCls: 'good', mchk: true, mchkX: 360, mchkCls: 'good' }) },
+      ],
+    })],
+    ['壞序 → UAF', () => ({
+      h: 244,
+      code: CODE,
+      steps: [
+        { say: '同一份 code，一個字都沒改。這次主 task 的檢查<strong>早了幾奈秒</strong>，落進 worker 還沒 free 的空檔裡。',
+          nodes: tl({}) },
+        { line: 2, say: 'worker 檢查 <code>completed=0</code>，進去。從這一刻到它 free 完，是一段<strong>危險窗口</strong>——請求還活著，但 worker 已經打算釋放它了。',
+          nodes: tl({ wchk: true, wchkCls: 'hit', win: true }) },
+        { line: 8, say: '窗口還開著，主 task 的檢查就跑了。它讀到的 <code>completed</code> 還是 0（worker 還沒寫回去）——條件成立，它準備往下 <code>req_put</code>。',
+          nodes: tl({ wchk: true, win: true, mchk: true, mchkX: 196, mchkW: 130, mchkCls: 'hit' }) },
+        { line: 5, say: 'worker 這邊先跑完：<code>completed=1</code>、<code>req_put</code> 釋放了請求。這塊記憶體現在是<strong>死的</strong>。',
+          nodes: tl({ wchk: true, wfree: true, wfreeCls: 'bad', win: true, mchk: true, mchkX: 196, mchkW: 130, mchkCls: 'tok' }) },
+        { line: 9, say: '主 task 照它剛才的判斷 <code>req_put</code> 下去——動到的是已經釋放的 req。<strong>double free / UAF</strong>，就在這一下。',
+          nodes: tl({ wchk: true, wfree: true, wfreeCls: 'bad', win: true, mchk: true, mchkX: 196, mchkW: 130, mchkCls: 'tok', mact: true, mactX: 330, mactCls: 'bad', mactT: 'put → 已釋放:UAF' }) },
+        { say: '同樣的操作、同樣的 code，只因為取消的檢查早落進窗口幾奈秒，結果就從安全變成 UAF。這就是 race 最難纏的地方：它靠精確時序，<strong>偶發、極難重現</strong>——跑一萬次可能才中一次。防禦端靠 <code>KASAN</code> 在「free 之後還去存取」的當下當場抓，靠 <code>syzkaller</code> 用大量亂序併發去反覆撞這個窗口。',
+          nodes: tl({ wchk: true, wfree: true, wfreeCls: 'bad', win: true, mact: true, mactX: 330, mactCls: 'bad', mactT: 'put → 已釋放:UAF' }) },
+      ],
+    })],
+  ]);
+})();
+</script>
+</body>
+</html>

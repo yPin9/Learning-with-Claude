@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>提交路徑：io_submit_sqes — io_uring 全解 第 23 章</title>
+<meta name="description" content="用動畫走一遍 io_submit_sqes 的提交迴圈：io_get_sqe → io_init_req → io_issue_sqe 怎麼把一批 SQE 吃進 kernel，以及遇到壞 SQE 時「遇錯即停」與 IORING_SETUP_SUBMIT_ALL 的差別。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 23 章</p>
+<h1>提交路徑：io_submit_sqes</h1>
+<p class="lead">你在第 2 章做的最後兩步是「推 SQ tail」和「io_uring_enter」。推 tail 那一刻請求對 kernel 可見了，enter 那一刻 kernel 開始處理。這章就是 enter 之後、請求真正被執行之前的一切——全擠在 <code>io_submit_sqes</code> 這支函式裡。它是一個迴圈：把你推進共享記憶體的那批 SQE，一個一個吃進來，變成有型別、準備派發的 <code>io_kiocb</code>。</p>
+
+<section id="loop" data-title="提交迴圈">
+<h2>一圈三拍：取 SQE、造 req、派發</h2>
+<p>enter 進來，kernel 持著 <code>uring_lock</code>，呼叫 <code>io_submit_sqes(ctx, to_submit)</code>。但它第一件事<strong>不是</strong>急著讀 SQE，而是先搞清楚「到底有幾個能提交」。按下一步，跟著 <code>left</code> 這個計數器走完一整批。</p>
+<div class="demo" id="demo-loop"></div>
+<p>一句話收束：迴圈的每一圈都是 <code>io_get_sqe</code> → <code>io_init_req</code> → <code>io_issue_sqe</code> 三拍。<code>io_get_sqe</code> 穿過 <code>sq_array</code> 那層間接（第 4 章演過）拿到 SQE，<code>io_init_req</code> 把 64 byte 解析成 <code>io_kiocb</code>、呼叫 <code>def-&gt;prep</code>，<code>io_issue_sqe</code> 才真的派去執行。整批共用一份 <code>submit_state</code>，最後 <code>io_commit_sqring</code> 用 <strong>store-release</strong> 一次推回 <code>sq.head</code>——這正是第 5 章那個封條的 kernel 另一面。</p>
+</section>
+
+<section id="submitall" data-title="遇錯即停 vs SUBMIT_ALL">
+<h2>迴圈撞到一個壞 SQE，停還是續？</h2>
+<p>迴圈跑到一半，遇到一個解析失敗的 SQE 怎麼辦？答案藏在那個 <code>if</code> 裡的 <code>&amp;&amp;</code>。預設是「停」，但 ring 開了 <code>IORING_SETUP_SUBMIT_ALL</code> 就變成「跳過、續提交」。同一批、同一個壞 SQE，兩個分頁對照著看差在哪。</p>
+<div class="demo" id="demo-err"></div>
+<p>記住這個取捨：預設的「遇錯即停」適合「這批彼此相依」——前面壞了，後面做了也沒意義。<code>SUBMIT_ALL</code> 適合「這批彼此獨立」——一個壞的不該拖垮其他。兩種都會把失敗的那個以錯誤 CQE 回報，差別只在要不要中斷整批。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>再往深處走</h2>
+<p>這章只演了提交迴圈的骨架與它的錯誤策略。完整的 <code>io_init_req</code> 消毒細節（每個欄位的 <code>READ_ONCE</code>、opcode 的 <code>array_index_nospec</code>、未知 flag 一律 <code>-EINVAL</code>）、link chain 在 <code>io_submit_sqe</code> 裡怎麼組裝、drain 的小狀態機、以及為什麼全程要持 <code>uring_lock</code>，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/23-submission-path.md">第 23 章的文字版</a>。接著 <a href="24-issue-sqe.html">第 24 章</a>推開 <code>io_queue_sqe</code> 那扇門：<code>io_issue_sqe</code> 怎麼呼叫每個 op 的 <code>-&gt;issue()</code>、<code>IO_URING_F_NONBLOCK</code> 的非阻塞嘗試、<code>-EAGAIN</code> 時怎麼退回 poll 或 io-wq。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="22-setup-internals.html">← 上一章<b>Ch 22 setup 內部</b></a>
+<a class="next" href="24-issue-sqe.html">下一章 →<b>Ch 24 io_issue_sqe</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：io_submit_sqes 的提交迴圈 ============ */
+  const SW = 86, SH = 46, XS = [150, 248, 346], SY = 76, KY = 184;
+  const OPS = ['READ', 'WRITE', 'POLL'];
+  function stage(c) {
+    c = c || {};
+    const consumed = c.consumed || 0;
+    const n = [
+      box('slab', 6, SY, 130, SH, 'sqes[ ]', { c: 'lab plain' }),
+      box('slab2', 6, SY + SH + 4, 130, 18, 'SQ 共享記憶體', { c: 'lab plain' }),
+    ];
+    for (let i = 0; i < 3; i++) {
+      let cls = 'tok', t = OPS[i];
+      if (i < consumed) { cls = 'dash'; t = '取走'; }
+      else if (c.active === i) cls = 'hit';
+      n.push(box('s' + i, XS[i], SY, SW, SH, t, { c: cls }));
+      n.push(box('sl' + i, XS[i], SY + SH + 4, SW, 18, '[' + i + ']', { c: 'lab plain' }));
+    }
+    if (c.head != null && c.head < 3)
+      n.push(box('head', XS[c.head], SY - 26, SW, 20, '▾ head', { c: 'lab plain adr' }));
+    if (c.left != null)
+      n.push(box('left', 6, KY, 120, SH, 'left = ' + c.left, { c: 'frame' }));
+    if (c.commit) {
+      n.push(box('commit', 240, KY, 284, SH, 'io_commit_sqring', { c: 'good' }));
+    } else {
+      if (c.req != null) {
+        n.push(box('req', 240, KY, 96, SH, c.req || '(空)', { c: c.reqCls || 'slot' }));
+        n.push(box('reqlab', 240, KY + SH + 4, 96, 18, 'io_kiocb', { c: 'lab plain' }));
+      }
+      if (c.issue)
+        n.push(box('issue', 420, KY, 104, SH, 'io_issue_sqe', { c: c.issue === 'good' ? 'good' : 'slot' }));
+      if (c.getArr && c.active != null)
+        n.push(arr('get', XS[c.active] + SW / 2, SY + SH, 288, KY, { b: c.active === 0 ? -22 : c.active === 2 ? 22 : 0 }));
+      if (c.issueArr)
+        n.push(arr('iss', 336, KY + SH / 2, 420, KY + SH / 2, { b: 0 }));
+    }
+    return n;
+  }
+  anim($('#demo-loop'), {
+    h: 272,
+    code:
+      'left = min(to_submit, entries);  // 以 kernel 讀到的 tail 為準\n' +
+      'do {\n' +
+      '  io_alloc_req(ctx, &req);       // 拿一個空 io_kiocb\n' +
+      '  io_get_sqe(ctx, &sqe);         // sq_array 間接 → 取 SQE\n' +
+      '  io_submit_sqe(ctx, req, sqe);  // io_init_req + io_issue_sqe\n' +
+      '} while (--left);\n' +
+      'io_commit_sqring(ctx);           // store-release 推 sq.head',
+    steps: [
+      { say: 'enter 說 <code>to_submit=3</code>。kernel 先用 acquire 讀共享 tail，算出 SQ 裡真的有 3 個待提交的 SQE。<span class="addr">▾ head</span> 指著下一個要取的那格。',
+        nodes: stage({ head: 0 }) },
+      { line: 1, say: '第一件事：<code>left = min(to_submit, entries)</code>。注意——以 <strong>kernel 自己讀到的 tail</strong> 為準，不信 user 報的數字。這裡 min(3, 3) = 3。',
+        nodes: stage({ head: 0, left: 3 }) },
+      { line: 3, say: '進迴圈。先從 ctx 的 free list 拿一個<strong>空的 io_kiocb</strong>（第 21 章）——現在它還沒有任何內容。',
+        nodes: stage({ head: 0, left: 3, req: '', reqCls: 'slot' }) },
+      { line: 4, say: '<code>io_get_sqe</code> 穿過 <code>sq_array</code> 那層間接，用 cached_sq_head 折槽，取出 <code>sqes[0]</code> 這個 SQE 的指標。',
+        nodes: stage({ head: 0, active: 0, left: 3, req: '', reqCls: 'slot', getArr: true }) },
+      { line: 5, say: '<code>io_submit_sqe</code> 先叫 <code>io_init_req</code>：讀 opcode、flags、user_data，查 <code>io_issue_defs</code> 表找到 READ 的 handler，呼叫 <code>def-&gt;prep</code>——這個 io_kiocb <strong>誕生</strong>了。',
+        nodes: stage({ head: 0, active: 0, left: 3, req: 'READ', reqCls: 'tok', getArr: true }) },
+      { line: 5, say: '接著 <code>io_issue_sqe</code> 把它派去執行（下一章的門）。第一個 SQE 提交成功。',
+        nodes: stage({ head: 0, active: 0, left: 3, req: 'READ', reqCls: 'good', getArr: true, issue: 'good', issueArr: true }) },
+      { line: 6, say: '<code>--left</code>：3 → 2，還沒歸零，回到迴圈首。head 也往前一格。',
+        nodes: stage({ consumed: 1, head: 1, left: 2 }) },
+      { line: 5, move: 900, chain: true, say: '第 2 圈：<code>sqes[1]</code> 的 WRITE 一樣走 get → init → issue 三拍。',
+        nodes: stage({ consumed: 1, head: 1, active: 1, left: 2, req: 'WRITE', reqCls: 'good', getArr: true, issue: 'good', issueArr: true }) },
+      { line: 6, say: '<code>--left</code>：2 → 1。',
+        nodes: stage({ consumed: 2, head: 2, left: 1 }) },
+      { line: 5, move: 900, chain: true, say: '第 3 圈：<code>sqes[2]</code> 的 POLL，同樣三拍。',
+        nodes: stage({ consumed: 2, head: 2, active: 2, left: 1, req: 'POLL', reqCls: 'good', getArr: true, issue: 'good', issueArr: true }) },
+      { line: 6, say: '<code>--left</code> 這次得 0，迴圈結束。三個 SQE 都吃進 kernel 了。',
+        nodes: stage({ consumed: 3, left: 0 }) },
+      { line: 7, move: 1200, say: '最後 <code>io_commit_sqring</code> 用 <strong>store-release</strong> 把 kernel 快取的 head 寫回共享的 <code>sq.head</code>——告訴 user 這幾格空了、可以覆寫。整批提交完成。',
+        nodes: stage({ consumed: 3, left: 0, commit: true }) },
+    ],
+  });
+
+  /* ============ 動畫二：遇錯即停 vs SUBMIT_ALL ============ */
+  const XS2 = [120, 218, 316, 414], W2 = 84, H2 = 46, SY2 = 80;
+  const OPS2 = ['READ', 'op=999', 'SEND', 'POLL'];
+  function stage2(c) {
+    c = c || {};
+    const st = c.st || ['wait', 'wait', 'wait', 'wait'];
+    const n = [
+      box('lab', 6, SY2, 108, H2, 'sqes[ ]', { c: 'lab plain' }),
+      box('left', 410, 24, 104, 30, 'left = ' + (c.left == null ? 4 : c.left), { c: 'frame' }),
+    ];
+    for (let i = 0; i < 4; i++) {
+      let cls = 'tok';
+      if (st[i] === 'good') cls = 'good';
+      else if (st[i] === 'bad') cls = 'bad';
+      else if (st[i] === 'skip') cls = 'dash';
+      else if (c.cur === i) cls = 'hit';
+      n.push(box('s' + i, XS2[i], SY2, W2, H2, OPS2[i], { c: cls }));
+      n.push(box('i' + i, XS2[i], SY2 + H2 + 4, W2, 18, '[' + i + ']', { c: 'lab plain' }));
+      let r = '', rc = '';
+      if (st[i] === 'good') { r = '✓ 提交'; rc = ' good'; }
+      else if (st[i] === 'bad') { r = '-EINVAL'; rc = ' bad'; }
+      else if (st[i] === 'skip') r = '未提交';
+      n.push(box('r' + i, XS2[i], SY2 + H2 + 24, W2, 18, r, { c: 'lab plain' + rc }));
+    }
+    if (c.banner)
+      n.push(box('ban', 120, SY2 + H2 + 50, 378, 30, c.banner, { c: c.banCls || 'slot' }));
+    return n;
+  }
+  const CODE2 =
+    'do {\n' +
+    '  io_alloc_req(ctx, &req);\n' +
+    '  io_get_sqe(ctx, &sqe);\n' +
+    '  if (io_submit_sqe(ctx, req, sqe) &&\n' +
+    '      !(ctx->flags & IORING_SETUP_SUBMIT_ALL))\n' +
+    '    break;              // 遇錯即停\n' +
+    '} while (--left);';
+
+  tabs($('#demo-err'), [
+    ['預設：遇錯即停', () => ({
+      h: 232,
+      code: CODE2,
+      steps: [
+        { say: '這批 4 個 SQE 要推進 kernel。偏偏 <code>sqes[1]</code> 的 opcode 填了 999——越界，<code>io_init_req</code> 一定擋。先看<strong>預設</strong>行為（沒開 SUBMIT_ALL）。',
+          nodes: stage2({ left: 4 }) },
+        { line: 4, say: '第 1 圈 <code>sqes[0]</code> 的 READ：<code>io_submit_sqe</code> 裡 init + 派發都順，回 0（成功）。',
+          nodes: stage2({ cur: 0, left: 4 }) },
+        { line: 4, say: '回 0，<code>&amp;&amp;</code> 右邊根本不看，不 break。這個提交成功。',
+          nodes: stage2({ st: ['good', 'wait', 'wait', 'wait'], left: 3 }) },
+        { line: 4, say: '第 2 圈輪到 <code>sqes[1]</code>。<code>io_init_req</code> 一看 opcode=999 ≥ IORING_OP_LAST，回 <strong>-EINVAL</strong>，<code>io_submit_sqe</code> 回<strong>非 0</strong>。',
+          nodes: stage2({ st: ['good', 'wait', 'wait', 'wait'], cur: 1, left: 3 }) },
+        { line: 5, say: '<code>&amp;&amp;</code> 右邊：<code>!SUBMIT_ALL</code>——預設<strong>沒設</strong>這個 flag，所以為真。整個 <code>if</code> 成立。',
+          nodes: stage2({ st: ['good', 'bad', 'wait', 'wait'], left: 3 }) },
+        { line: 6, move: 1200, say: '執行 <strong>break</strong>——迴圈當場中斷。',
+          nodes: stage2({ st: ['good', 'bad', 'wait', 'wait'], left: 2, banner: '!SUBMIT_ALL → break 中斷整批', banCls: 'bad' }) },
+        { say: '看代價：<code>sqes[2]</code>、<code>sqes[3]</code> <strong>明明沒問題</strong>，卻一個都沒被提交。enter 只吃了前 2 個（1 成功、1 失敗回報），剩下兩個還留在環裡等下次。一個壞 SQE 擋住了整批後面的。',
+          nodes: stage2({ st: ['good', 'bad', 'skip', 'skip'], left: 2, banner: '後面的 SQE 全被擋下', banCls: 'bad' }) },
+      ],
+    })],
+    ['IORING_SETUP_SUBMIT_ALL：跳過續提交', () => ({
+      h: 232,
+      code: CODE2,
+      steps: [
+        { say: '同一批、同一個壞 <code>sqes[1]</code>，但這次 ring 在 setup 時開了 <code>IORING_SETUP_SUBMIT_ALL</code>。看它怎麼改變結局。',
+          nodes: stage2({ left: 4 }) },
+        { line: 4, say: '第 1 圈 <code>sqes[0]</code> 的 READ：一樣成功，回 0。',
+          nodes: stage2({ st: ['good', 'wait', 'wait', 'wait'], cur: 0, left: 4 }) },
+        { line: 4, say: '第 2 圈 <code>sqes[1]</code>：opcode=999 一樣被擋，回 <strong>-EINVAL</strong>，<code>io_submit_sqe</code> 回非 0。',
+          nodes: stage2({ st: ['good', 'wait', 'wait', 'wait'], cur: 1, left: 3 }) },
+        { line: 5, move: 1000, say: '這次 <code>&amp;&amp;</code> 右邊：<code>!SUBMIT_ALL</code> 是<strong>假</strong>（有設 flag），短路——<code>if</code> 不成立，<strong>不 break</strong>。壞的那個以錯誤 CQE 回報，迴圈繼續。',
+          nodes: stage2({ st: ['good', 'bad', 'wait', 'wait'], left: 3, banner: 'SUBMIT_ALL → 不 break，續提交', banCls: 'good' }) },
+        { line: 4, say: '第 3 圈 <code>sqes[2]</code> 的 SEND：正常提交成功。',
+          nodes: stage2({ st: ['good', 'bad', 'good', 'wait'], cur: 2, left: 2 }) },
+        { line: 4, say: '第 4 圈 <code>sqes[3]</code> 的 POLL：也成功。',
+          nodes: stage2({ st: ['good', 'bad', 'good', 'good'], cur: 3, left: 1 }) },
+        { say: '4 個全處理完：3 個成功提交、1 個以 -EINVAL 回報，但批次<strong>沒被一個壞 SQE 拖垮</strong>。這就是 SUBMIT_ALL：適合彼此獨立、不想互相連坐的請求。',
+          nodes: stage2({ st: ['good', 'bad', 'good', 'good'], left: 0, banner: '3 成功 + 1 錯誤回報，整批跑完', banCls: 'good' }) },
+      ],
+    })],
+  ]);
+})();
+</script>
+</body>
+</html>

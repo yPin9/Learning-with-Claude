@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CQE 詳解與 CQ overflow — io_uring 全解 第 8 章</title>
+<meta name="description" content="用動畫攤開 kernel 回你的那張收據：user_data 怎麼配對請求、res 的正負 errno、flags 的旗標，以及 CQ 滿了放不下時的 overflow backlog 與零丟棄保證。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 8 章</p>
+<h1>CQE 詳解與 CQ overflow</h1>
+<p class="lead">SQE 是你寫給 kernel 的工單，CQE 是 kernel 回你的收據。這張收據只有 16 bytes、三個欄位——但每一個都藏著初學者反覆栽的坑。這一章我帶你把這三格讀透，再看一個更硬的問題：收據多到環裡放不下，kernel 會怎麼辦？</p>
+
+<section id="three" data-title="三個欄位">
+<h2>收據只有三格</h2>
+<p>先把結構擺出來，別急著記：</p>
+<pre class="sheet"><span class="ln">struct io_uring_cqe {</span><span class="ln">    __u64 user_data;   // [0]  你在 SQE 設的 tag，原樣帶回</span><span class="ln">    __s32 res;         // [8]  結果：成功是回傳值，失敗是負 errno</span><span class="ln">    __u32 flags;       // [12] IORING_CQE_F_* 位元旗標</span><span class="ln">};</span></pre>
+<p>就這三格。<code>user_data</code> 認出「這是哪個請求」，<code>res</code> 告訴你「成了還是敗了」，<code>flags</code> 補充「還有什麼額外狀態」。下面這段動畫，我們拿真的收據一張一張讀。</p>
+</section>
+
+<section id="read" data-title="讀一張收據">
+<h2>讀一張收據：user_data → res → flags</h2>
+<p>記住一句話，它推翻你對錯誤處理的直覺：<strong>io_uring 的錯誤不在 <code>submit</code> 當場回，是從 CQE 的 <code>res</code> 回來，而且晚一步。</strong>按「下一步」，看完成亂序回來時怎麼靠這三格讀懂它。</p>
+<div class="demo" id="demo-read"></div>
+<p>三格各自的坑：<code>res</code> 是 <strong>有號</strong> 的 <code>__s32</code>，失敗是<strong>負的 errno</strong>（<code>-EBADF</code> 是 −9、<code>-EFAULT</code> 是 −14），所以判斷一律 <code>if (cqe-&gt;res &lt; 0)</code>、取 errno 用 <code>-cqe-&gt;res</code>——用 <code>unsigned</code> 接會把 −9 看成天文數字。<code>res == 0</code> 不一定是錯：對 read 是 EOF、對 <code>close</code>/<code>fsync</code> 是成功、對 <code>accept</code> 是 fd 剛好編號 0。而 <code>flags</code> 別只讀 <code>res</code> 就略過——漏看 <code>F_MORE</code> 會把還活著的 multishot 當結束回收，漏看 <code>F_BUFFER</code> 會不知道資料落在哪個 provided buffer（它的高 16 位就是 buffer id）。</p>
+</section>
+
+<section id="overflow" data-title="CQ 滿了怎麼辦">
+<h2>CQ overflow：收據放不下時</h2>
+<p>SQ 滿了，你在 <code>io_uring_get_sqe</code> 會拿到 <code>NULL</code>，那是提交端的背壓，好處理。但完成端呢？kernel 要寫 CQE 時 CQ 環已經滿了（你收得太慢），該怎麼辦？這一段我們故意塞爆一個小 CQ：<code>SQ=4</code>（CQ 預設 <code>=2×SQ=8</code>），一口氣丟 12 個 NOP、中途不收割——12 個完成、8 個槽，必然有 4 個放不下。</p>
+<div class="demo" id="demo-overflow"></div>
+<p>關鍵分清兩個詞：<strong>溢位（overflow）不等於丟棄（dropped）</strong>。6.18 的 <code>IORING_FEAT_NODROP</code> 保證：CQ 滿時 kernel 在堆上 <code>kzalloc</code> 一個 <code>io_overflow_cqe</code>、掛進 <code>cq_overflow_list</code> backlog、並設 <code>IORING_SQ_CQ_OVERFLOW</code> 旗標通知你；你收割騰空後，<code>__io_cqring_overflow_flush</code> 把它們補回環——一個都不少。NODROP 之前（&lt; 5.5）就殘酷了：環滿直接丟棄 CQE、只把 <code>koverflow</code> 加一，請求做完了結果卻沒了，連丟了哪些都查不到。所以生產程式監控 <code>*ring.cq.koverflow</code>：<code>has_overflow</code> 為真只是警訊（東西還在串列），<code>koverflow</code> 非 0 才是真災難（記憶體壓力大到連溢位節點都配不出來，結果真掉了）。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把每個欄位對到實測數字</h2>
+<p>這兩段動畫是骨架。完整的 <code>res</code> 成功值對照表（read 回位元組數、accept 回 fd、close 回 0⋯⋯）、六個 <code>IORING_CQE_F_*</code> 旗標逐一說明、塞爆小 CQ 的實測輸出（<code>cq_ready=8</code>、<code>has_overflow=yes</code>、<code>dropped=0</code> 怎麼互相驗算）、以及 big CQE（CQE32）為什麼讓「收一個 CQE」不等於「推一格」，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/08-cqe-anatomy.md">第 8 章的文字版</a>。SQE 怎麼填、CQE 怎麼讀，這兩張單據拆透了；接著 <a href="09-submission-models.html">Ch 9 提交模型</a>進一步省 syscall——批次提交、<code>submit_and_wait</code>、以及讓 kernel 開 thread 輪詢 SQ 的 SQPOLL，一路壓到連提交的 syscall 都不用下。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="07-sqe-anatomy.html">← 上一章<b>Ch 7 SQE 詳解</b></a>
+<a class="next" href="09-submission-models.html">下一章 →<b>Ch 9 提交模型</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, box, arr } = Lesson;
+
+  /* ============ 動畫一：讀一張 CQE 收據（三個欄位） ============ */
+  const CHIP = [
+    { x: 56, tag: '0x1', d: '好 fd' },
+    { x: 206, tag: '0x2', d: '壞 fd' },
+    { x: 356, tag: '0x3', d: '壞 buf' },
+  ];
+  const C1Y = 150, C1H = 58;
+  const FUD = { x: 56, w: 188 }, FRES = { x: 248, w: 120 }, FFL = { x: 372, w: 120 };
+  function stage1(c) {
+    c = c || {};
+    const n = [];
+    // 還在飛的三個請求
+    for (let i = 0; i < 3; i++) {
+      n.push(box('chip' + i, CHIP[i].x, 14, 140, 34, 'req ' + CHIP[i].tag, { c: c.chip === i ? 'hit' : 'slot' }));
+      n.push(box('cd' + i, CHIP[i].x, 50, 140, 16, 'read · ' + CHIP[i].d, { c: 'lab plain' }));
+    }
+    n.push(box('ctl', 50, 104, 456, 20, 'CQE —— kernel 回你的收據，16 bytes 三格', { c: 'lab plain' }));
+    // 位址偏移（只在開場放）
+    if (c.off) {
+      n.push(box('o0', FUD.x, 128, FUD.w, 18, '[0]  __u64', { c: 'lab plain adr' }));
+      n.push(box('o8', FRES.x, 128, FRES.w, 18, '[8]  __s32', { c: 'lab plain adr' }));
+      n.push(box('o12', FFL.x, 128, FFL.w, 18, '[12] __u32', { c: 'lab plain adr' }));
+    }
+    // 三格
+    const udC = c.hit === 'ud' ? 'hit' : (c.ud ? 'tok' : 'slot');
+    const resC = c.resCls || (c.hit === 'res' ? 'hit' : (c.res ? 'tok' : 'slot'));
+    const flC = c.flCls || (c.hit === 'fl' ? 'hit' : (c.fl ? 'tok' : 'slot'));
+    n.push(box('ud', FUD.x, C1Y, FUD.w, C1H, c.ud || '', { c: udC }));
+    n.push(box('res', FRES.x, C1Y, FRES.w, C1H, c.res || '', { c: resC }));
+    n.push(box('fl', FFL.x, C1Y, FFL.w, C1H, c.fl || '', { c: flC }));
+    n.push(box('nud', FUD.x, C1Y + C1H + 4, FUD.w, 18, 'user_data', { c: 'lab plain' }));
+    n.push(box('nres', FRES.x, C1Y + C1H + 4, FRES.w, 18, 'res（有號）', { c: 'lab plain' }));
+    n.push(box('nfl', FFL.x, C1Y + C1H + 4, FFL.w, 18, 'flags', { c: 'lab plain' }));
+    if (c.errno) n.push(box('erb', 248, C1Y + C1H + 28, 244, 28, c.errno, { c: 'bad' }));
+    return n;
+  }
+  anim($('#demo-read'), {
+    h: 300,
+    code:
+      'io_uring_for_each_cqe(&ring, head, cqe) {\n' +
+      '    req = lookup(cqe->user_data);  // 認請求\n' +
+      '    if (cqe->res < 0)              // 失敗？\n' +
+      '        err = -cqe->res;           // 取負還原 errno\n' +
+      '    else\n' +
+      '        n = cqe->res;              // 成功回傳值\n' +
+      '    check_flags(cqe->flags);       // 別漏看\n' +
+      '}',
+    steps: [
+      { say: '上面三個請求是你剛送出的，各帶一個 tag。它們還在 kernel 裡做，完成的順序你管不了。下面這張空收據，就是等一下 kernel 回你的 <code>CQE</code>。',
+        nodes: stage1({ off: true }) },
+      { line: 2, say: '第一張回來了。先讀 <code>user_data</code>——<span class="addr">0x2</span>，正是你在 SQE 設的 tag，kernel 原樣帶回。亂序完成裡，就靠它認出：這是 <strong>req 0x2</strong>（用壞 fd 那個）。',
+        nodes: stage1({ chip: 1, ud: '0x2', hit: 'ud' }) },
+      { line: 3, say: '再看 <code>res</code>。req 0x2 用了關掉的 fd——<code>res = -9</code>。<strong>是負的！</strong>注意：<code>submit</code> 當場沒報錯，它乖乖排進去，等完成時才從這格把 −9 回給你。',
+        nodes: stage1({ chip: 1, ud: '0x2', res: '-9', resCls: 'bad' }) },
+      { line: 4, say: '負 errno 慣例：取負就還原成正的 errno。−9 → 9 → <code>EBADF</code>。寫法固定 <code>if (res &lt; 0) err = -res;</code>。千萬別用 <code>unsigned</code> 接 −9，會變成一個天文數字。',
+        nodes: stage1({ chip: 1, ud: '0x2', res: '-9', resCls: 'bad', errno: 'err = -(-9) = 9  →  EBADF' }) },
+      { line: 6, say: '換下一張。<code>user_data = 0x1</code>，對應 <strong>req 0x1</strong>——那個正常的 read。<code>res = 16</code>，就是讀到的位元組數，和同步 <code>read()</code> 一模一樣。成功是正值或 0，失敗才是負的。',
+        nodes: stage1({ chip: 0, ud: '0x1', res: '16', hit: 'res' }) },
+      { line: 7, say: '最後一格 <code>flags</code>，平常是 0，但別跳過它。multishot 還沒結束會設 <code>F_MORE</code>（看到它就別回收請求）；用 provided buffer 會設 <code>F_BUFFER</code>，而且<strong>高 16 位還藏著 buffer id</strong>。只讀 res、不看 flags，是另一個大坑。',
+        nodes: stage1({ chip: 0, ud: '0x1', res: '16', fl: 'F_MORE', hit: 'fl' }) },
+    ],
+  });
+
+  /* ============ 動畫二：CQ overflow —— 滿了 → backlog → 回補 ============ */
+  const RW = 52, RP = 56, RX = i => 44 + i * RP, RY = 82, RH = 48;
+  function stage2(c) {
+    c = c || {};
+    const n = [];
+    n.push(box('rlab', 44, 60, 320, 18, 'CQ ring —— 只有 8 槽', { c: 'lab plain' }));
+    for (let i = 0; i < 8; i++) {
+      const on = i < (c.filled || 0);
+      n.push(box('r' + i, RX(i), RY, RW, RH, on ? 'cqe' : '', { c: on ? 'tok' : 'slot' }));
+    }
+    // backlog 串列
+    n.push(box('oblab', 128, 148, 356, 16, 'cq_overflow_list（kernel 堆上的 backlog）', { c: 'lab plain' }));
+    n.push(box('obf', 128, 168, 356, 42, '', { c: 'frame dash' }));
+    // 放不下的 4 個：門外 → backlog → 回補環
+    const st = c.extra || 'none';
+    if (st !== 'none') {
+      for (let i = 0; i < 4; i++) {
+        let p, cls = 'tok';
+        if (st === 'above' || st === 'dropped') p = { x: 136 + i * 84, y: 8, w: 72, h: 30 };
+        else if (st === 'backlog') p = { x: 136 + i * 84, y: 172, w: 72, h: 32 };
+        else p = { x: RX(i), y: RY, w: RW, h: RH }; // ring
+        if (st === 'dropped') cls = 'bad';
+        n.push(box('x' + i, p.x, p.y, p.w, p.h, st === 'dropped' ? '✗' : 'cqe', { c: cls }));
+      }
+      if (st === 'above') n.push(box('xlab', 136, 40, 320, 16, '↑ 第 9~12 個，環裡沒位子了', { c: 'lab plain' }));
+      if (st === 'dropped') n.push(box('xlab', 136, 40, 320, 16, '↑ 環滿，直接丟棄', { c: 'lab plain bad' }));
+    }
+    if (c.note) n.push(box('note', 44, 218, 440, 22, c.note, { c: 'lab plain' }));
+    // 三個狀態計數
+    n.push(box('cr', 24, 252, 140, 26, 'cq_ready=' + (c.ready ?? 0), { c: 'lab plain' }));
+    n.push(box('flg', 176, 252, 200, 26, 'CQ_OVERFLOW ' + (c.flag ? '● 已設' : '○ 未設'), { c: 'lab plain' + (c.flag ? ' bad' : '') }));
+    n.push(box('drp', 388, 252, 150, 26, 'dropped=' + (c.dropped ?? 0), { c: 'lab plain' + (c.dropped ? ' bad' : '') }));
+    return n;
+  }
+  anim($('#demo-overflow'), {
+    h: 292,
+    code:
+      'io_uring_queue_init_params(4, &ring, &p); // SQ4→CQ8\n' +
+      'for (r = 0; r < 3; r++) {                 // 3 批 × 4\n' +
+      '    for (i = 0; i < 4; i++) prep_nop(sqe);\n' +
+      '    io_uring_submit(&ring);  // 完成，先不收割\n' +
+      '}\n' +
+      '// 第 9~12 個放不下 → 掛 cq_overflow_list\n' +
+      '// 收割騰空 → overflow_flush 補回環\n' +
+      'dropped = *ring.cq.koverflow;  // = 0，沒丟',
+    steps: [
+      { line: 1, say: '先把舞台擺好：<code>SQ=4</code>，CQ 預設是它的兩倍——只有 <strong>8 槽</strong>。等一下你會看到，8 這個數字很快就不夠用。',
+        nodes: stage2({ filled: 0, extra: 'none', ready: 0 }) },
+      { line: 4, say: '三批共提交 <strong>12 個 NOP</strong>，而且故意不收割。NOP 一提交就完成——前 8 個把環填滿，<code>cq_ready=8</code>。剩下 4 個擠在門外，<strong>環裡沒位子了</strong>。',
+        nodes: stage2({ filled: 8, extra: 'above', ready: 8 }) },
+      { line: 6, say: '這就是 overflow。6.18 不丟：kernel 在堆上配一個 <code>io_overflow_cqe</code>、把這 4 個掛進 <code>cq_overflow_list</code> backlog，並設上 <code>CQ_OVERFLOW</code> 旗標通知你。看 <code>dropped</code>——<strong>還是 0</strong>。溢位不等於丟棄。',
+        nodes: stage2({ filled: 8, extra: 'backlog', flag: true, ready: 8 }) },
+      { line: 7, say: '現在你開始收割，把環裡那 8 個收光、head 一路推上去。環騰出了空間——但 backlog 裡那 4 個還等著，旗標也還設著。',
+        nodes: stage2({ filled: 0, extra: 'backlog', flag: true, ready: 0 }) },
+      { line: 7, say: '一騰空，kernel 就把 backlog 的 4 個<strong>補回環裡</strong>（<code>__io_cqring_overflow_flush</code>）。旗標清掉，<code>cq_ready</code> 又變 4。這 4 個完全沒丟，只是晚了一步。',
+        nodes: stage2({ filled: 0, extra: 'ring', flag: false, ready: 4 }) },
+      { line: 8, say: '再收這 4 個，總共 <strong>12 個，一個不少</strong>。這就是 <code>IORING_FEAT_NODROP</code> 的保證：溢位會延遲、會佔 kernel 記憶體，但正常情況不丟。',
+        nodes: stage2({ filled: 0, extra: 'none', ready: 0, note: '收齊：reaped = 12 / 12，dropped = 0' }) },
+      { line: 6, say: '倒帶一下，看 NODROP 之前（&lt; 5.5）有多殘酷：環滿就<strong>直接丟棄</strong>這 4 個 CQE，只把 <code>koverflow</code> 加到 4。請求明明做完了，結果卻沒了——連丟的是哪幾個都查不到。這就是當年改用 backlog 的理由。',
+        nodes: stage2({ filled: 8, extra: 'dropped', dropped: 4, ready: 8 }) },
+    ],
+  });
+})();
+</script>
+</body>
+</html>

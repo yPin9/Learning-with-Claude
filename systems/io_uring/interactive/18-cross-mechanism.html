@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>跨機制整合：poll / eventfd / futex / msg_ring — io_uring 全解 第 18 章</title>
+<meta name="description" content="用動畫演 io_uring 怎麼跟外面的世界對話：一個 ring 用 msg_ring 把完成事件塞進另一個 ring，以及 poll_add 怎麼把「某 fd 可讀」這件就緒事件，變成 CQ 裡一個 completion。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 18 章</p>
+<h1>跨機制整合：poll / eventfd / futex / msg_ring</h1>
+<p class="lead">到這裡，你已經會拿 io_uring 做 I/O 了。但真實系統裡它從來不是一座孤島——它要跟既有的 epoll 迴圈、跟別條 thread、跟別的 ring 講話。這章我挑兩個最能說清楚「io_uring 怎麼跟外面對話」的機制，各演一遍：一個 ring 怎麼把完成事件直接塞進<strong>另一個</strong> ring，還有一件「只是可讀」的就緒事件，怎麼變成 CQ 裡一個 completion。</p>
+
+<section id="msgring" data-title="msg_ring：跨 ring 投遞">
+<h2>一個 ring 送 CQE 給另一個 ring</h2>
+<p>假設你每條 worker thread 各開一個 ring，彼此獨立、沒有共用鎖。現在 A 想通知 B 一件事——傳統做法是開一條 pipe、或建一個 eventfd 讓 B 去 poll。<code>IORING_OP_MSG_RING</code> 省掉這一切：A 直接往 B 的 CQ 投一個 CQE。按「下一步」，看這個 CQE 怎麼在 B 這邊冒出來。</p>
+<div class="demo" id="demo-msg"></div>
+<p>一句話收束：<strong>msg_ring 讓一個 ring 直接在另一個 ring 的 CQ 裡生出一個完成事件</strong>，全程不走 pipe、不走 eventfd、不加鎖。它能不加鎖的祕密，是 kernel 把「真正產 CQE」這一步用 task_work 排回 <strong>B 擁有者的 task</strong> 上執行——投遞永遠在對的那條 thread 上落地。這是「acceptor ring 收連線、用 <code>MSG_SEND_FD</code> 把 fd 分發給一堆 worker ring」這種架構的地基。</p>
+</section>
+
+<section id="poll" data-title="poll：就緒變成完成">
+<h2>把「某 fd 可讀」變成一個 CQE</h2>
+<p>回想 Ch 1 那條主線：epoll 給你的是 <strong>readiness</strong>（「可以讀了」），io_uring 給你的是 <strong>completion</strong>（「讀完了」）。<code>IORING_OP_POLL_ADD</code> 站在這兩者的交界上——它不讀不寫，只幫你盯著一個 fd，等它「可讀」，然後把這件<strong>就緒</strong>的事，變成 CQ 裡一個 completion。左邊一次性 poll、右邊 multishot，兩個分頁對照看差在哪。</p>
+<div class="demo" id="demo-poll"></div>
+<p>記住這個分界：一次性 poll 開火一次就把監看用掉了，要再等得重 submit；multishot 一次 arm 持續監看，每次就緒再產一個 CQE，靠 <code>F_MORE=1</code> 告訴你「我還活著」。把一堆 fd 各 arm 一個 multishot poll，io_uring 就是一個完整的事件迴圈，而且和你的 read/recv 共用同一個 CQ——不用像 epoll + 同步 I/O 那樣在兩套 API 之間切換。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>另外兩個機制與 kernel 細節</h2>
+<p>這章四個接縫，我只演了 msg_ring 和 poll 這兩個。剩下兩個——<code>register_eventfd</code> 反過來把 io_uring 的完成「通知」一個既有的 epoll loop（漸進式導入用，不是效能優化），還有 <code>IORING_OP_FUTEX_WAIT/WAKE</code>（6.7+）讓你非阻塞地在 ring 裡等一個 futex——連同 <code>MSG_SEND_FD</code> 傳 registered fd、<code>IORING_MSG_RING_CQE_SKIP</code> 省掉送方那半邊的 CQE，全在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/18-cross-mechanism.md">第 18 章的文字版</a>。Part 2 到這裡把 io_uring 的操作全集走完了；接著 <a href="19-source-map.html">Ch 19</a> 翻開 Part 3，我們從 user 空間潛進 kernel，攤開 <code>io_uring/</code> 整個目錄，一行行看一個請求在裡面怎麼走。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="17-timeouts-cancel.html">← 上一章<b>Ch 17 Timeouts 與 cancel</b></a>
+<a class="next" href="19-source-map.html">下一章 →<b>Ch 19 原始碼地圖</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：msg_ring——A 送 CQE 給 B ============ */
+  function msg(c) {
+    c = c || {};
+    const n = [
+      box('al', 20, 44, 216, 20, 'ring A（送方）', { c: 'lab plain' }),
+      box('af', 20, 66, 216, 180, '', { c: 'frame' }),
+      box('sql', 36, 92, 184, 18, 'A 的 SQ', { c: 'lab plain' }),
+      box('sqe', 36, 112, 184, 40, c.sqe || '', { c: c.sqeHit ? 'hit' : (c.sqe ? 'tok' : 'slot') }),
+      box('cqla', 36, 170, 184, 18, 'A 的 CQ', { c: 'lab plain' }),
+      box('cqa', 36, 190, 184, 40, c.cqa || '', { c: c.cqaHit ? 'good' : 'slot' }),
+      box('bl', 320, 44, 216, 20, 'ring B（收方）', { c: 'lab plain' }),
+      box('bf', 320, 66, 216, 180, '', { c: 'frame' }),
+      box('cqlb', 336, 118, 184, 18, 'B 的 CQ', { c: 'lab plain' }),
+      box('cqb', 336, 140, 184, 50, c.cqb || '', { c: c.cqbHit ? 'good' : 'slot' }),
+    ];
+    if (c.tw) n.push(box('twl', 238, 92, 80, 18, 'task_work', { c: 'lab plain adr' }));
+    if (c.arrB) n.push(arr('arrB', 220, 132, 336, 162, { b: 22 }));
+    return n;
+  }
+  anim($('#demo-msg'), {
+    h: 256,
+    code:
+      'io_uring_queue_init(8, &A, 0);\n' +
+      'io_uring_queue_init(8, &B, 0);\n' +
+      '\n' +
+      'sqe = io_uring_get_sqe(&A);\n' +
+      'io_uring_prep_msg_ring(sqe, B.ring_fd,\n' +
+      '                       42, 0xBEEF, 0);\n' +
+      'io_uring_submit(&A);         // 在 A 送\n' +
+      '\n' +
+      'io_uring_wait_cqe(&A, &cqe); // A: res=0\n' +
+      'io_uring_wait_cqe(&B, &cqe); // B: res=42',
+    steps: [
+      { say: '兩個 ring——<code>A</code> 和 <code>B</code>，各自一條 thread，彼此沒有共用鎖。A 想通知 B 一件事，但<strong>不</strong>想為此開一條 pipe、也不想建一個 eventfd。怎麼辦？',
+        nodes: msg({}) },
+      { line: 5, say: 'A 在自己的 SQ 填一個 <code>msg_ring</code>。你看這一格——目標填的是 <strong>B 的 ring_fd</strong>，順手帶上 <code>res=42</code> 和 <code>user_data=0xbeef</code> 這兩個要傳過去的值。',
+        nodes: msg({ sqe: 'MSG_RING → B', sqeHit: true }) },
+      { line: 7, say: 'A <code>submit</code>。kernel 認出這是 msg_ring——它要投遞的對象不是硬碟、不是網路，是<strong>另一個 ring</strong>。',
+        nodes: msg({ sqe: 'MSG_RING → B', tw: true }) },
+      { line: 10, move: 1200, say: 'kernel 直接在 <strong>B 的 CQ</strong> 冒出一個 CQE：<code>res=42</code>、<code>user_data=0xbeef</code>，正是 A 指定的那兩個值。這一步靠 <span class="addr">task_work</span> 排到 B 擁有者的 task 上做，所以跨 ring 投遞<strong>不用加鎖</strong>。',
+        nodes: msg({ sqe: 'MSG_RING → B', tw: true, arrB: true, cqb: 'res=42 ud=0xbeef', cqbHit: true }) },
+      { line: 9, say: '別漏了送方這邊。A 自己也收到一個完成——「我送出了」，<code>res=0</code>。記住：一個 <code>MSG_DATA</code>，<strong>產兩個 CQE</strong>，送方一個、目標一個。',
+        nodes: msg({ sqe: 'MSG_RING → B', tw: true, arrB: true, cqb: 'res=42 ud=0xbeef', cqbHit: true, cqa: 'res=0 送出', cqaHit: true }) },
+      { say: '收尾記住這句：<strong>兩個 ring 都要收割</strong>。B 的那個才是真訊息，A 的只是「送出確認」。只收 A、忘了收 B，B 的 CQ 會一直累積沒人清——這是 msg_ring 最常見的踩雷。',
+        nodes: msg({ sqe: 'MSG_RING → B', arrB: true, cqb: 'res=42 ud=0xbeef', cqbHit: true, cqa: 'res=0 送出', cqaHit: true }) },
+    ],
+  });
+
+  /* ============ 動畫二：poll_add——就緒變成一個 CQE（一次性 vs multishot）============ */
+  function pollScene(c) {
+    c = c || {};
+    const n = [
+      box('fdl', 24, 54, 150, 20, 'pfd[0]', { c: 'lab plain' }),
+      box('fd', 24, 78, 150, 54, c.ready ? '可讀' : '未就緒', { c: c.ready ? 'hit' : 'slot' }),
+      box('cqt', 360, 42, 176, 20, 'io_uring 的 CQ', { c: 'lab plain' }),
+      box('cqf', 360, 66, 176, 138, '', { c: 'frame' }),
+    ];
+    if (c.watch === 'arm') n.push(box('w', 184, 95, 160, 22, c.multishot ? 'poll 持續監看' : 'poll 監看 POLLIN', { c: 'lab plain adr' }));
+    if (c.watch === 'gone') n.push(box('w', 184, 95, 160, 22, '監看已用掉', { c: 'lab plain' }));
+    if (c.fire != null) n.push(arr('fire', 174, 105, 374, c.fire === 1 ? 157 : 105, { b: c.fire === 1 ? 40 : 20 }));
+    if (c.cqe0) n.push(box('q0', 376, 84, 144, 42, c.cqe0, { c: 'good' }));
+    if (c.cqe1) n.push(box('q1', 376, 136, 144, 42, c.cqe1, { c: 'good' }));
+    return n;
+  }
+
+  tabs($('#demo-poll'), [
+    ['一次性 poll', () => ({
+      h: 214,
+      code:
+        'io_uring_prep_poll_add(sqe, pfd[0], POLLIN);\n' +
+        'io_uring_submit(&ring);\n' +
+        '/* 不阻塞,回去做別的事 */\n' +
+        'write(pfd[1], "x", 1);     // 另一端寫入\n' +
+        'io_uring_wait_cqe(&ring, &cqe);\n' +
+        '/* cqe->res == POLLIN (0x1) */',
+      steps: [
+        { line: 1, say: '<code>poll_add</code> 不讀也不寫——它只幫你盯著 <code>pfd[0]</code>，等它變「可讀」。這就是 Ch 1 說的 <strong>readiness</strong>：先知道能讀了，還沒真的去讀。',
+          nodes: pollScene({ watch: 'arm' }) },
+        { line: 2, say: 'submit 完，你的 thread <strong>不卡在這</strong>——kernel 幫你拿著這個「監看」，沒有 busy-wait，你可以回去忙別的。',
+          nodes: pollScene({ watch: 'arm' }) },
+        { line: 4, say: '另一端往 <code>pfd[1]</code> 寫了一個 byte 進來——<code>pfd[0]</code> 現在<strong>可讀了</strong>。',
+          nodes: pollScene({ watch: 'arm', ready: true }) },
+        { line: 5, move: 1100, say: '就緒這件事，變成 CQ 裡一個 CQE：<code>res=0x1</code>，就是 <code>POLLIN</code>。你看——一件 readiness，被轉成了一個 completion，從同一個 CQ 回來。',
+          nodes: pollScene({ watch: 'arm', ready: true, fire: 0, cqe0: 'res=0x1 POLLIN' }) },
+        { say: '但這是<strong>一次性</strong> poll：開火一次，監看就用掉了。<code>pfd[0]</code> 之後再可讀也不會再有 CQE——要再等，得重新 submit 一個 poll。',
+          nodes: pollScene({ watch: 'gone', ready: true, cqe0: 'res=0x1 POLLIN' }) },
+      ],
+    })],
+    ['multishot poll', () => ({
+      h: 214,
+      code:
+        'io_uring_prep_poll_multishot(sqe, pfd[0], POLLIN);\n' +
+        'io_uring_submit(&ring);\n' +
+        'write(pfd[1], "x", 1);\n' +
+        'io_uring_wait_cqe(&ring, &cqe);  // res=0x1\n' +
+        '/* cqe->flags & IORING_CQE_F_MORE */\n' +
+        'write(pfd[1], "y", 1);   // 再就緒一次\n' +
+        'io_uring_wait_cqe(&ring, &cqe);  // 又一個',
+      steps: [
+        { line: 1, say: '換成 <code>poll_multishot</code>：一次 arm，<strong>持續監看</strong>，不用每次重 submit。其餘一樣，盯著 <code>pfd[0]</code> 的 POLLIN。',
+          nodes: pollScene({ watch: 'arm', multishot: true }) },
+        { line: 3, say: '另一端寫入，<code>pfd[0]</code> 第一次可讀。',
+          nodes: pollScene({ watch: 'arm', multishot: true, ready: true }) },
+        { line: 4, move: 1000, say: '第一個 CQE：<code>res=0x1</code>，而且 flags 帶 <code>F_MORE=1</code>——這是 multishot 的招牌，意思是「我還活著，監看沒撤」。你看監看標籤還在。',
+          nodes: pollScene({ watch: 'arm', multishot: true, ready: true, fire: 0, cqe0: 'res=0x1 MORE' }) },
+        { line: 6, say: '另一端又寫了一次。因為監看還在、不用重 arm——',
+          nodes: pollScene({ watch: 'arm', multishot: true, ready: true, cqe0: 'res=0x1 MORE' }) },
+        { line: 7, move: 1000, say: '——直接又冒出<strong>第二個</strong> CQE，一樣 <code>F_MORE=1</code>。一次 arm，想就緒幾次就產幾個 CQE，省掉每次重提交的往返。',
+          nodes: pollScene({ watch: 'arm', multishot: true, ready: true, fire: 1, cqe0: 'res=0x1 MORE', cqe1: 'res=0x1 MORE' }) },
+        { say: '只有一條規矩要盯：哪天 <code>F_MORE=0</code>，代表這個 multishot <strong>死了</strong>（fd 關了或出錯），要重新 arm。只看 <code>res</code> 不看 <code>F_MORE</code>，會靜默失去監看——這是 multishot 系列（accept / recv / poll）共通的雷。',
+          nodes: pollScene({ watch: 'arm', multishot: true, ready: true, cqe0: 'res=0x1 MORE', cqe1: 'res=0x1 MORE' }) },
+      ],
+    })],
+  ]);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-style="a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>風格模板比較</title>
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+<style>
+/* 選完風格就可以刪掉這個檔案。切換列本身不屬於任何模板。 */
+.pick{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 24px;background:#20242c;color:#fff;font:15px/1.5 "Noto Sans TC","Microsoft JhengHei",sans-serif}
+.pick button{min-height:40px;padding:4px 14px;border:1px solid #626b7c;border-radius:6px;background:none;color:#fff;font:inherit;cursor:pointer}
+.pick button[aria-pressed=true]{background:#fff;color:#20242c;border-color:#fff}
+.pick p{flex-basis:100%;margin:0;max-width:none;color:#d3d8e2}
+.side .foot{display:none}
+.side{top:100px;height:auto}
+
+/* ========== B 白底文件 ========== */
+:root[data-style=b][data-style]{--paper:#fff;--band:#f2f5f9;--rule:#cfd7e3;--ink:#172033;--soft:#566178;--addr:#0b57d0;--mark:#ffd9b3;--mark-ink:#172033}
+[data-style=b] h1{font-size:36px;font-weight:700}
+[data-style=b] h2{font-size:24px;font-weight:700}
+[data-style=b] .demo{border:0;padding:0}
+[data-style=b] .anim{grid-template:"s s" auto "c t" auto "c k" 1fr / minmax(0,320px) minmax(0,1fr);gap:18px 32px;align-items:start}
+[data-style=b] .anim svg{grid-area:s;background:var(--band);border-radius:12px;padding:20px 12%;margin:0;width:100%}
+[data-style=b] .anim pre{grid-area:c;background:none;border-left:3px solid var(--rule)}
+[data-style=b] .anim .say{grid-area:t;grid-column:auto}
+[data-style=b] .anim .ctl{grid-area:k;grid-column:auto}
+[data-style=b] .anim svg rect{rx:6}
+[data-style=b] .anim svg .slot rect{fill:#fff}
+[data-style=b] .btn.main{background:var(--addr);border-color:var(--addr)}
+
+/* ========== C 深色編輯器 ========== */
+:root[data-style=c][data-style]{color-scheme:dark;--paper:#15171e;--band:#20242f;--rule:#414859;--ink:#e6e9f1;--soft:#a3acbe;--addr:#82baff;--mark:#f2bd4b;--mark-ink:#1b1606;--hit:#4a3a10;--hit-line:var(--mark);--hit-ink:#fff;--hit-addr:#b9d8ff}
+[data-style=c] h1{font-size:34px;font-weight:700}
+[data-style=c] h2{font-size:24px;font-weight:700}
+[data-style=c] .demo{padding:0;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+[data-style=c] .anim{grid-template:"c s" auto "t t" auto "k k" auto / minmax(0,300px) minmax(0,1fr);gap:0;align-items:stretch}
+[data-style=c] .anim pre{grid-area:c;background:#1b1e27;border-right:1px solid var(--rule);padding:18px 0;counter-reset:n}
+[data-style=c] .anim pre .ln::before{counter-increment:n;content:counter(n);display:inline-block;width:1.6em;color:var(--soft)}
+[data-style=c] .anim pre .ln.now::before{color:inherit}
+[data-style=c] .tk-k{color:#d9a5f5;font-weight:400}
+[data-style=c] .anim svg{grid-area:s;padding:12px 16px;margin:0;width:100%}
+[data-style=c] .anim .say{grid-area:t;padding:16px 20px;border-top:1px solid var(--rule);max-width:none}
+[data-style=c] .anim .ctl{grid-area:k;padding:0 20px 18px}
+[data-style=c] .btn.main{background:var(--addr);border-color:var(--addr);color:#0d1522}
+
+/* ========== D 方格筆記 ========== */
+:root[data-style=d][data-style]{--paper:#fdfefe;--band:#eef4fb;--rule:#9fb4cc;--ink:#262b36;--soft:#556175;--addr:#1c4fd6;--mark:#fff07a;--mark-ink:#262b36;--sans:"BiauKaiTC","BiauKai","DFKai-SB","標楷體",serif}
+[data-style=d] body{background-image:linear-gradient(#dde8f3 1px,transparent 1px),linear-gradient(90deg,#dde8f3 1px,transparent 1px);background-size:26px 26px;font-size:19px}
+[data-style=d] h1{font-size:44px}
+[data-style=d] .demo{border:0;padding:0}
+[data-style=d] .anim{grid-template:"c t" auto "s s" auto "k k" auto / minmax(0,320px) minmax(0,1fr);gap:20px 28px;align-items:stretch}
+[data-style=d] .anim pre{grid-area:c;background:#fff;border:2px solid var(--ink);border-radius:4px 14px 6px 12px;padding:10px 0}
+[data-style=d] .anim .say{grid-area:t;grid-column:auto;background:#fff7b8;padding:16px 20px;font-size:21px;line-height:1.7;box-shadow:2px 3px 0 #d9cf80}
+[data-style=d] .anim .say code{background:#fff}
+[data-style=d] .anim svg{grid-area:s;width:min(100%,680px);margin:0 auto}
+[data-style=d] .anim .ctl{grid-area:k;justify-content:center}
+[data-style=d] .anim svg rect{rx:7;stroke-width:2.2;stroke:var(--ink);fill:#fff}
+[data-style=d] .anim svg .plain rect{fill:none;stroke:none}
+[data-style=d] .anim svg .hit rect{fill:var(--mark)}
+[data-style=d] .anim svg .adr:not(.plain) rect{stroke:var(--addr)}
+[data-style=d] .anim svg .lab text{font-size:20px}
+
+/* ========== E 圓潤活潑 ========== */
+:root[data-style=e][data-style]{--paper:#eef1ff;--band:#e3e8ff;--rule:#b9c2f5;--ink:#211d4f;--soft:#4f4b80;--addr:#4338ca;--mark:#ffc48a;--mark-ink:#211d4f}
+[data-style=e] h1,[data-style=e] h2{font-weight:900}
+[data-style=e] .demo{border:0;padding:28px;border-radius:32px;background:#fff;box-shadow:0 10px 0 #d3daff}
+[data-style=e] .anim{grid-template:"t" auto "s" auto "k" auto "c" auto / minmax(0,1fr);gap:18px;justify-items:center}
+[data-style=e] .anim .say{grid-area:t;font-size:22px;font-weight:700;text-align:center;line-height:1.7}
+[data-style=e] .anim svg{grid-area:s;width:min(100%,700px);margin:0}
+[data-style=e] .anim .ctl{grid-area:k;justify-content:center}
+[data-style=e] .anim pre{grid-area:c;width:min(100%,420px);border-radius:18px;background:var(--band);padding:10px 0}
+[data-style=e] .anim svg rect{rx:11;stroke-width:0;fill:var(--band)}
+[data-style=e] .anim svg .plain rect{fill:none}
+[data-style=e] .anim svg .tok rect{fill:#cdd5ff}
+[data-style=e] .anim svg .hit rect{fill:var(--mark)}
+[data-style=e] .anim svg .slot rect{stroke:#fff;stroke-width:4}
+[data-style=e] .btn{border-radius:999px;padding:6px 24px;font-weight:700}
+[data-style=e] .btn.main{background:var(--addr);border-color:var(--addr);box-shadow:0 4px 0 #2b2391}
+
+@media (max-width:920px){
+  .pick{position:static}
+  [data-style=b] .anim{grid-template:"s" auto "t" auto "k" auto "c" auto / minmax(0,1fr)}
+  [data-style=b] .anim svg{padding:12px 6px}
+  [data-style=c] .anim{grid-template:"c" auto "s" auto "t" auto "k" auto / minmax(0,1fr)}
+  [data-style=c] .anim pre{border-right:0;border-bottom:1px solid var(--rule)}
+  [data-style=c] .anim svg{padding:12px 6px}
+  [data-style=d] .anim{grid-template:"c" auto "s" auto "t" auto "k" auto / minmax(0,1fr)}
+  [data-style=e] .demo{padding:20px 14px;border-radius:24px}
+  [data-style=e] .anim .say{font-size:19px}
+}
+</style>
+</head>
+<body>
+<div class="pick" role="group" aria-label="選擇風格"></div>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb">你所不知道的 C 語言，第 3 章</p>
+<h1>指標就是一個存放位址的變數</h1>
+<p class="lead">看兩行程式怎麼改動 12 個 bytes。<span class="addr">藍色代表位址</span>。</p>
+<section id="s1" data-title="取位址與解參考">
+<div class="demo" id="demo"></div>
+<p><code>p</code> 牽涉三個不同的值：它自己的位址 <code>&amp;p</code>、它的內容 <code>p</code>，以及它指向的內容 <code>*p</code>。卡在指標的人，多半是把後兩個混在一起。</p>
+</section>
+<section id="s2" data-title="型別決定步伐">
+<h2>同一個位址，換個型別就走不同步伐</h2>
+<p>所有物件指標在 x86-64 上都是 8 bytes。型別決定的是另外兩件事：<code>+1</code> 走幾個 bytes，以及解參考時讀幾個 bytes。</p>
+</section>
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, box, arr } = Lesson;
+  const STYLES = [
+    ['a', 'A 報表紙', '現在用的。程式碼在左、動畫在右，綠條取自印 hexdump 的紙。'],
+    ['b', 'B 白底文件', '動畫最大，放在最上面；程式碼和說明排在下方。最中性，像官方文件。'],
+    ['c', 'C 深色編輯器', '整個動畫是一個深色視窗，程式碼有行號，像在除錯器裡單步執行。'],
+    ['d', 'D 方格筆記', '方格紙、標楷體、便利貼說明。像看老師的手寫筆記。'],
+    ['e', 'E 圓潤活潑', '一句大字說明配一張圖，像簡報。最接近 ui-ux-pro-max 給線上課程的建議。'],
+  ];
+  const W = 46, X0 = 4, Y = 176, H = 42, TOP = 50, A = '0x7ffd87843a7c';
+  const cx = i => X0 + i * W;
+  const XB = ['0a', '00', '00', '00'], PB = ['7c', '3a', '84', '87', 'fd', '7f', '00', '00'];
+  const lab = (k, x, y, w, t) => box(k, x, y, w, 24, t, { c: 'lab plain' });
+  const slots = hit => [...Array(12)].map((_, i) => box('s' + i, cx(i), Y, W, H, '', { c: hit === (i < 4 ? 'x' : 'p') ? 'hit' : 'slot' }));
+  const base = [lab('nx', cx(0), Y + H + 4, W * 4, 'x'), lab('np', cx(4), Y + H + 4, W * 8, 'p')];
+  const adr = hit => box('ax', cx(0), Y - 34, 172, 28, A, { c: (hit ? 'hit' : 'plain') + ' adr' });
+  const xs = d => XB.map((v, i) => box('x' + i, cx(i), Y, W, H, v, { c: 'plain', d: d ? i * .18 : 0 }));
+  const ps = d => PB.map((v, i) => box('p' + i, cx(4 + i), Y, W, H, v, { c: 'plain adr', d: d ? i * .06 : 0 }));
+  const top = (k, v, i, n, o) => box(k, 280 - n * W / 2 + i * W, TOP, W, H, v, o);
+  const what = t => lab('what', 80, 14, 400, t);
+  const link = arr('link', cx(8), Y + H + 32, cx(2), Y + H + 32, { b: 50 });
+  const scene = {
+    h: 290, code: 'int x = 10;\nint *p = &x;\nint y = *p;',
+    steps: [
+      { line: 1, say: '把 10 寫成 4 個 bytes：<code>00 00 00 0a</code>。', nodes: [...slots(), ...base, adr(), what('10 = 0x0000000a'), ...XB.map((v, i) => top('x' + i, v, 3 - i, 4, { c: 'tok' }))] },
+      { line: 1, move: 1600, say: '最低的位元組 <code>0a</code> 放在最低的位址。', nodes: [...slots('x'), ...base, adr(), ...xs(true)] },
+      { line: 2, say: '<code>&amp;x</code> 是 <code>x</code> 第一個 byte 的位址。', nodes: [...slots(), ...base, adr(true), ...xs(), what('&x 的值'), box('tok', 190, TOP, 180, H, A, { c: 'tok adr', from: [cx(0), Y - 34] })] },
+      { line: 2, say: '位址也只是一個數字，佔 8 個 bytes。', nodes: [...slots(), ...base, adr(), ...xs(), what('拆成 8 個 bytes'), ...PB.map((v, i) => top('p' + i, v, 7 - i, 8, { c: 'tok adr', from: [257, TOP] }))] },
+      { line: 2, move: 1800, say: '放進 <code>p</code>。現在 <code>p</code> 的內容就是 <code>x</code> 的位址。', nodes: [...slots('p'), ...base, adr(), ...xs(), ...ps(true), link] },
+      { line: 3, move: 1400, say: '讀 <code>*p</code>：先取出 <code>p</code> 裡的位址。', nodes: [...slots('p'), ...base, adr(), ...xs(), ...ps(), link, what('p 的內容'), box('go', 190, TOP, 180, H, A, { c: 'tok adr', from: [cx(6), Y] })] },
+      { line: 3, move: 1400, say: '照位址走到 <code>x</code>，讀 4 個 bytes，得到 10。', nodes: [...slots('x'), ...base, ...xs(), ...ps(), link, box('go', cx(0), Y - 38, 180, 32, A, { c: 'hit adr' })] },
+    ],
+  };
+  const bar = $('.pick'), root = $('#demo');
+  document.documentElement.dataset.theme = 'light';
+  function show(id) {
+    const s = STYLES.find(x => x[0] === id) || STYLES[0], at = $('.pos', root) ? parseInt($('.pos', root).textContent) : 4;
+    document.documentElement.dataset.style = s[0];
+    [...bar.querySelectorAll('button')].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === s[0])));
+    bar.querySelector('p').textContent = s[2];
+    root.replaceChildren();
+    anim(root, scene);
+    for (let i = 1; i < at; i++) $('.ctl .main', root).click();   // 換風格時停在同一步，方便比較
+    history.replaceState(null, '', '#' + s[0]);
+  }
+  bar.innerHTML = STYLES.map(s => `<button data-id="${s[0]}">${s[1]}</button>`).join('') + '<p></p>';
+  bar.onclick = e => { if (e.target.dataset.id) show(e.target.dataset.id); };
+  show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>
