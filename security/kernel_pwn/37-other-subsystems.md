@@ -50,7 +50,7 @@
 
 > 如果你對「為什麼 device node 的可達性取決於權限與 group」還不熟，先回看 [Ch 4 — syscall 與 user/kernel boundary](./04-syscall-boundary.md) 的 ioctl 與 file_operations 一節。
 
-## 一、ksmbd：in-kernel SMB server（遠端 + 本地）
+## 一、ksmbd：in-kernel SMB server（遠端）
 
 ### 為什麼值得看
 
@@ -188,15 +188,15 @@ CVE-2019-18683 本身有一個非常教學意義的屬性：**它只在 `vivid` 
 
 ### `perf_event_paranoid` 的各級
 
-就我所知（請查 `Documentation/admin-guide/sysctl/kernel.rst` 驗證）：
+查證 `Documentation/admin-guide/sysctl/kernel.rst` 後更正：這組值是**累積的門檻**（threshold），不是互斥的離散選項——數值越高，限制越多，且每一級都疊加前一級的限制：
 
 | 值 | 意義 |
 |---|---|
-| `-1` | 不限制 |
-| `0` | 允許 user 取 CPU event，不限制 tracepoint（視版本） |
-| `1` | 允許 user space 與 kernel 量測 |
-| `2` | 只允許 user space 量測（mainline 的預設值，與 Red Hat 的說法一致） |
-| `3` | 部分發行版（Debian / Android 的 patch，就我所知）禁止 unprivileged 使用 `perf_event_open` |
+| `-1` | 不限制：允許所有使用者使用全部 `perf_event_open` 功能 |
+| `>= 0` | 禁止存取 raw tracepoint 與 ftrace function tracepoint（沒有 `CAP_PERFMON`/`CAP_SYS_ADMIN` 的話） |
+| `>= 1` | 在禁止 raw tracepoint 之上，再禁止 CPU-wide（system-wide）event——非特權使用者只能監控自己的 process |
+| `>= 2`（mainline 預設值，與 Red Hat 的說法一致） | 在前兩者之上，再禁止 kernel profiling——只剩 user space 自己的量測 |
+| `>= 3` | 部分發行版（Debian / Android 的 patch，就我所知）額外禁止 unprivileged 使用 `perf_event_open` 的所有功能 |
 
 這是 userns 之外另一個典型的「**sysctl 決定可達性**」例子。CVE-2023-5717 的 Red Hat 註記清楚說明了這點：同一個 bug 在 paranoid=2 時不可達。**對 CVE 做 triage，第一件事看 sysctl 預設。**
 

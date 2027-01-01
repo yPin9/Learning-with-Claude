@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 51 防禦與偵測視角（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫把攻擊鏈反過來看：每一步可以怎麼擋下、拖慢或偵測，以及每種偵測在 kernel 失守後還剩多少可信度。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 51 章</p>
+<h1>防禦與偵測：把攻擊鏈反過來看</h1>
+<p class="lead">前面 50 章坐在攻擊者的位子，這一章換到防禦者（藍隊）。攻擊者只要一條路走得通，防禦者得讓每條路都不通、變貴，或至少留下痕跡。綠色代表防禦生效，紅色代表攻擊得手或防禦失效，黃色代表正在看的地方。以 Linux 6.6、x86-64 為基準。</p>
+
+<section id="chain" data-title="攻擊鏈對照">
+<h2>每一步攻擊，都對得上一個防禦動作</h2>
+<p>左邊是攻擊者要走的步驟，右邊是防禦者在同一格能做的事。前面幾格偏向<strong>擋下</strong>和<strong>拖慢</strong>，後面幾格偏向<strong>偵測</strong>。</p>
+<div class="demo" id="d-chain"></div>
+<p>排優先順序時記三件事：<strong>刪除攻擊面優於緩解</strong>（沒載入的 module 不會被打）；mitigation（緩解措施）是提高成本，不是封死；偵測要設計成攻擊者<strong>失敗時</strong>就有訊號。</p>
+</section>
+
+<section id="surface" data-title="事前：縮小攻擊面">
+<h2>第一關：讓低權限使用者碰不到有 bug 的程式碼</h2>
+<p>很多子系統的 bug 要有 <code>CAP_NET_ADMIN</code> 才碰得到，而非特權的 user namespace 讓任何使用者都能在自己的 namespace 裡拿到它。一個開關，決定了許多子系統是否可達。</p>
+<div class="demo" id="d-surface"></div>
+<p>代價要先盤點：關 user namespace 會影響 rootless container 和瀏覽器 sandbox；<code>kernel.io_uring_disabled=2</code> 會讓用到 io_uring 的服務失效或退回舊路徑，而且不影響已經建立的 instance。LSM（SELinux、AppArmor）和 seccomp 限制的是「行程能做什麼」，不會修掉 kernel bug。</p>
+</section>
+
+<section id="harden" data-title="事前：硬化清單">
+<h2>第二關：KSPP 硬化，以及 Lockdown 的邊界</h2>
+<p>KSPP（Kernel Self Protection Project）的建議很長，可以分成三類處理。各層擋哪一招，<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/26-modern-mitigations.md">第 26 章</a>看過了。</p>
+<div class="scroll"><table>
+<thead><tr><th>類型</th><th>代表設定</th><th>要注意</th></tr></thead>
+<tbody>
+<tr><td>成本低，主流常開</td><td><code>RANDOMIZE_BASE</code>、<code>SLAB_FREELIST_*</code>、<code>INIT_ON_ALLOC</code>、<code>HARDENED_USERCOPY</code></td><td>確認開機參數沒有把它關掉</td></tr>
+<tr><td>效益高，要自己決定</td><td><code>CFI_CLANG</code>、<code>RANDOM_KMALLOC_CACHES</code>、<code>INIT_ON_FREE</code>、<code>STATIC_USERMODEHELPER</code></td><td>效能、重新編譯、相容性</td></tr>
+<tr><td>執行期旋鈕</td><td><code>kptr_restrict=2</code>、<code>dmesg_restrict=1</code>、<code>unprivileged_bpf_disabled=1</code></td><td>除錯與 profiling 工具會受限</td></tr>
+</tbody>
+</table></div>
+<p>Lockdown（5.4 起的 LSM）常被誤解。<code>integrity</code> 模式擋 userland（含 root）修改執行中的 kernel；<code>confidentiality</code> 再加擋讀出 kernel 機密。它守的是哪一條界線，看動畫。</p>
+<div class="demo" id="d-lock"></div>
+</section>
+
+<section id="timing" data-title="執行期：偵測時機">
+<h2>第三關：偵測越早，越可信</h2>
+<p>kernel exploit 一旦成功，攻擊者和你的偵測程式權限相同：eBPF 探針、auditd、log 檔都可能被改。所以事件要在被動手腳<strong>之前</strong>就離開這台機器。</p>
+<div class="demo" id="d-time"></div>
+</section>
+
+<section id="probe" data-title="執行期：偵測手段">
+<h2>四種訊號，各有盲區</h2>
+<p>切換分頁看 crash 遙測、行為異常、helper 路徑核對和完整性檢查。畫面裡的次數與門檻是示意值，實際門檻要用你自己的 baseline 決定。以下指令與行為未實測。</p>
+<div class="demo" id="d-probe"></div>
+<p>auditd 可以記錄 <code>unshare</code>、<code>init_module</code>、<code>bpf</code>、<code>io_uring_setup</code> 這類 syscall，但量可能很大。eBPF 工具（Falco、Tetragon、Tracee）能看得更細，不過它也跑在 kernel 裡。</p>
+</section>
+
+<section id="ops" data-title="事後與營運">
+<h2>修補比緩解便宜：CVE 回應流程</h2>
+<p>已公開的 1-day，公開 exploit 多半已針對常見設定調整過，只靠 mitigation 常常擋不住。要做的是快速判斷<strong>可達性</strong>，然後把修補送上線。</p>
+<div class="demo" id="d-ops"></div>
+<p>CVSS 分數不等於你的風險。先問：這段程式有沒有編進你的 kernel？低權限使用者碰不碰得到？需要哪個權限或 namespace？</p>
+</section>
+
+<section id="start" data-title="從哪裡開始">
+<h2>拿一台自己的機器盤點</h2>
+<p>下面是起點，不是處方。先在自己擁有的 VM 上逐項試，量過副作用再上線。</p>
+<pre class="sheet"><span class="ln">zcat /proc/config.gz   # 或 cat /boot/config-$(uname -r)</span><span class="ln">cat /proc/cmdline</span><span class="ln">sysctl kernel.io_uring_disabled user.max_user_namespaces</span><span class="ln">sysctl kernel.kptr_restrict kernel.dmesg_restrict</span><span class="ln"># kernel-hardening-checker：逐項比對 KSPP 建議，結果可以 diff</span></pre>
+<p>不同工作負載的順序不同：多租戶容器主機先收攻擊面、考慮 gVisor 或 Kata；單租戶伺服器看重 patch SLA 和 crash 遙測；桌機多半得保留 user namespace 給瀏覽器。完整的 config 表、PaX/grsecurity 的歷史、逐章對照和動手練習在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/51-defense-detection.md">第 51 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '') => box(k, x, y, w, 24, t, { c: 'lab plain ' + c });
+  const frame = (k, x, y, w, h, t, c = '') => box(k, x, y, w, h, t, { c: 'frame left ' + c, top: 18 });
+
+  /* ===== 1. 攻擊鏈 vs 防禦 ===== */
+  {
+    const R = [
+      ['到得了 bug', '關 userns、io_uring；移除 module'],
+      ['觸發 Bug', '修掉：patch、syzkaller、KASAN'],
+      ['組出 Primitive', '打亂 heap：random caches'],
+      ['洩漏 Leak', 'KASLR、kptr_restrict、INIT_ON_*'],
+      ['劫控制流', 'KCFI、IBT'],
+      ['提權 Privesc', '偵測 cred 與 helper 異常'],
+      ['善後 Cleanup', 'log 外送、重開機次數告警'],
+    ];
+    const view = n => [
+      lab('ha', 10, 4, 180, '攻擊者'), lab('hd', 230, 4, 320, '防禦者'),
+      ...R.flatMap(([a, d], i) => {
+        const y = 34 + i * 46;
+        return [
+          box('a' + i, 10, y, 180, 38, a, { c: i === n ? 'bad' : i < n || n > 6 ? 'tok' : 'dash' }),
+          box('d' + i, 230, y, 320, 38, i <= n ? d : '？', { c: i === n ? 'hit' : i < n ? 'good' : 'dash' }),
+          ...(i === n ? [arr('x', 228, y + 19, 194, y + 19)] : []),
+        ];
+      }),
+    ];
+    anim($('#d-chain'), {
+      h: 362,
+      code: '// 攻擊者：一條路通就贏\nbug → primitive → leak\n  → control/data → root\n// 防禦者：每一格都設卡',
+      steps: [
+        { line: 1, say: '這是全書反覆走過的鏈。右邊先空著，一格一格填。', nodes: view(-1) },
+        { line: 4, say: '<strong>擋下（事前）</strong>：讓低權限使用者根本到不了有 bug 的程式碼。成本通常最低，效益最大。', nodes: view(0) },
+        { line: 4, say: '<strong>根治</strong>：及時套 stable patch；出貨前用 fuzzer 和 KASAN 自己先找。', nodes: view(1) },
+        { line: 2, say: '<strong>拖慢</strong>：讓物件落點更難控制。這是機率型防禦，撞得到還是撞得到。', nodes: view(2) },
+        { line: 2, say: '<strong>拖慢</strong>：藏住位址、清掉殘留內容，讓洩漏更難取得。', nodes: view(3) },
+        { line: 3, say: '<strong>擋下一種走法</strong>：KCFI 檢查間接呼叫的型別。只改資料（data-only，第 29 章）的路線多半不受影響。', nodes: view(4) },
+        { line: 3, say: '<strong>偵測</strong>：比對 cred 是否莫名變成 root、usermode helper 要執行的路徑是否正確。', nodes: view(5) },
+        { line: 3, say: '<strong>偵測與追查</strong>：攻擊者會把改過的值改回去，所以紀錄要即時送到機器外。', nodes: view(6) },
+        { say: '沒有任何一格是完整答案。疊起來，是讓攻擊者必須同時解決好幾個問題，而且每次失敗都可能被看見。', nodes: view(7) },
+      ],
+    });
+  }
+
+  /* ===== 2. 縮小攻擊面 ===== */
+  {
+    /* s: 每個節點的 class；沒給就用預設 */
+    const view = (s = {}, extra = []) => [
+      box('u', 10, 10, 540, 40, '非特權使用者的行程', { c: s.u || 'tok' }),
+      box('ns', 10, 90, 250, 40, 'user namespace', { c: s.ns || 'slot' }),
+      box('cap', 10, 170, 250, 40, 'CAP_NET_ADMIN', { c: s.cap || 'slot' }),
+      box('nf', 10, 250, 250, 40, 'nf_tables 的 bug', { c: s.nf || 'slot' }),
+      box('sc', 300, 130, 250, 40, 'io_uring_setup()', { c: s.sc || 'slot' }),
+      box('io', 300, 250, 250, 40, 'io_uring 的 bug', { c: s.io || 'slot' }),
+      arr('a1', 135, 52, 135, 87, { c: s.a1 || '' }), arr('a2', 135, 132, 135, 167, { c: s.a2 || '' }), arr('a3', 135, 212, 135, 247, { c: s.a3 || '' }),
+      arr('b1', 425, 52, 425, 127, { c: s.b1 || '' }), arr('b2', 425, 172, 425, 247, { c: s.b2 || '' }),
+      ...extra,
+    ];
+    const open = { nf: 'bad', io: 'bad', a1: 'bad', a2: 'bad', a3: 'bad', b1: 'bad', b2: 'bad' };
+    const base = () => ({
+      h: 330,
+      code: 'max_user_namespaces = 很大的數\nio_uring_disabled   = 0',
+      steps: [
+        { say: '一個普通帳號，旁邊是兩條常見的進入路線。', nodes: view() },
+        { line: 1, say: '左路：先開自己的 user namespace，在裡面合法拿到 <code>CAP_NET_ADMIN</code>，nf_tables（第 30、36 章）就可達了。', nodes: view({ ns: 'hit', cap: 'hit', nf: 'bad', a1: 'bad', a2: 'bad', a3: 'bad' }) },
+        { line: 2, say: '右路：io_uring（第 31 章）不需要 userns，一般使用者直接呼叫就能用。', nodes: view(open) },
+      ],
+    });
+    const noNs = () => ({
+      h: 330,
+      code: 'user.max_user_namespaces = 0\n# 發行版可能另有限制機制',
+      steps: [
+        { say: '原本兩條路都通。', nodes: view(open) },
+        { line: 1, say: '禁止建立 user namespace，左路在第一步就斷了。後面的子系統有沒有 bug，這個帳號都碰不到。', nodes: view({ ...open, ns: 'good', cap: 'dash', nf: 'good', a1: '', a2: '', a3: '' }, [lab('x', 10, 300, 250, '不可達', 'adr')]) },
+        { say: '右路完全沒受影響。一個開關只收掉一條放大路徑，不修任何 bug。', nodes: view({ ...open, ns: 'good', cap: 'dash', nf: 'good', a1: '', a2: '', a3: '' }, [lab('x', 300, 300, 250, '仍然可達', 'bad')]) },
+      ],
+    });
+    const noUring = () => ({
+      h: 330,
+      code: 'kernel.io_uring_disabled = 2\n# 0 全開\n# 1 限特權或指定群組\n# 2 一律 -EPERM',
+      steps: [
+        { say: '原本兩條路都通。', nodes: view(open) },
+        { line: 1, say: '設成 2，新的 <code>io_uring_setup</code> 一律回 <code>-EPERM</code>。Google 曾因 kCTF 的數據，在多個產品上限制 io_uring。', nodes: view({ ...open, sc: 'good', io: 'good', b2: '', b1: 'bad' }, [lab('x', 300, 300, 250, '不可達', 'adr')]) },
+        { say: '左路還在，要另外處理：限制 userns，或用不到的 module 不要讓它載入。', nodes: view({ ...open, sc: 'good', io: 'good', b2: '' }, [lab('x', 10, 300, 250, '仍然可達', 'bad')]) },
+      ],
+    });
+    const filt = () => ({
+      h: 330,
+      code: '// 容器或服務的過濾規則\nseccomp: 拒絕 unshare\nseccomp: 拒絕 io_uring_*\nLSM: 限制可存取的資源',
+      steps: [
+        { say: '不能改全機設定時，可以只限制某個服務或容器。', nodes: view(open) },
+        { line: 2, say: 'seccomp 讓這個行程呼叫不到 <code>unshare</code>（<code>clone</code> 的 namespace 旗標也要一併限制）。', nodes: view({ ...open, ns: 'good', cap: 'dash', nf: 'good', a1: '', a2: '', a3: '' }) },
+        { line: 3, say: '再拒絕 io_uring 相關的 syscall，兩條路在這個沙箱裡都收掉了。', nodes: view({ ns: 'good', cap: 'dash', nf: 'good', sc: 'good', io: 'good' }) },
+        { line: 4, say: '但 bug 仍在 kernel 裡。沙箱外的行程照樣可達，沙箱內允許的 syscall 若有 bug 也照樣能打。', nodes: view({ ns: 'good', cap: 'dash', nf: 'good', sc: 'good', io: 'good' }, [lab('x', 10, 300, 540, '只縮小「這個行程」的攻擊面', 'adr')]) },
+      ],
+    });
+    tabs($('#d-surface'), [['預設開放', base], ['關 userns', noNs], ['關 io_uring', noUring], ['seccomp／LSM', filt]]);
+  }
+
+  /* ===== 3. Lockdown 邊界 ===== */
+  {
+    const view = (s = {}, extra = []) => [
+      box('r', 10, 20, 250, 44, 'root（userland）', { c: s.r || 'slot' }),
+      box('u', 300, 20, 250, 44, '非特權使用者', { c: s.u || 'slot' }),
+      box('g', 10, 120, 250, 40, 'Lockdown 檢查', { c: s.g || 'dash' }),
+      box('k', 10, 216, 540, 52, 'kernel（ring 0）', { c: s.k || 'frame' }),
+      ...extra,
+    ];
+    const root = () => ({
+      h: 290,
+      code: 'lockdown=integrity\n\ninsmod unsigned.ko\nwrite /dev/mem\nkexec 未簽章的 kernel',
+      steps: [
+        { say: '已經拿到 root 的人，想進一步改執行中的 kernel。', nodes: view({ r: 'tok' }) },
+        { line: 1, say: 'Lockdown 把檢查放在 kernel 自己提供的這些入口上。', nodes: view({ r: 'tok', g: 'hit' }) },
+        { line: 3, say: '載入未簽章 module、直接寫 <code>/dev/mem</code>、未簽章 <code>kexec</code>，都在入口被拒絕。', nodes: view({ r: 'tok', g: 'good', k: 'good' }, [arr('p', 135, 66, 135, 117, { c: 'bad' }), lab('x', 10, 176, 250, '-EPERM', 'adr')]) },
+      ],
+    });
+    const bug = () => ({
+      h: 290,
+      code: 'lockdown=integrity\n\n// 非特權行程觸發 kernel bug\n// 拿到任意寫',
+      steps: [
+        { say: '換一個起點：非特權使用者，手上有一個 kernel bug。', nodes: view({ u: 'tok', g: 'good' }) },
+        { line: 3, say: 'bug 是在<strong>正常允許的 syscall</strong> 裡觸發的，根本不經過 Lockdown 管的入口。', nodes: view({ u: 'tok', g: 'good' }, [arr('q', 425, 66, 425, 213, { c: 'bad' })]) },
+        { line: 4, say: '任意寫一旦成立，攻擊者的行為等同 kernel 自己，入口檢查就管不到了。', nodes: view({ u: 'bad', g: 'dash', k: 'bad' }, [arr('q', 425, 66, 425, 213, { c: 'bad' }), lab('y', 10, 176, 250, '被繞過', 'bad')]) },
+        { say: '結論：Lockdown 擋「root 到 ring 0」的捷徑，也是 Secure Boot 信任鏈的一環，但不是 kernel exploit 的防線。', nodes: view({ r: 'tok', g: 'good', u: 'bad', k: 'bad' }, [arr('p', 135, 66, 135, 117), arr('q', 425, 66, 425, 213, { c: 'bad' })]) },
+      ],
+    });
+    tabs($('#d-lock'), [['root 想改 kernel', root], ['非特權使用者打 bug', bug]]);
+  }
+
+  /* ===== 4. 偵測時機 ===== */
+  {
+    const P = ['成功之前', '成功當下', '成功之後'];
+    const view = (at, o = {}) => [
+      ...P.map((t, i) => box('p' + i, 10 + i * 185, 10, 170, 40, t, { c: i === at ? 'hit' : 'slot' })),
+      frame('m', 10, 70, 540, 100, '受害主機的 kernel'),
+      box('s', 28, 112, 230, 42, o.sensor || 'eBPF／auditd', { c: o.sc || 'good' }),
+      box('e', 302, 112, 230, 42, o.event || '等待事件', { c: o.ec || 'slot' }),
+      frame('h', 10, 210, 540, 100, o.host || '外部收集主機'),
+      ...(o.logs || []).map(([t, c], i) => box('l' + i, 28 + i * 174, 252, 162, 40, t, { c, from: [302, 112] })),
+    ];
+    const crash = ['oops、重試', 'good'], cred = ['cred 異常', 'good'];
+    const remote = () => ({
+      h: 320,
+      code: '// 事件一發生就送出\nnetconsole / kdump\npstore (ramoops)\n遠端 log 收集',
+      steps: [
+        { line: 1, say: '偵測器在受害主機裡，紀錄的收集端在外面。', nodes: view(-1) },
+        { line: 2, say: '<strong>成功之前</strong>：失敗的嘗試留下 oops 和異常行為。偵測器還沒被動過，可信度高。', nodes: view(0, { event: 'kernel oops', ec: 'hit', logs: [crash] }) },
+        { line: 4, say: '<strong>成功當下</strong>：某個行程的 cred 突然變成 root。來得及送出就留得住。', nodes: view(1, { event: 'cred 變成 root', ec: 'hit', logs: [crash, cred] }) },
+        { say: '<strong>成功之後</strong>：攻擊者在 ring 0 可以卸掉探針、偽造本機紀錄。', nodes: view(2, { sensor: '探針被卸載', sc: 'bad', event: '之後的事件消失', ec: 'dash', logs: [crash, cred] }) },
+        { say: '先前送出的紀錄還在。之後要靠 kernel 之外的觀察：網路流量、hypervisor、遠端證明。探針突然沉默本身也該告警。', nodes: view(2, { sensor: '探針被卸載', sc: 'bad', event: '之後的事件消失', ec: 'dash', logs: [crash, cred, ['心跳中斷', 'hit']] }) },
+      ],
+    });
+    const local = () => ({
+      h: 320,
+      code: '// 紀錄只留在本機\n/var/log/...\n// 沒有外送',
+      steps: [
+        { line: 2, say: '同樣的偵測器，但紀錄只寫在本機磁碟。', nodes: view(-1, { host: '外部收集主機（沒有）' }) },
+        { line: 2, say: '嘗試階段一樣記得到。', nodes: view(0, { host: '外部收集主機（沒有）', event: '本機 log：oops', ec: 'hit' }) },
+        { line: 2, say: '提權也記到了。', nodes: view(1, { host: '外部收集主機（沒有）', event: '本機 log：cred', ec: 'hit' }) },
+        { line: 3, say: '成功之後，攻擊者有權改掉整份紀錄。事後問這台機器，得到的答案不可信。', nodes: view(2, { host: '外部收集主機（沒有）', sensor: '探針被卸載', sc: 'bad', event: '本機 log 遭竄改', ec: 'bad' }) },
+      ],
+    });
+    tabs($('#d-time'), [['即時外送', remote], ['只寫本機', local]]);
+  }
+
+  /* ===== 5. 偵測手段 ===== */
+  {
+    const crash = () => {
+      const view = (n, o = {}) => [
+        lab('t', 10, 6, 540, '同一台機器，幾分鐘內', ''),
+        ...Array.from({ length: 4 }, (_, i) => box('c' + i, 10 + i * 137, 46, 128, 48, i < n ? (o.ok && i === 3 ? '成功？' : 'oops') : '', { c: i < n ? 'bad' : 'dash' })),
+        box('n', 10, 130, 250, 40, `重開機次數：${n > 3 ? 3 : n}`, { c: o.alert ? 'hit' : 'tok' }),
+        box('th', 300, 130, 250, 40, '告警門檻：3', { c: 'slot' }),
+        ...(o.alert ? [box('al', 10, 200, 540, 42, '告警：看 oops 的 RIP 落在哪個子系統', { c: 'good', from: [10, 130] })] : []),
+      ];
+      return {
+        h: 260,
+        code: 'panic_on_oops=1\n// 崩潰就重開機\n// log 先送到外面',
+        steps: [
+          { say: 'kernel exploit 多半靠機率：race、heap 布局、位址猜測。失敗常以 oops 或 panic 收場。', nodes: view(0) },
+          { line: 1, say: '第一次失敗，機器重開。單一次 oops 也可能只是一般 bug。', nodes: view(1) },
+          { line: 2, say: '攻擊者重試，又崩。', nodes: view(2) },
+          { line: 3, say: '短時間第三次就超過門檻。攻擊者還沒成功，偵測器和紀錄都可信。', nodes: view(3, { alert: true }) },
+          { say: 'RIP 或呼叫堆疊反覆指向同一子系統（例如 <code>nf_tables</code>），就知道攻擊者在試哪一章。限制：一次就成功的 exploit 不會留下這個訊號。', nodes: view(3, { alert: true }) },
+        ],
+      };
+    };
+    const spray = () => {
+      const bar = (k, x, h, t, c) => box(k, x, 230 - h, 150, h, t, { c });
+      const view = (a, b, c) => [
+        box('th', 30, 109, 500, 3, '', { c: 'bad' }), lab('tl', 30, 80, 200, '門檻（依 baseline）', 'bad'),
+        bar('a', 70, a, a > 20 ? '12 次' : '', 'good'), bar('b', 340, b, b > 40 ? (b > 140 ? '4000 次' : '900 次') : '', c),
+        lab('an', 40, 240, 210, '一般服務'), lab('bn', 310, 240, 210, '可疑行程'),
+      ];
+      return {
+        h: 280,
+        code: 'tracepoint:syscalls:\n  sys_enter_msgsnd\n// 每 5 秒按行程計數\n@count[pid, comm] = count();',
+        steps: [
+          { line: 1, say: 'heap spray（第 19 章）需要在短時間配置大量物件，例如連續呼叫 <code>msgsnd</code>。', nodes: view(2, 2, 'slot') },
+          { line: 4, say: '先量正常工作負載，畫出自己的 baseline。', nodes: view(34, 4, 'slot') },
+          { line: 3, say: '某個行程的次數快速往上衝。', nodes: view(34, 100, 'hit') },
+          { line: 3, say: '越過門檻就告警。<code>add_key</code>、<code>pipe2</code>、大量可疑的 <code>unshare</code> 也能照樣統計。', nodes: view(34, 180, 'bad') },
+          { say: '限制：合法的高頻服務會誤報；攻擊者也能放慢速度、壓在門檻下。這是線索，不是定罪。', nodes: view(34, 100, 'hit') },
+        ],
+      };
+    };
+    const helper = () => {
+      const T = ['改值', '觸發', '改回'];
+      const view = (i, val, vc, extra = []) => [
+        ...T.map((t, j) => box('t' + j, 10 + j * 185, 10, 170, 36, t, { c: j === i ? 'hit' : 'slot' })),
+        lab('vl', 10, 70, 540, 'kernel 記憶體裡的 modprobe_path'),
+        box('v', 130, 100, 300, 44, val, { c: vc }),
+        ...extra,
+      ];
+      const good = '/sbin/modprobe';
+      const poll = (k, x, t) => box(k, x, 190, 170, 40, t, { c: 'tok' });
+      return {
+        h: 310,
+        code: '// 輪詢\ncat /proc/sys/kernel/modprobe\n// 掛在使用的那一刻\nkprobe:\n  call_usermodehelper_exec',
+        steps: [
+          { line: 2, say: '監控者定時讀這個值，看起來正常。', nodes: view(-1, good, 'good', [poll('s1', 10, '輪詢：正常')]) },
+          { say: '攻擊者用任意寫直接改記憶體（第 16 章）。沒有任何檔案被寫入，檔案監控看不到。', nodes: view(0, '/tmp/x', 'bad', [poll('s1', 10, '輪詢：正常')]) },
+          { line: 5, say: 'kernel 要叫出 helper 的當下，探針讀到實際要執行的路徑，和預期值不符。', nodes: view(1, '/tmp/x', 'bad', [poll('s1', 10, '輪詢：正常'), box('kp', 130, 250, 300, 40, '探針：path=/tmp/x', { c: 'hit', from: [130, 100] })]) },
+          { line: 2, say: '隨後值被改回（第 45 章的 cleanup）。下一次輪詢又是正常的，整段窗口被錯過。', nodes: view(2, good, 'good', [poll('s1', 10, '輪詢：正常'), poll('s2', 380, '輪詢：正常'), box('kp', 130, 250, 300, 40, '探針：path=/tmp/x', { c: 'good' })]) },
+          { say: '更硬的作法是 <code>STATIC_USERMODEHELPER</code>：執行路徑固定在編譯期，改字串就沒用了。IMA appraisal 也可拒絕執行未簽章的檔案，前提是 policy 完整。', nodes: view(-1, good, 'good', [box('kp', 130, 250, 300, 40, '監控「使用」，不只「檔案」', { c: 'good' })]) },
+        ],
+      };
+    };
+    const integ = () => {
+      const view = (s = {}, extra = []) => [
+        box('p', 10, 10, 250, 44, s.pt || '行程 uid=1000', { c: s.p || 'slot' }),
+        box('c', 300, 10, 250, 44, 'commit_creds()', { c: s.c || 'slot' }),
+        box('cred', 10, 110, 250, 44, s.ct || 'cred：uid=1000', { c: s.cr || 'slot' }),
+        box('sh', 300, 110, 250, 44, s.st || '另存的期望值', { c: s.s || 'dash' }),
+        ...extra,
+      ];
+      return {
+        h: 300,
+        code: 'kprobe:commit_creds\n// data-only：不呼叫它\ncred->uid = 0;\n// LKRG 類：比對值',
+        steps: [
+          { line: 1, say: '一般換身分會經過 <code>commit_creds</code>，在這裡掛探針，再和「有沒有執行 setuid 程式」對照。', nodes: view({ c: 'hit' }, [arr('a', 262, 32, 297, 32)]) },
+          { line: 3, say: 'data-only（第 24、29 章）直接改資料。這個函式從頭到尾沒被呼叫，探針一片安靜。', nodes: view({ ct: 'cred：uid=0', cr: 'bad', pt: '行程拿到 root', p: 'bad', c: 'dash' }, [arr('w', 135, 56, 135, 107, { c: 'bad' })]) },
+          { line: 4, say: 'LKRG 這類完整性檢查另外記著期望值，定期或在事件發生時比對。', nodes: view({ ct: 'cred：uid=0', cr: 'bad', pt: '行程拿到 root', p: 'bad', c: 'dash', st: '期望 uid=1000', s: 'hit' }) },
+          { line: 4, say: '不一致就發現了。這是偵測，不是預防；它自己也在 ring 0，同級的攻擊者能繞過。', nodes: view({ ct: 'cred：uid=0', cr: 'bad', pt: '行程拿到 root', p: 'bad', c: 'dash', st: '期望 uid=1000', s: 'good' }, [arr('q', 298, 132, 264, 132), lab('m', 10, 170, 540, '值不一致 → 告警', 'adr')]) },
+          { say: 'IMA 度量的是<strong>檔案</strong>，看不到記憶體裡的 cred 或頁表。改頁表（第 23 章）目前沒有通用防護，要靠擋進入點、crash 訊號和外部觀察。', nodes: view({ ct: 'cred：uid=0', cr: 'bad', pt: '行程拿到 root', p: 'bad', c: 'dash' }, [box('ima', 10, 200, 250, 40, 'IMA：檢查檔案', { c: 'tok' }), box('out', 300, 200, 250, 40, '外部觀察／遠端證明', { c: 'tok' }), lab('m', 10, 256, 250, '看不到這次修改', 'bad')]) },
+        ],
+      };
+    };
+    tabs($('#d-probe'), [['crash 遙測', crash], ['spray 行為', spray], ['helper 路徑', helper], ['完整性', integ]]);
+  }
+
+  /* ===== 6. 事後與營運 ===== */
+  {
+    const S = ['修補公開', '判斷可達性', 'backport', '部署', '遙測驗證'];
+    const flow = n => S.map((t, i) => box('s' + i, 130, 10 + i * 62, 300, 40, t, { c: i === n ? 'hit' : i < n ? 'good' : 'slot' }));
+    const links = () => [0, 1, 2, 3].map(i => arr('f' + i, 280, 51 + i * 62, 280, 70 + i * 62));
+    const side = (t, i, c = 'tok') => box('n', 440, 10 + i * 62, 115, 40, t, { c });
+    const patch = () => ({
+      h: 320,
+      code: '// 讀 commit，不只看分數\nconfig 有編進去嗎？\n低權限碰得到嗎？\n多久內要上線（SLA）？',
+      steps: [
+        { say: '修補一公開，diff 也公開了。攻擊者能從它反推 root cause（第 42 章），時間開始倒數。', nodes: [...flow(0), ...links(), side('倒數', 0, 'bad')] },
+        { line: 2, say: '沒編進這個子系統，風險很低。中等分數但一般使用者可直接觸發，反而要優先。', nodes: [...flow(1), ...links(), side('可達', 1, 'bad')] },
+        { line: 4, say: '<strong>backport</strong>：把修正移到你維護的版本上。能跟著 stable 更新，就少自己手動移植。', nodes: [...flow(2), ...links(), side('要測試', 2)] },
+        { line: 4, say: '重開機排不進去時，可以先用 livepatch 縮短暴露；不是每種修正都適用。暫時措施則是關掉進入點。', nodes: [...flow(3), ...links(), side('livepatch', 3)] },
+        { say: '上線後確認各台真的跑新版本，並留意 oops 是否增加：可能是回歸，也可能有人在試舊招。', nodes: [...flow(4), ...links(), side('盤點版本', 4)] },
+      ],
+    });
+    const loop = () => {
+      const N = [
+        ['k', 130, 10, '公開的 exploit writeup'],
+        ['m', 310, 120, '對照自己的設定'],
+        ['c', 130, 230, '收攻擊面、加硬化'],
+        ['t', 10, 120, '遙測與偵測規則'],
+      ];
+      const view = n => [
+        ...N.map(([k, x, y, t], i) => box(k, x, y, k === 'k' || k === 'c' ? 300 : 240, 44, t, { c: i === n || n > 3 ? (n > 3 ? 'good' : 'hit') : 'slot' })),
+        arr('a1', 432, 32, 470, 117, { b: -18 }), arr('a2', 470, 166, 432, 252, { b: -18 }),
+        arr('a3', 128, 252, 90, 167, { b: -18 }), arr('a4', 90, 118, 128, 32, { b: -18 }),
+      ];
+      return {
+        h: 290,
+        code: '// 把攻擊資料當威脅情報\nkernelCTF writeup\n  → 我的 config 擋得住哪步？\n  → 調整、監控、再檢查',
+        steps: [
+          { line: 2, say: 'kernelCTF 這類獎勵計畫，讓利用手法和繞過 mitigation 的方式公開出來。', nodes: view(0) },
+          { line: 3, say: '逐步對照：他依賴哪個 config、哪個權限？在我的環境裡哪一步會失敗？', nodes: view(1) },
+          { line: 4, say: '能刪的進入點先刪，再考慮加硬化。kCTF 的數據就曾讓 Google 決定限制 io_uring。', nodes: view(2) },
+          { line: 4, say: '擋不住的部分，寫成偵測規則與 crash 分類。', nodes: view(3) },
+          { say: '下一份 writeup 出來再跑一圈。防禦是持續的流程，不是一次設定完。', nodes: view(4) },
+        ],
+      };
+    };
+    tabs($('#d-ops'), [['一個修補怎麼上線', patch], ['回饋迴圈', loop]]);
+  }
+})();
+</script>
+</body>
+</html>

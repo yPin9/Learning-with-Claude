@@ -47,6 +47,8 @@ SLUB 的 partial list 上躺著一堆「用了一半」的 slab，空洞分布�
 
 ```c
 /* 綁 CPU 0，消除 per-cpu slab 的跨核雜訊（必備） */
+#include <sched.h>   /* cpu_set_t、CPU_ZERO、CPU_SET、sched_setaffinity 都宣告在這 */
+
 cpu_set_t set; CPU_ZERO(&set); CPU_SET(0, &set);
 sched_setaffinity(0, sizeof(set), &set);
 ```
@@ -57,7 +59,7 @@ spray 一百個物件，哪一個落到了洞裡？你得讓它們**可區分、
 
 - **編號標記**：每個 spray 物件內容塞一個獨一無二的 index（`msg_msg` 內容前幾 bytes 寫 i）。事後透過 bug 讀出那塊的 index，就知道中的是第幾個。
 - **行為探測**：觸發 bug 後逐一檢查每個 spray 物件（例如 `msgrcv` 每個佇列、read 每個 fd），哪一個行為異常（內容被改、少了、崩了），就是中的那個。
-- **雙重 spray 夾擊**：先 spray A 批佔位，釋放中間一個製造洞，再 alloc victim，victim 必落那個洞——用「主動製造洞」取代「賭 victim 落在哪」。
+- **主動造洞**：先 spray 一批佔位，釋放中間一個製造洞，再 alloc victim，victim 必落那個洞——用「主動製造洞」取代「賭 victim 落在哪」。
 
 第三種（主動製造洞）是最可控的，常見於 UAF：
 

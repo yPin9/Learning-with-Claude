@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 37 其他子系統速覽（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫畫出 Linux kernel 的攻擊面地圖：哪些子系統碰得到、常見什麼類型的 bug、怎麼判斷值不值得投入。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 37 章</p>
+<h1>攻擊面地圖：還有哪些礦區</h1>
+<p class="lead">kernel 太大，不可能每個子系統都深挖。需要的是<strong>分類能力</strong>：看到一個名字，就能問出誰碰得到它（可達性，reachability）、bug 長什麼樣、值不值得投入。本頁只講概念，以 Linux 6.6、x86-64 為基準。</p>
+
+<section id="map" data-title="攻擊面地圖">
+<h2>先看誰碰得到，再看裡面多複雜</h2>
+<p>每一橫帶代表一種入口條件，同一帶內由左到右大致越複雜。顏色表示公開 bug 紀錄的多寡：紅色偏多、實框中等、虛線較少或本課沒有查證。這是定性的粗略判斷，不是 CVE 統計。</p>
+<div class="demo" id="d-map"></div>
+<p>ALSA、藍牙、NFC、HID、virtio、crypto（AF_ALG）在本章全文只點名或沒有展開，位置僅供導航。</p>
+</section>
+
+<section id="subsys" data-title="六個代表子系統">
+<h2>六種礦區，六種出錯方式</h2>
+<p>切換分頁看各子系統的入口與典型 bug 類型。圖是概念示意，不對應某個版本的完整程式碼。</p>
+<div class="demo" id="d-subsys"></div>
+</section>
+
+<section id="reach" data-title="可達性閘門">
+<h2>可達性是環境的屬性，不是 CVE 的屬性</h2>
+<p>同一個 bug，換一台機器可能就碰不到。依序問：syscall 直接可達嗎？要不要 user namespace？要不要某個 module 已載入？要不要某個 device node 的權限？要不要 sysctl 放行？</p>
+<div class="demo" id="d-reach"></div>
+</section>
+
+<section id="value" data-title="值不值得投入">
+<h2>四個維度：價值函數</h2>
+<p>價值大致是<strong>可達性 × bug 密度 × primitive 品質 ÷ 利用成本</strong>。挑目標時先看可達性、程式複雜度與已知弱點（合起來就是攻擊面），再看 bug 能換到什麼、要花多少力氣。長條是定性比較，不要當成分數去相乘。</p>
+<div class="demo" id="d-value"></div>
+<p>CVSS 衡量最壞情況的影響，不衡量利用難度。分數 10.0 的遠端 bug 仍可能因為要先啟用服務、遠端 heap 難控制而很難打。</p>
+</section>
+
+<section id="apply" data-title="套用舊手法">
+<h2>子系統是新的，手法是舊的</h2>
+<p>進到陌生子系統後，先把 bug 翻譯成一種<strong>能力</strong>（primitive），再回到前面章節找接法。依你拿到的能力切換分頁。</p>
+<div class="demo" id="d-apply"></div>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>下一步：拿一則通報練 triage</h2>
+<p>讀到 CVE 時，寫成一句話：「在 X 設定下，Y 身分可達，primitive 為 Z」。二手聚合網站只拿來找線索，以 fix commit 和廠商 advisory 為準。CVE 案例、來源出入與動手練習在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/37-other-subsystems.md">第 37 章全文</a>。下一章轉到 Android 與廠商 kernel。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '') => box(k, x, y, w, 24, t, { c: 'lab plain ' + c });
+  const frame = (k, x, y, w, h, t, c = '') => box(k, x, y, w, h, t, { c: 'frame left ' + c, top: 18 });
+
+  /* ===== 1. 攻擊面地圖 ===== */
+  {
+    /* [帶標題, y, h, [[名稱, 密度class]...]] */
+    const B = [
+      ['遠端或無線近距', 4, 66, [['NFC', 'dash'], ['ksmbd', 'tok'], ['藍牙', 'tok']]],
+      ['本地：直接用 syscall', 76, 104, [['timerfd 等', 'dash'], ['AF_ALG', 'dash'], ['冷門協定', 'tok'], ['perf', 'tok'], ['eBPF', 'bad'], ['io_uring', 'bad']]],
+      ['本地：device node 與群組權限', 186, 66, [['tty', 'tok'], ['ALSA 聲音', 'tok'], ['v4l2', 'tok'], ['GPU／DRM', 'bad']]],
+      ['本地：通常要先有 userns', 258, 66, [['netfilter', 'bad']]],
+      ['物理插入或 VM 邊界', 330, 66, [['HID', 'tok'], ['virtio', 'dash'], ['USB', 'bad']]],
+    ];
+    const view = (n, hot = []) => [
+      ...B.slice(0, n).flatMap(([t, y, h, items], b) => [
+        frame('f' + b, 4, y, 552, h, t, 'dash'),
+        ...items.map(([name, c], i) => box('n' + b + '-' + i, 14 + (i % 4) * 134, y + 30 + Math.floor(i / 4) * 38, 128, 30, name, { c: hot.includes(name) ? 'hit' : c, d: i * .06 })),
+      ]),
+      box('k1', 14, 408, 128, 26, '紀錄偏多', { c: 'bad' }),
+      box('k2', 148, 408, 128, 26, '中等', { c: 'tok' }),
+      box('k3', 282, 408, 128, 26, '少／未查證', { c: 'dash' }),
+    ];
+    anim($('#d-map'), {
+      h: 440,
+      code: '// 問題一：誰打得到？\n網路 > 一般 user\n> 特定群組或 userns\n> 物理接觸\n// 實際要看目標設定',
+      steps: [
+        { line: 2, say: '<strong>遠端</strong>最值得注意：不必先有帳號。但服務要有啟用，網路要連得到。', nodes: view(1) },
+        { line: 2, say: '<strong>syscall 直接可達</strong>：一般 user 就能呼叫。其中 perf、eBPF、io_uring 還受 sysctl 或系統政策限制。', nodes: view(2) },
+        { line: 3, say: '<strong>device node</strong>：要打得開 <code>/dev/dri/renderD*</code>、<code>/dev/video*</code> 之類的檔案，受群組、ACL、SELinux 限制。', nodes: view(3) },
+        { line: 3, say: '<strong>userns</strong> 讓一般 user 在自己的 namespace 裡拿到部分 capability，netfilter 因此打得到（第 30、36 章）。', nodes: view(4) },
+        { line: 4, say: '<strong>物理與虛擬化邊界</strong>：攻擊者可能是一支惡意裝置，或另一側的 VM／裝置端。', nodes: view(5) },
+        { say: '本章六個主角：ksmbd、GPU／DRM、USB、v4l2、perf、timerfd。它們剛好落在不同橫帶。', nodes: view(5, ['ksmbd', 'GPU／DRM', 'USB', 'v4l2', 'perf', 'timerfd 等']) },
+      ],
+    });
+  }
+
+  /* ===== 2. 六個代表子系統 ===== */
+  {
+    const ksmbd = () => {
+      const objs = (tree, tc) => [
+        frame('r0', 4, 78, 552, 140, 'ring 0：ksmbd'),
+        box('o0', 16, 124, 120, 40, 'conn', { c: 'slot' }),
+        box('o1', 152, 124, 120, 40, 'session', { c: 'slot' }),
+        box('o2', 288, 124, 120, 40, tree, { c: tc }),
+        box('o3', 424, 124, 120, 40, 'file', { c: 'slot' }),
+      ];
+      const cli = box('cl', 10, 14, 150, 40, '遠端 client', { c: 'tok' });
+      return {
+        h: 290,
+        code: '// 入口：TCP 445\n// SMB2 parser 在 kernel\n// 物件各有生命週期\n// compound：一包多命令',
+        steps: [
+          { line: 1, say: 'ksmbd 是 in-kernel SMB server。啟用且服務在跑時，遠端封包直接由 ring 0 解析。多數發行版預設不載入。', nodes: [cli, frame('r0', 4, 78, 552, 140, 'ring 0：ksmbd'), box('pk', 200, 120, 160, 40, 'SMB2 封包', { c: 'hit', from: [10, 14] })] },
+          { line: 3, say: '認證後陸續建立 session、tree connect、file。四種物件，各自建立、各自釋放。許多深層 handler 要先有 session。', nodes: [cli, ...objs('tree', 'slot')] },
+          { line: 4, say: '一個封包可以串多個命令。假設命令 A 把 tree 物件拆掉。', nodes: [cli, ...objs('已釋放', 'dash'), box('ca', 230, 14, 150, 40, '命令 A：斷開', { c: 'hit' }), arr('aa', 305, 58, 348, 120)] },
+          { say: '另一個命令或請求仍拿著舊指標，就是 use-after-free。這是類型示意；個別 CVE 的機制描述，各來源並不一致。', nodes: [cli, ...objs('已釋放', 'bad'), box('ca', 230, 14, 150, 40, '命令 A：斷開', { c: 'slot' }), box('cb', 398, 14, 150, 40, '命令 B：使用', { c: 'bad' }), arr('ab', 470, 58, 380, 120, { c: 'bad' })] },
+          { say: '另一類：header 裡的 <code>Offset</code>、<code>Length</code> 全是對方給的，漏驗一個就可能越界（OOB）。遠端缺少好用的 spray 工具，利用門檻不低。', nodes: [cli, ...objs('tree', 'slot'), box('pk', 100, 236, 360, 40, 'Offset／Length 不可信', { c: 'bad' })] },
+        ],
+      };
+    };
+    const gpu = () => {
+      const pt = (cpu, gpuc) => [
+        box('c', 20, 40, 170, 42, 'CPU 頁表', { c: cpu }),
+        box('g', 370, 40, 170, 42, 'GPU 頁表', { c: gpuc }),
+      ];
+      const page = (t, c) => box('p', 170, 200, 220, 46, t, { c });
+      const ac = c => arr('ac', 105, 86, 230, 196, { c });
+      const ag = c => arr('ag', 455, 86, 330, 196, { c });
+      return {
+        h: 290,
+        code: '// 入口：/dev/dri/* 的 ioctl\n// 匯入 user 記憶體\n// 兩套頁表指向同一頁\n// 釋放時兩邊都要拆',
+        steps: [
+          { line: 1, say: 'GPU driver 程式量大，user space 透過 <code>ioctl</code> 傳複雜結構。Android 上多是廠商程式碼。', nodes: [...pt('tok', 'tok'), page('實體 page', 'slot')] },
+          { line: 3, say: '匯入或 mmap 之後，CPU 與 GPU 兩套頁表都指向同一個實體 page。', nodes: [...pt('hit', 'hit'), page('實體 page', 'hit'), ac(''), ag('')] },
+          { line: 4, say: '釋放時只拆了 CPU 那邊，page 就還給系統。GPU 的映射被漏掉了。', nodes: [...pt('slot', 'bad'), page('已歸還的 page', 'dash'), ag('bad')] },
+          { say: '這頁之後可能被拿去做別的用途，例如 page table。GPU 還能讀寫它：<strong>page 層級的 UAF</strong>，比一個 slab 物件的 UAF 威力大。', nodes: [...pt('slot', 'bad'), page('page：新用途', 'bad'), ag('bad')] },
+        ],
+      };
+    };
+    const usb = () => {
+      const dev = (t, c) => box('d', 10, 30, 190, 46, t, { c });
+      const host = frame('h', 4, 132, 552, 110, 'kernel：driver probe()', 'dash');
+      const slots = (hot) => [0, 1].map(i => box('s' + i, 20 + i * 130, 176, 122, 44, '項目 ' + i, { c: hot ? 'hit' : 'slot' }));
+      return {
+        h: 290,
+        code: '// 入口：插上裝置\n// 讀 descriptor\n// 依內容選 driver、probe\n// 欄位彼此要一致',
+        steps: [
+          { line: 2, say: '裝置一插上，kernel 就向它要 descriptor。攻擊者在這裡是「硬體」，不是某個 process。', nodes: [dev('惡意 USB 裝置', 'tok'), box('q', 346, 30, 200, 46, 'descriptor', { c: 'hit', from: [10, 30] }), arr('a', 204, 53, 342, 53)] },
+          { line: 3, say: 'driver 依照某個欄位配置空間，這裡假設只有 2 格。', nodes: [dev('惡意 USB 裝置', 'tok'), box('q', 346, 30, 200, 46, '宣告：2 項', { c: 'tok' }), host, ...slots(true)] },
+          { line: 4, say: '另一個欄位卻指向第 4 項。沒交叉檢查，就讀寫到陣列外面。常見結果是 OOB read、NULL deref、UAF。', nodes: [dev('惡意 USB 裝置', 'tok'), box('q', 346, 30, 200, 46, '引用：第 3 號', { c: 'bad' }), host, ...slots(false), box('x', 410, 176, 130, 44, '越界位置', { c: 'bad' }), arr('a', 446, 80, 474, 172, { c: 'bad' })] },
+          { say: 'syzkaller 用 <code>dummy_hcd</code> 和 raw-gadget 在 VM 裡模擬裝置，讓 descriptor 變成 fuzz 輸入，不需要實體硬體。', nodes: [box('d', 10, 30, 190, 46, 'fuzzer 扮裝置', { c: 'good' }), box('q', 346, 30, 200, 46, 'descriptor', { c: 'tok' }), arr('a', 204, 53, 342, 53), host, ...slots(false), box('x', 410, 176, 130, 44, 'KASAN', { c: 'good' })] },
+        ],
+      };
+    };
+    const v4l2 = () => {
+      const lanes = (a, ac, b, bc) => [
+        lab('la', 10, 8, 260, '執行緒 1'), lab('lb', 290, 8, 260, '執行緒 2'),
+        box('a', 10, 40, 260, 46, a, { c: ac }), box('b', 290, 40, 260, 46, b, { c: bc }),
+      ];
+      const buf = (t, c) => box('u', 160, 196, 240, 46, t, { c });
+      return {
+        h: 280,
+        code: '// 入口：/dev/video*\n// 同一個 fd、多個 ioctl\n// 狀態：配置→串流→停止\n// 鎖要蓋住整段轉換',
+        steps: [
+          { line: 2, say: '兩個執行緒對同一個 fd 下不同的 <code>ioctl</code>。videobuf2（vb2）管理 buffer 的配置、串流與釋放。', nodes: [...lanes('停止串流', 'tok', '另一個 ioctl', 'tok'), buf('buffer 使用中', 'slot')] },
+          { line: 4, say: '執行緒 1 拿著鎖改狀態。', nodes: [...lanes('持鎖：停止中', 'hit', '等待', 'dash'), buf('buffer 使用中', 'slot'), arr('x', 140, 90, 220, 192)] },
+          { line: 4, say: '若中途放掉鎖，狀態只改了一半，執行緒 2 就鑽得進來。', nodes: [...lanes('暫時放鎖', 'dash', '取得舊指標', 'hit'), buf('buffer 使用中', 'slot'), arr('y', 420, 90, 340, 192)] },
+          { say: '執行緒 1 釋放 buffer，執行緒 2 還在用：race 造成的 UAF。vivid 案例（CVE-2019-18683）屬這類，但 vivid 要有載入才碰得到。', nodes: [...lanes('釋放 buffer', 'tok', '繼續使用', 'bad'), buf('已釋放', 'bad'), arr('y', 420, 90, 340, 192, { c: 'bad' })] },
+        ],
+      };
+    };
+    const perf = () => {
+      const row = (p, y, name, n, c) => [lab(p + 'l', 6, y + 8, 130, name), ...Array.from({ length: n }, (_, i) => box(p + i, 142 + i * 102, y, 96, 40, i ? '成員 ' + i : 'leader', { c }))];
+      const buf = hot => [lab('bl', 6, 208, 130, '讀取 buffer'), ...[0, 1, 2].map(i => box('u' + i, 142 + i * 102, 200, 96, 40, '格 ' + i, { c: hot ? 'hit' : 'slot' }))];
+      return {
+        h: 280,
+        code: '// 入口：perf_event_open(2)\n// event 可以組成 group\n// fork 後可繼承\n// 兩份清單要一致',
+        steps: [
+          { line: 2, say: '<code>perf_event_open</code> 是 syscall，event 能組 group、能繼承給子行程，背後是龐大的狀態機。', nodes: row('p', 20, '父 group', 3, 'slot') },
+          { line: 3, say: '子行程繼承出另一份清單。兩邊的成員可能對不起來。', nodes: [...row('p', 20, '父 group', 3, 'slot'), ...row('c', 90, '子 group', 4, 'tok')] },
+          { line: 4, say: 'buffer 大小照成員較少的那份算好。', nodes: [...row('p', 20, '父 group', 3, 'hit'), ...row('c', 90, '子 group', 4, 'tok'), ...buf(true)] },
+          { say: '寫入時卻走較長的那份，多出的一筆落在 buffer 外：heap OOB write（CVE-2023-5717 的類型）。', nodes: [...row('p', 20, '父 group', 3, 'slot'), ...row('c', 90, '子 group', 4, 'tok'), ...buf(false), box('ov', 448, 200, 96, 40, '越界', { c: 'bad' }), arr('a', 496, 134, 496, 196, { c: 'bad' })] },
+        ],
+      };
+    };
+    const tfd = () => {
+      const obj = (t, c) => box('o', 170, 116, 220, 46, t, { c });
+      const u = (t, c) => box('u', 10, 20, 250, 42, t, { c });
+      const kr = (t, c) => box('k', 300, 20, 250, 42, t, { c });
+      const list = c => box('l', 300, 208, 220, 42, '全域追蹤清單', { c });
+      return {
+        h: 280,
+        code: '// 入口：timerfd_* syscall\n// 同類：eventfd、epoll…\n// 一個 fd 一個物件\n// callback 掛在別處',
+        steps: [
+          { line: 3, say: '很多 kernel 物件以 fd 形式出現。<code>close</code>、<code>dup</code>、<code>fork</code> 和其他執行緒可以同時碰它。', nodes: [u('user：settime／close', 'tok'), obj('timerfd 物件', 'hit'), arr('au', 130, 66, 230, 112)] },
+          { line: 4, say: '物件還可能掛在別的子系統裡，例如系統時間改變時要通知的清單。', nodes: [u('user：settime／close', 'tok'), kr('kernel：時間被調整', 'tok'), obj('timerfd 物件', 'slot'), list('hit'), arr('al', 360, 204, 320, 166), arr('ak', 450, 66, 450, 204)] },
+          { say: '兩條路徑彼此不知情又缺少一致的鎖，就可能 list corruption 或 UAF。', nodes: [u('user：close 釋放', 'hit'), kr('kernel：走訪清單', 'hit'), obj('已釋放', 'bad'), list('bad'), arr('al', 360, 204, 320, 166, { c: 'bad' }), arr('ak', 450, 66, 450, 204, { c: 'bad' })] },
+          { say: 'CVE-2017-10661 查得到的是「race 導致清單損壞或 UAF」；時間調整這段路徑是本課推測，請讀 fix commit 確認。', nodes: [u('release 路徑', 'tok'), kr('callback 路徑', 'tok'), obj('同一把鎖？', 'hit'), arr('au', 130, 66, 230, 112), arr('ak', 420, 66, 330, 112)] },
+        ],
+      };
+    };
+    tabs($('#d-subsys'), [['ksmbd', ksmbd], ['GPU／DRM', gpu], ['USB', usb], ['v4l2', v4l2], ['perf', perf], ['timerfd／fd', tfd]]);
+  }
+
+  /* ===== 3. 可達性閘門 ===== */
+  {
+    const Y = i => 14 + i * 58;
+    /* G: 閘門文字；st: 各閘門的 class；at: 攻擊者停在第幾列 */
+    const view = (G, st, at, end, ec) => [
+      ...G.map((t, i) => box('g' + i, 80, Y(i), 470, 42, t, { c: st[i] || 'slot' })),
+      box('me', 10, Y(at), 60, 42, '你', { c: ec === 'bad' ? 'bad' : 'hit' }),
+      ...(end ? [box('end', 80, 252, 470, 42, end, { c: ec })] : []),
+    ];
+    const perf = () => {
+      const G = ['bug 在受影響版本中', 'CONFIG_PERF_EVENTS 有開', 'perf_event_paranoid 放行', '身分：一般 user'];
+      const G1 = [G[0], G[1], 'paranoid 被調成 1 以下', G[3]];
+      return {
+        h: 310,
+        code: '// CVE-2023-5717\nsysctl\n  kernel.perf_event_paranoid',
+        steps: [
+          { say: '先假設版本受影響、功能有編進去，一路往下檢查。', nodes: view(G, ['good', 'good'], 2) },
+          { line: 3, say: 'Red Hat 註明預設值 2 時無法觸發。Ubuntu 預設也擋下 unprivileged 使用。這是引述廠商說法，本課沒有實測。', nodes: view(G, ['good', 'good', 'bad'], 2, '預設設定：一般 user 碰不到', 'bad') },
+          { line: 3, say: '有些開發機或 CI 為了跑效能工具把它調鬆。同一個 bug 立刻變可達。', nodes: view(G1, ['good', 'good', 'hit'], 3, '', '') },
+          { say: '結論寫法：「paranoid ≤ 1 時一般 user 可達，heap OOB write，能否穩定利用未評估」。', nodes: view(G1, ['good', 'good', 'good', 'good'], 3, '可達，下一步才評估 primitive', 'good') },
+        ],
+      };
+    };
+    const smb = () => {
+      const G = ['版本受影響且 CONFIG_SMB_SERVER', 'ksmbd module 已載入', 'ksmbd.mountd 服務在跑', 'TCP 445 對攻擊者可達'];
+      return {
+        h: 310,
+        code: '// CVE-2022-47939\n// 四個前提缺一不可\nlsmod／ss -ltnp',
+        steps: [
+          { line: 2, say: '遠端 UAF，CVSS 10.0。受影響版本約為 5.15 到 5.19.2 之前（5.15.61 起已修）。', nodes: view(G, ['hit'], 0) },
+          { say: '許多發行版預設不載入這個 module。停在這裡，分數再高也打不到。', nodes: view(G, ['good', 'bad'], 1, '沒載入：不受影響', 'bad') },
+          { line: 3, say: '目標是檔案伺服器，四個條件全部成立。', nodes: view(G, ['good', 'good', 'good', 'good'], 3, '網路可達者可觸發 UAF', 'good') },
+        ],
+      };
+    };
+    const vivid = () => {
+      const G = ['版本受影響', 'vivid module 已載入', '能開啟 vivid 的 /dev/video*', '贏得 race'];
+      return {
+        h: 310,
+        code: '// CVE-2019-18683\n// vivid：測試用虛擬 driver\nls -l /dev/video*',
+        steps: [
+          { line: 2, say: 'bug 在 v4l2 的虛擬測試 driver <code>vivid</code>，Linux 5.4 修補。', nodes: view(G, ['good'], 1) },
+          { say: '一般發行版不預設載入。但有沒有自動載入的途徑，要實際查，不能只看有沒有打折。', nodes: view(G, ['good', 'hit'], 1) },
+          { line: 3, say: '載入後還要過檔案權限，通常是 <code>video</code> 群組或登入 session 的 ACL。', nodes: view(G, ['good', 'good', 'hit'], 2) },
+          { say: '最後一關不屬於可達性，而是利用成本：要穩定贏得 race。', nodes: view(G, ['good', 'good', 'good', 'hit'], 3) },
+        ],
+      };
+    };
+    tabs($('#d-reach'), [['perf：看 sysctl', perf], ['ksmbd：看服務', smb], ['vivid：看 module', vivid]]);
+  }
+
+  /* ===== 4. 四維比較 ===== */
+  {
+    const DIM = ['可達性', 'bug 密度', 'primitive', '利用成本'];
+    /* 每列 [長度 1–3, 文字] */
+    const view = (name, v) => [
+      box('name', 150, 8, 260, 38, name, { c: 'hit' }),
+      ...DIM.flatMap((d, i) => {
+        const y = 62 + i * 52, [n, t] = v[i] || [0, ''];
+        return [
+          lab('d' + i, 6, y + 8, 110, d),
+          box('t' + i, 124, y, 426, 40, '', { c: 'dash' }),
+          box('b' + i, 124, y, n ? 142 * n : 8, 40, t, { c: i === 3 ? 'bad' : 'good', d: i * .1 }),
+        ];
+      }),
+    ];
+    anim($('#d-value'), {
+      h: 280,
+      code: '價值 = 可達性\n     × bug 密度\n     × primitive 品質\n     ÷ 利用成本',
+      steps: [
+        { say: '前三條越長越好，紅色的「利用成本」越長越糟。', nodes: view('比較框架', []) },
+        { line: 1, say: '<strong>ksmbd</strong>：可達性最高，但有啟用前提。多數 handler 要先認證，遠端 heap 又難控制。', nodes: view('ksmbd', [[3, '遠端（需啟用）'], [2, '中'], [2, 'UAF／OOB'], [3, '高']]) },
+        { line: 3, say: '<strong>GPU／DRM</strong>：Android app 就可能碰到，廠商程式碼多，page 層級 primitive 很強。Mali 有 in-the-wild 紀錄。', nodes: view('GPU／DRM', [[2, 'device node'], [3, '高'], [3, 'page UAF'], [2, '中']]) },
+        { line: 4, say: '<strong>USB</strong>：bug 多，但要物理接觸、要控制裝置端。適合物理威脅模型與學 fuzzing。', nodes: view('USB', [[1, '物理'], [3, '高'], [1, 'OOB 讀'], [3, '高']]) },
+        { line: 2, say: '<strong>v4l2 與 timerfd</strong> 這類多是 race 型 UAF：門路近，但要贏時間差。', nodes: view('v4l2／timerfd', [[2, '本地'], [1, '低到中'], [2, 'race UAF'], [3, '高']]) },
+        { line: 1, say: '<strong>perf</strong>：syscall 入口，但受 sysctl 控制。歷史上出過整數寬度與 OOB write，是很好的教材。', nodes: view('perf', [[2, '看 sysctl'], [2, '中'], [2, 'OOB 寫'], [2, '中']]) },
+        { say: '沒有通用冠軍。研究 Android、評估伺服器部署、練方法論，答案各不相同。', nodes: view('看你的目標', [[2, '誰是攻擊者？'], [2, '程式多新？'], [2, '能換到什麼？'], [2, '要付多少？']]) },
+      ],
+    });
+  }
+
+  /* ===== 5. 套用舊手法 ===== */
+  {
+    /* items: [文字, 章節, 旁白] */
+    const flow = (code, intro, items, tail, tc = 'good') => () => {
+      const view = n => [
+        ...items.slice(0, n).flatMap(([t, ch], i) => [
+          box('s' + i, 10, 16 + i * 66, 400, 40, t, { c: i === n - 1 ? 'hit' : 'tok', ...(i === n - 1 ? { from: [10, 0] } : {}) }),
+          lab('c' + i, 420, 24 + i * 66, 136, ch, 'adr'),
+          ...(i ? [arr('a' + i, 210, 16 + i * 66 - 24, 210, 14 + i * 66)] : []),
+        ]),
+      ];
+      return {
+        h: 330,
+        code,
+        steps: [
+          ...items.map(([, , say], i) => ({ say: (i ? '' : intro) + say, nodes: view(i + 1) })),
+          { say: tail, nodes: [...view(items.length), box('end', 10, 282, 540, 40, tc === 'good' ? '接回已知路線' : '能力不足，還缺一塊', { c: tc })] },
+        ],
+      };
+    };
+    tabs($('#d-apply'), [
+      ['kmalloc UAF', flow('// 物件在通用 cache\n// kmalloc-N', '', [
+        ['確認物件大小與 cache', 'Ch 8、9', '先查物件多大、配置旗標、落在哪個 <code>kmalloc</code> cache。'],
+        ['找同 cache 的 spray 物件', 'Ch 19、20', '挑大小與旗標相符、內容可控的物件，再安排 heap 布局。'],
+        ['取得位址資訊', 'Ch 14', '需要的話先做 infoleak。'],
+        ['控制流，或只改資料', 'Ch 21、29', '依目標的防護選出口：有 KCFI 時，data-only 更值得考慮。'],
+      ], '子系統只決定「怎麼觸發」。觸發之後的路，和前面章節相同。還要檢查 random kmalloc caches（第 27 章）。')],
+      ['專用 cache UAF', flow('// 物件在專用 cache\n// kmem_cache_alloc', '', [
+        ['同 cache 沒有好用的物件', 'Ch 8', '專用 cache 裡只有自己人，一般 spray 進不來。'],
+        ['讓整個 slab 回到 buddy', 'Ch 22', 'cross-cache：清空整個 slab，讓 page 被別的用途拿走。'],
+        ['page 換成更有價值的用途', 'Ch 23–25', '例如 page table 或其他敏感資料頁。'],
+        ['改資料完成目標', 'Ch 24、29', '不依賴改函式指標。'],
+      ], '代價是布局更複雜、穩定性要另外處理（第 45 章）。')],
+      ['page 層級 UAF', flow('// GPU 一類的映射 bug\n// 手上握著整頁', '', [
+        ['確認能讀、能寫、持續多久', 'Ch 10', '先把能力描述清楚：讀寫權限、大小、能否重複使用。'],
+        ['讓釋放的頁被重新利用', 'Ch 7、22', '理解 buddy 配置器怎麼把同一頁再發出去。'],
+        ['讓它成為 page table 一類', 'Ch 23、25', 'Dirty Pagetable、USMA 這類技術特別適合。'],
+        ['資料層面的提權', 'Ch 29', '全程可以不碰控制流。'],
+      ], '廠商 driver 的細節在下一章，手法骨架不變。')],
+      ['只有 OOB read', flow('// 常見於 parser、descriptor\n// 只讀不寫', '', [
+        ['讀得到多遠、內容是什麼', 'Ch 10', '先量清楚範圍與可控程度。'],
+        ['在旁邊擺有指標的物件', 'Ch 19、20', '用布局讓越界讀到有意義的資料。'],
+        ['解開 KASLR 或 heap 位址', 'Ch 14', '得到位址資訊。'],
+      ], '單靠讀取通常無法提權，需要再配一個能寫的 bug。', 'bad')],
+    ]);
+  }
+})();
+</script>
+</body>
+</html>

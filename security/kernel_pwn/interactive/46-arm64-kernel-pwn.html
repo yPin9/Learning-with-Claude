@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 46 ARM64 Kernel Pwn（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫對照 x86-64 與 ARM64：TTBR0/TTBR1 vs CR3、syscall ABI 差異，以及 ARM64 獨有的 PAC／BTI 怎麼讓蓋 return address、劫函式指標這條路變窄。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 46 章</p>
+<h1>ARM64 Kernel Pwn：同一張地圖，換了地基</h1>
+<p class="lead">x86-64 的 mitigation（SMEP/SMAP/KPTI）管的是「kernel 能不能碰 user 記憶體、能不能猜到位址」。ARM64 多出來的 <strong>PAC</strong>、<strong>BTI</strong>、<strong>MTE</strong> 管的是另一層：你已經拿到任意寫或 UAF 了，<strong>能不能真的變成控制流劫持</strong>。<span class="addr">藍色代表位址</span>，黃色代表現在處理的地方，紅色代表被硬體擋下，綠色代表成功通過驗證。</p>
+
+<section id="why" data-title="為什麼要單獨學 ARM64">
+<h2>手機戰場，硬體關卡不一樣</h2>
+<p>Android 跑的是 Linux kernel，架構幾乎全是 ARM64。同一個 bug class（UAF、heap overflow、race）在 ARM64 上還是那個 bug class，變的是「把它變成控制流劫持」這一步——ARM64 在這條路上多擺了三道 x86-64 沒有的硬體關卡。</p>
+<div class="scroll"><table>
+<thead><tr><th></th><th>x86-64</th><th>ARM64</th></tr></thead>
+<tbody>
+<tr><td>劫持 return address</td><td>直接蓋，<code>ret</code> 照跳</td><td>蓋得進去，但 PAC 簽章驗不過 → fault</td></tr>
+<tr><td>劫持函式指標</td><td>跳到任意位址</td><td>BTI 要求落點是合法 landing pad</td></tr>
+<tr><td>UAF / OOB 存取</td><td>軟體 KASAN 才抓得到</td><td>開 MTE 的裝置，硬體當場抓</td></tr>
+</tbody>
+</table></div>
+<p>結論不是「ARM64 比較難打」，而是**攻擊者能蓋的位元組一樣多**，變窄的是「蓋進去之後，CPU 願不願意信任它」這一步——這正是本章要拆開看的三道關卡，也是 data-only attack（<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/29-data-only-attack.md">Ch 29</a>）在 ARM64 上分量更重的原因。</p>
+</section>
+
+<section id="el" data-title="EL vs Ring：權限模型對照">
+<h2>EL0 ↔ EL1 的邊界，就是你唯一要打穿的邊界</h2>
+<p>x86-64 用 ring 0–3，ARM64 用 Exception Level（EL）。Linux kernel 跑在 EL1，一般情況下用不到 EL2（hypervisor）、EL3（secure firmware）。</p>
+<div class="scroll"><table>
+<thead><tr><th></th><th>x86-64</th><th>ARM64</th></tr></thead>
+<tbody>
+<tr><td>user mode</td><td>ring 3</td><td>EL0</td></tr>
+<tr><td>kernel mode</td><td>ring 0</td><td>EL1</td></tr>
+<tr><td>進入更高特權</td><td><code>syscall</code> / <code>int 0x80</code></td><td><code>svc</code></td></tr>
+<tr><td>回到低特權</td><td><code>sysret</code> / <code>iret</code></td><td><code>eret</code></td></tr>
+</tbody>
+</table></div>
+<p>容易踩的坑：<code>iret</code> 和 <code>eret</code> 概念相似，但保存的狀態欄位（<code>SPSR_EL1</code>/<code>ELR_EL1</code> vs <code>cs/rip/rflags/rsp/ss</code>）不是一一對應，<strong>fake exception frame 不能照搬</strong>。</p>
+</section>
+
+<section id="ttbr" data-title="位址空間：TTBR0/TTBR1 vs CR3">
+<h2>一棵頁表拆成兩個獨立的 walk 起點</h2>
+<p>x86-64 用一顆 <code>CR3</code>，kernel 和 user 共用一張位址空間，靠 canonical address 的上下半配合頁表權限位切開。ARM64 直接給了兩顆頁表基底暫存器。</p>
+<div class="demo" id="d-ttbr"></div>
+<p>這個設計讓 context switch 時 ARM64 通常只需要切換 <code>TTBR0_EL1</code>（user 那一半），<code>TTBR1_EL1</code> 維持不變——但<strong>不代表 ARM64 天生沒有 Meltdown 類問題</strong>，它一樣有自己的 KPTI 實作，只是開關參數叫 <code>kpti=</code> 而非 <code>pti=off</code>。</p>
+</section>
+
+<section id="syscall" data-title="syscall ABI：x8 當 number，x0–x5 傳參">
+<h2>AAPCS 的 x0–x7 ≠ syscall 的 x0–x5</h2>
+<p>ARM64 的 syscall number 放在 <code>x8</code>，<code>svc #0</code> 觸發陷入。容易搞混的地方是：一般函式呼叫（AAPCS）可以用到 <code>x0–x7</code> 傳 8 個參數，但 <strong>syscall 介面本身只用 x0–x5，最多 6 個參數</strong>，這點 x86-64 和 ARM64 是共通限制，只是暫存器名字不同。</p>
+<div class="demo" id="d-syscall"></div>
+</section>
+
+<section id="pan" data-title="PAN/UAO/PXN：ARM64 版的 SMEP/SMAP">
+<h2>名字不同，原理一樣，ret2usr 一樣死在這裡</h2>
+<p><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/13-smep-smap.md">Ch 13</a> 的 SMEP/SMAP 在 ARM64 上有直接對應：</p>
+<div class="scroll"><table>
+<thead><tr><th>ARM64 機制</th><th>對應 x86-64</th><th>擋什麼</th></tr></thead>
+<tbody>
+<tr><td>PAN（Privileged Access Never）</td><td>SMAP</td><td>EL1 直接讀寫 EL0 可存取的記憶體</td></tr>
+<tr><td>UAO（User Access Override）</td><td>（無對應，純效能優化）</td><td>讓 <code>copy_*_user</code> 不用每次反覆開關 PAN</td></tr>
+<tr><td>PXN（頁表 PTE 位元）</td><td>SMEP（推論對應，非官方明文）</td><td>EL1 執行 EL0 頁上的程式碼</td></tr>
+</tbody>
+</table></div>
+<p>結論：<strong>ret2usr 在 ARM64 上一樣死了</strong>，死法和 x86-64 幾乎同構。真正讓 ARM64 不一樣的，是接下來這兩道 x86-64 完全沒有對應物的關卡。</p>
+</section>
+
+<section id="pac" data-title="PAC：指標簽章，讓 ROP 地基鬆動">
+<h2>蓋得進去，但簽不出對的章</h2>
+<p>ARMv8.3 引入 Pointer Authentication。函式進入時用 <code>paciasp</code> 把 <code>x30</code>（LR，回傳位址）簽過章再存進 stack，<code>modifier</code> 用當下的 <code>sp</code>；回傳前 <code>autiasp</code> 重算一次雜湊比對，驗不過就把 <code>x30</code> 打成保證無效的樣式——之後拿它 <code>ret</code> 直接 fault，而不是悄悄跳到錯誤位址。</p>
+<div class="demo" id="d-pac"></div>
+<p>PAC 不是全面 CFI：它只簽/驗「你叫它簽/驗的那個東西」。如果攻擊者能找到一段<strong>合法存在、可誘發執行、且會對攻擊者可控值簽章</strong>的程式碼路徑（signing gadget），就等於有了一台簽章機，不需要偷到金鑰本身。</p>
+</section>
+
+<section id="bti" data-title="BTI：卡住 wild jump 的落點檢查">
+<h2>PAC 管指標本身，BTI 管跳過去的落點</h2>
+<p>ARMv8.5 引入 Branch Target Identification。合法的間接跳轉目標在編譯時被打上 <code>bti</code> guard instruction。<code>BR</code>/<code>BLR</code> 跳過去之後，若落點不是合法 landing pad，直接產生 Branch Target Exception——但<strong>BTI 不保護 <code>RET</code></strong>，回傳位址的保護完全是 PAC 的責任，兩者刻意分工。</p>
+<div class="demo" id="d-bti"></div>
+<p>BTI 收斂的是「落點集合」，不是「位元組能不能蓋」：攻擊者能選的從任意位址收斂成「所有合法函式入口」，而 <code>commit_creds</code> 本身就是一個合法入口——改成跳去那裡，BTI 完全擋不住。</p>
+</section>
+
+<section id="mte" data-title="MTE：用硬體抓 UAF/OOB">
+<h2>軟體版 KASAN 太貴，MTE 把檢查搬進硬體</h2>
+<p>ARMv8.5 的 Memory Tagging Extension 把記憶體以 16 bytes 為一個 granule，每個 granule 配一個 4-bit tag；指標本身也帶一個 4-bit tag。硬體存取時比對兩者，不一致就 fault。allocator 釋放記憶體時換一個新 tag，舊指標（UAF）再存取就對不上。</p>
+<div class="demo" id="d-mte"></div>
+<p>兩個誠實的限制：同一個 16-byte granule 內的小 overflow 抓不到；tag 只有 4-bit（16 種值），存在機率性碰撞。真正穩定的攻擊鏈多半繞著「怎麼先 leak 出正確 tag」設計，而不是賭 1/16 的機率。</p>
+</section>
+
+<section id="convergence" data-title="三者合起來：控制流被夾在哪裡">
+<h2>堵不住的那條路，才是現代 ARM64 研究的重點</h2>
+<p>把三個機制疊在一起看：</p>
+<pre class="sheet">overflow 回傳位址 ──▶ PAC：簽章驗不過 ──▶ fault（擋下）
+       │
+       └─ 換成覆寫函式指標 ──▶ BTI：目標不是合法 landing pad ──▶ fault（擋下）
+               │
+               └─ 換成改成「合法」函式指標（如 commit_creds）──▶ 兩者都繞過
+                       │
+                       └─ 但觸發這次 overflow/UAF 的那一瞬間，
+                          若裝置開了 MTE：tag 不符，可能在你做任何事之前就 fault</pre>
+<p>三個機制互相補位，單獨繞過一個不代表利用鏈走得完。但「改成合法函式指標」這條路線目前沒有任何一個機制直接擋住——這也是為什麼 data-only attack（直接偽造資料，或劫持到「本來就合法」的函式）在 ARM64 kernel pwn 的現代研究裡分量愈來愈重：PAC 只保護「會被拿去當控制流用」的那一小類指標，資料本身的完整性它完全不管。</p>
+<p>更現實的問題是：PAC 的 kernel-wide 保護是否開啟看 <code>CONFIG_ARM64_PTR_AUTH_KERNEL</code>、BTI 要二進位檔本身用支援的工具鏈編譯、MTE 需要 SoC 設計時就預留 tag storage——三者在 Android 生態的覆蓋率都不一致，<strong>vendor driver 往往是覆蓋率最低、也是漏洞密度最高的地方</strong>，這是 Android LPE 重災區的結構性原因，和硬體 mitigation 本身無關。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>同樣的心法，變的是落地那一段</h2>
+<p>Bug → Primitive → Leak → Control/Data → Privesc → Cleanup 這張地圖完全適用，差別只在「Control」這一格多了三道關卡。syscall ABI 的坑、PAC modifier 的細節、signing gadget 的具體案例、SYNC/ASYNC 對攻擊策略的影響、Android GKI/vendor hook 生態，完整內容在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/46-arm64-kernel-pwn.md">第 46 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. TTBR0/TTBR1 vs CR3 ===== */
+  {
+    const x86 = () => {
+      const cr3 = (c = 'adr') => box('cr3', 20, 110, 110, 36, 'CR3', { c });
+      const frame = (c = 'frame') => box('pt', 180, 30, 360, 200, '', { c, top: 18 });
+      const flab = () => lab('pl', 196, 38, 320, '同一棵頁表');
+      const uh = (c = '') => box('uh', 200, 70, 320, 60, 'user 半區 0x0000…', { c });
+      const kh = (c = '') => box('kh', 200, 160, 320, 60, 'kernel 半區 0xffff…', { c });
+      const a1 = (c = '') => arr('a1', 130, 118, 200, 100, { c, b: -10 });
+      return {
+        h: 280,
+        code: '// 單一位址空間，靠 canonical address\n// 上下半 + 頁表權限位切開 user/kernel\nmov cr3, pgd_phys',
+        steps: [
+          { line: 3, say: '一顆 <code>CR3</code> 指向唯一一棵頁表。', nodes: [cr3(), frame(), flab()] },
+          { say: '這棵樹裡同時裝著 user 半區（低位址）和 kernel 半區（高位址），<code>CR3</code> 走到樹根之後，往下的路徑完全共用。', move: 1500, nodes: [cr3('hit adr'), frame(), flab(), a1(), uh(), kh()] },
+          { say: '這正是 Meltdown 能讀到 kernel 記憶體、KPTI（Ch 15）要解決的問題：kernel 位址其實「就在旁邊」，只靠權限位擋著。', nodes: [cr3('hit adr'), frame('frame bad'), flab(), a1(), uh(), kh('bad')] },
+        ],
+      };
+    };
+    const arm = () => {
+      const t0 = (c = 'adr') => box('t0', 10, 60, 150, 36, 'TTBR0_EL1', { c });
+      const t1 = (c = 'adr') => box('t1', 10, 180, 150, 36, 'TTBR1_EL1', { c });
+      const u = (c = '') => box('u', 220, 30, 320, 90, 'user 頁表（低半 0x0000_xxxx…）', { c, top: 18 });
+      const k = (c = '') => box('k', 220, 150, 320, 90, 'kernel 頁表（高半 0xffff_xxxx…）', { c, top: 18 });
+      const a0 = (c = '') => arr('a0', 160, 78, 220, 70, { c });
+      const a1 = (c = '') => arr('a1', 160, 198, 220, 190, { c });
+      return {
+        h: 280,
+        code: '// 兩顆獨立的頁表基底暫存器\nmsr ttbr0_el1, user_pgd\nmsr ttbr1_el1, kernel_pgd\n// context switch 通常只換 ttbr0',
+        steps: [
+          { line: 2, say: '<code>TTBR0_EL1</code> 指向 user space 的頁表，各自是獨立的 walk 起點。', nodes: [t0('hit adr'), t1(), u()] },
+          { line: 3, say: '<code>TTBR1_EL1</code> 另外指向 kernel space 的頁表——兩棵樹，不共用根。', move: 1400, nodes: [t0('hit adr'), a0('hit'), u('hit'), t1('hit adr'), k()] },
+          { line: 4, say: 'context switch 時通常只切換 <code>TTBR0_EL1</code>（user 那一半），<code>TTBR1_EL1</code> 維持不變——這就是硬體把位址空間拆成兩個獨立起點帶來的好處。', move: 1600, nodes: [t0('adr'), a0(), u(), t1('hit adr'), a1('hit'), k('hit')] },
+          { say: '不代表 ARM64 天生沒有 Meltdown 類問題：早期 Cortex-A75 等核心仍受影響，ARM64 一樣有自己的 KPTI，開關參數叫 <code>kpti=</code>。', nodes: [t0('adr'), a0(), u(), t1('adr'), a1(), k(), lab('note', 10, 250, 540, 'kpti=0 強制關／kpti=1 強制開；pti=off 是 x86-64 的語法', 'adr')] },
+        ],
+      };
+    };
+    tabs($('#d-ttbr'), [['x86-64：CR3 單一位址空間', x86], ['ARM64：TTBR0/TTBR1 雙基底', arm]]);
+  }
+
+  /* ===== 2. syscall ABI ===== */
+  {
+    const x86 = () => {
+      const reg = (k, x, y, t, c = '') => box(k, x, y, 150, 34, t, { c });
+      return {
+        h: 260,
+        code: 'mov rax, <syscall number>\nmov rdi, <arg0>\nmov rsi, <arg1>\n...\nsyscall',
+        steps: [
+          { line: 1, say: 'x86-64：syscall number 放進 <code>rax</code>。', nodes: [reg('rax', 30, 40, 'rax = number', 'hit adr')] },
+          { line: 2, say: '參數依序放進 <code>rdi, rsi, rdx, r10, r8, r9</code>——最多 6 個。', move: 1500, nodes: [reg('rax', 30, 40, 'rax = number', 'adr'), reg('a0', 30, 90, 'rdi = arg0', 'hit'), reg('a1', 30, 134, 'rsi = arg1', 'hit'), lab('dots', 30, 178, 200, '… 最多 6 個參數')] },
+          { line: 5, say: '<code>syscall</code> 指令觸發陷入，進入 <code>entry_SYSCALL_64</code>。回傳值放在 <code>rax</code>。', move: 1500, nodes: [reg('rax', 30, 40, 'rax = number', 'adr'), reg('a0', 30, 90, 'rdi = arg0', ''), reg('a1', 30, 134, 'rsi = arg1', ''), lab('dots', 30, 178, 200, '… 最多 6 個參數'), box('k', 260, 90, 260, 60, 'entry_SYSCALL_64', { c: 'hit' })] },
+        ],
+      };
+    };
+    const arm = () => {
+      const reg = (k, x, y, t, c = '') => box(k, x, y, 160, 34, t, { c });
+      return {
+        h: 300,
+        code: 'mov x8, <syscall number>\nmov x0, <arg0>\nmov x1, <arg1>\n...\nsvc #0',
+        steps: [
+          { line: 1, say: 'ARM64：syscall number 放進 <code>x8</code>——不是函式呼叫常用的 <code>x0</code>。', nodes: [reg('x8', 30, 40, 'x8 = number', 'hit adr')] },
+          { line: 2, say: '參數依序放進 <code>x0–x5</code>，<strong>只有 6 個</strong>——和 AAPCS 函式呼叫能用到 <code>x0–x7</code>（8 個）不是同一回事。', move: 1700, nodes: [reg('x8', 30, 40, 'x8 = number', 'adr'), reg('a0', 30, 90, 'x0 = arg0', 'hit'), reg('a1', 30, 134, 'x1 = arg1', 'hit'), lab('dots', 30, 178, 200, '… 到 x5 為止，共 6 個')] },
+          { say: '塞第 7、8 個參數進 <code>x6/x7</code> 給 syscall 用是沒意義的——Linux syscall 介面本身就沒有對應的暫存器，這是 x86-64 和 ARM64 共通的限制，只是名字不同。', move: 1700, nodes: [reg('x8', 30, 40, 'x8 = number', 'adr'), reg('a0', 30, 90, 'x0 = arg0', ''), reg('a1', 30, 134, 'x1 = arg1', ''), lab('dots', 30, 178, 200, '… 到 x5 為止，共 6 個'), box('bad7', 30, 222, 300, 34, 'x6, x7（AAPCS 可用，syscall 無效）', { c: 'bad' })] },
+          { line: 5, say: '<code>svc #0</code> 觸發陷入，進入 <code>el0_svc</code>。回傳值放在 <code>x0</code>。', move: 1500, nodes: [reg('x8', 30, 40, 'x8 = number', 'adr'), reg('a0', 30, 90, 'x0 = arg0', ''), reg('a1', 30, 134, 'x1 = arg1', ''), lab('dots', 30, 178, 200, '… 到 x5 為止，共 6 個'), box('k', 320, 90, 220, 60, 'el0_svc', { c: 'hit' })] },
+        ],
+      };
+    };
+    tabs($('#d-syscall'), [['x86-64：rax/rdi…', x86], ['ARM64：x8/x0…', arm]]);
+  }
+
+  /* ===== 3. PAC ===== */
+  {
+    const frame = (c = 'frame left') => box('f', 10, 14, 540, 150, '', { c, top: 18 });
+    const flab = () => lab('fl', 26, 22, 400, 'vulnerable_func：stack overflow 想蓋 return address');
+    const off = () => ({
+      h: 260,
+      code: 'sub  sp, sp, #0x40\nbl   copy_from_user   ; overflow 蓋到 saved x30\nldr  x30, [sp, #0x38]\nret                    ; 直接相信這個值',
+      steps: [
+        { line: 2, say: '沒開 PAC。<code>copy_from_user</code> 的 overflow 直接蓋掉存在 stack 上的 <code>x30</code>（LR，回傳位址）。', nodes: [frame(), flab(), box('x30', 60, 70, 300, 40, 'saved x30 = &gadget', { c: 'slot' })] },
+        { line: 3, say: '函式回傳前把這個已被蓋過的值讀回 <code>x30</code>。', move: 1400, nodes: [frame(), flab(), box('x30', 60, 70, 300, 40, 'saved x30 = &gadget', { c: 'hit adr' })] },
+        { line: 4, say: '<code>ret</code> 無條件相信這個值，跳到攻擊者選的 gadget 位址。', move: 1500, nodes: [frame('bad'), flab(), box('x30', 60, 70, 300, 40, 'saved x30 = &gadget', { c: 'hit adr' }), arr('j', 220, 110, 220, 160, { c: 'bad' }), box('g', 120, 170, 300, 40, 'gadget1 → … → commit_creds', { c: 'bad' })] },
+      ],
+    });
+    const on = () => ({
+      h: 260,
+      code: 'paciasp               ; 簽 x30，modifier = 當下 sp\nstr  x30, [sp, #0x38]\nbl   copy_from_user    ; 同一個漏洞，蓋到「簽過章」的欄位\nautiasp                ; 驗章，不符 → x30 打成無效樣式\nret                     ; 用無效值跳 → fault',
+      steps: [
+        { line: 1, say: '開了 PAC。進入函式時 <code>paciasp</code> 先把 <code>x30</code> 簽過章，modifier 用當下的 <code>sp</code>。', nodes: [frame(), flab(), box('x30', 60, 70, 300, 40, 'x30 已簽章', { c: 'tok' })] },
+        { line: 3, say: '同一個 overflow，一樣能蓋到這個位置——<strong>蓋得進去</strong>，但攻擊者填不出「對應這個 sp」的合法簽章。', move: 1700, nodes: [frame(), flab(), box('x30', 60, 70, 300, 40, 'x30 = 攻擊者填的值', { c: 'hit adr' })] },
+        { line: 4, say: '<code>autiasp</code> 對這個值重算一次雜湊比對——不符，<code>x30</code> 高位被打成保證無效的樣式。', move: 1700, nodes: [frame('bad'), flab(), box('x30', 60, 70, 300, 40, 'x30 = 無效樣式', { c: 'bad' })] },
+        { line: 5, say: '<code>ret</code> 用這個已知無效的值跳轉，<strong>直接 fault</strong>，而不是悄悄跳到攻擊者的 gadget。', move: 1600, nodes: [frame('bad'), flab(), box('x30', 60, 70, 300, 40, 'x30 = 無效樣式', { c: 'bad' }), box('out', 120, 150, 300, 40, 'Oops: PAC 驗證失敗', { c: 'bad' })] },
+      ],
+    });
+    tabs($('#d-pac'), [['PAC 關：ROP 照跑', off], ['PAC 開：驗章失敗 fault', on]]);
+  }
+
+  /* ===== 4. BTI ===== */
+  {
+    const ops = (c = '') => box('ops', 20, 30, 240, 40, 'seq_operations.show', { c });
+    const target = (t, c) => box('tgt', 320, 100, 200, 40, t, { c });
+    const a = (c = '') => arr('a', 160, 70, 320, 100, { c, b: 10 });
+    const off = () => ({
+      h: 220,
+      code: 'struct seq_operations {\n    ...\n    void *show;  // UAF/OOB 改成任意位址 X\n};\nblr  x_show   // 直接跳到 X',
+      steps: [
+        { say: '沒開 BTI。攻擊者透過 UAF/OOB 把 <code>.show</code> 函式指標改成任意位址 X。', nodes: [ops(), target('X：gadget 中段任意一條指令', 'slot')] },
+        { line: 5, say: '<code>blr</code> 直接跳到 X，不論 X 是不是一個函式的正常入口。', move: 1500, nodes: [ops('hit'), a('hit'), target('X：gadget 中段任意一條指令', 'hit')] },
+        { say: '落點完全不受限——ROP 式「跳進函式中段拼 gadget」在這裡暢通無阻。', nodes: [ops('hit'), a('hit'), target('X：執行成功', 'tok')] },
+      ],
+    });
+    const on = () => ({
+      h: 220,
+      code: 'struct seq_operations {\n    ...\n    void *show;  // 同樣可被改成任意位址 X\n};\nblr  x_show   // 跳之前先查 X 是不是合法 landing pad',
+      steps: [
+        { say: '開了 BTI。同一個漏洞，<code>.show</code> 一樣能被改成任意位址 X。', nodes: [ops(), target('X：gadget 中段任意一條指令', 'slot')] },
+        { line: 5, say: '<code>blr</code> 跳過去之前，硬體先檢查 X 那個位置是不是合法 <code>bti</code> landing pad。', move: 1600, nodes: [ops('hit'), a(''), target('X：開頭不是 bti c/j/jc', 'bad')] },
+        { say: '不是，直接 Branch Target Exception，一行都沒執行。可用的 X 收斂成「編譯器自動插 bti 的函式入口集合」——但這集合裡剛好包含 <code>commit_creds</code>：改成跳去那裡，BTI 完全擋不住。', move: 1800, nodes: [ops('hit'), a('bad'), target('Oops: Branch Target Exception', 'bad'), lab('note', 10, 160, 540, '落點收斂 ≠ 攻擊面歸零：合法函式入口裡也有能單呼叫提權的目標', 'adr')] },
+      ],
+    });
+    tabs($('#d-bti'), [['BTI 關：跳哪都行', off], ['BTI 開：落點被查', on]]);
+  }
+
+  /* ===== 5. MTE ===== */
+  {
+    const gran = (k, x, tag, c) => box(k, x, 90, 70, 60, 'tag=' + tag, { c });
+    const ptr = (k, tag, c) => box(k, 30, 20, 220, 40, 'old_ptr（tag=' + tag + '）', { c });
+    const nogo = () => ({
+      h: 240,
+      code: '// allocator 配置時打 tag=3\nobj = kmalloc(sz);   // granule tag = 3\nptr = obj;           // 指標也帶 tag = 3\nfree(obj);           // 之後重配，granule 換 tag = 7\n*ptr = payload;      // 用舊 tag=3 的指標去寫',
+      steps: [
+        { say: 'allocator 配置這塊 16-byte granule 時打上 tag=3，回傳的指標也帶 tag=3。', nodes: [ptr('p', '3', 'tok'), gran('g0', 30, '3', 'tok'), gran('g1', 120, '—', 'dash'), gran('g2', 210, '—', 'dash')] },
+        { say: '物件被釋放、重新配置給別的用途，這塊 granule 換成 tag=7。舊指標 <code>ptr</code> 完全不知道，手上還握著 tag=3。', move: 1700, nodes: [ptr('p', '3', 'hit adr'), gran('g0', 30, '7', 'hit'), gran('g1', 120, '—', 'dash'), gran('g2', 210, '—', 'dash')] },
+        { say: '用這個 UAF 指標存取時，硬體比對「指標的 tag=3」跟「granule 當下的 tag=7」——不符，<strong>當場 fault</strong>，不用等軟體 KASAN 插樁。', move: 1800, nodes: [ptr('p', '3', 'bad'), gran('g0', 30, '7', 'bad'), gran('g1', 120, '—', 'dash'), gran('g2', 210, '—', 'dash'), lab('out', 10, 170, 540, 'Oops: tag mismatch（SYNC 模式下立即終止）', 'bad')] },
+      ],
+    });
+    const limits = () => ({
+      h: 240,
+      code: '// 兩個盲區\n// 1) overflow 幅度 < 16 bytes：還在同一個 granule 內\n// 2) tag 只有 4 bit，1/16 機率剛好撞上新 tag',
+      steps: [
+        { say: '限制一：溢位幅度若小於 16 bytes，還踩在同一個 granule 裡，tag 沒變——MTE 看不出異狀。', nodes: [gran('g0', 60, '3', 'tok'), box('small', 150, 90, 130, 60, '小幅 overflow（granule 內）', { c: 'dash' }), gran('g1', 340, '3', 'tok')] },
+        { say: '限制二：tag 只有 4 bit，16 種值。如果攻擊者能重複觸發，舊指標剛好碰上「新物件被分到同一個 tag」的機率是 1/16——多試幾次可能繞過，不是不可能。', move: 1800, nodes: [box('t1', 40, 70, 200, 50, 'old_ptr tag=3', { c: 'bad' }), box('t2', 320, 70, 200, 50, '1/16 機率 new tag=3', { c: 'hit' })] },
+        { say: '真正穩定的攻擊鏈多半繞著「先 leak 出正確 tag」設計（tag oracle），而不是賭這 1/16——一旦 tag 已知，MTE 這一關形同沒開。', nodes: [box('t1', 40, 70, 200, 50, 'tag oracle 洩漏', { c: 'adr' }), box('t2', 320, 70, 200, 50, '帶對 tag 直接寫入', { c: 'good' })] },
+      ],
+    });
+    tabs($('#d-mte'), [['抓到 UAF', nogo], ['兩個已知盲區', limits]]);
+  }
+})();
+</script>
+</body>
+</html>

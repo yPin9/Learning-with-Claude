@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 32 eBPF verifier / JIT（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 eBPF 的載入、verifier 審查、JIT 與掛載流程，verifier 推理出錯會造成什麼後果，以及 unprivileged_bpf_disabled 這道緩解。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 32 章</p>
+<h1>eBPF：讓使用者的程式進 kernel，全靠 verifier 把關</h1>
+<p class="lead">eBPF 讓使用者態把一段 bytecode 交給 kernel 執行。能不能執行，由靜態分析器 verifier（驗證器）決定。<span class="addr">藍色代表位址</span>，黃色代表正在看的地方。以 Linux 6.6、x86-64 為準；畫面中的數值與指令都是示意，不是任何漏洞的實際觸發序列。</p>
+
+<section id="flow" data-title="載入到執行">
+<h2>四個關卡：load、verify、JIT、attach</h2>
+<p>使用者態用 <code>bpf(2)</code> 系統呼叫送出 bytecode（<code>BPF_PROG_LOAD</code>）。verifier 不執行它，只做分析。通過後由 JIT（Just-In-Time 編譯器）翻成原生機器碼，也可能由 interpreter（直譯器）執行。掛到某個掛載點（hook）之後，事件一來就在 ring 0 跑。</p>
+<div class="demo" id="d-flow"></div>
+<p>程式類型（<code>BPF_PROG_TYPE_*</code>）決定它能掛在哪、能讀哪些 context、能呼叫哪些 helper 函式。helper 是 eBPF 程式呼叫 kernel 功能的受控入口，verifier 會逐一檢查參數型別。</p>
+</section>
+
+<section id="verify" data-title="verifier 追蹤範圍">
+<h2>不跑程式，只推理「這個值可能是多少」</h2>
+<p>verifier 沿控制流圖（CFG）走每一條路徑，替每個暫存器記下<strong>型別</strong>（純數值、指向 map value 的指標等）與<strong>數值範圍</strong>（min／max，64 位元和低 32 位元分開記）。記憶體存取時，用範圍判斷是否一定在界內。</p>
+<div class="demo" id="d-verify"></div>
+<p>它也要證明程式會結束。6.6 允許有界迴圈（bounded loop），但分析的指令數有上限，推不出來就拒絕。寧可錯殺合法程式，也不能放過危險的。</p>
+</section>
+
+<section id="surface" data-title="推理錯了會怎樣">
+<h2>一處算錯，整條信任鏈就斷了</h2>
+<p>verifier 是一大塊複雜的 C 程式（<code>kernel/bpf/verifier.c</code>），而且是唯一的防線：它說安全，kernel 就直接執行。下面兩個分頁是兩種失誤，各對應一個公開 CVE。</p>
+<div class="demo" id="d-surface"></div>
+<p>CVE-2021-3490 的修補（<code>049c4e13714e</code>）讓 AND／OR／XOR 在低 32 位元已知時，也更新 32 位元範圍。CVE-2023-2163 的修補（<code>71b547f56124</code>）讓 precision（精確追蹤）標記沿著暫存器比較傳給另一邊。兩者都不是漏寫邊界檢查，而是<strong>分析模型和實際執行不一致</strong>。</p>
+</section>
+
+<section id="map" data-title="map 當載體">
+<h2>BPF map：攻防兩邊都看得到的記憶體</h2>
+<p>map 是 eBPF 程式和使用者態共享資料的機制。它的 value 放在 kernel 記憶體，使用者態可以用 <code>bpf(2)</code> 反覆讀寫。一旦 verifier 放行了越界的偏移量，這就成了穩定的原語（primitive）載體。</p>
+<div class="demo" id="d-map"></div>
+<p>剛拿到的通常是「相對於某個 map 的越界讀寫」，不是一步到位的任意位址讀寫，還要再經過資訊洩漏（leak）與轉換。和典型 heap UAF 相比，差別在於它可重複、偏移可控，較不依賴 spray 與 race。最後的目標常是 data-only（<a href="24-dirty-cred.html">第 24 章 Dirty Cred</a>、<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/29-data-only-attack.md">第 29 章</a>）。</p>
+</section>
+
+<section id="mitigate" data-title="緩解：收窄可達性">
+<h2>先問「誰摸得到 <code>bpf(2)</code>」</h2>
+<p><code>kernel.unprivileged_bpf_disabled</code> 控制沒有 <code>CAP_BPF</code>／<code>CAP_SYS_ADMIN</code> 的使用者能不能用 eBPF。切換分頁看三個值。</p>
+<div class="demo" id="d-mitigate"></div>
+<p>6.6 的 <code>CONFIG_BPF_UNPRIV_DEFAULT_OFF</code> 預設是 <code>y</code>，也就是開機時值為 2；多數發行版預設關閉非特權 BPF。舊版本或自訂設定可能仍是 0，評估前請實際查 <code>sysctl</code>。kernelCTF 的 Hardened target（<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/49-kernelctf-overview.md">第 49 章</a>）也採同樣的限制。eBPF 對監控、XDP、安全工具很重要，所以做法是限制「誰能用」，不是整個拿掉。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>map 型別對照、資料結構、踩雷集錦與動手練習，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/32-ebpf.md">第 32 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '') => box(k, x, y, w, 24, t, { c: 'lab plain ' + c });
+  const frame = (k, x, y, w, h, t, c = '') => box(k, x, y, w, h, t, { c: 'frame left ' + c, top: 18 });
+
+  /* ===== 1. load → verify → JIT → attach ===== */
+  {
+    const base = () => [frame('u', 8, 8, 544, 88, 'user space'), frame('k', 8, 120, 544, 196, 'kernel space')];
+    const code = (c = 'tok', x = 24, y = 42) => box('bc', x, y, 150, 40, 'BPF bytecode', { c });
+    const ver = (c = 'tok') => box('v', 24, 160, 150, 46, 'verifier', { c });
+    const jit = (c = 'tok') => box('j', 205, 160, 150, 46, 'JIT 編譯', { c });
+    const nat = (c = 'dash', t = '原生機器碼') => box('n', 386, 160, 150, 46, t, { c });
+    const hook = (c = 'dash') => box('h', 205, 250, 150, 46, '掛載點 hook', { c });
+    const ev = (c = 'tok') => box('e', 386, 36, 150, 44, '封包／事件', { c });
+    const a1 = (c = '') => arr('a1', 99, 84, 99, 158, { c });
+    const a2 = arr('a2', 176, 183, 203, 183);
+    const a3 = arr('a3', 357, 183, 384, 183);
+    const a4 = arr('a4', 420, 208, 357, 260);
+    const ok = () => ({
+      h: 324,
+      code: 'fd = bpf(BPF_PROG_LOAD,\n         &attr, size);\n/* verifier 審查 */\n/* JIT 編譯 */\nattach(fd, hook);\n/* 事件發生 */',
+      steps: [
+        { line: 1, say: '使用者態手上是一段 bytecode。此時 kernel 還不信任它。', nodes: [...base(), code()] },
+        { line: 2, say: '<code>BPF_PROG_LOAD</code> 把指令陣列複製進 kernel。', move: 1400, nodes: [...base(), code('tok', 24, 232), ver(), jit('dash'), nat()] },
+        { line: 3, say: 'verifier 走訪所有路徑，檢查型別、範圍與終止性。這一步<strong>完全不執行</strong>程式。', nodes: [...base(), code('tok', 24, 232), ver('hit'), jit('dash'), nat()] },
+        { line: 4, say: '全部通過，JIT 翻成原生機器碼。之後執行時<strong>不再逐條檢查</strong>。', move: 1300, nodes: [...base(), code('dash', 24, 232), ver('good'), jit('hit'), nat('tok'), a2, a3] },
+        { line: 5, say: '把程式掛到掛載點：socket filter、XDP、tracepoint、cgroup 等。', nodes: [...base(), ver('good'), jit(), nat('tok'), hook('hit'), a2, a3, a4] },
+        { line: 6, say: '事件一來，原生碼就在 ring 0 執行。安全性完全押在前面那次審查上。', move: 1400, nodes: [...base(), ev('hit'), ver('good'), jit(), nat('hit', 'ring 0 執行中'), hook('tok'), a2, a3, a4, arr('a5', 461, 84, 461, 158)] },
+      ],
+    });
+    const no = () => ({
+      h: 324,
+      code: 'fd = bpf(BPF_PROG_LOAD,\n         &attr, size);\n\nif (fd < 0)\n    puts(verifier_log);',
+      steps: [
+        { line: 1, say: '這次的程式有一條路徑可能越界。', nodes: [...base(), code()] },
+        { line: 2, say: '一樣送進 verifier。', move: 1400, nodes: [...base(), code('tok', 24, 232), ver('hit'), jit('dash'), nat()] },
+        { line: 4, say: '只要<strong>任何一條</strong>路徑證明不了安全，整個程式就被拒絕。', nodes: [...base(), code('bad', 24, 232), ver('bad'), jit('dash'), nat()] },
+        { line: 5, say: 'load 回傳錯誤（常見是 <code>-EACCES</code>），可以附上 verifier log。沒有任何指令被執行。', move: 1400, nodes: [...base(), box('err', 205, 42, 190, 40, 'fd < 0 + log', { c: 'bad', from: [24, 160] }), ver('bad'), jit('dash'), nat()] },
+      ],
+    });
+    tabs($('#d-flow'), [['通過', ok], ['被拒絕', no]]);
+  }
+
+  /* ===== 2. 範圍追蹤 ===== */
+  {
+    /* value 有 8 bytes，右邊虛線是界外 */
+    const X = i => 16 + i * 44;
+    const mem = (hit = [], bad = []) => [
+      lab('ml', 16, 196, 352, 'map value（8 bytes）'),
+      lab('ol', 376, 196, 176, '界外', 'bad'),
+      ...[...Array(8)].map((_, i) => box('m' + i, X(i), 224, 44, 40, String(i), { c: hit.includes(i) ? 'hit' : '' })),
+      ...[...Array(4)].map((_, i) => box('o' + i, 376 + i * 44, 224, 44, 40, String(8 + i), { c: bad.includes(i) ? 'bad' : 'dash' })),
+    ];
+    const reg = (t, c = 'tok') => [lab('rl', 16, 12, 320, 'verifier 眼中的 r2'), box('r', 16, 40, 320, 44, t, { c })];
+    const verdict = (t, c) => box('vd', 356, 40, 190, 44, t, { c });
+    /* 範圍條：涵蓋 value 前 n 格 */
+    const bar = (n, c = 'hit', t = '可能的 offset') => box('bar', 16, 140, 44 * n, 30, t, { c });
+    const masked = () => ({
+      h: 280,
+      code: 'p  = lookup(map); /* 8 B */\nr2 = input;       /* ? */\nr2 &= 7;\np += r2;\n*(u8 *)p = 1;',
+      steps: [
+        { line: 1, say: '<code>p</code> 指向一個 8 bytes 的 map value。型別：map value 指標。', nodes: [...mem()] },
+        { line: 2, say: '<code>r2</code> 來自外部輸入。verifier 什麼都不知道，只能假設任何 64-bit 值。', nodes: [...mem(), ...reg('[0, 2^64-1]', 'bad')] },
+        { line: 3, say: '<code>&amp; 7</code> 之後，不管原值是什麼，結果一定落在 0 到 7。verifier 把範圍收窄。', nodes: [...mem(), ...reg('[0, 7]', 'hit'), bar(8)] },
+        { line: 4, say: '指標加上 <code>r2</code>：可能指向這 8 格中的任何一格。', nodes: [...mem([0, 1, 2, 3, 4, 5, 6, 7]), ...reg('[0, 7]'), bar(8)] },
+        { line: 5, say: '寫 1 byte，最遠到 offset 7，仍在界內。<strong>每個可能值</strong>都安全，放行。', nodes: [...mem([0, 1, 2, 3, 4, 5, 6, 7]), ...reg('[0, 7]'), bar(8, 'good', '全部界內'), verdict('通過', 'good')] },
+      ],
+    });
+    const unmasked = () => ({
+      h: 280,
+      code: 'p  = lookup(map); /* 8 B */\nr2 = input;       /* ? */\nif (r2 > 11)\n    return 0;\np += r2;\n*(u8 *)p = 1;',
+      steps: [
+        { line: 2, say: '同樣是未知輸入。', nodes: [...mem(), ...reg('[0, 2^64-1]', 'bad')] },
+        { line: 3, say: '分支讓兩條路徑各帶一份暫存器狀態。往下走的這條，<code>r2</code> 收窄成 0 到 11。', nodes: [...mem(), ...reg('[0, 11]', 'hit'), bar(12)] },
+        { line: 6, say: 'offset 8 到 11 會寫到界外。實際執行時未必發生，但 verifier 只看「有沒有可能」。', move: 1300, nodes: [...mem([0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3]), ...reg('[0, 11]'), bar(12, 'bad', '有一段在界外')] },
+        { line: 6, say: '整個程式拒絕載入。把條件改成 <code>r2 &gt; 7</code> 才會通過。', nodes: [...mem([0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3]), ...reg('[0, 11]'), bar(12, 'bad', '有一段在界外'), verdict('拒絕', 'bad')] },
+      ],
+    });
+    tabs($('#d-verify'), [['有遮罩', masked], ['檢查太寬', unmasked]]);
+  }
+
+  /* ===== 3. verifier 推理錯誤 ===== */
+  {
+    const range = () => {
+      const heads = [lab('h1', 10, 8, 260, 'verifier 以為'), lab('h2', 290, 8, 260, 'runtime 實際')];
+      const led = (c64, c32, t64, t32) => [
+        box('a64', 10, 40, 260, 40, '64 位元帳：' + t64, { c: c64 }),
+        box('a32', 10, 88, 260, 40, '32 位元帳：' + t32, { c: c32 }),
+      ];
+      const real = (t, c = 'tok') => box('real', 290, 40, 260, 88, t, { c });
+      const mem = (bad) => [
+        lab('ml', 10, 190, 260, 'map value（8 bytes）'),
+        box('val', 10, 218, 260, 46, '界內', { c: 'tok' }),
+        box('nb', 290, 218, 260, 46, '別的 kernel 資料', { c: bad ? 'bad' : 'dash' }),
+      ];
+      return {
+        h: 280,
+        code: '/* 示意，非觸發序列 */\nr = ...;\nr32 = r32 OP r32b;\n/* OP: AND / OR / XOR */\nif (off_from(r) < 8)\n    value[off] = x;',
+        steps: [
+          { line: 2, say: 'verifier 對同一個暫存器記兩本帳：完整 64 位元的範圍，以及低 32 位元的範圍。此時兩本都對。', nodes: [...heads, ...led('tok', 'tok', '正確', '正確'), real('r = 實際值'), ...mem()] },
+          { line: 3, say: '做一次 32 位元位元運算。實際的值改變了，64 位元那本帳也照著處理。', nodes: [...heads, ...led('good', 'tok', '已更新', '更新中'), real('r 的低 32 位元\u3000已改變', 'hit'), ...mem()] },
+          { line: 3, say: '有缺陷的版本：低 32 位元恰好完全已知時，提早 <code>return</code>，<strong>32 位元帳沒更新</strong>，還停在舊值。', nodes: [...heads, ...led('good', 'bad', '已更新', '舊值'), real('r 的低 32 位元\u3000已改變', 'hit'), ...mem()] },
+          { line: 5, say: '兩本帳矛盾，後續推理以錯誤的那本為基礎，導出「offset 一定是 0」這類與事實不符的結論。', nodes: [...heads, box('a64', 10, 40, 260, 40, '推得 off = 0', { c: 'bad' }), box('a32', 10, 88, 260, 40, '0 < 8：通過', { c: 'good' }), real('實際 off = 64', 'hit'), ...mem()] },
+          { line: 6, say: 'JIT 出來的原生碼不會再檢查。寫入照實際的 offset 走，<strong>越界（OOB）</strong>。數字 0 與 64 是示意。', move: 1400, nodes: [...heads, box('a64', 10, 40, 260, 40, '推得 off = 0', { c: 'bad' }), box('a32', 10, 88, 260, 40, '0 < 8：通過', { c: 'good' }), real('實際 off = 64', 'bad'), ...mem(true), arr('w', 420, 130, 420, 214, { c: 'bad' })] },
+        ],
+      };
+    };
+    const prune = () => {
+      const join = (c = 'tok') => box('jn', 160, 150, 240, 44, '匯合點：之後的指令', { c });
+      const pa = (t, c = 'tok') => box('pa', 10, 46, 260, 44, t, { c });
+      const pb = (t, c = 'tok') => box('pb', 290, 46, 260, 44, t, { c });
+      const head = [lab('h1', 10, 14, 260, '路徑 A'), lab('h2', 290, 14, 260, '路徑 B')];
+      const aa = arr('aa', 140, 94, 220, 147), ab = arr('ab', 420, 94, 340, 147);
+      return {
+        h: 280,
+        code: 'if (...) r9 = 小的值;\nelse     r9 = 大的值;\n\nif (r6 > r9) goto out;\nvalue[r6] = x;',
+        steps: [
+          { line: 1, say: '兩條路徑唯一的差別是 <code>r9</code>。後面用「<code>r6</code> 和 <code>r9</code> 比大小」來限制 <code>r6</code>。', nodes: [...head, pa('r9 = 小（安全）'), pb('r9 = 大（危險）'), join(), aa, ab] },
+          { line: 5, say: 'verifier 先走 A，一路分析到底，安全。匯合點的狀態存起來當樣本。', nodes: [...head, pa('r9 = 小（安全）', 'good'), pb('r9 = 大（危險）', 'dash'), join('good'), aa, box('mk', 80, 220, 400, 40, '紀錄：r6 要精確、r9 不重要', { c: 'tok' })] },
+          { line: 4, say: '缺陷：<code>r9</code> 影響了 <code>r6</code> 的上限，卻沒被標成 precision（需要精確比較）。', nodes: [...head, pa('r9 = 小（安全）', 'good'), pb('r9 = 大（危險）'), join(), aa, box('mk', 80, 220, 400, 40, '紀錄：r6 要精確、r9 不重要', { c: 'bad' })] },
+          { line: 4, say: '走到 B 時比對樣本。<code>r9</code> 被當成「任何值都一樣」，兩邊判定等價。', move: 1300, nodes: [...head, pa('r9 = 小（安全）', 'good'), pb('r9 = 大（危險）', 'hit'), join('hit'), aa, ab, box('mk', 80, 220, 400, 40, '判定：等價 → 剪枝', { c: 'bad' })] },
+          { line: 5, say: 'B 從此<strong>沒有被分析</strong>就放行。執行時走 B，<code>r6</code> 可以超過陣列大小。', nodes: [...head, pa('r9 = 小（安全）', 'good'), pb('B：略過分析', 'bad'), join('bad'), aa, box('rt', 290, 96, 260, 40, 'runtime：OOB', { c: 'bad' }), box('mk', 80, 220, 400, 40, '修法：比較兩邊一起標 precision', { c: 'good' })] },
+        ],
+      };
+    };
+    tabs($('#d-surface'), [['範圍漏更新（CVE-2021-3490 型）', range], ['剪枝誤判（CVE-2023-2163 型）', prune]]);
+  }
+
+  /* ===== 4. map 當載體 ===== */
+  {
+    const user = (t = 'user 程式', c = 'tok') => [frame('u', 8, 8, 544, 90, 'user space'), box('up', 24, 42, 200, 42, t, { c })];
+    const heap = (v = 'tok', h = 'dash', n = 'dash', nt = '相鄰物件') => [
+      frame('k', 8, 160, 544, 112, 'kernel heap（示意佈局）'),
+      box('hd', 20, 200, 160, 52, 'map 管理欄位', { c: h }),
+      box('val', 188, 200, 172, 52, 'value（合法）', { c: v }),
+      box('nb', 368, 200, 172, 52, nt, { c: n }),
+    ];
+    const prog = (t, c = 'tok') => box('pg', 324, 42, 216, 42, t, { c });
+    const read = () => ({
+      h: 284,
+      code: 'map = BPF_MAP_CREATE;\np = map_lookup(map, 0);\nx = p[off];   /* off 越界 */\np[0] = x;\nbpf(MAP_LOOKUP_ELEM);',
+      steps: [
+        { line: 1, say: '使用者自己建立一個 array map。value 是 kernel 記憶體，大小和型別由建立時決定。', nodes: [...user(), ...heap()] },
+        { line: 2, say: 'eBPF 程式用 helper 拿到 value 指標。verifier 只允許在 value 範圍內存取。', nodes: [...user(), prog('eBPF 程式（已載入）'), ...heap('hit'), arr('p', 390, 86, 290, 198)] },
+        { line: 3, say: '假設 verifier 誤判了 <code>off</code>，程式實際讀到隔壁的資料。裡面常有 kernel 指標。', move: 1300, nodes: [...user(), prog('eBPF 程式（誤判放行）', 'bad'), ...heap('tok', 'dash', 'bad', 'kernel 指標'), arr('p', 450, 86, 454, 198, { c: 'bad' })] },
+        { line: 4, say: '把讀到的值存回<strong>合法的</strong> value 裡。', move: 1300, nodes: [...user(), prog('eBPF 程式（誤判放行）', 'bad'), ...heap('hit', 'dash', 'tok', 'kernel 指標'), box('x', 224, 241, 100, 28, '副本', { c: 'bad', from: [404, 236] })] },
+        { line: 5, say: '使用者態用正常的 map 查詢讀回來，得到 kernel 位址。KASLR 就此被削弱。', move: 1500, nodes: [...user('讀到 kernel 位址', 'bad'), ...heap('tok', 'dash', 'tok', 'kernel 指標'), box('x', 250, 48, 100, 30, '副本', { c: 'bad' }), arr('r', 274, 198, 298, 82)] },
+      ],
+    });
+    const write = () => ({
+      h: 284,
+      code: '/* 使用者先填好 value */\nbpf(MAP_UPDATE_ELEM);\nx = p[0];\np[off] = x;   /* off 越界 */',
+      steps: [
+        { line: 2, say: '要寫入的內容，由使用者態透過正常的 map 更新放進 value。', move: 1300, nodes: [...user('更新 map value', 'hit'), ...heap('hit'), arr('w', 124, 86, 250, 198)] },
+        { line: 3, say: '事件觸發程式，先讀出自己的 value。這一步完全合法。', nodes: [...user(), prog('eBPF 程式（誤判放行）'), ...heap('hit'), arr('p', 390, 86, 290, 198)] },
+        { line: 4, say: '用誤判的 <code>off</code> 寫出去，改到相鄰物件。', move: 1400, nodes: [...user(), prog('eBPF 程式（誤判放行）', 'bad'), ...heap('tok', 'dash', 'bad', '被改寫'), arr('p', 450, 86, 454, 198, { c: 'bad' })] },
+        { line: 4, say: '程式載入一次，可以重複觸發，偏移量與內容都由自己決定。這就是「原語品質高」的意思。', nodes: [...user('再觸發一次', 'hit'), prog('eBPF 程式（誤判放行）', 'bad'), ...heap('tok', 'dash', 'bad', '被改寫'), arr('w', 226, 63, 320, 63), arr('p', 450, 86, 454, 198, { c: 'bad' })] },
+      ],
+    });
+    tabs($('#d-map'), [['越界讀：leak', read], ['越界寫', write]]);
+  }
+
+  /* ===== 5. unprivileged_bpf_disabled ===== */
+  {
+    const gate = (v, c) => box('g', 210, 76, 140, 88, 'sysctl = ' + v, { c });
+    const who = (uc = 'tok', ac = 'tok') => [
+      box('un', 10, 40, 160, 46, '一般使用者', { c: uc }),
+      box('ad', 10, 156, 160, 46, '有 CAP_BPF', { c: ac }),
+      box('vf', 390, 96, 160, 48, 'verifier', { c: 'tok' }),
+    ];
+    const uAllow = arr('u1', 172, 63, 208, 96), uStop = arr('u1', 172, 63, 208, 96, { c: 'bad' });
+    const aAllow = arr('a1', 172, 179, 208, 144), out = arr('o', 352, 120, 388, 120);
+    const note = (t, c = 'tok') => box('nt', 40, 230, 480, 40, t, { c });
+    const mk = (v, steps) => () => ({ h: 284, code: `$ cat /proc/sys/kernel/\\\n  unprivileged_bpf_disabled\n${v}`, steps });
+    const zero = mk(0, [
+      { line: 3, say: '<code>0</code>：非特權使用者也能載入，但限於少數程式類型（例如 socket filter、cgroup skb）。', nodes: [...who(), gate(0, 'bad'), uAllow, aAllow, out] },
+      { line: 3, say: '任何本機使用者都能把 bytecode 送到 verifier 面前。一個 verifier bug 就可能被拿來提權。', nodes: [...who('bad'), gate(0, 'bad'), uStop, aAllow, out, note('攻擊面：所有本機使用者', 'bad')] },
+    ]);
+    const two = mk(2, [
+      { line: 3, say: '<code>2</code>：非特權呼叫被擋下（<code>-EPERM</code>）。管理員之後仍可改回 0。', nodes: [...who(), gate(2, 'good'), uStop, aAllow, out, box('x', 190, 28, 180, 34, '-EPERM', { c: 'bad' })] },
+      { line: 3, say: '有 <code>CAP_BPF</code> 的行程照常使用，仍要通過 verifier。capability 只決定「摸不摸得到」，不代表免驗證。', nodes: [...who('dash', 'hit'), gate(2, 'good'), uStop, aAllow, out] },
+      { line: 3, say: '殘餘風險：監控 agent 之類持有 <code>CAP_BPF</code> 的服務若被攻破，攻擊者仍能走到 verifier。', nodes: [...who('dash', 'bad'), gate(2, 'good'), uStop, aAllow, out, note('要盤點：誰持有 CAP_BPF', 'bad')] },
+    ]);
+    const one = mk(1, [
+      { line: 3, say: '<code>1</code>：同樣擋下非特權使用者。', nodes: [...who(), gate(1, 'good'), uStop, aAllow, out] },
+      { line: 3, say: '差別是<strong>單向鎖</strong>：設成 1 之後，重開機前無法再改回 0 或 2，root 也不行。', nodes: [...who(), gate(1, 'good'), uStop, aAllow, out, note('重開機前鎖定', 'good')] },
+    ]);
+    tabs($('#d-mitigate'), [['0：開放', zero], ['2：關閉，可重開', two], ['1：關閉且鎖定', one]]);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 7 buddy allocator（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 buddy allocator 的 order、split、coalesce、free_area 與 migratetype，以及 SLUB 怎麼向它借頁面。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 7 章</p>
+<h1>buddy allocator：對半切開，再黏回去</h1>
+<p class="lead">看 kernel 怎麼把實體頁面（page）借出去、收回來。黃色代表正在處理的區塊，虛線代表空閒。以 Linux 6.6、x86-64、4 KB page 為準。</p>
+
+<section id="order" data-title="order 是什麼">
+<h2>只能借 2 的次方個 page</h2>
+<p>buddy allocator（頁面配置器）管理的最小單位是一個 page。一次借出的是 2<sup>order</sup> 個<strong>實體連續</strong>的 page，這個指數就叫 order。</p>
+<div class="demo" id="d-order"></div>
+<p>6.6 預設最大是 order 10（<code>MAX_ORDER</code>，4 MB），之後的版本改名為 <code>MAX_PAGE_ORDER</code>，也可能被 config 調整。超過上限的請求會直接失敗。</p>
+</section>
+
+<section id="split" data-title="split：往上借、對半切">
+<h2>要 4 頁，手上只有 16 頁的一整塊</h2>
+<p><code>free_area[order]</code> 是每個 order 各自的空閒清單。自己這層沒貨就往上一層找，找到後一路對半切（split），每次把<strong>後半塊</strong>掛回清單。</p>
+<div class="demo" id="d-split"></div>
+<p>這裡畫的是全域 <code>free_area</code> 這一層。實際上 order 0 到 3 的請求通常先走 per-CPU 的快取（pcp list），快取空了才回到這裡批次補貨。</p>
+</section>
+
+<section id="merge" data-title="coalesce：buddy 合併">
+<h2>釋放時，只跟自己的 buddy 合併</h2>
+<p>一塊區塊切開後的兩半互為 buddy（夥伴）。起始頁框號（PFN）只差一個 bit，所以用 XOR 就能算出來：<code>buddy_pfn = pfn ^ (1 &lt;&lt; order)</code>。buddy 也空閒、而且 order 相同，才能合併（coalesce）。</p>
+<div class="demo" id="d-merge"></div>
+<p>動畫裡的 PFN 是 0 到 15 的示意值。真實 PFN 大得多，但運算完全一樣。</p>
+</section>
+
+<section id="freearea" data-title="free_area 與 migratetype">
+<h2>帳本其實是兩維的：order × migratetype</h2>
+<p>每個記憶體 zone 有自己的一組 <code>free_area</code>，每一層又按 migratetype（頁面能不能搬動）分成多條清單。目的是讓搬不動的頁面聚在一起，避免大塊連續記憶體被切碎。</p>
+<div class="demo" id="d-area"></div>
+<p>一般的 <code>GFP_KERNEL</code> 配置是 <code>MIGRATE_UNMOVABLE</code>；user space 的匿名記憶體是 <code>MIGRATE_MOVABLE</code>；<code>MIGRATE_RECLAIMABLE</code> 給可回收的 slab。GFP flag 另外決定能不能睡眠：<code>GFP_ATOMIC</code> 不能等回收，拿不到就失敗。</p>
+</section>
+
+<section id="slub" data-title="SLUB 向 buddy 借地">
+<h2>SLUB 的每塊 slab，都是從這裡借來的</h2>
+<p><code>kmalloc</code> 的小物件由 SLUB（<a href="08-slub-allocator.html">第 8 章</a>）切割。SLUB 手上沒有空格子時，就向 buddy 要 2<sup>order</sup> 個 page，切成等大的物件。</p>
+<div class="demo" id="d-slub"></div>
+<p>所有 cache 共用同一個 buddy。cache 之間的隔離只存在於 SLUB 這層，一塊頁面的用途在它的生命週期裡會改變，描述它的 <code>struct page</code> 欄位也跟著換一種解讀。這是第 22 章 cross-cache 的背景知識。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p><code>struct page</code>、zone、watermark、可自行編譯的 module 範例和練習，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/07-buddy-allocator.md">第 7 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* 16 個 page 的長條，每格 34 寬 */
+  const PX = i => 8 + i * 34;
+  const range = (p, o) => 'pfn ' + p + '–' + (p + (1 << o) - 1);
+  /* blocks = [[起始 pfn, order, 'free' | 'used' | 'hit']] */
+  const strip = blocks => [
+    ...blocks.map(([p, o, s]) => box('B' + p, PX(p), 36, (34 << o) - 4, 48,
+      (s === 'free' ? '空閒' : s === 'used' ? '使用中' : (1 << o) + ' 頁'),
+      { c: s === 'free' ? 'dash' : s === 'hit' ? 'hit' : 'tok' })),
+    ...[0, 4, 8, 12].map(i => lab('t' + i, PX(i), 88, 60, 'pfn ' + i, 'left')),
+  ];
+  /* 清單區：上到下 order 4..0 */
+  const RY = o => 122 + (4 - o) * 36;
+  const rows = hot => [4, 3, 2, 1, 0].flatMap(o => [
+    box('r' + o, 8, RY(o), 132, 30, `free_area[${o}]`, { c: o === hot ? 'hit' : 'slot' }),
+  ]);
+  /* chip 的 key 用起始 pfn，換 order 時會滑到另一列 */
+  const chip = (p, o, opt = {}) => box('q' + p, 160 + (opt.col || 0) * 130, RY(o), 120, 30, range(p, o), { c: 'adr', ...(opt.fly ? { from: [PX(p), 45] } : {}) });
+
+  /* ===== 1. order ===== */
+  {
+    const W = 28;
+    const row = (o, hit, soft) => {
+      const y = 12 + o * 46, n = 1 << o;
+      return [
+        ...[...Array(n)].map((_, i) => box(`p${o}_${i}`, 8 + i * W, y, W - 3, 34, '', { c: hit ? 'hit' : soft ? 'slot' : 'tok', d: i * .03 })),
+        lab('l' + o, 8 + n * W + 4, y + 5, 100, `${4 << o} KB`, 'left'),
+      ];
+    };
+    const all = (n, hit) => [...Array(n)].flatMap((_, o) => row(o, o === hit));
+    anim($('#d-order'), {
+      h: 292,
+      code: '/* 大小 = 2^order 個 page */\nalloc_pages(gfp, 0);\nalloc_pages(gfp, 1);\nalloc_pages(gfp, 2);\nalloc_pages(gfp, 3);\nalloc_pages(gfp, 4);',
+      steps: [
+        { line: 2, say: 'order 0 是 1 個 page，4 KB。', nodes: all(1) },
+        { line: 3, say: 'order 加 1，大小就加倍：2 個 page。', nodes: all(2, 1) },
+        { line: 4, say: 'order 2：4 個 page，16 KB。', nodes: all(3, 2) },
+        { line: 5, say: 'order 3：8 個 page，32 KB。', nodes: all(4, 3) },
+        { line: 6, say: 'order 4：16 個 page，64 KB。任何一塊 order-N 都能剛好切成兩塊 order-(N−1)。', nodes: all(5, 4) },
+        { line: 5, say: '想要 5 個 page？沒有這種尺寸，只能用 order 3 拿 8 個，多出 3 個。', move: 1400, nodes: [
+          ...[0, 1, 2, 4].flatMap(o => row(o, false, true)),
+          ...[...Array(8)].map((_, i) => box('p3_' + i, 8 + i * W, 150, W - 3, 34, '', { c: i < 5 ? 'hit' : 'dash' })),
+          lab('l3', 236, 155, 200, '要 5，給 8', 'left'),
+        ] },
+      ],
+    });
+  }
+
+  /* ===== 2. split ===== */
+  {
+    const out = (t, c = 'tok') => box('out', 8, 308, 544, 34, t, { c });
+    anim($('#d-split'), {
+      h: 350,
+      code: '/* 簡化自 expand() */\nwhile (high > low) {\n    high--;\n    size >>= 1;\n    add_to_free_list(\n        &page[size], zone,\n        high, mt);\n}\nreturn page;',
+      steps: [
+        { say: '要 order 2（4 頁）。全部的空閒記憶體只有一塊 order 4。', nodes: [...strip([[0, 4, 'free']]), ...rows(), chip(0, 4)] },
+        { say: '先看 <code>free_area[2]</code>：空的。', nodes: [...strip([[0, 4, 'free']]), ...rows(2), chip(0, 4)] },
+        { say: '往上看 <code>free_area[3]</code>，也是空的。', nodes: [...strip([[0, 4, 'free']]), ...rows(3), chip(0, 4)] },
+        { say: '<code>free_area[4]</code> 有貨。把這塊從清單摘下來。', nodes: [...strip([[0, 4, 'hit']]), ...rows(4), out('取出 pfn 0–15（order 4）')] },
+        { line: 4, say: '太大了，對半切成兩塊 order 3。', move: 1300, nodes: [...strip([[0, 3, 'hit'], [8, 3, 'free']]), ...rows(), out('high = 3，size = 8')] },
+        { line: 5, say: '後半塊 pfn 8–15 掛回 <code>free_area[3]</code>。前半塊繼續。', move: 1400, nodes: [...strip([[0, 3, 'hit'], [8, 3, 'free']]), ...rows(3), chip(8, 3, { fly: true }), out('high = 3，size = 8')] },
+        { line: 4, say: '8 頁還是太大，再切一次。', move: 1300, nodes: [...strip([[0, 2, 'hit'], [4, 2, 'free'], [8, 3, 'free']]), ...rows(), chip(8, 3), out('high = 2，size = 4')] },
+        { line: 5, say: '後半塊 pfn 4–7 掛回 <code>free_area[2]</code>。', move: 1400, nodes: [...strip([[0, 2, 'hit'], [4, 2, 'free'], [8, 3, 'free']]), ...rows(2), chip(8, 3), chip(4, 2, { fly: true }), out('high = 2，size = 4')] },
+        { line: 8, say: '<code>high == low</code>，停。pfn 0–3 交給呼叫者；切剩的兩塊留著給下一位。', nodes: [...strip([[0, 2, 'used'], [4, 2, 'free'], [8, 3, 'free']]), ...rows(), chip(8, 3), chip(4, 2), out('回傳 pfn 0–3（order 2）')] },
+      ],
+    });
+  }
+
+  /* ===== 3. coalesce ===== */
+  {
+    const code = '/* 簡化自 __free_one_page() */\nwhile (order < MAX_ORDER) {\n    buddy = pfn ^ (1 << order);\n    if (!page_is_buddy(buddy))\n        break;\n    del_from_free_list(buddy);\n    pfn &= buddy;\n    order++;\n}\nadd_to_free_list(pfn, order);';
+    const out = (t, c = 'tok') => box('out', 8, 308, 544, 34, t, { c });
+    const br = (p, o, c = '') => [box('br', PX(p) - 3, 32, (34 << o) + 2, 56, '', { c: 'ring ' + c }),
+      lab('brl', PX(p), 6, (34 << o) - 4, 'buddy', c)];
+    const full = () => ({
+      h: 350, code,
+      steps: [
+        { say: 'pfn 0–3 使用中；pfn 4–7、8–15 空閒。現在歸還 0–3。', nodes: [...strip([[0, 2, 'used'], [4, 2, 'free'], [8, 3, 'free']]), ...rows(), chip(8, 3), chip(4, 2)] },
+        { line: 3, say: '<code>0 ^ 4 = 4</code>：buddy 是從 pfn 4 開始的那塊。', nodes: [...strip([[0, 2, 'hit'], [4, 2, 'free'], [8, 3, 'free']]), ...rows(2), chip(8, 3), chip(4, 2), ...br(4, 2), out('0000 ^ 0100 = 0100（4）')] },
+        { line: 6, say: '它空閒而且同樣是 order 2。先把它從清單摘下。', move: 1300, nodes: [...strip([[0, 2, 'hit'], [4, 2, 'hit'], [8, 3, 'free']]), ...rows(2), chip(8, 3), out('可以合併')] },
+        { line: 8, say: '兩塊黏成一塊 order 3，起點是 <code>0 &amp; 4 = 0</code>。', move: 1400, nodes: [...strip([[0, 3, 'hit'], [8, 3, 'free']]), ...rows(), chip(8, 3), out('pfn = 0，order = 3')] },
+        { line: 3, say: '繼續往上：<code>0 ^ 8 = 8</code>。pfn 8–15 也空閒。', nodes: [...strip([[0, 3, 'hit'], [8, 3, 'free']]), ...rows(3), chip(8, 3), ...br(8, 3), out('0000 ^ 1000 = 1000（8）')] },
+        { line: 8, say: '再合併成 order 4。', move: 1400, nodes: [...strip([[0, 4, 'hit']]), ...rows(), out('pfn = 0，order = 4')] },
+        { line: 10, say: '最後只把合併完的大塊掛上清單。四分五裂的記憶體又完整了。', move: 1300, nodes: [...strip([[0, 4, 'free']]), ...rows(4), chip(0, 4, { fly: true }), out('掛到 free_area[4]')] },
+      ],
+    });
+    const busy = () => ({
+      h: 350, code,
+      steps: [
+        { say: 'pfn 0–7 使用中，8–11、12–15 也都借出去了。先歸還 8–11。', nodes: [...strip([[0, 3, 'used'], [8, 2, 'used'], [12, 2, 'used']]), ...rows()] },
+        { line: 3, say: '<code>8 ^ 4 = 12</code>：它的 buddy 是 12–15。', nodes: [...strip([[0, 3, 'used'], [8, 2, 'hit'], [12, 2, 'used']]), ...rows(2), ...br(12, 2, 'bad'), out('1000 ^ 0100 = 1100（12）')] },
+        { line: 5, say: 'buddy 還在使用中，不能合併，直接跳出迴圈。', nodes: [...strip([[0, 3, 'used'], [8, 2, 'hit'], [12, 2, 'used']]), ...rows(2), ...br(12, 2, 'bad'), out('buddy 使用中，停', 'bad')] },
+        { line: 10, say: '8–11 就以 order 2 的狀態留在清單裡。合併不保證馬上發生。', move: 1400, nodes: [...strip([[0, 3, 'used'], [8, 2, 'free'], [12, 2, 'used']]), ...rows(2), chip(8, 2, { fly: true })] },
+        { line: 3, say: '後來 12–15 也歸還了。<code>12 ^ 4 = 8</code>，這次 buddy 是空的。', nodes: [...strip([[0, 3, 'used'], [8, 2, 'free'], [12, 2, 'hit']]), ...rows(2), chip(8, 2), ...br(8, 2), out('1100 ^ 0100 = 1000（8）')] },
+        { line: 8, say: '合併成 pfn 8–15（order 3）。', move: 1400, nodes: [...strip([[0, 3, 'used'], [8, 3, 'hit']]), ...rows(), out('pfn = 8，order = 3')] },
+        { line: 10, say: '下一層的 buddy 是 <code>8 ^ 8 = 0</code>，還在使用中。掛到 <code>free_area[3]</code> 收工。', move: 1300, nodes: [...strip([[0, 3, 'used'], [8, 3, 'free']]), ...rows(3), chip(8, 3, { fly: true }), ...br(0, 3, 'bad')] },
+      ],
+    });
+    const near = () => ({
+      h: 350, code,
+      steps: [
+        { say: 'pfn 4–7 空閒。現在歸還緊鄰它的 8–11。', nodes: [...strip([[0, 2, 'used'], [4, 2, 'free'], [8, 2, 'used'], [12, 2, 'used']]), ...rows(), chip(4, 2)] },
+        { line: 3, say: '兩塊相鄰、大小相同，但 <code>8 ^ 4 = 12</code>，不是 4。', nodes: [...strip([[0, 2, 'used'], [4, 2, 'free'], [8, 2, 'hit'], [12, 2, 'used']]), ...rows(2), chip(4, 2), ...br(12, 2, 'bad'), out('8 的 buddy 是 12，4 的 buddy 是 0', 'bad')] },
+        { line: 10, say: '<strong>相鄰不等於 buddy。</strong>硬黏起來的 4–11 起點不是 8 的倍數，不是合法的 order 3 區塊。', move: 1400, nodes: [...strip([[0, 2, 'used'], [4, 2, 'free'], [8, 2, 'free'], [12, 2, 'used']]), ...rows(2), chip(4, 2), chip(8, 2, { col: 1, fly: true })] },
+      ],
+    });
+    tabs($('#d-merge'), [['一路合併到底', full], ['buddy 還在用', busy], ['相鄰但不是 buddy', near]]);
+  }
+
+  /* ===== 4. free_area × migratetype ===== */
+  {
+    const CX = j => 146 + j * 138, RY4 = o => 74 + (3 - o) * 46;
+    const head = hot => ['UNMOVABLE', 'MOVABLE', 'RECLAIMABLE'].map((t, j) => box('h' + j, CX(j), 34, 132, 30, t, { c: j === hot ? 'hit' : 'plain' }));
+    /* have = { 'order,col': 區塊數 }；look = 'order,col' */
+    const grid = (have, look, mt) => [
+      lab('cap', 0, 4, 560, '一個 zone 的 free_area（只畫 order 0–3）'),
+      ...head(mt),
+      ...[3, 2, 1, 0].flatMap(o => [
+        lab('o' + o, 4, RY4(o) + 7, 136, `free_area[${o}]`, 'left'),
+        ...[0, 1, 2].map(j => box(`c${o}${j}`, CX(j), RY4(o), 132, 38, '', { c: look === o + ',' + j ? 'ring' : 'dash' })),
+      ]),
+      ...Object.entries(have).flatMap(([key, n]) => {
+        const [o, j] = key.split(',').map(Number);
+        return [...Array(n)].map((_, i) => box(`k${o}${j}_${i}`, CX(j) + 6 + i * 42, RY4(o) + 6, 36, 26, 2 ** o + 'p', { c: look === key ? 'hit' : 'tok' }));
+      }),
+    ];
+    const out = (t, c = 'tok') => box('out', 8, 264, 544, 36, t, { c });
+    const base = { '0,1': 3, '1,1': 1, '2,0': 1, '3,1': 2, '0,2': 1 };
+    const after = { '0,0': 1, '0,1': 3, '1,0': 1, '1,1': 1, '3,1': 2, '0,2': 1 };
+    const kern = () => ({
+      h: 310,
+      code: 'page = alloc_pages(GFP_KERNEL, 0);\n\n/* GFP_KERNEL → UNMOVABLE\n   先在同一型別裡往上找 */',
+      steps: [
+        { say: '每格是一條清單，<code>4p</code> 代表一塊 4 個 page 的空閒區塊。', nodes: grid(base) },
+        { line: 1, say: '<code>GFP_KERNEL</code> 決定只看 UNMOVABLE 這一欄。order 0 是空的。', nodes: grid(base, '0,0', 0) },
+        { line: 4, say: 'order 1 也是空的。旁邊 MOVABLE 有貨，但先不去拿。', nodes: grid(base, '1,0', 0) },
+        { line: 4, say: 'order 2 有一塊 4 頁。', nodes: grid(base, '2,0', 0) },
+        { line: 1, say: 'split：切出的 2 頁、1 頁掛回<strong>同一欄</strong>的下層清單，剩下 1 頁回傳。', move: 1600, nodes: [...grid(after, '', 0), out('回傳 1 個 page')] },
+      ],
+    });
+    const user = () => ({
+      h: 310,
+      code: '/* user space 第一次寫入匿名頁 */\nchar *p = mmap(...);\np[0] = 1;   /* page fault */\n/* GFP_HIGHUSER_MOVABLE */',
+      steps: [
+        { say: '同一本帳，換一種請求。', nodes: grid(base) },
+        { line: 4, say: '匿名記憶體可以搬，所以看 MOVABLE 欄。order 0 就有貨。', nodes: grid(base, '0,1', 1) },
+        { line: 3, say: '直接拿走一塊，不必 split。', move: 1400, nodes: [...grid({ ...base, '0,1': 2 }, '', 1), out('回傳 1 個 page')] },
+      ],
+    });
+    const dry = () => ({
+      h: 310,
+      code: '/* UNMOVABLE 每一層都空了 */\nalloc_pages(GFP_KERNEL, 0);\n\n/* __rmqueue_fallback():\n   向別的型別借 */',
+      steps: [
+        { line: 1, say: 'UNMOVABLE 整欄沒貨。', nodes: grid({ '0,1': 3, '1,1': 1, '3,1': 2 }, '', 0) },
+        { line: 4, say: '這時才向別的型別借（fallback），而且<strong>從最大的區塊</strong>找起，減少日後的零碎混雜。', nodes: grid({ '0,1': 3, '1,1': 1, '3,1': 2 }, '3,1', 0) },
+        { line: 5, say: '借來一塊 8 頁，切完剩下的 4、2、1 頁改記在 UNMOVABLE 名下。條件符合時，整個 pageblock 還會改判型別。', move: 1800, nodes: [...grid({ '0,0': 1, '0,1': 3, '1,0': 1, '1,1': 1, '2,0': 1, '3,1': 1 }, '', 0), out('回傳 1 個 page')] },
+      ],
+    });
+    tabs($('#d-area'), [['GFP_KERNEL', kern], ['user 匿名頁', user], ['沒貨：fallback', dry]]);
+  }
+
+  /* ===== 5. SLUB ↔ buddy ===== */
+  {
+    const frames = () => [
+      box('S', 8, 8, 544, 122, 'SLUB：kmalloc-64', { c: 'frame left', top: 20 }),
+      box('D', 8, 190, 544, 96, 'buddy', { c: 'frame left', top: 20 }),
+    ];
+    const free = (skip) => [0, 1, 2, 3].filter(i => i !== skip).map(i => box('f' + i, 30 + i * 130, 228, 112, 42, '空閒 page', { c: 'dash' }));
+    const PG = o => box('pg', 160, 228, 112, 42, '一個 page', { c: 'hit', ...o });
+    const objs = used => [...Array(8)].map((_, i) => box('j' + i, 24 + i * 66, 56, 62, 46, used.includes(i) ? '用' : '空', { c: used.includes(i) ? 'tok' : 'slot', from: [160, 228], d: i * .06 }));
+    const out = (t, c = 'tok') => box('out', 8, 304, 544, 36, t, { c });
+    const none = () => box('e', 130, 58, 300, 42, '沒有空格子', { c: 'bad' });
+    anim($('#d-slub'), {
+      h: 350,
+      code: 'p = kmalloc(64, GFP_KERNEL);\n/* 沒有空格子時 */\npage = alloc_pages(gfp, order);\n切成物件，串 freelist;\n\nkfree(p);\n/* slab 全空且 SLUB 決定不留 */\n__free_pages(page, order);',
+      steps: [
+        { line: 1, say: '<code>kmalloc(64)</code> 進來，但 <code>kmalloc-64</code> 沒有可用的格子。', nodes: [...frames(), none(), ...free()] },
+        { line: 3, say: '向 buddy 借頁面。<code>kmalloc-64</code> 的 slab 通常是 order 0，一個 page。', nodes: [...frames(), none(), ...free(1), PG()] },
+        { line: 4, say: 'SLUB 把 4 KB 切成 64 格（只畫 8 格），這個 page 的身分變成 slab。', move: 1800, nodes: [...frames(), ...objs([]), ...free(1)] },
+        { line: 1, say: '發出一格。buddy 完全不知道「64 bytes」這回事，它只記得借出了一頁。', nodes: [...frames(), ...objs([0]), ...free(1), out('回傳一個 64 bytes 物件')] },
+        { line: 6, say: '物件還回 SLUB，還沒回到 buddy。', nodes: [...frames(), ...objs([]), ...free(1)] },
+        { line: 8, say: '整塊 slab 都空了。SLUB 常會留著備用；決定釋放時，頁面才回到 buddy，也才可能和 buddy 合併。', move: 1700, nodes: [...frames(), ...free(1), PG()] },
+        { say: '之後任何人都可能借到這一頁：別的 kmalloc cache、page cache、user 的記憶體。', move: 1400, nodes: [...frames(), ...free(1), PG({ x: 214, y: 140 }), box('who', 370, 140, 150, 42, '下一位使用者', { c: 'tok' }), arr('wa', 328, 161, 367, 161)] },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

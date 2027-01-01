@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 14 KASLR 與 info leak（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 KASLR 的整塊平移、一個洩漏位址怎麼推回 kernel base、OOB read 與未初始化記憶體為什麼會漏出指標。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 14 章</p>
+<h1>KASLR 與 info leak：整塊搬家，漏一個就全知道</h1>
+<p class="lead">看 kernel 開機時怎麼換位置，一個洩漏出來的<span class="addr">位址</span>又怎麼讓它現形。以 Linux 6.6、x86-64 為準。圖中位址只寫低 32 bits（高位是 <code>ffffffff</code>），offset 都是示意值。</p>
+
+<section id="slide" data-title="KASLR：整塊平移">
+<h2>每次開機換起點，內部距離不變</h2>
+<p>KASLR（Kernel Address Space Layout Randomization，核心位址空間隨機化）在開機時替 kernel image 挑一個隨機的起點（base）。它是<strong>整塊平移</strong>，不是把函式一個個打散。</p>
+<div class="demo" id="d-slide"></div>
+<p>x86-64 上起點以 2 MB 對齊，範圍在 1 GB 之內，所以候選位置最多幾百個，熵大約 9 bits。</p>
+</section>
+
+<section id="recover" data-title="一個 leak 推回 base">
+<h2>減一次，加很多次</h2>
+<p>info leak（資訊洩漏）是讓 kernel 位址跑到 user 看得到的地方。只要知道漏出來的是<strong>哪個符號</strong>，減掉它在 <code>vmlinux</code> 裡的 offset，就得到 base。</p>
+<div class="demo" id="d-recover"></div>
+<p>offset 綁在特定的 build（設定、編譯器、版本）上，要從和目標同一份的 <code>vmlinux</code> 算，例如 <code>readelf -s vmlinux</code>。2 MB 對齊是很便宜的健檢：對不上，多半是認錯符號。反過來，對得上不代表一定認對。</p>
+</section>
+
+<section id="oob" data-title="途徑：越界讀取">
+<h2>讀過頭，讀到隔壁的指標</h2>
+<p>OOB read（out-of-bounds read，越界讀取）來自長度沒檢查上界。很多 kernel 物件存著指向 ops table（函式指標表）的指標，而 ops table 就在 kernel image 裡。</p>
+<div class="demo" id="d-oob"></div>
+<p>「隔壁剛好是哪種物件」不是必然的，那是 heap grooming（第 20 章）的主題。這裡先假設排好了。</p>
+</section>
+
+<section id="uninit" data-title="途徑：未初始化記憶體">
+<h2>沒填的欄位，裝著前一位住戶的東西</h2>
+<p>uninitialized memory leak（未初始化記憶體洩漏）不需要越界。<code>kfree</code> 不清內容，下一位拿到同一格的人如果沒清零又沒填滿，整包複製回 user 時，舊資料就跟著出去。</p>
+<div class="demo" id="d-uninit"></div>
+<p>struct 的 padding（對齊用的空隙）也一樣，沒人賦值就保留舊值。開啟 <code>init_on_alloc</code> 後，heap 配置會自動清零；stack 上的變數是另一套選項（<code>CONFIG_INIT_STACK_ALL_ZERO</code>）。</p>
+</section>
+
+<section id="regions" data-title="各區域各有 base">
+<h2>text 的 base，算不出 physmap</h2>
+<p>隨機化的不只一塊。kernel image、module 區、<code>vmalloc</code> 區、direct map（physmap，實體記憶體的線性映射）各有自己的起點。</p>
+<div class="demo" id="d-regions"></div>
+</section>
+
+<section id="oracle" data-title="途徑：oracle 探測">
+<h2>沒有資料漏出來，也可能問得出位置</h2>
+<p>oracle 是一個只回答「是或否」的來源。例如某些 CPU 上，存取一個位址花的時間會因為「那裡有沒有映射」而不同（timing side channel，時間側通道）。下圖只畫原理。</p>
+<div class="demo" id="d-oracle"></div>
+<p>能不能量到差異，取決於 CPU 型號與緩解措施（例如 KPTI，第 15 章）。它比直接讀到指標慢，也比較不穩。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>另外兩條來源這裡沒畫：固定佈局的結構（例如 <code>tty_struct</code> 裡的 ops 指標），以及 percpu（每顆 CPU 一份的資料）或 <code>current</code> 相關的位址。</p>
+<p>stack canary 也要靠 leak 取得。它是<strong>每個 task（thread）各一個</strong>，所以洩漏它和觸發溢位必須在同一個 thread。FGKASLR 會連函式順序一起打散，讓「一個推全部」失效，不過它沒有併入 mainline。</p>
+<p>leak 範例骨架、踩雷清單和練習都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/14-kaslr-infoleak.md">第 14 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. 整塊平移 ===== */
+  {
+    const SYM = [['A commit_creds', '+0x0a5b40', 0x0a5b40], ['B prepare_kernel_cred', '+0x0a5e30', 0x0a5e30], ['C 某個 ops table', '+0xe1c040', 0xe1c040]];
+    const hex = v => '…' + v.toString(16).padStart(8, '0');
+    const scene = (base, o = {}) => {
+      const x = 10 + (base - 0x80000000) / 0x40000000 * 540;
+      return [
+        box('axis', 10, 110, 540, 8, ''),
+        lab('lo', 0, 122, 110, '…80000000', 'adr'), lab('hi', 450, 122, 110, '…c0000000', 'adr'),
+        box('img', x, 50, 180, 58, '', { c: 'frame' }),
+        ...['A', 'B', 'C'].map((n, i) => box('s' + n, x + 10 + i * 56, 62, 48, 34, n, { c: 'tok' })),
+        lab('base', x, 18, 180, 'base ' + hex(base), 'adr'),
+        lab('h1', 8, 158, 230, '符號', 'left'), lab('h2', 250, 158, 130, 'offset'), lab('h3', 396, 158, 150, '執行期位址'),
+        ...SYM.flatMap(([n, off, v], i) => {
+          const y = 190 + i * 40;
+          return [
+            box('n' + i, 8, y, 236, 34, n, { c: 'slot' }),
+            box('o' + i, 250, y, 130, 34, off, { c: o.off ? 'hit' : 'slot' }),
+            box('a' + i, 396, y, 150, 34, hex(base + v), { c: 'adr ' + (o.adr ? 'hit' : '') }),
+          ];
+        }),
+      ];
+    };
+    anim($('#d-slide'), {
+      h: 320,
+      code: '/* 概念示意，開機時決定一次 */\nbase = 0xffffffff81000000\n     + random_slot * 2MB;\naddr = base + offset;',
+      steps: [
+        { line: 2, say: '關掉 KASLR（<code>nokaslr</code>）時，image 固定從 <code>…81000000</code> 開始。每個符號的位址都是常數。', nodes: scene(0x81000000) },
+        { line: 3, say: '開啟 KASLR，開機 A 抽到一個 slot。<strong>整塊 image</strong> 一起滑過去。', move: 1600, nodes: scene(0x9e200000) },
+        { line: 4, say: '三個符號的位址全變了，上一次記下的常數直接作廢。', nodes: scene(0x9e200000, { adr: true }) },
+        { line: 3, say: '重新開機，抽到另一個 slot，又整塊移到別處。', move: 1600, nodes: scene(0xa9a00000, { adr: true }) },
+        { line: 4, say: '變的只有 base。offset 一欄從頭到尾沒動過，A、B、C 彼此的距離也沒變。這就是弱點。', nodes: scene(0xa9a00000, { off: true }) },
+      ],
+    });
+  }
+
+  /* ===== 2. 推回 base ===== */
+  {
+    const leak = (c = '') => [box('lk', 190, 36, 180, 40, '…9f01c040', { c: 'tok adr ' + c }), lab('lkl', 190, 8, 180, '漏出來的值')];
+    const off = (t, name) => [box('off', 190, 96, 180, 40, '− ' + t, { c: 'tok' }), lab('offl', 374, 104, 186, name)];
+    const base = (t, c = 'tok adr') => [box('base', 190, 164, 180, 40, t, { c, from: [190, 36] }), lab('basel', 70, 172, 110, 'base =')];
+    const table = () => ['commit_creds', 'prepare_kernel_cred', 'ops table'].flatMap((n, i) => {
+      const y = 238 + i * 40;
+      return [
+        box('n' + i, 8, y, 220, 34, n, { c: 'slot' }),
+        box('o' + i, 236, y, 130, 34, ['+0x0a5b40', '+0x0a5e30', '+0xe1c040'][i], { c: 'slot' }),
+        box('a' + i, 390, y, 160, 34, ['…9e2a5b40', '…9e2a5e30', '…9f01c040'][i], { c: 'adr', from: [190, 164], d: .2 + i * .2 }),
+      ];
+    });
+    const good = () => ({
+      h: 366,
+      code: '/* offset 來自自己的 vmlinux */\nbase = leaked - OFF_OPS;\nif (base & 0x1fffff)\n    /* 不是 2MB 對齊：認錯了 */;\ncommit = base + OFF_COMMIT;',
+      steps: [
+        { say: '某條路徑漏出一個 8-byte 的值。它看起來是 kernel image 裡的位址，但 base 仍然未知。', nodes: leak() },
+        { line: 2, say: '假設已經比對出它是那張 ops table。在 <code>vmlinux</code> 裡，它的 offset 是 <code>0xe1c040</code>。', nodes: [...leak('hit'), ...off('0x00e1c040', 'ops table')] },
+        { line: 2, say: '相減，得到這次開機的 base。', move: 1400, nodes: [...leak(), ...off('0x00e1c040', 'ops table'), ...base('…9e200000', 'hit adr')] },
+        { line: 3, say: '健檢：<code>…9e200000</code> 落在 2 MB 邊界上，合理。', nodes: [...leak(), ...off('0x00e1c040', 'ops table'), ...base('…9e200000'), lab('chk', 374, 172, 186, '2MB 對齊')] },
+        { line: 5, say: '之後全是加法。整張符號表都復原了。', move: 2000, nodes: [...leak(), ...off('0x00e1c040', 'ops table'), ...base('…9e200000'), ...table()] },
+      ],
+    });
+    const bad = () => ({
+      h: 366,
+      code: '/* 同一個值，認錯符號 */\nbase = leaked - OFF_COMMIT;\nif (base & 0x1fffff)\n    /* 不是 2MB 對齊：認錯了 */;',
+      steps: [
+        { say: '同樣的洩漏值，這次誤以為它是 <code>commit_creds</code>。', nodes: [...leak(), ...off('0x000a5b40', 'commit_creds?')] },
+        { line: 2, say: '照樣減得出一個數字。', move: 1400, nodes: [...leak(), ...off('0x000a5b40', 'commit_creds?'), ...base('…9ef76500')] },
+        { line: 3, say: '但低 21 bits 不是 0，不可能是 base。先停下來重新比對符號，別拿它往下算。', nodes: [...leak(), ...off('0x000a5b40', 'commit_creds?'), ...base('…9ef76500', 'bad'), lab('chk', 374, 172, 186, '沒有對齊', 'bad')] },
+      ],
+    });
+    tabs($('#d-recover'), [['認對符號', good], ['認錯符號', bad]]);
+  }
+
+  /* ===== 3. OOB read ===== */
+  {
+    const cx = i => 24 + i * 128 + (i > 1 ? 8 : 0);
+    const heap = (hit) => [
+      lab('ha', cx(0), 8, 248, '你的物件（64 bytes）'), lab('hb', cx(2), 8, 248, '隔壁物件'),
+      ...['資料', '資料', 'ops 指標', '其他'].map((t, i) => box('m' + i, cx(i), 38, 122, 46, t, { c: i === hit ? 'hit' : i === 2 ? 'adr' : i < 2 ? '' : 'slot' })),
+    ];
+    const ops = (c = '') => [box('ops', 262, 132, 200, 40, 'ops table', { c }), lab('opl', 110, 140, 146, 'kernel image'), arr('p', cx(2) + 61, 86, cx(2) + 61, 129)];
+    const user = n => [
+      lab('ul', 24, 196, 200, 'user 的緩衝區', 'left'),
+      ...[0, 1, 2, 3].map(i => box('u' + i, cx(i), 226, 122, 46, '', { c: 'dash' })),
+      ...['資料', '資料', '…9f01c040', '其他'].slice(0, n).map((t, i) => box('c' + i, cx(i), 226, 122, 46, t, { c: i === 2 ? 'tok adr' : 'tok', from: [cx(i), 38], d: i * .12 })),
+    ];
+    anim($('#d-oob'), {
+      h: 290,
+      code: '/* 有 bug：size 由 user 決定 */\ncopy_to_user(ubuf, obj, size);\n\n/* 修正：複製前先檢查 */\nif (size > obj_size)\n    return -EINVAL;',
+      steps: [
+        { say: 'heap 上兩個物件相鄰。隔壁物件的第一個欄位指向 ops table。', nodes: [...heap(), ...ops(), ...user(0)] },
+        { line: 2, say: '<code>size = 64</code>：只複製自己的物件，沒有問題。', move: 1400, nodes: [...heap(), ...ops(), ...user(2)] },
+        { line: 2, say: '<code>size = 128</code>：沒有人檢查上界，複製一路越過邊界。', move: 1800, nodes: [...heap(2), ...ops(), ...user(4)] },
+        { line: 2, say: 'user 手上拿到了隔壁的指標值。它指向 ops table，等於漏出一個 kernel image 位址。', nodes: [...heap(), ...ops('hit'), ...user(4)] },
+        { line: 5, say: '修法就是在複製前比對長度。超過物件大小直接拒絕，什麼都不會出去。', nodes: [...heap(), ...ops(), ...user(0)] },
+      ],
+    });
+  }
+
+  /* ===== 4. 未初始化記憶體 ===== */
+  {
+    const cx = i => 12 + i * 134;
+    const slot = (vals, styles = [], title = 'kmalloc-32 的一格') => [
+      lab('t', 0, 8, 560, title),
+      ...vals.map((v, i) => box('m' + i, cx(i), 40, 132, 48, v, { c: styles[i] || '' })),
+      ...[0, 1, 2, 3].map(i => lab('of' + i, cx(i), 94, 132, '+' + i * 8)),
+    ];
+    const user = vals => [
+      lab('ul', 12, 144, 200, 'user 拿到的內容', 'left'),
+      ...vals.map((v, i) => box('u' + i, cx(i), 176, 132, 48, v, { c: 'tok' + (v[0] === '…' ? ' adr' : ''), from: [cx(i), 40], d: i * .12 })),
+    ];
+    const OLD = ['名稱', '計數', '鏈結', '…9f01c040'];
+    const prior = [...slot(OLD, ['', '', '', 'adr'], '前一位住戶的物件')];
+    const freed = slot(OLD, ['dash', 'dash', 'dash', 'adr'], 'kfree 之後：內容還在');
+    const leak = () => ({
+      h: 240,
+      code: 'r = kmalloc(32, GFP_KERNEL);\nr->id = 7;\nr->len = 16;\nr->status = 0;\n/* r->extra 忘了填 */\ncopy_to_user(ubuf, r, 32);',
+      steps: [
+        { say: '這格原本住著另一個物件，偏移 <code>+24</code> 放著指向 kernel image 的指標。', nodes: prior },
+        { say: '它被 <code>kfree</code> 了。這只代表「可以重用」，bytes 不會自動歸零。', nodes: freed },
+        { line: 1, say: '新的 <code>r</code> 拿到同一格。<code>kmalloc</code> 不清內容（假設沒開 <code>init_on_alloc</code>）。', nodes: slot(OLD, ['dash', 'dash', 'dash', 'adr'], 'r = 同一格') },
+        { line: 4, say: '程式填了前三個欄位。', nodes: slot(['id=7', 'len=16', 'status=0', '…9f01c040'], ['tok', 'tok', 'tok', 'adr'], 'r = 同一格') },
+        { line: 5, say: '<code>extra</code> 沒人寫，舊指標原封不動躺在裡面。', nodes: slot(['id=7', 'len=16', 'status=0', '…9f01c040'], ['', '', '', 'hit adr'], 'r = 同一格') },
+        { line: 6, say: '整個 struct 複製回 user，殘留的指標一起出去。沒有越界，也沒有弄壞任何東西。', move: 1700, nodes: [...slot(['id=7', 'len=16', 'status=0', '…9f01c040'], ['', '', '', 'adr'], 'r = 同一格'), ...user(['id=7', 'len=16', 'status=0', '…9f01c040'])] },
+      ],
+    });
+    const zero = () => ({
+      h: 240,
+      code: 'r = kzalloc(32, GFP_KERNEL);\nr->id = 7;\nr->len = 16;\nr->status = 0;\n/* r->extra 忘了填 */\ncopy_to_user(ubuf, r, 32);',
+      steps: [
+        { say: '同一格，一樣留著前一位住戶的指標。', nodes: freed },
+        { line: 1, say: '<code>kzalloc</code> 配置時整格清零，舊資料在這裡就消失了。', move: 1500, nodes: slot(['0', '0', '0', '0'], ['slot', 'slot', 'slot', 'hit'], 'r = 同一格') },
+        { line: 4, say: '照樣只填三個欄位。', nodes: slot(['id=7', 'len=16', 'status=0', '0'], ['tok', 'tok', 'tok', 'slot'], 'r = 同一格') },
+        { line: 6, say: '漏掉的 <code>extra</code> 是 0。user 拿不到任何位址。', move: 1700, nodes: [...slot(['id=7', 'len=16', 'status=0', '0'], ['', '', '', 'slot'], 'r = 同一格'), ...user(['id=7', 'len=16', 'status=0', '0'])] },
+      ],
+    });
+    tabs($('#d-uninit'), [['kmalloc：漏出舊指標', leak], ['kzalloc：清零', zero]]);
+  }
+
+  /* ===== 5. 各區域的 base ===== */
+  {
+    const NAME = ['direct map', 'vmalloc', 'kernel image', 'modules'];
+    const y = i => 14 + i * 58;
+    const scene = (pos, state = []) => NAME.flatMap((n, i) => [
+      box('l' + i, 0, y(i), 150, 40, n, { c: 'lab plain left' }),
+      box('t' + i, 154, y(i) + 16, 396, 8, ''),
+      box('b' + i, pos[i], y(i), 110, 40, state[i] ? state[i][0] : 'base ?', { c: state[i] ? state[i][1] : 'tok' }),
+    ]);
+    const A = [170, 196, 180, 210], B = [260, 250, 420, 280];
+    anim($('#d-regions'), {
+      h: 310,
+      code: '/* 每個區域各抽各的 */\ntext_base    = 固定起點 + r1;\nphysmap_base = 固定起點 + r2;\nvmalloc_base = 固定起點 + r3;\nmodule_base  = 固定起點 + r4;',
+      steps: [
+        { say: '四個區域的示意。橫軸只表示「在各自範圍裡的位置」，不按比例。', nodes: scene(A) },
+        { say: '重新開機，四塊各自移動，距離不一樣。', move: 1700, nodes: scene(B) },
+        { line: 2, say: '漏出一個 kernel image 位址，只解開這一列。另外三列依舊未知。', nodes: scene(B, [null, null, ['已知', 'hit']]) },
+        { line: 3, say: '如果拿 image 的位移量去猜 direct map，落點是錯的。用錯誤位址存取，通常直接 fault。', nodes: [...scene(B, [null, null, ['已知', 'hit']]), box('guess', A[0] + B[2] - A[2], y(0), 110, 40, '猜錯', { c: 'bad', from: [B[2], y(2)] })] },
+        { line: 3, say: '要用到 direct map，就得另外漏出一個 direct map 裡的位址（例如 heap 指標）。', nodes: scene(B, [['另一個 leak', 'hit'], null, ['已知', 'hit']]) },
+      ],
+    });
+  }
+
+  /* ===== 6. oracle ===== */
+  {
+    const cx = i => 8 + i * 34;
+    const HIT = i => i >= 9 && i <= 12;
+    const scene = (n, o = {}) => [
+      lab('ax', 0, 4, 280, '反應時間（越高越慢）', 'left'),
+      ...[...Array(16)].map((_, i) => {
+        const h = i >= n ? 0 : o.noise === i ? 56 : HIT(i) ? 52 : 116;
+        return box('bar' + i, cx(i) + 4, 160 - h, 24, h, '', { c: i >= n ? 'plain' : o.noise === i ? 'bad' : HIT(i) ? 'hit' : '' });
+      }),
+      ...[...Array(16)].map((_, i) => box('s' + i, cx(i), 170, 32, 36, i, { c: o.base && i === 9 ? 'hit' : o.show && HIT(i) ? 'adr' : 'slot' })),
+      lab('cap', 0, 212, 560, '候選的 2MB slot（實際有幾百個）'),
+      ...(n && n < 16 ? [arr('pr', cx(n - 1) + 16, 270, cx(n - 1) + 16, 244)] : []),
+    ];
+    anim($('#d-oracle'), {
+      h: 290,
+      code: 'for (slot = 0; slot < N; slot++)\n    t[slot] = 量測(slot);\nbase_slot = 第一個明顯較快的;',
+      steps: [
+        { say: 'image 一定從某個 2 MB slot 的開頭開始，只是不知道是哪一個。', nodes: scene(0) },
+        { line: 2, say: '量第 1 個候選：慢，那裡沒有映射。', hold: 800, nodes: scene(1) },
+        { line: 2, say: '一個一個往後量，前面全部都慢。', move: 1500, nodes: scene(9) },
+        { line: 2, say: '第 9 號突然變快：那裡有映射。', nodes: scene(10) },
+        { line: 2, say: '量完全部。連續一段較快的，就是 image 佔住的範圍。', move: 1500, nodes: scene(16, { show: true }) },
+        { line: 3, say: '這段的開頭就是 base 所在的 slot。沒有讀到任何 kernel 資料，只靠是與否。', nodes: scene(16, { show: true, base: true }) },
+        { say: '真實量測有雜訊，單次結果可能誤判（例如第 3 號）。所以要重複多次取統計值。', nodes: scene(16, { show: true, noise: 3 }) },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

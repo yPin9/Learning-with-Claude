@@ -2,7 +2,7 @@
 
 > **目標**：搞懂為什麼 Android 本地提權（LPE）的主戰場和桌面/伺服器 x86-64 kernel pwn 幾乎是兩個世界——binder 的 IPC 物件模型怎麼運作、為什麼它反覆出 UAF（CVE-2019-2215、CVE-2020-0041）、ashmem/ION/DMA-BUF 這類共享記憶體機制為什麼是另一個高發地（CVE-2021-0929、CVE-2020-11239）、GKI 與廠商 vendor driver 的分工怎麼讓「廠商自己寫的 GPU driver」成為 Android LPE 的主力礦區,以及 SELinux/seccomp/untrusted_app domain 這組縱深防禦怎麼改變攻擊者要先過哪些關卡。
 
-> **環境**：以近期 mainline Linux（6.x）與 Android Common Kernel／GKI（Generic Kernel Image，5.10/5.15/6.1 分支）為參照架構。binder、ashmem、ION 這幾個子系統的程式碼在 AOSP `drivers/android/`、各廠商的 vendor tree 裡,不完全跟著 mainline LTS 版本走,本章談的是機制與歷史 CVE 的 root cause,不綁死某一個精確 kernel 版本。CVE 的 root cause 已用 WebSearch 查證 Google Project Zero、Synacktiv、GitHub Security Lab 等一手分析;查不到逐行細節的部分會明確標注。未實測處會標注（作者環境無 Android 裝置/模擬器可實測）。
+> **環境**：以近期 mainline Linux（6.x）與 Android Common Kernel／GKI（Generic Kernel Image，5.10/5.15/6.1 分支）為參照架構。binder 的程式碼在 AOSP `drivers/android/`,ashmem(與舊版的 ION)在 `drivers/staging/android/`,廠商擴充則在各家 vendor tree 裡,不完全跟著 mainline LTS 版本走,本章談的是機制與歷史 CVE 的 root cause,不綁死某一個精確 kernel 版本。CVE 的 root cause 已用 WebSearch 查證 Google Project Zero、Synacktiv、GitHub Security Lab 等一手分析;查不到逐行細節的部分會明確標注。未實測處會標注（作者環境無 Android 裝置/模擬器可實測）。
 
 ## 為什麼 Android 的 kernel pwn 要單獨一章
 
@@ -49,11 +49,11 @@ binder_transaction()                   binder_thread 從 todo list 取出 transa
    BINDER_TYPE_PTR 等物件類型）
         │
         ▼
-  binder_alloc：在雙方共享的 mmap 區域
-  配置一塊 transaction buffer
+  binder_alloc：在接收方 B 的 binder
+  mmap 區域（B 只能讀）配置 buffer
         │
         ▼
-  把資料複製進這塊 buffer，順便做
+  kernel 把資料複製進這塊 buffer，順便做
   物件類型的校驗與轉譯（fd 轉譯、
   指標轉譯成 parent/offset 關係）
         │
@@ -64,7 +64,7 @@ binder_transaction()                   binder_thread 從 todo list 取出 transa
 
 ### CVE-2019-2215：`binder_thread_release()` 與 epoll 的生命週期不匹配
 
-這是 Google Project Zero（Maddie Stone）在 2019 年分析、當時已被在野利用的一個 CVE。
+這是 Google Project Zero（Maddie Stone）在 2019 年分析、當時已被在野利用的一個 CVE。值得注意的是:這個 bug 早在 2018 年 2 月就已在 4.14、以及 Android 3.18/4.4/4.9 kernel 修掉,但那個修正沒有被當成安全問題收進 Android 月度安全公告,許多裝置(例如 Pixel 1、2)一直沒拿到,直到 2019 年才補上——**「upstream 修好了」不等於「手上的裝置修好了」**。
 
 root cause（Project Zero RCA 原文）：
 
@@ -96,14 +96,14 @@ Project Zero 的 RCA 指出：**kernel 本來就有 `POLLFREE` 機制處理「�
 
 這是另一個影響較廣的 binder CVE，Synacktiv 的分析（本章撰寫時已查證原文）指出 root cause 和表面名稱暗示的「UAF」不同，而是一個**整數運算方向錯誤**：
 
-binder 在處理 `BINDER_TYPE_PTR`/`BINDER_TYPE_FDA` 這類需要相對於某個「parent」物件做 offset 校驗的結構時,要計算 `num_valid`（代表目前已驗證過的物件數量,用來限制 parent 索引的合法範圍)。這個計算在某個版本裡**把本該是乘法的運算寫成了除法**——用 Synacktiv 的具體數字舉例：某個 offset 差值本該乘上 `sizeof(binder_size_t)`，卻被除了，於是一個真實值該是 `0x2` 的數字被算成 `0x80`。
+binder 在處理 `BINDER_TYPE_PTR`/`BINDER_TYPE_FDA` 這類需要相對於某個「parent」物件做 offset 校驗的結構時,要計算 `num_valid`（代表目前已驗證過的物件數量,用來限制 parent 索引的合法範圍)。這個計算在某個版本裡**把本該是除法的運算寫成了乘法**(修補 commit [`16981742717b`](https://github.com/torvalds/linux/commit/16981742717b04644a41052570fb502682a315d2) 就是把 `*` 改成 `/`)——用 Synacktiv 的具體數字舉例：offset 差值 `0x10` 本該除以 `sizeof(binder_size_t)`(8)得到索引 `0x2`,卻被乘了,算成 `0x80`。
 
 ```c
 /* 偽碼，還原 Synacktiv 分析描述的方向性錯誤；不是任何版本的原文逐行內容 */
 /* 正確方向： */
-num_valid = (offset_diff) * sizeof(binder_size_t);
+num_valid = (offset_diff) / sizeof(binder_size_t);
 /* 歷史上出問題的版本： */
-num_valid = (offset_diff) / sizeof(binder_size_t);   /* 方向錯了，結果被嚴重放大 */
+num_valid = (offset_diff) * sizeof(binder_size_t);   /* 方向錯了，結果被嚴重放大 */
 ```
 
 這個被放大的 `num_valid` 讓 `binder_validate_ptr()` 的範圍檢查**形同沒有檢查**——原本該被拒絕的、指向範圍外的 parent 索引，因為範圍上限被錯誤放大，通過了檢查。Synacktiv 的分析指出，攻擊者能藉此在驗證過程中操弄 parent 層級的順序,進而讓後續的 `binder_fixup_parent()`（負責把子物件的位置寫回 parent 結構裡）寫入一個被攻擊者控制的值到接收端的 transaction buffer——但 Synacktiv 同時指出 `binder_alloc_do_buffer_copy()` 把這個寫入限制在該 buffer 範圍內，所以這個原語本身不直接等於任意 kernel 記憶體寫入,還需要額外的步驟把它升級。
@@ -159,7 +159,7 @@ mmap() 拿到一塊可寫記憶體
                                                 → A、B 現在共享同一塊實體記憶體
 ```
 
-`ASHMEM_PIN`/`ASHMEM_UNPIN` 這組「可以被 user 觸發的記憶體回收」機制,歷史上和 ION 的經驗類似,是生命週期管理複雜度的來源之一：一塊被某個 process 標記為 unpinned（可回收）的區域,如果另一個仍持有同一塊記憶體 mapping 的 process 在回收發生的同一時刻存取它,就有機會碰到和 [Ch 18](./18-uaf-double-free.md) 講的 UAF 同一類時序問題。這裡我們不列出具體 CVE 編號——WebSearch 查到的 ashmem 相關歷史 CVE 多半年代久、資訊零散,不足以支撐逐行 root cause 分析,只強調這個「使用者可控回收時機 + 跨 process 共享」的結構性風險和 ION 是同一個家族。
+`ASHMEM_PIN`/`ASHMEM_UNPIN` 這組「可以被 user 影響的記憶體回收」機制,讓生命週期管理多了一層複雜度。要分清楚的是:正常行為下,unpinned 區域被回收只代表**內容被清掉**(之後存取拿到的是重新配置的零頁,重新 pin 時會回報 `ASHMEM_WAS_PURGED`),仍持有 mapping 的 process 看到的是資料消失,**不是** [Ch 18](./18-uaf-double-free.md) 意義上的 UAF;要變成 UAF,得是回收、pin/unpin 與 mmap 這些 kernel 路徑之間的同步本身寫錯。這裡我們不列出具體 CVE 編號——WebSearch 查到的 ashmem 相關歷史 CVE 多半年代久、資訊零散,不足以支撐逐行 root cause 分析,只強調「使用者可影響回收時機 + 跨 process 共享」是值得審查的結構性風險。
 
 ### CVE-2021-0929 與 CVE-2021-39714：ION 自己的 UAF
 
@@ -170,11 +170,11 @@ mmap() 拿到一塊可寫記憶體
 
 ### CVE-2020-11239：Qualcomm KGSL（GPU driver）透過 DMA-BUF 的 UAF
 
-這是展示「GPU driver 吃進 DMA-BUF 物件後自己出錯」的案例（GitHub Security Lab / Project Zero 系列研究，作為 Chrome-to-kernel 完整利用鏈的 kernel 階段使用）。
+這是展示「GPU driver 吃進 DMA-BUF 物件後自己出錯」的案例（GitHub Security Lab 的研究，作為 Chrome-to-kernel 完整利用鏈的 kernel 階段使用）。
 
-root cause：Qualcomm 的 KGSL（kernel graphics support layer，Adreno GPU 的 kernel driver）透過 `IOCTL_KGSL_GPUOBJ_IMPORT` 或 `IOCTL_KGSL_MAP_USER_MEM` 把一個 DMA-BUF 物件匯入成 KGSL 自己管理的物件。問題在於匯入之後的生命週期管理和原本 DMA-BUF 的生命週期管理沒有正確同步——後續對這個已經（從 KGSL 的角度）被釋放的物件做 DMA-BUF sync 操作（`DMA_BUF` 相關呼叫）,觸發 UAF。研究指出這個 bug 可以在 kernel 版本 4.14 以上的裝置觸發,覆蓋了 2019 年之後發布的許多中高階手機。
+root cause：Qualcomm 的 KGSL（kernel graphics support layer，Adreno GPU 的 kernel driver）透過 `IOCTL_KGSL_GPUOBJ_IMPORT` 或 `IOCTL_KGSL_MAP_USER_MEM` 把一個 DMA-BUF 物件匯入成 KGSL 自己管理的物件。呼叫者即使要求的類型是一般使用者記憶體(`KGSL_USER_MEM_TYPE_ADDR`),只要那個位址屬於 ION buffer,KGSL 實際上仍會走 DMA-BUF 路徑、attach 上去。如果匯入在後段失敗(例如 GPU 位址空間不足),錯誤清理路徑卻是依「**呼叫者要求的類型**」而不是「實際建立的類型」決定怎麼收拾:只有要求 `DMABUF` 類型時才 detach;其他類型就跳過 detach、直接把 `sg_table` 釋放掉。DMA-BUF 的 attachment 清單裡還留著指向它的指標,之後任何一次 `DMA_BUF_IOCTL_SYNC` 走訪 attachment,就存取到已釋放的 `sg_table`(UAF)。研究指出這個 bug 可以在 kernel 版本 4.14 以上的裝置觸發(4.12 的 ION 改動讓 attachment 持有 `sg_table` 複本的指標,才使它可被再次走訪),2020 年 7 月回報、2021 年 1 月 Android 安全公告修復。
 
-這個案例的教學意義:**bug 不在 ION/DMA-BUF 框架本身，而在「廠商 GPU driver 吃進這個框架提供的物件之後,自己的生命週期管理」**。這正是下一節要展開的核心論點。
+這個案例的教學意義:**出錯的不是框架 API 本身，而是「廠商 GPU driver 吃進這個框架提供的物件之後,自己的清理邏輯」**。這正是下一節要展開的核心論點。
 
 ## 為什麼廠商 driver 是 Android LPE 的主力礦區
 
@@ -261,7 +261,7 @@ binder 節點（`/dev/binder`）和多數 GPU 節點（例如 `/dev/kgsl-3d0`）
 2. **「CVE 名稱裡有『use-after-free』就一定是 UAF」**：CVE-2020-0041 常被通俗地描述成 UAF,但 Synacktiv 的一手分析指出根因其實是整數運算方向錯誤導致的 OOB。永遠去讀一手分析,不要只看二手摘要裡的分類標籤。
 3. **「GKI 讓所有 Android kernel 都一樣安全」**：GKI 統一的只是**核心框架**部分;廠商的 vendor driver（尤其 GPU）完全在 GKI 的審查範圍之外,不同廠商、不同型號的實際攻擊面差異可能很大。
 4. **「untrusted_app 什麼都摸不到」**：SELinux 政策確實限制很多,但 binder、以及被 policy 明確允許存取的裝置節點（常包含 GPU）仍然在可達範圍內——縮小攻擊面不代表攻擊面變成零。
-5. **「ION 已經被 DMA-BUF heap 取代,不用再管」**：就我所知,棄用是演進方向,但許多現役裝置的 vendor kernel（尤其是較舊的 GKI 分支）仍保留 ION 相容層;評估一台具體裝置的風險前,先確認它實際跑的是哪一套,不要套用「新版一定已經換掉」的假設。
+5. **「ION 已經被 DMA-BUF heap 取代,不用再管」**：就我所知,棄用是演進方向,但許多現役裝置的 vendor kernel（尤其是 Android 12 之前的舊 kernel；`android12-5.10` GKI 分支已停用 `CONFIG_ION`）仍在用 ION;評估一台具體裝置的風險前,先確認它實際跑的是哪一套,不要套用「新版一定已經換掉」的假設。
 6. **「GPU driver 的 CVE 都可以直接套用到所有裝置」**：廠商 GPU driver 的程式碼經常因 SoC 世代、甚至同一世代不同廠商客製化版本而有差異,一個特定型號上驗證過的 CVE,不能直接假設在另一台用同款 GPU、不同廠商客製韌體的裝置上一樣可觸發——實務上要先確認目標裝置的 kernel 版本與廠商 patch 狀態。
 7. **「SELinux 擋掉 ioctl 就代表這個 driver 的 bug 完全沒用」**：即使 `untrusted_app` domain 不能直接呼叫某個 ioctl,一旦攻擊者先透過另一條路徑拿到某個權限較高的 domain（例如先利用一個權限較低但可達的 bug 提升到 `system_app` 或某個 HAL domain),原本摸不到的 ioctl 可能就進入可達範圍——這是多階段利用鏈常見的「先換身分、再換攻擊面」模式。
 

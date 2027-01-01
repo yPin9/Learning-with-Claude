@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>練習 C 動畫版：UAF → tty_struct ops hijack｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看一條完整鏈：UAF 懸空指標、spray tty_struct 佔位、靠 ops 指標破 KASLR、覆寫函式指標劫持控制流，以及 CFI 之後這條路的黃昏。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，練習 C</p>
+<h1>UAF 懸空指標，怎麼一路走到劫持控制流</h1>
+<p class="lead">把 UAF（Ch 18）、spray 佔位（Ch 19）、ops hijack（Ch 21）接成一條鏈，打一個自製的 <code>tty_uaf</code> module。<span class="addr">藍色代表位址</span>，黃色是目前正在處理的東西。</p>
+
+<section id="chain" data-title="完整鏈：七步">
+<h2>一個懸空指標，怎麼變成 root</h2>
+<p><code>FREE</code> 之後 module 忘了把 <code>obj</code> 歸零，於是它變成懸空指標——還能被 <code>READ</code>／<code>WRITE</code>／<code>CALL</code> 碰到。把它和 <code>/dev/ptmx</code> 的 <code>tty_struct</code> 佔到同一個 slot，這三個能力就變成 leak、劫持、觸發。</p>
+<div class="demo" id="d-chain"></div>
+</section>
+
+<section id="views" data-title="兩個視角：佈局／觸發">
+<h2>同一條鏈，從記憶體和從呼叫序列各看一次</h2>
+<p>「佈局」看的是 <code>kmalloc-1024</code> 這塊 slab 裡，<code>obj</code> 被釋放的那個 slot 怎麼被某個 <code>tty_struct</code> 吃下去；「觸發」看的是從 <code>ioctl</code> 一路到間接呼叫的呼叫序列，兩者是同一件事的兩面。</p>
+<div class="demo" id="d-views"></div>
+</section>
+
+<section id="cfi" data-title="CFI 開了之後">
+<h2>覆寫 fn 這條路，在 KCFI 下直接死掉</h2>
+<p><code>CALL</code> 做的 <code>obj-&gt;fn(obj)</code> 本質就是 Ch 21 的「間接呼叫不檢查目標」。KCFI 一旦在這個呼叫點前插入型別簽章檢查，<code>fake_fn</code> 這種任意位址就過不了關。</p>
+<div class="demo" id="d-cfi"></div>
+<p>真要在 CFI 全開的目標上打 <code>tty_struct</code>，就不能再碰 <code>fn</code> 這個控制流欄位，得轉向 data-only，或換一張能做 Dirty Pagetable／Dirty Cred 的牌——這正是<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/practice-d-crosscache-dirtypagetable.md">練習 D</a> 要練的事。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>自己動手把它接起來</h2>
+<p>這裡演的是骨架；<code>tty_struct</code> 的實際大小、<code>ops</code> 的 offset、spray 數量、ROP gadget 一律要自己對 <code>pahole</code>／<code>vmlinux</code> 算。完整的 module 原始碼、任務規格、自我檢核都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/practice-c-uaf-tty.md">練習 C 的文字版</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. 完整鏈：七步 ===== */
+  {
+    const slot = (t, c) => box('slot', 24, 86, 230, 90, t, { c });
+    const slotLab = lab('slotLab', 24, 58, 230, 'kmalloc-1024：obj 的 slot');
+    const dangling = (c = 'dash bad') => [slot('obj（已釋放，仍懸空）', c), box('mod', 24, 190, 230, 36, 'module 的 obj 指標（未歸零）', { c: 'adr left lab' })];
+    const sprayBox = box('spray', 330, 86, 206, 60, '連續 open(/dev/ptmx) × N', { c: 'tok' });
+    const sprayArr = arr('sa', 330, 116, 254, 116, { c: 'tok' });
+    const info = (t, c) => box('info', 24, 210, 512, 46, t, { c });
+    const ripBox = (t, c) => box('rip', 24, 272, 230, 40, t, { c });
+    const chainRow = (k, x, t, c, from) => box(k, x, 272, 160, 40, t, { c, ...(from ? { from } : {}) });
+    anim($('#d-chain'), {
+      h: 380,
+      code: 'ALLOC; FREE;             /* obj 懸空 */\nspray(/dev/ptmx) × N;    /* 搶佔同一個 slot */\nREAD(0, 16, buf);        /* 比對 tty 特徵 */\nslide = ops − PTM_OPS;   /* 破 KASLR */\nWRITE(0, fake_fn);       /* 覆寫函式指標 */\nCALL;                    /* 間接呼叫觸發 */',
+      steps: [
+        { line: 1, say: '<code>ALLOC</code> 配出 <code>obj</code>，落在 <code>kmalloc-1024</code>。<code>FREE</code> 之後 module 忘了把指標歸零，<code>obj</code> 變成懸空指標，<code>READ</code>／<code>WRITE</code>／<code>CALL</code> 依然碰得到這塊記憶體。', nodes: [slotLab, ...dangling()] },
+        { line: 2, say: '連續打開數十個 <code>/dev/ptmx</code>，每個都會配一個 <code>tty_struct</code>——賭其中一個剛好落進這個剛被釋放的 slot。', move: 1500, nodes: [slotLab, ...dangling(), sprayBox, sprayArr] },
+        { say: '中獎了。這個 slot 現在是一個合法的 <code>tty_struct</code>，開頭就是指向 <code>tty_operations</code> 的函式指標——完全沒被攻擊者碰過。', move: 1400, nodes: [slotLab, slot('tty_struct（佔位成功）', 'hit')] },
+        { line: 3, say: '<code>READ(0, 16)</code> 讀出開頭：magic 加上 <code>ops</code> 指標，確認真的佔到了，而不是讀到別的東西。', nodes: [slotLab, slot('tty_struct（佔位成功）', 'hit'), info('READ → magic=TTY_MAGIC, ops=0xffffffff8xxxxxxx', 'tok adr')] },
+        { line: 4, say: '<code>ops</code> 指向固定符號 <code>ptm_unix98_ops</code>。拿執行期位址減去無 KASLR 下的符號位址，kernel base 就到手了。', move: 1600, nodes: [slotLab, slot('tty_struct（佔位成功）', 'hit'), info('slide = ops − ptm_unix98_ops → kernel base', 'hit adr')] },
+        { line: 5, say: '<code>WRITE(0, fake_fn)</code>：用 UAF 寫覆寫這個欄位。對 kernel 來說，<code>tty_struct</code> 整塊仍然合法、活著——只有這一個函式指標被換了。', move: 1500, nodes: [slotLab, slot('tty_struct（fn 已覆寫）', 'bad'), info('WRITE(off=0) → fn = fake_fn', 'bad adr')] },
+        { line: 6, say: '<code>CALL</code> 模擬「kernel 對這個 tty 做操作時的那次間接呼叫」：<code>obj-&gt;fn(obj)</code> 真的跳到攻擊者位址。', move: 1500, nodes: [slotLab, slot('tty_struct（fn 已覆寫）', 'bad'), ripBox('RIP = fake_fn', 'bad'), arr('ca', 139, 176, 139, 272, { c: 'bad' })] },
+        { say: '接上 Ch 21 的收尾：pivot → ROP → <code>commit_creds(prepare_kernel_cred(0))</code>。UAF（Ch 18）＋spray（Ch 19）＋ops hijack（Ch 21），三章接成一條鏈。', move: 1900, nodes: [slotLab, slot('tty_struct（fn 已覆寫）', 'bad'),
+          chainRow('c1', 24, 'pivot', 'tok', [24, 272]),
+          chainRow('c2', 204, 'ROP', 'tok', [204, 300]),
+          chainRow('c3', 384, 'commit_creds', 'hit', [384, 300]),
+        ] },
+      ],
+    });
+  }
+
+  /* ===== 2. 兩個視角：佈局／觸發 ===== */
+  {
+    const layout = () => {
+      const W = 72, X0 = 10, Y = 96, N = 6, TARGET = 2;
+      const cx = i => X0 + i * (W + 6);
+      const cell = (i, t, c) => box('m' + i, cx(i), Y, W, 64, t, { c });
+      const row = (t, c) => [...Array(N)].map((_, i) => i === TARGET ? cell(i, 'obj', c) : cell(i, '其他', ''));
+      const label = lab('lab', X0, Y - 30, W * N + 6 * (N - 1), 'kmalloc-1024 cache（簡化成 6 格）');
+      const note = (t, c) => [box('note', cx(TARGET) - 104, Y + 92, W + 208, 40, t, { c }), arr('na', cx(TARGET) + W / 2, Y + 92, cx(TARGET) + W / 2, Y + 64, { c })];
+      const sprayFly = n => [...Array(n)].map((_, i) => box('f' + i, 420 + (i % 3) * 30, 20, 26, 26, '', { c: 'tok', from: [520, 20 + Math.floor(i / 3) * 30], d: i * .05 }));
+      return {
+        h: 260, code: 'ALLOC; FREE;                 /* 第 2 格 obj 懸空 */\nfor (i = 0; i < N; i++)\n    open("/dev/ptmx", ...);  /* 每次吃掉一個空格 */\n/* 其中一個 tty_struct 落進第 2 格 */',
+        steps: [
+          { line: 1, say: '這塊 cache 裡，攻擊者的 <code>obj</code>（第 2 格）剛被 <code>FREE</code>，其他格子是無關的既有配置。', nodes: [label, ...row('obj', 'dash bad'), ...note('已釋放，懸空', 'bad')] },
+          { line: 3, say: '每打開一次 <code>/dev/ptmx</code>，kernel 就配一個 <code>tty_struct</code>，依序吃掉目前最空的格子。', move: 1600, nodes: [label, ...row('obj', 'dash bad'), ...note('已釋放，懸空', 'bad'), ...sprayFly(6)] },
+          { say: '多開幾個，提高「剛好輪到第 2 格」的機率——這就是 grooming：先把其他格子填滿，逼新配置落進你要的那一格。', move: 1500, nodes: [label, ...row('obj', 'hit'), ...note('tty_struct 佔位', 'hit')] },
+          { say: '<code>READ(0)</code> 確認：第 2 格現在讀出 tty 的特徵，佔位成功，其餘格子跟攻擊者的 <code>obj</code> 完全無關。', move: 1400, nodes: [label, ...row('obj', 'hit'), ...note('tty_struct，已確認', 'hit')] },
+        ],
+      };
+    };
+    const trigger = () => {
+      const chain = (rows, hit) => {
+        const X = 20, W = 520, Y0 = [16, 92, 168, 244];
+        return rows.map((t, i) => box('r' + i, X, Y0[i], W, 46, t, { c: i === hit ? 'bad' : '' })).concat(
+          rows.slice(0, -1).map((_, i) => arr('a' + i, X + W / 2, Y0[i] + 46, X + W / 2, Y0[i + 1], {}))
+        );
+      };
+      return {
+        h: 310, code: 'ioctl(fd, TTYUAF_WRITE, &req);  /* 覆寫 obj 開頭的 fn */\nioctl(fd, TTYUAF_CALL, 0);\n\n/* module 內部 */\nttyuaf_call() { obj->fn(obj); }',
+        steps: [
+          { line: 1, say: '使用者先用 <code>TTYUAF_WRITE</code> 把佔位中的 <code>tty_struct</code> 開頭那個函式指標換成 <code>fake_fn</code>。', nodes: chain(['user：ioctl(fd, TTYUAF_WRITE) → 覆寫 obj 開頭的 fn', '', '', '']) },
+          { line: 2, say: '再用 <code>TTYUAF_CALL</code> 觸發。這一步模擬真實 tty 題裡「使用者對 fd 做某個操作」的那一刻。', nodes: chain(['user：ioctl(fd, TTYUAF_WRITE) → 覆寫 obj 開頭的 fn', 'user：ioctl(fd, TTYUAF_CALL)', '', '']) },
+          { line: 4, say: '呼叫進到 <code>ttyuaf_call()</code>，它執行 <code>obj-&gt;fn(obj)</code>——對應真實 kernel 裡 <code>tty-&gt;ops-&gt;ioctl(...)</code> 那一句。', move: 1500, nodes: chain(['user：ioctl(fd, TTYUAF_WRITE) → 覆寫 obj 開頭的 fn', 'user：ioctl(fd, TTYUAF_CALL)', 'kernel：ttyuaf_call() 執行 obj->fn(obj)', '']) },
+          { line: 4, say: '<code>fn</code> 已經被換成 <code>fake_fn</code>，這次間接呼叫的目標就是攻擊者位址。<code>RIP</code> 被劫持。', move: 1600, nodes: chain(['user：ioctl(fd, TTYUAF_WRITE) → 覆寫 obj 開頭的 fn', 'user：ioctl(fd, TTYUAF_CALL)', 'kernel：ttyuaf_call() 執行 obj->fn(obj)', 'RIP = fake_fn ← 攻擊面'], 3) },
+        ],
+      };
+    };
+    tabs($('#d-views'), [['佈局：slot 被佔位', layout], ['觸發：呼叫序列', trigger]]);
+  }
+
+  /* ===== 3. CFI 開了之後 ===== */
+  {
+    const callBox = box('call', 20, 30, 220, 44, 'obj->fn(obj)', { c: 'tok' });
+    const target = c => box('target', 320, 30, 220, 44, 'fake_fn（任意位址）', { c });
+    const noCfi = () => ({
+      h: 230,
+      code: 'obj->fn(obj);\n/* 間接呼叫前：不檢查目標 */\njmp fake_fn',
+      steps: [
+        { line: 1, say: '沒開 CFI：CPU 準備執行這次間接呼叫，目標就是 <code>fn</code> 現在指著的值。', nodes: [callBox, target('dash')] },
+        { line: 3, say: '不檢查就直接跳過去，<code>fake_fn</code> 不必是任何合法函式的入口。這正是整條鏈能成立的前提。', move: 1500, nodes: [callBox, target('hit'), arr('ar', 240, 52, 320, 52, { c: 'bad' })] },
+      ],
+    });
+    const kcfi = () => ({
+      h: 300,
+      code: 'obj->fn(obj);\ncmp type_hash(target), 預期簽章   /* KCFI 插入的檢查 */\njne __cfi_check_fail              /* 不符 → panic */',
+      steps: [
+        { line: 1, say: '開了 KCFI：同一句 <code>obj-&gt;fn(obj)</code> 前面多了一道型別簽章檢查。', nodes: [callBox, target('dash'), box('chk', 170, 110, 220, 46, 'CFI 檢查 type hash', { c: 'dash ring' })] },
+        { line: 2, say: '<code>fake_fn</code> 只是一段任意資料的位址，簽章當然對不上——這個 <code>obj</code> 的位置本來就不是合法函式入口。', move: 1500, nodes: [callBox, target('dash'), box('chk', 170, 110, 220, 46, 'CFI 檢查：簽章不符', { c: 'bad ring' }), arr('a1', 130, 74, 220, 110, { c: 'bad' })] },
+        { line: 3, say: 'kernel 當場 panic，<code>fake_fn</code> 永遠沒被執行到。覆寫 <code>fn</code> 這條路在這裡死路一條。', move: 1700, nodes: [callBox, target('dash'), box('chk', 170, 110, 220, 46, 'CFI 檢查：簽章不符', { c: 'bad ring' }), arr('a1', 130, 74, 220, 110, { c: 'bad' }), box('panic', 140, 196, 280, 46, 'panic：__cfi_check_fail', { c: 'bad' }), arr('a2', 280, 156, 280, 196, { c: 'bad' })] },
+      ],
+    });
+    tabs($('#d-cfi'), [['沒開 CFI', noCfi], ['開了 KCFI', kcfi]]);
+  }
+})();
+</script>
+</body>
+</html>

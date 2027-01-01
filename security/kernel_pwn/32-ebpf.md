@@ -121,14 +121,17 @@ static void adjust_reg_bounds_on_and(struct bpf_reg_state *reg, u64 mask)
 
         /* 漏更新：32 位元子範圍（u32_min_value/u32_max_value）理應
          * 也跟著這次 AND 運算收斂，但程式碼在某條路徑上忘了同步，
-         * 讓 verifier 後續用的 32 位元範圍比實際寬，邊界檢查因此算錯 */
+         * 結果是 verifier 後續對這個暫存器的 32 位元範圍認知比實際可能
+         * 的值更窄，用這個過窄的範圍去驗證邊界檢查，就會誤判為通過
+         * ——範圍偏寬只會讓 verifier 更保守地拒絕程式，真正危險的方向
+         * 一律是「認定的範圍比實際窄」，見下文本章的直覺範例 */
 }
 ```
 
 ### CVE-2023-2163：path pruning 把不安全的路徑誤判為安全
 
 - **背景**：verifier 為了避免每條分支組合都重新從頭分析（分支一多，路徑數量會指數級成長），用路徑剪枝：如果目前要分析的狀態，和之前已經驗證過的某個狀態「足夠等價」（通常指暫存器的型別與範圍是之前狀態的子集），就直接判定「這條路徑也安全」，不重新完整分析。
-- **root cause**：Google 的公開 PoC 說明標題是「Path pruning gone wrong」——verifier 的分支剪枝邏輯在某種情況下，把兩個**實際上不等價**的狀態誤判為等價，導致一條實際上會造成不安全記憶體存取的路徑，被直接標記為「已驗證過、安全」而跳過完整分析。**本次 WebSearch 沒有取得這個等價判斷具體在哪個函式、哪個條件上出錯的細節**（Google 的深度分析部落格文章應該有完整機制，請讀者自行查閱該文章取得精確機制，見延伸閱讀）。我們能確定的是：這屬於「剪枝優化的正確性假設被打破」這一類,和 CVE-2021-3490「範圍追蹤的更新邏輯沒做對」是同一個大類（verifier 內部狀態追蹤錯誤）下的**不同子類型**——一個錯在「追蹤的值本身算錯」，一個錯在「判斷兩個追蹤值是否等價算錯」。
+- **root cause**：Google 的公開 PoC 說明標題是「Path pruning gone wrong」——verifier 的分支剪枝邏輯在某種情況下，把兩個**實際上不等價**的狀態誤判為等價，導致一條實際上會造成不安全記憶體存取的路徑，被直接標記為「已驗證過、安全」而跳過完整分析。上游修補 commit `71b547f56124`（"bpf: Fix incorrect verifier pruning due to missing register precision taints"）的描述給出了具體機制：當某個暫存器沒有被標上 `reg->precise`（precision taint）時，verifier 在比較兩個狀態是否等價時**沒有把這個暫存器的值也算進比較條件**，導致兩個實際上（在某個相關暫存器的值上）不同的狀態被判定為等價而剪枝——而這兩條路徑在 runtime 真正執行時，相關暫存器會走到不同的數值，其中一條超出合法範圍,造成可控的 map OOB 存取。這和 CVE-2021-3490「範圍追蹤的更新邏輯沒做對」是同一個大類（verifier 內部狀態追蹤錯誤）下的**不同子類型**——一個錯在「追蹤的值本身算錯」，一個錯在「判斷兩個追蹤值是否等價算錯（且遺漏了該納入比較的 precision 資訊）」。修補的做法是：如果一個不精確（imprecise）的暫存器會影響到另一個精確（precise）的暫存器，前者也要被標記為精確，不能被剪枝邏輯忽略。
 - **影響範圍**：OSV 記錄受影響版本從 5.3 起，修補版本包括 5.4.242、5.10.179、5.15.109 等多條 stable 分支;上游修補 commit 為 `71b547f561247897a0a14f3082730156c0533fed`。NVD 給出的 CVSS 3.1 分數是 8.8，多個來源一致描述其後果為「可達成任意 kernel 記憶體讀寫，進而本地提權或容器逃逸」。
 
 ### 一個更直覺的範圍追蹤例子
@@ -142,13 +145,17 @@ reg = bpf_get_some_value();   /* verifier 推斷：reg 的 64 位範圍是 [0, 0
 
 reg32 = (u32)reg & 0xf;       /* 做一次 32 位元的 AND：
                                 * 正確結果：reg 的低 32 位元範圍應收斂成 [0, 0xf]
-                                * 但如果 verifier 的 32 位元範圍追蹤沒跟上這次 AND,
-                                * 它仍然認為 reg32 的範圍是舊的、更寬的值 */
+                                * 但如果 verifier 的範圍追蹤在某個環節沒有正確同步
+                                * 這次收斂，就可能讓它誤信 reg32 的範圍比實際可能
+                                * 出現的值更窄 */
 
-array[reg32] = value;         /* 邊界檢查用的是 verifier「以為」的範圍（可能是舊的、更寬的）
-                                * 如果這個範圍比陣列大小還寬，檢查就會錯誤地放行,
-                                * 但 runtime 執行時 reg32 的實際值如果能被攻擊者間接影響到
-                                * 超出陣列大小的值，就是可控的 OOB 存取 */
+array[reg32] = value;         /* 邊界檢查用的是 verifier「以為」的範圍
+                                * 如果這個範圍被誤判成落在陣列大小內，檢查就會
+                                * 誤判為通過；但 runtime 執行時 reg32 的實際值
+                                * 如果能被攻擊者間接影響到超出陣列大小的值，
+                                * 就是可控的 OOB 存取。
+                                * （範圍偏寬只會讓 verifier 更保守地拒絕程式，
+                                * 真正危險的方向永遠是「認定的範圍比實際窄」）*/
 ```
 
 這個例子的重點不是「這段程式實際上長怎樣」（真實觸發 CVE-2021-3490 的 bytecode 構造遠比這複雜），而是建立一個心智模型：**verifier 的每一次範圍更新都要跟上程式實際做的每一次運算，少跟上一次，後面所有基於這個範圍的邊界檢查都可能是錯的**。
@@ -205,7 +212,7 @@ int main(void) {
 ## 防禦面：`unprivileged_bpf_disabled`
 
 - **`kernel.unprivileged_bpf_disabled` sysctl**：控制非特權使用者（沒有 `CAP_BPF`/`CAP_SYS_ADMIN`）是否能呼叫 `bpf(2)`。三個值：`0` 允許、`1` 禁止且無法再開回來（one-way）、`2` 禁止但可由管理員重新開啟。
-- **`CONFIG_BPF_UNPRIV_DEFAULT_OFF`**：Daniel Borkmann 在 2021 年提出的 Kconfig 選項，編譯進這個選項的 kernel，`unprivileged_bpf_disabled` 的**初始值就是 `2`**（而不是預設的 `0`）——也就是從開機那一刻起，非特權使用者就不能用 eBPF，除非管理員主動改回 `0`。
+- **`CONFIG_BPF_UNPRIV_DEFAULT_OFF`**：Daniel Borkmann 在 2021 年提出的 Kconfig 選項，編譯進這個選項的 kernel，`unprivileged_bpf_disabled` 的**初始值就是 `2`**（而不是 upstream 原本的 `0`）——也就是從開機那一刻起，非特權使用者就不能用 eBPF，除非管理員主動改回 `0`。查證：在 `kernel/bpf/Kconfig` 裡，這個選項從加入後就是 `default y`（在 6.6 上也是如此，見 [原始碼](https://raw.githubusercontent.com/torvalds/linux/v6.6/kernel/bpf/Kconfig)）——換句話說，**只要用標準 mainline defconfig 編譯、沒有特別關掉這個選項，`unprivileged_bpf_disabled` 的 Kconfig 層級初始值本來就是 `2`（鎖住）**；下文提到的「各發行版狀況」講的是發行版的 kernel config 是否繼承了這個 mainline 預設，而不是 mainline 本身預設開放。
 - **各發行版的實際狀況**：Ubuntu 的 kernel config 啟用了這個選項（設為 `2`，保留管理員重新開啟的彈性）；查證時能確認的 Red Hat 說明也提到「RHEL 的預設 kernel 設定會阻止非特權使用者使用 eBPF」。但這**不是全部發行版的通用預設**——評估一個 eBPF CVE 的實際危害前，務必先確認目標環境的 `sysctl kernel.unprivileged_bpf_disabled` 實際數值，不要假設。
 - **和 kernelCTF Hardened target 的對照**（見 [Ch 49](./49-kernelctf-overview.md)）：查證時的 Hardened target 預設 `BPF_UNPRIV_DEFAULT_OFF=y`，和本章這個機制一致——這是「關閉非特權可達性」而不是「移除 eBPF 整個功能」,因為 eBPF 對合法的系統監控、網路加速（XDP）、安全工具（Falco、Cilium）有核心價值,不能像 io_uring 那樣直接整個關掉。
 
@@ -275,7 +282,7 @@ int main(void) {
 - **[Red Hat Bugzilla 1959556 — CVE-2021-3490](https://bugzilla.redhat.com/show_bug.cgi?id=1959556)**
   - **讀哪裡**：描述欄位與 "Fixes" 引用的 commit 列表。
   - **和本章的關聯**：本章 CVE-2021-3490 root cause 分析的主要來源。
-- **[Google 深度分析 — A deep dive into CVE-2023-2163](https://security.googleblog.com/)**（從 NVD CVE-2023-2163 條目連結）
+- **[Google 深度分析 — A deep dive into CVE-2023-2163: How we found and fixed an eBPF Linux Kernel Vulnerability](https://bughunters.google.com/blog/6303226026131456/a-deep-dive-into-cve-2023-2163-how-we-found-and-fixed-an-ebpf-linux-kernel-vulnerability)**
   - **讀哪裡**：全篇，重點在路徑剪枝誤判的精確機制。
   - **和本章的關聯**：補上本章承認未能查到細節的部分；是本章「進階延伸」第一項的對象。
   - **前提**：需要先讀過 `kernel/bpf/verifier.c` 的 path pruning 相關函式（`states_equal()` 之類）才能完全跟上。

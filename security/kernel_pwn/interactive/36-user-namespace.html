@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 36 User namespace 與攻擊面放大（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 user namespace 的 uid 映射、capability 的相對性、unshare 如何讓原本要 root 的子系統變成非特權可達，以及發行版怎麼收緊它。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 36 章</p>
+<h1>User namespace：攻擊面放大器</h1>
+<p class="lead">user namespace 常被稱為 attack surface amplifier。它本來是要讓容器裡的 root 在 host 上只是普通使用者。副作用是：許多「要 root 才碰得到」的 kernel 程式碼，任何本地帳號都摸得到了。黃色代表正在看的地方，紅色代表被擋下或有問題，綠色代表通過。</p>
+
+<section id="intent" data-title="本意：rootless">
+<h2>ns 裡是 root，ns 外還是你自己</h2>
+<p>user namespace 讓同一個行程有兩種身分：在 namespace 內是 uid 0，在 host 上仍是原本的 uid。靠的是 <code>uid_map</code> 這張對照表。rootless container、瀏覽器 sandbox、Flatpak 都建立在這上面。</p>
+<div class="demo" id="d-intent"></div>
+</section>
+
+<section id="cap" data-title="capability 是相對的">
+<h2>capability 不是萬能鑰匙，是某一棟樓的鑰匙</h2>
+<p>每個資源（net ns、mount ns…）都記著自己的擁有者 user ns。<code>ns_capable(ns, cap)</code> 問的是「你對<strong>這個</strong> ns 有沒有 cap」；<code>capable(cap)</code> 則固定問最頂層的 <code>init_user_ns</code>。選一個操作，看檢查怎麼走。</p>
+<div class="demo" id="d-cap"></div>
+</section>
+
+<section id="amp" data-title="攻擊面放大">
+<h2>bug 沒有變，可達性 (reachability) 變了</h2>
+<p><code>unshare(CLONE_NEWUSER)</code> 不需要任何特權，建立者在新 ns 內拿到完整的 capability。再搭配 net 或 mount namespace，原本擋住你的 gate 就在那個範圍內打開。gate 後面的 kernel 程式碼和記憶體，卻仍是整台機器共用的同一份。</p>
+<div class="demo" id="d-amp"></div>
+<p>還有一條容易忽略的路：第一次用到某些功能時，kernel 會 <code>request_module()</code> 自動載入模組，平常沒載入的程式碼也跟著進入攻擊面。確切條件依子系統與版本而異。</p>
+</section>
+
+<section id="self" data-title="userns 本身的 bug">
+<h2>把新能力交給非特權者，舊假設要逐條重查</h2>
+<p>userns 自己的程式碼（uid/gid 映射、capability 換算）也出過漏洞。代表例子是 <code>setgroups</code>：Unix 允許「某個 group 反而不准讀」這種負向權限 (negative permission)，能自己丟掉 group 就繞過去了（CVE-2014-8989 這一類）。</p>
+<div class="demo" id="d-self"></div>
+<p>同一類的思路還有：該要求 <code>init_user_ns</code> 的權限卻只查 namespaced cap、映射換算錯誤讓內外 uid 對不上、以及每次「現在 userns 裡也能用 X」的新功能開放。</p>
+</section>
+
+<section id="mitigate" data-title="緩解">
+<h2>在建立 namespace 的路上設閘</h2>
+<p>不同發行版的開關不一樣。下圖把幾道閘排在一起方便比較，實際系統通常只有其中幾道，上下順序也只是示意。</p>
+<div class="demo" id="d-mitigate"></div>
+<div class="scroll"><table>
+<thead><tr><th>手段</th><th>屬於誰</th><th>要注意</th></tr></thead>
+<tbody>
+<tr><td><code>user.max_user_namespaces=0</code></td><td>upstream</td><td>連 root 建立也禁止，rootless container 會壞</td></tr>
+<tr><td><code>kernel.unprivileged_userns_clone=0</code></td><td>Debian 系 patch</td><td>mainline 沒有；找不到這個檔案不代表已關閉</td></tr>
+<tr><td><code>apparmor_restrict_unprivileged_userns</code></td><td>Ubuntu (AppArmor)</td><td>已有公開繞過研究（Qualys 2025），當縱深防禦看待</td></tr>
+<tr><td>seccomp</td><td>container runtime</td><td>只管套用該 profile 的行程</td></tr>
+</tbody>
+</table></div>
+<p><strong>kernelCTF 的角度</strong>：userns 是否可用會影響一個 bug 打不打得到目標。就我所知，部分強化過的 instance 會收緊非特權 userns，需要它的 bug 在那裡可能不成立或不計分。規則會調整，投稿前以官方當期規則為準。</p>
+<p>評估任何本地提權 CVE，第一個問題是：<strong>在這台機器的預設政策下，非特權帳號到得了嗎？</strong></p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p><code>unshare</code> 在 kernel 裡的呼叫鏈、可達子系統對照表、CVE 案例與動手練習，在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/36-user-namespace.md">第 36 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '') => box(k, x, y, w, 24, t, { c: 'lab plain ' + c });
+  const frame = (k, x, y, w, h, t, c = '') => box(k, x, y, w, h, t, { c: 'frame left ' + c, top: 20 });
+
+  /* ===== 1. 本意：uid 映射 ===== */
+  {
+    const host = frame('host', 10, 10, 540, 100, 'host（init_user_ns）');
+    const file = box('file', 310, 50, 220, 44, '/etc/shadow（root）', { c: 'tok' });
+    const child = frame('child', 10, 140, 540, 100, 'child user ns');
+    const me = (t, c = 'tok') => box('me', 30, 180, 230, 44, t, { c });
+    const map = box('map', 300, 180, 230, 44, 'uid_map: 0 1000 1', { c: 'slot', from: [300, 260] });
+    const outer = box('outer', 30, 270, 230, 44, 'host 眼中：uid=1000', { c: 'tok', from: [30, 180] });
+    anim($('#d-intent'), {
+      h: 330,
+      code: '$ id -u\n1000\n$ unshare -U -r bash\n# id -u\n0\n# cat /proc/self/uid_map\n  0  1000  1\n# cat /etc/shadow\nPermission denied',
+      steps: [
+        { line: 2, say: '起點：一個普通帳號 <code>uid=1000</code>。<code>/etc/shadow</code> 屬於 root，它讀不到。', nodes: [host, box('me', 30, 50, 230, 44, 'shell  uid=1000', { c: 'tok' }), file] },
+        { line: 3, say: '<code>unshare -U</code> 建立一個子 user namespace，行程搬進去。此刻映射表還是空的，查自己的 uid 會得到 <code>65534</code>（nobody）。', move: 1400, nodes: [host, file, child, me('uid=65534（未映射）', 'dash')] },
+        { line: 7, say: '<code>-r</code> 寫入 <code>uid_map</code>：ns 內的 <code>0</code> 對應 ns 外的 <code>1000</code>，長度 1。現在它在裡面「看起來像 root」。', move: 1400, nodes: [host, file, child, me('ns 內：uid=0', 'hit'), map] },
+        { line: 5, say: '兩種身分是同一個行程。從 host 看，它一直都是 <code>uid=1000</code>。', nodes: [host, file, child, me('ns 內：uid=0', 'hit'), map, outer, arr('down', 145, 226, 145, 268)] },
+        { line: 9, say: '碰 host 的檔案時，kernel 用映射回去的身分判斷：你是 1000，不是 root。這就是容器無 root 化 (rootless) 的安全基礎。', move: 1500, nodes: [host, file, child, me('ns 內：uid=0', 'hit'), map, outer, arr('down', 145, 226, 145, 268), arr('try', 262, 185, 345, 97, { c: 'bad' }), box('deny', 300, 270, 230, 44, '以 1000 判定：拒絕', { c: 'bad' })] },
+      ],
+    });
+  }
+
+  /* ===== 2. capability 的相對性 ===== */
+  {
+    const base = hl => [
+      box('init', 20, 30, 210, 48, 'init_user_ns', { c: hl === 'init' ? 'hit' : 'tok' }),
+      box('a', 20, 160, 210, 48, 'user ns A', { c: hl === 'a' ? 'hit' : 'tok' }),
+      arr('par', 125, 158, 125, 80), lab('parl', 132, 108, 70, 'parent'),
+      box('n0', 340, 30, 200, 48, 'init net ns', { c: 'slot' }),
+      box('n1', 340, 160, 200, 48, '新的 net ns', { c: 'slot' }),
+      arr('o0', 338, 54, 232, 54), lab('ol0', 240, 26, 90, 'owner'),
+      arr('o1', 338, 184, 232, 184), lab('ol1', 240, 156, 90, 'owner'),
+      box('p', 20, 260, 210, 48, '行程（cred 在 A）', { c: 'tok' }),
+      arr('in', 125, 258, 125, 210),
+    ];
+    const res = (t, c) => box('res', 250, 260, 300, 48, t, { c, from: [250, 330] });
+    const own = () => ({
+      h: 330, code: '/* 改新 net ns 的網路設定 */\nns_capable(\n    net->user_ns, /* = A */\n    CAP_NET_ADMIN);',
+      steps: [
+        { say: '行程在 A 裡。A 是 uid 1000 自己建立的，所以在 A 內持有全部 capability。', nodes: base() },
+        { line: 3, say: '要動的是新的 net ns。它的 owner 是 A，所以 kernel 檢查的目標 ns 就是 A。', nodes: [...base('a'), box('q', 340, 215, 200, 36, '要改這裡', { c: 'hit', from: [125, 260] })] },
+        { line: 4, say: '目標 ns 等於行程所在的 ns，而且 <code>CAP_NET_ADMIN</code> 在 effective set 裡：<strong>通過</strong>。', nodes: [...base('a'), box('q', 340, 215, 200, 36, '要改這裡', { c: 'good' }), res('通過', 'good')] },
+      ],
+    });
+    const init = () => ({
+      h: 330, code: '/* 改 host 的網路設定 */\nns_capable(\n    net->user_ns, /* = init */\n    CAP_NET_ADMIN);',
+      steps: [
+        { say: '同一個行程、同一個 capability，這次改 host 原本的 net ns。', nodes: base() },
+        { line: 3, say: '它的 owner 是 <code>init_user_ns</code>。', nodes: [...base('init'), box('q', 340, 85, 200, 36, '要改這裡', { c: 'hit', from: [125, 260] })] },
+        { line: 4, say: '<code>init_user_ns</code> 是 A 的<strong>祖先</strong>。子 ns 的 cap 不會往上生效：<strong>拒絕</strong>。', nodes: [...base('init'), box('q', 340, 85, 200, 36, '要改這裡', { c: 'bad' }), res('EPERM：cap 不往上傳', 'bad')] },
+      ],
+    });
+    const mod = () => ({
+      h: 330, code: '/* 載入 kernel module */\ncapable(CAP_SYS_MODULE);\n/* 等於 */\nns_capable(&init_user_ns,\n    CAP_SYS_MODULE);',
+      steps: [
+        { say: '全域資源沒有「這個 ns 的版本」。整台機器只有一份 kernel。', nodes: base() },
+        { line: 2, say: '所以它用 <code>capable()</code>，寫死要求 <code>init_user_ns</code> 的 cap。', nodes: base('init') },
+        { line: 4, say: 'A 裡的「全部 capability」在這裡沒用：<strong>拒絕</strong>。讀 code 判斷可達性，就看它用 <code>capable()</code> 還是 <code>ns_capable()</code>。', nodes: [...base('init'), res('EPERM：全域資源', 'bad')] },
+      ],
+    });
+    tabs($('#d-cap'), [['自己的 net ns', own], ['host 的 net ns', init], ['載入 module', mod]]);
+  }
+
+  /* ===== 3. 攻擊面放大 ===== */
+  {
+    const view = ({ code, cmd, ns, cap, ask, subs, hot, bug }) => () => {
+      const user = box('u', 20, 50, 170, 44, 'uid=1000', { c: 'tok' });
+      const inns = [frame('ns', 220, 10, 320, 110, ns, 'dash'), box('u', 240, 56, 280, 44, 'ns 內 uid 0＋全部 cap', { c: 'hit' })];
+      const gate = (t, c) => box('gate', 20, 160, 520, 48, t, { c });
+      const sub = (mark) => subs.map((t, i) => box('s' + i, 20 + i * 180, 270, 160, 50, t, { c: mark(i) }));
+      const reach = [0, 1, 2].map(i => arr('r' + i, 280, 210, 100 + i * 180, 268));
+      const shut = () => 'dash';
+      return {
+        h: 420, code,
+        steps: [
+          { line: 1, say: `普通帳號直接下 <code>${cmd}</code>。kernel 檢查 <code>${cap}</code>，它沒有。`, nodes: [user, arr('go', 105, 96, 105, 158, { c: 'bad' }), gate(`gate：${cap} → EPERM`, 'bad'), ...sub(shut)] },
+          { say: 'gate 後面就算有 bug，這個帳號也送不進任何輸入。要先有 root 才打得到，算不上提權。', nodes: [user, gate(`gate：${cap}`, 'tok'), ...sub(shut), lab('n', 20, 340, 520, 'root 才可達 (root only)')] },
+          { line: 2, say: '先 <code>unshare</code>。不需要任何特權，就進到自己的 user ns，並擁有一組新的 namespace。', move: 1500, nodes: [...inns, gate(`gate：${cap}`, 'tok'), ...sub(shut)] },
+          { line: 3, say: ask, move: 1400, nodes: [...inns, arr('go', 380, 102, 380, 158), gate('目標資源屬於你的 ns → 通過', 'good'), ...sub(shut)] },
+          { line: 3, say: '原本關著的子系統，現在收得到這個帳號送來的輸入。', move: 1500, nodes: [...inns, arr('go', 380, 102, 380, 158), gate('目標資源屬於你的 ns → 通過', 'good'), ...reach, ...sub(() => 'tok')] },
+          { say: bug, move: 1500, nodes: [...inns, arr('go', 380, 102, 380, 158), gate('目標資源屬於你的 ns → 通過', 'good'), ...reach, ...sub(i => i === hot ? 'bad' : 'tok'), arr('m', 100 + hot * 180, 322, 100 + hot * 180, 358, { c: 'bad' }), box('km', 20, 360, 520, 44, 'kernel 記憶體：全機共用，沒有 ns', { c: 'bad' })] },
+        ],
+      };
+    };
+    tabs($('#d-amp'), [
+      ['網路：CAP_NET_ADMIN', view({
+        code: '$ nft add table inet t\n$ unshare -U -r -n bash\n# nft add table inet t', cmd: 'nft add table', ns: 'user ns＋net ns', cap: 'CAP_NET_ADMIN',
+        ask: '再下同一個指令。netlink 檢查的是<strong>這個 net ns 的 owner</strong> user ns，也就是你剛建的那個。所以 <code>-n</code> 不能少。',
+        subs: ['nf_tables', 'tc qdisc', 'xfrm'], hot: 0,
+        bug: '若 <code>nf_tables</code> 有記憶體安全 bug，它壞的是全機共用的 kernel 記憶體，namespace 關不住。「root only」變成「任何本地帳號」。' })],
+      ['掛載：CAP_SYS_ADMIN', view({
+        code: '$ mount -t tmpfs x /mnt\n$ unshare -U -r -m bash\n# mount -t tmpfs x /mnt', cmd: 'mount', ns: 'user ns＋mount ns', cap: 'CAP_SYS_ADMIN',
+        ask: '再下同一個指令。掛載檢查的是<strong>這個 mount ns 的 owner</strong>。但只有標了 <code>FS_USERNS_MOUNT</code> 的檔案系統能掛，ext4 之類不行。',
+        subs: ['tmpfs', 'overlayfs', 'fs_context'], hot: 2,
+        bug: '<code>fsopen</code> 這組掛載 API 的參數解析也在 gate 後面。CVE-2022-0185 就在這裡：fs 的整數下溢，靠 userns 讓非特權帳號到得了。' })],
+    ]);
+  }
+
+  /* ===== 4. userns 本身：setgroups ===== */
+  {
+    const file = hl => [box('fl', 290, 20, 250, 44, 'report  mode 0604', { c: 'tok' }),
+      box('g', 290, 76, 250, 44, 'group 2000：---', { c: hl === 'g' ? 'hit' : 'slot' }),
+      box('o', 290, 132, 250, 44, 'other：r--', { c: hl === 'o' ? 'hit' : 'slot' })];
+    const proc = (t, c = 'tok') => [lab('pl', 20, 20, 220, '行程 uid=1000'), box('pr', 20, 76, 220, 44, t, { c })];
+    const out = (t, c) => box('out', 20, 220, 520, 48, t, { c });
+    anim($('#d-self'), {
+      h: 290,
+      code: '/* 非特權者寫 gid_map 之前 */\necho deny > setgroups\necho "0 1000 1" > gid_map\n/* 之後 ns 內不能 setgroups */',
+      steps: [
+        { say: '管理者用負向權限擋人：<code>report</code> 的 group 是 2000，mode <code>0604</code>。其他人可讀，<strong>唯獨 2000 的成員不行</strong>。', nodes: [...file(), ...proc('groups = {2000}')] },
+        { say: '行程屬於 2000，kernel 套用 group 那一欄：拒絕。', nodes: [...file('g'), ...proc('groups = {2000}'), arr('c', 242, 98, 288, 98, { c: 'bad' }), out('拒絕讀取', 'good')] },
+        { say: '<strong>假設沒有任何規矩</strong>：行程在自己的 userns 裡有 <code>CAP_SETGID</code>，呼叫 <code>setgroups()</code> 把 2000 丟掉。', nodes: [...file(), ...proc('groups = { }', 'bad')] },
+        { say: '沒了 2000，kernel 改套用 other 那一欄，檔案就讀到了。新能力打破了舊世界的安全假設。', nodes: [...file('o'), ...proc('groups = { }', 'bad'), arr('c', 242, 108, 288, 150, { c: 'bad' }), out('讀到了：負向權限被繞過', 'bad')] },
+        { line: 2, say: '修法：非特權者想寫 <code>gid_map</code>，必須先把這個 ns 的 <code>setgroups</code> 永久設成 <code>deny</code>。', nodes: [...file(), ...proc('groups = {2000}'), out('setgroups = deny', 'tok')] },
+        { line: 4, say: '之後 ns 內呼叫 <code>setgroups()</code> 只會得到 <code>EPERM</code>，group 2000 留著，負向權限照樣有效。', nodes: [...file('g'), ...proc('groups = {2000}'), arr('c', 242, 98, 288, 98, { c: 'bad' }), out('setgroups() → EPERM，仍拒絕讀取', 'good')] },
+      ],
+    });
+  }
+
+  /* ===== 5. 緩解 ===== */
+  {
+    const names = ['seccomp：過濾 syscall', 'Debian 開關 userns_clone', 'max_user_namespaces 上限', 'LSM hook（含 AppArmor）'];
+    const view = (stop, code, say) => () => {
+      const gates = hit => names.map((t, i) => box('g' + i, 100, 76 + i * 64, 360, 44, t, { c: i === hit ? 'bad' : 'slot' }));
+      const tok = (y, t = 'unshare(NEWUSER)', c = 'hit') => box('t', 180, y, 200, 36, t, { c });
+      const open = { h: 390, code, steps: [{ say: '非特權行程發出建立 user namespace 的請求，一路往下要通過幾道檢查。', nodes: [tok(14), ...gates(-1)] }] };
+      if (stop < 0) {
+        open.steps.push({ say, move: 1800, nodes: [...gates(-1), tok(338, '新 ns＋全部 cap', 'good'), arr('p', 60, 76, 60, 334)] });
+      } else {
+        const y = 76 + stop * 64;
+        open.steps.push({ say, move: 1500, nodes: [...gates(stop), box('t', 470, y + 4, 80, 36, '擋下', { c: 'bad', from: [240, 14] })] });
+      }
+      return open;
+    };
+    tabs($('#d-mitigate'), [
+      ['全部放行', view(-1, '# 沒有任何限制時\n$ unshare -U -r id -u\n0', '每道閘都放行：新 namespace 建立，建立者拿到全部 cap。許多發行版對非特權 userns 的預設就是可用。')],
+      ['seccomp', view(0, '/* container seccomp profile */\nunshare(CLONE_NEWUSER)\n  = -1 EPERM', '在 syscall 入口就擋掉。常見於 container runtime 的預設 profile；只保護套用它的行程，host 上的一般帳號不受影響。')],
+      ['Debian sysctl', view(1, 'k=kernel.unprivileged\nsysctl -w ${k}_userns_clone=0', '只擋非特權者，root 仍可建立。這是部分發行版的 patch，mainline kernel 沒有這個開關。')],
+      ['upstream 上限', view(2, 'sysctl -w \\\n user.max_user_namespaces=0', '把上限設成 0，誰都建不了。最徹底，也最容易弄壞依賴 userns 的 sandbox 與 rootless container。')],
+      ['Ubuntu AppArmor', view(3, 'k=kernel.apparmor_restrict\nsysctl ${k}_unprivileged_userns\n# = 1', '按程式授權：沒有被 profile 允許的程式，建立會被拒，或建得起來卻用不了 capability（視版本而定）。')],
+    ]);
+  }
+})();
+</script>
+</body>
+</html>

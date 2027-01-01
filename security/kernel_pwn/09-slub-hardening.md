@@ -56,12 +56,14 @@ Ch 8 提過，freepointer 直接存在 object 記憶體裡，意味著**任何�
 
 **依查證**：這個機制由 Kees Cook 在 2017 年提交（修改自 Brad Spengler / PaX Team 原本的概念），合併時的 commit 標題是「mm: add SLUB free list pointer obfuscation」，核心邏輯在 `mm/slub.c` 的 `freelist_ptr()`（或對應版本的等價函式）。原理是：**每個 kmem_cache 配置時產生一個隨機值（存在 `kmem_cache->random`），freepointer 實際存入記憶體前，先和「這個值」以及「freepointer 本身存放的那個記憶體位址」做 XOR**：
 
+> **依查證的補充**：2017 年原始版本的公式確實就是單純三個值 XOR（`ptr ^ s->random ^ ptr_addr`），但 Kees Cook 在 2020 年 3 月又提交了一次修正（commit `1ad53d9fa3f6`，"slub: Improve bit diffusion for freelist ptr obfuscation"）——因為 freepointer 和它存放的位址通常**數值非常接近**，兩者直接 XOR 結果幾乎全是 0 的 bytes，混淆強度不夠。修正後把 `ptr_addr` 這個操作數先做一次 `swab()`（byte-swap）再 XOR，大幅改善 bit diffusion。這次修正早於本書 6.6 LTS 基準，6.6 上實際的公式是 **`ptr ^ s->random ^ swab(ptr_addr)`**，下面的程式碼已經反映這個版本：
+
 ```c
-/* 概念示意 */
+/* 概念示意，依 6.6 版本補上 swab() */
 static inline void *freelist_ptr(const struct kmem_cache *s, void *ptr,
                                   unsigned long ptr_addr)
 {
-    return (void *)((unsigned long)ptr ^ s->random ^ ptr_addr);
+    return (void *)((unsigned long)ptr ^ s->random ^ swab(ptr_addr));
 }
 
 static inline void set_freepointer(struct kmem_cache *s, void *object, void *fp)
@@ -182,18 +184,19 @@ freeptr_addr  = 0xffff888012340000   （這個密文存放的位址，你知道�
 密文（記憶體裡實際的內容） = 0x9af3d08e21c7005b
 ```
 
-根據本章「核心機制一」講的公式：
+根據本章「核心機制一」講的公式（6.6 版本，含 `swab()`）：
 
 ```
-密文 = 真實下一物件位址 ^ s->random ^ freeptr_addr
+密文 = 真實下一物件位址 ^ s->random ^ swab(freeptr_addr)
 ```
 
 如果你另外還有辦法（例如透過一次 heap 佈局已知的配置順序,或透過其他 leak）確認「這個密文對應的真實下一物件位址」應該是什麼（例如你剛好知道這個 slab 目前只有唯一一個空閒物件,freelist 應該指向 NULL，也就是 `0x0`），你就能反推：
 
 ```
-s->random = 密文 ^ 真實位址 ^ freeptr_addr
-          = 0x9af3d08e21c7005b ^ 0x0000000000000000 ^ 0xffff888012340000
-          = 0x650c720e33f3005b
+s->random = 密文 ^ 真實位址 ^ swab(freeptr_addr)
+          = 0x9af3d08e21c7005b ^ 0x0000000000000000 ^ swab(0xffff888012340000)
+          = 0x9af3d08e21c7005b ^ 0x0000000000000000 ^ 0x000034128088ffff
+          = 0x9af3e49ca14fffa4
 ```
 
 一旦你算出 `s->random`，**同一個 cache 裡任何其他物件的 freepointer，你都能用同一個值正確加密/解密**——這就是為什麼「混淆」不是「不可逆」，它只是把「直接偽造」這一步，換成「先用一次 leak 解出種子，再用這個種子構造正確密文」這兩步。多了一步，但沒有消滅這個攻擊面。
@@ -223,7 +226,7 @@ s->random = 密文 ^ 真實位址 ^ freeptr_addr
 
 ## 進階：再往深一層——`CONFIG_SLAB_VIRTUAL`
 
-Ch 26（Part 4）會細講，這裡先點名方向：`CONFIG_SLAB_VIRTUAL`（以及相關的提案方向）試圖從更根本的層面改變 SLUB 的記憶體佈局——目標是讓「拿到一個 physical frame 的任意讀寫原語」不再自動等於「拿到一個可預測、可控的 kernel virtual address 上的 slab 物件」，削弱 Ch 6 講的 direct map 橋樑在 heap exploitation 情境下的價值。這類提案目前（本書寫作時）仍在持續演進中，**具體實作細節與是否已經進入主線 kernel，請在你實際遇到時查證當下的狀態**，本書不在 Part 1 對它的成熟度下斷言，只在這裡預告它存在,是本書寫作時 SLUB hardening 演進的前沿方向之一。另一個值得追蹤的方向是 **random kmalloc caches**（`CONFIG_RANDOM_KMALLOC_CACHES`）——依查證，這組機制讓同一個 size class 實際對應多份（patch 討論中出現過 15 份 + 1 份一般路徑的設計）彼此獨立的底層 cache，依呼叫者程式碼位址的 hash 值分配到其中一份，目標是讓「噴射物件和目標物件穩定落在同一個 cache」這個 heap grooming 的基本假設變得不再可靠。這個機制合併的確切版本本書不下斷言（討論時間點集中在 2023 年中後段，晚於本書 6.6 LTS 基準），Ch 27 會在它已經是主流配置的前提下，完整拆解繞過策略。
+Ch 26（Part 4）會細講，這裡先點名方向：`CONFIG_SLAB_VIRTUAL`（以及相關的提案方向）試圖從更根本的層面改變 SLUB 的記憶體佈局——目標是讓「拿到一個 physical frame 的任意讀寫原語」不再自動等於「拿到一個可預測、可控的 kernel virtual address 上的 slab 物件」，削弱 Ch 6 講的 direct map 橋樑在 heap exploitation 情境下的價值。這類提案目前（本書寫作時）仍在持續演進中，**具體實作細節與是否已經進入主線 kernel，請在你實際遇到時查證當下的狀態**，本書不在 Part 1 對它的成熟度下斷言，只在這裡預告它存在,是本書寫作時 SLUB hardening 演進的前沿方向之一。另一個值得追蹤的方向是 **random kmalloc caches**（`CONFIG_RANDOM_KMALLOC_CACHES`）——依查證，這組機制讓同一個 size class 實際對應多份（最終合併進主線的版本是 16 份）彼此獨立的底層 cache，依呼叫者程式碼位址的 hash 值分配到其中一份，目標是讓「噴射物件和目標物件穩定落在同一個 cache」這個 heap grooming 的基本假設變得不再可靠。**版本修正**：這個機制（GONG, Ruiqi 等人提交的「Randomized slab caches for kmalloc()」）實際上已經合併進 **Linux 6.6**（slab 子系統 6.6 merge window，2023 年 8 月底併入主線）——也就是**在本書 6.6 LTS 基準裡就已經存在**，不是晚於它。它預設是否開啟仍取決於 `CONFIG_RANDOM_KMALLOC_CACHES`，拿到任何目標 kernel 時仍要照本章慣例去確認這個 config 實際開關狀態。Ch 27 會在它已經是主流配置的前提下，完整拆解繞過策略。
 
 ## 進階：把本章機制串成一張判斷流程
 
@@ -283,7 +286,7 @@ Ch 26（Part 4）會細講，這裡先點名方向：`CONFIG_SLAB_VIRTUAL`（以
 ## 自我檢核
 
 - [ ] 不看筆記，能不能解釋 `SLAB_FREELIST_HARDENED` 的 XOR 混淆用了哪兩個操作數，為什麼只知道其中一個不夠？
-- [ ] 如果有人問你「开了這些 hardening，SLUB 上的 UAF 是不是就沒用了？」，你會怎麼反駁或修正這個說法？
+- [ ] 如果有人問你「開了這些 hardening，SLUB 上的 UAF 是不是就沒用了？」，你會怎麼反駁或修正這個說法？
 - [ ] 你能不能舉出一個「兩個 cache 表面上大小相同，但因為某個 flag 不同所以不會合併」的具體例子？
 - [ ] 想一個你在 Part 0／Ch 8 寫過的 vulnerable module，如果把它搬到一台開了 `CONFIG_MEMCG_KMEM` 且你的漏洞觸發路徑帶 `GFP_KERNEL_ACCOUNT` 的機器上，你的 spray 策略要做什麼調整？
 

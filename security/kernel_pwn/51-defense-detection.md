@@ -35,12 +35,14 @@
   │ 第一關   │ │ 第二關  │ │            第二關                │ │      第三關        │
   │ 縮小    │ │ 修掉    │ │       破壞利用（mitigation）      │ │ 偵測 / 遏制 /     │
   │ 攻擊面  │ │ (patch, │ │  random caches / KCFI / init /  │ │ 從外部驗證完整性   │
-  │ (不可達) │ │ fuzz)   │ │  usercopy / KASLR / lockdown    │ │ (crash 遙測, eBPF, │
+  │ (不可達) │ │ fuzz)   │ │  usercopy / KASLR / lockdown*   │ │ (crash 遙測, eBPF, │
   │         │ │         │ │                                 │ │  IMA, 外部 attest) │
   └─────────┘ └────────┘ └─────────────────────────────────┘ └───────────────────┘
    效益最大      根治        每層擋一招，疊起來提高成本          成功前最有價值
    (刪除>緩解)                                                  成功後須在 kernel 外
 ```
+
+> \* 標記：把 lockdown 畫在「破壞利用」這一格只是簡化示意，容易讓人誤以為它和 random caches、KCFI 一樣，是在干擾記憶體破壞類 primitive 本身。它其實不是——lockdown 限制的是特定高權限介面（未簽章模組載入、`/dev/mem`、未簽章 `kexec` 等），擋的是「root 變 ring 0」的捷徑，不是直接阻止 kernel exploit 的記憶體破壞步驟。細節見本章「Lockdown」一節。
 
 三條經驗法則，後面每一節都在驗證它：
 
@@ -186,7 +188,7 @@ Kernel Lockdown 是一個 LSM，**5.4** 起進入 mainline（man page `kernel_lo
 | `integrity` | 阻擋「讓 userland（含 root）修改 running kernel」的功能 |
 | `confidentiality` | integrity 的超集，再加上阻擋「讓 userland 讀出 kernel 內機密」的功能 |
 
-可用 `lockdown=` 開機參數設定，也可在執行期寫 `/sys/kernel/security/lockdown` 往更嚴的方向切換（不可往回放寬）。典型被擋的：未簽章 module 載入、`/dev/mem` / `/dev/kmem` 直接寫、未簽章 `kexec`、hibernation 的某些路徑、部分 debugfs / MSR / ioperm 存取（confidentiality 另擋 `kprobes` 這類可讀 kernel 記憶體的介面；確切清單請見 man page，我們不在這裡逐項複誦）。
+可用 `lockdown=` 開機參數設定，也可在執行期寫 `/sys/kernel/security/lockdown` 往更嚴的方向切換（不可往回放寬）。典型被擋的：未簽章 module 載入、`/dev/mem` 直接寫、未簽章 `kexec`、hibernation 的某些路徑、部分 debugfs / MSR / ioperm 存取（confidentiality 另擋 `kprobes` 這類可讀 kernel 記憶體的介面；確切清單請見 man page，我們不在這裡逐項複誦）。（`/dev/kmem` 本身已在 2021 年前後的版本被移除，6.6 kernel 已經沒有這個介面，Lockdown 自然也無從擋起——這是較舊文章常提到、但在 6.6 已不適用的歷史描述。）
 
 **關鍵邊界**：Lockdown 的信任邊界是「root ≠ kernel」。它擋的是「已經是 root 的人去動 kernel」。本書的 exploit 多數是「**非特權 → kernel bug → 任意寫**」，一旦任意寫成立，攻擊者已在 ring 0，Lockdown 的檢查（在 kernel 自己的 API 入口）被繞過。所以它的角色是：阻止**root 變 ring 0** 的捷徑（載模組、寫 `/dev/mem`），以及作為 Secure Boot 信任鏈的一環，**不是**阻止 kernel exploit 本身。這是面試與安全評估時常被混淆的點。
 
@@ -227,7 +229,9 @@ kernel exploit 多為機率性（race、heap layout、`RANDOM_KMALLOC_CACHES` �
 auditd 看不到 kernel 內部，但能看到**誰在什麼時候呼叫了哪些敏感 syscall**。以下規則是起點（**未實測**；`-F auid!=unset` 在較新的 audit userspace 有效，舊版用 `-F auid!=4294967295`）：
 
 ```bash
-# 非 login 之外的 namespace / userns 操作
+# 非特權登入使用者（auid 已設定、非 system/service 帳號）呼叫 unshare/setns 建立或加入 namespace
+# 注意：這條規則會記錄到「所有」namespace 類型的 unshare/setns 呼叫，不只是 userns——
+# 旗標本身（CLONE_NEWUSER 等）不在這裡過濾，要分辨是哪種 namespace 得另外解析對應的 syscall 參數暫存器
 -a always,exit -F arch=b64 -S unshare,setns -F auid>=1000 -F auid!=unset -k userns
 # 載入 / 卸載 module
 -a always,exit -F arch=b64 -S init_module,finit_module,delete_module -k modules
@@ -239,6 +243,8 @@ auditd 看不到 kernel 內部，但能看到**誰在什麼時候呼叫了哪些
 # modprobe 設定檔變更
 -w /etc/modprobe.d/ -p wa -k modprobe_cfg
 ```
+
+上面這條 `unshare`/`setns` 規則本身也不完整——它漏掉了另一條能建立 namespace 的路徑：用 `clone`/`clone3` 搭配 `CLONE_NEWUSER`、`CLONE_NEWNS` 等旗標，一樣能直接建立新的 namespace，而不經過 `unshare`/`setns` 這兩個 syscall。要連這條路也納入監控，得額外對 `clone`/`clone3` 的旗標參數做過濾（auditd 對 flag bitmask 的比對能力有限，實務上常需要搭配 eBPF 才能精確判斷），光靠這條 auditd 規則並不足以涵蓋所有建立 namespace 的方式。
 
 限制要誠實講：
 

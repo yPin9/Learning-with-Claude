@@ -6,12 +6,12 @@
 
 ## 為什麼要單獨講這一章？
 
-前面 45 章幾乎都在打一個問題：「怎麼在單一 kernel 上，從 user space 爬到 ring 0」。但現實世界裡，攻擊者拿到的落腳點往往不是一台裸機，而是**一個容器**，或者**一台雲端 VM**。拿到 kernel LPE 之後，下一個問題永遠是：「這個 kernel 之上，還有誰？」
+前面 46 章幾乎都在打一個問題：「怎麼在單一 kernel 上，從 user space 爬到特權層（x86 的 ring 0 / ARM64 的 EL1）」。但現實世界裡，攻擊者拿到的落腳點往往不是一台裸機，而是**一個容器**，或者**一台雲端 VM**。拿到 kernel LPE 之後，下一個問題永遠是：「這個 kernel 之上，還有誰？」
 
 - 如果你在一個容器裡拿到 kernel LPE：**你已經在 host 的 kernel 裡了**，容器那層隔離形同虛設——這是本章最重要的一句話。
 - 如果你在一台 VM 裡拿到 kernel LPE：你拿下的是 **guest** kernel，離 host 還有一整層 hypervisor 要過，這是完全不同量級的工作。
 
-本書前 45 章教你的所有技巧（heap spray、UAF、data-only attack）在容器場景裡幾乎可以直接套用——容器內的 kernel 攻擊面和裸機完全相同，因為**它就是同一顆 kernel**。這章要做的不是教新的 exploit 技巧，是把「容器不是強隔離」這句話講透，並畫出 kernel pwn 之外，圍著它的那一圈隔離機制與逃逸面。
+本書前 46 章教你的所有技巧（heap spray、UAF、data-only attack）在容器場景裡幾乎可以直接套用——容器內的 kernel 攻擊面和裸機完全相同，因為**它就是同一顆 kernel**。這章要做的不是教新的 exploit 技巧，是把「容器不是強隔離」這句話講透，並畫出 kernel pwn 之外，圍著它的那一圈隔離機制與逃逸面。
 
 ## 先建立直覺：容器不是虛擬機
 
@@ -49,7 +49,7 @@ Docker、containerd、Kubernetes 底下的容器，隔離感完全來自四個 L
 | **Capability** | 把「root 能做的事」拆成約 40 個獨立權限位，容器通常只給一部分 | 不給你大樓鑰匙，只給你你那層的鑰匙 |
 | **Seccomp** | 限制一組 process 能呼叫哪些 syscall | 不准你用電梯裡某些按鈕，即使你有鑰匙 |
 
-這四個都是 kernel 在同一個特權層（EL1/ring 0）裡實作的**邏輯邊界**，不是獨立的執行環境。對照一下：VM 裡的 guest 程式碼，連「看到」host 記憶體位址的機會都沒有，中間隔著 EPT/NPT（Extended/Nested Page Tables）這層硬體翻譯；容器裡的程式碼，和 host 的其他 process **物理上共用同一份 kernel 記憶體、同一組 page table 的 kernel 那一半（TTBR1/高位半）**，只是被 namespace 擋住視野、被 capability 擋住操作權限。
+這四個都是 kernel 在同一個特權層裡實作的**邏輯邊界**，不是獨立的執行環境——這個特權層在 x86 是 ring 0，在 ARM64 是 EL1，底下討論的是同一個概念，只是不同架構的命名,不要混用在同一句話裡。對照一下：VM 裡的 guest 程式碼，連「看到」host 記憶體位址的機會都沒有，中間隔著一層硬體位址翻譯——x86 是 EPT/NPT（Extended/Nested Page Tables），ARM64 是 Stage-2 translation（搭配 VTTBR）；容器裡的程式碼，和 host 的其他 process **物理上共用同一份 kernel 記憶體、同一組 page table 的 kernel 那一半**（x86 通常是高位半位址空間；ARM64 是 `TTBR1_EL1` 管的那一半），只是被 namespace 擋住視野、被 capability 擋住操作權限。
 
 > User namespace 是這四根支柱裡唯一一個會**主動擴大攻擊面**的機制——讓容器內的「root」只是對映到 host 上一個無特權 UID，聽起來更安全，但它同時打開了大量原本只有 root 才能走到的 kernel 程式碼路徑（檔案系統 mount、某些 netlink 操作）給 unprivileged user。這塊本書 [Ch 36 — User namespace 與攻擊面放大](./36-user-namespace.md) 已經整章拆過，這裡不重複，只強調一句：**容器安全模型幾乎是靠 user namespace 把「看起來危險的操作」交給一個「其實沒有真實權限」的身分去做**，一旦某個 kernel 子系統沒有正確檢查「這個操作是不是來自一個被 user namespace 隔開的 root」，就是一個容器逃逸洞。
 
@@ -57,12 +57,12 @@ Docker、containerd、Kubernetes 底下的容器，隔離感完全來自四個 L
 
 容易搞混的地方是：這四根支柱各自管的是**使用者能不能發出某個操作**，不是「kernel 程式碼本身有沒有漏洞」。把它們放回攻擊鏈的位置看會更清楚：
 
-- **Namespace** 管的是「**視野**」——你能不能看到、能不能定址到某個資源（另一個 process、host 的某個網路介面、host 檔案系統的某個路徑）。它不檢查操作合不合法，只決定你的 syscall 參數（PID、fd、路徑）解析出來會指向哪裡。
+- **Seccomp** 管的是「**入口本身**」——在 syscall 分派的最前面攔截，直接擋住你連呼叫這個 syscall 的機會都沒有，不管你有沒有 capability、資源解不解析得到。
+- **Namespace** 管的是「**視野**」——你能不能看到、能不能定址到某個資源（另一個 process、host 的某個網路介面、host 檔案系統的某個路徑）。它不檢查操作合不合法，只決定你的 syscall 參數（PID、fd、路徑）解析出來會指向哪裡。這一步通常發生在 capability 檢查之前，因為 kernel 要先知道你操作的「是哪個物件」，才談得上「你對這個物件有沒有權限」。
+- **Capability** 管的是「**操作權限**」——你的 syscall 參數已經（在 namespace 視野下）解析到某個資源了，capability 檢查決定你能不能對它執行這個動作（mount、ptrace、載入 module）。
 - **Cgroup** 管的是「**用量**」——和攻擊面幾乎無關，它是資源配額機制，唯一和逃逸相關的是 cgroup v1 的 `release_agent`（見下方第 3 類）這個歷史遺留的側門。
-- **Capability** 管的是「**操作權限**」——你的 syscall 參數已經正確解析到某個資源了，capability 檢查決定你能不能對它執行這個動作（mount、ptrace、載入 module）。
-- **Seccomp** 管的是「**入口本身**」——比 capability 更早一層，直接擋住你連呼叫這個 syscall 的機會都沒有，不管你有沒有 capability。
 
-這個順序（seccomp → capability → namespace 解析出來的資源）剛好是一次 syscall 從發出到生效會依序經過的檢查點，也解釋了為什麼本章前面強調「seccomp 是最有效的第一道防線」——**它卡在最前面，根本不讓你的 syscall 走到後面那些檢查**。
+這個順序——**seccomp（擋在 syscall 入口）→ namespace（決定參數解析出來指向哪個資源）→ capability（決定你能不能對這個已解析出來的資源執行這個動作）**——大致對應一次 syscall 從發出到生效會依序經過的檢查點（實際順序因子系統而異，這裡是簡化後的通則），也解釋了為什麼本章前面強調「seccomp 是最有效的第一道防線」——**它卡在最前面，根本不讓你的 syscall 走到後面那些檢查**。
 
 ### 一張圖：一個 kernel LPE 怎麼「一次」穿透整疊隔離
 
@@ -70,12 +70,12 @@ Docker、containerd、Kubernetes 底下的容器，隔離感完全來自四個 L
        seccomp filter          ← 第一關：這個 syscall 允不允許呼叫？
             │ 通過（這個 syscall 在白名單內）
             ▼
-       capability 檢查          ← 第二關：你有沒有權限做這個操作？
+       namespace 視野解析       ← 第二關：syscall 參數解析出來，指向哪個資源？
+            │ 通過（你操作的是你自己能看到的 fd/物件）
+            ▼
+       capability 檢查          ← 第三關：你有沒有權限對這個資源做這個操作？
             │ 通過（操作本身不需要特殊 capability，
             │        例如一般的 ioctl/mmap）
-            ▼
-       namespace 視野解析       ← 第三關：這個資源對你來說存在/可見嗎？
-            │ 通過（你操作的是你自己能看到的 fd/物件）
             ▼
    ══════════════════════════  ← 到這裡為止，四根支柱全部「正常通過」
    你現在在合法呼叫的 kernel 程式碼裡，
@@ -86,12 +86,22 @@ Docker、containerd、Kubernetes 底下的容器，隔離感完全來自四個 L
    heap primitive → 控制流/資料劫持 → commit_creds(...)
             │
             ▼
-   你現在是 host kernel 裡的完整 root —— 四根支柱在這一刻
-   全部失去意義，因為它們全部是「同一顆 kernel 裡的檢查邏輯」，
-   而你已經在修改這顆 kernel 的執行結果本身
+   你現在拿到 host kernel 裡完整的特權 cred（能通過所有
+   capability/權限檢查）—— 四根支柱裡的 capability 檢查在這一刻
+   已經失去意義，因為它本身是「同一顆 kernel 裡的檢查邏輯」，
+   而你已經在修改這顆 kernel 的執行結果本身。
+   但你的 task_struct 身上掛的 PID/mount/net namespace
+   和 seccomp filter 還沒有變——完整脫出容器通常還要再多走
+   一步（切換回 host 的 namespace、清掉 seccomp），
+   見下方「commit_creds 之後」說明
 ```
 
 這張圖要傳達的重點：**容器逃逸不是「繞過」四根支柱裡的某一根**，是在「四根支柱都沒有被違反」的前提下，單靠一個 kernel memory corruption 漏洞，直接跳到所有檢查邏輯之下的那一層。這和 VM escape 需要先打穿硬體虛擬化邊界的難度是完全不同量級的,下文會具體對照。
+
+**commit_creds 之後，到底還剩什麼？** 這裡要澄清一個容易被講過頭的說法：`commit_creds(&init_cred)`（或構造出來的全權限 `cred`）換掉的，只是這個 task 的憑證——它讓你通過所有 capability 檢查,相當於拿到了「host 的 root 特權」,但 task_struct 上掛著的 **namespace 指標（尤其 PID、mount、net namespace）和 seccomp filter 都沒有被這一步動到**，它們是獨立於 `cred` 的另一組欄位。換句話說,`commit_creds` 拿到的是「特權」,不等於「已經完整脫出容器」：
+- 你的 mount namespace 還是容器那份,看到的檔案系統視野不會自動變成 host 的——通常還需要額外一步，例如透過 `setns()` 切回 host 的 mount/PID/net namespace（如果你能取得指向 host namespace 的 fd，例如 `/proc/1/ns/mnt`），或是直接在 kernel context 裡用 data-only 手法改掉自己 `nsproxy` 指向的 namespace。
+- seccomp filter 仍然掛在這個 task 上,一般情況下只能透過清空/重新指派 `task->seccomp` 相關欄位這類 kernel 層的手法移除,無法在 user space 單純呼叫一個 syscall 關掉。
+- 實務上很多 writeup 會把「有了 root cred」直接簡化成「拿到 host root」,這在「能做任意後續操作」的意義上大致成立（因為 `cred` 也決定了你能不能 `setns` 進別的 namespace、能不能修改自己的 seccomp 設定），但嚴格說，完整脫出容器仍然是 `commit_creds` 之後的**下一步**，不是同一步。
 
 ## 核心命題：一個 kernel LPE ≈ 一次容器逃逸
 
@@ -103,9 +113,11 @@ Docker、containerd、Kubernetes 底下的容器，隔離感完全來自四個 L
 
 1. 載入一個會觸發漏洞的 syscall 路徑（除非 seccomp profile 擋掉了對應 syscall——這是為什麼 Docker 預設 seccomp profile 會擋掉幾十個「危險」syscall，例如 `clone3` 某些用法、`ptrace`、各種少見的 namespace 操作）
 2. 在這個 kernel 裡拿到 heap primitive（UAF、OOB），走本書 Part 3 的套路
-3. 拿到 `commit_creds(prepare_kernel_cred(0))` 等級的控制流/資料劫持——這一刻，你已經是 **host kernel 裡的 root**，不是「容器裡的 root」
+3. 拿到 `commit_creds(prepare_kernel_cred(...))` 等級的控制流/資料劫持——這一刻，你的 `cred` 已經是 **host kernel 裡的 root**，不是「容器裡的 root」（注意：`prepare_kernel_cred(NULL)` 在較新 kernel 上的行為有變化，見下方說明）
 
-容器裡原本綁著的 capability、user namespace 身分，對「已經在 kernel 裡執行任意程式碼」這件事毫無意義——capability 檢查本身是 kernel 程式碼的一部分，你已經在改 kernel 的執行流了，自然可以跳過那些檢查（直接呼叫 `commit_creds` 把自己的 `cred` 換成 host 的 `init_cred` 或構造一個全權限 `cred`）。
+容器裡原本綁著的 capability、user namespace 身分，對「已經在 kernel 裡執行任意程式碼」這件事毫無意義——capability 檢查本身是 kernel 程式碼的一部分，你已經在改 kernel 的執行流了，自然可以跳過那些檢查（直接呼叫 `commit_creds` 把自己的 `cred` 換成 host 的 `init_cred` 或構造一個全權限 `cred`）。但這只解決了 capability 這一根支柱——namespace 視野和 seccomp filter 是另外兩個獨立欄位，要完整脫出容器，通常還要再加上 `setns()` 切換 namespace（或等效的 kernel 內資料竄改）這一步，細節見上一節「commit_creds 之後,到底還剩什麼？」。
+
+> **`prepare_kernel_cred(NULL)` 這招在 6.6 上還能用嗎？** 這本書以 6.6 為基準，這裡要特別提醒一個版本陷阱：早期很多 writeup／教材把 `commit_creds(prepare_kernel_cred(0))` 當成「一行拿 root」的範例，原理是 `prepare_kernel_cred(NULL)` 過去會直接回傳對 `init_cred` 的參照。這個行為在 commit [`5a17f040fa33`](https://android-kvm.googlesource.com/linux/+/5a17f040fa332e71a45ca9ff02d6979d9176a423)（"cred: Do not default to init_cred in prepare_kernel_cred()"，Kees Cook，2022 年 10 月送出）被拿掉了：之後 `daemon` 參數是 `NULL` 時改回傳 `NULL`（並觸發一次 `WARN_ON_ONCE`），不再悄悄給你 `init_cred`。據查證這個 commit 是在 6.2 開發週期合入、隨 6.2（2023 年初發布）出現在正式版——但我們沒有逐一核對這個 commit 具體落在哪個 release tag，請以你實際測試的 kernel 原始碼為準。換句話說：**`prepare_kernel_cred(NULL)` 這個簡化寫法在 6.6（晚於 6.2）上已經不適用**，必須改傳一個有效的 `daemon`（例如 `&init_task`）或改用別的拿 root cred 手法。
 
 **反過來說**：如果容器內根本碰不到任何有漏洞的 syscall 路徑（嚴格的 seccomp profile + 沒開的 namespace 功能），容器隔離依然有意義，只是意義建立在「縮小暴露的 kernel 攻擊面」上，而不是「kernel 本身對容器有特殊防護」。這也是為什麼 **seccomp profile 的嚴格程度，實際上是容器安全的第一道、也經常是最有效的一道防線**——擋掉 `io_uring_setup`、擋掉 `bpf()`，就擋掉了 Part 5 兩個最大的礦區（[Ch 31](./31-io-uring.md)、[Ch 32](./32-ebpf.md)）。
 
@@ -145,7 +157,7 @@ cgroup v1 有一個 `release_agent` 機制——當一個 cgroup 裡的最後一
 2. 把 `release_agent` 指向容器內某個攻擊者控制的腳本路徑（但這個路徑要換算成 host 看到的路徑——這一步常常要搭配 `/proc/self/mountinfo` 洩漏出 host 上容器的實際掛載路徑）
 3. 觸發 `notify_on_release`，kernel 在 host context 執行那支腳本
 
-這個洞的根源不是 kernel memory corruption，是「cgroup v1 的 release_agent 設計本身假設呼叫者是可信的 host 層級操作」，疏於檢查是不是來自一個被隔離的容器。**cgroup v2 的統一層級（unified hierarchy）結構不同，拿掉了這個特定機制的可寫路徑**，這是 cgroup v2 相對 v1 被認為更安全的原因之一——但這句話請以你實際測試的 kernel/容器 runtime 版本為準，統一層級底下仍可能有其他路徑，**未實測，為一般性原理陳述，非逐版本驗證結論**。
+這個洞的根源不是 kernel memory corruption，是「cgroup v1 的 release_agent 設計本身假設呼叫者是可信的 host 層級操作」，疏於檢查是不是來自一個被隔離的容器——這類攻擊鏈最有名的公開案例是 **CVE-2022-0492**，upstream 的修法是加一個權限檢查：commit `cgroup-v1: Require capabilities to set release_agent` 讓寫入 `release_agent` 這個檔案需要 initial user namespace 裡的 `CAP_SYS_ADMIN`，這樣一來被 user namespace 隔開的容器內 root（即使有 `CAP_SYS_ADMIN`，那也只是容器自己 user namespace 裡的）就寫不進去了。換句話說，根源是「少做的權限檢查」，但修補方式確實是一個 kernel patch，不是只靠「不要這樣設定」的運維建議。**cgroup v2 的統一層級（unified hierarchy）結構不同，拿掉了這個特定機制的可寫路徑**，這是 cgroup v2 相對 v1 被認為更安全的原因之一——但這句話請以你實際測試的 kernel/容器 runtime 版本為準，統一層級底下仍可能有其他路徑，**未實測，為一般性原理陳述，非逐版本驗證結論**。
 
 ### 4. 掛載逃逸：overlayfs 與 bind mount 的視野破洞
 
@@ -161,7 +173,7 @@ cgroup v1 有一個 `release_agent` 機制——當一個 cgroup 裡的最後一
 
 容器執行的最底層（runc、containerd-shim）本身是跑在 host 上、用 host 身分操作檔案系統與 namespace 切換的程式，**這些程式本身的 bug 就是容器逃逸**，和 kernel 無關：
 
-- 經典案例 **CVE-2019-5736**：runc 在進入容器 namespace 之前，透過 `/proc/self/exe` 這個符號連結去執行自己，攻擊者如果能控制容器內某個稍後會被 host 執行的二進位檔路徑，就能覆寫 runc 自己的二進位檔，讓 host 下次呼叫 runc 時執行攻擊者的程式碼——**這不是 kernel 漏洞，是 runc 自己的邏輯錯誤**，但影響等同 kernel LPE：一旦打穿，攻擊者在 host 上任意執行。
+- 經典案例 **CVE-2019-5736**：攻擊者在**容器內部**把某個稍後會被 `docker exec`／runc 執行的目標（例如把 `/bin/bash` 換成一個 shebang 指向 `/proc/self/exe` 的腳本）換成「自己的惡意副本」，誘使 host 上的 runc 進程去執行容器內這份偽裝的目標。runc 進入容器、執行這個目標的過程中，會經過 `/proc/self/exe`——這個符號連結此刻從 runc 進程自己的角度看，指向的正是 **host 上 runc 自身的執行檔**。攻擊者利用這個時間窗口，以寫入方式開啟這個指向 host runc 二進位檔的 fd，把內容覆寫成自己的惡意程式碼——覆寫的對象是 **host 檔案系統上的 runc 本體**，不是容器內的任何東西。下次任何人（包含 host 上其他使用者）呼叫 runc 時，執行的就是這份被覆寫過的惡意版本。**這不是 kernel 漏洞，是 runc 自己的邏輯錯誤**（修補方式是讓 runc 改成把自己複製到一份唯讀的記憶體檔案 `memfd` 裡再執行,避免容器內程式碼能透過 `/proc/self/exe` 碰到 host 上的 runc 本體），但影響等同 kernel LPE：一旦打穿，攻擊者在 host 上任意執行。
 - 更近期的 **CVE-2024-21626**：runc 的 working directory 檔案描述符（fd）洩漏，可能讓容器內構造的 image 在 host 上建立容器時取得對 host 檔案系統的存取——同樣是 runtime 層而非 kernel 層的問題。
 
 這類漏洞提醒我們:「容器逃逸」這個詞涵蓋的範圍比「kernel LPE」大得多，**容器的信任邊界其實包含整條 runtime 工具鏈（runc → containerd → dockerd），任何一環的邏輯錯誤都可能是逃逸點**，不是只有 kernel 這一層要盯。
@@ -194,10 +206,11 @@ Guest VM
       Host Kernel 其餘部分（vhost-net 等也在這裡）
 ```
 
-VM escape（VM 逃逸）指的是：guest 裡的攻擊者,透過某種手段,執行到 host 的程式碼或拿到 host 的權限。常見的兩種攻擊面：
+VM escape（VM 逃逸）指的是：guest 裡的攻擊者,透過某種手段,執行到 host 的程式碼或拿到 host 的權限。常見的三種攻擊面：
 
-1. **Device emulation 漏洞（QEMU 層）**：QEMU 用軟體模擬一整套虛擬硬體（網卡、磁碟控制器、USB、音效卡……），guest 透過 MMIO/PIO 和這些模擬裝置互動。模擬裝置的程式碼如果有記憶體破壞漏洞（經典案例 **VENOM, CVE-2015-3456**，QEMU 的虛擬 floppy disk controller 有 buffer overflow），guest 可以透過精心構造的硬體操作序列，在 **host userspace**（QEMU process）裡拿到任意程式碼執行——這一步還沒到 host kernel，但 QEMU 通常以相當高的權限跑，拿下它往往離 host root 不遠。
-2. **Virtio / vhost 漏洞（host kernel 層）**：為了效能，部分裝置模擬（尤其網路 `vhost-net`、SCSI `vhost-scsi`）**直接搬進了 host kernel**，而不是留在 QEMU userspace 跑。這意味著：guest 透過 virtio queue 送進來的資料，如果觸發 vhost 驅動裡的一個記憶體破壞漏洞，**這就是一次貨真價實的 host kernel pwn**——和本書前面 45 章的技巧（heap spray、UAF）直接適用，只是觸發介面換成了 virtio ring 而非普通 syscall。
+1. **Device emulation 漏洞（QEMU 層）**：QEMU 用軟體模擬一整套虛擬硬體（網卡、磁碟控制器、USB、音效卡……），guest 透過 MMIO/PIO 和這些模擬裝置互動。模擬裝置的程式碼如果有記憶體破壞漏洞（經典案例 **VENOM, CVE-2015-3456**，QEMU 的虛擬 floppy disk controller 有 buffer overflow），guest 可以透過精心構造的硬體操作序列，在 **host userspace**（QEMU process）裡拿到任意程式碼執行——這一步還沒到 host kernel。QEMU 跑的權限高低其實取決於部署方式：直接 `qemu-system-x86_64` 起、不特別設定的情況下常常跟著啟動者的權限跑（實務上不少環境圖方便用 root），但在 libvirt 之類的正規部署裡，常見做法是讓 QEMU process 以非特權的專屬帳號（例如 `qemu` 使用者）執行，再搭配 sVirt（SELinux/AppArmor 的強制存取控制）進一步限縮它能碰到的檔案與資源——所以「拿下 QEMU 離 host root 不遠」不是必然的，取決於部署有沒有做這層加固。
+2. **KVM 自身的攻擊面（host kernel 層，VM exit 處理與指令模擬）**：這塊容易被忽略——KVM 是跑在 **host kernel 裡**的 hypervisor 模組，負責真正做 CPU 虛擬化（VT-x/AMD-V）、處理 guest 觸發的 VM exit（例如 guest 執行了一個需要 host 介入的特權指令、存取了一個沒對映的 MMIO 位址），以及在某些情況下模擬指令本身（instruction emulation）。這整套 VM exit 處理與指令模擬邏輯本身就是 C 程式碼，一樣可能有邊界檢查錯誤或邏輯漏洞；一旦觸發，就是直接在 **host kernel** 裡的記憶體破壞，不需要經過 QEMU 這一層。這和「QEMU 做 device emulation」是完全不同的層次：QEMU 的 device emulation 在 host **userspace**，KVM 的 VM exit 處理在 host **kernel** 內。
+3. **Virtio / vhost 漏洞（host kernel 層）**：為了效能，部分裝置模擬（尤其網路 `vhost-net`、SCSI `vhost-scsi`）**直接搬進了 host kernel**，而不是留在 QEMU userspace 跑。這意味著：guest 透過 virtio queue 送進來的資料，如果觸發 vhost 驅動裡的一個記憶體破壞漏洞，**這就是一次貨真價實的 host kernel pwn**——和本書前面 46 章的技巧（heap spray、UAF）直接適用，只是觸發介面換成了 virtio ring 而非普通 syscall。
 
 ### virtio 機制再具體一點：為什麼它既像 kernel pwn,又不是
 
@@ -221,14 +234,14 @@ Guest                                    Host
 
 ### VM escape 和 kernel pwn 的關係與差異
 
-| | 容器逃逸 | VM escape（QEMU 層） | VM escape（vhost/host kernel 層） |
-|---|---|---|---|
-| 攻擊目標 | host kernel（同一顆） | host userspace process | host kernel |
-| 需要 kernel 0-day 嗎 | 通常需要（或 runtime/設定漏洞） | 不一定，QEMU 自己的 bug 即可 | 需要（vhost 驅動本身的 bug） |
-| 本書技巧適用度 | 完全適用 | 不適用（那是 user-space pwn 範疇） | 完全適用，只是觸發點不同 |
-| 隔離強度假設 | 弱（同 kernel） | 中（有 CPU 虛擬化硬體邊界） | 中（有硬體邊界，但 bug 在 host kernel 內） |
+| | 容器逃逸 | VM escape（QEMU 層） | VM escape（KVM 層） | VM escape（vhost/host kernel 層） |
+|---|---|---|---|---|
+| 攻擊目標 | host kernel（同一顆） | host userspace process | host kernel | host kernel |
+| 需要 kernel 0-day 嗎 | 通常需要（或 runtime/設定漏洞） | 不一定，QEMU 自己的 bug 即可 | 需要（KVM 的 VM exit 處理/指令模擬本身的 bug） | 需要（vhost 驅動本身的 bug） |
+| 本書技巧適用度 | 完全適用 | 不適用（那是 user-space pwn 範疇） | 完全適用，只是觸發點換成 VM exit | 完全適用，只是觸發點不同 |
+| 隔離強度假設 | 弱（同 kernel） | 中（有 CPU 虛擬化硬體邊界） | 中（有硬體邊界，但 bug 在 host kernel 的 KVM 模組內） | 中（有硬體邊界，但 bug 在 host kernel 內） |
 
-**一句話總結這張表**：容器逃逸的「容易」程度建立在「隔離邊界本身很薄」；VM escape 的「困難」程度建立在「要先打穿硬體輔助虛擬化這層邊界」，但一旦打穿的位置恰好落在 host kernel 裡（vhost 類驅動），後續的利用技巧和裸機 kernel pwn 完全是同一套。
+**一句話總結這張表**：容器逃逸的「容易」程度建立在「隔離邊界本身很薄」；VM escape 的「困難」程度建立在「要先打穿硬體輔助虛擬化這層邊界」，但一旦打穿的位置恰好落在 host kernel 裡（不管是 KVM 本身的 VM exit 處理，還是 vhost 類驅動），後續的利用技巧和裸機 kernel pwn 完全是同一套。
 
 對防禦與架構設計的啟示：這也是為什麼 **gVisor、Kata Containers** 這類「用使用者空間 kernel 或輕量 VM 包一層」的方案會存在——它們想在容器的輕量與 VM 的隔離強度之間找一個折衷點，本質上是在「容器共用 kernel 太薄」和「每個容器都開一台完整 VM 太重」之間，插入一層額外的攻擊面縮小措施（gVisor 用 userspace 實作的 syscall 攔截層擋掉大部分直接碰 host kernel 的機會；Kata 給每個容器一台極輕量的 VM）。
 
@@ -248,7 +261,7 @@ Guest                                    Host
 1. **以為容器是「輕量版的虛擬機」**：這是最常見也最危險的錯誤心智模型。容器和 VM 的隔離機制完全不同層級——容器共用 kernel，VM 不共用。拿 VM 的信任假設套在容器上，會系統性低估容器逃逸的風險。
 2. **以為 `--privileged` 只是「給多一點權限」**：它幾乎等同放棄所有四根隔離支柱,不是程度上的放鬆,是性質上的放棄。CI/CD 環境裡為了掛載 Docker socket 而加 `--privileged` 是常見但高風險的做法。
 3. **以為 seccomp 預設 profile 什麼都擋住了**：Docker 的預設 seccomp profile 擋掉了幾十個 syscall，但沒擋住的那些裡仍有大量 kernel 攻擊面（例如多數 Part 5 子系統的入口 syscall 本身不在預設黑名單裡）。seccomp profile 的覆蓋範圍要具體去讀,不能假設它已經覆蓋了你擔心的那個 syscall。
-4. **把 cgroup v1 的 release_agent 逃逸當成「kernel 漏洞」**：它是設計假設錯誤（假設呼叫者可信），不是 memory corruption，修補方式也不是打 patch 而是限制誰能寫 `release_agent`、或改用 cgroup v2。概念上要和本書前面講的 memory corruption 類漏洞分開歸類。
+4. **把 cgroup v1 的 release_agent 逃逸當成「kernel memory corruption 漏洞」**：根源確實是設計假設錯誤（假設寫 `release_agent` 的呼叫者可信、沒有額外的權限檢查），不是 memory corruption——但這不代表它「沒有用 patch 修」。以 CVE-2022-0492 為例，upstream 確實是用一個 kernel patch 修的：commit `cgroup-v1: Require capabilities to set release_agent`（Eric W. Biederman）替寫入 `release_agent` 這個路徑加上了 CAP_SYS_ADMIN（且要求是 initial user namespace 裡的 CAP_SYS_ADMIN）的檢查，之後也被各發行版回溯到多個穩定分支。概念上要和本書前面講的 memory corruption 類漏洞分開歸類（這裡修的是「少做的權限檢查」，不是「越界讀寫」），但「設計假設錯誤」不等於「不能用 patch 修」，兩者是不同維度的事。
 5. **低估 runtime 層（runc/containerd）漏洞的影響範圍**：CVE-2019-5736 這類漏洞完全不碰 kernel,但影響等同 kernel LPE——容器的信任邊界不是只有 kernel 一條線,工具鏈的每一層都要算進攻擊面。
 6. **以為 mount namespace 隔開視野就等同隔開資料**：overlayfs 類逃逸的根源正是「視野隔開了,底層儲存沒有真正隔開」。只檢查「容器看不到那個路徑」不代表安全,要進一步確認有沒有任何 fd、符號連結、或掛載設定能繞過路徑解析直接碰到底層物件。
 7. **看到 virtio/vhost 的 CVE 就假設一定要用 kernel pwn 技巧,或假設一定不用**：這個漏洞該怎麼打,取決於漏洞函式實際跑在 QEMU userspace 還是 host kernel 的 vhost 驅動——同一個 virtio 資料交換模式,兩種實作層級需要完全不同的利用技巧,先確認程式碼位置再決定方法論。

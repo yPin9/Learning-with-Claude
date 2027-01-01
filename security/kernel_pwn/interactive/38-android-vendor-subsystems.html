@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 38 Android／廠商 kernel 子系統（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 Android kernel 的攻擊面：GKI 與 vendor module、binder transaction 的物件生命週期、共享記憶體，以及 SELinux／seccomp 怎麼限制可達性。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 38 章</p>
+<h1>Android 與廠商 kernel：另一張攻擊面地圖</h1>
+<p class="lead">Android kernel 仍是 Linux kernel，SLUB、UAF、KASLR 那些觀念全部適用。不同的是兩件事：<strong>誰寫的程式碼</strong>（GKI 核心或廠商 vendor driver），以及<strong>誰碰得到</strong>（SELinux 與 seccomp 劃出的信任邊界）。本頁只講機制與攻擊面。</p>
+
+<section id="gki" data-title="GKI 與 vendor module">
+<h2>一個共同核心，加上各家自己的驅動</h2>
+<p><strong>GKI（Generic Kernel Image）</strong>是 Google 統一編譯的 kernel image。廠商的硬體驅動以 <strong>vendor module</strong>（<code>.ko</code>）載入，只能透過穩定的 KMI（Kernel Module Interface）與預留的 <strong>vendor hook</strong> 和核心互動。</p>
+<div class="demo" id="d-gki"></div>
+</section>
+
+<section id="binder" data-title="binder transaction">
+<h2>binder：一次 IPC 會動到哪些物件</h2>
+<p>app 呼叫系統服務，底層多半是一筆 <strong>binder transaction</strong>。kernel 不只搬 bytes，還要<strong>看懂並改寫</strong>裡面的特殊物件（binder 參照、file descriptor、指標）。先認識角色：<code>binder_proc</code>（開啟 binder 的 process）、<code>binder_thread</code>、<code>binder_node</code>（服務本體）、<code>binder_ref</code>（別人手上指向它的 handle）。</p>
+<div class="demo" id="d-binder"></div>
+</section>
+
+<section id="bugs" data-title="binder 的兩類 bug">
+<h2>生命週期錯了，或檢查算錯了</h2>
+<p>兩個歷史案例，分別代表 binder 的兩類溫床。切換分頁觀看；圖是概念示意，不含利用步驟。</p>
+<div class="demo" id="d-bugs"></div>
+<p>主線的 binder 之後在這條路上層層加檢查（<code>binder_validate_ptr()</code>、<code>binder_get_object()</code>、<code>binder_validate_fixup()</code> 等）。同一類 bug 靠多道獨立檢查防，不靠單一修補。</p>
+</section>
+
+<section id="shm" data-title="共享記憶體">
+<h2>ashmem、ION、DMA-BUF：一塊記憶體，多個主人</h2>
+<p>相機畫面、GPU 貼圖太大，不適合一筆筆複製，所以改傳 <strong>fd</strong> 共享同一批實體頁。<strong>ashmem</strong> 較早期，新系統逐步改用 <code>memfd</code>；<strong>ION</strong> 是 Android 的 DMA 記憶體分配器，新 kernel 改用 <strong>DMA-BUF heaps</strong>，舊裝置的 vendor kernel 仍可能保留 ION。</p>
+<div class="demo" id="d-shm"></div>
+</section>
+
+<section id="gates" data-title="從 app 出發能碰到什麼">
+<h2>一般 app 要過幾道門才摸得到 driver</h2>
+<p>一般 app 跑在 SELinux 的 <code>untrusted_app</code> domain，並套用 <strong>seccomp-bpf</strong> 過濾器。桌面上一般 user 能走的路，在這裡不一定通。實際結果取決於裝置的 policy，下面是典型情形。</p>
+<div class="demo" id="d-gates"></div>
+<p>binder 與 GPU 節點之所以對 app 開放，不是 policy 寫錯，而是通訊和畫面渲染<strong>本來就需要</strong>。所以它們是研究 Android 本地提權時最先盤點的面。另外，摸不到不代表永遠摸不到：攻擊鏈可能先換到權限較高的 domain，可達面就跟著改變。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>讀通報時的三個問題</h2>
+<p>一、這段程式在 GKI 核心還是 vendor module？二、哪個 SELinux domain 打得開節點、下得了那個 ioctl？三、這台裝置的 patch level 有沒有真的包含修正？同款 GPU 在不同廠商韌體上，不能假設結果相同。</p>
+<p>CVE 細節、延伸閱讀與動手練習在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/38-android-vendor-subsystems.md">第 38 章全文</a>。下一章進入 kernel 的並發模型。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '') => box(k, x, y, w, 24, t, { c: 'lab plain ' + c });
+  const frame = (k, x, y, w, h, t, c = '') => box(k, x, y, w, h, t, { c: 'frame left ' + c, top: 18 });
+
+  /* ===== 1. GKI 與 vendor module ===== */
+  {
+    const up = box('up', 10, 8, 240, 40, 'upstream Linux LTS', { c: 'tok' });
+    const ack = box('ack', 310, 8, 240, 40, 'Android Common Kernel', { c: 'tok' });
+    const link = arr('a0', 254, 28, 306, 28);
+    const core = (c) => [
+      frame('gk', 4, 66, 552, 100, 'GKI image：所有裝置同一份', 'dash'),
+      ...['binder', 'DMA-BUF', 'SELinux', 'mm 等'].map((t, i) => box('c' + i, 16 + i * 133, 106, 128, 40, t, { c, d: i * .08 })),
+    ];
+    const kmi = box('kmi', 4, 182, 552, 34, 'KMI 符號＋vendor hook', { c: 'slot' });
+    const vend = (cs) => [
+      frame('vk', 4, 232, 552, 100, 'vendor module（.ko）：各廠自寫', 'dash'),
+      ...['GPU', 'modem', '相機 ISP', 'sensor'].map((t, i) => box('v' + i, 16 + i * 133, 272, 128, 40, t, { c: cs[i], d: i * .08 })),
+    ];
+    const T = ['tok', 'tok', 'tok', 'tok'];
+    anim($('#d-gki'), {
+      h: 340,
+      code: '// 原始碼的來源\nupstream -> ACK\nACK -> GKI image\n// 硬體驅動另外載入\nvendor/*.ko',
+      steps: [
+        { line: 2, say: 'Android Common Kernel 以 upstream LTS 為底，再加上 Android 需要的改動，例如 binder 的擴充。', nodes: [up, ack, link] },
+        { line: 3, say: '<strong>GKI</strong>：Google 由 ACK 統一編出的核心。廠商不能隨意改裡面的程式。', nodes: [up, ack, link, ...core('tok'), arr('a1', 430, 50, 430, 64)] },
+        { line: 5, say: 'GPU、modem、相機等驅動由 SoC 與裝置廠商提供，以 module 載入，經由固定介面呼叫核心。', nodes: [up, ack, link, ...core('tok'), kmi, ...vend(T)] },
+        { say: 'GKI 部分有集中審查、CI 與持續 fuzz。vendor 部分則<strong>看各廠的工程能力</strong>，品質落差大。兩者都在 ring 0，任一個出錯都算整個 kernel 淪陷。', nodes: [up, ack, link, ...core('good'), kmi, ...vend(['bad', 'bad', 'bad', 'bad'])] },
+        { say: 'GPU driver 尤其顯眼：app 畫畫面就要用它，<code>ioctl</code> 參數又多又複雜。公開的 Android 提權 CVE 有很多落在 Adreno（KGSL）與 Mali。', nodes: [up, ack, link, ...core('good'), kmi, ...vend(['hit', 'dash', 'dash', 'dash'])] },
+      ],
+    });
+  }
+
+  /* ===== 2. binder transaction ===== */
+  {
+    const F = [
+      frame('fa', 2, 4, 150, 352, 'A：app'),
+      frame('fk', 162, 4, 236, 352, 'kernel：binder', 'dash'),
+      frame('fb', 408, 4, 150, 352, 'B：服務'),
+    ];
+    const pa = box('pa', 170, 36, 94, 36, 'proc A', { c: 'slot' });
+    const pb = box('pb', 296, 36, 94, 36, 'proc B', { c: 'slot' });
+    const node = (c = 'tok') => box('nd', 296, 88, 94, 36, 'node', { c });
+    const ref = (c = 'tok') => box('rf', 170, 88, 94, 36, 'ref #1', { c });
+    const r2n = arr('rn', 266, 106, 294, 106);
+    const base = [...F, pa, pb];
+    const svc = (nc, rc) => [...base, node(nc), ref(rc), r2n];
+    const data = (x, y, c, from) => box('dt', x, y, 134, 36, '資料', { c, ...(from ? { from } : {}) });
+    const tx = (y, c) => box('tx', 170, y, 220, 36, 'transaction', { c });
+    const buf = (c, t = 'B 的收件 buffer') => box('bf', 170, 214, 220, 40, t, { c });
+    const fdA = c => box('fa5', 10, 262, 134, 36, 'fd 5', { c });
+    const fdB = c => box('fb9', 416, 262, 134, 36, 'fd 9', { c });
+    const file = c => box('fl', 210, 300, 140, 40, 'struct file', { c });
+    anim($('#d-binder'), {
+      h: 360,
+      code: 'fd = open("/dev/binder")\nmmap(fd)  /* 收件區 */\n/* 取得服務的 handle */\nioctl(BC_TRANSACTION)\n/* kernel 轉譯物件 */\n/* B 的 thread 收件 */\nioctl(BC_FREE_BUFFER)',
+      steps: [
+        { line: 2, say: '兩邊各自開啟 <code>/dev/binder</code>，kernel 為每個 process 建一個 <code>binder_proc</code>。收件區由接收方 <code>mmap</code>，user space 只能讀，內容由 kernel 寫入。', nodes: base },
+        { line: 3, say: 'B 提供服務，kernel 建立 <code>binder_node</code>。A 拿到的是 <code>binder_ref</code>，只看得到一個整數 handle。引用計數決定 node 何時能釋放。', nodes: svc('hit', 'hit') },
+        { line: 4, say: 'A 發出 transaction：目標 handle 1，資料裡夾著一個 <code>fd 5</code>。', nodes: [...svc('tok', 'hit'), data(10, 160, 'hit'), fdA('tok'), arr('s', 146, 164, 172, 108)] },
+        { line: 4, say: 'kernel 順著 ref → node 找到 B，在 B 的收件區配置 buffer，把 A 的資料 <code>copy_from_user</code> 進去。', nodes: [...svc('hit', 'tok'), tx(152, 'hit'), buf('tok', ''), data(213, 214, 'hit', [10, 160]), fdA('tok')] },
+        { line: 5, say: '轉譯 <code>BINDER_TYPE_FD</code>：A 的 fd 5 對應一個 <code>struct file</code>，B 會拿到指向同一個 file 的<strong>新號碼</strong>。binder 物件參照也是同樣改寫。', nodes: [...svc('tok', 'tok'), tx(152, 'tok'), buf('hit', 'buffer：fd 5 → fd 9'), fdA('tok'), fdB('hit'), file('hit'), arr('x', 80, 300, 206, 320), arr('y', 480, 300, 354, 320)] },
+        { line: 6, say: 'transaction 排進 B 的 todo list，某個 <code>binder_thread</code> 被喚醒，直接從映射區讀資料。', nodes: [...svc('tok', 'tok'), buf('tok'), box('th', 416, 160, 134, 36, 'thread', { c: 'hit' }), tx(160, 'tok'), arr('u', 394, 214, 440, 200), fdA('tok'), fdB('tok'), file('slot')] },
+        { line: 7, say: 'B 處理完交還 buffer，kernel 走 <code>binder_transaction_buffer_release()</code>，照 buffer 內的物件逐一放掉引用。fd 9 之後由 B 自己關。', nodes: [...svc('tok', 'tok'), buf('dash', 'buffer 已釋放'), box('th', 416, 160, 134, 36, 'thread', { c: 'slot' }), fdA('tok'), fdB('tok'), file('slot')] },
+        { say: '重點有二：很多物件各有<strong>生命週期</strong>；kernel 要<strong>解析使用者給的結構</strong>。前者錯了常是 UAF，後者錯了常是越界或型別混淆（type confusion）。', nodes: [...svc('bad', 'bad'), buf('bad', '解析不受信任的輸入'), box('th', 416, 160, 134, 36, 'thread', { c: 'bad' }), tx(152, 'bad')] },
+      ],
+    });
+  }
+
+  /* ===== 3. 兩類 binder bug ===== */
+  {
+    const life = () => {
+      const th = (t, c, wc) => [
+        frame('t', 4, 30, 250, 130, t, c),
+        box('w', 34, 90, 190, 44, 'wait queue', { c: wc }),
+      ];
+      const ep = c => [frame('e', 306, 30, 250, 130, 'epoll 監看項目'), box('wh', 336, 90, 190, 44, 'whead 指標', { c })];
+      const p = c => arr('p', 334, 112, 228, 112, { c });
+      const msg = (t, c) => box('m', 40, 196, 480, 42, t, { c });
+      return {
+        h: 260,
+        code: '// CVE-2019-2215\nepoll_ctl(ADD, binder_fd)\nioctl(BINDER_THREAD_EXIT)\nepoll_ctl(DEL, binder_fd)',
+        steps: [
+          { line: 2, say: '<code>binder_poll()</code> 把<strong>內嵌在 <code>binder_thread</code> 裡</strong>的 wait queue 交給 epoll 登記。', nodes: [...th('binder_thread', '', 'hit'), ...ep('hit'), p('')] },
+          { line: 3, say: '<code>BINDER_THREAD_EXIT</code> 釋放整個 <code>binder_thread</code>。epoll 沒收到通知，指標還指著原位置。', nodes: [...th('已釋放', 'dash', 'dash'), ...ep('bad'), p('bad'), msg('懸空指標（dangling pointer）', 'bad')] },
+          { line: 4, say: '之後移除監看項目，<code>remove_wait_queue()</code> 對已釋放記憶體上鎖並做 <code>list_del</code>：UAF，且帶有受限的寫入效果。', nodes: [...th('已釋放', 'dash', 'bad'), ...ep('hit'), p('bad'), msg('spin_lock＋list_del 碰到舊記憶體', 'bad')] },
+          { say: 'upstream 早在 2018 年 2 月就修了（用 <code>POLLFREE</code> 先通知 epoll），但許多裝置沒有收到這個修正，2019 年 Project Zero 回報它被在野利用。<strong>patch 有沒有進到裝置</strong>和有沒有修一樣重要。', nodes: [...th('binder_thread', '', 'good'), ...ep('good'), msg('釋放前先把監看者摘掉', 'good')] },
+        ],
+      };
+    };
+    const calc = () => {
+      const cells = (n, extra) => [0, 1, 2, 3, 4].map(i => box('s' + i, 12 + i * 108, 76, 104, 44, i < n ? '已驗證 ' + i : '未驗證', { c: i < n ? 'good' : extra }));
+      const head = lab('h', 12, 40, 536, 'buffer 裡的 offsets 陣列（每項 8 bytes）');
+      const rng = (w, t, c) => box('r', 12, 136, w, 34, t, { c });
+      const f = (t, c) => box('f', 60, 196, 440, 42, t, { c });
+      return {
+        h: 260,
+        code: '// CVE-2020-0041\nbytes = 0x10  /* 2 項 */\n// 修正後\nn = bytes / 8;   /* 2 */\n// 出錯版本\nn = bytes * 8;   /* 0x80 */\nif (parent >= n) reject;',
+        steps: [
+          { line: 2, say: '處理 <code>BINDER_TYPE_PTR</code>／<code>FDA</code> 時，子物件要指向一個<strong>已驗證過</strong>的 parent。目前驗過 2 項，佔 0x10 bytes。', nodes: [head, ...cells(2, 'dash'), rng(212, '驗過 0x10 bytes', 'tok')] },
+          { line: 4, say: '正確算法：bytes 除以每項大小，得到<strong>項目數</strong> 2。parent 索引只能是 0 或 1。', nodes: [head, ...cells(2, 'dash'), rng(212, '上限 2', 'good'), f('0x10 / 8 = 2', 'good')] },
+          { line: 6, say: '出錯版本把除法寫成<strong>乘法</strong>，上限變成 0x80。', nodes: [head, ...cells(2, 'dash'), rng(536, '上限 0x80（超出陣列）', 'bad'), f('0x10 * 8 = 0x80', 'bad')] },
+          { line: 7, say: '範圍檢查形同虛設，未驗證的索引被當成合法 parent。通俗說法常寫成 UAF，實際根因是<strong>算錯上限造成的越界</strong>。', nodes: [head, ...cells(2, 'bad'), rng(536, '上限 0x80（超出陣列）', 'bad'), f('parent = 3 被放行', 'bad')] },
+        ],
+      };
+    };
+    tabs($('#d-bugs'), [['生命週期：2019-2215', life], ['上限算錯：2020-0041', calc]]);
+  }
+
+  /* ===== 4. 共享記憶體 ===== */
+  {
+    const ashmem = () => {
+      const a = c => box('a', 10, 20, 160, 44, 'process A', { c });
+      const b = c => box('b', 390, 20, 160, 44, 'process B', { c });
+      const pg = (t, c) => box('p', 160, 190, 240, 48, t, { c });
+      const ma = c => arr('ma', 90, 70, 214, 186, { c });
+      const mb = c => arr('mb', 470, 70, 346, 186, { c });
+      return {
+        h: 260,
+        code: 'open("/dev/ashmem")\nioctl(ASHMEM_SET_SIZE)\nmmap()\n/* 用 binder 傳 fd */\nioctl(ASHMEM_UNPIN)',
+        steps: [
+          { line: 3, say: 'A 建立 ashmem 區域、設定大小並映射。', nodes: [a('hit'), b('tok'), pg('共享頁', 'hit'), ma('')] },
+          { line: 4, say: 'fd 經由 binder（<code>BINDER_TYPE_FD</code>）交給 B，B 再 <code>mmap</code> 一次，兩邊看到同一批實體頁。', nodes: [a('tok'), b('hit'), box('fd', 250, 20, 60, 44, 'fd', { c: 'hit', from: [10, 20] }), pg('共享頁', 'hit'), ma(''), mb('')] },
+          { line: 5, say: '<code>UNPIN</code> 表示「記憶體吃緊時可以回收」。回收後內容會不見，再次 <code>PIN</code> 時得知已被清掉。', nodes: [a('hit'), b('tok'), pg('已被回收', 'dash'), ma(''), mb('')] },
+          { say: '回收時機由 user 影響、另一邊又可能正在用：driver 必須在 shrinker、mmap、ioctl 之間把鎖做對。這是<strong>結構性風險</strong>，不代表每次都會出事。', nodes: [a('bad'), b('bad'), pg('誰還在用？', 'bad'), ma('bad'), mb('bad')] },
+        ],
+      };
+    };
+    const ion = () => {
+      const who = (cs) => ['CPU mmap', 'GPU DMA', '別的 process'].map((t, i) => box('h' + i, 10 + i * 190, 20, 160, 44, t, { c: cs[i] }));
+      const ar = (n, c = '') => [0, 1, 2].filter(i => i < n).map(i => arr('a' + i, 90 + i * 190, 68, 220 + i * 60, 122, { c }));
+      const buf = (t, c) => box('p', 140, 126, 280, 48, t, { c });
+      const cnt = (t, c) => box('n', 180, 200, 200, 42, t, { c });
+      return {
+        h: 260,
+        code: '// ION / DMA-BUF\nfd = alloc(size)\nmmap / attach / map\n// 參考計數歸零才能放',
+        steps: [
+          { line: 2, say: '一塊 DMA 可用的 buffer，用 fd 代表。', nodes: [...who(['hit', 'dash', 'dash']), ...ar(1), buf('ION / DMA-BUF', 'hit'), cnt('引用：1', 'tok')] },
+          { line: 3, say: 'CPU 映射它、GPU 做 DMA、別的 process 也拿著 fd。每多一個使用者就要多記一筆。', nodes: [...who(['tok', 'tok', 'tok']), ...ar(3), buf('ION / DMA-BUF', 'tok'), cnt('引用：3', 'hit')] },
+          { line: 4, say: '少記一次、多放一次，或計數欄位本身<strong>整數溢位</strong>，buffer 就會提早釋放。', nodes: [...who(['tok', 'bad', 'tok']), ...ar(3, 'bad'), buf('已釋放', 'bad'), cnt('計數錯亂', 'bad')] },
+          { say: '案例：CVE-2021-39714（<code>ion_buffer_kmap_get</code> 的整數溢位導致 UAF）、CVE-2021-0929（<code>ion.c</code> 的 UAF）。三方的「誰還在用」很難同步。', nodes: [...who(['tok', 'tok', 'tok']), ...ar(3), buf('生命週期要對齊', 'hit'), cnt('引用＝實際使用者', 'good')] },
+        ],
+      };
+    };
+    const kgsl = () => {
+      const dma = c => box('d', 10, 30, 220, 44, 'DMA-BUF 物件', { c });
+      const obj = (t, c) => box('k', 330, 30, 220, 44, t, { c });
+      const at = c => box('at', 10, 130, 220, 44, 'attachment', { c });
+      const sg = (t, c) => box('sg', 330, 130, 220, 44, t, { c });
+      const l1 = arr('l1', 120, 78, 120, 126);
+      const l2 = c => arr('l2', 234, 152, 326, 152, { c });
+      const end = (t, c) => box('e', 60, 214, 440, 42, t, { c });
+      return {
+        h: 280,
+        code: '// CVE-2020-11239（KGSL）\nIOCTL_KGSL_GPUOBJ_IMPORT\n// 匯入中途失敗\n// 清理路徑選錯分支\nDMA_BUF_IOCTL_SYNC',
+        steps: [
+          { line: 2, say: 'Adreno 的 KGSL driver 匯入一段 user 位址。它發現背後是 ION／DMA-BUF，就做 attach，並建立一份 <code>sg_table</code>。', nodes: [dma('tok'), obj('KGSL 物件', 'hit'), at('hit'), sg('sg_table', 'hit'), l1, l2('')] },
+          { line: 3, say: '匯入在後面的步驟失敗，例如 GPU 位址空間不足，於是進入清理。', nodes: [dma('tok'), obj('匯入失敗', 'bad'), at('tok'), sg('sg_table', 'tok'), l1, l2('')] },
+          { line: 4, say: '清理時看的是<strong>呼叫者要求的類型</strong>，不是物件實際變成的類型：<code>sg_table</code> 被釋放，卻沒有 detach。', nodes: [dma('tok'), obj('清理完畢', 'dash'), at('bad'), sg('已釋放', 'dash'), l1, l2('bad')] },
+          { line: 5, say: '之後的 sync 走訪 DMA-BUF 上的所有 attachment，碰到已釋放的 <code>sg_table</code>：UAF。', nodes: [dma('hit'), obj('清理完畢', 'dash'), at('bad'), sg('已釋放', 'bad'), l1, l2('bad')] },
+          { say: '問題不在 DMA-BUF 框架，而在<strong>廠商 driver 用框架時的生命週期管理</strong>。錯誤路徑通常最少被測到。', nodes: [dma('good'), obj('vendor driver', 'bad'), at('tok'), sg('sg_table', 'tok'), l1, l2(''), end('每條失敗路徑都要照實際類型拆除', 'good')] },
+        ],
+      };
+    };
+    tabs($('#d-shm'), [['ashmem', ashmem], ['ION／DMA-BUF', ion], ['KGSL 匯入', kgsl]]);
+  }
+
+  /* ===== 5. 可達性閘門 ===== */
+  {
+    const Y = i => 10 + i * 60;
+    const view = (G, st, at, end, ec) => [
+      ...G.map((t, i) => box('g' + i, 80, Y(i), 476, 44, t, { c: st[i] || 'slot' })),
+      box('me', 6, Y(at), 64, 44, 'app', { c: ec === 'bad' ? 'bad' : 'hit' }),
+      ...(end ? [box('end', 80, 256, 476, 44, end, { c: ec })] : []),
+    ];
+    const gate = (dev, last) => ['seccomp：syscall 放行？', 'SELinux：能 open 節點？', 'SELinux：ioctl 號碼在清單？', last || dev];
+    const path = (code, G, steps) => () => ({ h: 310, code, steps: steps.map(([line, say, st, at, end, ec, g]) => ({ line, say, nodes: view(g || G, st, at, end, ec) })) });
+    const bn = gate('', 'binder driver（GKI）');
+    const gp = gate('', 'GPU driver（vendor）');
+    const md = gate('', 'modem driver（vendor）');
+    const ns = ['seccomp／SELinux policy', 'kernel 有開 USER_NS？', '拿到新 namespace 的權限', '用它打 netfilter 等'];
+    tabs($('#d-gates'), [
+      ['binder', path('open("/dev/binder")\nioctl(BINDER_WRITE_READ)', bn, [
+        [1, 'app 由 Zygote fork 出來，已經帶著 seccomp 過濾器與 SELinux domain。<code>openat</code>、<code>ioctl</code> 這類基本 syscall 可用。', ['good'], 1],
+        [1, 'policy 明確允許 app 開啟 binder，因為沒有它就無法呼叫系統服務。', ['good', 'good'], 2],
+        [2, '每一道都通過：binder driver 的程式碼對任何 app 都可達。', ['good', 'good', 'good', 'hit'], 3, '可達', 'good'],
+      ])],
+      ['GPU 節點', path('open("/dev/kgsl-3d0")\n/* 或 /dev/mali0 */\nioctl(...)', gp, [
+        [1, '畫面渲染需要 GPU，app 裡的 user space 函式庫會直接開 GPU 節點。', ['good', 'good'], 2],
+        [3, 'policy 可以用 ioctl allowlist 細到單一號碼，收掉正常渲染用不到的命令。', ['good', 'good', 'hit'], 2],
+        [3, '清單內的 ioctl 進到廠商程式碼：<strong>可達、介面複雜、品質不一</strong>，三者同時成立。', ['good', 'good', 'good', 'hit'], 3, '可達：主要研究對象', 'good'],
+      ])],
+      ['modem 節點', path('ls -lZ /dev/\n/* 看節點的 label */', md, [
+        [1, '先看節點的 SELinux label 與檔案權限，不要只看 driver 有沒有 bug。', ['good', 'hit'], 1],
+        [2, '一般 policy 不讓 <code>untrusted_app</code> 開這類節點，停在第二道門。', ['good', 'bad'], 1, 'app 直接碰不到', 'bad'],
+        [2, '需要先取得能開它的 domain（例如某個 HAL process），才輪到這個面。', ['good', 'bad'], 1, '多階段鏈：先換身分，再換攻擊面', 'bad'],
+      ])],
+      ['userns 路線', path('unshare(CLONE_NEWUSER)\n/* 桌面常見前提 */', ns, [
+        [1, '桌面上，一般 user 常靠 user namespace 打開 netfilter 等子系統（第 36 章）。', ['hit'], 0],
+        [1, 'Android 上這條路通常不通：政策限制，GKI 一般也沒開 <code>CONFIG_USER_NS</code>。', ['bad', 'bad'], 0, '此路多半不通', 'bad'],
+        [1, '所以重心回到 app 本來就能碰的面：binder 與 vendor driver。', ['bad', 'bad'], 0, '改看 binder、GPU', 'bad'],
+      ])],
+    ]);
+  }
+})();
+</script>
+</body>
+</html>

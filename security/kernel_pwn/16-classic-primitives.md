@@ -38,7 +38,7 @@
 
 - 從 `current`（當前 task_struct）出發：`task_struct` 裡有 `cred`/`real_cred` 指標。若你能 leak `current` 或 task_struct 的位址（[Ch 14](./14-kaslr-infoleak.md) 途徑四），讀出 cred 指標，再寫它的 uid。
 - `struct cred` 自己是 `kmalloc` 出來的（在 `cred_jar` 這個專用 cache）。有些攻擊 spray 大量 cred、用 heap 原語直接改中你自己 process 的那份。
-- cred 開頭的欄位佈局（`usage` refcount、`uid`、`gid`、`suid`…）是已知的，找到起點後 offset 固定。
+- cred 開頭的欄位佈局（`usage` refcount、`uid`、`gid`、`suid`…）是已知的，找到起點後 offset 固定。欄位 offset 不要憑記憶或抄別人的數字，用 `pahole -C cred vmlinux`（若你的 kernel 開了 `CONFIG_DEBUG_INFO_BTF`，也可以對 `/sys/kernel/btf/vmlinux` 跑 `pahole`）直接列出該 build 的 `struct cred` 佈局與每個欄位的 offset，最準。
 
 ```c
 /* 概念：有任意寫 write64(addr, val)，且已知自己 cred 的位址 cred_addr */

@@ -132,7 +132,7 @@ kernel 用「物件裡放一個 `ops` 指標、指向一張函式指標表」實
   - **這篇說什麼**：示範在未開 CFI 的靶上，用 tty_struct/seq_operations 的 ops 做控制流轉移，含佈局與觸發路徑。
   - **讀哪裡**：UAF / heap overflow 篇的 "control flow hijack" 段。
   - **為什麼值得讀**：把本章的機制落到可觀察的實例；讀它時對照本章「CFI 之後怎麼死」，理解它適用的前提。
-- **[Control Flow Integrity in the Linux Kernel（kernel docs / KCFI 設計）](https://docs.kernel.org/dev-tools/checkpatch.html)** 建議改讀 **[clang KCFI 文件與 LWN 報導](https://lwn.net/Articles/898040/)**
+- **[Control Flow Integrity in the Kernel（Android Open Source Project，KCFI 設計說明）](https://source.android.com/docs/security/test/kcfi)**
   - **這篇說什麼**：KCFI 怎麼在間接呼叫點插入型別檢查、為什麼選這個設計。
   - **讀哪裡**：KCFI 的機制段；對照本章「黃昏」一節。
   - **和本章的關聯**：本章對「CFI 怎麼擋函式指標劫持」的說明以此為準，細節在 [Ch 28](./28-cfi-kcfi.md)。

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 20 Heap grooming（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 heap grooming：為何不能直接 spray、defrag 逼出乾淨 slab、綁 CPU 消除跨核雜訊、主動製造洞讓 victim 必落指定位置。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 20 章</p>
+<h1>Heap grooming：把混亂的 slab 整理成可預測的布局</h1>
+<p class="lead">spray 一批、賭一個會落在 victim 旁邊——這招在乾淨的教材圖上成立，在真實開機後的 slab 上不成立。<span class="addr">藍色代表位址</span>，黃色代表正在處理的地方。以 Linux 6.6、x86-64 為準，實際參數需在你的靶上實測調。</p>
+
+<section id="why" data-title="為何不能直接打">
+<h2>理想圖 vs. 真實的 slab</h2>
+<p>前幾章的圖都畫成「我的 buffer 後面剛好是 victim」。真實開機跑一陣子後，partial slab 上空洞東一個西一個，還夾著背景 allocation 占的格子。直接 alloc 完就打，你的 buffer 旁邊是誰完全隨機。</p>
+<div class="demo" id="d-why"></div>
+<p>三種壞結果：蓋到空洞（沒用）、蓋到無關物件（可能直接 panic）、甚至跨到 slab 邊界外。grooming 要解的就是這團不可控。</p>
+</section>
+
+<section id="defrag" data-title="子問題一：defrag 逼出乾淨 slab">
+<h2>填滿舊的，逼出新的</h2>
+<p>SLUB 的 partial list 上躺著一堆用了一半的 slab。先用大量同 size 的 alloc 把這些空洞全部佔滿，逼它們變成 full、離開 partial list；下一次 alloc 就只能向 buddy allocator 要一塊全新的 slab——格子從 0 開始，順序乾淨。</p>
+<div class="demo" id="d-defrag"></div>
+<p>填多少才夠，取決於 cache 的 <code>objects/slab</code> 與當前 partial 數量，通常幾十到上百個，實測調。</p>
+</section>
+
+<section id="affinity" data-title="子問題二：雜訊與 CPU 親和性">
+<h2>fast path 是 per-cpu 的，別讓物件分家</h2>
+<p><a href="08-slub-allocator.html">Ch 8</a> 提過每顆 CPU 各自手握一塊 slab。你的 spray 和 victim 若剛好被排到不同 CPU，就會進不同 <code>cpu_slab</code>，不管填多少都不會相鄰。</p>
+<div class="demo" id="d-aff"></div>
+<p><code>sched_setaffinity</code> 把 exploit 綁死在單一 CPU，是 heap 題「邏輯都對但就是不穩」最常見的解方——也最常被忘記。</p>
+</section>
+
+<section id="hole" data-title="子問題三：主動製造洞">
+<h2>別賭落點，自己挖洞</h2>
+<p>spray 一百個物件，哪一個中了？先幫每個物件塞一個獨一無二的編號，事後能定位；更進一步，<strong>主動</strong>釋放中間一個製造洞，再讓 victim 去配置——它必定落進那個洞，不用賭。</p>
+<div class="demo" id="d-hole"></div>
+<p>動手改之前，先讀一次相鄰物件的編號確認布局如預期。盲打（不確認就蓋）是不穩的根源；多一次讀，換來「知道自己打中了」。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>完整的 grooming 範式七步驟、elastic object、踩雷集錦，以及 kernelCTF 穩定性和 <a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/45-exploit-stabilization.md">Ch 45 stabilization</a> 的關係，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/20-heap-grooming.md">第 20 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. 為何不能直接打 ===== */
+  {
+    const ideal = () => [
+      lab('il', 0, 56, 560, '前兩章的理想圖：'),
+      box('i0', 60, 92, 150, 70, '我的 buffer', { c: 'good' }),
+      box('i1', 214, 92, 150, 70, 'victim', { c: 'good' }),
+      box('i2', 368, 92, 94, 70, '空', { c: 'slot' }),
+      lab('iarr', 0, 180, 560, '— buffer 一溢位就剛好蓋到 victim'),
+    ];
+    const x = i => i < 4 ? 8 + i * 64 : 298 + (i - 4) * 64;
+    const labels = ['別人 A', '空洞', '別人 B', '我的 buffer', '別人 C', '空洞', '別人 D', '空洞'];
+    const real = (hit, bad) => [
+      box('fa', 2, 76, 264, 76, '', { c: 'frame' }), box('fb', 292, 76, 264, 76, '', { c: 'frame' }),
+      lab('la', 2, 50, 264, 'slab A（partial）'), lab('lb', 292, 50, 264, 'slab B（partial）'),
+      ...labels.map((t, i) => box('c' + i, x(i), 88, 60, 52, t, { c: i === hit ? (bad ? 'bad' : 'hit') : (t === '空洞' ? 'slot' : '') })),
+    ];
+    anim($('#d-why'), {
+      h: 290,
+      code: '/* 直接 alloc + 打 */\nbuf = kmalloc(size, GFP_KERNEL);\nvictim = trigger_victim_alloc();\n/* buf 後面是誰？ */',
+      steps: [
+        { say: '理想情況下，buffer 後面剛好是 victim，溢位一打就中。', nodes: ideal() },
+        { line: 1, say: '真實開機跑一陣子後，partial slab 長這樣：空洞東一個西一個，還混著別人的物件。', move: 1500, nodes: real() },
+        { line: 1, say: '這次 <code>kmalloc</code> 隨機落到某個空洞，比如 slab A 的 #1。', nodes: real(1) },
+        { line: 2, say: 'victim 的配置時機你管不到，它可能落在 slab B 的空洞——離你的 buffer很遠，跨了 slab 邊界。', move: 1500, nodes: [...real(1), ...real(5).filter(n => n.k === 'c5').map(n => ({ ...n, c: 'bad' })), arr('j', x(1) + 30, 86, x(5) + 30, 86, { b: -70, c: 'bad' })] },
+        { say: '蓋到空洞沒用、蓋到無關物件可能直接 panic，跨 slab 更不保證方向與距離。grooming 要把這團混亂變可控。', nodes: [...real(1), ...real(5).filter(n => n.k === 'c5').map(n => ({ ...n, c: 'bad' }))] },
+      ],
+    });
+  }
+
+  /* ===== 2. defrag ===== */
+  {
+    const W = 69, X0 = 4, Y = 110;
+    const cx = i => X0 + i * W;
+    const row = (k, states, hit) => states.map((s, i) => box(k + i, cx(i), Y, W - 6, 56, s === 'E' ? '空' : s, { c: i === hit ? 'hit' : s === 'E' ? 'slot' : '' }));
+    const oldFull = ['用', 'E', '用', 'E', 'E', 'E', '用', 'E'];
+    anim($('#d-defrag'), {
+      h: 320,
+      code: 'for (i = 0; i < N; i++)      /* Step1 填洞 */\n    kmalloc(SZ, GFP_KERNEL);\n\nbuf = kmalloc(SZ, GFP_KERNEL);  /* Step3 */\nvictim = kmalloc(SZ, GFP_KERNEL);',
+      steps: [
+        { say: '一塊 partial slab：用了一半，空洞散落在 #1、#3、#4、#5、#7。', nodes: [...row('o', oldFull), lab('t', 0, 44, 560, 'partial slab（舊的）')] },
+        { line: 2, say: 'Step 1：大量 alloc 同 size，把空洞一個一個佔掉。', move: 1600, nodes: [...row('o', ['用', '用', '用', '用', '用', '用', '用', '用'], 7), lab('t', 0, 44, 560, 'partial slab（填滿）')] },
+        { line: 2, say: '裝滿了，這塊 slab 離開 partial list——以後也不會再被挑到做 victim。', nodes: [...row('o', ['用', '用', '用', '用', '用', '用', '用', '用']), lab('t', 0, 44, 560, 'full，移出 partial list', 'good')] },
+        { line: 4, say: 'Step 2：partial 沒得用了，下一次 alloc 向 buddy 要全新的頁面。', move: 1500, nodes: [box('np', 60, 208, 440, 56, '新頁面：buddy allocator', { c: 'hit', from: [280, 260] })] },
+        { line: 4, say: 'SLUB 把新頁面切成等大格子，格子順序乾淨、編號從 0 開始連續。', move: 1400, nodes: [...row('n', ['E', 'E', 'E', 'E', 'E', 'E', 'E', 'E']), lab('t2', 0, 44, 560, '新 slab（全空、順序排列）', 'good')] },
+        { line: 4, say: 'Step 3：在這塊乾淨 slab 上，先配置 buffer（#0）。', nodes: [...row('n', ['我的', 'E', 'E', 'E', 'E', 'E', 'E', 'E'], 0), lab('t2', 0, 44, 560, '新 slab（全空、順序排列）', 'good')] },
+        { line: 5, say: '緊接著配置 victim（#1），一定是 #0 的下一格——相鄰關係這次是確定的，不是賭的。', move: 1400, nodes: [...row('n', ['我的', 'victim', 'E', 'E', 'E', 'E', 'E', 'E'], 1).map((n, i) => i < 2 ? { ...n, c: 'good' } : n), lab('t2', 0, 44, 560, '新 slab（全空、順序排列）', 'good')] },
+      ],
+    });
+  }
+
+  /* ===== 3. CPU 親和性 ===== */
+  {
+    const cpuFrame = (k, X, label, hi) => [
+      box(k + 'f', X, 60, 240, 150, '', { c: 'frame' + (hi ? '' : ' dash') }),
+      lab(k + 'l', X, 36, 240, label),
+    ];
+    const cell = (k, X, y, t, c) => box(k, X, y, 100, 40, t, { c });
+    const cross = () => ({
+      h: 300,
+      code: 'spray();          /* 可能排到 CPU 0 或 CPU 1 */\ntrigger_victim(); /* 系統排程，CPU 不保證 */',
+      steps: [
+        { say: '兩顆 CPU，各自有自己的 <code>cpu_slab</code>（Ch 8 的 fast path）。', nodes: [...cpuFrame('c0', 10, 'CPU 0 的 cpu_slab'), ...cpuFrame('c1', 300, 'CPU 1 的 cpu_slab')] },
+        { line: 1, say: 'spray 沒有釘住 CPU，排程器把前兩個物件排到 CPU 0。', nodes: [...cpuFrame('c0', 10, 'CPU 0 的 cpu_slab', 1), ...cpuFrame('c1', 300, 'CPU 1 的 cpu_slab'), cell('s0', 60, 100, '#0', 'tok'), cell('s1', 170, 100, '#1', 'tok')] },
+        { line: 2, say: '觸發 victim 配置時，排程器恰好把它排到 CPU 1——進了另一個 <code>cpu_slab</code>。', move: 1400, nodes: [...cpuFrame('c0', 10, 'CPU 0 的 cpu_slab', 1), ...cpuFrame('c1', 300, 'CPU 1 的 cpu_slab', 1), cell('s0', 60, 100, '#0', 'tok'), cell('s1', 170, 100, '#1', 'tok'), cell('v', 350, 100, 'victim', 'bad')] },
+        { say: '它們不共用同一塊 slab，不管填多少格也不會相鄰。「邏輯對但不穩」十之八九是這個。', nodes: [...cpuFrame('c0', 10, 'CPU 0 的 cpu_slab', 1), ...cpuFrame('c1', 300, 'CPU 1 的 cpu_slab', 1), cell('s0', 60, 100, '#0', 'tok'), cell('s1', 170, 100, '#1', 'tok'), cell('v', 350, 100, 'victim', 'bad'), lab('note', 0, 240, 560, '不同 cpu_slab，相鄰關係無從談起', 'bad')] },
+      ],
+    });
+    const bound = () => ({
+      h: 300,
+      code: 'cpu_set_t set; CPU_ZERO(&set); CPU_SET(0, &set);\nsched_setaffinity(0, sizeof(set), &set);\n\nspray(); trigger_victim(); /* 全部跑在 CPU 0 */',
+      steps: [
+        { line: 2, say: '呼叫 <code>sched_setaffinity</code>，把整個 exploit 綁死在 CPU 0。', nodes: [...cpuFrame('c0', 10, 'CPU 0 的 cpu_slab', 1), ...cpuFrame('c1', 300, 'CPU 1（不會被排到）')] },
+        { line: 4, say: 'spray 的每個物件都只能在 CPU 0 上執行，自然都進同一個 <code>cpu_slab</code>。', nodes: [...cpuFrame('c0', 10, 'CPU 0 的 cpu_slab', 1), ...cpuFrame('c1', 300, 'CPU 1（不會被排到）'), cell('s0', 30, 100, '#0', 'tok'), cell('s1', 140, 100, '#1', 'tok')] },
+        { line: 4, say: 'victim 的配置也被釘在同一顆 CPU，只能排進同一塊 <code>cpu_slab</code> 接續的格子。', move: 1400, nodes: [...cpuFrame('c0', 10, 'CPU 0 的 cpu_slab', 1), ...cpuFrame('c1', 300, 'CPU 1（不會被排到）'), cell('s0', 30, 100, '#0', 'tok'), cell('s1', 140, 100, '#1', 'tok'), cell('v', 250, 100, 'victim', 'good')] },
+        { say: '同一塊 <code>cpu_slab</code>，相鄰關係才真正可控。這一行是 heap 題的預設動作，不是可選項。', nodes: [...cpuFrame('c0', 10, 'CPU 0 的 cpu_slab', 1), ...cpuFrame('c1', 300, 'CPU 1（不會被排到）'), cell('s0', 30, 100, '#0', 'tok'), cell('s1', 140, 100, '#1', 'tok'), cell('v', 250, 100, 'victim', 'good'), lab('note', 0, 240, 560, '同一 cpu_slab → 相鄰可控', 'good')] },
+      ],
+    });
+    tabs($('#d-aff'), [['不綁 CPU', cross], ['綁 CPU 0', bound]]);
+  }
+
+  /* ===== 4. 主動製造洞 ===== */
+  {
+    const W = 92, X0 = 20, Y = 110;
+    const cx = i => X0 + i * W;
+    const cells = (states, hit) => states.map((t, i) => box('c' + i, cx(i), Y, W - 10, 60, t, { c: i === hit ? 'hit' : t === '洞' ? 'slot' : '' }));
+    anim($('#d-hole'), {
+      h: 300,
+      code: 'for (i = 0; i < 5; i++)\n    p[i] = spray_with_index(i); /* 每個塞編號 i */\n\nfree(p[2]);        /* 製造洞 */\nvictim = alloc_victim();\nread_index(p[1]);  /* 確認布局 */\nread_index(p[3]);',
+      steps: [
+        { line: 2, say: '先 spray 5 個同 size 物件，每個內容裡塞一個獨一無二的編號 0～4。', nodes: cells(['#0', '#1', '#2', '#3', '#4']) },
+        { line: 4, say: '釋放中間那個（編號 2），主動挖出一個洞——不是賭，是自己造的。', nodes: cells(['#0', '#1', '洞', '#3', '#4'], 2) },
+        { line: 5, say: '接著配置 victim。SLUB 的 freelist 是 LIFO，剛釋放的那格會先被發出去。', move: 1400, nodes: cells(['#0', '#1', 'victim', '#3', '#4'], 2).map((n, i) => i === 2 ? { ...n, c: 'hit' } : n) },
+        { line: 6, say: 'victim 必定落進這個洞——用「主動造洞」取代「賭落點」。', nodes: cells(['#0', '#1', 'victim', '#3', '#4'], 2).map((n, i) => i === 2 ? { ...n, c: 'good' } : n) },
+        { line: 6, say: '動手蓋之前，先讀相鄰兩格的編號：讀到 #1 和 #3，代表 victim 真的夾在它們中間。', move: 1500, nodes: [...cells(['#0', '#1', 'victim', '#3', '#4'], 2).map((n, i) => i === 2 ? { ...n, c: 'good' } : n), lab('chk1', cx(1), 184, W - 10, '讀到 #1 ✓', 'good'), lab('chk2', cx(3), 184, W - 10, '讀到 #3 ✓', 'good')] },
+        { say: '確認無誤才觸發 overflow 或 UAF。盲打（不確認就蓋）是不穩定性的根源。', nodes: [...cells(['#0', '#1', 'victim', '#3', '#4'], 2).map((n, i) => i === 2 ? { ...n, c: 'good' } : n), lab('note', 0, 260, 560, '先確認布局，再動手——這一步換來「知道自己打中了」')] },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

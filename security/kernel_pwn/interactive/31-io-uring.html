@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 31 io_uring（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 io_uring 的 SQ/CQ ring 怎麼運作、為什麼非同步模型天生容易出 UAF/race、概念層的 bug 模式，以及 io_uring_disabled 這個直接關掉的防禦手段。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 31 章</p>
+<h1>io_uring：共享記憶體 ring 換來的攻擊面</h1>
+<p class="lead">看 SQE 怎麼從使用者態飛進 kernel、為什麼「送出去」不等於「做完了」。<span class="addr">藍色代表位址／參照</span>，黃色代表正在發生的地方，紅色代表已經壞掉的狀態。以 Linux 6.6、x86-64 為準，概念層講解，不給可直接複用的 exploit。</p>
+
+<section id="ring" data-title="SQ/CQ ring 骨架">
+<h2>兩條單向輸送帶，中間不排隊等對方確認</h2>
+<p>使用者把請求（SQE）寫進共享記憶體、推進 <code>sq_tail</code>；呼叫一次 <code>io_uring_enter(2)</code> 通知 kernel。kernel 依 opcode 分派：能立即做完的當場寫入 CQE，需要等待的丟給背景 worker 或掛進等待佇列，之後才補寫 CQE。</p>
+<div class="demo" id="d-ring"></div>
+<p>重點在中間那個分支：同一個 opcode 可能走「立即完成」，也可能走「背景執行」——取決於資源當下是否 ready。走背景那條路，執行的時間點和提交的時間點之間，有一段<strong>不確定長度的視窗</strong>。</p>
+</section>
+
+<section id="surface" data-title="為何是礦區">
+<h2>表達力換來的代價：物件多、生命週期組合多</h2>
+<p>io_uring 不限定操作類型，opcode 持續擴張；<code>io_kiocb</code>（每個請求的內部物件）、registered buffer/file、<code>io_ring_ctx</code> 構成的物件圖也跟著變複雜。更關鍵的是：<strong>任何 unprivileged process 呼叫 <code>io_uring_setup()</code> 就能用</strong>，不需要任何 capability。</p>
+<div class="demo" id="d-surface"></div>
+<p>功能擴張、物件變多、生命週期可能脫離提交者的控制，三者疊在一起，正是 UAF／type confusion 的溫床。</p>
+</section>
+
+<section id="race" data-title="典型 bug 模式：概念示意">
+<h2>io_kiocb 被提早釋放，worker 還握著它</h2>
+<p>這不是任何特定 CVE 的重現，只示意「非同步生命週期」這類 bug 的共同形狀：提交者消失了，但代表這次請求的物件可能還被另一條路徑持有引用。</p>
+<div class="demo" id="d-race"></div>
+<p>正常路徑裡，<code>io_kiocb</code> 的生命週期跟著它所屬的資源走完；race 路徑裡，資源提早被釋放，worker 回頭存取時已經是懸空指標——接下來能不能被利用，取決於這塊記憶體有沒有被別的東西 spray 進去佔位。</p>
+</section>
+
+<section id="disable" data-title="防禦面：io_uring_disabled">
+<h2>不修，直接整個關掉</h2>
+<p><code>kernel.io_uring_disabled</code> 這個 sysctl 有三個值，從「全開」到「全部擋下」。ChromeOS、部分雲端環境、kernelCTF Hardened target 都選擇把它關掉，而不是持續追著補洞。</p>
+<div class="demo" id="d-disable"></div>
+<p>這是「攻擊面縮減比持續加固更划算」的一次直接實踐——代價是放棄 io_uring 帶來的效能優勢，部分高吞吐服務需要重新評估。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>兩個公開 CVE 的完整技術細節、物件模型對照表、利用升級的概念骨架、踩雷集錦與動手練習，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/31-io-uring.md">第 31 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+  const frame = (k, x, y, w, h, t, c = '') => box(k, x, y, w, h, t, { c: 'frame left ' + c, top: 20 });
+
+  /* ===== 1. SQ/CQ ring 骨架 ===== */
+  {
+    const slot = (k, x, y, t = '', c = 'slot') => box(k, x, y, 90, 40, t, { c });
+    const ring = (sq, cq, hiSQ = -1, hiCQ = -1) => [
+      frame('uf', 8, 8, 544, 66, '使用者行程（process）'),
+      frame('mf', 8, 92, 544, 150, '共享記憶體（mmap）'),
+      frame('kf', 8, 260, 544, 74, 'kernel'),
+      lab('sql', 24, 120, 160, 'SQ ring（submission）'),
+      ...sq.map((t, i) => slot('sq' + i, 24 + i * 100, 148, t, i === hiSQ ? 'hit' : t ? 'tok' : 'slot')),
+      lab('cql', 24, 198, 160, 'CQ ring（completion）'),
+      ...cq.map((t, i) => slot('cq' + i, 24 + i * 100, 218, t, i === hiCQ ? 'hit' : t ? 'tok' : 'slot')),
+    ];
+    anim($('#d-ring'), {
+      h: 420,
+      code: 'sqe = io_uring_get_sqe(&ring);\nio_uring_prep_readv(sqe, fd, iov, 1, 0);\nio_uring_submit(&ring);      /* io_uring_enter(2) */\n\nio_uring_wait_cqe(&ring, &cqe);\n/* 讀 cqe->res */',
+      steps: [
+        { line: 1, say: '<code>io_uring_setup()</code> 建立 ring，SQ／CQ 兩條 ring 都 mmap 進使用者行程的位址空間，kernel 也看得到同一塊記憶體。', nodes: ring([], []) },
+        { line: 2, say: '使用者填好一個 SQE：opcode、fd、buffer，寫進 SQ ring 下一個空格，推進 <code>sq_tail</code>。', move: 1500, nodes: ring(['READV'], [], 0) },
+        { line: 3, say: '<code>io_uring_enter(2)</code>：一次系統呼叫通知 kernel「有新 SQE 了」（<code>SQPOLL</code> 模式甚至可以連這次呼叫都省掉）。', move: 1400, nodes: [...ring(['READV'], []), arr('go', 120, 188, 120, 260, { c: 'hit' })] },
+        { line: 3, say: 'kernel 從 <code>sq_head</code> 開始消耗，依 opcode 分派——這裡是分岔點：能不能立即做完，當下不一定知道。', move: 1500, nodes: [...ring(['READV'], []), box('disp', 24, 284, 300, 40, '依 opcode 分派', { c: 'hit', from: [120, 220] })] },
+        { line: 3, say: '假設這次資源還沒 ready：丟給背景 worker（io-wq）或掛進等待佇列，不當場處理。提交這次呼叫的使用者行程，可以立刻去做別的事。', move: 1700, nodes: [...ring(['READV'], []), box('wq', 350, 284, 180, 40, '丟給 io-wq 背景 worker', { c: 'dash bad' })] },
+        { line: 5, say: '不確定多久之後，worker 真正完成了 I/O，寫入 CQE、推進 <code>cq_tail</code>。', move: 1600, nodes: ring(['READV'], ['res=0'], -1, 0) },
+        { line: 6, say: '使用者行程輪詢或 <code>io_uring_wait_cqe</code> 讀出結果。從提交到這裡，中間那段視窗的長度完全不由提交者決定。', move: 1500, nodes: ring(['READV'], ['res=0']) },
+      ],
+    });
+  }
+
+  /* ===== 2. 為何是礦區 ===== */
+  {
+    const row = (y, label, n, c) => [lab('l' + y, 8, y, 150, label), ...[...Array(n)].map((_, i) => box('b' + y + '_' + i, 170 + i * 58, y - 2, 46, 30, '', { c }))];
+    const cap = (open) => [
+      lab('capl', 8, 8, 540, '誰能用：不需要任何 capability'),
+      box('cap', 8, 36, 540, 40, open ? 'io_uring_setup() — 任何 unprivileged process 都能呼叫' : '', { c: open ? 'hit' : 'dash' }),
+    ];
+    anim($('#d-surface'), {
+      h: 340,
+      code: '/* 概念示意：三個維度同時增加 */\nopcode 數量：READV/WRITEV → RECV/SEND/ACCEPT/SEND_ZC/...\n物件種類：io_kiocb、registered buffer、registered file、io_ring_ctx\n生命週期分支：立即完成 / io-wq 背景 / poll 等待佇列',
+      steps: [
+        { say: '先看可達性：建立 io_uring 實例不需要 <code>CAP_NET_ADMIN</code>、不需要 user namespace，任何人都能直接用。', nodes: cap(true) },
+        { line: 2, say: '支援的 opcode 從最初的 <code>READV</code>/<code>WRITEV</code> 一路擴張到網路收發、<code>ACCEPT</code>、零拷貝傳送——每個新 opcode 都是一次新的生命週期設計決策。', move: 1700, nodes: [...cap(true), row(110, 'opcode（示意）', 6, 'tok')] },
+        { line: 3, say: '要協調的物件種類也在增加：<code>io_kiocb</code>（請求本體）、registered buffer、registered file、<code>io_ring_ctx</code> 本身——每多一種，就多一處引用計數或生命週期可能算錯的地方。', move: 1800, nodes: [...cap(true), row(110, 'opcode（示意）', 6, 'tok'), row(170, '物件種類', 4, 'tok adr')] },
+        { line: 4, say: '每個請求的生命週期還可能分岔成三條路：當場完成、丟給背景 worker、掛進等待佇列——後兩條都讓它脫離提交者的直接控制。', move: 1800, nodes: [...cap(true), row(110, 'opcode（示意）', 6, 'tok'), row(170, '物件種類', 4, 'tok adr'), row(230, '生命週期分支', 3, 'hit')] },
+        { say: '「不需要權限」加上「持續擴張的功能面＋生命週期複雜度」，就是 io_uring 歷史漏洞密度高的結構性原因——不是哪一行程式碼寫錯，是整個設計空間本身就大。', move: 1700, nodes: [...cap(true), row(110, 'opcode（示意）', 6, 'bad'), row(170, '物件種類', 4, 'bad'), row(230, '生命週期分支', 3, 'bad'), lab('note', 8, 280, 540, '攻擊面 = 可達性 × 複雜度，兩個因子同時偏大', 'bad')] },
+      ],
+    });
+  }
+
+  /* ===== 3. race 概念示意（tabs） ===== */
+  {
+    const base = () => [
+      frame('uf', 8, 8, 544, 76, '使用者行程'),
+      frame('wf', 8, 96, 544, 76, 'io-wq 背景 worker'),
+      frame('rf', 8, 184, 544, 90, '某個資源（例如一份 registered file）'),
+    ];
+    const kiocb = (c, t = 'io_kiocb') => box('k', 320, 216, 150, 34, t, { c });
+    const resource = (t, c) => box('r', 24, 216, 260, 34, t, { c });
+    const userH = (t, c = '') => box('u', 24, 40, 300, 34, t, { c: c || 'tok' });
+    const workerH = (t, c = '') => box('w', 24, 128, 300, 34, t, { c: c || 'dash' });
+    const arrow = (c = '') => arr('ar', 174, 162, 390, 216, { c, b: 40 });
+    const good = () => ({
+      h: 290,
+      code: '提交 SQE（針對某個資源）\n  → 建立 io_kiocb，worker 持有引用\n  → worker 真正執行，存取資源\n  → 完成，寫 CQE，io_kiocb 生命週期結束\n  → 資源之後才被釋放',
+      steps: [
+        { line: 1, say: '使用者提交一個需要背景執行的請求，kernel 建立對應的 <code>io_kiocb</code>，交給 worker 持有引用。', nodes: [...base(), userH('提交 SQE'), kiocb('tok'), resource('資源：使用中', '')] },
+        { line: 3, say: 'worker 執行時，沿著 <code>io_kiocb</code> 找到它要操作的資源，資源這時還活著。', move: 1500, nodes: [...base(), userH('提交 SQE'), workerH('worker 執行中'), kiocb('hit'), resource('資源：使用中', 'hit'), arrow('hit')] },
+        { line: 4, say: '操作完成，寫入 CQE，<code>io_kiocb</code> 的生命週期在這裡正常結束。', move: 1500, nodes: [...base(), userH('提交 SQE'), workerH('完成，寫 CQE', 'good'), kiocb('good', '已完成'), resource('資源：使用中', '')] },
+        { line: 5, say: '資源要等到這之後才會被釋放——整條生命週期的順序是對的：先用完，才釋放。', nodes: [...base(), userH('提交 SQE'), workerH('完成，寫 CQE', 'good'), kiocb('good', '已完成'), resource('資源：之後才釋放', 'dash')] },
+      ],
+    });
+    const bad = () => ({
+      h: 290,
+      code: '提交 SQE（針對某個資源）\n  → 建立 io_kiocb，worker 持有引用\n  → 【另一條路徑】資源被提早釋放\n  → worker 才真正執行，存取已釋放的資源\n  → 懸空指標；能否利用看有沒有被 spray 佔位',
+      steps: [
+        { line: 1, say: '一樣提交，<code>io_kiocb</code> 建立好，worker 還沒真正開始跑。', nodes: [...base(), userH('提交 SQE'), kiocb('tok'), resource('資源：使用中', '')] },
+        { line: 3, say: '<strong>這段視窗裡</strong>，另一條完全不同的路徑（可能是提交者自己關閉了 fd，也可能是另一個子系統的回收機制）把這個資源釋放了——這條路徑並不知道 worker 還打算用它。', move: 1800, nodes: [...base(), userH('另一路徑：資源被釋放', 'bad'), kiocb('tok'), resource('資源：已釋放', 'bad')] },
+        { line: 4, say: 'worker 這時才真正執行，沿著 <code>io_kiocb</code> 走到的是一個已經不存在的資源——懸空指標。', move: 1700, nodes: [...base(), userH('另一路徑：資源被釋放', 'bad'), workerH('worker 執行中', 'bad'), kiocb('bad'), resource('資源：已釋放', 'bad'), arrow('bad')] },
+        { line: 5, say: '這塊記憶體有沒有被攻擊者用別的物件 spray 佔位，決定了這是當場 crash，還是變成 type confusion／UAF 原語——這一步完全是概念示意，不是任何特定 CVE 的重現。', move: 1900, nodes: [...base(), userH('另一路徑：資源被釋放', 'bad'), workerH('存取懸空指標', 'bad'), kiocb('bad'), resource('已釋放，位址可能已被其他物件佔位', 'bad'), arrow('bad')] },
+      ],
+    });
+    tabs($('#d-race'), [['正常順序：先用完才釋放', good], ['race：提早釋放，worker 晚到', bad]]);
+  }
+
+  /* ===== 4. io_uring_disabled（tabs） ===== */
+  {
+    const gate = (v, allowedCaller) => [
+      lab('t', 8, 8, 540, 'kernel.io_uring_disabled = ' + v),
+      lab('sysl', 20, 36, 300, 'io_uring_setup() 呼叫者'),
+      box('caller', 20, 56, 300, 44, allowedCaller, { c: 'tok' }),
+      box('gate', 340, 56, 90, 44, '檢查', { c: '' }),
+    ];
+    const outcome = (ok, text) => box('out', 340, 150, 160, 44, text, { c: ok ? 'good' : 'bad' });
+    const linkIn = (c = '') => arr('l1', 320, 78, 340, 78, { c });
+    const linkOut = (c = '') => arr('l2', 385, 100, 420, 150, { c });
+    const lvl0 = () => ({
+      h: 260,
+      code: '/* 預設值 */\nsysctl kernel.io_uring_disabled = 0',
+      steps: [
+        { say: '<code>= 0</code>（預設）：不檢查身分，任何行程呼叫 <code>io_uring_setup()</code> 都放行。', nodes: [...gate(0, '任何 unprivileged process'), linkIn(), linkOut('bad'), outcome(false, '放行')] },
+      ],
+    });
+    const lvl1 = () => ({
+      h: 260,
+      code: '/* 只有白名單群組 / CAP_SYS_ADMIN 能建立新實例 */\nsysctl kernel.io_uring_disabled = 1\nsysctl kernel.io_uring_group = <gid>',
+      steps: [
+        { say: '<code>= 1</code>：只有屬於 <code>io_uring_group</code>（或有 <code>CAP_SYS_ADMIN</code>）的行程能建立<strong>新</strong>實例；已存在的 ring 不受影響。', nodes: [...gate(1, '白名單群組內的服務行程'), linkIn('hit'), linkOut(), outcome(true, '放行')] },
+        { say: '換一個不在白名單裡的行程試試看：同一個檢查，這次不通過。', move: 1400, nodes: [...gate(1, '一般 unprivileged process'), linkIn('bad'), linkOut('bad'), outcome(false, '-EPERM')] },
+      ],
+    });
+    const lvl2 = () => ({
+      h: 260,
+      code: '/* 整個子系統關閉 */\nsysctl kernel.io_uring_disabled = 2',
+      steps: [
+        { say: '<code>= 2</code>：不管呼叫者是誰，<strong>連 root</strong> 呼叫 <code>io_uring_setup()</code> 都失敗——整個攻擊面在這台機器上直接消失。', nodes: [...gate(2, '任何行程（含 root）'), linkIn('bad'), linkOut('bad'), outcome(false, '-EPERM')] },
+        { say: '代價：所有依賴 io_uring 做高效能 I/O 的服務（資料庫、代理伺服器）都要能接受退回舊路徑，或乾脆不部署在這台機器上。', nodes: [...gate(2, '任何行程（含 root）'), linkIn('bad'), linkOut('bad'), outcome(false, '-EPERM'), lab('note', 8, 210, 540, 'ChromeOS、部分雲端環境、kernelCTF Hardened target 的選擇', 'bad')] },
+      ],
+    });
+    tabs($('#d-disable'), [['= 0 全開（預設）', lvl0], ['= 1 白名單群組', lvl1], ['= 2 全部擋下', lvl2]]);
+  }
+})();
+</script>
+</body>
+</html>

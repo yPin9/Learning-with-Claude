@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>練習 D 動畫：Cross-cache → Dirty Pagetable｜Linux Kernel Exploitation</title>
+<meta name="description" content="把一個落在 kmalloc-512 的 UAF，透過 cross-cache 搬到 page table 層，再用 Dirty Pagetable 拿任意實體讀寫，動畫看完整接合。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，練習 D</p>
+<h1>把 object 層的 bug，一路搬到 page 層</h1>
+<p class="lead"><code>ccsim</code> 給你的只是一個 <code>kmalloc-512</code> 物件的懸空讀寫通道。接下來三段動畫，看這隻手怎麼透過 cross-cache 搶到一個 page table page，再用 Dirty Pagetable 把它變成<span class="addr">任意實體記憶體讀寫</span>。</p>
+
+<section id="bug" data-title="ccsim 的 bug">
+<h2><code>FREE</code> 忘了清 slot 指標</h2>
+<p><code>ccsim_free</code> 把物件 <code>kfree</code> 掉，卻沒把 <code>slots[slot]</code> 設回 <code>NULL</code>。於是這個 slot 變成一條懸空通道：再 <code>FREE</code> 一次是 double free，<code>FREE</code> 之後再 <code>WRITE</code>/<code>READ</code> 就是 UAF。</p>
+<div class="demo" id="d-bug"></div>
+<p>這段不是重點——它和前面練習的 UAF 觸發同一個等級。重點是接下來：這條通道要怎麼從「一個 512-byte 槽位」變成「一個 PTE page」。</p>
+</section>
+
+<section id="chain" data-title="綜合鏈：cross-cache → Dirty Pagetable">
+<h2>兩段技術，一條線</h2>
+<p>選一個階段看動畫。<strong>cross-cache</strong> 負責把懸空通道從 kmalloc cache 搬到 page 層；<strong>Dirty Pagetable</strong> 負責在 page 層把它變成任意實體讀寫。兩段的縫合點是同一個 <code>WRITE</code>：cross-cache 之前它寫的是 512 bytes 的物件內容，cross-cache 之後它寫的是一個 PTE。</p>
+<div class="demo" id="d-chain"></div>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>規劃你自己的 Step 1–6</h2>
+<p>動畫畫的是機制的形狀，不是可以直接搬去用的武器——每個 slab 裝幾個物件、要 spray 多少次才搶得到 page，都要在你自己的 VM 上實測填入。完整規格、測試用例與自我檢核都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/practice-d-crosscache-dirtypagetable.md">練習 D 的文字版</a>，包含為什麼不直接給你 exploit 骨架。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 22, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. ccsim 的 bug ===== */
+  {
+    const slot = (c = '') => box('slot', 30, 90, 150, 56, 'slots[0]', { c: 'tok adr ' + c });
+    const slotLab = lab('sl', 30, 62, 150, 'cc_obj *slots[256]', 'left');
+    const obj = (t, c = '') => box('obj', 330, 80, 190, 76, t, { c });
+    const objLab = (t = 'cc_obj（512B）') => lab('ol', 330, 52, 190, t, 'left');
+    const link = (c = '') => arr('link', 182, 118, 328, 118, { c });
+    anim($('#d-bug'), {
+      h: 230,
+      code: 'ALLOC(0);\nFREE(0);\n/* 漏: slots[0] = NULL; */\nWRITE(0, payload);\nREAD(0, buf);',
+      steps: [
+        { line: 1, say: '<code>ALLOC(0)</code>：<code>kzalloc</code> 配一個 512-byte 物件，位址存進 <code>slots[0]</code>。', nodes: [slotLab, objLab(), slot(), obj('全零'), link()] },
+        { line: 2, say: '<code>FREE(0)</code>：<code>kfree</code> 把它還給 SLUB。<code>slots[0]</code> <strong>沒有</strong>被清成 <code>NULL</code>。', move: 1500, nodes: [slotLab, objLab('已釋放'), slot(), obj('？？', 'dash'), link('bad')] },
+        { line: 4, say: '這就是 double-free / UAF 的地基：<code>slots[0]</code> 還指著那裡，接下來的 <code>WRITE</code>/<code>READ</code> 都會碰到已釋放的記憶體。', nodes: [slotLab, objLab('已釋放'), slot('hit'), obj('？？', 'dash'), link('bad')] },
+        { line: 4, say: '<code>WRITE(0, payload)</code> 透過這條懸空指標寫入——如果那塊 512 bytes 已被重配置，這其實是在寫<strong>別人的</strong>記憶體。', move: 1500, nodes: [slotLab, objLab('可控內容'), slot('hit'), obj('可控內容', 'bad'), link('bad')] },
+        { say: '這條「對已釋放 512-byte 槽位的讀寫通道」，就是我們要拿去打 page 層的那隻手。接下來看它怎麼搬過去。', nodes: [slotLab, objLab('可控內容'), slot('hit'), obj('可控內容', 'bad'), link('bad')] },
+      ],
+    });
+  }
+
+  /* ===== 2. 綜合鏈：tabs ===== */
+  {
+    /* ---- tab A：cross-cache ---- */
+    const crossCache = () => {
+      const N = 6, OW = 74, OX = 46, OY = 56;
+      const slabFrame = (t, c = '') => [box('sf', 20, 20, 520, 110, t, { c: 'frame left ' + c, top: 20 })];
+      const objs = (state) => [...Array(N)].map((_, i) => {
+        const mine = i === 2;
+        let c = state === 'full' ? (mine ? 'hit' : 'tok') : 'dash';
+        return box('o' + i, OX + i * OW, OY, OW - 10, 46, state === 'freed' ? '' : (mine ? 'slot[0]' : 'obj'), { c });
+      });
+      const buddy = (c = '') => [box('bl', 20, 170, 180, 26, 'buddy allocator', { c: 'lab plain left' }), box('b', 20, 198, 180, 56, '這塊 page', { c })];
+      const pte = (t, c = '') => [box('pl', 320, 170, 220, 26, 'page table 配置路徑', { c: 'lab plain left' }), box('p', 320, 198, 220, 56, t, { c })];
+      const down = (c = '') => arr('d', 110, 132, 110, 196, { c });
+      const over = (c = '') => arr('o', 198, 226, 318, 226, { c, b: -30 });
+      const chan = (y2, c = '') => arr('ch', 105, 112, 425, y2, { c, b: 120 });
+      return {
+        h: 300,
+        code: 'for (i=0;i<N;i++) ALLOC(i);  /* drain，開新 slab */\nfor (i=0;i<N;i++) FREE(i);   /* 整批 free */\n\nmmap(NULL, 2*MB,\n     PROT_READ|PROT_WRITE,\n     MAP_POPULATE|...);      /* 搶 page */',
+        steps: [
+          { line: 1, say: '先 drain <code>kmalloc-512</code>：大量 <code>ALLOC</code>，逼 SLUB 開一個新 slab（一塊 page）。<code>slots[0]</code>（黃色）就落在這個 slab 上。', nodes: [...slabFrame('kmalloc-512 的一個 slab'), ...objs('full')] },
+          { line: 2, say: '把這個 slab 上<strong>所有</strong>物件整批 <code>FREE</code>——不是只放掉 <code>slots[0]</code>。只放一個，SLUB 的 partial list 保留機制不會還 page。', move: 1600, nodes: [...slabFrame('slab 已清空', 'dash'), ...objs('freed')] },
+          { line: 2, say: '整個 slab 變空，SLUB 把這塊 page 還給 buddy allocator。<code>slots[0]</code> 仍是懸空指標，只是現在指著「無主」的一塊 page。', move: 1400, nodes: [...slabFrame('slab 已清空', 'dash'), ...buddy('dash'), down()] },
+          { line: 4, say: '<strong>立刻</strong> <code>mmap(MAP_POPULATE)</code> 觸發 page fault，強迫 kernel 向 buddy 要 PTE page（每 2MB 的 populated 映射要一個）。賭的就是它搶到剛還回去的那塊。', move: 1600, nodes: [...slabFrame('slab 已清空', 'dash'), ...buddy('hit'), down('hit'), ...pte('PTE page', 'hit'), over('hit')] },
+          { say: '搶到了：<code>slots[0]</code> 這條懸空讀寫通道，現在實際指向一個<strong>活的 page table page</strong>。這就是 Dirty Pagetable 開篇假設的起點。', nodes: [...pte('PTE page', 'hit'), chan(224, 'bad')] },
+        ],
+      };
+    };
+    /* ---- tab B：Dirty Pagetable ---- */
+    const dirtyPT = () => {
+      const E = 4, EW = 56, EX = 176, EY = 54, MINE = 2;
+      const pteFrame = [box('pf', 150, 20, 260, 80, 'PTE page（512 entries）', { c: 'frame left', top: 20 })];
+      const entries = (hitC) => [...Array(E)].map((_, i) => box('e' + i, EX + i * EW, EY, EW - 8, 36, '', { c: i === MINE ? hitC : 'tok' }));
+      const pnorm = (c = '') => [box('nl', 40, 150, 200, 24, 'P_normal（我們自己的頁）', { c: 'lab plain left' }), box('n', 40, 176, 200, 56, '自己的資料', { c })];
+      const ptgt = (t, c = '') => [box('tl', 320, 150, 200, 24, 'P_target（cred 所在頁）', { c: 'lab plain left' }), box('t', 320, 176, 200, 56, t, { c })];
+      const toN = (c = '') => arr('to', EX + MINE * EW + 24, 90, 140, 176, { c });
+      const toT = (c = '') => arr('to', EX + MINE * EW + 24, 90, 420, 176, { c });
+      const v = (c = '') => [box('vl', 160, 258, 240, 24, 'V：我們 mmap 出來的 user 頁', { c: 'lab plain left' }), box('v', 160, 284, 240, 40, 'user-space 讀/寫 V', { c }), arr('vl2', 280, 282, 198, 92, { c, b: -10 })];
+      return {
+        h: 360,
+        code: 'req.slot = victim_slot;\nreq.buf  = pte_new;  /* 保留 present|rw|user，\n                        只改頁框號部分 */\nWRITE(req);\n\nread(V, buf, PAGE_SIZE);   /* 任意實體讀 */\nwrite(V, cred_patched, n); /* uid = 0 */',
+        steps: [
+          { say: '搶到的這個 PTE page 裡有 512 個 entry，其中一個（黃框）對應我們自己 <code>mmap</code> 出來的虛擬頁 <code>V</code>，目前指向 <code>P_normal</code>——我們自己的資料頁。', nodes: [...pteFrame, ...entries('hit'), ...pnorm('hit'), toN()] },
+          { line: 1, say: '用 <code>ccsim</code> 的 <code>WRITE</code>——也就是 Step 1 那條 UAF 寫入面——往這個 slot 送資料。因為通道已經指向 PTE page，這次寫的不再是物件內容，而是一個 <strong>PTE</strong>。', move: 1600, nodes: [...pteFrame, ...entries('bad'), ...pnorm(), toN('dash')] },
+          { line: 2, say: '只改頁框號部分，<code>present</code>／<code>writable</code>／<code>user</code> 這些權限 bit 原封不動——改掉它們，<code>V</code> 直接 fault。', nodes: [...pteFrame, ...entries('bad'), ...ptgt('P_target'), toT('bad')] },
+          { line: 5, say: '轉譯目的地換了，<code>V</code> 本身沒變。現在 user-space 讀寫 <code>V</code>，實際讀寫的是 <code>P_target</code>——任意實體記憶體讀寫成立。', move: 1600, nodes: [...pteFrame, ...entries('bad'), ...ptgt('uid = 1000'), toT('bad'), ...v('hit')] },
+          { line: 6, say: '確認是 <code>cred</code> 之後，把 <code>uid</code> 寫成 0。全程沒有一次間接呼叫、沒有 leak kernel 虛擬位址——純粹的 data-only 提權。', nodes: [...pteFrame, ...entries('bad'), ...ptgt('uid = 0', 'good'), toT('bad'), ...v('good')] },
+        ],
+      };
+    };
+    tabs($('#d-chain'), [['cross-cache 階段', crossCache], ['Dirty Pagetable 階段', dirtyPT]]);
+  }
+})();
+</script>
+</body>
+</html>

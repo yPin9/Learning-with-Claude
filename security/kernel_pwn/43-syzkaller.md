@@ -35,7 +35,7 @@ kcov 就是那根「留下痕跡的繩子」——它在 kernel 編譯時被插�
 
 ## 核心概念：kcov 怎麼記錄覆蓋率
 
-kcov 是這套機制的硬體——它是一個 kernel 編譯時選項（`CONFIG_KCOV=y`），用編譯器插樁（instrumentation）的方式，在每個基本區塊前插入一個對 `__sanitizer_cov_trace_pc` 之類函式的呼叫。使用者態程式透過 `/sys/kernel/debug/kcov` 這個字元裝置來控制它：
+kcov 是這套機制的核心——但它完全是**軟體**機制，跟硬體無關：它是一個 kernel 編譯時選項（`CONFIG_KCOV=y`），靠編譯器插樁（instrumentation，`-fsanitize-coverage` 這類選項）在每個基本區塊前插入一個對 `__sanitizer_cov_trace_pc` 之類函式的呼叫。使用者態程式透過 `/sys/kernel/debug/kcov` 這個字元裝置來控制它：
 
 ```c
 // 示意：單個執行緒開啟 kcov 收集（未實測，依 kcov 官方文件架構重建）
@@ -46,7 +46,7 @@ unsigned long *cover = mmap(NULL, COVER_SIZE * sizeof(unsigned long),
 ioctl(fd, KCOV_ENABLE, KCOV_TRACE_PC);   // 開始記錄這個 task 碰到的 PC
 // ... 執行想測試的 syscall ...
 ioctl(fd, KCOV_DISABLE, 0);
-unsigned long n = cover[0];              // 這段執行命中了多少個不同的 PC
+unsigned long n = cover[0];              // 這段執行記錄到的 PC 筆數（trace 項目數，含重複，不是去重後的不同 PC 數量）
 ```
 
 重點是 kcov 的記錄範圍是**per-task**——只記錄「這個開了 kcov 的執行緒」這次系統呼叫碰到的程式碼位置，不是整台機器的全域覆蓋率。這讓 syzkaller 能把覆蓋率精確地歸因到「這一個測試案例」，而不是被背景雜訊干擾。
@@ -89,14 +89,14 @@ syzkaller 看到這些描述後,用 `make generate` 把它們編譯成 Go 程式
 ## 底層機制：corpus、mutation 與整個系統怎麼串起來
 
 ```
-┌──────────────┐     測試程式(program)      ┌──────────────┐
-│ syz-manager  │ ─────────────────────────▶ │  syz-fuzzer   │  (跑在每個 VM 裡)
-│ (host, 管理)  │ ◀───────────────────────── │              │
-└──────┬───────┘   corpus 更新、crash 回報    └──────┬───────┘
-       │                                            │ fork + exec
-       │ 管理 VM pool                                ▼
-       │ (QEMU/GCE/...)                      ┌──────────────┐
-       ▼                                      │ syz-executor  │  (實際執行 syscall)
+┌──────────────┐     RPC：分派測試程式(program) ┌──────────────┐
+│ syz-manager  │ ─────────────────────────▶ │ syz-executor  │  (跑在每個 VM 裡,
+│ (host, 管理   │ ◀───────────────────────── │              │   每個 VM 一份)
+│  生成/變異)   │   corpus 更新、crash 回報    └──────┬───────┘
+└──────┬───────┘                                    │ fork 出 transient
+       │ 管理 VM pool                                │ subprocess 執行單一輸入
+       │ (QEMU/GCE/...)                              ▼
+       ▼                                      ┌──────────────┐
 ┌──────────────┐                              │  + kcov 開啟  │
 │   corpus.db  │ ← 持久化：目前已知能帶出      └──────┬───────┘
 │ （有價值的種子）  新 coverage 的測試程式           │ syscalls
@@ -107,11 +107,13 @@ syzkaller 看到這些描述後,用 `make generate` 把它們編譯成 Go 程式
                                               └──────────────┘
 ```
 
+> 架構說明：現行 syzkaller 把測試程式的**生成與變異**這件事放在 host 端的 `syz-manager` 裡做，VM 裡只跑 `syz-executor`——它負責接收 manager 派來的程式、實際執行、收集覆蓋率並回報結果。這和 syzkaller 較早期版本「每個 VM 裡還跑一份獨立 `syz-fuzzer` 行程」的設計不同；`syz-fuzzer` 是舊架構的產物，現在的生成/變異邏輯已經併入 `syz-manager`，VM 端的角色由 `syz-executor` 單獨承擔。細節請對照 syzkaller 官方 [`docs/internals.md`](https://github.com/google/syzkaller/blob/master/docs/internals.md) 當下版本的架構說明。
+
 執行迴圈：
 
-1. `syz-fuzzer` 從目前的 corpus 挑一個種子，做變異（mutation）——常見變異方式包括插入/刪除一個 syscall、把某個欄位的值換成邊界值（0、`-1`、`INT_MAX`）、把兩個程式拼接。
-2. 丟給 `syz-executor` 在目標 kernel（通常跑在 QEMU 裡）執行,同時開著 kcov 收集這次執行覆蓋了哪些 PC。
-3. 如果這次執行帶出**新的覆蓋率**（命中了之前整個 corpus 都沒碰過的程式碼位置），這個程式就被收進 corpus，成為下一輪變異的種子；沒有新覆蓋率就丟棄。
+1. `syz-manager` 從目前的 corpus 挑一個種子，做變異（mutation）——常見變異方式包括插入/刪除一個 syscall、把某個欄位的值換成邊界值（0、`-1`、`INT_MAX`）、把兩個程式拼接——再透過 RPC 把變異出的程式送進某個 VM 裡的 `syz-executor`。
+2. `syz-executor` 在目標 kernel（通常跑在 QEMU 裡）執行這個程式,同時開著 kcov 收集這次執行覆蓋了哪些 PC,執行完把覆蓋率與結果回報給 `syz-manager`。
+3. 如果這次執行帶出**新的覆蓋率**（命中了之前整個 corpus 都沒碰過的程式碼位置），`syz-manager` 把這個程式收進 corpus，成為下一輪變異的種子；沒有新覆蓋率就丟棄。
 4. 若這次執行讓 kernel panic/觸發 KASAN report/卡死（hang），`syz-manager` 把 console 輸出與觸發的程式存下來，之後呈報到 syzbot。
 
 **為什麼要在 QEMU 裡跑，而不是直接在 host 上跑？** 因為 fuzzer 本質上就是要讓 kernel crash——如果直接在裸機跑，一次 panic 就讓整台機器掛掉，fuzzer 停擺。QEMU 給你可以重開機、可以快照還原的隔離環境,一次 crash 只是重啟一次虛擬機,管理端自動偵測並重開新的 VM 繼續跑。這也是為什麼 Part 0（[Ch 0](./00-environment-setup.md)）花了一整章把 QEMU + initramfs 的環境建起來——同一套環境,fuzzing 和手動 exploit 開發是共用的。
@@ -205,7 +207,7 @@ ioctl$VULN_WRITE_AT(fd fd_vulndev, cmd const[0x1001], arg ptr[in, vuln_req])
 ```bash
 make extract TARGETOS=linux SOURCEDIR=$KSRC   # 從 kernel header 擷取相關常數
 make generate                                  # 把 .txt 描述編譯成 Go 程式碼
-make                                            # 重新編譯 syz-fuzzer / syz-executor
+make                                            # 重新編譯 syz-manager / syz-executor
 ```
 
 跑起來之後，到 syzkaller 內建的 web dashboard（預設監聽在 manager config 裡設定的埠）看 coverage 頁面，確認 `vuln_ioctl` 函式真的被標記成「有被覆蓋到」——這是官方文件明確建議的驗證步驟：新描述寫完不保證語法對、路徑通，一定要靠 coverage 頁面確認 fuzzer 真的能摸到你想測的程式碼，而不是卡在更早的檢查就被拒絕。
@@ -235,7 +237,7 @@ make                                            # 重新編譯 syz-fuzzer / syz-
 }
 ```
 
-這份設定要求目標 kernel build 時至少開啟 `CONFIG_KCOV=y`、`CONFIG_KASAN=y`（讓 crash 能被精確捕捉而不是靜默損壞記憶體後很久才爆炸，詳見 [Ch 44](./44-debug-toolchain.md)）、`CONFIG_DEBUG_FS=y`（kcov 介面掛在 debugfs 底下）。啟動方式是 `./bin/syz-manager -config my.cfg`，manager 會自動透過 QEMU 開 `vm.count` 份虛擬機、每份跑一個 `syz-fuzzer` 實例、透過 SSH 把 fuzzer 和 executor 送進去執行。
+這份設定要求目標 kernel build 時至少開啟 `CONFIG_KCOV=y`、`CONFIG_KASAN=y`（讓 crash 能被精確捕捉而不是靜默損壞記憶體後很久才爆炸，詳見 [Ch 44](./44-debug-toolchain.md)）、`CONFIG_DEBUG_FS=y`（kcov 介面掛在 debugfs 底下）。啟動方式是 `./bin/syz-manager -config my.cfg`，manager 會自動透過 QEMU 開 `vm.count` 份虛擬機、透過 SSH 把 `syz-executor` 送進每一份虛擬機裡執行，自己則留在 host 上做生成、變異與 corpus 管理。
 
 ## syzlang 常用型別速查
 
@@ -283,8 +285,8 @@ syzbot 給你的 C reproducer **不是 exploit**，它只是「觸發 crash 的�
 ## 進階：規模化與貢獻回去
 
 - **私有 corpus 與種子匯入**：如果你手上已經有一批已知能觸發有趣行為的測試案例（例如從 Ch 42 反推出的觸發序列轉寫成 syzlang program），可以直接塞進 `corpus.db` 當初始種子，讓 fuzzer 從一個「已經懂一些東西」的起點開始變異，而不是從零探索。
-- **針對單一子系統窄化 fuzzing**：預設 syzkaller 描述覆蓋全部 syscall，對一個特定子系統（例如你只關心 io_uring）做深度 fuzzing 時，可以用 `enable_syscalls`/`disable_syscalls` 設定收窄範圍，讓所有運算資源集中在你關心的介面上，提高碰撞到深層邏輯錢的機率。
-- **syz-hub 與分散式 fuzzing**：大規模運作（如 Google 內部的 ClusterFuzz 整合）會用多台機器各自跑 manager，透過 syz-hub 同步彼此的 corpus，讓覆蓋率探索不被單機資源限制。
+- **針對單一子系統窄化 fuzzing**：預設 syzkaller 描述覆蓋全部 syscall，對一個特定子系統（例如你只關心 io_uring）做深度 fuzzing 時，可以用 `enable_syscalls`/`disable_syscalls` 設定收窄範圍，讓所有運算資源集中在你關心的介面上，提高碰撞到深層邏輯鏈的機率。
+- **syz-hub 與分散式 fuzzing**：大規模運作（部分團隊可能會把 syzkaller 整合進既有的大規模 fuzzing 基礎設施）會用多台機器各自跑 manager，透過 syz-hub 同步彼此的 corpus，讓覆蓋率探索不被單機資源限制。
 - **把發現回報上游**：如果你在自己的 target 上用這套方法找到了真實、可重現的洞，照 kernel 的[安全漏洞回報流程](https://www.kernel.org/doc/html/latest/process/security-bugs.html)回報，這是整個生態系統得以持續修補的方式——也是本書在 README 強調「藍隊也需要這本書」的具體落地。
 
 ## 動手練習

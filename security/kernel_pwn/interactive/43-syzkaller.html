@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 43 Syzkaller / syzbot（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 coverage-guided fuzzing 的回饋迴圈、syzlang、crash 偵測器、reproducer 最小化和 syzbot。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 43 章</p>
+<h1>Syzkaller：讓機器自己找 kernel 的洞</h1>
+<p class="lead">看一個 fuzzer 怎麼造輸入、看覆蓋率、抓 crash，最後交出可重現的程式。黃色代表正在處理的地方，紅色代表被擋下或出錯。</p>
+
+<section id="why" data-title="亂數為什麼沒用">
+<h2>亂數大多死在門口</h2>
+<p>fuzzing（模糊測試）就是大量餵輸入，看程式會不會壞。但 syscall 的參數很挑：<code>fd</code> 要先開出來，<code>cmd</code> 只有少數合法值，指標和長度要對得上。漏洞通常藏在這些檢查<strong>之後</strong>。</p>
+<div class="demo" id="d-why"></div>
+</section>
+
+<section id="loop" data-title="覆蓋率回饋迴圈">
+<h2>有走到新地方，就留下來當種子</h2>
+<p>coverage-guided fuzzing（覆蓋率導向）的核心是一個圈：變異、執行、看覆蓋率、決定去留。覆蓋率由 KCOV 提供，它在編譯時於 kernel 的基本區塊（basic block）插入回報點（<code>CONFIG_KCOV=y</code>），而且只記<strong>目前這個 task</strong> 的執行。</p>
+<div class="demo" id="d-loop"></div>
+<p>覆蓋率高只代表探索得廣。同一段程式跑過一百萬次，仍可能沒踩到某個特定數值組合的邊界錯誤。</p>
+</section>
+
+<section id="syzlang" data-title="syzlang 描述">
+<h2>先告訴 fuzzer syscall 長什麼樣</h2>
+<p>syzlang 是 syzkaller 的 syscall description（系統呼叫描述）語言，放在 <code>sys/linux/*.txt</code>。它寫清楚參數型別、合法值，以及 syscall 之間的相依。下面描述的是一個假想的 <code>/dev/vulndev</code> 靶模組。</p>
+<div class="demo" id="d-lang"></div>
+<p>新描述寫完，要到 coverage 頁面確認目標函式真的被走到。編得過不代表打得進去。</p>
+</section>
+
+<section id="detect" data-title="偵測器">
+<h2>沒有偵測器，很多 bug 不出聲</h2>
+<p>記憶體被寫壞不一定當場 crash。fuzz 用的 kernel 會打開各種 sanitizer（動態檢查器），讓錯誤在發生點就報出來。</p>
+<div class="demo" id="d-detect"></div>
+<p>三者抓的東西不同：KASAN 抓越界與 use-after-free，KCSAN 抓 data race（資料競態），lockdep 抓上鎖順序造成的潛在 deadlock。細節在第 44 章。</p>
+</section>
+
+<section id="repro" data-title="crash 到 reproducer">
+<h2>把一長串 syscall 刪到剩必要的</h2>
+<p>造成 crash 的程式常夾著無關的 syscall。下一步是 minimization（最小化），再嘗試轉成獨立可編譯的 C reproducer（重現程式）。</p>
+<div class="demo" id="d-min"></div>
+<p>reproducer <strong>不是 exploit</strong>。它只證明 bug 走得到，原語有多強還要另外做 root cause（根因）分析。race 類的 bug 可能要跑很多次才中，有些 report 甚至沒有 reproducer，但 crash 是真的。</p>
+</section>
+
+<section id="syzbot" data-title="syzbot">
+<h2>syzbot：不停跑，公開記帳</h2>
+<p>syzbot 是持續用 syzkaller 測 mainline 和多個分支的自動化服務。bug 公開在 <a href="https://syzkaller.appspot.com/upstream">syzkaller.appspot.com</a> 的 dashboard，並寄到相關 mailing list。</p>
+<div class="demo" id="d-bot"></div>
+<p>讀 report 先看四樣：KASAN 的 call trace、<code>Allocated by</code> / <code>Freed by</code> 兩段 stack、C 或 syz reproducer、bisection（二分搜出引入或修復的 commit，不一定有，結果也要自己查證）。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>manager 設定檔、syzlang 型別速查、report 範例和動手練習，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/43-syzkaller.md">第 43 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+  const frame = (k, x, y, w, h, t, c = '') => box(k, x, y, w, h, t, { c: 'frame left ' + c, top: 20 });
+
+  /* ===== 1. 亂數 vs 結構化 ===== */
+  {
+    const G = ['fd 有效？', 'cmd 認得？', '指標可讀？'];
+    const Y = i => 76 + i * 66;
+    const base = (bad = -1, ok = 0, deep = '') => [
+      ...G.flatMap((t, i) => [
+        box('g' + i, 130, Y(i), 300, 40, t, { c: i === bad ? 'bad' : i < ok ? 'good' : 'slot' }),
+      ]),
+      box('deep', 130, 284, 300, 44, '真正的邏輯', { c: deep || 'dash' }),
+    ];
+    const inp = (t, y, c = 'tok') => box('in', 90, y, 380, 40, t, { c });
+    const rnd = () => ({
+      h: 340,
+      code: 'ioctl(0x8f3a,      /* fd  */\n      0x51c09e,    /* cmd */\n      0x1234);     /* arg */',
+      steps: [
+        { line: 1, say: '三個參數全部亂填。', nodes: [...base(), inp('ioctl(0x8f3a, …)', 14)] },
+        { line: 1, say: '這個 <code>fd</code> 根本沒開過，第一關就回 <code>-EBADF</code>。後面的程式一行都沒跑到。', move: 1200, nodes: [...base(0), inp('-EBADF', 14, 'bad')] },
+        { line: 2, say: '就算運氣好碰到有效的 <code>fd</code>，<code>cmd</code> 是 32 bit 的數字，隨機猜中的機率很低。', move: 1400, nodes: [...base(1, 1), inp('-ENOTTY', Y(0), 'bad')] },
+      ],
+    });
+    const str = () => ({
+      h: 340,
+      code: 'fd = openat(…,\n     "/dev/vulndev", …);\nioctl(fd,\n      0x1001,\n      &req);',
+      steps: [
+        { line: 1, say: '照描述生成：先開裝置，拿到真的 <code>fd</code>。', nodes: [...base(), inp('openat → fd = 3', 14)] },
+        { line: 3, say: '把這個 <code>fd</code> 接給 <code>ioctl</code>，第一關過。', move: 1200, nodes: [...base(-1, 1), inp('fd = 3', Y(0), 'hit')] },
+        { line: 4, say: '<code>cmd</code> 用描述裡寫死的常數，第二關過。', move: 1200, nodes: [...base(-1, 2), inp('cmd = 0x1001', Y(1), 'hit')] },
+        { line: 5, say: '<code>arg</code> 指向一塊配好的 struct，第三關過。', move: 1200, nodes: [...base(-1, 3), inp('arg = &req', Y(2), 'hit')] },
+        { say: '走進真正的邏輯。欄位<strong>內容</strong>仍可以亂變，這才是值得花力氣的地方。', move: 1200, nodes: [...base(-1, 3), inp('req.idx = -1', 286, 'hit')] },
+      ],
+    });
+    tabs($('#d-why'), [['純亂數', rnd], ['結構化生成', str]]);
+  }
+
+  /* ===== 2. 回饋迴圈 ===== */
+  {
+    const N = 8, BX = i => 24 + i * 65;
+    const cov = (seen, now = []) => [
+      lab('cl', 24, 254, 300, 'kernel 基本區塊覆蓋', 'left'),
+      ...[...Array(N)].map((_, i) => box('b' + i, BX(i), 284, 57, 36, 'B' + i, { c: now.includes(i) ? 'hit' : seen.includes(i) ? 'good' : 'dash' })),
+    ];
+    const corpus = (items, hit = -1) => [
+      frame('cp', 8, 8, 170, 226, 'corpus 語料庫'),
+      ...items.map((t, i) => box('s' + i, 22, 46 + i * 46, 142, 36, t, { c: i === hit ? 'hit' : 'tok', ...(i > 1 ? { from: [230, 96] } : {}) })),
+    ];
+    const stage = (on) => [
+      box('mu', 230, 24, 140, 46, '變異', { c: on === 0 ? 'hit' : '' }),
+      box('ex', 408, 96, 140, 46, '執行', { c: on === 1 ? 'hit' : '' }),
+      box('kc', 230, 176, 140, 46, 'KCOV', { c: on === 2 ? 'hit' : '' }),
+      arr('e1', 372, 44, 462, 93, { b: 12 }),
+      arr('e2', 462, 145, 373, 200, { b: 12 }),
+      arr('e3', 228, 200, 181, 160, { b: 8 }),
+      arr('e4', 181, 80, 228, 46, { b: 8 }),
+    ];
+    const prog = (t, x, y, c = 'tok') => box('pg', x, y, 140, 36, t, { c });
+    const A = [0, 1, 2], two = ['種子 A', '種子 B'];
+    const main = () => ({
+      h: 330,
+      code: 'loop {\n  p = mutate(pick(corpus));\n  cover = run(p);  /* KCOV */\n  if (cover 有新 PC)\n      corpus.add(p);\n  /* 否則丟掉 */\n}',
+      steps: [
+        { line: 1, say: 'corpus 是目前留下來的測試程式。下面是已經走過的區塊（綠色）。', nodes: [...corpus(two), ...stage(), ...cov(A)] },
+        { line: 2, say: '挑一個種子做 mutation（變異）：插入或刪除 syscall、換成邊界值、把兩段程式接起來。', move: 1300, nodes: [...corpus(two, 0), ...stage(0), prog('A 變異', 230, 96, 'hit'), ...cov(A)] },
+        { line: 3, say: '在 VM 裡執行這個程式。', nodes: [...corpus(two), ...stage(1), prog('A 變異', 252, 101), ...cov(A)] },
+        { line: 3, say: 'KCOV 回報這次經過哪些位置。<code>B3</code>、<code>B4</code> 以前沒出現過。', move: 1400, nodes: [...corpus(two), ...stage(2), prog('A 變異', 230, 130), ...cov(A, [3, 4])] },
+        { line: 5, say: '有新覆蓋，收進 corpus。實際上還會重跑確認穩定，並先精簡過。', move: 1500, nodes: [...corpus([...two, '種子 C']), ...stage(), ...cov([0, 1, 2, 3, 4])] },
+        { line: 2, say: '下一輪可以從 C 出發。起點已經比較深了。', move: 1300, nodes: [...corpus([...two, '種子 C'], 2), ...stage(0), prog('C 變異', 230, 96, 'hit'), ...cov([0, 1, 2, 3, 4])] },
+        { line: 4, say: '這次走過的區塊全都看過了。', move: 1400, nodes: [...corpus([...two, '種子 C']), ...stage(2), prog('沒有新 PC', 230, 130, 'bad'), ...cov([0, 1, 2, 3, 4])] },
+        { line: 6, say: '丟掉，換下一個。這個圈一直轉，不需要人盯著。', nodes: [...corpus([...two, '種子 C']), ...stage(), ...cov([0, 1, 2, 3, 4])] },
+      ],
+    });
+    const cmp = () => {
+      const st = (v, c, hit, extra = []) => [
+        box('in', 14, 40, 224, 46, 'magic = ' + v, { c: 'tok' }),
+        box('if', 300, 40, 236, 46, '== 0xfeedc0de ?', { c }),
+        arr('a', 240, 63, 297, 63),
+        box('in2', 300, 164, 236, 46, '後面的邏輯', { c: hit ? 'hit' : 'dash' }),
+        ...extra,
+      ];
+      return {
+        h: 240,
+        code: 'if (req.magic == 0xfeedc0de)\n    do_deep_stuff();\n\n/* KCOV_TRACE_CMP */',
+        steps: [
+          { line: 1, say: '隨機整數要剛好等於某個 32-bit magic，幾乎不可能。', nodes: st('0x1a2b', 'bad') },
+          { line: 4, say: 'KCOV 的 comparison 模式（<code>KCOV_TRACE_CMP</code>）把比較的兩邊運算元記下來。', move: 1400, nodes: st('0x1a2b', 'hit', false, [box('k', 24, 164, 220, 46, '看到 0xfeedc0de', { c: 'tok', from: [300, 40] })]) },
+          { line: 1, say: 'fuzzer 把這個常數填回輸入，比較成立，走進後面的區塊。', move: 1400, nodes: st('0xfeedc0de', 'good', true) },
+        ],
+      };
+    };
+    tabs($('#d-loop'), [['回饋迴圈', main], ['magic number', cmp]]);
+  }
+
+  /* ===== 3. syzlang ===== */
+  {
+    const res = () => {
+      const D = ['resource fd_vulndev[fd]', 'openat$vulndev(…) fd_vulndev', 'ioctl$SET(fd fd_vulndev, …)', 'ioctl$WRITE(fd fd_vulndev, …)'];
+      const desc = hit => [lab('dt', 8, 6, 300, '描述（syzlang）', 'left'), ...D.map((t, i) => box('d' + i, 40, 36 + i * 42, 480, 34, t, { c: hit.includes(i) ? 'hit' : 'slot' }))];
+      const gen = lab('gt', 8, 214, 300, '生成的程式', 'left');
+      const P = ['r0 = openat$vulndev(…)', 'ioctl$SET(r0, 0x1000, …)', 'ioctl$WRITE(r0, 0x1001, …)'];
+      const prog = n => P.slice(0, n).map((t, i) => box('p' + i, 40, 244 + i * 44, 360, 36, t, { c: 'tok', from: [40, 78 + i * 42] }));
+      const link = n => [arr('l1', 402, 262, 402, 303, { b: 46 }), arr('l2', 402, 262, 402, 350, { b: 96 })].slice(0, n);
+      return {
+        h: 374,
+        code: 'resource fd_vulndev[fd]\n\n/* 回傳型別寫在最後 = 生產者 */\n/* 參數型別用它   = 消費者 */',
+        steps: [
+          { line: 1, say: '<code>resource</code> 宣告一種「要靠別的 syscall 產生」的值。', nodes: [...desc([0]), gen] },
+          { line: 3, say: '<code>openat$vulndev</code> 回傳 <code>fd_vulndev</code>，它是生產者。<code>$</code> 後面是同一個 syscall 的特化版本名稱。', nodes: [...desc([1]), gen, ...prog(1)] },
+          { line: 4, say: '兩個 <code>ioctl</code> 要吃 <code>fd_vulndev</code>，所以生成器知道要先放一個 <code>openat</code>。', move: 1400, nodes: [...desc([2]), gen, ...prog(2), ...link(1)] },
+          { line: 4, say: '回傳值 <code>r0</code> 一路接下去。變異時順序和數量會變，但型別關係讓它多半仍然合理。', move: 1400, nodes: [...desc([3]), gen, ...prog(3), ...link(2)] },
+        ],
+      };
+    };
+    const typ = () => {
+      const row = (vals, hit) => [
+        lab('t', 8, 6, 340, 'ptr[in, vuln_msg] 指向的資料', 'left'),
+        ...[['cmd', 'const'], ['size', 'len[data]'], ['data', 'array[int8]']].flatMap(([n, t], i) => {
+          const x = [8, 148, 288][i], w = [132, 132, 264][i];
+          return [
+            lab('n' + i, x, 40, w, n),
+            box('v' + i, x, 68, w, 48, vals[i] ?? '', { c: hit === i ? 'hit' : vals[i] != null ? '' : 'slot' }),
+            lab('ty' + i, x, 122, w, t, 'adr'),
+          ];
+        }),
+      ];
+      return {
+        h: 160,
+        code: 'vuln_msg {\n    cmd   const[1, int32]\n    size  len[data, int32]\n    data  array[int8]\n}',
+        steps: [
+          { line: 1, say: '另一個例子：struct 裡有一個長度欄位和一段變長資料。', nodes: row([], -1) },
+          { line: 2, say: '<code>const</code>：固定值，不浪費時間亂猜。', nodes: row(['1'], 0) },
+          { line: 4, say: '<code>array</code>：長度和內容都可以變。這次生出 3 bytes。', nodes: row(['1', null, '41 41 41'], 2) },
+          { line: 3, say: '<code>len[data]</code>：自動填成 <code>data</code> 的元素數，不會卡在長度檢查。', nodes: row(['1', '3', '41 41 41'], 1) },
+          { line: 4, say: '資料變長時，<code>size</code> 跟著改。', nodes: row(['1', '8', '00 ff 7f 80 …'], 1) },
+        ],
+      };
+    };
+    tabs($('#d-lang'), [['resource 相依', res], ['const / len / array', typ]]);
+  }
+
+  /* ===== 4. 偵測器 ===== */
+  {
+    const X = i => 40 + i * 122;
+    const cells = (T, C) => T.map((t, i) => box('c' + i, X(i), 66, 114, 50, t, { c: C[i] || '' }));
+    const msg = (t, c = 'tok') => box('msg', 20, 210, 520, 44, t, { c });
+    const ptr = c => [box('p', 162, 154, 114, 36, 'p', { c: 'tok adr' }), arr('pa', 219, 153, 219, 120, { c })];
+    const kasan = () => ({
+      h: 270,
+      code: 'p = kmalloc(…);\nkfree(p);\nq = kmalloc(…);\np->val = 1;  /* UAF */',
+      steps: [
+        { line: 1, say: '<code>p</code> 指向一個配置出來的物件。', nodes: [...cells(['', 'obj A', '', ''], []), lab('h', 40, 34, 200, 'slab 記憶體', 'left'), ...ptr('')] },
+        { line: 2, say: '沒開 KASAN：釋放之後，<code>p</code> 還指著原處。', nodes: [...cells(['', 'free', '', ''], [0, 'dash']), lab('h', 40, 34, 200, 'slab 記憶體', 'left'), ...ptr('bad')] },
+        { line: 4, say: '這格被別的物件拿走後，寫 <code>p</code> 就改到別人。當下<strong>沒有任何訊息</strong>，可能很久後才在無關的地方爆掉。', move: 1600, nodes: [...cells(['', 'obj B 壞', '', ''], [0, 'hit']), lab('h', 40, 34, 200, 'slab 記憶體', 'left'), ...ptr('bad'), msg('無聲損毀', 'slot')] },
+        { line: 2, say: '開了 KASAN：釋放的記憶體被標成不可碰（記在 shadow memory），並暫時隔離（quarantine），不馬上重用。', move: 1400, nodes: [...cells(['', '毒化', '', ''], [0, 'bad']), lab('h', 40, 34, 200, 'slab 記憶體', 'left'), ...ptr('bad')] },
+        { line: 4, say: '編譯期插入的檢查在寫入當下就發現，報告附上配置、釋放和出事三段 stack。', nodes: [...cells(['', '毒化', '', ''], [0, 'bad']), lab('h', 40, 34, 200, 'slab 記憶體', 'left'), ...ptr('bad'), msg('KASAN: slab-use-after-free Write', 'bad')] },
+      ],
+    });
+    const thread = (k, y, name, t, c) => [lab(k + 'n', 20, y + 8, 90, name), box(k, 120, y, 200, 40, t, { c })];
+    const kcsan = () => {
+      const st = (a, b, extra = []) => [
+        ...thread('a', 24, 'CPU 0', a[0], a[1]),
+        ...thread('b', 136, 'CPU 1', b[0], b[1]),
+        box('v', 400, 78, 140, 44, 'cnt', { c: extra.length ? 'hit' : '' }),
+        ...extra,
+      ];
+      return {
+        h: 270,
+        code: '/* 兩條執行緒，沒有鎖 */\ncnt++;            /* CPU 0 */\ncnt = 0;          /* CPU 1 */',
+        steps: [
+          { line: 1, say: '兩邊碰同一個變數，至少一邊在寫，又沒有同步。', nodes: st(['cnt++', 'tok'], ['cnt = 0', 'tok']) },
+          { line: 2, say: 'KCSAN 抽樣選中一次存取，設一個 watchpoint，然後故意停一小段時間。', move: 1300, nodes: st(['監看中…', 'hit'], ['cnt = 0', 'tok'], [arr('wa', 322, 44, 420, 76)]) },
+          { line: 3, say: '停頓期間另一顆 CPU 也來寫同一個位址，撞上 watchpoint。', move: 1300, nodes: [...st(['監看中…', 'hit'], ['cnt = 0', 'bad'], [arr('wa', 322, 44, 420, 76), arr('wb', 322, 156, 420, 124, { c: 'bad' })]), msg('KCSAN: data-race in …', 'bad')] },
+        ],
+      };
+    };
+    const dep = () => {
+      const L = (order, extra = []) => [
+        box('A', 100, 60, 120, 56, '鎖 A', { c: 'tok' }),
+        box('B', 340, 60, 120, 56, '鎖 B', { c: 'tok' }),
+        ...(order >= 1 ? [arr('ab', 222, 76, 337, 76, { b: 22 })] : []),
+        ...(order >= 2 ? [arr('ba', 338, 100, 223, 100, { b: 22, c: 'bad' })] : []),
+        ...extra,
+      ];
+      return {
+        h: 270,
+        code: '/* 路徑 1 */\nlock(A); lock(B); …\n\n/* 路徑 2（稍後、另一時間） */\nlock(B); lock(A); …',
+        steps: [
+          { line: 2, say: '路徑 1 拿著 A 再拿 B。lockdep 記下順序 A → B。', nodes: L(1) },
+          { line: 5, say: '過一陣子，路徑 2 拿著 B 再拿 A。', nodes: L(2) },
+          { line: 5, say: '順序圖出現環。這次<strong>沒有真的卡住</strong>，lockdep 照樣警告，因為兩條路徑同時跑就可能 deadlock。', move: 1300, nodes: L(2, [msg('possible circular locking dependency', 'bad')]) },
+        ],
+      };
+    };
+    tabs($('#d-detect'), [['KASAN', kasan], ['KCSAN', kcsan], ['lockdep', dep]]);
+  }
+
+  /* ===== 5. 最小化 ===== */
+  {
+    const P = ['socket(…)', 'getpid()', 'openat$vulndev(…)', 'ioctl$SET(…)', 'mmap(…)', 'ioctl$WRITE(…)'];
+    /* st: 每行的 class；null = 已刪掉。剩下的往上靠 */
+    const list = st => {
+      let n = 0;
+      return P.flatMap((t, i) => st[i] === null ? [] : [box('p' + i, 16, 40 + n++ * 44, 300, 36, t, { c: st[i] || 'tok' })]);
+    };
+    const run = (t, c) => [box('vm', 364, 82, 180, 50, '重跑', { c: 'slot' }), box('r', 364, 162, 180, 50, t, { c })];
+    const head = lab('h', 16, 8, 300, '觸發 crash 的程式', 'left');
+    const s = (over, res, say, o = {}) => ({ say, ...o, nodes: [head, ...list(over), ...(res ? run(...res) : [])] });
+    const x = null;
+    anim($('#d-min'), {
+      h: 312,
+      code: 'for call in prog:\n    q = prog - call\n    if 同樣的 crash(q):\n        prog = q   /* 可刪 */\n/* 再轉成 C */',
+      steps: [
+        s([], null, '原始程式有六個呼叫，裡面混著變異帶進來的雜訊。', { line: 1 }),
+        s(['hit'], ['還是 crash', 'good'], '試著拿掉 <code>socket</code>，重跑，仍出現同一個 crash。', { line: 3 }),
+        s([x, 'hit'], ['還是 crash', 'good'], '所以它可以刪。接著試 <code>getpid</code>，也一樣。', { line: 4 }),
+        s([x, x, 'hit'], ['不 crash', 'bad'], '拿掉 <code>openat</code> 就沒有 fd，crash 消失。這行要放回去。', { line: 3 }),
+        s([x, x, '', 'hit'], ['不 crash', 'bad'], '拿掉 <code>ioctl$SET</code> 也不 crash：它負責鋪好狀態。保留。', { line: 3 }),
+        s([x, x, '', '', 'hit'], ['還是 crash', 'good'], '<code>mmap</code> 是雜訊，刪掉。', { line: 4 }),
+        s([x, x, 'good', 'good', x, 'good'], null, '剩三個呼叫。這就是最小的 <strong>syz reproducer</strong>，syzkaller 也會用同樣思路簡化參數。', { line: 1 }),
+        { line: 5, say: '再轉成 C，重跑確認仍會觸發。成功才有 <strong>C reproducer</strong>，接著交給 patch 或 root cause 分析。', move: 1600, nodes: [head, ...list([x, x, 'good', 'good', x, 'good']), box('r', 364, 84, 180, 50, 'repro.c', { c: 'hit', from: [120, 90] }), box('rc', 364, 184, 180, 50, '根因分析', { c: 'tok' }), arr('go', 454, 136, 454, 181)] },
+      ],
+    });
+  }
+
+  /* ===== 6. syzbot ===== */
+  {
+    const vms = (c = []) => [
+      frame('f', 8, 8, 270, 130, 'syz-manager 管理的 VM'),
+      ...[0, 1, 2, 3].map(i => box('v' + i, 20 + i * 63, 66, 57, 46, c[i] === 'bad' ? '炸' : 'VM', { c: c[i] || 'tok' })),
+    ];
+    const dash = (rows, hit) => [
+      frame('d', 296, 8, 256, 240, '公開 dashboard'),
+      ...rows.map((t, i) => box('row' + i, 308, 48 + i * 46, 232, 36, t, { c: hit === i ? 'hit' : 'slot' })),
+    ];
+    const R = ['KASAN: UAF …', 'WARNING in …'];
+    const node = (t, c = 'tok') => box('n', 20, 186, 256, 46, t, { c });
+    anim($('#d-bot'), {
+      h: 264,
+      code: 'Reported-by: syzbot+…\n  @syzkaller.appspotmail.com\n\n#syz fix: <commit 標題>\n#syz dup: <另一個 bug 標題>\n#syz test: <repo> <branch>',
+      steps: [
+        { say: '很多台 VM 同時跑。在 VM 裡跑，crash 只是重開一台，管理端繼續工作。', move: 1300, nodes: [...vms(), ...dash(R)] },
+        { say: '某台 VM 的 console 出現 KASAN report。manager 存下 log 和當時的程式。', nodes: [...vms([0, 0, 'bad']), ...dash(R), node('crash log + 程式', 'bad')] },
+        { say: '按 crash 標題歸類，同一個 bug 炸很多次只算一筆。新的就上 dashboard。', move: 1500, nodes: [...vms(), ...dash([...R, 'KASAN: OOB …'], 2), node('比對標題：新的')] },
+        { say: '寄 report 給相關子系統的 mailing list，附上 log、config，以及有做出來的 reproducer。', nodes: [...vms(), ...dash([...R, 'KASAN: OOB …'], 2), node('寄出 report', 'hit')] },
+        { line: 1, say: '修復的 commit 依要求加上 <code>Reported-by</code> tag，syzbot 靠它認出哪個 bug 被修了。', nodes: [...vms(), ...dash([...R, 'KASAN: OOB …'], 2), node('patch 進 tree')] },
+        { line: 4, say: '漏了 tag 可以回信用 <code>#syz fix:</code> 補登記。修復進到受測的分支後，這筆才結案。', nodes: [...vms(), ...dash([...R, '已修復 ✓'], 2), node('結案', 'good')] },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

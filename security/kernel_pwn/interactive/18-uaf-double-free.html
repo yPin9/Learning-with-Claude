@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 18 UAF / Double Free（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 use-after-free 的三拍節奏、freelist poisoning 怎麼指定下一次 kmalloc 的位址、double free 怎麼腐化 freelist，以及 SLUB 的偵測和它的侷限。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 18 章</p>
+<h1>UAF / Double Free：鑰匙還在，房間已經換人住</h1>
+<p class="lead">看 dangling pointer 怎麼變成控流原語。<span class="addr">藍色代表位址</span>，黃色代表攻擊者正在控制的地方，紅色代表壞掉的狀態。以 Linux 6.6、x86-64、SLUB 為準。</p>
+
+<section id="uaf" data-title="UAF 三拍節奏">
+<h2>free → spray → use</h2>
+<p><code>vuln_do_free</code> 忘記把 <code>g_obj</code> 設成 <code>NULL</code>。free 之後 <code>g_obj</code> 變成 dangling pointer，但 SLUB 的 LIFO 讓攻擊者能立刻用同大小的 spray 佔住那塊記憶體，再讓程式用 dangling pointer 去呼叫一個其實是攻擊者填的函式指標。</p>
+<div class="demo" id="d-uaf"></div>
+<p>第 3 拍發生的就是 type confusion：同一塊記憶體，程式當它是 <code>vuln_obj</code>，內容其實是攻擊者的 payload。</p>
+</section>
+
+<section id="poison" data-title="freelist poisoning">
+<h2>改掉 freepointer，指定下一次 kmalloc 的位址</h2>
+<p>freelist 靠「每個空閒 object 裡存的 freepointer」串起來（<a href="08-slub-allocator.html">第 8 章</a>）。只要能用 UAF write 碰到這個欄位，就能把它改成任意 <code>TARGET</code>——下一次 alloc 沿著這個指標走，等於把 <code>TARGET</code> 這個位址「配置」給你。</p>
+<div class="demo" id="d-poison"></div>
+<p>freepointer 一般落在物件中段（<a href="09-slub-hardening.html">第 9 章</a>），不是最前面；小幅度的越界寫碰不到它，要靠一個真正能寫到那個 offset 的 primitive。</p>
+</section>
+
+<section id="double" data-title="double free 腐化 freelist">
+<h2>同一塊被 free 兩次，freelist 就不只一條直線</h2>
+<p>double free 的危害不是「用已釋放」，是把 freelist 的結構本身弄壞：同一個位址在清單裡出現兩次，接下來兩次 <code>kmalloc</code> 會把它發給兩個不同的呼叫者。</p>
+<div class="demo" id="d-double"></div>
+</section>
+
+<section id="detect" data-title="SLUB 的偵測與侷限">
+<h2>SLUB 會擋，但只看「現在的頭」</h2>
+<p><code>CONFIG_SLAB_FREELIST_HARDENED</code> 含一個簡單檢查：<code>kfree</code> 時看這塊是不是已經在 freelist 最前面。連續兩次 free 同一塊會被當場抓到；但這個檢查只比對當下的頭，不是整條清單。</p>
+<div class="demo" id="d-detect"></div>
+<p>這就是為什麼踩雷集錦提醒「double free 之間插一次中場 alloc/free」——能讓同一塊暫時離開頭的位置，檢查就看不到它了。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>靶的完整程式碼、spray 原語清單、freelist poisoning 的細節、以及動手練習的四個步驟，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/18-uaf-double-free.md">第 18 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. UAF 三拍節奏 ===== */
+  {
+    const gobj = (c = '') => [box('gv', 16, 44, 104, 36, 'g_obj', { c: 'tok adr ' + c }), arr('ga', 68, 80, 164, 118, { c })];
+    const obj = (fnT, fnC, dataT, dataC) => [
+      lab('oadr', 164, 58, 230, '…c200（vuln_obj）', 'adr'),
+      lab('fnl', 164, 90, 60, 'fn'),
+      box('fn', 228, 90, 166, 46, fnT, { c: 'tok ' + fnC }),
+      lab('dl', 164, 142, 60, 'data'),
+      box('data', 228, 142, 166, 56, dataT, { c: dataC }),
+    ];
+    anim($('#d-uaf'), {
+      h: 280,
+      code: 'g_obj = kmalloc(sizeof(*g_obj), GFP_KERNEL);\n\nkfree(g_obj);        /* BUG：忘記設 NULL */\n\nspray_same_size();   /* 攻擊者 */\n\ng_obj->fn(g_obj);     /* UAF 觸發 */',
+      steps: [
+        { line: 1, say: '<code>vuln_do_alloc</code> 配好 <code>vuln_obj</code>，<code>fn</code> 指向合法的函式。<code>g_obj</code> 握著它的位址。', nodes: [...gobj(), ...obj('合法 fn', '', '…', '')] },
+        { line: 3, say: '<code>vuln_do_free</code> 呼叫 <code>kfree(g_obj)</code>，這塊記憶體回到 freelist。問題是 <code>g_obj</code> 沒有被清成 <code>NULL</code>——它變成 dangling pointer，還指著剛釋放的位址。', move: 1500, nodes: [...gobj('bad'), ...obj('（freelist 用）', 'dash', '（已釋放）', 'dash')] },
+        { line: 5, say: '攻擊者從另一條路徑 spray 一個同 size、內容可控的物件（如 <code>msg_msg</code>）。SLUB 的 LIFO 幾乎保證它落回<strong>同一個位址</strong>。', move: 1500, nodes: [...gobj('bad'), ...obj('0xdeadbeef', 'hit', '攻擊者可控 payload', 'hit')] },
+        { line: 7, say: '<code>vuln_do_use</code> 用 dangling 的 <code>g_obj</code> 呼叫 <code>g_obj-&gt;fn(g_obj)</code>。它以為在呼叫合法函式，實際跳到攻擊者寫進去的 <code>0xdeadbeef</code>——控流到手。', move: 1600, nodes: [...gobj('bad'), ...obj('0xdeadbeef', 'hit bad', '攻擊者可控 payload', 'hit'), arr('jmp', 311, 138, 311, 214, { c: 'bad' }), box('jbox', 196, 214, 230, 40, '控制流跳到 0xdeadbeef', { c: 'bad', from: [311, 138] })] },
+      ],
+    });
+  }
+
+  /* ===== 2. freelist poisoning（tabs：沒 HARDENED / 開 HARDENED） ===== */
+  {
+    const head = (v, c = 'tok adr') => [lab('hl', 0, 16, 108, 'freelist 頭'), box('hv', 112, 10, 100, 32, v, { c }), arr('ha', 162, 44, 95, 86, { b: -10 })];
+    const slot = (k, x, label, c = '') => [lab(k + 'l', x, 58, 150, label, 'adr'), box(k, x, 86, 150, 108, '', { c: 'frame ' + c })];
+    const fo = (fpT, fpC) => [...slot('fo', 20, '…c040（free_obj）'), box('fofp', 36, 142, 118, 28, fpT, { c: 'adr ' + fpC }), lab('fom', 36, 174, 118, 'freepointer，物件中段')];
+    const noHard = () => ({
+      h: 300,
+      code: '/* 已知：free_obj 剛被 kfree，TARGET 是你想要的位址 */\nuaf_write(free_obj + OFFSET, TARGET);  /* 改掉 freepointer */\nkmalloc(64, GFP_KERNEL);  /* 拿走 free_obj */\np2 = kmalloc(64, GFP_KERNEL);  /* 拿到 TARGET！ */',
+      steps: [
+        { say: '正常情況：<code>free_obj</code> 的 freepointer 指向下一個空閒物件 <code>obj2</code>。freelist 頭指著 <code>free_obj</code>。', nodes: [...head('…c040'), ...fo('…c080', ''), ...slot('o2', 210, '…c080（obj2）'), ...slot('tg', 400, 'TARGET（例如 cred）', 'dash')] },
+        { line: 2, say: '攻擊者用 UAF write 碰到 <code>free_obj</code> 中段的 freepointer，把它整個覆寫成 <code>TARGET</code>。', move: 1500, nodes: [...head('…c040'), ...fo('TARGET', 'bad'), ...slot('o2', 210, '…c080（obj2）'), ...slot('tg', 400, 'TARGET（例如 cred）')] },
+        { line: 3, say: '第一次 <code>kmalloc</code>：拿走 <code>free_obj</code>。allocator 讀出它的 freepointer 當新的頭——讀到的是被你改過的 <code>TARGET</code>。', move: 1500, nodes: [...head('TARGET', 'tok adr bad'), ...fo('TARGET', 'bad'), ...slot('o2', 210, '…c080（obj2）'), ...slot('tg', 400, 'TARGET（例如 cred）')] },
+        { line: 4, say: '第二次 <code>kmalloc</code>：allocator 把「<code>TARGET</code> 這個位址」直接當成一塊合法物件發出去。<code>p2</code> 現在等於 <code>TARGET</code>——寫 <code>p2</code> 就是寫那裡，write-what-where 到手。', move: 1700, nodes: [...head('？', 'tok adr bad'), ...fo('TARGET', 'bad'), ...slot('o2', 210, '…c080（obj2）'), ...slot('tg', 400, 'TARGET → p2', 'hit')] },
+      ],
+    });
+    const hard = () => ({
+      h: 300,
+      code: '/* CONFIG_SLAB_FREELIST_HARDENED 開著 */\nstored = real_next ^ secret ^ &slot;   /* 存進物件的值 */\nuaf_write(free_obj + OFFSET, TARGET);  /* 你寫的是裸位址 */\nreal_next = stored ^ secret ^ &slot;    /* allocator 讀出時解碼 */',
+      steps: [
+        { say: 'HARDENED 開著時，freepointer 不是存裸指標，而是 <code>real_next XOR secret XOR &slot</code> 的結果，<code>secret</code> 是每個 cache 隨機的值。', nodes: [...head('…c040'), ...fo('編碼過的值', ''), ...slot('o2', 210, '…c080（obj2）'), ...slot('tg', 400, 'TARGET（例如 cred）', 'dash')] },
+        { line: 3, say: '你不知道 <code>secret</code>，還是把裸的 <code>TARGET</code> 寫進去——但 allocator 認定那裡存的是<strong>編碼過的值</strong>，不是裸位址。', move: 1500, nodes: [...head('…c040'), ...fo('TARGET（裸位址）', 'bad'), ...slot('o2', 210, '…c080（obj2）'), ...slot('tg', 400, 'TARGET（例如 cred）')] },
+        { line: 4, say: '下次 alloc 讀出時做 <code>XOR secret XOR &slot</code> 解碼：因為你寫的不是正確編碼過的值，解出來是一串垃圾位址，不是 <code>TARGET</code>。', move: 1700, nodes: [...head('0x8e2f…（垃圾）', 'tok adr bad'), ...fo('TARGET（裸位址）', 'bad'), ...slot('o2', 210, '…c080（obj2）'), ...slot('tg', 400, 'TARGET（例如 cred）')] },
+        { say: '下下次 alloc 沿著這個垃圾位址走，一碰就 panic。要繞過，得先 leak 那個 <code>secret</code>，或改走不碰 freelist 指標的技術（cross-cache、Dirty Pagetable）。', nodes: [...head('0x8e2f…（垃圾）', 'tok adr bad'), ...fo('TARGET（裸位址）', 'bad'), ...slot('o2', 210, '…c080（obj2）'), box('panic', 20, 220, 530, 40, 'kernel panic：無效位址解參考', { c: 'bad', from: [285, 44] })] },
+      ],
+    });
+    tabs($('#d-poison'), [['沒開 FREELIST_HARDENED', noHard], ['開著 FREELIST_HARDENED', hard]]);
+  }
+
+  /* ===== 3. double free 腐化 freelist ===== */
+  {
+    const chip = (k, x, t, c = 'tok') => box(k, x, 112, 86, 40, t, { c });
+    const link = (k, x1, x2) => arr(k, x1 + 86, 132, x2, 132);
+    const nil = x => box('nil', x, 112, 70, 40, 'NULL', { c: 'dash' });
+    const xUse = c => [lab('xl', 220, 18, 120, 'X（使用中）'), box('x0', 220, 44, 120, 44, 'X', { c: 'tok ' + c })];
+    anim($('#d-double'), {
+      h: 320,
+      code: '/* a、b、c 已配置好，X 另外配置、正在使用 */\nkfree(X);\nkfree(X);  /* 同一塊再 free 一次，中間沒有 alloc */\np1 = kmalloc(64, GFP_KERNEL);\np2 = kmalloc(64, GFP_KERNEL);',
+      steps: [
+        { say: 'freelist 正常：A → B → C → NULL。<code>X</code> 另外配置好、正在使用，不在清單上。', nodes: [...xUse(), lab('fl', 0, 88, 100, 'freelist'), chip('a', 20, 'A'), link('la', 20, 120), chip('b', 120, 'B'), link('lb', 120, 220), chip('c', 220, 'C'), link('lc', 220, 320), nil(320)] },
+        { line: 2, say: '第一次 <code>kfree(X)</code>：<code>X</code> 插到最前面。清單變成 X → A → B → C。', move: 1500, nodes: [...xUse('dash'), lab('fl', 0, 88, 100, 'freelist'), chip('x1', 20, 'X', 'tok'), link('lx', 20, 120), chip('a', 120, 'A'), link('la', 120, 220), chip('b', 220, 'B'), link('lb', 220, 320), chip('c', 320, 'C'), nil(420)] },
+        { line: 3, say: '第二次 <code>kfree(X)</code>，<strong>中間沒有任何 alloc</strong>：同一個 <code>X</code> 又被插到最前面。清單變成 X → X → A → B → C——同一塊記憶體在清單裡出現兩次。', move: 1700, nodes: [...xUse('dash'), lab('fl', 0, 88, 100, 'freelist'), chip('x2', 20, 'X', 'bad'), link('lx2', 20, 120), chip('x1', 120, 'X', 'bad'), link('lx', 120, 220), chip('a', 220, 'A'), link('la', 220, 320), chip('b', 320, 'B'), nil(420)] },
+        { line: 4, say: '<code>p1 = kmalloc()</code>：拿走頭上的 <code>X</code>。清單剩 X → A → B，但這個 <code>X</code> 其實還是同一個位址。', move: 1600, nodes: [...xUse('dash'), lab('fl', 0, 88, 100, 'freelist'), chip('x1', 20, 'X', 'bad'), link('lx', 20, 120), chip('a', 120, 'A'), link('la', 120, 220), chip('b', 220, 'B'), nil(320), lab('p1', 20, 170, 86, 'p1 ↑', 'bad')] },
+        { line: 5, say: '<code>p2 = kmalloc()</code>：又拿到同一個 <code>X</code>。<code>p1</code> 和 <code>p2</code> 現在指向<strong>同一塊記憶體</strong>，只要它們代表不同型別，就是現成的 type confusion。', move: 1700, nodes: [...xUse('dash'), lab('fl', 0, 88, 100, 'freelist'), chip('a', 20, 'A'), link('la', 20, 120), chip('b', 120, 'B'), nil(220), box('both', 220, 44, 160, 60, 'p1 == p2', { c: 'hit', from: [20, 112] })] },
+      ],
+    });
+  }
+
+  /* ===== 4. 偵測與侷限（tabs） ===== */
+  {
+    const chip = (k, x, t, c = 'tok') => box(k, x, 100, 86, 40, t, { c });
+    const link = (k, x1, x2) => arr(k, x1 + 86, 120, x2, 120);
+    const nil = x => box('nil', x, 100, 70, 40, 'NULL', { c: 'dash' });
+    const caught = () => ({
+      h: 260,
+      code: 'kfree(X);\nkfree(X);  /* 立刻又 free 同一塊 */',
+      steps: [
+        { line: 1, say: '第一次 <code>kfree(X)</code>：<code>X</code> 插到 freelist 最前面。', nodes: [lab('fl', 0, 76, 100, 'freelist'), chip('x', 20, 'X'), link('lx', 20, 120), nil(120)] },
+        { line: 2, say: '第二次 <code>kfree(X)</code> 進來：SLUB 檢查「這塊是不是已經在 freelist 最前面」——發現 <code>X</code> 正是目前的頭。', move: 1500, nodes: [lab('fl', 0, 76, 100, 'freelist'), chip('x', 20, 'X', 'hit'), link('lx', 20, 120), nil(120), box('chk', 160, 44, 160, 40, '頭 == X？是', { c: 'hit', from: [20, 100] })] },
+        { say: '判定是 double free，<strong>當場中止</strong>（例如 <code>slab-out-of-bounds</code> / 類似 glibc 的 double-free 偵測），不會真的把 <code>X</code> 插第二次。', move: 1500, nodes: [lab('fl', 0, 76, 100, 'freelist'), chip('x', 20, 'X', 'bad'), link('lx', 20, 120), nil(120), box('panic', 20, 160, 400, 40, 'kernel panic / BUG：double free 偵測', { c: 'bad' })] },
+      ],
+    });
+    const bypass = () => ({
+      h: 280,
+      code: 'kfree(X);\nkfree(Y);  /* 中場插一個別的物件 */\nkfree(X);  /* 此時頭是 Y，不是 X，檢查看不到 */',
+      steps: [
+        { line: 1, say: '第一次 <code>kfree(X)</code>：<code>X</code> 在頭上。', nodes: [lab('fl', 0, 70, 100, 'freelist'), chip('x', 20, 'X'), link('lx', 20, 120), nil(120)] },
+        { line: 2, say: '中間插一次別的 <code>kfree(Y)</code>：<code>Y</code> 擠到最前面，<code>X</code> 退到第二個。此刻「目前的頭」是 <code>Y</code>，不是 <code>X</code>。', move: 1500, nodes: [lab('fl', 0, 70, 100, 'freelist'), chip('y', 20, 'Y'), link('ly', 20, 120), chip('x', 120, 'X'), link('lx', 120, 220), nil(220)] },
+        { line: 3, say: '再 <code>kfree(X)</code>：SLUB 只比對「<code>X</code> 是不是目前的頭」——頭是 <code>Y</code>，檢查通過。<code>X</code> 被插到最前面，清單變成 X → Y → X，<strong>檢查完全沒發現</strong>。', move: 1800, nodes: [lab('fl', 0, 70, 100, 'freelist'), chip('x2', 20, 'X', 'bad'), link('lx2', 20, 120), chip('y', 120, 'Y'), link('ly', 120, 220), chip('x1', 220, 'X', 'bad'), nil(320)] },
+        { say: '這個檢查只看「現在的頭是不是我」，不是掃整條清單找有沒有重複。插一次中場 alloc/free 就能繞過——這正是踩雷集錦第 5 點提醒的技巧。', nodes: [lab('fl', 0, 70, 100, 'freelist'), chip('x2', 20, 'X', 'bad'), link('lx2', 20, 120), chip('y', 120, 'Y'), link('ly', 120, 220), chip('x1', 220, 'X', 'bad'), nil(320), lab('note', 0, 190, 400, '檢查只擋「連續兩次」，不擋「隔一次」', 'bad')] },
+      ],
+    });
+    tabs($('#d-detect'), [['連續 double free：被抓', caught], ['中間插一手：繞過', bypass]]);
+  }
+})();
+</script>
+</body>
+</html>

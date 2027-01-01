@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 29 data-only attack 技術集（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看為什麼 KCFI 擋得住控制流劫持卻擋不住 data-only、cred/modprobe_path/pipe_buffer/PTE 這幾類著力點怎麼運作，以及找 target 的通用配方。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 29 章</p>
+<h1>data-only attack：不劫持控制流，只改資料</h1>
+<p class="lead">KCFI 能機械化檢查「呼叫目標型別對不對」，卻沒有機制能檢查「這次資料寫入合不合理」——這一頁看懂為什麼，以及幾類經典著力點怎麼運作。<span class="addr">藍色代表位址</span>，黃色代表正在改動的地方，綠色代表乾淨生效，紅色代表被擋下。以 Linux 6.6、x86-64 為準，機制為主，未實測。</p>
+
+<section id="mech" data-title="為何擋得住劫持卻擋不住資料">
+<h2>機械化檢查 vs 語意檢查</h2>
+<p>控制流劫持的「異常」容易定義：呼叫目標該落在一個有限合法集合裡，KCFI 可以機械化檢查這件事。資料寫入的「異常」沒有這種定義——<code>uid</code> 欄位本來就該被合法路徑寫，kernel 分不出這次寫入是 <code>setuid()</code> 自己做的，還是一個不相關的 bug 間接寫出來的。</p>
+<div class="demo" id="d-mech"></div>
+</section>
+
+<section id="targets" data-title="四類著力點">
+<h2>同一套任意寫，落在不同欄位</h2>
+<p>著力點分兩種：全域變數（位址固定，<a href="16-classic-primitives.html">第 16 章</a>已教）和 heap 物件裡的「次要」欄位（通常要先 spray/UAF 拿到正確那一份）。看四個代表案例，一樣只有一句 <code>write(addr, val)</code>，收尾方式完全不同。</p>
+<div class="demo" id="d-targets"></div>
+</section>
+
+<section id="recipe" data-title="共通配方">
+<h2>定位 + 任意寫 + 正常觸發</h2>
+<p>把上面四個案例抽掉名字，剩下的流程完全一樣：先定位到值錢的欄位、用任意寫改掉它、再找一條「正常」路徑讓 kernel 真的去用這個被改過的值。最後一步往往只是一次合法的 syscall，沒有任何控制流劫持的痕跡。</p>
+<div class="demo" id="d-recipe"></div>
+</section>
+
+<section id="defense" data-title="為何難防">
+<h2>合法的寫入路徑，沒有「非法」特徵可攔</h2>
+<p>這些寫入全部走合法的業務邏輯：<code>setuid()</code> 本來就會寫 <code>uid</code>，pipe 的 write 路徑本來就會設 flag。沒有「異常呼叫目標」這種機械化訊號可以攔，只能靠個別欄位的完整性檢查，或乾脆把某些欄位做成唯讀。</p>
+<div class="demo" id="d-defense"></div>
+</section>
+
+<section id="checklist" data-title="找 target 的方法論">
+<h2>拿到一個新結構，問四個問題</h2>
+<div class="scroll"><table>
+<thead><tr><th>問題</th><th>答否的後果</th></tr></thead>
+<tbody>
+<tr><td>Q1 有特權意義？kernel 會不會信任這個值做特權動作</td><td>不是好 target，繼續找</td></tr>
+<tr><td>Q2 有合法寫入路徑？正常情境下能不能把它改成想要的值</td><td>沒有也還能硬寫，只是門檻較高</td></tr>
+<tr><td>Q3 能不能定位？現有原語能不能找到這個欄位的位址</td><td>target 再好也打不到</td></tr>
+<tr><td>Q4 有沒有觸發路徑？改完之後有沒有辦法讓 kernel 真的去用它</td><td>攻擊鏈卡在「寫完但沒生效」</td></tr>
+</tbody>
+</table></div>
+<p>四個都成立才是好 target。Q2 能回答「有，而且這條合法路徑本身就有 bug」最理想——<code>pipe_buffer.flags</code>（Dirty Pipe）正是這種，連「任意寫原語」本身都不需要，只是一個被弄錯的 flag。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>cred 攻擊的 leak 需求比較、Q4 被忽略的失敗案例、以及為什麼目前沒有通用的資料完整性 mitigation，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/29-data-only-attack.md">第 29 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. 機械化檢查 vs 語意檢查 ===== */
+  {
+    anim($('#d-mech'), {
+      h: 320,
+      code: '/* 控制流劫持 */\ncall (*fp)();        /* 間接呼叫 */\n\n/* data-only */\nfield = value;       /* 直接寫資料，無檢查點 */',
+      steps: [
+        { line: 2, say: '控制流劫持：kernel 要跳去一個函式指標時，<strong>KCFI 在跳之前插入型別檢查</strong>——這個檢查是機械化的，呼叫目標的型別要嘛吻合、要嘛不吻合。', nodes: [
+          box('call', 20, 60, 190, 50, 'call (*fp)()', { c: 'tok' }),
+          arr('a1', 210, 85, 260, 85),
+          box('kcfi', 260, 60, 220, 50, 'KCFI：型別對嗎？', { c: 'frame' }),
+        ] },
+        { line: 2, say: '如果型別不符（偽造的 fake ops table），呼叫端直接 <code>ud2</code>，oops。這一跳被攔下來了。', move: 1500, nodes: [
+          box('call', 20, 60, 190, 50, 'call (*fp)()', { c: 'tok' }),
+          arr('a1', 210, 85, 260, 85, { c: 'bad' }),
+          box('kcfi', 260, 60, 220, 50, 'KCFI：型別不符', { c: 'bad' }),
+          box('ud2', 60, 140, 380, 44, 'ud2，oops → 攔下來了', { c: 'bad', from: [260, 60] }),
+        ] },
+        { line: 5, say: '換成 data-only：寫一個欄位只是一行指令。kernel 沒有機制在寫入前問「這個時間點，這次寫入合不合理」。', move: 1700, nodes: [
+          box('call', 20, 60, 190, 50, 'call (*fp)()', { c: 'tok' }),
+          arr('a1', 210, 85, 260, 85),
+          box('kcfi', 260, 60, 220, 50, 'KCFI：型別對嗎？', { c: 'frame' }),
+          box('write', 20, 220, 230, 50, 'field = value（任意寫）', { c: 'tok' }),
+          arr('a2', 250, 245, 300, 245),
+          box('nocheck', 300, 220, 220, 50, '沒有檢查點問「合不合理」', { c: 'dash' }),
+        ] },
+        { say: 'KCFI 攔得住第一種，因為「異常」有機械化定義；第二種沒有人檢查，因為「這次寫入合不合理」是語意層的問題，目前沒有通用 production mitigation 在做——這正是 data-only 成主流的結構性原因。', move: 1900, nodes: [
+          box('call', 20, 60, 190, 50, 'call (*fp)()', { c: 'tok' }),
+          arr('a1', 210, 85, 260, 85),
+          box('kcfi', 260, 60, 220, 50, 'KCFI：型別對嗎？', { c: 'frame' }),
+          box('write', 20, 220, 230, 50, 'field = value（任意寫）', { c: 'tok' }),
+          arr('a2', 250, 245, 300, 245, { c: 'good' }),
+          box('nocheck', 300, 220, 220, 50, '直接生效，無人攔', { c: 'good' }),
+        ] },
+      ],
+    });
+  }
+
+  /* ===== 2. 四類著力點（tabs） ===== */
+  {
+    /* ---- cred：逐欄位改 / 換指標 ---- */
+    const credTab = () => {
+      const task = box('task', 20, 40, 190, 50, 'task_struct->cred', { c: 'tok adr' });
+      const link = (c = '') => arr('l', 210, 65, 260, 65, { c });
+      const cred = (t, c) => box('cred', 260, 40, 280, 50, t, { c });
+      const note = lab('note', 20, 130, 520, '只改 uid 可能漏掉 capability 欄位', 'bad');
+      return {
+        h: 200,
+        code: 'write64(cred_addr + OFF_UID, 0);\n/* 或：換指標 */\nwrite64(task + OFF_CRED, init_cred_addr);',
+        steps: [
+          { line: 1, say: 'task_struct->cred 指著目前這個 process 的 cred，裡面 uid/gid/capability 都在。', nodes: [task, link(), cred('cred(uid=1000)', 'tok')] },
+          { line: 1, say: '逐欄位改：直接把 uid 寫成 0，不用觸發，寫完當場生效。', move: 1400, nodes: [task, link('bad'), cred('uid=0', 'hit')] },
+          { line: 3, say: '換指標法：不改內容，把指標本身改成指向 kernel 現成的 <code>init_cred</code>——位址固定、uid/capability 全開，比逐欄位改更省事。', move: 1700, nodes: [task, link(), cred('init_cred（uid=0，cap 全開）', 'good'), note] },
+        ],
+      };
+    };
+
+    /* ---- modprobe_path / core_pattern：全域字串 ---- */
+    const stringTab = () => {
+      const g = (t, c = '') => box('g', 20, 50, 400, 50, t, { c });
+      const label = lab('gl', 20, 20, 400, '全域字串（modprobe_path / core_pattern）');
+      const trig = lab('tr', 20, 150, 480, 'execve 未知格式 / crash → root 執行它', 'dash');
+      return {
+        h: 200,
+        code: 'write(&modprobe_path, "/tmp/x");\n/* 觸發：execve 未知格式檔 或 讓 process crash */',
+        steps: [
+          { line: 1, say: 'A 類著力點：位址固定（相對 kernel base），一次找到全系統通用。', nodes: [label, g('"/sbin/modprobe"（預設）')] },
+          { line: 1, say: '用任意寫整段蓋成自己的腳本路徑。', move: 1300, nodes: [label, g('"/tmp/x"', 'hit')] },
+          { say: '觸發方式固定：execve 一個未知格式檔，或讓 process crash 走 coredump——kernel 以 root 執行你指定的程式。細節在第 16 章。', move: 1500, nodes: [label, g('"/tmp/x"', 'hit'), trig] },
+        ],
+      };
+    };
+
+    /* ---- pipe_buffer：flags / page ---- */
+    const pipeTab = () => {
+      const struct = box('st', 20, 20, 520, 100, '', { c: 'frame' });
+      const f1 = (c = '') => box('f1', 40, 36, 220, 32, 'page（physical page 指標）', { c: 'lab plain ' + c });
+      const f2 = (c = '') => box('f2', 40, 72, 220, 32, 'flags（CAN_MERGE 等）', { c: 'lab plain ' + c });
+      const note1 = lab('n1', 20, 150, 520, 'CAN_MERGE：決定能不能合併進這塊 page', '');
+      const note2 = lab('n2', 20, 150, 520, 'CAN_MERGE 沒清乾淨 → write 寫進不該寫的 page（Dirty Pipe）', 'bad');
+      const note3 = lab('n3', 20, 150, 520, 'page 指標被覆寫 → 讀寫等於任意 physical page', 'bad');
+      return {
+        h: 220,
+        code: '/* struct pipe_buffer { page; offset,len; ops; flags; private; } */\n/* 完全不碰函式指標，純資料 target */',
+        steps: [
+          { say: '<code>pipe_buffer</code> 除了 <a href="16-classic-primitives.html">第 16 章</a>教的 ops 指標，flags 和 page 本身就是純資料 target——不碰任何函式指標，KCFI 完全不介入。', nodes: [struct, f1(), f2()] },
+          { say: 'flags 裡的 CAN_MERGE 位，決定「接下來寫入這塊 page 的語意」——它本身不是位址，只是一個 bit。', move: 1400, nodes: [struct, f1(), f2('hit'), note1] },
+          { say: '這個 bit 若在不該設的情境被設起來，接下來一次完全正常的 <code>write()</code> syscall，效果就是寫進了不該被你寫的 page cache——連「任意寫原語」都不需要，只是一個被弄錯的 flag。', move: 1900, nodes: [struct, f1(), f2('bad'), note2] },
+          { say: '換一條路：如果能用 UAF/overflow 直接覆寫 page 指標，讓它指向別人的 physical page，之後對這個 pipe 的讀寫就等於任意 physical page 讀寫。', move: 1800, nodes: [struct, f1('bad'), f2(), note3] },
+        ],
+      };
+    };
+
+    /* ---- PTE：預告 Ch23 ---- */
+    const pteTab = () => {
+      const pte = (t, c) => box('pte', 20, 50, 300, 60, t, { c });
+      const label = lab('pl', 20, 20, 300, 'PTE（page table entry）');
+      const note = lab('n', 20, 150, 520, 'PTE 管的是「什麼能被讀寫」本身', '');
+      const out = box('out', 20, 190, 520, 44, '整台機器任意 physical 記憶體讀寫（第 23 章）', { c: 'good' });
+      return {
+        h: 270,
+        code: '/* PTE 決定：虛擬位址對應哪個 physical page，以及可讀/可寫/可執行 */\n/* 把它的內容改成「指向想要的 page，且可寫」 */',
+        steps: [
+          { line: 1, say: 'PTE 本身也只是記憶體裡的一份資料，一樣能被 UAF/overflow 覆寫。', nodes: [label, pte('present | R | physaddr A', 'frame')] },
+          { line: 2, say: '把它改成指向你想讀寫的 physical page，並標記成可寫。', move: 1500, nodes: [label, pte('present | R·W | physaddr B', 'hit')] },
+          { say: '次要欄位類 target 的終極案例：不是某個子系統自己定義的欄位，是整個記憶體管理機制共用的底層資料。門檻最高，威力也最大——完整機制見第 23 章。', move: 1700, nodes: [label, pte('present | R·W | physaddr B', 'hit'), note, out] },
+        ],
+      };
+    };
+
+    tabs($('#d-targets'), [
+      ['cred', credTab],
+      ['modprobe_path / core_pattern', stringTab],
+      ['pipe_buffer', pipeTab],
+      ['PTE（預告）', pteTab],
+    ]);
+  }
+
+  /* ===== 3. 共通配方 ===== */
+  {
+    anim($('#d-recipe'), {
+      h: 320,
+      code: 'addr = locate_target();   /* Q1 Q3：值不值得、能不能定位 */\nwrite(addr, payload);      /* 任意寫原語 */\ntrigger_normal_path();     /* Q4：讓 kernel 真的用到這個值 */',
+      steps: [
+        { line: 1, say: '第一步：定位到一個「kernel 會信任、且後果有特權意義」的欄位——全域變數只需 kernel base，heap 物件裡的欄位通常要先 spray/UAF 拿到正確那一份。', nodes: [
+          box('locate', 20, 100, 170, 50, '定位 target', { c: 'tok' }),
+        ] },
+        { line: 2, say: '第二步：用手上已有的任意寫原語，把值寫進去。這一步跟 target 是誰無關，永遠是同一句 <code>write(addr, val)</code>。', move: 1500, nodes: [
+          box('locate', 20, 100, 170, 50, '定位 target', { c: 'tok' }),
+          arr('a1', 190, 125, 230, 125),
+          box('write', 230, 100, 150, 50, '任意寫', { c: 'hit' }),
+        ] },
+        { line: 3, say: '第三步：找到一條「正常」觸發路徑，讓 kernel 真的走到會用這個值做特權動作的地方——execve 未知格式、crash、下一次正常 syscall，都算。', move: 1600, nodes: [
+          box('locate', 20, 100, 170, 50, '定位 target', { c: 'tok' }),
+          arr('a1', 190, 125, 230, 125),
+          box('write', 230, 100, 150, 50, '任意寫', { c: 'hit' }),
+          arr('a2', 380, 125, 420, 125),
+          box('trig', 420, 100, 120, 50, '正常觸發', { c: 'dash' }),
+        ] },
+        { say: '三步走完，效果等同 root——而且最後這一步，從頭到尾看起來都只是一次合法的 syscall。四個案例（cred、modprobe_path、pipe_buffer、PTE）套進這條配方，只有「定位」和「觸發」的具體手段不同。', move: 1900, nodes: [
+          box('locate', 20, 100, 170, 50, '定位 target', { c: 'tok' }),
+          arr('a1', 190, 125, 230, 125, { c: 'good' }),
+          box('write', 230, 100, 150, 50, '任意寫', { c: 'hit' }),
+          arr('a2', 380, 125, 420, 125, { c: 'good' }),
+          box('trig', 420, 100, 120, 50, '正常觸發', { c: 'dash' }),
+          box('root', 150, 200, 260, 50, '=root，沒有劫持任何控制流', { c: 'good', from: [420, 100] }),
+        ] },
+      ],
+    });
+  }
+
+  /* ===== 4. 為何難防 ===== */
+  {
+    anim($('#d-defense'), {
+      h: 280,
+      code: '/* 擋得住的：呼叫目標型別吻合嗎？→ KCFI 機械化檢查 */\n/* 擋不住的：這次寫入語意上合理嗎？→ 沒有通用檢查 */\n/* 目前唯一局部解法：個別欄位完整性檢查 / 設唯讀 */',
+      steps: [
+        { line: 1, say: 'KCFI 能擋住控制流劫持，因為「異常」有機械化定義：呼叫目標的型別，吻合或不吻合，二選一。', nodes: [
+          box('m1', 20, 20, 520, 50, 'KCFI：呼叫目標型別吻合嗎？（機械化）', { c: 'ring dash' }),
+        ] },
+        { line: 2, say: '但資料寫入沒有這種定義。<code>setuid()</code> 本來就該寫 uid，pipe 的 write 路徑本來就該設 flag——同一個寫入動作，合法觸發和被 bug 間接觸發，CPU 執行起來完全一樣。', move: 1800, nodes: [
+          box('m1', 20, 20, 520, 50, 'KCFI：呼叫目標型別吻合嗎？（機械化）', { c: 'ring dash' }),
+          box('m2', 20, 90, 520, 50, '資料寫入：這次寫入合理嗎？→ 沒有通用檢查', { c: 'ring dash bad', from: [20, 20] }),
+        ] },
+        { line: 3, say: '目前能做的只有局部解法：對個別高價值欄位加完整性檢查，或者像 lockdown 一樣，在特定設定下把某些欄位直接設成唯讀——但這都是一個一個欄位去堵，不是通用機制。', move: 1900, nodes: [
+          box('m1', 20, 20, 520, 50, 'KCFI：呼叫目標型別吻合嗎？（機械化）', { c: 'ring dash' }),
+          box('m2', 20, 90, 520, 50, '資料寫入：這次寫入合理嗎？→ 沒有通用檢查', { c: 'ring dash bad' }),
+          box('m3', 20, 160, 520, 50, '局部解法：個別欄位完整性檢查 / lockdown 設唯讀', { c: 'frame dash', from: [20, 90] }),
+        ] },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

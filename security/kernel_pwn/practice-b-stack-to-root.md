@@ -106,7 +106,12 @@ struct vuln_req { unsigned long size; void *buf; };
 #define OFF_MOV_RDI_RAX  0x????   /* mov rdi, rax ; ... ; ret（或等效接力）*/
 #define OFF_KPTI_TRAMP   0x????   /* swapgs_restore_regs_and_return_to_usermode + 中段進入 offset */
 
-/* leak 回來的記憶體裡，canary 與 kernel 位址各在第幾個 8-byte（依你的靶/佈局定）*/
+/* leak 回來的記憶體裡，canary 與 kernel 位址各在第幾個 8-byte（依你的靶/佈局定）：
+ * 用 `objdump -d vulndevice.ko`（或對應的 .o）反組譯 vuln_do_read/vuln_do_write，
+ * 對出它們的 stack frame layout——canary 相對 stack_buf 的距離、
+ * 以及該函式會在 stack 上留下哪個已知符號的殘留值（例如呼叫者的某個 saved 暫存器，
+ * 剛好是個 kernel text 位址）、它們各自落在第幾個 8-byte，就是這兩個 IDX 該填的值。
+ * 這兩個數字綁死你這份 vulndevice.ko 的編譯結果，換一次編譯器版本/優化層級都可能要重算。*/
 #define IDX_CANARY       ??
 #define IDX_KERN_PTR     ??
 

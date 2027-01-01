@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 8 SLUB allocator（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 kmalloc 的 size class、freelist、LIFO 重用、per-cpu fast path 與 slow path。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 8 章</p>
+<h1>SLUB allocator：固定尺碼的格子倉庫</h1>
+<p class="lead">看 <code>kmalloc</code> 怎麼挑格子、拿格子、收格子。<span class="addr">藍色代表位址</span>，黃色代表正在處理的地方。以 Linux 6.6、x86-64 為準。</p>
+
+<section id="size" data-title="size class 捨入">
+<h2>你要 48 bytes，拿到的是 64</h2>
+<p>SLUB（kernel 的 slab allocator）不會照你要的大小裁切。它把需求往上捨入到固定的 size class（尺碼），每個尺碼由一個 cache（<code>kmalloc-N</code>）管理。</p>
+<div class="demo" id="d-size"></div>
+<p>只看大小還不夠：帶 <code>GFP_KERNEL_ACCOUNT</code> 的配置會進另一組 <code>kmalloc-cg-N</code>。實際有哪些 cache，以你機器上的 <code>/proc/slabinfo</code> 為準。</p>
+</section>
+
+<section id="freelist" data-title="freelist 的本質">
+<h2>freelist 就寫在空格子裡面</h2>
+<p>slab 是一段切成等大格子（object）的連續記憶體。哪些格子空著，記在 freelist（空閒清單）上。這張清單不另外佔空間：每個空格子裡存著下一個空格子的位址，這個指標叫 freepointer。</p>
+<div class="demo" id="d-free"></div>
+<p>freepointer 在格子裡的偏移記在 <code>kmem_cache-&gt;offset</code>。6.6 一般的 cache 把它放在物件<strong>中段</strong>（<code>object_size / 2</code> 向下對齊 8），離邊界遠一點，小幅溢位比較碰不到。有 constructor（<code>ctor</code>）等情況則放在物件後面。另外，開了 <code>CONFIG_SLAB_FREELIST_HARDENED</code> 時，存的是混淆過的值（第 9 章）。</p>
+</section>
+
+<section id="lifo" data-title="LIFO：重拿同一塊">
+<h2>最後還回去的，最先被發出去</h2>
+<p><code>kfree</code> 把格子推到 freelist 最前面，下一次 <code>kmalloc</code> 又從最前面拿。這種後進先出（LIFO）的順序，就是 use-after-free（釋放後使用）問題的直覺來源。</p>
+<div class="demo" id="d-lifo"></div>
+<p>這個結果有前提：格子屬於這顆 CPU 手上的那塊 slab，而且中間沒有別人（同 CPU 的其他工作或中斷）對同一個 cache 配置。<code>kfree</code> 也不會清掉舊內容，除非開了 <code>init_on_free</code>。</p>
+</section>
+
+<section id="path" data-title="fast path 與 slow path">
+<h2>常走的路不上鎖</h2>
+<p>每顆 CPU 對每個 cache 各有一份 <code>kmem_cache_cpu</code>：手上一塊 slab，加一個 freelist 頭。從這裡拿還不用鎖（fast path）；拿不到才走 slow path。</p>
+<div class="demo" id="d-path"></div>
+<p><code>kfree</code> 也一樣：物件在目前這塊 slab 上才走 fast path，否則交給 <code>__slab_free()</code> 處理它所屬的那塊 slab。</p>
+</section>
+
+<section id="cross" data-title="跨 slab 不連續">
+<h2>同一個 cache，位址不一定相鄰</h2>
+<p>一塊 slab 裝的格子數量固定。裝滿之後換下一塊，兩塊在哪裡由 buddy allocator（頁面配置器）決定。</p>
+<div class="demo" id="d-cross"></div>
+<p>就算在同一塊 slab 裡，開了 <code>CONFIG_SLAB_FREELIST_RANDOM</code> 後，新 slab 的發放順序也會打亂。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p><code>struct kmem_cache</code> 的欄位、NUMA node、可以自己編譯的 module 範例和練習，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/08-slub-allocator.md">第 8 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. size class ===== */
+  {
+    const S = [8, 16, 32, 64, 96, 128, 192, 256];
+    const cx = i => 2 + i * 70;
+    const row = hit => [...S.map((v, i) => box('c' + i, cx(i), 104, 66, 46, v, { c: i === hit ? 'hit' : '' })),
+      lab('cap', 0, 156, 560, 'kmalloc-N（之後還有 512、1K、2K、4K、8K）')];
+    const tok = (k, v, x, y, o = {}) => box(k, x, y, 66, 40, v, { c: 'tok', ...o });
+    const bar = (k, n, size) => {
+      const w = Math.round(480 * n / size);
+      return [box(k + 'u', 40, 214, w, 44, '要的 ' + n, { c: 'tok' }),
+        box(k + 'w', 40 + w, 214, 480 - w, 44, '多給 ' + (size - n), { c: 'dash' }),
+        lab(k + 't', 40, 264, 480, `實際佔一格 ${size} bytes`)];
+    };
+    anim($('#d-size'), {
+      h: 300,
+      code: 'p = kmalloc(48, GFP_KERNEL);\nq = kmalloc(65, GFP_KERNEL);\nr = kmalloc(9000, GFP_KERNEL);',
+      steps: [
+        { say: '每個數字是一個 cache，也是它裡面每一格的大小。<code>96</code> 和 <code>192</code> 是 2 的次方以外的特例。', nodes: row() },
+        { line: 1, say: '要 48 bytes。沒有 48 這個尺碼，它落在 32 和 64 中間。', nodes: [...row(), tok('p', 48, 177, 24, { from: [177, 0] })] },
+        { line: 1, say: '32 裝不下，所以<strong>往上</strong>吸附到第一個夠大的：<code>kmalloc-64</code>。', nodes: [...row(3), tok('p', 48, cx(3), 56)] },
+        { line: 1, say: '多出的 16 bytes 就浪費掉。換來的是尺碼種類少、管理簡單。', nodes: [...row(3), tok('p', 48, cx(3), 56), ...bar('a', 48, 64)] },
+        { line: 2, say: '要 65 bytes，只比 64 多 1，就得換到下一個尺碼。', nodes: [...row(), tok('q', 65, 247, 24, { from: [247, 0] })] },
+        { line: 2, say: '落在 <code>kmalloc-96</code>。所以 48 和 65 的物件住在不同的 cache，不會是鄰居。', nodes: [...row(4), tok('q', 65, cx(4), 56), ...bar('b', 65, 96)] },
+        { line: 3, say: '太大的就不走這些 cache。6.6 上超過 8 KB，直接向 buddy allocator 要整頁。', move: 1400, nodes: [...row(), tok('r', 9000, cx(7), 24, { from: [cx(7), 0] }), box('bd', 140, 21, 280, 46, 'buddy：alloc_pages()', { c: 'hit', d: .3 }), arr('ba', 489, 44, 424, 44)] },
+      ],
+    });
+  }
+
+  /* ===== 2. freelist ===== */
+  {
+    const W = 108, X0 = 10, TOP = 92;
+    const cx = i => X0 + i * W;
+    const mid = i => cx(i) + W / 2;
+    const A = ['…c000', '…c040', '…c080', '…c0c0', '…c100'];
+    const FREE = [1, 3, 4], NEXT = { 1: A[3], 3: A[4], 4: 'NULL' };
+    const cells = (free, hit) => A.flatMap((a, i) => [
+      box('o' + i, cx(i), TOP, W, 130, '', { c: i === hit ? 'ring' : free.includes(i) ? 'slot' : '' }),
+      lab('s' + i, cx(i), TOP + 14, W, free.includes(i) ? '空閒' : '使用中'),
+      lab('n' + i, cx(i), 224, W, 'obj' + i),
+      lab('a' + i, cx(i), 248, W, a, 'adr'),
+    ]);
+    const fp = (i, o = {}) => box('f' + i, cx(i) + 8, TOP + 63, W - 16, 30, NEXT[i], { c: 'adr', ...o });
+    const fps = () => FREE.map((i, j) => fp(i, { d: j * .25, from: [cx(i) + 8, 44] }));
+    const head = (v, to) => [lab('hl', 0, 18, 120, 'freelist 頭'), box('hv', 124, 14, 92, 32, v, { c: 'tok adr' }),
+      to === 1 ? arr('ha', 170, 48, mid(1), TOP - 3) : arr('ha', 218, 30, mid(3), TOP - 3, { b: 34 })];
+    const link = (k, i, j) => arr(k, mid(i), 276, mid(j), 276, { b: j - i > 1 ? -64 : -44 });
+    const links = [link('l1', 1, 3), link('l3', 3, 4)];
+    const off = lab('off', 360, 18, 196, '指標在格子 +0x20', 'adr');
+    anim($('#d-free'), {
+      h: 320,
+      code: '/* 一塊 kmalloc-64 的 slab */\n/* obj0、obj2 使用中 */\n\np = kmalloc(64, GFP_KERNEL);',
+      steps: [
+        { say: '一塊 slab，切成 64 bytes 的格子（這裡只畫 5 格）。格子之間沒有 header。', nodes: cells([]) },
+        { say: 'obj1、obj3、obj4 目前沒人用。問題是：allocator 要在哪裡記住它們？', nodes: cells(FREE) },
+        { say: '答案：<strong>直接寫在空格子裡</strong>。每個空格子中段的 8 bytes，存下一個空格子的位址；最後一個存 <code>NULL</code>。', move: 1900, nodes: [...cells(FREE), ...fps(), off] },
+        { say: '另外只需要一個「頭」，指向第一個空格子。', nodes: [...cells(FREE), ...fps(), ...head(A[1], 1)] },
+        { say: '整條清單是 obj1 → obj3 → obj4 → <code>NULL</code>。除了頭以外，沒有多用任何記憶體。', move: 1600, nodes: [...cells(FREE), ...fps(), ...head(A[1], 1), ...links] },
+        { line: 4, say: '配置時，拿走頭指的 obj1，再從 obj1 裡面讀出下一個位址。', move: 1400, nodes: [...cells(FREE, 1), ...fps(), ...head(A[1], 1), ...links, box('go', 328, 14, 92, 32, A[3], { c: 'hit adr', from: [cx(1) + 8, TOP + 63] })] },
+        { line: 4, say: '讀到的 <code>…c0c0</code> 成為新的頭。<code>kmalloc</code> 回傳 <code>…c040</code>，清單剩 obj3 → obj4。', move: 1500, nodes: [...cells([3, 4], 1), fp(1), fp(3), fp(4), ...head(A[3], 3), link('l3', 3, 4), box('ret', 410, 14, 140, 32, 'p = ' + A[1], { c: 'tok adr', from: [cx(1), TOP] })] },
+        { say: '反過來想：誰能改掉空格子裡那 8 bytes，誰就能影響 allocator 之後發出哪個位址。這就是 freelist 值得研究的原因。', nodes: [...cells([3, 4]), fp(3, { c: 'hit adr' }), fp(4), ...head(A[3], 3), link('l3', 3, 4), off] },
+      ],
+    });
+  }
+
+  /* ===== 3. LIFO ===== */
+  {
+    const W = 104, X0 = 20, Y = 132;
+    const cx = i => X0 + i * W;
+    const fx = j => 96 + j * 76;
+    const cells = (own, hit) => own.flatMap((t, i) => [
+      box('o' + i, cx(i), Y, W, 60, t, { c: i === hit ? 'hit' : t === '空閒' ? 'slot' : '' }),
+      lab('n' + i, cx(i), Y - 28, W, '#' + i),
+    ]);
+    /* 清單：依序放 chip，key 跟著格子編號，位置改變時會滑動 */
+    const list = (ids, from) => [
+      lab('fl', 0, 45, 90, 'freelist'),
+      ...ids.flatMap((id, j) => [
+        box('q' + id, fx(j), 38, 56, 38, '#' + id, { c: 'tok', ...(from === id ? { from: [cx(id) + 24, Y] } : {}) }),
+        arr('qa' + j, fx(j) + 57, 57, fx(j) + 75, 57),
+      ]),
+      box('nil', fx(ids.length), 38, 60, 38, 'NULL', { c: 'dash' }),
+    ];
+    const ptr = (n, i, dx = 26, c = '') => [box('v' + n, cx(i) + dx, 236, 52, 34, n, { c: 'tok ' + c }), arr('va' + n, cx(i) + dx + 26, 235, cx(i) + dx + 26, Y + 64, { c })];
+    const E = '空閒';
+    const abc = () => [...ptr('A', 0), ...ptr('B', 1), ...ptr('C', 2)];
+    const full = ['A 的', 'B 的', 'C 的', E, E];
+    const freedB = ['A 的', E, 'C 的', E, E];
+    const reuse = ['A 的', 'D 的', 'C 的', E, E];
+    const same = () => ({
+      h: 310,
+      code: 'a = kmalloc(64, GFP_KERNEL);\nb = kmalloc(64, GFP_KERNEL);\nc = kmalloc(64, GFP_KERNEL);\nkfree(b);\nd = kmalloc(64, GFP_KERNEL);',
+      steps: [
+        { say: '五個空格子。上排是 freelist 的順序，最左邊是頭。', nodes: [...cells([E, E, E, E, E]), ...list([0, 1, 2, 3, 4])] },
+        { line: 1, say: '拿走頭上的 #0 給 <code>a</code>。', nodes: [...cells(['A 的', E, E, E, E], 0), ...list([1, 2, 3, 4]), ...ptr('A', 0)] },
+        { line: 2, say: '再拿 #1 給 <code>b</code>。', nodes: [...cells(['A 的', 'B 的', E, E, E], 1), ...list([2, 3, 4]), ...ptr('A', 0), ...ptr('B', 1)] },
+        { line: 3, say: '再拿 #2 給 <code>c</code>。', nodes: [...cells(full, 2), ...list([3, 4]), ...abc()] },
+        { line: 4, say: '<code>kfree(b)</code> 把 #1 <strong>推回最前面</strong>。注意變數 <code>b</code> 還指著它，成了懸空指標（dangling pointer）。', move: 1600, nodes: [...cells(freedB, 1), ...list([1, 3, 4], 1), ...ptr('A', 0), ...ptr('B', 1, 26, 'bad'), ...ptr('C', 2)] },
+        { line: 5, say: '下一次同大小的配置從頭拿，拿到的正是 #1。<code>d</code> 和舊的 <code>b</code> 是<strong>同一個位址</strong>。', move: 1600, nodes: [...cells(reuse, 1), ...list([3, 4]), ...ptr('A', 0), ...ptr('B', 1, 0, 'bad'), ...ptr('D', 1, 52), ...ptr('C', 2)] },
+        { say: '此時若程式還透過 <code>b</code> 讀寫，碰到的是 <code>d</code> 的資料。兩段不相干的程式共用一格，這就是 UAF。', nodes: [...cells(reuse, 1), ...list([3, 4]), ...ptr('A', 0), ...ptr('B', 1, 0, 'bad'), ...ptr('D', 1, 52), ...ptr('C', 2), lab('note', 0, 280, 560, 'b 與 d 重疊在同一格', 'bad')] },
+      ],
+    });
+    const two = () => ({
+      h: 310,
+      code: '/* a、b、c 已配置好 */\nkfree(c);\nkfree(a);\nx = kmalloc(64, GFP_KERNEL);\ny = kmalloc(64, GFP_KERNEL);',
+      steps: [
+        { line: 1, say: '三格配出去了，freelist 剩 #3、#4。', nodes: [...cells(full), ...list([3, 4]), ...abc()] },
+        { line: 2, say: '先還 <code>c</code>：#2 排到最前面。', move: 1500, nodes: [...cells(['A 的', 'B 的', E, E, E], 2), ...list([2, 3, 4], 2), ...ptr('A', 0), ...ptr('B', 1)] },
+        { line: 3, say: '再還 <code>a</code>：#0 又插到 #2 前面。', move: 1500, nodes: [...cells([E, 'B 的', E, E, E], 0), ...list([0, 2, 3, 4], 0), ...ptr('B', 1)] },
+        { line: 4, say: '<code>x</code> 拿到 #0，也就是<strong>最後</strong>還回去的 <code>a</code> 那格。', move: 1400, nodes: [...cells(['X 的', 'B 的', E, E, E], 0), ...list([2, 3, 4]), ...ptr('X', 0), ...ptr('B', 1)] },
+        { line: 5, say: '<code>y</code> 才拿到 <code>c</code> 那格。順序和釋放順序剛好相反。', move: 1400, nodes: [...cells(['X 的', 'B 的', 'Y 的', E, E], 2), ...list([3, 4]), ...ptr('X', 0), ...ptr('B', 1), ...ptr('Y', 2)] },
+      ],
+    });
+    tabs($('#d-lifo'), [['還一格，再拿', same], ['還兩格，看順序', two]]);
+  }
+
+  /* ===== 4. fast / slow path ===== */
+  {
+    const cx = i => 190 + i * 88;
+    const nx = i => 30 + i * 78;
+    const frames = (lock) => [
+      box('cf', 8, 8, 544, 156, 'CPU 0 的 kmem_cache_cpu', { c: 'frame left', top: 20 }),
+      box('nf', 8, 186, 344, 100, 'node partial list', { c: 'frame left', top: 20 }),
+      box('bf', 372, 186, 180, 100, 'buddy', { c: 'frame left', top: 20 }),
+      lab('cpl', 24, 122, 110, 'cpu partial'),
+      box('cp', 190, 116, 344, 36, '（空）', { c: 'dash' }),
+      ...(lock ? [box('lk', 230, 192, 110, 28, 'list_lock', { c: 'hit' })] : []),
+    ];
+    const fl = (v, c = 'tok') => box('fl', 24, 48, 150, 44, 'freelist=' + v, { c });
+    /* used: 使用中的格子；hit: 正在處理 */
+    const slab = (p, X, Y, used, hit, o = {}) => [0, 1, 2, 3].map(i => box(p + i, X(i), Y, p === 'n' || o.node ? 72 : 80, 44,
+      (used.includes(i) ? '用 #' : '空 #') + i, { c: i === hit ? 'hit' : used.includes(i) ? '' : 'slot', ...(o.from ? { from: o.from(i), d: i * .1 } : {}) }));
+    const cpu = (p, used, hit, o) => slab(p, cx, 48, used, hit, o);
+    const out = (t, c = 'tok') => box('out', 8, 300, 544, 40, t, { c });
+    const fast = () => ({
+      h: 350,
+      code: '/* 概念示意 */\nobj = c->freelist;\nif (obj == NULL)\n    goto slow_path;\nnext = get_freepointer(s, obj);\ncmpxchg(freelist, tid);\nreturn obj;',
+      steps: [
+        { say: 'CPU 0 手上有一塊 slab，#2、#3 空著，freelist 頭指向 #2。', nodes: [...frames(), fl('#2'), ...cpu('s', [0, 1])] },
+        { line: 2, say: '<code>kmalloc(64)</code> 進來，先讀自己這顆 CPU 的 freelist 頭。不是 <code>NULL</code>。', nodes: [...frames(), fl('#2', 'hit'), ...cpu('s', [0, 1], 2)] },
+        { line: 5, say: '從 #2 裡讀出下一個空格子：#3。', nodes: [...frames(), fl('#2'), ...cpu('s', [0, 1], 2), box('nx', cx(2), 94, 80, 20, '→#3', { c: 'tok', from: [cx(2), 56] })] },
+        { line: 6, say: '用 <code>this_cpu_try_cmpxchg_freelist</code> 一次換掉 freelist 和 <code>tid</code>。中途被中斷或換 CPU，<code>tid</code> 會對不上，整段重來。', move: 1400, nodes: [...frames(), fl('#3', 'hit'), ...cpu('s', [0, 1, 2])] },
+        { line: 7, say: '完成。全程沒有拿任何 spinlock，也沒碰其他 CPU 共用的清單。', nodes: [...frames(), fl('#3'), ...cpu('s', [0, 1, 2]), out('回傳 #2，沒上鎖')] },
+      ],
+    });
+    const code = '/* freelist == NULL 之後 */\n撿回 slab->freelist;\n找 cpu partial;\n找 node partial;  /* 上鎖 */\n向 buddy 要新 slab;';
+    const empty = () => [...frames(), fl('NULL', 'bad'), ...cpu('s', [0, 1, 2, 3])];
+    const partial = () => ({
+      h: 350, code,
+      steps: [
+        { line: 1, say: '手上這塊用光了，freelist 是 <code>NULL</code>。node 上有一塊半滿的 slab 在排隊。', nodes: [...empty(), ...slab('n', nx, 230, [0, 2])] },
+        { line: 2, say: '先看別的 CPU 有沒有把物件還到這塊 slab（<code>slab-&gt;freelist</code>）。這次沒有。', nodes: [...frames(), fl('NULL', 'bad'), ...cpu('s', [0, 1, 2, 3]), ...slab('n', nx, 230, [0, 2])] },
+        { line: 3, say: '再看 CPU 私藏的半滿 slab（cpu partial）。也是空的。', nodes: [...empty().map(n => n.k === 'cp' ? { ...n, c: 'hit' } : n), ...slab('n', nx, 230, [0, 2])] },
+        { line: 4, say: '只好去 node 的 partial list。它是多顆 CPU 共用的，要先拿 <code>list_lock</code>。', nodes: [...frames(true), fl('NULL', 'bad'), ...cpu('s', [0, 1, 2, 3]), ...slab('n', nx, 230, [0, 2])] },
+        { line: 4, say: '把那塊 slab 搬到 CPU 0 手上。舊的全滿 slab 不掛任何清單，等有人 <code>kfree</code> 才重新出現。', move: 1800, nodes: [...frames(), fl('#1'), ...cpu('n', [0, 2])] },
+        { say: '回到熟悉的狀態：從 #1 發出去，之後又是 fast path。', nodes: [...frames(), fl('#3'), ...cpu('n', [0, 1, 2], 1), out('回傳 #1')] },
+      ],
+    });
+    const fresh = () => ({
+      h: 350, code,
+      steps: [
+        { line: 1, say: '手上用光，node partial list 也沒有東西。', nodes: empty() },
+        { line: 4, say: '<code>slab-&gt;freelist</code>、cpu partial、node partial 都找過，全部落空。', nodes: [...frames(true), fl('NULL', 'bad'), ...cpu('s', [0, 1, 2, 3])] },
+        { line: 5, say: '向 buddy allocator 要新的頁面。', nodes: [...empty(), box('pg', 390, 224, 144, 48, '新頁面', { c: 'hit', from: [390, 250] })] },
+        { line: 5, say: 'SLUB 把它切成等大的格子，串好一條全新的 freelist，交給 CPU 0。', move: 1800, nodes: [...frames(), fl('#0'), ...cpu('m', [], -1, { from: () => [420, 224] })] },
+        { say: '發出 #0。這條路最貴，但換來一整塊可以走 fast path 的格子。', nodes: [...frames(), fl('#1'), ...cpu('m', [0], 0), out('回傳 #0')] },
+      ],
+    });
+    tabs($('#d-path'), [['fast path', fast], ['slow：撿 partial', partial], ['slow：要新 slab', fresh]]);
+  }
+
+  /* ===== 5. 跨 slab ===== */
+  {
+    const x = i => i < 4 ? 8 + i * 64 : 298 + (i - 4) * 64;
+    const AD = ['000', '040', '080', '0c0'];
+    const state = n => [
+      box('A', 2, 76, 264, 72, '', { c: 'frame' }), box('B', 292, 76, 264, 72, '', { c: 'frame' + (n > 4 ? '' : ' dash') }),
+      lab('la', 2, 48, 264, 'slab A：…5000', 'adr'), lab('lb', 292, 48, 264, n > 4 ? 'slab B：…9000' : '（尚未配置）', n > 4 ? 'adr' : ''),
+      ...[...Array(8)].map((_, i) => box('c' + i, x(i), 88, 60, 48, i < n ? '#' + (i + 1) : '', { c: i === n - 1 ? 'hit' : i < n ? '' : 'slot' })),
+      ...[...Array(8)].map((_, i) => lab('d' + i, x(i), 154, 60, i < n ? AD[i % 4] : '', 'adr')),
+    ];
+    const diff = (t, c = '') => box('df', 120, 204, 320, 40, t, { c: 'tok ' + c });
+    anim($('#d-cross'), {
+      h: 260,
+      code: 'for (i = 0; i < N; i++)\n    p[i] = kmalloc(64, GFP_KERNEL);',
+      steps: [
+        { say: '示意圖每塊 slab 只畫 4 格。實際一頁 4 KB 的 <code>kmalloc-64</code> slab 有 64 格。下排是位址末三碼。', nodes: state(0) },
+        { line: 2, say: '第 1 次配置。', hold: 700, nodes: state(1) },
+        { line: 2, say: '第 2 次，位址多 <code>0x40</code>，剛好一格。', nodes: [...state(2), diff('#2 − #1 = 0x40')] },
+        { line: 2, say: '繼續，仍然相鄰。', hold: 700, nodes: [...state(3), diff('#3 − #2 = 0x40')] },
+        { line: 2, say: 'slab A 裝滿了。', nodes: [...state(4), diff('#4 − #3 = 0x40')] },
+        { line: 2, say: '第 5 次落在另一塊 slab。位址一下跳了很遠，方向和距離都沒有保證。', move: 1500, nodes: [...state(5), diff('#5 − #4 = 0x3f40', 'bad'), arr('j', x(3) + 30, 86, x(4) + 30, 86, { b: 56, c: 'bad' })] },
+        { say: '「同一個 cache 就會連續」只在同一塊 slab 裡成立。想安排物件相鄰，就得考慮 slab 的邊界。', nodes: [...state(6), diff('#6 − #5 = 0x40')] },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

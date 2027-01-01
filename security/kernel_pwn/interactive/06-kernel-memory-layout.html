@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 6 kernel 記憶體全景（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 x86-64 kernel 虛擬位址空間分區、4 級 page table 翻譯、direct map、vmalloc 與 KASLR。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 6 章</p>
+<h1>kernel 記憶體全景：一張地圖，幾個窗口</h1>
+<p class="lead">看一個虛擬位址（virtual address）落在哪一區、怎麼翻成實體位址（physical address）。<span class="addr">藍色代表位址</span>，黃色代表正在處理的地方。以 Linux 6.6、x86-64、4-level paging 為準。</p>
+
+<section id="map" data-title="位址空間分區">
+<h2>64-bit 指標，只有 48 bits 在定址</h2>
+<p>bit 47 到 bit 63 必須全部相同，這種位址叫 canonical address。這條規則把空間切成三段：user space、中間的洞、kernel space。kernel 那一段再依用途分區。</p>
+<div class="demo" id="d-map"></div>
+<p>圖上的高度不照比例，位址是關閉 memory KASLR（<code>CONFIG_RANDOMIZE_MEMORY</code>）時的預設值。權威表格是你那版 kernel 原始碼裡的 <code>Documentation/arch/x86/x86_64/mm.rst</code>。另外還有一塊很小的 fixmap，放編譯期就決定好位址的特殊映射。</p>
+</section>
+
+<section id="walk" data-title="4 級 page table">
+<h2>MMU 把 48 bits 切成五段</h2>
+<p>前四段各 9 bits，依序當作四層表格的 index：PGD → PUD → PMD → PTE。最後 12 bits 是頁內偏移（page offset）。<code>CR3</code> 記著第一張表在哪裡。</p>
+<div class="demo" id="d-walk"></div>
+<p>表項（entry）除了下一級的實體位址，還帶權限 bits：<code>P</code>（有效）、<code>R/W</code>（可寫）、<code>U/S</code>（user 能否存取）、<code>NX</code>（不可執行）。開 5-level paging（LA57）時，PGD 和 PUD 之間多一層 P4D。</p>
+</section>
+
+<section id="direct" data-title="direct map（physmap）">
+<h2>整個實體記憶體的影子</h2>
+<p>direct map（又叫 physmap）把所有實體記憶體依原順序映射進 kernel space。虛擬和實體之間永遠差同一個數 <code>page_offset_base</code>，所以轉換只要一次加減。</p>
+<div class="demo" id="d-direct"></div>
+<p>這個加減法只適用於 direct map 裡的位址。kernel text 和 vmalloc 的位址不能這樣換算。</p>
+</section>
+
+<section id="vmalloc" data-title="vmalloc 對比">
+<h2>虛擬連續，實體不必連續</h2>
+<p>實體記憶體用久了會碎片化（fragmentation），buddy allocator 可能給不出一大段連續的 page frame。<code>vmalloc()</code> 改用零散的頁，再替它們建 page table，排成一段連續的虛擬位址。</p>
+<div class="demo" id="d-vm"></div>
+<div class="scroll"><table>
+<thead><tr><th></th><th>direct map</th><th>vmalloc 區</th></tr></thead>
+<tbody>
+<tr><td>虛擬／實體</td><td>兩者都連續，固定偏移</td><td>虛擬連續，實體任意</td></tr>
+<tr><td>何時建立</td><td>開機時</td><td>需要時建，<code>vfree()</code> 時拆</td></tr>
+<tr><td>反查實體位址</td><td><code>__pa()</code> 做減法</td><td><code>vmalloc_to_page()</code> 查頁表</td></tr>
+</tbody>
+</table></div>
+<p>所以 <code>vmalloc()</code> 的記憶體不能直接當成一段連續實體記憶體交給硬體做 DMA。</p>
+</section>
+
+<section id="kaslr" data-title="KASLR 移動了什麼">
+<h2>整區平移，區內距離不變</h2>
+<p>KASLR（Kernel Address Space Layout Randomization）在開機時替幾個 base 加上隨機位移。下面的數字是假想範例。</p>
+<div class="demo" id="d-kaslr"></div>
+<p>kernel text 和 direct map、vmalloc、vmemmap 這些記憶體區域的隨機來源是分開的。知道一邊的位移，不代表知道另一邊。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>canonical address 的檢查程式、fixmap、cpu_entry_area、KASAN shadow、踩雷集錦和 QEMU 練習，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/06-kernel-memory-layout.md">第 6 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. 位址空間分區 ===== */
+  {
+    const whole = (hit) => [
+      box('k', 190, 20, 360, 90, 'kernel space　128 TB', { c: hit === 'k' ? 'hit' : '' }),
+      box('h', 190, 120, 360, 150, 'non-canonical hole', { c: hit === 'h' ? 'bad' : 'dash' }),
+      box('u', 190, 280, 360, 90, 'user space　128 TB', { c: hit === 'u' ? 'hit' : 'slot' }),
+      lab('a1', 0, 20, 184, '0xffffffffffffffff', 'adr'),
+      lab('a2', 0, 88, 184, '0xffff800000000000', 'adr'),
+      lab('a3', 0, 280, 184, '0x00007fffffffffff', 'adr'),
+      lab('a4', 0, 346, 184, '0x0000000000000000', 'adr'),
+    ];
+    /* 由高位址到低位址 */
+    const R = [
+      ['mod', 'module 映射區　~1.5 GB', '0xffffffffa0000000'],
+      ['txt', 'kernel text　512 MB', '0xffffffff80000000'],
+      ['cea', 'cpu_entry_area', '0xfffffe0000000000'],
+      ['vmm', 'vmemmap　1 TB', '0xffffea0000000000'],
+      ['vma', 'vmalloc / ioremap　32 TB', '0xffffc90000000000'],
+      ['dm', 'direct map　64 TB', '0xffff888000000000'],
+    ];
+    const zoom = hit => [
+      lab('top', 190, 0, 360, 'kernel space（高位址在上）'),
+      ...R.flatMap(([k, t, a], i) => [
+        box(k, 190, 30 + i * 58, 360, 50, t, { c: hit === k ? 'hit' : '', from: [190, 20], d: (5 - i) * .08 }),
+        lab(k + 'a', 0, 56 + i * 58, 184, a, 'adr', { d: .4 }),
+      ]),
+    ];
+    anim($('#d-map'), {
+      h: 390,
+      code: '/* 4-level paging */\nuser:   bit 47..63 全是 0\n（洞）  高位不一致\nkernel: bit 47..63 全是 1',
+      steps: [
+        { line: 2, say: '最底下是 user space，每個 process 有自己的一份。', nodes: whole('u') },
+        { line: 4, say: '最上面是 kernel space。一般的 user 程式碰不到它。', nodes: whole('k') },
+        { line: 3, say: '中間是 non-canonical hole。存取這裡的位址，CPU 查頁表之前就丟出例外（通常是 <code>#GP</code>）。', nodes: [...whole('h'), box('bad', 250, 130, 240, 34, '0x0000800000000000', { c: 'tok adr', from: [250, 330] })] },
+        { say: '放大 kernel 那一段。裡面不是一整塊，而是幾個各有用途的區域。', move: 1800, nodes: zoom() },
+        { say: '<strong>direct map</strong>：所有實體記憶體的線性映射。kmalloc 拿到的指標就落在這裡。', nodes: zoom('dm') },
+        { say: '<strong>vmalloc 區</strong>：需要時才建映射，虛擬連續、實體可以零散。<code>ioremap</code> 的裝置映射也在這裡。', nodes: zoom('vma') },
+        { say: '<strong>vmemmap</strong>：<code>struct page</code> 陣列，每個實體頁一筆（第 7 章）。<strong>cpu_entry_area</strong>：每顆 CPU 進出 kernel 時要用的固定映射。', nodes: zoom('vmm').map(n => n.k === 'cea' ? { ...n, c: 'hit' } : n) },
+        { say: '<strong>kernel text</strong>：kernel image 本身。<strong>module 映射區</strong>：<code>insmod</code> 載入的模組。看到位址開頭，就能猜出它是哪一類東西。', nodes: zoom('txt').map(n => n.k === 'mod' ? { ...n, c: 'hit' } : n) },
+      ],
+    });
+  }
+
+  /* ===== 2. page table walk ===== */
+  {
+    const F = [['sx', 4, 76, '16 bit'], ['f0', 80, 92, 'PGD 9'], ['f1', 172, 92, 'PUD 9'], ['f2', 264, 92, 'PMD 9'], ['f3', 356, 92, 'PTE 9'], ['fo', 448, 108, 'offset 12']];
+    const NAME = ['PGD', 'PUD', 'PMD', 'PTE'];
+    const tx = i => 8 + i * 140;
+    const fields = (vals, hit, f = F) => f.flatMap(([k, x, w, t]) => [
+      box(k, x, 40, w, 42, vals[k] ?? '', { c: hit === k || (hit && hit.includes && hit.includes(k + ' ')) ? 'hit' : 'tok' }),
+      lab(k + 'l', x, 86, w, t),
+    ]);
+    const table = (i, state, idx) => [
+      lab('h' + i, tx(i), 162, 124, NAME[i] + ' table'),
+      box('t' + i + 'a', tx(i), 190, 124, 30, '…', { c: 'slot' }),
+      box('t' + i + 'b', tx(i), 220, 124, 38, state ? `[${idx}]` : '…', { c: state === 2 ? 'hit' : state ? '' : 'slot' }),
+      box('t' + i + 'c', tx(i), 258, 124, 30, '…', { c: 'slot' }),
+    ];
+    const link = i => arr('n' + i, tx(i) + 124, 239, tx(i + 1) - 1, 205);
+    const cr3 = [box('cr3', 8, 118, 70, 30, 'CR3', { c: 'tok' }), arr('cr', 79, 133, 138, 189, { b: 16 })];
+    const small = () => {
+      const V = { sx: '1…1', f0: '402', f1: '0', f2: '5', f3: '3', fo: '0xabc' };
+      const IDX = [402, 0, 5, 3];
+      const va = lab('va', 0, 6, 560, 'VA = 0xffffc90000a03abc', 'adr');
+      const scene = (hit, n) => [va, ...fields(V, hit), ...cr3, ...[0, 1, 2, 3].flatMap(i => table(i, i < n ? (i === n - 1 ? 2 : 1) : 0, IDX[i])), ...[0, 1, 2].filter(i => i < n).map(link)];
+      const frame = [box('pg', 288, 326, 264, 70, '實體頁 0x07f3a000', { c: 'frame adr', top: 20 }), arr('last', tx(3) + 62, 289, tx(3) + 62, 325)];
+      return {
+        h: 450,
+        code: '/* page walker，由硬體做 */\npgd = CR3 指的表[402];\npud = pgd 指的表[0];\npmd = pud 指的表[5];\npte = pmd 指的表[3];\npa  = pte 的頁框 + 0xabc;',
+        steps: [
+          { say: '拿一個 vmalloc 區的位址來翻譯。前 16 bits 只是 bit 47 的複製，不參與查表。', nodes: scene('', 0) },
+          { line: 2, say: '<code>CR3</code> 指向 PGD。bits 47:39 的值是 402，取第 402 格。', move: 1300, nodes: scene('f0', 1) },
+          { line: 3, say: '那一格存著下一張表（PUD）的實體位址。用 bits 38:30 的值 0 當 index。', move: 1300, nodes: scene('f1', 2) },
+          { line: 4, say: '再往下到 PMD，index 是 bits 29:21 的值 5。', move: 1300, nodes: scene('f2', 3) },
+          { line: 5, say: '最後一層 PTE，index 是 3。這一格記的不是下一張表，而是資料所在的 4 KB 頁框（page frame）。', move: 1300, nodes: scene('f3', 4) },
+          { line: 6, say: '頁框位址加上原封不動的 offset <code>0xabc</code>，得到實體位址 <code>0x07f3aabc</code>。', move: 1500, nodes: [...scene('fo', 4), ...frame, box('byte', 312, 359, 216, 32, 'PA 0x07f3aabc', { c: 'hit adr', from: [448, 40] })] },
+          { say: '每次存取都走四層太慢，CPU 會把結果快取在 TLB。改了表項之後，舊的 TLB 紀錄要清掉（flush）才會生效。', nodes: [...scene('', 4).map(n => n.k === 't3b' ? { ...n, c: 'hit', t: 'P R/W NX' } : n), ...frame, box('byte', 312, 359, 216, 32, 'PA 0x07f3aabc', { c: 'tok adr' })] },
+        ],
+      };
+    };
+    const huge = () => {
+      const HF = [...F.slice(0, 4), ['fb', 356, 200, 'offset 21']];
+      const V = { sx: '1…1', f0: '273', f1: '0', f2: '145', fb: '0x145678' };
+      const IDX = [273, 0, 145];
+      const va = lab('va', 0, 6, 560, 'VA = 0xffff888012345678', 'adr');
+      const scene = (hit, n) => [va, ...fields(V, hit, HF), ...cr3, ...[0, 1, 2].flatMap(i => table(i, i < n ? (i === n - 1 ? 2 : 1) : 0, IDX[i])), ...[0, 1].filter(i => i < n).map(link)];
+      return {
+        h: 450,
+        code: '/* direct map 常用大頁 */\npgd = CR3 指的表[273];\npud = pgd 指的表[0];\npmd = pud 指的表[145];\n/* PS = 1，到此為止 */\npa  = 2MB 頁框 + 0x145678;',
+        steps: [
+          { say: '換一個 direct map 的位址。這裡常用 2 MB 或 1 GB 的大頁（huge page）。', nodes: scene('', 0) },
+          { line: 2, say: 'PGD 取第 273 格。', move: 1200, nodes: scene('f0', 1) },
+          { line: 3, say: 'PUD 取第 0 格。', move: 1200, nodes: scene('f1', 2) },
+          { line: 4, say: 'PMD 取第 145 格。', move: 1200, nodes: scene('f2', 3) },
+          { line: 5, say: '這一格的 <code>PS</code> bit 是 1：它直接指向一個 2 MB 頁框，沒有 PTE 表。原本給 PTE 的 9 bits 併進 offset。', move: 1600, nodes: [...scene('fb', 3), box('ps', tx(3), 220, 124, 38, 'PS = 1', { c: 'hit' }), arr('psa', tx(2) + 124, 239, tx(3) - 1, 239)] },
+          { line: 6, say: '頁框 <code>0x12200000</code> 加上 <code>0x145678</code>，得到 <code>0x12345678</code>。一格就蓋住 2 MB，省下很多頁表。', move: 1500, nodes: [...scene('fb', 3), box('ps', tx(3), 220, 124, 38, 'PS = 1', {}), arr('psa', tx(2) + 124, 239, tx(3) - 1, 239), box('pg', 8, 326, 544, 70, '2 MB 頁框 0x12200000', { c: 'frame adr', top: 20 }), arr('last', tx(2) + 62, 289, tx(2) + 62, 325), box('byte', 250, 359, 220, 32, 'PA 0x12345678', { c: 'hit adr', from: [356, 40] })] },
+        ],
+      };
+    };
+    tabs($('#d-walk'), [['4 KB 頁：走完四層', small], ['2 MB 大頁：提早結束', huge]]);
+  }
+
+  /* ===== 3. direct map ===== */
+  {
+    const cx = i => 8 + i * 110;
+    const PA = ['0x0000', '0x1000', '0x2000', '0x3000', '0x4000'];
+    const phys = hit => [
+      lab('pl', 0, 292, 280, '實體記憶體（示意 5 個 4 KB 頁框）'),
+      ...PA.flatMap((a, i) => [box('p' + i, cx(i), 204, 104, 50, '頁框 ' + i, { c: i === hit ? 'hit' : '' }), lab('pa' + i, cx(i), 262, 104, a, 'adr')]),
+    ];
+    const virt = (hit, o = {}) => [
+      lab('vl', 0, 40, 560, 'kernel 的 direct map（虛擬）'),
+      ...PA.flatMap((a, i) => [
+        box('v' + i, cx(i), 96, 104, 50, '頁框 ' + i, { c: i === hit ? 'hit' : '', ...(o.from ? { from: [cx(i), 204], d: i * .1 } : {}) }),
+        lab('va' + i, cx(i), 70, 104, '+' + a, 'adr'),
+      ]),
+    ];
+    const maps = hit => PA.map((a, i) => arr('m' + i, cx(i) + 52, 147, cx(i) + 52, 203, { d: i * .08 })).filter((n, i) => hit == null || i === hit);
+    const base = (t = 'page_offset_base = 0xffff888000000000') => lab('base', 0, 8, 560, t, 'adr');
+    const formula = (t, c = 'tok') => box('fx', 8, 330, 544, 42, t, { c });
+    const convert = () => ({
+      h: 390,
+      code: '/* 概念示意 */\n#define __va(pa) \\\n  (pa + page_offset_base)\n#define __pa(va) \\\n  (va - page_offset_base)',
+      steps: [
+        { say: '下排是實體記憶體，一格是一個頁框。', nodes: phys() },
+        { say: '開機時，kernel 把它<strong>整排照順序</strong>映射到虛擬位址空間的一段。沒有複製資料，只是多了一條到達它的路。', move: 1900, nodes: [base(), ...phys(), ...virt(null, { from: true }), ...maps()] },
+        { line: 3, say: '要找實體 <code>0x3000</code> 的虛擬位址？加上 base 就好，不用查表。', nodes: [base(), ...phys(3), ...virt(3), ...maps(3), formula('__va(0x3000) = 0xffff888000003000', 'tok adr')] },
+        { line: 5, say: '反方向是減法。虛擬位址 <code>…001000</code> 對到實體 <code>0x1000</code>。', nodes: [base(), ...phys(1), ...virt(1), ...maps(1), formula('__pa(0xffff888000001000) = 0x1000', 'tok adr')] },
+        { say: '開了 KASLR，base 每次開機不同，但排列和偏移關係不變。知道 base，每個頁框的 direct map 位址就都算得出來。', nodes: [base('page_offset_base = ??（開機時隨機）'), ...phys(), ...virt(), ...maps(), formula('VA − PA 永遠是同一個數')] },
+      ],
+    });
+    const two = () => {
+      const user = [box('uw', 300, 326, 200, 42, 'user 映射的頁', { c: 'tok' }), arr('ua', 344, 325, cx(2) + 88, 256)];
+      const kw = [...virt(2), ...maps(2), ...phys(2)];
+      const data = (t, c = 'hit') => box('dt', cx(2) + 12, 212, 80, 34, t, { c });
+      return {
+        h: 390,
+        code: '/* user 程式 */\np = mmap(...);\np[0] = \'A\';\n\n/* kernel：同一個頁框 */\nq = page_address(page);\n/* q[0] == \'A\' */',
+        steps: [
+          { say: '頁框 2 本來就有一個 direct map 位址。', nodes: [...virt(), ...maps(), ...phys()] },
+          { line: 2, say: 'user 程式 <code>mmap</code> 一頁，實體上剛好分到頁框 2。現在它有<strong>兩個窗口</strong>。', move: 1500, nodes: [...kw, ...user] },
+          { line: 3, say: '從 user 窗口寫入一個 byte，它落在實體頁框裡。', move: 1500, nodes: [...kw, ...user, box('dt', cx(2) + 12, 212, 80, 34, "'A'", { c: 'hit', from: [360, 330] })] },
+          { line: 6, say: 'kernel 從 direct map 的位址讀，讀到同一個 byte。兩個虛擬位址，一塊 RAM。', move: 1500, nodes: [...kw, ...user, data("'A'"), box('rd', cx(2) + 12, 104, 80, 34, "'A'", { c: 'hit', from: [cx(2) + 12, 212] })] },
+          { say: '所以頁表是安全邊界：如果某個 bug 讓 user 映射指向任意頁框（例如放著 kernel 資料的那一格），user 就能直接改 kernel 的東西。第 23 章細談。', nodes: [...virt(2), ...maps(2), ...phys(2), box('p4', cx(4), 204, 104, 50, 'kernel 資料', { c: 'bad' }), box('uw', 300, 326, 200, 42, 'user 映射的頁', { c: 'tok' }), arr('ua', 465, 325, cx(4) + 12, 256, { c: 'bad' })] },
+        ],
+      };
+    };
+    tabs($('#d-direct'), [['__va 與 __pa', convert], ['一塊 RAM，兩個窗口', two]]);
+  }
+
+  /* ===== 4. vmalloc vs direct map ===== */
+  {
+    const cx = i => 4 + i * 69;
+    const FREE = [1, 3, 4, 6];
+    const PICK = [6, 1, 4, 3];
+    const phys = (mark = {}) => [
+      lab('pl', 0, 250, 560, '實體頁框（空格才是空閒）'),
+      ...[...Array(8)].flatMap((_, i) => [
+        box('p' + i, cx(i), 196, 64, 50, mark[i] ?? (FREE.includes(i) ? '' : '用'), { c: mark[i] != null ? 'hit' : FREE.includes(i) ? 'slot' : '' }),
+        lab('n' + i, cx(i), 276, 64, '#' + i),
+      ]),
+    ];
+    const vx = j => 120 + j * 80;
+    const virt = (n, guard) => [
+      lab('vl', 0, 8, 560, 'vmalloc 區：虛擬位址', 'adr'),
+      ...[0, 1, 2, 3].flatMap(j => [
+        box('v' + j, vx(j), 64, 76, 48, j < n ? 'page ' + j : '', { c: j < n ? '' : 'dash' }),
+        lab('va' + j, vx(j), 36, 76, '+' + (j * 4) + 'K', 'adr'),
+      ]),
+      ...(guard ? [box('gd', vx(4), 64, 76, 48, 'guard', { c: 'bad' })] : []),
+    ];
+    const links = n => PICK.slice(0, n).map((f, j) => arr('a' + j, vx(j) + 38, 113, cx(f) + 32, 195, { d: j * .1 }));
+    const M = Object.fromEntries(PICK.map((f, j) => [f, 'p' + j]));
+    anim($('#d-vm'), {
+      h: 390,
+      code: '/* 要 16 KB */\nhp = alloc_pages(GFP_KERNEL, 2);\n/* 需要 4 個相鄰頁框 */\n\nvp = vmalloc(16384);\n/* 頁框可以零散 */',
+      steps: [
+        { say: '8 個頁框裡有 4 個空閒：#1、#3、#4、#6。總量夠 16 KB。', nodes: phys() },
+        { line: 2, say: '但 <code>alloc_pages</code> 和 <code>kmalloc</code> 給的記憶體在 direct map 裡，虛擬連續就代表實體也要連續。', nodes: [...phys(), box('need', 140, 110, 280, 44, '要 4 個相鄰頁框', { c: 'tok' })] },
+        { line: 3, say: '找不到 4 個連在一起的。這個示意情境裡配置會失敗（真實的 kernel 會先嘗試整理記憶體）。', nodes: [...phys(), box('need', 140, 110, 280, 44, '沒有連續空間', { c: 'bad' }), box('rg', cx(3) - 2, 192, 135, 58, '', { c: 'ring bad' })] },
+        { line: 5, say: '<code>vmalloc</code> 先在 vmalloc 區保留一段連續的虛擬位址。', nodes: [...phys(), ...virt(0)] },
+        { line: 6, say: '再一頁一頁向 buddy 要頁框，拿到哪個算哪個，並替每一頁建 PTE。', move: 2400, nodes: [...phys(M), ...virt(4), ...links(4)] },
+        { say: '程式看到的是連續的 16 KB；底下的順序是 #6、#1、#4、#3。預設後面還空一個 guard page，越界一碰就 fault。', nodes: [...phys(M), ...virt(4, true), ...links(4)] },
+        { say: '這些頁框在 direct map 裡也各有位址，但<strong>不相鄰、順序也亂</strong>。同一份資料，一個窗口連續，另一個窗口零散。', move: 1600, nodes: [...phys(M), ...virt(4, true), ...links(4), ...PICK.map((f, j) => box('d' + j, cx(f), 320, 64, 36, 'dm ' + j, { c: 'tok adr', from: [cx(f), 196] })), lab('dl', 0, 362, 560, 'direct map 裡的位置（跟著頁框走）', 'adr')] },
+      ],
+    });
+  }
+
+  /* ===== 5. KASLR ===== */
+  {
+    const S = ['_text', 'func_a', 'var_b'];
+    const L = ['0xffffffff81000000', '0xffffffff810c0000', '0xffffffff81a00000'];
+    const Rn = ['0xffffffff85a00000', '0xffffffff85ac0000', '0xffffffff86400000'];
+    const link = [lab('h1', 90, 8, 210, '連結時的位址'), ...S.flatMap((s, i) => [lab('s' + i, 0, 52 + i * 56, 84, s), box('l' + i, 90, 42 + i * 56, 210, 44, L[i], { c: 'adr' })])];
+    const run = (hit, n = 3) => [lab('h2', 344, 8, 210, '這次開機'), ...Rn.slice(0, 3).map((a, i) => box('r' + i, 344, 42 + i * 56, 210, 44, i < n ? a : '?', { c: i === hit ? 'hit adr' : i < n ? 'adr' : 'dash' }))];
+    const slide = box('sl', 130, 224, 300, 42, 'slide = 0x4a00000', { c: 'tok adr' });
+    const arrows = [0, 1, 2].map(i => arr('k' + i, 301, 64 + i * 56, 343, 64 + i * 56, { d: i * .15 }));
+    const dm = [box('dm', 90, 284, 464, 44, 'direct map base = ?（另一個隨機值）', { c: 'bad' })];
+    anim($('#d-kaslr'), {
+      h: 340,
+      code: 'slide = runtime(_text)\n      - link(_text);\n\nruntime(sym) =\n    link(sym) + slide;',
+      steps: [
+        { say: '編譯好的 kernel 裡，每個 symbol 都有一個連結位址（link-time address）。', nodes: [...link, ...run(-1, 0)] },
+        { say: '開機時整個 image 被搬到隨機的位置。假設這次知道了 <code>_text</code> 的實際位址。', nodes: [...link, ...run(0, 1)] },
+        { line: 2, say: '兩者相減，得到這次的位移 <code>slide</code>。', nodes: [...link, ...run(0, 1), slide] },
+        { line: 5, say: '同一個 image 裡的其他 symbol 一起搬，加上同一個 <code>slide</code> 就好。彼此的距離沒有變。', move: 1800, nodes: [...link, ...run(-1), slide, ...arrows] },
+        { say: '<code>slide</code> 只解釋 kernel image。direct map、vmalloc 的 base 要另外取得，不能從這裡推。', nodes: [...link, ...run(-1), slide, ...arrows, ...dm] },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

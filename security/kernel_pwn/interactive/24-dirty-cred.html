@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 24 Dirty Cred / file struct（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看為什麼提權思路從劫持控制流轉向純資料、Dirty Cred 怎麼讓系統自己把 root cred 送進你的槽位、file 變體怎麼把唯讀檔案換成可寫，以及這條路為什麼對 CFI/FREELIST_HARDENED 免疫。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 24 章</p>
+<h1>Dirty Cred：不改欄位，換整張證件</h1>
+<p class="lead">看一個「不碰位址、不碰控制流」的提權技術怎麼運作。<span class="addr">藍色代表位址</span>，黃色代表攻擊者正在控制或剛落進去的地方，綠色代表乾淨地成功，紅色代表壞掉或被擋的狀態。以 Linux 6.6、x86-64 為準，機制為主，未實測。</p>
+
+<section id="whydata" data-title="為何轉向 data-only">
+<h2>控制流這條路越走越窄</h2>
+<p>傳統思路是拿到一個寫原語，劫持 RIP，跳去 ROP chain。但 CFI/KCFI 擋被改過的函式指標、SMEP 擋在 user page 上執行、KPTI 讓 user/kernel 空間切得更乾淨——三層疊在一起，讓「跳過去」越來越難。於是重心轉向完全不碰指令指標的 data-only：只改資料本身代表的意義。</p>
+<div class="demo" id="d-why"></div>
+</section>
+
+<section id="swap" data-title="換證件，不是塗改證件">
+<h2>改欄位 vs 交換物件</h2>
+<p>改欄位（<a href="16-classic-primitives.html">第 16 章</a>／<a href="23-dirty-pagetable.html">第 23 章</a>）要先定位到 cred 在哪才能動手。Dirty Cred 換個做法：讓系統自己把一份真正的高權限 cred 放到你控制的槽位——你手上的參照沒變，變的是那個位址上躺著什麼。</p>
+<div class="demo" id="d-swap"></div>
+</section>
+
+<section id="core" data-title="Dirty Cred 核心機制">
+<h2>free 低權限 → 時機窗口 → 高權限落進同一槽</h2>
+<p>需要一個能作用在 <code>cred</code> 物件上的 UAF。釋放我自己的低權限 cred 之後，在它還躺在 freelist 的那段時間，誘導系統跑一個會 <code>prepare_creds()</code> 的特權路徑——SLUB 的 LIFO 幾乎保證新的 root cred 落回同一個位址。</p>
+<div class="demo" id="d-core"></div>
+</section>
+
+<section id="file" data-title="file 變體：唯讀變可寫">
+<h2>同樣的手法套在 struct file 上</h2>
+<p>把 <code>struct file</code> 的 <code>f_mode</code> 換成含 <code>WRITE</code> 的版本——讓一個指向 <code>/etc/passwd</code> 這類敏感檔案的唯讀 <code>file</code> 物件，被一份可寫的 <code>file</code> 佔走同一槽。完全不用碰 kernel 記憶體的位址，最後落到「改一個 root-only 檔案」。</p>
+<div class="demo" id="d-file"></div>
+</section>
+
+<section id="tradeoff" data-title="優勢與侷限">
+<h2>對 mitigation 免疫，但要卡準時機</h2>
+<p>Dirty Cred 不碰間接呼叫、不改 freelist 指標、不需要 cred 的位址，用的還是系統自己發的真貨——這些讓它對一整排控制流 mitigation 免疫。代價是時機敏感，而且 <code>cred</code> 住在專用 <code>cred_jar</code>，常得先靠 cross-cache 搭橋。</p>
+<div class="demo" id="d-tradeoff"></div>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>兩種方向的細節、file 變體的 refcount 陷阱、以及動手練習的四個步驟，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/24-dirty-cred.md">第 24 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. 為何轉向 data-only ===== */
+  {
+    anim($('#d-why'), {
+      h: 300,
+      code: '/* 想法一：控制流劫持 */\nhijack_rip();          /* 被 CFI/SMEP/KPTI 卡住 */\n\n/* 想法二：純資料攻擊 */\ncorrupt_data_only();   /* 不碰 RIP，只改資料語意 */',
+      steps: [
+        { line: 2, say: '傳統核心利用思路：拿到一個寫原語，想辦法劫持 RIP，跳去 ROP chain。', nodes: [
+          box('atk', 20, 108, 130, 44, '我的寫原語', { c: 'tok' }),
+          arr('a1', 150, 130, 210, 130),
+          box('rip', 210, 108, 150, 44, '劫持 RIP → ROP', { c: 'tok' }),
+          arr('a2', 360, 130, 420, 130),
+          box('goal', 420, 108, 120, 44, '跳去執行', { c: 'dash' }),
+        ] },
+        { line: 2, say: '但現代 kernel 的控制流防線越疊越厚：CFI/KCFI 擋住被改過的函式指標、SMEP 擋在 user page 上執行、KPTI 讓 user/kernel 空間切得更乾淨——三層一起，讓「跳過去」越來越窄。', move: 1600, nodes: [
+          box('atk', 20, 108, 130, 44, '我的寫原語', { c: 'tok' }),
+          arr('a1', 150, 130, 210, 130, { c: 'bad' }),
+          box('rip', 210, 108, 150, 44, '劫持 RIP → ROP', { c: 'bad' }),
+          box('cfi', 210, 168, 150, 28, 'CFI / KCFI', { c: 'frame dash bad', from: [210, 108] }),
+          box('smep', 210, 204, 150, 28, 'SMEP', { c: 'frame dash bad', from: [210, 108] }),
+          box('kpti', 210, 240, 150, 28, 'KPTI', { c: 'frame dash bad', from: [210, 108] }),
+          arr('a2', 360, 130, 420, 130, { c: 'bad' }),
+          box('goal', 420, 108, 120, 44, '跳去執行 ✗', { c: 'dash bad' }),
+        ] },
+        { line: 5, say: '於是重心轉向 data-only：完全不碰指令指標、不呼叫任何函式指標，只改「資料」本身代表的意義——例如讓 cred 悄悄變成別人的。', move: 1700, nodes: [
+          box('atk', 20, 108, 130, 44, '我的寫原語', { c: 'tok' }),
+          arr('a1', 150, 130, 230, 130, { c: 'good' }),
+          box('data', 230, 108, 170, 44, '純改資料（data-only）', { c: 'good', from: [210, 108] }),
+        ] },
+        { say: '本章要講的 Dirty Cred，就是這條路線裡最乾淨的一種——它甚至不偽造欄位，只是讓系統自己把真貨送到你手上。', nodes: [
+          box('atk', 20, 108, 130, 44, '我的寫原語', { c: 'tok' }),
+          arr('a1', 150, 130, 230, 130, { c: 'good' }),
+          box('data', 230, 108, 170, 44, '純改資料 → Dirty Cred', { c: 'good' }),
+          box('note', 20, 200, 520, 40, '接下來：怎麼讓系統自己把 root cred 送進你的槽位', { c: 'lab plain good', from: [230, 108] }),
+        ] },
+      ],
+    });
+  }
+
+  /* ===== 2. 改欄位 vs 交換物件（tabs） ===== */
+  {
+    const patchField = () => ({
+      h: 260,
+      code: 'cred_addr = leak_cred_address();  /* 得先定位 */\nwrite(cred_addr + OFF_UID, 0);     /* 直接塗改 uid 欄位 */',
+      steps: [
+        { say: '傳統 data-only：先想辦法 leak 出 cred 的位址。', nodes: [
+          box('leak', 20, 90, 150, 50, 'leak cred 位址', { c: 'dash' }),
+          arr('al', 170, 115, 260, 115),
+          box('cred', 260, 90, 160, 50, 'cred (uid=1000)', { c: 'tok' }),
+        ] },
+        { line: 2, say: '定位到之後，直接用寫原語把 uid 欄位改成 0。', move: 1500, nodes: [
+          box('leak', 20, 90, 150, 50, 'leak cred 位址', { c: 'dash' }),
+          arr('al', 170, 115, 260, 115),
+          box('cred', 260, 90, 160, 50, 'uid=1000 → 改 0', { c: 'bad' }),
+        ] },
+        { say: '完成提權，但整個技術的前提是「必須先定位到 cred 在哪」——沒有 leak 就做不了這一步。', move: 1500, nodes: [
+          box('leak', 20, 90, 150, 50, 'leak cred 位址', { c: 'dash' }),
+          arr('al', 170, 115, 260, 115),
+          box('cred', 260, 90, 160, 50, 'cred (uid=0，被塗改)', { c: 'hit' }),
+          lab('note2', 20, 170, 500, '前提：你得先知道 cred 在哪', 'bad'),
+        ] },
+      ],
+    });
+    const swapObject = () => ({
+      h: 280,
+      code: 'kfree(my_cred);           /* 釋放我的低權限 cred */\n/* 時機窗口 */\ntrigger_setuid_exec();    /* 系統 prepare_creds() 產生 root cred */',
+      steps: [
+        { say: 'Dirty Cred：我不用知道 cred 的位址，task_struct-&gt;cred 本來就指著它。', nodes: [
+          box('task', 20, 30, 170, 44, 'task_struct->cred', { c: 'tok adr' }),
+          arr('at', 190, 52, 280, 52),
+          box('mycred', 280, 30, 180, 44, 'cred (uid=1000，我的)', { c: 'tok' }),
+        ] },
+        { line: 1, say: 'kfree 這份 cred——它進了 freelist，但位址（也就是我的參照）完全沒變。', move: 1500, nodes: [
+          box('task', 20, 30, 170, 44, 'task_struct->cred', { c: 'tok adr' }),
+          arr('at', 190, 52, 280, 52),
+          box('mycred', 280, 30, 180, 44, '（已釋放，進 freelist）', { c: 'dash' }),
+        ] },
+        { line: 3, say: '誘導系統跑一個會 prepare_creds() 的特權路徑，新產生的 root cred 幾乎必然落回同一個位址。', move: 1700, nodes: [
+          box('task', 20, 30, 170, 44, 'task_struct->cred', { c: 'tok adr' }),
+          arr('at', 190, 52, 280, 52),
+          box('mycred', 280, 30, 180, 44, '系統產生的 root cred（真貨）', { c: 'hit' }),
+        ] },
+        { say: 'task_struct->cred 一個 bit 都沒被改過，但它現在指著的是一份真正的 root cred——不用定位、不用偽造。', move: 1600, nodes: [
+          box('task', 20, 30, 170, 44, 'task_struct->cred', { c: 'tok adr' }),
+          arr('at', 190, 52, 280, 52, { c: 'good' }),
+          box('mycred', 280, 30, 180, 44, 'uid=0（真貨，不用定位/偽造）', { c: 'good' }),
+          lab('note3', 20, 120, 460, 'task_struct->cred 一個 bit 都沒被改過', 'good'),
+        ] },
+      ],
+    });
+    tabs($('#d-swap'), [['改欄位（需要定位）', patchField], ['交換物件（Dirty Cred）', swapObject]]);
+  }
+
+  /* ===== 3. Dirty Cred 核心機制 ===== */
+  {
+    anim($('#d-core'), {
+      h: 380,
+      code: 'my_cred = prepare_creds();   /* 我的低權限 cred, uid=1000 */\ntask->cred = my_cred;\nkfree(my_cred);              /* 透過 UAF 提前釋放 */\n/* 時機窗口：freelist 還沒被填滿 */\ntrigger_privileged_path();   /* 系統 prepare_creds() → root cred */\n                              /* LIFO：幾乎必落回同一位址 */',
+      steps: [
+        { line: 2, say: '我的 process 剛配好自己的 cred，uid=1000。task_struct->cred 指著這份 cred 的位址。', nodes: [
+          lab('adrL', 280, 6, 220, '…c200（cred_jar 的槽）', 'adr'),
+          box('slot', 280, 34, 220, 70, 'cred (uid=1000，我的)', { c: 'tok' }),
+          box('task', 20, 54, 170, 44, 'task_struct->cred', { c: 'tok adr' }),
+          arr('link', 190, 76, 280, 69),
+        ] },
+        { line: 3, say: '透過一個能作用在 cred 上的 UAF，我把它 kfree 掉。這塊記憶體進了 freelist，但 task_struct->cred 沒有被清掉——我手上還握著同一個位址。', move: 1700, nodes: [
+          lab('adrL', 280, 6, 220, '…c200（cred_jar 的槽）', 'adr'),
+          box('slot', 280, 34, 220, 70, '（已釋放，進 freelist 中）', { c: 'dash' }),
+          box('task', 20, 54, 170, 44, 'task_struct->cred', { c: 'tok adr' }),
+          arr('link', 190, 76, 280, 69, { c: 'adr bad' }),
+        ] },
+        { say: '關鍵的時機窗口：這塊記憶體還躺在 freelist，等著下一次配置落進來。', move: 1500, nodes: [
+          lab('adrL', 280, 6, 220, '…c200（cred_jar 的槽）', 'adr'),
+          box('slot', 280, 34, 220, 70, '（已釋放，進 freelist 中）', { c: 'dash' }),
+          box('task', 20, 54, 170, 44, 'task_struct->cred', { c: 'tok adr' }),
+          arr('link', 190, 76, 280, 69, { c: 'adr bad' }),
+          box('ring', 266, 20, 248, 96, '', { c: 'ring dash', from: [280, 34] }),
+          lab('winLbl', 266, 124, 248, '視窗期：槽位還躺在 freelist', 'dash'),
+        ] },
+        { line: 5, say: '我誘導系統執行一個會 prepare_creds() 的特權路徑（例如某 setuid 程式）。SLUB 的 LIFO 幾乎保證這份新 cred 落回我剛釋放的同一個位址。', move: 1800, nodes: [
+          lab('adrL', 280, 6, 220, '…c200（cred_jar 的槽）', 'adr'),
+          box('slot', 280, 34, 220, 70, '系統產生的 root cred（真貨）', { c: 'hit' }),
+          box('task', 20, 54, 170, 44, 'task_struct->cred', { c: 'tok adr' }),
+          arr('link', 190, 76, 280, 69, { c: 'adr bad' }),
+          box('sys', 330, 180, 200, 50, '系統特權路徑 prepare_creds()', { c: 'tok', from: [330, 260] }),
+          arr('sysArrow', 430, 180, 390, 104, { b: -20 }),
+        ] },
+        { say: '我的 task_struct->cred 還是指著同一個位址——現在那裡躺著一份真正的 root cred。我的 process 直接拿到 root，完全沒改任何欄位、沒偽造任何東西。', move: 1900, nodes: [
+          lab('adrL', 280, 6, 220, '…c200（cred_jar 的槽）', 'adr'),
+          box('slot', 280, 34, 220, 70, 'uid=0（真貨，task->cred 直接指到這）', { c: 'good' }),
+          box('task', 20, 54, 170, 44, 'task_struct->cred', { c: 'tok adr' }),
+          arr('link', 190, 76, 280, 69, { c: 'good' }),
+          lab('note4', 20, 300, 500, '沒有一個欄位被塗改、沒有一次 leak——系統自己把 root cred 送進你的槽', 'good'),
+        ] },
+      ],
+    });
+  }
+
+  /* ===== 4. file 變體：唯讀變可寫 ===== */
+  {
+    anim($('#d-file'), {
+      h: 330,
+      code: 'fd = open("/etc/passwd", O_RDONLY);  /* f_mode 不含 WRITE */\nkfree(file);                          /* UAF 釋放這個 file 物件 */\n/* 時機窗口 */\nopen(my_writable_file, O_WRONLY);     /* 系統配置的新 file 落回同一槽 */\nwrite(fd, payload);                   /* fd 沒變，但槽位內容已換 */',
+      steps: [
+        { line: 1, say: '我用 O_RDONLY 打開 /etc/passwd，拿到一個 f_mode 不含 WRITE 的 file 物件。', nodes: [
+          lab('fAddr', 200, 16, 240, '…fa00（file 物件）', 'adr'),
+          box('file', 200, 44, 240, 70, 'f_mode: READ', { c: 'tok' }),
+          box('fd', 20, 62, 150, 44, 'fd(/etc/passwd)', { c: 'tok adr' }),
+          arr('linkf', 170, 84, 200, 79),
+        ] },
+        { line: 2, say: '透過 UAF 把這個 file 物件 kfree 掉——它進了 freelist，但 fd 這個參照沒變。', move: 1600, nodes: [
+          lab('fAddr', 200, 16, 240, '…fa00（file 物件）', 'adr'),
+          box('file', 200, 44, 240, 70, '（已釋放，進 freelist 中）', { c: 'dash' }),
+          box('fd', 20, 62, 150, 44, 'fd(/etc/passwd)', { c: 'tok adr' }),
+          arr('linkf', 170, 84, 200, 79, { c: 'adr bad' }),
+        ] },
+        { line: 4, say: '誘導系統在時機窗口內，為一個我自己有寫權限的檔案開一個 file 物件——它落回了同一個槽。', move: 1700, nodes: [
+          lab('fAddr', 200, 16, 240, '…fa00（file 物件）', 'adr'),
+          box('file', 200, 44, 240, 70, 'f_mode: READ | WRITE', { c: 'hit' }),
+          box('fd', 20, 62, 150, 44, 'fd(/etc/passwd)', { c: 'tok adr' }),
+          arr('linkf', 170, 84, 200, 79, { c: 'adr bad' }),
+          box('sys2', 230, 180, 250, 50, 'open(我自己可寫的檔, O_WRONLY)', { c: 'tok', from: [230, 260] }),
+          arr('sysArrow2', 350, 180, 320, 114, { b: -20 }),
+        ] },
+        { line: 5, say: '我原本那個 fd 現在指向一個可寫的 file 物件——write 真的能寫進 /etc/passwd。', move: 1800, nodes: [
+          lab('fAddr', 200, 16, 240, '…fa00（file 物件）', 'adr'),
+          box('file', 200, 44, 240, 70, 'f_mode: READ|WRITE（可寫了）', { c: 'good' }),
+          box('fd', 20, 62, 150, 44, 'fd(/etc/passwd)', { c: 'tok adr' }),
+          arr('linkf', 170, 84, 200, 79, { c: 'good' }),
+          box('write', 20, 230, 520, 50, 'write(fd, payload) → /etc/passwd 真的被改', { c: 'good', from: [170, 84] }),
+        ] },
+        { say: '完全沒碰 kernel 記憶體的位址，只是換了槽位裡的物件——提權路徑乾淨到只剩「改一個 root-only 檔案」。', nodes: [
+          lab('fAddr', 200, 16, 240, '…fa00（file 物件）', 'adr'),
+          box('file', 200, 44, 240, 70, 'f_mode: READ|WRITE（可寫了）', { c: 'good' }),
+          box('fd', 20, 62, 150, 44, 'fd(/etc/passwd)', { c: 'tok adr' }),
+          arr('linkf', 170, 84, 200, 79, { c: 'good' }),
+          box('write', 20, 230, 520, 50, 'write(fd, payload) → /etc/passwd 真的被改', { c: 'good' }),
+          lab('note5', 20, 290, 500, '完全沒碰 kernel 記憶體的位址，只換了槽位裡的物件', 'good'),
+        ] },
+      ],
+    });
+  }
+
+  /* ===== 5. 優勢與侷限（tabs） ===== */
+  {
+    const immune = () => ({
+      h: 300,
+      code: '/* Dirty Cred 完全不碰： */\n/* 1) 間接呼叫 / 控制流 → CFI/KCFI 管不到 */\n/* 2) freelist 的 next 指標 → FREELIST_HARDENED 管不到 */\n/* 3) cred 的位址 → KASLR 管不到 */\n/* 4) cred 本身的合法性 → 完整性檢查管不到 */',
+      steps: [
+        { line: 2, say: 'CFI / KCFI：沒有任何一次間接呼叫被劫持，Dirty Cred 根本不碰控制流。', nodes: [
+          box('m1', 20, 20, 520, 40, 'CFI / KCFI：沒有一次間接呼叫被劫持', { c: 'ring dash' }),
+        ] },
+        { line: 3, say: 'FREELIST_HARDENED：不改 freelist 的 next 指標，走的是合法的 alloc/free。', move: 1500, nodes: [
+          box('m1', 20, 20, 520, 40, 'CFI / KCFI：沒有一次間接呼叫被劫持', { c: 'ring dash' }),
+          box('m2', 20, 70, 520, 40, 'FREELIST_HARDENED：不改 next 指標，走的是合法 alloc', { c: 'ring dash', from: [20, 20] }),
+        ] },
+        { line: 4, say: 'KASLR：不需要知道 cred 的位址——系統自己把它放進你的槽。', move: 1500, nodes: [
+          box('m1', 20, 20, 520, 40, 'CFI / KCFI：沒有一次間接呼叫被劫持', { c: 'ring dash' }),
+          box('m2', 20, 70, 520, 40, 'FREELIST_HARDENED：不改 next 指標，走的是合法 alloc', { c: 'ring dash' }),
+          box('m3', 20, 120, 520, 40, 'KASLR：不需要知道 cred 的位址', { c: 'ring dash', from: [20, 70] }),
+        ] },
+        { line: 5, say: 'cred 完整性檢查：用的就是系統自己發的真 cred，本來就合法——沒有東西可以被檢查出異常。', move: 1700, nodes: [
+          box('m1', 20, 20, 520, 40, 'CFI / KCFI：沒有一次間接呼叫被劫持', { c: 'ring dash' }),
+          box('m2', 20, 70, 520, 40, 'FREELIST_HARDENED：不改 next 指標，走的是合法 alloc', { c: 'ring dash' }),
+          box('m3', 20, 120, 520, 40, 'KASLR：不需要知道 cred 的位址', { c: 'ring dash' }),
+          box('m4', 20, 170, 520, 40, 'cred 完整性檢查：用的是系統自己發的真貨', { c: 'ring dash', from: [20, 120] }),
+        ] },
+      ],
+    });
+    const limits = () => ({
+      h: 200,
+      code: '/* 代價 */\n/* 1) 時機窗口要精準卡上 */\n/* 2) cred 在專屬 cred_jar，常需先 cross-cache */',
+      steps: [
+        { line: 2, say: '時機窗口要卡得準：free 和「系統產生高權限物件」這兩步之間，必須精準命中。', nodes: [
+          box('win2', 20, 30, 520, 50, '時機窗口：free → 系統產生高權限物件，要精準命中', { c: 'bad dash' }),
+        ] },
+        { line: 3, say: 'cred 住在專屬 cred_jar：一般的 kmalloc UAF 打不到它，常得先用 cross-cache（第 22 章）湊出一個能作用在 cred 上的 UAF。', move: 1700, nodes: [
+          box('win2', 20, 30, 520, 50, '時機窗口：free → 系統產生高權限物件，要精準命中', { c: 'bad dash' }),
+          box('cc2', 20, 100, 520, 50, 'cred 住專屬 cred_jar，常需先 cross-cache（第 22 章）搭橋', { c: 'dash', from: [20, 30] }),
+        ] },
+      ],
+    });
+    tabs($('#d-tradeoff'), [['為什麼擋不住 mitigation', immune], ['侷限', limits]]);
+  }
+})();
+</script>
+</body>
+</html>

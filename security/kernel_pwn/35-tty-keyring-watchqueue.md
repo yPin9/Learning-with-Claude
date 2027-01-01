@@ -88,7 +88,7 @@ int spray_pty(int n, int *master_fds) {
 }
 ```
 
-這段程式碼本身平凡,值得注意的是**它一次 `open()` 换到的物件數量比表面上看到的多**:你只拿到一個 fd,但 kernel 側配置了 `tty_struct`（master）+ `tty_ldisc` + devpts inode 的一整組關聯物件。這也是為什麼某些 exploit 寫作會選擇**只開 master、不開對應的 slave**:省下一次額外的 `open()`,但仍然把 master 端的 `tty_struct` 配置出來、佔住 heap 上的位置。
+這段程式碼本身平凡,值得注意的是**它一次 `open()` 換到的物件數量比表面上看到的多**:你只拿到一個 fd,但 kernel 側配置了 `tty_struct`（master）+ `tty_ldisc` + devpts inode 的一整組關聯物件。這也是為什麼某些 exploit 寫作會選擇**只開 master、不開對應的 slave**:省下一次額外的 `open()`,但仍然把 master 端的 `tty_struct` 配置出來、佔住 heap 上的位置。
 
 ## Keyring 子系統：key、payload 與引用計數
 

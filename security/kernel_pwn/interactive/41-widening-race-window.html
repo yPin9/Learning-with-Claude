@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 41 拉長 race window（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 userfaultfd、FUSE 與調度操控怎麼把幾奈秒的 race window 撐成幾乎確定命中的攻擊原語。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 41 章</p>
+<h1>把幾奈秒的縫，撐成你能從容操作的視窗</h1>
+<p class="lead">race window 太窄不是「這個漏洞不值得打」，是「還缺一個工具」。<span class="addr">黃色代表正在發生的動作</span>，紅色代表出事或被卡住的地方，綠色代表防禦生效。以 Linux 6.6、x86-64 為準；本章多數流程<strong>未實測，為理論預期行為</strong>。</p>
+
+<section id="stuck" data-title="卡住比加速有效">
+<h2>別加速 attacker，去卡住 victim</h2>
+<p>直覺的反應是讓攻擊 thread 跑更快，但 user-space 程式碼再怎麼優化也快不過 kernel 內部兩行指令之間的間隔。真正有效的方向反過來：讓 victim thread 停在 check 和 use 中間動不了。</p>
+<div class="demo" id="d-stuck"></div>
+<p>三大技巧（userfaultfd、FUSE、調度操控）的共同精神都是「卡住 victim」，差別只在於卡的是哪一種 kernel 操作。</p>
+</section>
+
+<section id="uffd" data-title="userfaultfd：卡在 page fault 裡">
+<h2>把虛擬記憶體的 page fault 交給 user-space 決定何時放行</h2>
+<p><code>userfaultfd</code> 本意是讓 user-space 自訂 page fault 處理（live migration、延遲載入）。拿來拉窗的關鍵是：很多 kernel 的 check-then-use 路徑中間會存取一塊 user-space 記憶體——把它註冊成 userfaultfd 監控對象，kernel 存取到它就會卡住，等你決定何時回應。</p>
+<div class="demo" id="d-uffd"></div>
+<p>這給了你一個近乎無限長的視窗：kernel thread 被掛起的這段時間，你從容完成任何競爭操作，準備好才用 <code>UFFDIO_COPY</code> 放行。</p>
+</section>
+
+<section id="doublefetch" data-title="範例：讓 double-fetch 必中">
+<h2>對照 Ch 40：從「賭時序」變成「確定性觸發」</h2>
+<p>延續 <a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/40-race-conditions.md">Ch 40</a> 的教學靶：ioctl 第一次讀 <code>len</code> 做檢查、配置 buffer，第二次又重新讀了一次 <code>uarg-&gt;len</code>。把 <code>uarg</code> 換成一塊註冊進 userfaultfd 的記憶體。</p>
+<div class="demo" id="d-doublefetch"></div>
+<p>Step 2 到 5 完全在你的控制之下，不再需要賭時序——前提是 Step 2 真的會觸發 page fault。</p>
+</section>
+
+<section id="fuse" data-title="FUSE：卡在檔案 I/O 裡">
+<h2>卡的不是記憶體存取，是檔案系統請求</h2>
+<p>FUSE 讓一支 user-space daemon 回答 kernel 對某個掛載點的檔案系統請求，daemon 決定何時回應，kernel 等它回應才能繼續。適用情境是 victim 的 check-then-use 中間那一步<strong>讀寫的是檔案</strong>，不是解參照記憶體。</p>
+<div class="demo" id="d-fuse"></div>
+<p>FUSE 掛載通常不需要 <code>CAP_SYS_PTRACE</code> 這類特權，在 <code>unprivileged_userfaultfd</code> 被收緊的系統上常是替代方案；但只對「真的會經過檔案系統 I/O」的路徑有效。</p>
+</section>
+
+<section id="sched" data-title="調度操控：放大而非卡住">
+<h2>綁核心、搶優先權、洗掉 cache</h2>
+<p>前兩個技巧等一個特定事件；調度操控不等事件，而是操控排程器的決策，讓 race 兩邊更容易同時發生，或放大其中一邊的執行時間。門檻最低，但精確度也最低，常作為前兩者的輔助。</p>
+<div class="demo" id="d-sched"></div>
+<p>CPU affinity 只是觸發 SMP race 的必要條件，不是拉窗手段；真正放大窗口的是 cache eviction 這類讓目標存取變慢的技巧。</p>
+</section>
+
+<section id="compare" data-title="對比與取捨">
+<h2>先問 window 中間那一步在做什麼動作</h2>
+<div class="scroll"><table>
+<thead><tr><th>技巧</th><th>卡住的動作</th><th>特權需求</th><th>精確度</th><th>限制</th></tr></thead>
+<tbody>
+<tr><td>userfaultfd</td><td>虛擬記憶體的 page fault</td><td>需 <code>CAP_SYS_PTRACE</code>（<code>unprivileged_userfaultfd=0</code> 時）</td><td>高：近乎無限長，完全掌控恢復時機</td><td>只對「真的存取到被監控記憶體」的路徑生效</td></tr>
+<tr><td>FUSE</td><td>檔案系統 I/O</td><td>一般掛載權限（視 distro 設定）</td><td>高：同上，但限檔案 I/O 路徑</td><td>只適用於 window 中間是檔案讀寫的情境</td></tr>
+<tr><td>調度操控</td><td>任意 CPU 排程、記憶體存取延遲</td><td>低：多數手法不需特殊 capability</td><td>低到中：放大而非確定性卡住</td><td>精確度不如前兩者，常需搭配使用</td></tr>
+</tbody>
+</table></div>
+<p>用不上前兩者時，調度操控是保底方案，但要接受較低的確定性，通常需要大量重試並用統計手法確認命中率。</p>
+</section>
+
+<section id="defense" data-title="緩解：unprivileged_userfaultfd">
+<h2>封鎖放大器，而不是修一個特定漏洞</h2>
+<p><code>vm.unprivileged_userfaultfd</code> 這個 sysctl 2019 年引入時預設值是 <strong>1</strong>（開放）；後續討論明確指出「攻擊者能用 userfaultfd 拖延 kernel page fault 處理，拉長其他漏洞的利用窗口」，促成預設值改回 <strong>0</strong>（需 <code>CAP_SYS_PTRACE</code>）。這個修改沒有修補任何一個具體的記憶體漏洞，它修補的是「讓所有記憶體漏洞的利用都變得更容易穩定觸發」這個放大器。拿到新目標時，先查這個 sysctl 的實際值，決定要不要改走 FUSE 或調度操控——kCTF 這類環境也常常直接關閉它。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>踩雷集錦、進階的防禦史與 heap grooming 交集、完整動手練習，在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/41-widening-race-window.md">第 41 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. 卡住比加速有效 ===== */
+  {
+    const hard = () => ({
+      h: 280,
+      code: 'check(obj);      /* 幾奈秒後 */\nuse(obj);\n\n/* attacker: */\nwhile (1) race();',
+      steps: [
+        { line: 1, say: 'victim thread 快速從 <code>check</code> 走到 <code>use</code>，中間只隔幾個指令。', nodes: [
+            lab('vl', 16, 24, 528, 'victim thread'),
+            box('chk', 16, 54, 150, 46, 'check(obj)', { c: 'tok' }),
+            box('gap', 174, 54, 40, 46, '', { c: 'dash' }),
+            box('u', 222, 54, 150, 46, 'use(obj)', { c: 'tok' }),
+          ] },
+        { say: 'attacker thread 拼命重試，想剛好命中中間那道縫。', move: 1400, nodes: [
+            lab('vl', 16, 24, 528, 'victim thread'),
+            box('chk', 16, 54, 150, 46, 'check(obj)', { c: 'tok' }),
+            box('gap', 174, 54, 40, 46, '', { c: 'dash' }),
+            box('u', 222, 54, 150, 46, 'use(obj)', { c: 'tok' }),
+            lab('al', 16, 150, 528, 'attacker thread'),
+            box('a1', 40, 180, 130, 40, 'race() #1', { c: 'bad' }),
+            box('a2', 210, 180, 130, 40, 'race() #2', { c: 'bad' }),
+            box('a3', 380, 180, 130, 40, 'race() #3', { c: 'bad' }),
+          ] },
+        { say: '每次都落在 check 之前或 use 之後——視窗太窄，再怎麼加速 user-space 程式碼都追不上，一整晚也碰不上一次。', nodes: [
+            lab('vl', 16, 24, 528, 'victim thread'),
+            box('chk', 16, 54, 150, 46, 'check(obj)', { c: 'tok' }),
+            box('gap', 174, 54, 40, 46, '', { c: 'dash' }),
+            box('u', 222, 54, 150, 46, 'use(obj)', { c: 'tok' }),
+            lab('al', 16, 150, 528, 'attacker thread'),
+            box('a1', 40, 180, 130, 40, '✕ 太早', { c: 'bad' }),
+            box('a2', 210, 180, 130, 40, '✕ 太早', { c: 'bad' }),
+            box('a3', 380, 180, 130, 40, '✕ 太晚', { c: 'bad' }),
+          ] },
+      ],
+    });
+    const stuck = () => ({
+      h: 300,
+      code: 'check(obj);\n/* ...被卡在這裡... */\nuse(obj);\n\n/* attacker 從容操作 */',
+      steps: [
+        { line: 1, say: '這次換個方向：想辦法讓 victim thread 停在 check 和 use 中間，而不是加速 attacker。', nodes: [
+            lab('vl', 16, 20, 528, 'victim thread'),
+            box('chk', 16, 50, 150, 46, 'check(obj)', { c: 'tok' }),
+            box('gap', 174, 50, 220, 46, 'window', { c: 'dash' }),
+            box('u', 402, 50, 142, 46, 'use(obj)', { c: 'tok' }),
+          ] },
+        { say: '某種機制（下兩節會講）讓 victim thread 卡在 window 中間，完全動不了。', move: 1400, nodes: [
+            lab('vl', 16, 20, 528, 'victim thread（已掛起）'),
+            box('chk', 16, 50, 150, 46, 'check(obj)', { c: 'tok' }),
+            box('gap', 174, 50, 220, 46, '睡著等待', { c: 'dash' }),
+            box('u', 402, 50, 142, 46, 'use(obj)', { c: 'tok' }),
+          ] },
+        { say: 'attacker thread 在這段時間裡從容完成競爭操作——不用賭時序，想做什麼都來得及。', nodes: [
+            lab('vl', 16, 20, 528, 'victim thread（已掛起）'),
+            box('chk', 16, 50, 150, 46, 'check(obj)', { c: 'tok' }),
+            box('gap', 174, 50, 220, 46, '睡著等待', { c: 'dash' }),
+            box('u', 402, 50, 142, 46, 'use(obj)', { c: 'tok' }),
+            lab('al', 16, 140, 528, 'attacker thread'),
+            box('a1', 210, 170, 160, 42, '從容改掉 obj', { c: 'hit' }),
+          ] },
+        { say: '準備好之後才放行，victim thread 繼續跑，<code>use(obj)</code> 讀到的已經是被改過的值。', nodes: [
+            lab('vl', 16, 20, 528, 'victim thread'),
+            box('chk', 16, 50, 150, 46, 'check(obj)', { c: 'tok' }),
+            box('gap', 174, 50, 220, 46, '放行', { c: 'good' }),
+            box('u', 402, 50, 142, 46, 'use(obj)', { c: 'bad' }),
+            lab('al', 16, 140, 528, 'attacker thread'),
+            box('a1', 210, 170, 160, 42, '已改好的 obj', { c: 'hit' }),
+          ] },
+      ],
+    });
+    tabs($('#d-stuck'), [['硬加速 attacker', hard], ['卡住 victim', stuck]]);
+  }
+
+  /* ===== 2. userfaultfd 機制 ===== */
+  {
+    const kernelT = (t, c = 'tok') => box('kt', 16, 30, 220, 56, t, { c });
+    const uffdFd = (t = 'uffd fd', c = 'tok') => box('fd', 364, 30, 180, 56, t, { c });
+    const region = (t, c = 'dash') => box('rg', 16, 150, 220, 56, t, { c });
+    const atk = (t, c = 'tok') => box('at', 364, 230, 180, 56, t, { c });
+    anim($('#d-uffd'), {
+      h: 320,
+      code: 'region = mmap(... ANON);\nuffd = userfaultfd(...);\nioctl(uffd, UFFDIO_REGISTER, region);\n\n/* kernel 內： */\ncopy_from_user(dst, region, n);',
+      steps: [
+        { line: 1, say: '配置一塊匿名記憶體 <code>region</code>，建立一個 userfaultfd 物件。', nodes: [kernelT('kernel thread'), uffdFd(), region('region（一般記憶體）', '')] },
+        { line: 3, say: '用 <code>ioctl(UFFDIO_REGISTER)</code> 把 <code>region</code> 註冊給這個 uffd 監控。之後誰存取它，kernel 都要先問過你。', nodes: [kernelT('kernel thread'), uffdFd('uffd fd', 'hit'), region('region（受監控）'), arr('reg', 364, 58, 236, 150, { c: 'hit' })] },
+        { line: 6, say: 'kernel thread 執行到這裡，要存取 <code>region</code>——觸發 page fault，kernel 把它掛起，送一則事件到 uffd fd。', move: 1500, nodes: [kernelT('page fault', 'hit'), uffdFd('收到事件', 'hit'), region('被存取', 'hit'), arr('ev', 236, 178, 364, 60, { c: 'bad' })] },
+        { say: 'attacker thread 讀到這則事件——此刻 kernel thread 完全動不了，從容做完想做的操作。', nodes: [kernelT('睡著等待', 'dash'), uffdFd('uffd fd', 'tok'), region('region（受監控）', 'dash'), atk('poll() 收到事件', 'hit')] },
+        { line: 6, say: '準備好之後，attacker 用 <code>UFFDIO_COPY</code> 把內容餵進 <code>region</code>，kernel thread 才繼續跑，讀到的就是攻擊者準備好的值。', nodes: [kernelT('醒來，繼續跑', 'good'), uffdFd('uffd fd', 'tok'), region('攻擊者的資料', 'bad'), atk('UFFDIO_COPY', 'hit'), arr('cp', 364, 258, 236, 178, { c: 'bad' })] },
+      ],
+    });
+  }
+
+  /* ===== 3. double-fetch 範例 ===== */
+  {
+    const uarg = (v, c = 'tok') => box('ua', 16, 40, 220, 56, 'uarg->len = ' + v, { c });
+    const buf = (v, c = 'tok') => box('bu', 16, 220, 110, 56, v, { c });
+    const nbr = (c = 'dash') => box('nb', 134, 220, 110, 56, '鄰居記憶體', { c });
+    const atk = (t, c = 'tok') => box('at', 364, 40, 180, 56, t, { c });
+    anim($('#d-doublefetch'), {
+      h: 300,
+      code: 'len = uarg->len;        /* 第一次，小值 */\nbuf = kmalloc(len);\n\n/* ...後面某處... */\nlen = uarg->len;        /* 第二次，page fault! */\ncopy_from_user(buf, uarg->data, len);',
+      steps: [
+        { line: 2, say: '第一次讀 <code>uarg->len</code>（例如 16），通過大小檢查，配置一塊 16-byte 的 buffer。', nodes: [uarg('16'), buf('buf[16]')] },
+        { line: 5, say: '第二次要讀 <code>uarg->len</code>。這塊記憶體背後的頁目前沒被填充（被刻意清空），觸發 page fault，kernel thread 掛起。', move: 1500, nodes: [uarg('?', 'hit'), buf('buf[16]'), atk('等待中', 'tok')] },
+        { say: 'attacker thread 從容用 <code>UFFDIO_COPY</code> 把 <code>uarg->len</code> 換成一個大得多的值。', nodes: [uarg('4096', 'bad'), buf('buf[16]'), atk('UFFDIO_COPY', 'hit')] },
+        { line: 6, say: '放行，kernel thread 醒來，第二次讀到的是 4096——但配置時用的仍是第一次的小 buffer。', move: 1500, nodes: [uarg('4096', 'bad'), buf('buf[16]', 'hit'), nbr(), atk('已放行', 'good')] },
+        { say: '<code>copy_from_user(buf, ..., 4096)</code> 往 16-byte 的 buffer 寫 4096 bytes：heap overflow。從「賭時序」變成確定性觸發。', nodes: [uarg('4096', 'bad'), buf('溢位！', 'bad'), nbr('bad'), atk('已放行', 'good')] },
+      ],
+    });
+  }
+
+  /* ===== 4. FUSE 卡住檔案 I/O ===== */
+  {
+    const kernelT = (t, c = 'tok') => box('kt', 16, 30, 220, 56, t, { c });
+    const daemon = (t, c = 'tok') => box('dm', 364, 30, 180, 56, t, { c });
+    const file = (t, c = 'tok') => box('fl', 16, 150, 220, 56, t, { c });
+    anim($('#d-fuse'), {
+      h: 300,
+      code: 'st = stat("/mnt/f");      /* daemon 回覆 size 小 */\nif (st.size <= LIMIT) {\n    fd = open("/mnt/f");  /* daemon 故意拖著不回 */\n    read(fd, buf, st.size);\n}',
+      steps: [
+        { line: 1, say: 'kernel 對 FUSE 掛載點上的檔案做 <code>stat</code>，daemon 回覆一個通過檢查的小 size。', nodes: [kernelT('stat() 通過'), daemon('回覆 size 小', 'good'), file('/mnt/f')] },
+        { line: 3, say: '接著要 <code>open</code> 同一個檔案，請求轉送到 daemon。daemon 故意不回——kernel thread 卡在 check 和 use 中間。', move: 1500, nodes: [kernelT('等待 open 回應', 'hit'), daemon('故意不回', 'dash'), file('/mnt/f'), arr('q', 236, 58, 364, 58, { c: 'bad' })] },
+        { say: '這段時間，attacker（daemon 本身，或另一條 thread）把檔案背後的內容換掉。', nodes: [kernelT('等待 open 回應', 'hit'), daemon('故意不回', 'dash'), file('內容已換掉', 'bad')] },
+        { line: 4, say: 'daemon 終於回覆，kernel 繼續，但 <code>read</code> 用的 <code>st.size</code> 是換內容<strong>之前</strong>的檢查結果——TOCTOU。', nodes: [kernelT('read(fd, buf, size)', 'bad'), daemon('回覆 open', 'good'), file('內容已換掉', 'bad')] },
+      ],
+    });
+  }
+
+  /* ===== 5. 調度操控 ===== */
+  {
+    const affinity = () => ({
+      h: 300,
+      code: 'sched_setaffinity(victim, CPU0);\nsched_setaffinity(attack, CPU0); /* 同核心 */\n\n/* 改綁不同核心： */\nsched_setaffinity(attack, CPU1);',
+      steps: [
+        { line: 2, say: '兩個 thread 綁在同一個核心上，靠時間片輪流執行——不是真正同時，race window 很難預測。', nodes: [
+            box('c0', 16, 40, 528, 90, 'CPU0', { c: 'frame left' }),
+            box('v', 40, 76, 230, 40, 'victim thread', { c: 'tok' }),
+            box('a', 290, 76, 230, 40, 'attack thread', { c: 'dash' }),
+          ] },
+        { line: 5, say: '改綁到不同的實體核心，兩者才是真正同時執行——這是觸發任何 SMP race 的基本前提。', move: 1500, nodes: [
+            box('c0', 16, 40, 260, 90, 'CPU0', { c: 'frame left' }),
+            box('v', 40, 76, 210, 40, 'victim thread', { c: 'hit' }),
+            box('c1', 292, 40, 252, 90, 'CPU1', { c: 'frame left' }),
+            box('a', 316, 76, 210, 40, 'attack thread', { c: 'hit' }),
+          ] },
+        { say: '但光是綁定不代表窗口變長——它只保證兩者真的同時跑，真正撐開窗口還是得靠 userfaultfd、FUSE 或 cache eviction。', nodes: [
+            box('c0', 16, 40, 260, 90, 'CPU0', { c: 'frame left' }),
+            box('v', 40, 76, 210, 40, 'victim thread', { c: 'hit' }),
+            box('c1', 292, 40, 252, 90, 'CPU1', { c: 'frame left' }),
+            box('a', 316, 76, 210, 40, 'attack thread', { c: 'hit' }),
+            lab('n', 16, 150, 528, '必要條件，不是拉窗手段', 'bad'),
+          ] },
+      ],
+    });
+    const cache = () => ({
+      h: 300,
+      code: 'read(&obj->field);        /* 多半 cache hit，很快 */\n\n/* attacker 先洗掉 cache： */\nflush_large_buffer();\nread(&obj->field);        /* cache miss，變慢 */',
+      steps: [
+        { line: 1, say: '正常情況下，<code>obj</code> 多半還留在 CPU cache 裡，讀取只要幾個 cycle，窗口窄到幾乎碰不上。', nodes: [
+            box('obj', 200, 60, 160, 50, 'obj', { c: 'tok' }),
+            box('win', 200, 150, 160, 36, '窗口：極窄', { c: 'dash' }),
+          ] },
+        { line: 4, say: 'attacker 故意存取大量其他記憶體，把 <code>obj</code> 所在的 cache line 洗出去。', move: 1400, nodes: [
+            box('obj', 200, 60, 160, 50, 'obj（被踢出 cache）', { c: 'bad' }),
+            box('win', 200, 150, 160, 36, '窗口：極窄', { c: 'dash' }),
+            box('flush', 16, 230, 528, 36, 'flush_large_buffer()', { c: 'hit' }),
+          ] },
+        { line: 5, say: 'victim 下一次讀 <code>obj</code> 要付 cache miss 的代價，延遲可以放大一個數量級——這段變慢的時間就是攻擊 thread 的機會窗口。', nodes: [
+            box('obj', 200, 60, 160, 50, 'cache miss', { c: 'bad' }),
+            box('win', 150, 150, 260, 36, '窗口：被放大', { c: 'hit' }),
+          ] },
+      ],
+    });
+    tabs($('#d-sched'), [['CPU affinity', affinity], ['cache eviction', cache]]);
+  }
+})();
+</script>
+</body>
+</html>

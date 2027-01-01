@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 15 KPTI（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 Meltdown 怎麼逼出 KPTI、兩套 page table 如何用 CR3 切換、swapgs;iretq 為什麼在 KPTI 下失效，以及怎麼借 kernel 的出口 trampoline 乾淨回到 user。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 15 章</p>
+<h1>KPTI：進出 kernel 為什麼要換一整套 page table</h1>
+<p class="lead">看 Meltdown 怎麼逼出 KPTI、CR3 切換發生在哪一刻，以及控制流劫持後的回程為什麼非借 kernel 自己的出口不可。<span class="addr">藍色代表位址</span>，黃色代表正在處理的地方。以 Linux 6.6、x86-64 為準。</p>
+
+<section id="why" data-title="為何需要 KPTI">
+<h2>Meltdown：user 能從自己的 page table 偷看 kernel</h2>
+<p>KPTI 出現前，user 和 kernel 共用<strong>同一套</strong> page table——kernel 的映射也在裡面，只是標成「僅 ring 0 可讀」。Meltdown 利用 CPU 的亂序執行，在權限檢查真正生效前就把資料讀進了快取側信道，等於繞過了那個「僅 kernel」的標記。</p>
+<div class="demo" id="d-why"></div>
+<p>KPTI 的對策很直接：只要 kernel 映射根本不在 user 當下用的 page table 裡，Meltdown 就無處可讀。</p>
+</section>
+
+<section id="cr3" data-title="兩套 table，一顆 CR3">
+<h2>user 和 kernel 各自一套 table，CR3 決定現在用哪套</h2>
+<p>KPTI 之後，每個 process 有兩套幾乎鏡像的 page table：<strong>user 版</strong>只留進出 kernel必需的最小跳板，<strong>kernel 版</strong>才有完整映射。CPU 的 <code>CR3</code> 暫存器存著「現在用哪一套」，進出 kernel 的瞬間就是切換 <code>CR3</code> 的瞬間。</p>
+<div class="demo" id="d-cr3"></div>
+</section>
+
+<section id="broken" data-title="劫持後為何回不去">
+<h2><code>swapgs; iretq</code> 換了 GS，沒換 CR3</h2>
+<p>控制流劫持（<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/12-control-flow-hijack.md">第 12 章</a>）發生的那一刻，CPU 跑在 kernel CR3 下。如果回程只做 <code>swapgs; iretq</code>，CPU 權限是回到 ring 3 了，但 <code>CR3</code> 完全沒碰——user 程式碼就在「kernel 那套 table」下被執行。</p>
+<div class="demo" id="d-broken"></div>
+<p>user 的大部分映射在 kernel CR3 下根本不存在，第一條指令通常直接 page fault，而且是在 CR3 錯亂的狀態下 fault。</p>
+</section>
+
+<section id="trampoline" data-title="借用官方的出口">
+<h2>跳進 <code>swapgs_restore_regs_and_return_to_usermode</code> 中段</h2>
+<p>kernel 自己要離開 ring 0 時，一定會走一段已經把「切回 user CR3 → swapgs → iretq」順序排好的 code。我們不自己刻這套邏輯，而是直接跳進它<strong>中段</strong>，跳過前面那些還原暫存器的 <code>pop</code>，剛好落在切 CR3 之前。</p>
+<div class="demo" id="d-tramp"></div>
+<p>進入點要跳過幾個 <code>pop</code>、stack 上要墊幾個佔位值，完全依你 vmlinux 的 build 而定，必須自己 <code>objdump -d</code> 數出來，不能照抄網路上的 offset。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>signal handler 回程、兩條路的優缺點比較表、踩雷集錦和完整練習，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/15-kpti.md">第 15 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. 為何需要 KPTI：Meltdown ===== */
+  {
+    const frame = (k, x, y, w, h, t, c = 'frame') => [box(k, x, y, w, h, '', { c }), lab(k + 'l', x, y - 22, w, t)];
+    const one = (hit) => [
+      ...frame('pt', 30, 60, 500, 120, 'page table（user 當下用的那一套）'),
+      box('u', 50, 86, 220, 68, 'user 映射', { c: 'slot' }),
+      box('k', 290, 86, 220, 68, 'kernel 映射（標記僅 ring 0）', { c: hit ? 'bad' : '' }),
+    ];
+    anim($('#d-why'), {
+      h: 260,
+      code: '/* user-space 程式 */\nchar v = *(char *)kernel_addr;  /* 本該被擋下 */\nflush_and_reload(probe);        /* 側信道量測 */',
+      steps: [
+        { say: 'KPTI 出現前，user 執行時用的就是這一套 page table。kernel 的映射也在裡面，只是標成「僅 ring 0 可讀」。', nodes: one() },
+        { line: 2, say: 'user 程式碰 <code>kernel_addr</code>，CPU <strong>亂序執行</strong>先把資料讀進快取，才回頭檢查權限、丟出 fault。', move: 1500, nodes: [...one(true), box('r', 180, 190, 200, 36, '讀到資料（之後才被丟棄）', { c: 'tok', from: [180, 120] })] },
+        { line: 3, say: '權限檢查的結果被撤銷了，但快取裡的痕跡沒被撤銷。靠量測快取命中時間，就能把那個 byte 偷出來——這就是 Meltdown。', move: 1500, nodes: [...one(true), box('r', 180, 190, 200, 36, '側信道量測出資料', { c: 'bad' })] },
+        { say: 'KPTI 的對策：讓 user 跑的時候，手上的 page table 裡<strong>根本沒有</strong> kernel 映射。沒有映射，就沒有地方可以亂序讀。', nodes: [...frame('pt', 30, 60, 500, 120, 'user 版 page table（KPTI 之後）'), box('u', 50, 86, 220, 68, 'user 映射', {}), box('k', 290, 86, 220, 68, '（拿掉了）', { c: 'dash' })] },
+      ],
+    });
+  }
+
+  /* ===== 2. 兩套 table，CR3 切換 ===== */
+  {
+    const tbl = (k, x, full) => [
+      box(k, x, 66, 230, 150, '', { c: 'frame' }),
+      box(k + 'u', x + 14, 84, 202, 40, 'user 映射', {}),
+      box(k + 'k', x + 14, 132, 202, 70, full ? 'kernel 映射（完整）' : '只剩進出跳板', { c: full ? '' : 'dash' }),
+    ];
+    const cr3 = (v, hit) => [lab('cl', 0, 16, 120, 'CR3 現在指向'), box('cv', 130, 10, 120, 32, v, { c: 'tok adr ' + (hit ? 'hit' : '') })];
+    const tables = (which) => [
+      lab('tu', 30, 44, 230, 'user page table'), lab('tk', 300, 44, 230, 'kernel page table'),
+      ...tbl('A', 30, false), ...tbl('B', 300, true),
+      box('ring', which === 'u' ? 30 : 300, 60, 230, 162, '', { c: 'ring' }),
+    ];
+    anim($('#d-cr3'), {
+      h: 280,
+      code: '/* user-space 正常執行 */\nread(fd, buf, n);        /* 觸發 syscall，陷入 kernel */\n/* ... kernel 處理 ... */\n/* sysret / iretq 回 user */',
+      steps: [
+        { say: '每個 process 常駐兩套幾乎鏡像的 page table。目前 CPU 跑在 ring 3，用的是左邊「user 版」。', nodes: [...tables('u'), ...cr3('user CR3')] },
+        { line: 2, say: '呼叫 <code>read()</code> 觸發 syscall，CPU 要切進 ring 0 處理。進 kernel 的第一件事：把 <code>CR3</code> 換成右邊「kernel 版」。', move: 1500, nodes: [...tables('k'), ...cr3('kernel CR3', true)] },
+        { line: 3, say: '現在 kernel 映射全部可見，可以安心存取。這段期間如果再發生 Meltdown 式側信道，讀到的也只是 kernel 自己允許看的東西。', nodes: [...tables('k'), ...cr3('kernel CR3')] },
+        { line: 4, say: '處理完要回 user，<code>CR3</code> 換回 user 版，權限也降回 ring 3。這一來一回，就是 KPTI 多付的那次 TLB 成本。', move: 1500, nodes: [...tables('u'), ...cr3('user CR3', true)] },
+        { say: '重點記住這句：<strong>進出 kernel，一定伴隨一次 CR3 切換</strong>。任何回到 user 的路徑，少了這一步就是半成品。', nodes: [...tables('u'), ...cr3('user CR3')] },
+      ],
+    });
+  }
+
+  /* ===== 3. swapgs;iretq 為何失效 ===== */
+  {
+    const stage = (cr3, ring, bad) => [
+      lab('rl', 0, 8, 540, 'CPU 狀態'),
+      box('r', 0, 34, 140, 40, 'ring ' + ring, { c: ring === 0 ? 'hit' : bad ? 'bad' : 'tok' }),
+      box('c', 160, 34, 220, 40, 'CR3 = ' + cr3, { c: cr3.startsWith('kernel') ? 'hit adr' : 'adr' }),
+    ];
+    anim($('#d-broken'), {
+      h: 280,
+      code: '/* 劫持點：已控制 RIP，仍在 kernel 內 */\ncommit_creds(prepare_kernel_cred(0));\nasm("swapgs; iretq");   /* 第 12 章的回程 */',
+      steps: [
+        { line: 2, say: '溢位控了 RIP，呼叫 <code>commit_creds</code> 把目前 task 的 cred 換成 root。此刻 CPU 仍在 ring 0，<code>CR3</code> 是 kernel 版。', nodes: stage('kernel', 0) },
+        { line: 3, say: '第 12 章的回程只有 <code>swapgs; iretq</code>：換回 GS base，執行 <code>iretq</code> 彈回 ring 3。', move: 1300, nodes: [...stage('kernel', 0), box('go', 300, 100, 200, 40, 'iretq 執行中', { c: 'tok', from: [300, 34] })] },
+        { line: 3, say: '<code>iretq</code> 只管 CS/SS/RIP/RFLAGS/RSP 這些欄位，<strong>完全不碰 CR3</strong>。於是 CPU 權限回到 ring 3，但 <code>CR3</code> 還是 kernel 版——狀態錯亂。', move: 1600, nodes: stage('kernel（忘了換）', 3, true) },
+        { say: 'user 第一條指令要抓的頁面，在 kernel CR3 下大半不存在。結果幾乎必定 page fault，而且是在這個錯亂狀態下 fault——往往直接 panic。症狀常被誤判成「提權失敗」，其實提權早就成功了，死在回程。', nodes: [...stage('kernel（忘了換）', 3, true), box('f', 160, 100, 220, 40, 'page fault / 崩潰', { c: 'bad' })] },
+      ],
+    });
+  }
+
+  /* ===== 4. 借 trampoline 中段 ===== */
+  {
+    const POPS = ['pop r15', 'pop r14', 'pop r13', 'pop r12', 'pop rbp', 'pop rbx'];
+    const code2 = 'mov rdi, rsp        ; 準備切 CR3\nSWITCH_TO_USER_CR3_STACK\nswapgs\niretq';
+    const list = (hit) => POPS.map((t, i) => box('p' + i, 20, 50 + i * 30, 200, 26, t, { c: i === hit ? 'bad' : 'dash' }));
+    const tail = (hit) => code2.split('\n').map((t, i) => box('t' + i, 240, 50 + i * 30, 300, 26, t, { c: hit === i ? 'hit' : i < (hit ?? 99) ? '' : 'dash' }));
+    anim($('#d-tramp'), {
+      h: 320,
+      code: 'unsigned long tramp = kbase + OFF_SWAPGS_RESTORE + SKIP;\n/* 把 ROP 鏈 / 溢位的回程位址換成這裡 */\n/* 落點 + 必要的佔位，後面接 iretq frame */',
+      steps: [
+        { say: '這是 <code>swapgs_restore_regs_and_return_to_usermode</code>（<code>arch/x86/entry/entry_64.S</code>）的大致結構：前段先還原一串暫存器，後段才切 CR3、swapgs、iretq。', nodes: [...list(), ...tail()] },
+        { say: '如果從<strong>頭</strong>跳進去，那些 <code>pop</code> 會把 stack 上我們沒準備的資料當成暫存器吃掉，排 frame 會變得很麻煩。', move: 1300, nodes: [...list(-1), box('x', 20, 20, 200, 26, '✗ 從頭進入太脆弱', { c: 'bad' }), ...tail()] },
+        { line: 1, say: '正解：<strong>跳過</strong>前段的 <code>pop</code>，落在「切 CR3」之前。進入點 = 符號位址 + 一個固定 offset——但這個 offset 綁死特定 build，得對自己的 vmlinux <code>objdump</code> 數出來。', move: 1600, nodes: [...list(), ...tail(), arr('jump', 220, 32, 240, 50, { c: 'hit' })] },
+        { say: '落地後第一件事：<code>mov rdi, rsp</code> 準備暫存器，接著 <code>SWITCH_TO_USER_CR3_STACK</code>——<code>CR3</code> 終於換回 user 版。', move: 1400, nodes: [...list(), ...tail(0)] },
+        { say: '接著 <code>swapgs</code> 把 GS base 換回 user 的那份。', nodes: [...list(), ...tail(2)] },
+        { say: '最後 <code>iretq</code>：這時 CR3 和 GS 都已經是 user 版，彈回 ring 3 後第一條指令就能正常執行。我們只是借了 kernel 自己驗證過的這段路，沒有自己刻一行 <code>mov cr3</code>。', move: 1500, nodes: [...list(), ...tail(3), box('ok', 150, 270, 260, 36, '乾淨回到 user，身分已是 root', { c: 'tok' })] },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

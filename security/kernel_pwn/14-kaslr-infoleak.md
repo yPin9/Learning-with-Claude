@@ -30,14 +30,14 @@
   direct map / physmap         獨立隨機化               physmap base
   vmalloc area                 獨立隨機化               vmalloc base
   module 載入位址              獨立隨機化               module base
-  固定的 cpu_entry_area 等     部分固定（KPTI 相關）    —
+  cpu_entry_area（per-cpu）    6.2 起獨立隨機化（KASLR 開時才洗牌） —
 ```
 
 關鍵細節：
 
 - **各區域各自有 base，不共用。** leak 一個 kernel text 位址只給你 kernel base；要打 physmap（[Ch 23](./23-dirty-pagetable.md)）得另外 leak 一個 physmap 位址。別拿 text 的 base 去算 physmap 的位址。
-- **熵不高。** x86-64 的 kernel text KASLR 大約只有 9 bits 隨機（對齊到 2 MB），理論上有暴力空間——但 kernel 上猜錯一次常常就 panic，所以實務上還是靠 leak 而非爆破。
-- **FGKASLR**（function-granular KASLR）想補強「整塊平移」的弱點，把函式順序也打散，讓「一個 text leak 推全部」失效。它的現況與繞法放在 [Ch 26](./26-modern-mitigations.md)；本章先假設標準 KASLR（offset 可推）。
+- **熵不高。** kernel image 對齊到 2 MB、落在 `0xffffffff80000000`–`0xffffffffc0000000` 這 1 GiB 窗口內，等於約 512 種可能 base（~9 bits 熵），理論上有暴力空間——但 kernel 上猜錯一次常常就 panic，所以實務上還是靠 leak 而非爆破。
+- **FGKASLR**（function-granular KASLR）想補強「整塊平移」的弱點，把函式順序也打散，讓「一個 text leak 推全部」失效。但這系列 patch（Intel 提出、歷經多輪 v5–v10）**至今未進 mainline**，只存在於 grsecurity/某些發行版的外部 patch 中；標準上游 kernel（含本教材基準的 6.6）不受影響。它的設計與繞法概念放在 [Ch 26](./26-modern-mitigations.md)；本章先假設標準 KASLR（offset 可推）。
 
 ## leak 從哪來：五條途徑
 
@@ -52,10 +52,12 @@
 struct vuln_req req = { .size = 0x400, .buf = leak_buf };  /* 故意超過物件大小 */
 ioctl(fd, VULN_IOCTL_READ, &req);
 /* 在 leak_buf 裡掃描「長得像 kernel 指標」的 8-byte 值：
-   0xffffffff8....... 開頭的多半是 kernel text */
+   kernel text 落在 0xffffffff80000000–0xffffffffc0000000，
+   開頭不保證是 0xffffffff8——KASLR 下第 5 個 hex digit 可能是 8/9/a/b，
+   用範圍比較而非寫死某個 nibble */
 for (int i = 0; i < 0x400/8; i++)
-    if ((leak_buf[i] >> 40) == 0xffffff)     /* 粗略的 kernel text 樣式 */
-        printf("[%d] candidate kernel ptr: %lx\n", i, leak_buf[i]);
+    if (leak_buf[i] >= 0xffffffff80000000UL && leak_buf[i] < 0xffffffffc0000000UL)
+        printf("[%d] candidate kernel text ptr: %lx\n", i, leak_buf[i]);
 ```
 
 拿到候選值後，和你 vmlinux 裡的符號比對，確認它是哪個符號，減掉 offset 得 base。
@@ -66,7 +68,7 @@ for (int i = 0; i < 0x400/8; i++)
 
 kernel 配了一塊記憶體但沒清就回傳給 user——裡面殘留著**上一個住戶**留下的 kernel 指標。常見於「回傳一個 struct 給 user，但某些欄位沒填」的路徑，或結構有 padding bytes 沒清。這類 bug 很安靜（不 corrupt 任何東西，只是洩漏），是最理想的 leak 來源。
 
-`CONFIG_INIT_ON_ALLOC`（[Ch 26](./26-modern-mitigations.md)）就是來堵這類的——它把 alloc 出來的記憶體清零。但它不覆蓋所有路徑（例如某些 stack 上的結構、某些 copy 前沒清的 padding），縫仍在。看到「回傳結構給 user」的 code，就該檢查是不是每個欄位、每段 padding 都初始化了。
+`CONFIG_INIT_ON_ALLOC_DEFAULT_ON`（[Ch 26](./26-modern-mitigations.md)）就是來堵這類的——它讓 `init_on_alloc=1` 預設開啟，把 alloc 出來的 heap 記憶體清零；stack 上的變數則是另一個開關 `CONFIG_INIT_STACK_ALL_ZERO` 在管。但兩者都不覆蓋所有路徑（例如 copy 前沒清的 struct padding、某些沒走到初始化路徑的欄位），縫仍在。看到「回傳結構給 user」的 code，就該檢查是不是每個欄位、每段 padding 都初始化了。
 
 ### 途徑三：已知結構裡的指標（固定佈局）
 
@@ -116,14 +118,14 @@ canary 怎麼 leak？同樣靠上面五條途徑之一——最常見是一個**
   [ ROP 鏈 / escalate 位址 ]  ◀── 蓋 saved RIP
 ```
 
-注意：canary 是 **per-task** 的（每個 process 的 canary 不同，但同一個 process 內穩定），所以你 leak 的 canary 必須是**同一個 process** 的——跨 process leak 來的填回去不對。這點很多人踩。
+注意：canary 是 **per-task（per-thread）** 的——glibc 把它放在 TLS（`fs`/`gs` 指向的 TCB）裡，同一個 process 底下**不同 thread 的 canary 可能不同**，只有同一個 task（thread）內才保證穩定。所以你 leak 的 canary 必須來自**同一個 thread**——跨 thread（更別說跨 process）leak 來的填回去不對。這點很多人踩。
 
 ## 踩雷集錦
 
 1. **拿 text base 去算 physmap/module 位址**——各區域 base 獨立隨機化。text leak 只給 kernel text base。要打 physmap 得另外 leak physmap 位址，用錯 base 算出來的位址一碰就 fault。
 2. **offset 用別人 writeup 的值**——offset 綁死在特定 vmlinux build（config、編譯器、版本）。照抄別題的 `OFF_COMMIT_CREDS` 幾乎一定錯。永遠對**你自己的 vmlinux**用 `readelf`/`ROPgadget` 算。
 3. **把「像指標的值」直接當某個符號**——leak 回來一堆 8-byte，不是每個 `0xffffffff8...` 都是你以為的那個符號。要和 vmlinux 比對確認它是哪個符號、offset 多少；猜錯符號 → base 算錯 → 全盤皆錯。先驗證「leaked - offset 是不是落在合理的 2MB 對齊 base」。
-4. **canary 跨 process 填回**——canary per-task。用 A process leak 的 canary 去填 B process 的溢位，檢查不會過。leak 和觸發要在同一個 process。
+4. **canary 跨 thread/process 填回**——canary per-task（per-thread）。用 A thread leak 的 canary 去填 B thread（甚至 B process）的溢位，檢查不會過。leak 和觸發要在同一個 thread。
 5. **以為 uninit leak 也要 grooming**——uninit leak 洩漏的是「這塊記憶體上個住戶的殘留」，你反而要讓「上個住戶是個帶 kernel 指標的物件」。它和 OOB read 的 grooming 方向類似但思路相反（控制的是**前一個**佔用者，不是相鄰者）。別套錯模板。
 
 ## 進階：leak 的「品質」與 FGKASLR
@@ -134,7 +136,7 @@ canary 怎麼 leak？同樣靠上面五條途徑之一——最常見是一個**
 - **穩不穩、能不能重複？** 一次性 leak 要求你一發入魂；可重複 leak 讓你能先 leak、驗證、再打，穩定性天差地別。
 - **精不精確？** 直接讀到符號位址，vs 只能側信道問出幾個 bit——後者慢且易錯。
 
-FGKASLR 把函式順序也打散後，「一個 text leak 推全部 offset」這個前提崩了——你 leak 到函式 A 的位址，推不出函式 B，因為它們的相對位置被隨機化。繞法（leak 多個點、或攻擊沒被 FGKASLR 動到的區域）在 [Ch 26](./26-modern-mitigations.md)。好消息是 FGKASLR 至今未普遍預設開啟，多數題仍是標準 KASLR。（部署現況會變，以你的目標 config 為準。）
+FGKASLR 把函式順序也打散後，「一個 text leak 推全部 offset」這個前提崩了——你 leak 到函式 A 的位址，推不出函式 B，因為它們的相對位置被隨機化。繞法（leak 多個點、或攻擊沒被 FGKASLR 動到的區域）在 [Ch 26](./26-modern-mitigations.md)。好消息是 FGKASLR 從未進入 mainline（只存在於外部 patch 系列），上游 kernel（含本教材基準的 6.6）預設不受影響，多數題仍是標準 KASLR。（若你的目標用了帶 FGKASLR 的客製 kernel，以實際 config 為準。）
 
 ## 動手練習
 

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 33 Socket / skb 家族（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 sk_buff 的 head/data/tail/end 佈局、它作為 spray 物件的價值、指標算錯導致的 OOB、clone 的生命週期風險，以及 AF_UNIX 垃圾回收的概念。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 33 章</p>
+<h1>Socket / skb 家族：萬用信封的兩面</h1>
+<p class="lead">不管走哪個 socket family，資料最終都裝進同一種容器 <code>sk_buff</code>。<span class="addr">藍色代表位址</span>，黃色代表攻擊者控制或正在處理的地方。以 Linux 6.6、x86-64 為準，實際 offset 請用你的 kernel 搭 <code>pahole</code> 核對。</p>
+
+<section id="surface" data-title="攻擊面：資料怎麼灌進 kernel">
+<h2>一個 syscall，五條不同權限的路</h2>
+<p>所有網路/IPC 資料都從使用者可觸達的 syscall 開始。有的路任何人都能走，有的需要 <code>CAP_NET_RAW</code>；但不管走哪條，終點都是同一種容器。</p>
+<div class="demo" id="d-surface"></div>
+</section>
+
+<section id="layout" data-title="sk_buff 的記憶體佈局">
+<h2>一個信封，四個會動的指標</h2>
+<p><code>head</code>、<code>data</code>、<code>tail</code>、<code>end</code> 圈出三段空間；<code>end</code> 之後還緊貼著一張沒人看見的「共享資訊卡」。</p>
+<div class="demo" id="d-layout"></div>
+</section>
+
+<section id="spray" data-title="好用的牌：可控又可調">
+<h2>send() 一次，kmalloc 一次</h2>
+<p>size 由你傳的長度決定、內容就是你送的 bytes——這正是 <a href="./19-spray-objects.md">Ch 19</a> 牌庫表把 <code>sk_buff</code> 列進去的原因。</p>
+<div class="demo" id="d-spray"></div>
+</section>
+
+<section id="oob" data-title="典型 bug 形狀：算錯的 len">
+<h2>邊界檢查防不了「給錯的參數」</h2>
+<p><code>skb_push</code>/<code>skb_put</code> 本身的檢查只管「這次呼叫有沒有超界」，防不了呼叫端自己先算錯的 <code>len</code>。</p>
+<div class="demo" id="d-oob"></div>
+</section>
+
+<section id="clone" data-title="clone 的代價：共享資料區">
+<h2>clone 便宜，是因為它把生命週期也分享出去了</h2>
+<p><code>skb_clone()</code> 只複製 <code>struct sk_buff</code> 本身，資料區靠 <code>dataref</code> 共享——這是歷史上 skb UAF 反覆出現的根源之一（概念示意，不含特定版本的實際 bug）。</p>
+<div class="demo" id="d-clone"></div>
+</section>
+
+<section id="gc" data-title="AF_UNIX：fd 環與垃圾回收">
+<h2>兩個 socket 互相握著對方，誰都放不了手</h2>
+<p><code>SCM_RIGHTS</code> 能讓兩個 unix socket 互傳 fd，形成一個環；一般的引用計數處理不了環，所以 kernel 自己得跑一套掃描式的垃圾回收。</p>
+<div class="demo" id="d-gc"></div>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>完整的 CVE root cause（CVE-2016-8655、CVE-2023-4622）、對比取捨表、踩雷集錦，以及動手練習，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/33-socket-skb.md">第 33 章全文</a>。下一章換一種輸入來源：整塊 disk image，看檔案系統 parser 怎麼在 ring 0 解析不受信任的 on-disk metadata。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. 攻擊面：五條路，一個終點 ===== */
+  {
+    const top = box('syscall', 90, 20, 380, 40, 'send() / sendmsg() / socket()', { c: 'frame' });
+    const FAM = [
+      { k: 'inet', x: 8, t: 'AF_INET/6', cap: '不需權限', },
+      { k: 'unix', x: 118, t: 'AF_UNIX', cap: '不需權限', },
+      { k: 'pkt', x: 228, t: 'AF_PACKET', cap: 'CAP_NET_RAW', bad: true },
+      { k: 'netlink', x: 338, t: 'AF_NETLINK', cap: '視子系統', },
+      { k: 'alg', x: 448, t: 'AF_ALG 等', cap: '較冷門', },
+    ];
+    const FW = 104, FY = 110, FH = 44, CW = 108;
+    const famBox = (f, hit) => box(f.k, f.x, FY, FW, FH, f.t, { c: hit ? 'hit' : 'tok' });
+    const famArr = f => arr('a' + f.k, f.x + FW / 2, 60, f.x + FW / 2, FY - 2);
+    const capLab = f => lab('cap' + f.k, f.x + FW / 2 - CW / 2, FY + FH + 6, CW, f.cap, f.bad ? 'bad' : '');
+    const skbBox = box('skb', 180, 260, 200, 46, 'sk_buff（統一容器）', { c: 'hit' });
+    const mergeArr = f => arr('m' + f.k, f.x + FW / 2, FY + FH + 28, 280, 258, { b: (f.x + FW / 2 - 280) * .25 });
+    anim($('#d-surface'), {
+      h: 330,
+      code: 'socket(AF_INET,  SOCK_DGRAM, 0);\nsocket(AF_UNIX,  SOCK_STREAM, 0);\nsocket(AF_PACKET, SOCK_RAW, ...);  /* 需要 CAP_NET_RAW */\nsocket(AF_NETLINK, ...);',
+      steps: [
+        { say: '同一組 syscall（<code>socket()</code>、<code>send()</code>、<code>sendmsg()</code>）可以指定不同的 <code>family</code>。', nodes: [top] },
+        { line: 1, say: 'TCP/UDP（<code>AF_INET/6</code>）、unix domain socket（<code>AF_UNIX</code>）：任何一般使用者都能開，面最大，但也被研究得最多。', move: 1500, nodes: [top, ...FAM.slice(0, 2).map(f => famBox(f)), ...FAM.slice(0, 2).map(f => famArr(f)), ...FAM.slice(0, 2).map(f => capLab(f))] },
+        { line: 3, say: '<code>AF_PACKET</code> 直接收發 L2 封包，需要 <code>CAP_NET_RAW</code>——門檻較高，但一旦能用，拿到的是整塊 ring buffer 的 page 級存取。', move: 1600, nodes: [top, ...FAM.slice(0, 3).map(f => famBox(f, f.bad)), ...FAM.slice(0, 3).map(f => famArr(f)), ...FAM.slice(0, 3).map(f => capLab(f))] },
+        { say: '<code>AF_NETLINK</code>、<code>AF_ALG</code> 這些較冷門的 family，門檻視子系統而定，fuzz 強度也較低。', move: 1500, nodes: [top, ...FAM.map(f => famBox(f, f.bad)), ...FAM.map(f => famArr(f)), ...FAM.map(f => capLab(f))] },
+        { say: '不管走哪一條，資料最終都裝進同一種容器——這條地圖能橫跨 TCP/IP、netlink、AF_PACKET、AF_UNIX。', move: 1700, nodes: [top, ...FAM.map(f => famBox(f, f.bad)), ...FAM.map(f => famArr(f)), ...FAM.map(f => capLab(f)), skbBox, ...FAM.map(f => mergeArr(f))] },
+      ],
+    });
+  }
+
+  /* ===== 2. sk_buff 佈局 ===== */
+  {
+    const Y = 130, H = 64;
+    const SEG = [
+      { k: 'headroom', x: 10, w: 90, t: 'headroom' },
+      { k: 'data', x: 100, w: 180, t: 'data' },
+      { k: 'tailroom', x: 280, w: 90, t: 'tailroom' },
+      { k: 'shared', x: 370, w: 150, t: 'shared_info' },
+    ];
+    const seg = (s, hit, c) => box(s.k, s.x, Y, s.w, H, s.t, { c: c || (hit ? 'hit' : 'slot') });
+    const allPlain = () => SEG.map(s => seg(s));
+    const ptr = (k, x, t) => [box('pl' + k, x - 32, Y - 56, 64, 26, t, { c: 'tok adr' }), arr('pa' + k, x, Y - 28, x, Y - 2)];
+    anim($('#d-layout'), {
+      h: 300,
+      code: '/* 概念圖，省略 struct sk_buff 本身的 metadata */\nskb->head;  /* 配置起點 */\nskb->data;  /* 目前看得到的資料起點 */\nskb->tail;  /* 資料結束位置 */\nskb->end;   /* 可用空間的結束 */',
+      steps: [
+        { say: '一塊 <code>kmalloc</code> 配出來的資料緩衝區，分成三段加一張藏起來的卡片。', nodes: allPlain() },
+        { line: 2, say: '<code>head</code> 是整塊配置的起點，前面留一段 headroom——push header 時會往左移進這裡。', nodes: [...allPlain(), ...ptr('h', 10, 'head')] },
+        { line: 3, say: '<code>data</code> 指向「目前看得到」的內容起點。<strong>這段內容常常由 user 可控的長度決定</strong>。', move: 1500, nodes: [...SEG.map(s => s.k === 'data' ? seg(s, true) : seg(s)), ...ptr('h', 10, 'head'), ...ptr('d', 100, 'data')] },
+        { line: 4, say: '<code>tail</code> 是資料結束的位置。append 資料（<code>skb_put</code>）會讓它往右推，推進 tailroom。', move: 1500, nodes: [...SEG.map(s => s.k === 'data' ? seg(s, true) : seg(s)), ...ptr('d', 100, 'data'), ...ptr('t', 280, 'tail')] },
+        { line: 5, say: '<code>end</code> 是這塊配置可用空間的結束。超過這裡就是 OOB。', move: 1500, nodes: [...SEG.map(s => s.k === 'tailroom' ? seg(s, false, 'dash') : seg(s)), ...ptr('t', 280, 'tail'), ...ptr('e', 370, 'end')] },
+        { say: '<code>end</code> 之後緊貼著 <code>skb_shared_info</code>：記著這塊資料被 clone 了幾次（<code>dataref</code>）、有沒有被切成分片（<code>frags[]</code>）。它不在一般 kmalloc 的可見範圍內，卻離 <code>end</code> 近到一碰就到。', move: 2000, nodes: [...SEG.map(s => s.k === 'shared' ? seg(s, false, 'bad') : seg(s)), ...ptr('e', 370, 'end')] },
+      ],
+    });
+  }
+
+  /* ===== 3. skb 作為 spray 牌 ===== */
+  {
+    const field = (k, i, t, c = '') => box(k, 8, 60 + i * 42, 270, 32, t, { c });
+    const data = (t, c, w = 266) => box('data', 286, 60, w, 3 * 42 - 10, t, { c });
+    const role = (t, c = 'lab') => lab('role', 0, 232, 560, t, c);
+    anim($('#d-spray'), {
+      h: 290,
+      code: 'fd = socket(AF_INET, SOCK_DGRAM, 0);\nconnect(fd, &dst, sizeof dst);\nsend(fd, buf, LEN, 0);',
+      steps: [
+        { say: '一次 <code>send()</code> 就會在 kernel 配一個 <code>sk_buff</code>：核心管理欄位在前，使用者傳入的 bytes 緊跟在資料區。', nodes: [field('f0', 0, 'head / data / tail / end'), field('f1', 1, 'protocol / dev 指標'), data('使用者傳入的資料：LEN bytes', 'plain')] },
+        { line: 3, say: '管理欄位由核心填寫，攻擊者碰不到；資料區的內容<strong>完全是你 send 的 bytes</strong>。', move: 1500, nodes: [field('f0', 0, 'head / data / tail / end'), field('f1', 1, 'protocol / dev 指標', 'adr'), data('使用者傳入的資料：LEN bytes', 'hit')] },
+        { say: '資料區配置方式走一般 <code>kmalloc(len + headroom)</code>，所以<strong>落在一般 kmalloc-N cache</strong>，能跟其他 kmalloc 物件打對台。', move: 1600, nodes: [field('f0', 0, 'head / data / tail / end'), field('f1', 1, 'protocol / dev 指標'), data('size 可調、內容可控，落一般 kmalloc cache', 'hit'), role('角色：可控載體、佔位，size 跟著 LEN 走')] },
+        { say: '但「配到手」不等於「佔住手」：UDP 封包一旦被對方處理掉（哪怕只是被丟棄），skb 就釋放了。要真的佔住一段時間，得讓它留在某個還沒被讀走的接收佇列裡。', move: 2000, nodes: [field('f0', 0, 'head / data / tail / end'), field('f1', 1, 'protocol / dev 指標'), data('佔位時間 ≠ 配置時間，這才是重點', 'dash'), role('提醒：loopback 不 recv() / AF_UNIX 排隊，才能真正佔住')] },
+      ],
+    });
+  }
+
+  /* ===== 4. OOB bug 形狀 ===== */
+  {
+    const Y = 140, H = 56;
+    const seg = (k, x, w, t, c) => box(k, x, Y, w, H, t, { c });
+    const oobZone = (on) => seg('oob', 10, 80, '越界區', on ? 'bad' : 'dash');
+    const headroom = (bad) => seg('hr', 100, 120, 'headroom', bad ? 'bad' : 'slot');
+    const dataSeg = seg('data', 230, 280, 'data', '');
+    const lenLab = (v, c = 'tok') => box('len', 190, 30, 220, 34, 'len = ' + v, { c });
+    const arrow = (x1, x2, c) => arr('dp', x1, Y - 50, x2, Y - 4, { c });
+    anim($('#d-oob'), {
+      h: 270,
+      code: 'unsigned int len = get_unaligned_be16(ptr);  /* 攻擊者控制 */\n\nskb_push(skb, len);\n/* skb->data -= len;\n   if (skb->data < skb->head) ... 【漏檢或算錯就是 OOB】 */\nmemcpy(skb->data, header_template, len);',
+      steps: [
+        { line: 1, say: '某個協議欄位決定了接下來要往前推多少 byte 的 <code>len</code>——這個值來自封包本身，攻擊者可控。', nodes: [headroom(false), dataSeg, lenLab('合理值')] },
+        { line: 3, say: '正常情況：<code>skb_push(skb, len)</code> 把 <code>data</code> 往左移，但還留在 <code>headroom</code> 之內。', move: 1500, nodes: [headroom(false), dataSeg, lenLab('合理值'), arrow(280, 160, '')] },
+        { line: 1, say: '但如果上游某個長度計算有整數下溢，攻擊者能偽造一個「看起來很小、其實代表巨大位移」的 <code>len</code>……', move: 1800, nodes: [headroom(false), dataSeg, lenLab('偽裝後的 len', 'bad')] },
+        { line: 4, say: '……<code>data</code> 被推到 <code>head</code> 之前，<strong>已經落在這塊配置之外</strong>。<code>skb_push</code> 的檢查只管「這次呼叫」，防不了呼叫端先給錯的 <code>len</code>。', move: 1800, nodes: [headroom(true), oobZone(true), dataSeg, lenLab('偽裝後的 len', 'bad'), arrow(280, 50, 'bad')] },
+        { line: 6, say: '緊接著的 <code>memcpy</code> 寫向這個越界後的 <code>data</code> 指標——這就是一個 skb OOB write 的典型現場。', move: 1700, nodes: [headroom(true), oobZone(true), dataSeg, box('mc', 4, 30, 280, 34, 'memcpy 寫到越界的 data', { c: 'bad' })] },
+      ],
+    });
+  }
+
+  /* ===== 5. clone vs copy ===== */
+  {
+    const hdrA = (c) => box('ha', 20, 40, 200, 44, 'sk_buff A（header）', { c: c || 'tok' });
+    const hdrB = (c, from) => box('hb', 340, 40, 200, 44, 'sk_buff B（header）', { c: c || 'tok', ...(from ? { from } : {}) });
+    const dataBuf = (t, c) => box('db', 150, 180, 260, 56, t, { c: c || 'hit' });
+    const refLab = (n, c) => box('ref', 215, 130, 130, 30, 'dataref = ' + n, { c: c || 'tok' });
+    const linkA = arr('la', 120, 84, 230, 180, {});
+    const linkB = arr('lb', 440, 84, 330, 180, {});
+    anim($('#d-clone'), {
+      h: 280,
+      code: 'struct sk_buff *b = skb_clone(a, GFP_ATOMIC);\n/* struct sk_buff 本身複製一份，資料區共享，dataref++ */\n...\nkfree_skb(a);\n/* 如果 a 的釋放路徑沒有正確跟著 dataref 走... */',
+      steps: [
+        { line: 1, say: '<code>skb_clone()</code> 便宜：只複製一份新的 <code>struct sk_buff</code> header。', nodes: [hdrA(), dataBuf('A 的資料區', 'tok'), linkA] },
+        { line: 2, say: '新的 header B 指向<strong>同一塊資料區</strong>，<code>dataref</code> 加一——兩個 skb 的資料生命週期從此綁在一起。', move: 1700, nodes: [hdrA(), hdrB(false, [20, 40]), dataBuf('共享的資料區', 'hit'), refLab(2), linkA, linkB] },
+        { say: '只要有任何一邊存活，這塊資料區就不該被釋放。正確的路徑是：每次有一方釋放，<code>dataref</code> 減一，減到 0 才真的 free。', move: 1900, nodes: [hdrA(), hdrB(), dataBuf('共享的資料區', 'hit'), refLab(2), linkA, linkB] },
+        { line: 4, say: '<code>kfree_skb(a)</code>：正常時只釋放 A 的 header，<code>dataref</code> 減到 1，資料區因為 B 還在用而保留。', move: 1700, nodes: [hdrA('dash'), hdrB(), dataBuf('共享的資料區', 'hit'), refLab(1), linkB] },
+        { say: '<strong>概念示意</strong>：一旦某條釋放路徑的計數邏輯算錯——例如把資料區也提早釋放——B 手上的指標就變成懸空指標。這正是歷史上 skb UAF 反覆出現的根源之一，不是任何特定 CVE 的還原。', move: 2200, nodes: [hdrA('dash'), hdrB('bad'), dataBuf('已釋放，但 B 仍指著它', 'bad'), linkB] },
+      ],
+    });
+  }
+
+  /* ===== 6. AF_UNIX fd 環與 GC ===== */
+  {
+    const sockA = (c) => box('sa', 40, 60, 180, 50, 'socket A', { c: c || 'tok' });
+    const sockB = (c) => box('sb', 340, 60, 180, 50, 'socket B', { c: c || 'tok' });
+    const arrAB = (c) => arr('ab', 220, 70, 340, 70, { c, b: -24 });
+    const arrBA = (c) => arr('ba', 340, 100, 220, 100, { c, b: -24 });
+    const labAB = lab('lab-ab', 150, 24, 260, 'skb 帶著 SCM_RIGHTS(fd_B)');
+    const labBA = lab('lab-ba', 150, 124, 260, 'skb 帶著 SCM_RIGHTS(fd_A)');
+    const closed = (c) => [lab('ca', 40, 118, 180, 'close(A)', c), lab('cb', 340, 118, 180, 'close(B)', c)];
+    const gcBox = (c) => box('gc', 180, 210, 200, 44, 'unix_gc() 掃描中', { c: c || 'dash' });
+    anim($('#d-gc'), {
+      h: 300,
+      code: 'sendmsg(fdA, SCM_RIGHTS(fdB));\nsendmsg(fdB, SCM_RIGHTS(fdA));\nclose(fdA);\nclose(fdB);\n/* 一般 refcount 降不到 0，要靠 unix_gc() */',
+      steps: [
+        { line: 1, say: 'A 把自己的 fd（指向 B）包進訊息傳給 B，裝在一個排進 B 接收佇列的 skb 裡。', nodes: [sockA(), sockB(), arrAB(), labAB] },
+        { line: 2, say: 'B 也把指向 A 的 fd 傳回去——兩邊互相握著對方，形成一個環。', move: 1600, nodes: [sockA(), sockB(), arrAB(), labAB, arrBA(), labBA] },
+        { line: 3, say: '兩邊都 <code>close()</code> 了。一般的 file refcount 不再有人「直接」持有 A 和 B……', move: 1700, nodes: [sockA('dash'), sockB('dash'), arrAB('bad'), labAB, arrBA('bad'), labBA, ...closed()] },
+        { say: '……但排在各自佇列裡的那個 skb，還握著對方的參照。兩者互相撐住，誰的計數都降不到 0——一般的「用完就 put」邏輯處理不了這種環。', move: 2200, nodes: [sockA('bad'), sockB('bad'), arrAB('bad'), labAB, arrBA('bad'), labBA, ...closed('bad')] },
+        { line: 5, say: '<code>unix_gc()</code> 定期跑一套掃描：找出所有互相孤立成環的 unix socket，強制釋放裡面排隊的 skb，打破環。', move: 2000, nodes: [sockA('bad'), sockB('bad'), arrAB('bad'), arrBA('bad'), gcBox()] },
+        { say: '這套「掃描圖、找孤立環」的機制，本質上和 tracing GC 是同一類問題——只是這裡回收的是 kernel 物件。正因為生命週期管理這麼複雜，這塊程式碼才反覆出過競態類 CVE（概念提示，細節見文字版）。', move: 2200, nodes: [sockA('dash'), sockB('dash'), gcBox('good')] },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

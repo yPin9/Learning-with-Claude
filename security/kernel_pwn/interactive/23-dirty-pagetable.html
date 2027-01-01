@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 23 Dirty Pagetable（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看為什麼改一個 PTE 的頁框號，就能拿到任意實體記憶體讀寫，以及怎麼取得這個寫原語。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 23 章</p>
+<h1>Dirty Pagetable：改一個 PTE，拿到任意實體記憶體</h1>
+<p class="lead">前面的技術都在搶「哪個物件和哪個物件重疊」。這次換個角度：直接改掉決定「虛擬頁對應哪個實體頁框」的那張表。<span class="addr">藍色代表位址</span>，黃色代表正在處理的地方。沿用 <a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/06-kernel-memory-layout.md">第 6 章</a>的 page table。</p>
+
+<section id="pte" data-title="PTE 欄位複習">
+<h2>PTE 只是一個 8-byte 數字，拆成兩半</h2>
+<p>虛擬位址（VA）經過四層 page table 翻譯（第 6 章），最後落在一個 PTE 上。PTE 自己不是一張表，而是一個數字：大部分 bits 是<strong>頁框號</strong>（PFN，physical frame number），其餘是權限位元。</p>
+<div class="demo" id="d-pte"></div>
+<p>關鍵：PTE 存的是「實體位址右移 12 bits」，不是實體位址本身。只要能改掉 PFN 的部分，就能讓同一個 VA 指到任何一個實體頁框。</p>
+</section>
+
+<section id="dirty" data-title="弄髒一個 PTE">
+<h2>只改 PFN，flags 原封不動</h2>
+<p>如果你有一個寫原語，能碰到某個 PTE 的 bytes，而且只改 PFN、保留權限位元——存取那個虛擬位址時硬體完全不會起疑，因為「存在、可寫、user 可存取」全部還在。</p>
+<div class="demo" id="d-dirty"></div>
+<p>這就是 Dirty Pagetable 的全部：<code>改一個 PTE 的 PFN → 你的 VA 指向任意實體頁框 → 讀寫那個 VA 就是讀寫那個實體頁</code>。透過 direct map（第 6 章），kernel 的每一塊記憶體都躺在某個實體頁框上，所以這等於任意 kernel 記憶體讀寫。</p>
+</section>
+
+<section id="primitive" data-title="怎麼拿到『寫 PTE』">
+<h2>關鍵一步：讓你的寫原語打中一個 page table page</h2>
+<p>page table page（PTL，存放一整頁 PTE 的實體頁）本身也只是 kernel 配置出來的一塊記憶體。兩條路都在想辦法讓你的寫原語，剛好打在它上面。</p>
+<div class="demo" id="d-primitive"></div>
+<p>共通點：不管走哪條路，目標都一樣——拿到「能控制某個 PTE 幾個 bytes」的能力，而且權限位元的部分要留著不動。</p>
+</section>
+
+<section id="priv" data-title="任意實體 R/W 之後">
+<h2>有了任意實體讀寫，提權是掃描問題</h2>
+<p>PFN 是從 0 開始數的小整數，不是被 KASLR 隨機化的虛擬位址——這也是 Dirty Pagetable 幾乎不用 leak 的原因。剩下的工作是在實體記憶體裡找到你自己 process 的 <code>cred</code>。</p>
+<div class="demo" id="d-priv"></div>
+<p>改 <code>uid</code> 之外，也可以改 <code>modprobe_path</code> 等全域字串（第 16 章），但那需要先定位 kernel text 附近的實體位址，通常比找自己的 cred 麻煩。</p>
+</section>
+
+<section id="mitigation" data-title="為什麼硬化措施擋不住">
+<h2>它不碰 freelist、不碰控制流，連位址都少用</h2>
+<p>把主流 hardening 一個個對過去，會發現 Dirty Pagetable 幾乎全部繞過，因為它動的是位址轉譯本身，而不是任何一種物件或指標：</p>
+<div class="scroll"><table>
+<thead><tr><th>硬化措施</th><th>為什麼擋不住</th></tr></thead>
+<tbody>
+<tr><td>FREELIST_HARDENED</td><td>不改 freelist 指標，改的是 PTE</td></tr>
+<tr><td>CFI / KCFI</td><td>沒有任何間接呼叫或控制流轉移</td></tr>
+<tr><td>SMEP / SMAP</td><td>透過合法的 user 虛擬位址存取，不是 kernel 去碰 user</td></tr>
+<tr><td>KASLR</td><td>操作實體頁框號，幾乎不需要 kernel 虛擬位址 leak</td></tr>
+<tr><td>random kmalloc caches</td><td>配合 cross-cache 在 page 層操作，繞過 cache 層隔離</td></tr>
+</tbody>
+</table></div>
+<p>代價也很清楚：要精準讓寫原語落在 page table page 上，時機和佈局都不好控制，所以它不穩。環境寬鬆時，直接改 cred（第 24 章的 Dirty Cred）往往更簡單；全部硬化都開時，Dirty Pagetable 常是少數還走得通的路。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>踩雷集錦、Dirty Pagetable 和 Dirty COW / Dirty Pipe 的關係、以及完整的動手練習，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/23-dirty-pagetable.md">第 23 章全文</a>。下一章是 Dirty Cred：不改 PTE，直接把低權限的 cred 物件換成高權限的。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. PTE 欄位複習 ===== */
+  {
+    const va = lab('va', 0, 6, 560, 'VA = 0x00007f3012345abc', 'adr');
+    const whole = box('pte', 130, 70, 300, 60, 'PTE（8 bytes）', { c: 'tok' });
+    const pfn = box('pfn', 20, 70, 350, 60, 'PFN = 0x07f3a', { c: 'hit' });
+    const flags = box('flags', 390, 70, 150, 60, 'P R/W U', { c: 'tok' });
+    const pfnl = lab('pfnl', 20, 46, 350, 'PFN（頁框號，physical frame number）');
+    const flagsl = lab('flagsl', 390, 46, 150, 'flags（權限位元）');
+    const formula = box('formula', 20, 170, 520, 50, 'PA = (PFN << 12) | offset', { c: 'tok' });
+    const frame = box('frame', 20, 250, 520, 60, '實體頁框 P（你讀寫真正落點）', { c: 'frame' });
+    const link = arr('link', 280, 220, 280, 250);
+    anim($('#d-pte'), {
+      h: 320,
+      code: '/* PTE 的欄位（4 KB 頁，x86-64）*/\nPTE = [ PFN | flags ]\nPA  = (PFN << 12) | offset',
+      steps: [
+        { say: 'PTE（page table entry）是 page table 最底層的表項，決定一個虛擬頁要對應到哪個實體頁框。', nodes: [va] },
+        { line: 1, say: '它本身只是一個 8 bytes 的數字。', nodes: [va, whole] },
+        { line: 2, say: '拆開看有兩部分：大部分 bits 存 <strong>PFN</strong>；其餘是 <strong>flags</strong>——P（存在）、R/W（可寫）、U/S（user 能不能存取）等。', move: 1300, nodes: [va, pfn, flags, pfnl, flagsl] },
+        { line: 3, say: '實體位址 = PFN 左移 12 bits（相當於乘 4096），再加上頁內 offset。', nodes: [va, pfn, flags, pfnl, flagsl, formula] },
+        { line: 3, say: '算出來的這塊，才是你讀寫 <code>*(VA)</code> 時真正碰到的記憶體——也是 Dirty Pagetable 要動手腳的目標。', move: 1300, nodes: [va, pfn, flags, pfnl, flagsl, formula, link, frame] },
+      ],
+    });
+  }
+
+  /* ===== 2. 弄髒一個 PTE（核心）===== */
+  {
+    const vaBox = box('va', 20, 30, 140, 50, 'VA（你的頁）', { c: 'tok adr' });
+    const pteLab = lab('ptel', 220, 4, 180, 'PTE 的 flags：P R/W U 齊全');
+    const pte = (pfn, c) => box('pte', 220, 30, 180, 50, 'PFN=' + pfn, { c });
+    const a1 = arr('a1', 160, 55, 220, 55);
+    const pn = c => box('pn', 30, 320, 230, 60, '你的資料頁（PFN=0x5a3）', { c });
+    const pt = c => box('pt', 300, 320, 230, 60, 'kernel 資料頁（PFN=0x9f1）', { c });
+    const a2 = (x2) => arr('a2', 300, 80, x2, 320);
+    const note = lab('note', 20, 390, 520, 'user 讀寫 VA，實際落在這裡', 'bad');
+    anim($('#d-dirty'), {
+      h: 440,
+      code: '/* 弄髒前 */\nVA --PTE--> PFN=0x5a3（你的頁）\n\n/* 弄髒後：只改 PFN */\nVA --PTE--> PFN=0x9f1（kernel 頁）',
+      steps: [
+        { line: 2, say: '一開始，VA 的 PTE 正常指向你自己配置的資料頁，PFN=0x5a3，flags 齊全（可讀寫、user 可存取）。', nodes: [vaBox, pte('0x5a3', 'tok'), pteLab, a1, pn('tok'), a2(145)] },
+        { say: '假設你已經有一個寫原語（下一段講怎麼拿到），剛好能碰到這個 PTE 所在的 page table page。', nodes: [vaBox, pte('0x5a3', 'bad'), pteLab, a1, pn('tok'), a2(145), pt('dash')] },
+        { line: 5, say: '只覆寫 PFN 欄位，<strong>flags 保持不動</strong>——所以存取仍然合法，不會觸發 page fault。', move: 1500, nodes: [vaBox, pte('0x9f1', 'bad'), pteLab, a1, pn('dash'), pt('bad'), a2(415)] },
+        { say: '現在你對 VA 的每一次讀寫，實際碰到的是這塊 kernel 記憶體——比如某個 process 的 cred。任意實體讀寫，就這樣成立了。', nodes: [vaBox, pte('0x9f1', 'bad'), pteLab, a1, pn('dash'), pt('bad'), a2(415), note] },
+      ],
+    });
+  }
+
+  /* ===== 3. 怎麼拿到「寫 PTE」：UAF vs cross-cache ===== */
+  {
+    const slot = (i, c = 'slot', t = '') => box('s' + i, 330 + i * 52, 72, 46, 46, t, { c });
+    const slots = (hit, t = {}) => [0, 1, 2, 3].map(i => slot(i, hit === i ? 'bad' : 'slot', t[i] || ''));
+    const uaf = () => {
+      const mem = (t, c) => box('mem', 180, 60, 200, 70, t, { c });
+      const dptr = c => box('dptr', 20, 170, 160, 40, '你的 dangling 指標', { c: 'dash adr ' + (c || '') });
+      const da = c => arr('da', 100, 170, 260, 130, { c });
+      return {
+        h: 320,
+        code: 'free(x);           /* 釋放 X */\n/* kernel 恰好把這塊\n   記憶體拿去當 PTL */\n*dangling = evil;   /* 寫到 PTE */',
+        steps: [
+          { line: 1, say: 'X 是一塊你能控制大小與內容的 kernel 物件，先配置好。', nodes: [mem('物件 X（大小你控制）', 'tok')] },
+          { line: 1, say: '釋放 X，但你手上還留著一份沒被清掉的 dangling 指標。', nodes: [mem('X（已釋放）', 'dash'), dptr(), da()] },
+          { line: 3, say: 'kernel 剛好把這塊記憶體拿去當新的 page table page——例如大量 mmap、觸發缺頁，逼它配置 PTL。', move: 1500, nodes: [mem('page table page（PTL）', 'tok'), dptr(), da(), ...slots()] },
+          { line: 4, say: '用 dangling 指標寫資料，寫的內容其實落進了某一格 PTE 的 bytes——你拿到『寫 PTE』的原語。', move: 1300, nodes: [mem('page table page（PTL）', 'tok'), dptr('bad'), da('bad'), ...slots(0, { 0: 'PTE' })] },
+        ],
+      };
+    };
+    const cross = () => {
+      const o = c => box('o', 20, 70, 180, 60, '可控物件 O', { c });
+      const ptl = box('ptl', 300, 70, 230, 60, 'page table page', { c: 'frame' });
+      const ov = c => arr('ov', 200, 100, 330, 100, { c });
+      return {
+        h: 320,
+        code: '/* O 與 PTL cross-cache 相鄰 */\nmemcpy(o->buf, payload, big_len);\n/* 溢位蓋到隔壁 PTL 的 PTE */',
+        steps: [
+          { line: 1, say: '用 cross-cache（第 22 章）手法，讓可控物件 O 和一個 page table page 落在同一塊 page 層區域，彼此相鄰。', nodes: [o('tok'), ptl, ...slots()] },
+          { line: 2, say: 'O 本身能溢位——寫入長度比它實際大小還長。', nodes: [o('bad'), ptl, ...slots()] },
+          { line: 3, say: '溢位寫出的 bytes 直接蓋過邊界，落進隔壁 PTL 裡的一格 PTE。', move: 1300, nodes: [o('bad'), ptl, ov('bad'), ...slots(0)] },
+          { say: '跟路徑 A 殊途同歸：結果都是你能控制某個 PTE 的內容。', nodes: [o('bad'), ptl, ov('bad'), ...slots(0, { 0: 'PTE' })] },
+        ],
+      };
+    };
+    tabs($('#d-primitive'), [['路徑 A：UAF 讓釋放塊變 PTL', uaf], ['路徑 B：cross-cache + overflow', cross]]);
+  }
+
+  /* ===== 4. 任意實體 R/W 之後：掃 cred、改 uid ===== */
+  {
+    const fx = i => 20 + i * 90;
+    const nums = [...Array(6)].map((_, i) => lab('n' + i, fx(i), 130, 80, '#' + i));
+    const cur = x => box('cur', x, 160, 80, 70, '讀…', { c: 'ring' });
+    anim($('#d-priv'), {
+      h: 400,
+      code: 'for (pfn = 0; pfn < MAX; pfn++) {\n    buf = read_phys(pfn);\n    if (looks_like_cred(buf))\n        break;\n}\nwrite_phys(pfn, uid_offset, 0);',
+      steps: [
+        { line: 1, say: '你已經有任意實體讀寫的原語（上一段拿到的）。開始找自己 process 的 cred 落在哪個實體頁框。', nodes: [...nums, ...[...Array(6)].map((_, i) => box('f' + i, fx(i), 160, 80, 70, '', { c: 'dash' })), cur(fx(0))] },
+        { line: 2, say: '依序讀出每個頁框的內容，比對看起來像 cred 的 pattern（例如已知的 uid/gid 排列，或先放進去的 magic 值）。', move: 1800, nodes: [...nums, ...[...Array(6)].map((_, i) => box('f' + i, fx(i), 160, 80, 70, '', { c: 'dash' })), cur(fx(3))] },
+        { line: 3, say: '在頁框 #3 找到：裡面是一個 process 的 cred，uid 目前是 1000。', move: 1300, nodes: [...nums, ...[0, 1, 2, 4, 5].map(i => box('f' + i, fx(i), 160, 80, 70, '', { c: 'dash' })), box('f3', fx(3), 160, 80, 70, '', { c: 'hit' }), box('info', 40, 260, 480, 50, '頁框 #3：發現 cred，uid = 1000', { c: 'tok' })] },
+        { line: 5, say: '直接把 cred 裡的 uid 欄位覆寫成 0。沒有呼叫任何函式、沒有控制流改變——純粹的資料寫入。', nodes: [...nums, ...[0, 1, 2, 4, 5].map(i => box('f' + i, fx(i), 160, 80, 70, '', { c: 'dash' })), box('f3', fx(3), 160, 80, 70, '', { c: 'good' }), box('info', 40, 260, 480, 50, '頁框 #3：uid 已覆寫成 0', { c: 'good' })] },
+        { say: '這個 process 現在是 root。從頭到尾，CFI、SMEP/SMAP、KASLR 都沒派上用場。', move: 1300, nodes: [...nums, ...[0, 1, 2, 4, 5].map(i => box('f' + i, fx(i), 160, 80, 70, '', { c: 'dash' })), box('f3', fx(3), 160, 80, 70, '', { c: 'good' }), box('info', 40, 260, 480, 50, '頁框 #3：uid 已覆寫成 0', { c: 'good' }), box('root', 40, 320, 480, 50, 'id -u → 0（root）', { c: 'good' })] },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

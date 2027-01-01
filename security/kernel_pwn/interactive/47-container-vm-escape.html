@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 47 容器與虛擬化逃逸（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看容器與 VM 的信任邊界：為什麼容器內的 kernel 提權就等於逃逸、設定面怎麼開側門、VM escape 要穿過哪幾層。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 47 章</p>
+<h1>容器與虛擬化逃逸：牆蓋在哪裡</h1>
+<p class="lead">在容器或 VM 裡拿到 kernel 提權 (LPE) 之後，上面還有誰？答案取決於隔離邊界 (isolation boundary) 是由誰實作的。黃色代表正在看的地方，紅色代表被擋下或出問題，綠色代表通過。</p>
+
+<section id="boundary" data-title="信任邊界">
+<h2>容器共用 kernel，VM 不共用</h2>
+<p>容器 (container) 是同一個 host kernel 上的幾組行程，靠 namespace、cgroup、capability、seccomp（常再加 LSM）分開。VM 則各自跑一個 guest kernel，底下由 hypervisor 和硬體虛擬化 (hardware virtualization) 隔開。比較兩邊「kernel 出 bug」時壞到哪裡。</p>
+<div class="demo" id="d-boundary"></div>
+</section>
+
+<section id="gates" data-title="四道軟體關卡">
+<h2>關卡管的是「能不能呼叫」，不是「程式有沒有 bug」</h2>
+<p>seccomp 過濾 syscall，namespace 決定你看得到哪些資源，capability 決定你能對它做什麼，cgroup 只管用量。下圖的上下順序是示意：seccomp 確實在 syscall 入口，其餘檢查散在各子系統裡，順序依路徑而定。</p>
+<div class="demo" id="d-gates"></div>
+</section>
+
+<section id="escape" data-title="提權就是逃逸">
+<h2>kernel 裡沒有「容器裡的 kernel」</h2>
+<p>容器裡的行程走的 syscall 程式碼，和 host 上的行程是同一份。一旦記憶體安全漏洞讓人能改寫 kernel 資料，所有隔離標籤也只是這份資料的一部分。</p>
+<div class="demo" id="d-escape"></div>
+<p>注意：只把 <code>cred</code> 換成 root 還不算走出容器。行程仍掛著容器的 namespace 和 seccomp filter，這些也要一併處理。對已能改寫 kernel 資料的攻擊者，這不構成邊界。</p>
+<p>namespace 決定你<strong>能不能構造出觸發條件</strong>（例如在自己的 net ns 裡設定 nftables），不決定<strong>觸發後壞到哪裡</strong>。</p>
+</section>
+
+<section id="config" data-title="設定與 runtime 面">
+<h2>不需要 memory corruption 的側門</h2>
+<p>很多逃逸來自多給的權限、多掛的路徑，或 host 上 runtime 工具（runc、containerd、dockerd）的邏輯錯誤。這裡只演信任關係怎麼被打破。</p>
+<div class="demo" id="d-config"></div>
+<p><code>--privileged</code> 一次拿掉大部分限制（多數 capability、seccomp、裝置限制），應視為沒有隔離。同類的危險設定還有 <code>CAP_SYS_MODULE</code>（直接往 host kernel 載入 module）和把 host 的 <code>/</code>、<code>/proc</code>、<code>/sys</code> 掛進容器。</p>
+</section>
+
+<section id="vm" data-title="VM escape">
+<h2>從 guest 出去，要走刻意開的那扇門</h2>
+<p>EPT/NPT 這層硬體位址翻譯讓 guest 無法自己指到 host 記憶體。但 guest 仍要做 I/O，所以 host 端一定有程式在讀 guest 送來的資料。virtio 用環狀佇列 virtqueue 傳 descriptor（位址＋長度），host 端把它當不可信輸入處理。漏洞在哪一層，後果就在哪一層。</p>
+<div class="demo" id="d-vm"></div>
+<p>攻擊面不只裝置模擬：KVM 自己處理 VM exit、指令模擬的程式碼也在 host kernel 裡。模擬裝置的經典案例是 VENOM（CVE-2015-3456，QEMU 虛擬軟碟控制器的緩衝區溢位）。</p>
+</section>
+
+<section id="compare" data-title="防線對比">
+<h2>要打穿幾層，才碰得到 host kernel</h2>
+<div class="demo" id="d-compare"></div>
+<div class="scroll"><table>
+<thead><tr><th>方案</th><th>不可信程式碼直接面對</th><th>代價與剩下的風險</th></tr></thead>
+<tbody>
+<tr><td>原生容器</td><td>host kernel 的 syscall 介面</td><td>開銷最小；seccomp 越嚴，暴露面越小</td></tr>
+<tr><td>gVisor</td><td>userspace kernel（Sentry）</td><td>syscall 開銷較高；Sentry 本身是新的攻擊面</td></tr>
+<tr><td>Kata Containers</td><td>輕量 VM 的 guest kernel</td><td>每組工作負載多一個 VM；邊界在 hypervisor</td></tr>
+<tr><td>完整 VM</td><td>自己的 guest kernel</td><td>開銷最高；裝置模擬越多，攻擊面越大</td></tr>
+</tbody>
+</table></div>
+<p>VM 邊界通常比較硬，原因是<strong>介面窄</strong>：guest 能碰 host 的管道只有 VM exit 和虛擬裝置，容器能碰的是整套 syscall。「通常」不等於「一定」，一台掛滿模擬裝置的 VM 也有很大的攻擊面。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>capability 危險組合表、cgroup v1 與 v2 的差異、runc 案例與動手練習，在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/47-container-vm-escape.md">第 47 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '') => box(k, x, y, w, 24, t, { c: 'lab plain ' + c });
+  const frame = (k, x, y, w, h, t, c = '') => box(k, x, y, w, h, t, { c: 'frame left ' + c, top: 20 });
+  const b = (k, x, y, w, h, t, c = 'tok', o = {}) => box(k, x, y, w, h, t, { c, ...o });
+
+  /* ===== 1. 信任邊界 ===== */
+  {
+    const cont = () => {
+      const apps = (c1 = 'tok', c2 = 'tok') => [b('a', 20, 20, 160, 48, '容器 A', c1), b('bb', 200, 20, 160, 48, '容器 B', c2), b('cc', 380, 20, 160, 48, '容器 C', c2),
+        lab('l1', 20, 74, 160, 'ns＋cgroup'), lab('l2', 200, 74, 160, 'ns＋cgroup'), lab('l3', 380, 74, 160, 'ns＋cgroup')];
+      const k = (c = 'slot', t = 'host kernel（只有一個）') => b('k', 20, 160, 520, 60, t, c);
+      const hw = b('hw', 20, 260, 520, 40, '硬體', 'dash');
+      return {
+        h: 320, code: '/* 三個容器 */\nA: syscall ──┐\nB: syscall ──┼→ host kernel\nC: syscall ──┘',
+        steps: [
+          { say: '三個容器看起來各自獨立：自己的行程清單、網路、掛載點。這份「視野」是 kernel 裡的軟體邏輯給的。', nodes: [...apps(), k(), hw] },
+          { line: 2, say: '容器 A 的 syscall 直接進到 host kernel，中間沒有另一個 kernel。', nodes: [...apps('hit'), k(), hw, arr('s', 100, 100, 100, 158)] },
+          { say: '假設 A 觸到一個 kernel 記憶體安全漏洞：壞掉的是大家共用的那一份。', nodes: [...apps('hit'), k('bad', 'host kernel 被攻破'), hw, arr('s', 100, 100, 100, 158, { c: 'bad' })] },
+          { line: 4, say: 'B、C 和 host 上的一切都在它的控制之下。隔離邏輯本身就住在被攻破的 kernel 裡。', move: 1400, nodes: [...apps('bad', 'bad'), k('bad', 'host kernel 被攻破'), hw, arr('s', 100, 100, 100, 158, { c: 'bad' }), arr('sb', 280, 158, 280, 100, { c: 'bad' }), arr('sc', 460, 158, 460, 100, { c: 'bad' })] },
+        ],
+      };
+    };
+    const vm = () => {
+      const g = (ac = 'tok', gc = 'slot', gt = 'guest kernel') => [frame('fa', 20, 10, 250, 140, 'VM A'), frame('fb', 290, 10, 250, 140, 'VM B'),
+        b('aa', 40, 42, 210, 36, 'App', ac), b('ab', 310, 42, 210, 36, 'App'),
+        b('ga', 40, 100, 210, 40, gt, gc), b('gb', 310, 100, 210, 40, 'guest kernel', 'slot')];
+      const hv = b('k', 20, 190, 520, 48, 'host kernel＋KVM（hypervisor）', 'slot');
+      const hw = b('hw', 20, 270, 520, 40, '硬體虛擬化：VT-x/AMD-V、EPT/NPT', 'dash');
+      return {
+        h: 320, code: '/* 兩個 VM */\nA: syscall → guest A kernel\nB: syscall → guest B kernel\n/* 下面才是 host */',
+        steps: [
+          { say: '每個 VM 有自己的 guest kernel。host 這一層是 hypervisor。', nodes: [...g(), hv, hw] },
+          { line: 2, say: 'App 的 syscall 只進到自己的 guest kernel。', nodes: [...g('hit'), hv, hw, arr('s', 145, 79, 145, 99)] },
+          { say: '同樣的 kernel 漏洞在這裡發生：拿下的是 <strong>guest</strong> kernel。', nodes: [...g('hit', 'bad', 'guest A 被攻破'), hv, hw] },
+          { line: 4, say: 'VM B 和 host 不受影響。要再往外，得另外找到 hypervisor 或裝置模擬的漏洞。', nodes: [...g('hit', 'bad', 'guest A 被攻破'), hv, hw, arr('t', 145, 142, 145, 186, { c: 'bad' }), lab('tl', 160, 153, 260, '不能直接越過', 'bad')] },
+        ],
+      };
+    };
+    tabs($('#d-boundary'), [['容器', cont], ['虛擬機 VM', vm]]);
+  }
+
+  /* ===== 2. 關卡 ===== */
+  {
+    const names = ['seccomp：可呼叫嗎', 'namespace：看得到嗎', 'capability：准做嗎'];
+    const view = (stop, code, asks, end) => () => {
+      const gates = fn => names.map((t, i) => b('g' + i, 90, 80 + i * 64, 340, 44, t, fn(i)));
+      const p = b('p', 130, 12, 260, 40, '容器內行程');
+      const code_ = (c, t = '目標 kernel 程式碼') => b('code', 90, 290, 340, 48, t, c);
+      const tok = (y, c = 'hit') => b('t', 450, y, 100, 40, 'syscall', c);
+      const steps = [{ say: asks[0], nodes: [p, ...gates(() => 'slot'), code_('dash'), tok(12)] }];
+      const last = stop < 0 ? 2 : stop;
+      for (let i = 0; i <= last; i++) {
+        const fail = i === stop;
+        steps.push({ line: i + 2, say: asks[i + 1], nodes: [p, ...gates(j => j < i ? 'good' : j > i ? 'slot' : fail ? 'bad' : 'good'), code_('dash'), tok(82 + i * 64, fail ? 'bad' : 'hit')] });
+      }
+      if (stop < 0) steps.push({ say: end, move: 1400, nodes: [p, ...gates(() => 'good'), code_('hit', '執行中（可能有 bug）'), tok(294)] });
+      return { h: 350, code, steps };
+    };
+    tabs($('#d-gates'), [
+      ['seccomp 擋下', view(0, '/* 例：profile 不准 bpf() */\nbpf(...)\n  seccomp → EPERM', ['容器發出一個被 profile 禁止的 syscall。', '在入口就被拒絕，後面的 kernel 程式碼完全沒跑到。縮小暴露面最直接的一招。'])],
+      ['capability 擋下', view(2, '/* 例：容器沒有該權限 */\n  seccomp   → 放行\n  namespace → 找得到資源\n  capability → EPERM', ['容器想做一個需要特權的操作。', 'syscall 在允許清單內。', '目標資源在自己的視野裡。', '沒有對應的 capability，拒絕。'])],
+      ['全部放行', view(-1, '/* 一般、合法的呼叫 */\n  seccomp   → 放行\n  namespace → 自己的資源\n  capability → 不需要特權', ['一個完全合法的操作，例如對自己開的 fd 做 <code>ioctl</code>。', 'syscall 在允許清單內。', '操作的是自己的物件。', '不需要任何特權。'], '沒有任何隔離規則被違反，kernel 程式碼照常執行。若這段程式有記憶體安全 bug，關卡幫不上忙。')],
+    ]);
+  }
+
+  /* ===== 3. 提權＝逃逸 ===== */
+  {
+    const st = (cred, cc, ns, nc, sc, scc) => [frame('km', 10, 150, 540, 190, 'host kernel 記憶體（全機一份）'),
+      b('f0', 30, 190, 500, 40, cred, cc), b('f1', 30, 238, 500, 40, ns, nc), b('f2', 30, 286, 500, 40, sc, scc)];
+    const s0 = ['cred：uid=1000', 'slot', 'nsproxy：容器的視野', 'slot', 'seccomp：filter 開啟', 'slot'];
+    const p = (t, c = 'tok') => b('p', 20, 20, 230, 44, t, c);
+    const bug = (c = 'bad') => b('bug', 300, 90, 240, 40, 'kernel 漏洞', c);
+    anim($('#d-escape'), {
+      h: 410,
+      code: '/* 概念示意：task 的欄位 */\ntask->cred      /* 身分 */\ntask->nsproxy   /* 視野 */\ntask->seccomp   /* 過濾器 */',
+      steps: [
+        { say: '容器裡的普通行程。它的身分、視野、syscall 過濾器，都記錄在 host kernel 的記憶體裡。', nodes: [p('容器內行程'), ...st(...s0)] },
+        { say: '它走一條關卡允許的 syscall 路徑，碰到一個記憶體安全漏洞。', nodes: [p('容器內行程', 'hit'), bug(), arr('a', 252, 60, 298, 100, { c: 'bad' }), ...st(...s0)] },
+        { line: 2, say: '漏洞被轉成「可改寫 kernel 資料」的能力後，身分變成 <code>init_user_ns</code> 的 root。這已經是 host kernel 眼中的 root。', move: 1400, nodes: [p('容器內行程', 'hit'), bug(), arr('a', 252, 60, 298, 100, { c: 'bad' }), arr('w', 420, 132, 420, 188, { c: 'bad' }), ...st('cred：host root', 'bad', s0[2], s0[3], s0[4], s0[5])] },
+        { line: 3, say: '但它看到的仍是容器的掛載點和行程清單，過濾器也還在。下一步是改寫這些欄位，它們同樣只是資料。', move: 1400, nodes: [p('root，仍在容器視野', 'hit'), bug(), arr('w', 420, 132, 420, 188, { c: 'bad' }), ...st('cred：host root', 'bad', 'nsproxy：host 的視野', 'bad', 'seccomp：解除', 'bad')] },
+        { say: '四道關卡都是這個 kernel 執行的檢查。能改寫 kernel，就不受它們約束：<strong>容器內提權 ≈ host root</strong>。', nodes: [p('host root', 'bad'), b('done', 300, 20, 240, 44, '逃逸完成', 'bad', { from: [300, 90] }), ...st('cred：host root', 'bad', 'nsproxy：host 的視野', 'bad', 'seccomp：解除', 'bad'), lab('n', 10, 360, 540, '沒有第二層 kernel 需要突破')] },
+      ],
+    });
+  }
+
+  /* ===== 4. 設定與 runtime ===== */
+  {
+    const two = () => [frame('c', 10, 10, 250, 250, '容器', 'dash'), frame('h', 300, 10, 250, 250, 'host')];
+    const agent = () => ({
+      h: 330, code: '/* cgroup v1 的機制 */\nrelease_agent = 某支程式\n/* cgroup 清空時 */\nkernel 以 host root 執行它',
+      steps: [
+        { say: 'cgroup v1 可以登記一支「清理程式」：某個 cgroup 沒有行程時，由 kernel 啟動它。設計上只有 host 管理者該碰。', nodes: [...two(), b('k', 10, 275, 540, 44, 'kernel：cgroup v1 設定', 'slot')] },
+        { line: 2, say: '若容器握有 host 層級的 <code>CAP_SYS_ADMIN</code>，又能掛載可寫的 cgroup v1，它就能改這個登記。新版 kernel 要求 <code>init_user_ns</code> 的權限（CVE-2022-0492 的修補）。', nodes: [...two(), b('me', 30, 60, 210, 44, 'SYS_ADMIN 行程', 'hit'), arr('w', 135, 106, 135, 272, { c: 'bad' }), b('k', 10, 275, 540, 44, 'release_agent：被改指向', 'bad')] },
+        { line: 3, say: '之後那個 cgroup 清空，觸發通知。', nodes: [...two(), b('me', 30, 60, 210, 44, '行程結束', 'dash'), b('k', 10, 275, 540, 44, 'cgroup 清空 → 觸發', 'hit')] },
+        { line: 4, say: 'kernel 照登記啟動程式，身分和 namespace 都是 host 的。沒有記憶體破壞，是<strong>把信任交錯了對象</strong>。', move: 1400, nodes: [...two(), arr('r', 425, 272, 425, 108, { c: 'bad' }), b('run', 320, 60, 210, 44, '容器指定的程式', 'bad', { from: [320, 275] }), lab('rl', 320, 110, 90, '啟動'), b('k', 10, 275, 540, 44, 'kernel 啟動 helper', 'tok')] },
+      ],
+    });
+    const sock = () => ({
+      h: 330, code: '/* 掛進容器的東西 */\n/var/run/docker.sock\n/* 另一端 */\ndockerd（host 上的 root）',
+      steps: [
+        { say: 'Docker daemon 在 host 上以 root 執行（rootless 模式除外），透過一個 socket 接受指令。', nodes: [...two(), b('d', 320, 60, 210, 44, 'dockerd', 'tok')] },
+        { line: 2, say: '有人為了方便（例如 CI）把這個 socket 掛進容器。', nodes: [...two(), b('d', 320, 60, 210, 44, 'dockerd', 'tok'), b('s', 30, 60, 210, 44, 'docker.sock', 'hit', { from: [320, 60] })] },
+        { say: '容器等於拿到指揮 daemon 的權限，可以要求它開一個幾乎不設限的新容器。', nodes: [...two(), b('d', 320, 60, 210, 44, 'dockerd', 'hit'), b('s', 30, 60, 210, 44, 'docker.sock', 'hit'), arr('q', 242, 82, 318, 82, { c: 'bad' })] },
+        { line: 4, say: 'daemon 照做，它分不出請求來自可信的管理者還是容器。完全沒有碰 kernel 漏洞。', move: 1400, nodes: [...two(), b('d', 320, 60, 210, 44, 'dockerd', 'tok'), b('s', 30, 60, 210, 44, 'docker.sock', 'hit'), arr('q', 242, 82, 318, 82, { c: 'bad' }), arr('n', 425, 106, 425, 168, { c: 'bad' }), b('new', 320, 170, 210, 44, '特權容器：host /', 'bad', { from: [320, 60] })] },
+      ],
+    });
+    const runc = () => ({
+      h: 330, code: '/* CVE-2024-21626 的形狀 */\nrunc 開著指向 host 的 fd\n進入容器時沒有關好\n容器行程沿著 fd 走出去',
+      steps: [
+        { say: 'runtime（runc）本身跑在 host 上，要先操作 host 資源，再跨進容器啟動行程。', nodes: [...two(), b('r', 320, 60, 210, 44, 'runc', 'tok'), b('fs', 320, 170, 210, 44, 'host 檔案系統', 'slot')] },
+        { line: 2, say: '過程中 runc 手上有一個指向 host 目錄的檔案描述符 (fd)。', nodes: [...two(), b('r', 320, 60, 210, 44, 'runc', 'tok'), b('fs', 320, 170, 210, 44, 'host 檔案系統', 'slot'), arr('fd', 425, 106, 425, 168)] },
+        { line: 3, say: '跨進容器時這個 fd 洩漏進去了。mount namespace 管的是路徑怎麼解析，已經開著的 fd 不必重新解析。', move: 1400, nodes: [...two(), b('r', 30, 60, 210, 44, '容器內行程', 'hit'), b('fs', 320, 170, 210, 44, 'host 檔案系統', 'slot'), arr('fd', 190, 106, 318, 180, { c: 'bad' })] },
+        { line: 4, say: '容器行程透過它碰到 host 檔案。bug 在 runtime 的 userspace 程式，影響卻一樣嚴重。解法是更新 runc。', nodes: [...two(), b('r', 30, 60, 210, 44, '容器內行程', 'bad'), b('fs', 320, 170, 210, 44, 'host 檔案系統', 'bad'), arr('fd', 190, 106, 318, 180, { c: 'bad' })] },
+      ],
+    });
+    tabs($('#d-config'), [['cgroup release_agent', agent], ['掛入 docker.sock', sock], ['runc fd 洩漏', runc]]);
+  }
+
+  /* ===== 5. VM escape ===== */
+  {
+    const base = (q = 'slot', qe = 'slot', qt = 'QEMU 裝置模擬', hk = 'slot', ht = 'host kernel（KVM）') => [
+      frame('g', 10, 10, 540, 100, 'guest VM（已被攻擊者控制）', 'dash'),
+      b('drv', 30, 50, 240, 44, 'guest 驅動／kernel', 'tok'),
+      b('vq', 30, 135, 240, 40, 'virtqueue（共享記憶體）', q),
+      frame('u', 10, 200, 540, 80, 'host userspace'),
+      b('qm', 280, 224, 250, 44, qt, qe),
+      frame('hkf', 10, 300, 540, 80, 'host kernel'),
+      b('hk', 280, 324, 250, 44, ht, hk),
+    ];
+    const d = (x, y, c = 'hit') => b('d', x, y, 240, 36, 'descriptor：位址＋長度', c);
+    const qemu = () => ({
+      h: 390, code: '/* host 端處理（概念） */\ndesc = 從 ring 讀出\n/* 長度沒檢查好 */\ncopy(buf, desc.addr,\n     desc.len)',
+      steps: [
+        { say: 'guest 要做 I/O：把 descriptor 放進 virtqueue。這是設計好的正常通道。', nodes: [...base('hit'), d(295, 137)] },
+        { line: 2, say: '裝置模擬在 QEMU 這個 host 行程裡讀出它。內容完全由 guest 決定。', move: 1500, nodes: [...base(), d(30, 233), arr('a', 272, 246, 278, 246)] },
+        { line: 4, say: '假設模擬程式沒檢查好邊界：QEMU 行程的記憶體被寫壞。', nodes: [...base('slot', 'bad', 'QEMU 記憶體破壞'), d(30, 233, 'bad'), arr('a', 272, 246, 278, 246, { c: 'bad' })] },
+        { say: '攻擊者最多拿到 QEMU 行程的權限，屬於 host <strong>userspace</strong>。利用手法是 userspace pwn。', nodes: [...base('slot', 'bad', '攻擊者在 QEMU'), d(30, 233, 'bad')] },
+        { say: '要拿 host root，視 QEMU 的身分與沙箱而定，可能還得再找一個 host 提權。許多部署讓 QEMU 以低權限帳號執行，再套 SELinux/AppArmor 與 seccomp。', nodes: [...base('slot', 'bad', '攻擊者在 QEMU', 'dash', '還需要另一次提權'), d(30, 233, 'bad'), arr('e', 405, 270, 405, 322, { c: 'bad' })] },
+      ],
+    });
+    const vhost = () => ({
+      h: 390, code: '/* vhost：資料路徑在 kernel */\ndesc = 從 ring 讀出\n/* 長度沒檢查好 */\ncopy(kbuf, desc.addr,\n     desc.len)',
+      steps: [
+        { say: '為了效能，部分裝置的資料路徑（如 <code>vhost-net</code>、<code>vhost-scsi</code>）搬進 host kernel。', nodes: [...base('hit', 'dash', 'QEMU（只做設定）', 'slot', 'vhost 驅動'), d(295, 137)] },
+        { line: 2, say: '這次 descriptor 越過 userspace，由 host kernel 直接讀取處理。', move: 1600, nodes: [...base('slot', 'dash', 'QEMU（只做設定）', 'hit', 'vhost 驅動'), d(30, 333), arr('a', 272, 346, 278, 346)] },
+        { line: 4, say: '假設這裡有邊界檢查漏洞：壞掉的直接是 host kernel 記憶體。', nodes: [...base('slot', 'dash', 'QEMU（只做設定）', 'bad', 'kernel 記憶體破壞'), d(30, 333, 'bad'), arr('a', 272, 346, 278, 346, { c: 'bad' })] },
+        { say: '這就是 host kernel pwn，本書的技巧派得上用場，入口從 syscall 換成 virtqueue。判斷方法：漏洞函式在 QEMU 還是在 <code>drivers/vhost/</code>。', nodes: [...base('slot', 'dash', 'QEMU（只做設定）', 'bad', 'host kernel 失守'), d(30, 333, 'bad')] },
+      ],
+    });
+    tabs($('#d-vm'), [['QEMU 裝置模擬', qemu], ['vhost（host kernel）', vhost]]);
+  }
+
+  /* ===== 6. 防線對比 ===== */
+  {
+    const view = (code, layers, breaks) => () => {
+      const nodes = n => [b('src', 130, 10, 300, 40, '不可信程式碼', 'hit'),
+        ...layers.map((t, i) => b('l' + i, 80, 84 + i * 74, 400, 44, t, i < n ? 'bad' : 'slot')),
+        ...(n ? [arr('p', 50, 30, 50, 106 + (n - 1) * 74, { c: 'bad' })] : [])];
+      return {
+        h: 320, code,
+        steps: [
+          { say: '從上往下，是一條典型的逃逸路徑要經過的東西。', nodes: nodes(0) },
+          ...breaks.map((say, i) => ({ say, nodes: nodes(i + 1) })),
+        ],
+      };
+    };
+    tabs($('#d-compare'), [
+      ['原生容器', view('/* 典型路徑 */\nsyscall → host kernel', ['host kernel 漏洞'], ['一個可觸達的 host kernel 漏洞就到底了。seccomp 的作用是讓「可觸達」的部分變少。'])],
+      ['gVisor', view('/* 典型路徑 */\nsyscall → Sentry\n→ 受限的 host syscall\n→ host kernel', ['Sentry（userspace kernel）', 'host kernel 漏洞（介面很窄）'], ['先攻破 Sentry。此時仍在受 seccomp 限制的 host 行程裡。', '再用僅剩的少數 host syscall 找到 kernel 漏洞。'])],
+      ['VM／Kata', view('/* 典型路徑 */\nguest 提權\n→ 虛擬裝置／KVM\n→ host', ['guest kernel 漏洞', 'hypervisor／裝置模擬漏洞', '（若落在 userspace）host 提權'], ['先拿下 guest kernel（若本來就是 guest root，這層免費）。', '再穿過 hypervisor 介面。漏洞若在 KVM 或 vhost，到這裡就是 host kernel。', '若只拿到 QEMU 行程，還要再一次 host 提權。'])],
+    ]);
+  }
+})();
+</script>
+</body>
+</html>

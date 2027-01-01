@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 0 環境搭建（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 QEMU kernel 實驗環境：四個零件、boot 流程、gdb remote、mitigation 開關與重編循環。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 0 章</p>
+<h1>環境搭建：一台可以隨便弄壞的虛擬機</h1>
+<p class="lead">看自己編的 kernel 怎麼組起來、開機、被 gdb 接上。<span class="addr">藍色代表位址</span>，黃色代表正在處理的地方。以 Linux 6.6 LTS、x86-64、QEMU 為準。</p>
+
+<section id="parts" data-title="四個零件">
+<h2>四個零件怎麼拼起來</h2>
+<p>實驗對象是作業系統本身，弄壞了整台機器就停住，所以放進虛擬機（VM）裡跑。需要 <code>bzImage</code>（壓縮的可開機 kernel）、initramfs（初始記憶體檔案系統）、<code>vmlinux</code>（帶除錯符號的 kernel ELF），以及 QEMU（模擬整台 PC）。</p>
+<div class="demo" id="d-parts"></div>
+<p>開機只用到 <code>bzImage</code>、initramfs 和 QEMU。<code>vmlinux</code> 是給除錯器看的，但它必須和 <code>bzImage</code> 出自同一次編譯。</p>
+</section>
+
+<section id="boot" data-title="boot 流程">
+<h2>從兩個檔案到一個 shell</h2>
+<p>這裡沒有磁碟，也沒有 GRUB。QEMU 直接把 kernel 和 initramfs 放進虛擬機的記憶體，根檔案系統（rootfs）就在 RAM 裡。</p>
+<div class="demo" id="d-boot"></div>
+<p><code>/init</code> 必須存在且可執行。initramfs 裡的使用者程式要靜態連結（<code>gcc -static</code>），否則找不到動態連結器，錯誤訊息卻像是「檔案不存在」。</p>
+</section>
+
+<section id="gdb" data-title="gdb remote 除錯">
+<h2>gdb 從虛擬機外面按暫停</h2>
+<p>QEMU 的 <code>-s</code> 會開一個 gdbstub（遠端除錯介面），聽在 1234 port。gdb 透過它控制虛擬 CPU、讀寫記憶體；函式名和位址的對照則由 gdb 自己從 <code>vmlinux</code> 查。</p>
+<div class="demo" id="d-gdb"></div>
+<p>想從第一條指令就停住，另外加 <code>-S</code>。本章的 <code>nokaslr</code> 是為了讓 <code>vmlinux</code> 上的位址和執行中的位址一致。</p>
+</section>
+
+<section id="switch" data-title="mitigation 三層開關">
+<h2>三層開關，各管各的</h2>
+<p>一項 mitigation（緩解措施）是否生效，要分開看三件事：程式碼有沒有編進去（<code>.config</code>）、模擬的 CPU 有沒有這個能力（<code>-cpu</code>）、kernel 開機時要不要用它（<code>-append</code> 傳的 command line）。</p>
+<div class="demo" id="d-switch"></div>
+<p>SMAP 的開關方式和 SMEP 相同：<code>+smap</code> / <code>-smap</code> 與 <code>nosmap</code>。實際狀態以開機後的 <code>dmesg</code> 和 <code>/proc/cpuinfo</code> 為準。</p>
+</section>
+
+<section id="loop" data-title="日常重編循環">
+<h2>改了什麼，就重做到哪裡</h2>
+<p>日常工作是「改、重做產物、重開機」的循環。分清楚哪個產物受影響，就不必每次全部重來。</p>
+<div class="demo" id="d-loop"></div>
+<p>把三件事固定成 <code>build_kernel.sh</code>、<code>build_rootfs.sh</code>、<code>run.sh</code> 三支腳本，之後各章都沿用。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>下載原始碼、<code>scripts/config</code> 的選項、busybox 與 <code>run.sh</code> 的完整指令、踩雷清單和練習，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/00-environment-setup.md">第 0 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+  const frame = (k, x, y, w, h, t, o = {}) => box(k, x, y, w, h, t, { c: 'frame left', top: 20, ...o });
+
+  /* ===== 1. 四個零件 ===== */
+  {
+    const src = (c = '') => box('src', 8, 14, 192, 40, 'linux-6.6 原始碼', { c });
+    const bb = (c = '') => box('bb', 8, 186, 192, 40, 'busybox + init', { c });
+    const q = () => frame('q', 232, 8, 320, 240, 'QEMU 虛擬 PC');
+    const bz = (x, y, o = {}) => box('bz', x, y, 192, 36, 'bzImage', { c: 'tok', ...o });
+    const rd = (x, y, o = {}) => box('rd', x, y, 192, 36, 'initramfs.cpio.gz', { c: 'tok', ...o });
+    const vm = (x, y, o = {}) => box('vm', x, y, 192, 36, 'vmlinux', { c: 'tok', ...o });
+    const cmd = (c = 'tok') => box('cmd', 256, 140, 272, 36, 'console=ttyS0 …', { c });
+    const stub = (c = 'tok') => box('stub', 296, 192, 192, 36, 'gdbstub :1234', { c });
+    const L = [8, 70], V = [8, 118], R = [8, 236], QB = [296, 44], QR = [296, 92];
+    anim($('#d-parts'), {
+      h: 350,
+      code: 'make -j$(nproc)\nfind . | cpio -o -H newc | gzip\nqemu-system-x86_64 \\\n  -kernel bzImage \\\n  -initrd initramfs.cpio.gz \\\n  -append "console=ttyS0" \\\n  -nographic -s\ngdb vmlinux',
+      steps: [
+        { say: '起點是兩堆原料：kernel 原始碼，和一個迷你根目錄（busybox 工具加一支 <code>init</code> 腳本）。', nodes: [src(), bb()] },
+        { line: 1, say: '編 kernel 一次得到<strong>兩個</strong>產物：壓縮過、用來開機的 <code>bzImage</code>，和沒壓縮、帶符號的 <code>vmlinux</code>。', move: 1400, nodes: [src('hit'), bb(), bz(...L, { from: [8, 14] }), vm(...V, { from: [8, 14], d: .2 })] },
+        { line: 2, say: '迷你根目錄打包成 cpio 封存檔，就是 initramfs。', move: 1300, nodes: [src(), bb('hit'), bz(...L), vm(...V), rd(...R, { from: [8, 186] })] },
+        { line: 4, say: 'QEMU 是虛擬 PC。<code>-kernel</code> 指定它要直接啟動哪顆 kernel。', move: 1400, nodes: [src(), bb(), vm(...V), rd(...R), q(), bz(...QB, { c: 'hit' })] },
+        { line: 5, say: '<code>-initrd</code> 把 initramfs 一起放進虛擬機的記憶體。', move: 1400, nodes: [src(), bb(), vm(...V), q(), bz(...QB), rd(...QR, { c: 'hit' })] },
+        { line: 6, say: '<code>-append</code> 是 kernel command line。<code>console=ttyS0</code> 讓開機訊息走序列埠，配合 <code>-nographic</code> 出現在你的終端機。', nodes: [src(), bb(), vm(...V), q(), bz(...QB), rd(...QR), cmd('hit')] },
+        { line: 7, say: '<code>-s</code> 多開一個 gdbstub，讓外面的除錯器能連進來。', nodes: [src(), bb(), vm(...V), q(), bz(...QB), rd(...QR), cmd(), stub('hit')] },
+        { line: 8, say: '最後，<code>vmlinux</code> 不進虛擬機。它留在 host 交給 gdb，負責把位址翻成函式名和變數。', move: 1600, nodes: [src(), bb(), q(), bz(...QB), rd(...QR), cmd(), stub(), vm(8, 296, { c: 'hit' }), box('gdb', 296, 294, 192, 40, 'gdb', { c: 'tok' }), arr('a1', 202, 314, 293, 314), arr('a2', 392, 292, 392, 231), lab('al', 404, 258, 100, '遠端協定')] },
+      ],
+    });
+  }
+
+  /* ===== 2. boot ===== */
+  {
+    const zones = () => [
+      frame('zk', 4, 4, 552, 126, 'kernel space（ring 0）'),
+      frame('zu', 4, 142, 552, 88, 'user space（ring 3）'),
+      frame('zr', 4, 242, 552, 92, 'RAM 裡的資料'),
+    ];
+    const kern = (t, c = 'tok', o = {}) => box('kn', 20, 56, 220, 50, t, { c, ...o });
+    const cpio = (c = 'tok', o = {}) => box('cp', 160, 282, 240, 38, 'initramfs.cpio.gz', { c, ...o });
+    const N = [['init', 20, 90, '/init'], ['proc', 118, 80, '/proc'], ['sys', 206, 80, '/sys'], ['dev', 294, 80, '/dev'], ['ko', 382, 160, '/root/vuln.ko']];
+    const fs = (hit = [], o = false) => N.map(([k, x, w, t], i) => box(k, x, 282, w, 38, t, { c: hit.includes(k) ? 'hit' : '', ...(o ? { from: [160, 282], d: i * .1 } : {}) }));
+    const pid = (c = 'tok', o = {}) => box('p1', 20, 178, 220, 40, 'PID 1: /init', { c, ...o });
+    const mod = (c = 'tok', o = {}) => box('md', 310, 56, 220, 50, 'vuln.ko（已載入）', { c, ...o });
+    const sh = (c = 'tok') => box('sh', 310, 178, 220, 40, '/bin/sh', { c });
+    anim($('#d-boot'), {
+      h: 340,
+      code: '#!/bin/sh\nmount -t proc none /proc\nmount -t sysfs none /sys\nmount -t devtmpfs none /dev\ninsmod /root/vuln.ko\nsetsid cttyhack /bin/sh\npoweroff -f',
+      steps: [
+        { say: 'QEMU 把兩個東西放進虛擬機的 RAM：kernel image 和 initramfs。此時什麼程式都還沒跑。', move: 1400, nodes: [...zones(), kern('bzImage（壓縮）', 'tok', { from: [20, -60] }), cpio('tok', { from: [160, 360] })] },
+        { say: 'kernel 先把自己解壓縮，接著初始化記憶體管理、排程器、驅動等子系統。', nodes: [...zones(), kern('Linux kernel', 'hit'), cpio()] },
+        { say: '它把 cpio 解開到記憶體裡的檔案系統，當作根目錄 <code>/</code>。整個過程不需要磁碟。', move: 1600, nodes: [...zones(), kern('Linux kernel'), ...fs([], true)] },
+        { line: 1, say: '接著執行 <code>/init</code>。它是第一個使用者空間（user space）行程，PID 1。', move: 1400, nodes: [...zones(), kern('Linux kernel'), ...fs(['init']), pid('hit', { from: [20, 282] })] },
+        { line: 4, say: '<code>init</code> 掛上 <code>proc</code>、<code>sysfs</code>、<code>devtmpfs</code>。行程資訊和裝置節點這時才看得到。', nodes: [...zones(), kern('Linux kernel'), ...fs(['proc', 'sys', 'dev']), pid()] },
+        { line: 5, say: '<code>insmod</code> 把練習用的 vulnerable module（刻意寫錯的模組）載入 <strong>kernel space</strong>。（全文的腳本先把這行註解掉。）', move: 1700, nodes: [...zones(), kern('Linux kernel'), ...fs(['ko']), pid(), mod('hit', { from: [382, 282] })] },
+        { line: 6, say: '最後開出互動式 shell。你在 ring 3 操作，module 在 ring 0，之後的章節就在這條邊界上做實驗。', nodes: [...zones(), kern('Linux kernel'), ...fs(), pid(), mod(), sh('hit'), arr('a', 242, 198, 307, 198)] },
+        { line: 7, say: '離開 shell，<code>init</code> 接著執行 <code>poweroff -f</code>。PID 1 若直接結束，kernel 會 panic。', nodes: [...zones(), kern('Linux kernel'), ...fs(), pid('hit'), mod()] },
+      ],
+    });
+  }
+
+  /* ===== 3. gdb ===== */
+  {
+    const world = () => [frame('h', 4, 4, 244, 300, 'host：gdb'), frame('g', 312, 4, 244, 300, 'QEMU 虛擬機')];
+    const sym = (c = 'slot') => [lab('sl', 14, 42, 224, 'vmlinux 符號表'), box('sn', 14, 70, 224, 34, 'do_sys_openat2', { c }), box('sa', 14, 104, 224, 34, '0x…81300000', { c: 'adr' })];
+    const cpu = (t, c = 'tok') => box('cpu', 322, 56, 224, 40, t, { c });
+    const code = (c = '') => [lab('ml', 322, 118, 224, 'kernel 記憶體'), box('fn', 322, 146, 224, 40, 'do_sys_openat2', { c }), lab('fa', 322, 188, 224, '0x…81300000', 'adr')];
+    const stub = (c = 'tok') => box('stub', 322, 246, 224, 40, 'gdbstub :1234', { c });
+    const cli = (t, c = 'tok') => box('cli', 14, 246, 224, 40, t, { c });
+    const wire = () => arr('w', 240, 266, 319, 266);
+    const bp = (c = 'bad') => box('bp', 334, 214, 200, 26, '中斷點', { c });
+    const hit = () => ({
+      h: 310,
+      code: 'gdb ./linux-6.6/vmlinux\ntarget remote :1234\nbreak do_sys_openat2\ncontinue\n# 虛擬機的 shell 裡：ls',
+      steps: [
+        { line: 1, say: 'gdb 先讀 <code>vmlinux</code>，建立「名字和位址」的對照。位址只是示意。', nodes: [...world(), ...sym(), cpu('vCPU 執行中'), ...code(), stub(), cli('(gdb)')] },
+        { line: 2, say: '連上 gdbstub。虛擬 CPU 隨即停住，gdb 看到的是這一刻真實的暫存器和記憶體。', nodes: [...world(), ...sym(), cpu('vCPU 暫停', 'hit'), ...code(), stub('hit'), cli('target remote'), wire()] },
+        { line: 3, say: 'gdb 把函式名查成位址，交給 gdbstub 設中斷點（breakpoint）。虛擬機裡不需要任何除錯程式。', move: 1400, nodes: [...world(), ...sym('hit'), cpu('vCPU 暫停'), ...code(), stub(), cli('break …'), wire(), bp()] },
+        { line: 4, say: '<code>continue</code> 讓虛擬機繼續跑。', nodes: [...world(), ...sym(), cpu('vCPU 執行中'), ...code(), stub(), cli('continue'), wire(), bp()] },
+        { line: 5, say: '在虛擬機的 shell 打 <code>ls</code>。它要開檔案，執行路徑走進 <code>do_sys_openat2</code>，撞上中斷點。', move: 1400, nodes: [...world(), ...sym(), cpu('RIP=…81300000', 'hit'), ...code('hit'), stub(), cli('continue'), wire(), bp()] },
+        { say: 'gdbstub 回報停下的位址，gdb 再用 <code>vmlinux</code> 翻回函式名。接上的是一顆正在運作的 kernel。', nodes: [...world(), ...sym('hit'), cpu('vCPU 暫停'), ...code('hit'), stub(), cli('停在此函式', 'hit'), arr('w', 319, 266, 241, 266), bp()] },
+      ],
+    });
+    const col = (k, x, t) => lab(k, x, 16, 250, t);
+    const row = (k, x, y, name, a, c = '') => [box(k + 'n', x, y, 250, 34, name, { c }), box(k + 'a', x, y + 34, 250, 34, a, { c: 'adr' })];
+    const kaslr = () => ({
+      h: 260,
+      code: '# -append 拿掉 nokaslr\nbreak do_sys_openat2\n# gdb 用 vmlinux 的靜態位址\n# 實際位址 = 靜態 + slide\nsymbol-file -o SLIDE vmlinux',
+      steps: [
+        { say: '有 <code>nokaslr</code> 時，kernel 放在編譯時決定的位置，兩邊位址一致。', nodes: [col('c1', 8, 'vmlinux 裡寫的'), col('c2', 302, '執行中的 kernel'), ...row('v', 8, 50, 'do_sys_openat2', '0x…81300000'), ...row('r', 302, 50, 'do_sys_openat2', '0x…81300000'), arr('m', 260, 84, 299, 84)] },
+        { line: 1, say: '開啟 KASLR（核心位址空間隨機化）後，每次開機整顆 kernel 會平移一段隨機距離（slide）。這裡假設 <code>0x1a000000</code>。', move: 1600, nodes: [col('c1', 8, 'vmlinux 裡寫的'), col('c2', 302, '執行中的 kernel'), ...row('v', 8, 50, 'do_sys_openat2', '0x…81300000'), ...row('r', 302, 170, 'do_sys_openat2', '0x…9b300000', 'hit'), lab('sd', 302, 134, 250, '+ slide 0x1a000000', 'adr')] },
+        { line: 2, say: 'gdbstub 不會告訴 gdb slide 是多少。照舊位址下的中斷點，落在沒有這個函式的地方。', nodes: [col('c1', 8, 'vmlinux 裡寫的'), col('c2', 302, '執行中的 kernel'), ...row('v', 8, 50, 'do_sys_openat2', '0x…81300000'), ...row('r', 302, 170, 'do_sys_openat2', '0x…9b300000'), box('miss', 302, 66, 250, 36, '舊位址：不在這裡', { c: 'bad' }), arr('m', 260, 84, 299, 84, { c: 'bad' })] },
+        { line: 5, say: '要先查出 slide，再讓 gdb 把符號整批平移。練環境時最省事的做法仍是 <code>nokaslr</code>。', move: 1600, nodes: [col('c1', 8, '平移後的符號'), col('c2', 302, '執行中的 kernel'), ...row('v', 8, 170, 'do_sys_openat2', '0x…9b300000', 'hit'), ...row('r', 302, 170, 'do_sys_openat2', '0x…9b300000'), arr('m', 260, 204, 299, 204)] },
+      ],
+    });
+    tabs($('#d-gdb'), [['下中斷點', hit], ['KASLR 開著時', kaslr]]);
+  }
+
+  /* ===== 4. mitigation ===== */
+  {
+    const Y = [14, 92, 170];
+    const G = ['.config', '-cpu', '-append'];
+    /* v: 三層的文字；at: 目前檢查到第幾層；off: 哪一層關掉；res: 結果 */
+    const view = (name, v, at, off = -1) => {
+      const out = [];
+      G.forEach((g, i) => {
+        out.push(box('g' + i, 8, Y[i], 116, 44, g, { c: i === at ? 'hit' : '' }));
+        out.push(box('v' + i, 136, Y[i], 300, 44, v[i], { c: i === off ? 'bad' : i <= at ? 'tok' : 'dash' }));
+      });
+      const done = at === 3, stop = off >= 0 && at >= off;
+      const y = done ? 252 : stop ? Y[off] : Y[Math.max(0, at)];
+      out.push(box('t', 450, y, 102, 44, name, { c: stop ? 'bad' : 'hit' }));
+      out.push(box('r', 136, 252, 300, 44, done || stop ? (off >= 0 ? name + ' 未啟用' : name + ' 生效') : '結果', { c: stop ? 'bad' : done ? 'hit' : 'dash' }));
+      return out;
+    };
+    const smep = () => {
+      const on = ['不需要獨立選項', '+smep', '沒寫 nosmep'];
+      const nk = ['不需要獨立選項', '+smep', 'nosmep'];
+      const nc = ['不需要獨立選項', '-smep', '沒寫 nosmep'];
+      return {
+        h: 310,
+        code: '-cpu qemu64,+smep,+smap\n-append "console=ttyS0"\n# 或：-append "... nosmep"\n# 或：-cpu qemu64,-smep',
+        steps: [
+          { say: 'SMEP 讓 ring 0 無法執行使用者頁面上的指令。它是硬體功能，<code>.config</code> 沒有單獨的開關。', nodes: view('SMEP', on, 0) },
+          { line: 1, say: '<code>+smep</code>：模擬的 CPU 宣告自己支援。', nodes: view('SMEP', on, 1) },
+          { line: 2, say: 'command line 沒有 <code>nosmep</code>，kernel 偵測到就啟用。', nodes: view('SMEP', on, 3) },
+          { line: 3, say: '加上 <code>nosmep</code>：CPU 仍有能力，是 kernel 選擇不用。', move: 1400, nodes: view('SMEP', nk, 2, 2) },
+          { line: 4, say: '改成 <code>-smep</code>：CPU 根本沒有這個功能，kernel 想用也沒得用。結果相同，關在不同層。', move: 1400, nodes: view('SMEP', nc, 1, 1) },
+        ],
+      };
+    };
+    const kaslr = () => {
+      const v = ['RANDOMIZE_BASE=y', '不涉及', '沒寫 nokaslr'];
+      return {
+        h: 310,
+        code: 'CONFIG_RANDOMIZE_BASE=y\n# -cpu 不用改\n-append "console=ttyS0"\n# 或：-append "... nokaslr"',
+        steps: [
+          { line: 1, say: 'KASLR 要先編進 kernel。', nodes: view('KASLR', v, 0) },
+          { line: 2, say: '它是 kernel 自己的軟體措施，不靠某個 CPU 旗標開關。', nodes: view('KASLR', v, 1) },
+          { line: 3, say: '沒寫 <code>nokaslr</code>，每次開機位置隨機。', nodes: view('KASLR', v, 3) },
+          { line: 4, say: '加上 <code>nokaslr</code>，位置固定，不必重編。', move: 1400, nodes: view('KASLR', [v[0], v[1], 'nokaslr'], 2, 2) },
+        ],
+      };
+    };
+    const kpti = () => {
+      const v = ['PAGE_TABLE_ISOLATION', 'qemu64（AMD 身分）', 'pti=on'];
+      return {
+        h: 310,
+        code: 'CONFIG_PAGE_TABLE_ISOLATION=y\n-cpu qemu64,+smep,+smap\n-append "... pti=on"\n# 或：-append "... pti=off"',
+        steps: [
+          { line: 1, say: 'KPTI（核心頁表隔離）讓使用者模式使用另一套幾乎不含 kernel 映射的頁表。先確認有編進去。', nodes: view('KPTI', v, 0) },
+          { line: 2, say: '預設的 <code>pti=auto</code> 只在 CPU 被判定受 Meltdown 影響時啟用。QEMU 軟體模擬的 <code>qemu64</code> 自稱 AMD，通常不會自動開。', nodes: view('KPTI', v, 1) },
+          { line: 3, say: '要練有 KPTI 的情境，明確寫 <code>pti=on</code>。', nodes: view('KPTI', v, 3) },
+          { line: 4, say: '關閉寫 <code>pti=off</code>（或 <code>nopti</code>）。x86 上沒有 <code>kpti=</code> 這個參數。', move: 1400, nodes: view('KPTI', [v[0], v[1], 'pti=off'], 2, 2) },
+        ],
+      };
+    };
+    tabs($('#d-switch'), [['SMEP', smep], ['KASLR', kaslr], ['KPTI', kpti]]);
+  }
+
+  /* ===== 5. 重編循環 ===== */
+  {
+    /* hit: 這一步要黃底的 key */
+    const board = (hit = [], text = {}, dash = []) => {
+      const b = (k, x, y, w, t) => box(k, x, y, w, 40, text[k] ?? t, { c: hit.includes(k) ? 'hit' : dash.includes(k) ? 'dash' : 'tok' });
+      return [
+        b('cfg', 8, 12, 172, '.config'), b('src', 194, 12, 172, 'vuln.c'), b('run', 380, 12, 172, 'run.sh'),
+        b('vm', 8, 84, 172, 'vmlinux'), b('bz', 8, 136, 172, 'bzImage'),
+        b('ko', 194, 100, 172, 'vuln.ko'), b('rd', 194, 182, 172, 'initramfs'),
+        b('cmd', 380, 100, 172, 'cmdline'),
+        b('q', 8, 262, 544, 'QEMU 開機、觀察'),
+      ];
+    };
+    const down = (k, x, y1, y2 = 259) => arr(k, x, y1, x, y2);
+    const cfg = () => ({
+      h: 310,
+      code: 'scripts/config --enable XXX\nmake olddefconfig\nmake -j$(nproc)\n./build_rootfs.sh\n./run.sh',
+      steps: [
+        { line: 1, say: '改 <code>.config</code>：開或關某個編譯選項。', nodes: board(['cfg']) },
+        { line: 2, say: '<code>olddefconfig</code> 替因此新出現的相依選項填上預設值。改完記得 <code>grep</code> 確認真的生效。', nodes: board(['cfg']) },
+        { line: 3, say: '<code>make</code> 做增量編譯，只重編受影響的部分；<code>vmlinux</code> 和 <code>bzImage</code> 一起更新。影響面大的選項仍可能重編很久。', move: 1600, nodes: [...board(['vm', 'bz']), arr('a', 94, 53, 94, 82)] },
+        { line: 4, say: 'module 要跟新的 kernel 相符，所以也重編 <code>vuln.ko</code>，再重新打包 initramfs。', move: 1500, nodes: [...board(['ko', 'rd']), down('b', 280, 141, 180)] },
+        { line: 5, say: '關掉舊的虛擬機，重開。gdb 也要載入新的 <code>vmlinux</code>。', nodes: [...board(['q']), down('c', 186, 160), down('d', 280, 224)] },
+      ],
+    });
+    const mod = () => ({
+      h: 310,
+      code: 'vim vuln.c\nmake      # 只編 module\n./build_rootfs.sh\n./run.sh',
+      steps: [
+        { line: 1, say: '只改 module 原始碼。', nodes: board(['src']) },
+        { line: 2, say: '用同一棵 kernel 原始碼樹重編出 <code>vuln.ko</code>。kernel 本身不動。', move: 1300, nodes: [...board(['ko']), arr('a', 280, 53, 280, 98)] },
+        { line: 3, say: 'initramfs 是打包當下的快照，不重打包，虛擬機裡還是舊的 module。', move: 1300, nodes: [...board(['rd']), down('b', 280, 141, 180)] },
+        { line: 4, say: '重開機。<code>bzImage</code> 沿用原本那顆。', nodes: [...board(['q']), down('c', 186, 160), down('d', 280, 224)] },
+      ],
+    });
+    const cmd = () => ({
+      h: 310,
+      code: 'vim run.sh   # 改 -append\n./run.sh',
+      steps: [
+        { line: 1, say: '只想切 <code>nokaslr</code>、<code>nosmep</code>、<code>pti=</code> 這類開機參數。', nodes: board(['run']) },
+        { line: 1, say: '改的是傳給 kernel 的字串，沒有任何東西需要編譯或打包。', nodes: [...board(['cmd']), arr('a', 466, 53, 466, 98)] },
+        { line: 2, say: '直接重開就生效。這是三種循環裡最短的一條。', nodes: [...board(['q']), down('d', 466, 141)] },
+      ],
+    });
+    tabs($('#d-loop'), [['改 .config', cfg], ['改 module', mod], ['只改 cmdline', cmd]]);
+  }
+})();
+</script>
+</body>
+</html>

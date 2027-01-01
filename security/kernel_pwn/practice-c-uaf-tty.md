@@ -185,7 +185,12 @@ MODULE_LICENSE("GPL");
   READ(off=0, len=16)                 ← 讀 object 開頭
 
 輸出（預期，取決於你的 kernel 版本 / KASLR 狀態）：
-  obj[0x00..0x10] = 01 54 00 00 ...   ← tty_struct 開頭的 magic (TTY_MAGIC = 0x5401) 之類特徵
+  obj[0x00..0x10] = 01 54 00 00 ...   ← little-endian 讀回來是 0x5401，對上
+                                         tty_struct->magic 欄位的真實值 TTY_MAGIC（0x5401，
+                                         定義在 include/linux/tty.h，和本檔案 ioctl 命令碼
+                                         TTYUAF_ALLOC 剛好同數值純屬巧合，兩者語義無關：
+                                         一個是 kernel struct 的除錯用 magic number，
+                                         一個只是這支教學驅動自訂的 ioctl cmd，別混為一談）
   ops 指標 = 0xffffffff8xxxxxxx       ← 指向 kernel .rodata 的 tty_operations，可反推 base
 
 劫持：

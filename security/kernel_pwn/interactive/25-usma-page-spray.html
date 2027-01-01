@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 25 USMA 與 page-level spray（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 USMA（User-Space Mapping Attack）怎麼竄改 pg_vec、騙 kernel 把一塊 page 合法 mmap 進 user space，以及 pgv 作為 page-level spray 原語。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 25 章</p>
+<h1>USMA：讓 kernel 自願把它的 page 攤給你看</h1>
+<p class="lead">USMA（User-Space Mapping Attack）不偽造 PTE、也不劫控制流，只改一個「要映射哪塊 page」的指標，剩下的交給 kernel 自己合法的 mmap 路徑。黃色代表現在正在動的那個東西。以 <code>AF_PACKET</code> 的 <code>pgv</code>（page vector）為例，Linux 6.6、x86-64 為準。</p>
+
+<section id="layer" data-title="page 層 vs object 層">
+<h2>傳統 spray 控制一格，USMA 直接控制整塊 page</h2>
+<p>之前的物件層手法（msg_msg、pipe buffer……）配到的是 slab 裡的一個 object，格子邊界不等於 page 邊界，你只能讀寫自己那一格。USMA 的載體 <code>pgv</code> 直接向 <strong>buddy allocator</strong>（<a href="07-buddy-allocator.html">第 7 章</a>）要一整塊 order-N page，中間沒有 SLUB 這層切割——你控制的範圍，天生就是整塊 page。</p>
+<div class="demo" id="d-layer"></div>
+<p>這個差別決定了後面所有事：抓錯粒度，無論是估 spray 數量還是規劃 cross-cache，都會整個算歪。</p>
+</section>
+
+<section id="pgvec" data-title="pg_vec 怎麼配出來">
+<h2><code>packet_ring_buffer</code> 裡的那條指標鏈</h2>
+<p>設定 <code>PACKET_TX_RING</code> 之後，<code>packet_set_ring()</code> 呼叫 <code>alloc_pg_vec()</code>，配出一個 <code>struct pgv</code> 陣列；每一格 <code>pgv.buffer</code> 再由 <code>alloc_one_pg_vec_page()</code> 向 buddy 要來一塊 order-N page。USMA 要竄改的，就是這條鏈上的指標。</p>
+<div class="demo" id="d-pgvec"></div>
+<p>欄位名稱與每格大小依 kernel 版本而異，實作前務必用 <code>pahole</code> 或原始碼確認，不要抄常數。</p>
+</section>
+
+<section id="hijack" data-title="正常 mmap vs USMA">
+<h2>同一條門，換了門後面接的房間</h2>
+<p><code>packet_mmap()</code> 不管 <code>pg_vec[i].buffer</code> 指向哪裡，都會乖乖用 <code>vm_insert_page()</code> 把它攤進你的 user VMA。正常情況下指向 socket 自己的 page；USMA 的切入點是用一個 heap 寫入原語，把這個指標先換成想要的目標 kernel page。</p>
+<div class="demo" id="d-hijack"></div>
+<p>走的是正門，任何「這個 mmap 合不合法」的檢查都會通過——問題出在被你竄改過的「它要映射哪塊 page」這個輸入。</p>
+</section>
+
+<section id="chain" data-title="完整鏈路">
+<h2>從開 socket 到 <code>cred-&gt;uid = 0</code></h2>
+<p>把前面兜起來，一條典型 USMA 提權鏈長這樣：配 ring、用 bug 覆寫 <code>pg_vec</code>、<code>mmap</code> 觸發合法映射、直接在 user space 讀寫目標 page。全程沒有間接呼叫、沒有控制流轉移。</p>
+<div class="demo" id="d-chain"></div>
+<p>代價是你仍需要算出目標 page 的虛擬位址——用 physmap 固定關係、KASLR base + offset，或一個弱 leak；USMA 省掉的是「leak 內容」，不是「知道目標在哪」。</p>
+</section>
+
+<section id="spray" data-title="pgv 當 page-level spray">
+<h2>不走 USMA，<code>pgv</code> 還是最好用的 page spray</h2>
+<p><code>pgv</code> 的 page 來自 buddy、不受 kmalloc cache 分流影響、內容又高度可控，是 <a href="22-cross-cache.html">cross-cache</a> drain/refill 最主力的工具：先讓 victim 物件所在的 slab page 釋回 buddy，再用大量 <code>pgv</code> socket 把同一個 order 搶空，很容易剛好搶回那塊實體位置。</p>
+<div class="demo" id="d-spray"></div>
+<p>關掉 socket（<code>close(fd)</code>）page 才還給 buddy——這比許多 slab spray 物件更容易掌握「何時放、何時收」。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>CFI/SMEP/SMAP/FREELIST_HARDENED 為什麼擋不住 USMA、<code>struct pgv</code> 與 <code>packet_ring_buffer</code> 的欄位細節、踩雷集錦與動手練習，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/25-usma-page-spray.md">第 25 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. page 層 vs object 層 ===== */
+  {
+    const frame = (c = 'frame left') => box('F', 8, 10, 544, 230, '一塊 page（4 KiB）', { c, top: 20 });
+    const objs = (hit) => [...Array(5)].map((_, i) =>
+      box('o' + i, 10 + i * 108, 60, 100, 160, i === hit ? 'msg_msg' : '物件', { c: i === hit ? 'hit' : 'slot' }));
+    const page = () => box('P', 8, 10, 544, 230, 'pgv：整塊 page 都是你的', { c: 'hit' });
+    anim($('#d-layer'), {
+      h: 300,
+      code: '/* 物件層 */\nkmalloc(64, GFP_KERNEL);\n\n/* page 層 */\nsetsockopt(fd, SOL_PACKET,\n  PACKET_TX_RING, &req, ...);',
+      steps: [
+        { line: 2, say: '傳統 spray：<code>msg_msg</code> 這類物件配在 slab 裡，一個 page 被切成很多格。你只拿到其中一格。', nodes: [frame(), ...objs(2)] },
+        { line: 2, say: '物件的邊界不等於 page 邊界——你的可控範圍，受限於 SLUB 怎麼切這塊 page。', nodes: [frame(), ...objs(2), lab('l1', 16, 250, 400, '你控制的只有這一格', 'left')] },
+        { line: 6, say: '<code>pgv</code> 不一樣：它直接跟 buddy 要一塊 order-N page，中間沒有 SLUB 切割。', move: 1400, nodes: [page()] },
+        { line: 6, say: '你拿到的就是整塊 page 的邊界與內容——這就是「page-level」的意思。', nodes: [page(), lab('l2', 16, 250, 500, '可控範圍 = 整個 page', 'left')] },
+      ],
+    });
+  }
+
+  /* ===== 2. pg_vec 怎麼配出來 ===== */
+  {
+    const prb = box('prb', 140, 16, 280, 36, 'packet_ring_buffer', { c: 'frame left', top: 18 });
+    const field = box('fld', 150, 60, 150, 28, 'pg_vec →', { c: 'adr' });
+    const slotX = i => 20 + i * 135;
+    const pgv = (i, hit) => box('v' + i, slotX(i), 116, 110, 34, 'pgv[' + i + ']', { c: hit === i ? 'hit' : 'slot' });
+    const pgArr = hit => [0, 1, 2, 3].map(i => pgv(i, hit));
+    const pgArrow = i => arr('a' + i, 205, 90, slotX(i) + 55, 116);
+    const page = (i, hit) => box('p' + i, slotX(i), 190, 110, 48, 'page', { c: hit === i ? 'hit' : 'tok' });
+    const pages = hit => [0, 1, 2, 3].map(i => page(i, hit));
+    const pageArrow = i => arr('b' + i, slotX(i) + 55, 150, slotX(i) + 55, 190);
+    anim($('#d-pgvec'), {
+      h: 260,
+      code: 'setsockopt(fd, SOL_PACKET,\n  PACKET_TX_RING, &req, ...);\n/* packet_set_ring() */\n/*  → alloc_pg_vec() */\n/*    → alloc_one_pg_vec_page() */\n/*      → 向 buddy 要 page */',
+      steps: [
+        { line: 2, say: '<code>setsockopt(PACKET_TX_RING)</code> 先在這個 socket 上建一個 <code>packet_ring_buffer</code>。', nodes: [prb] },
+        { line: 3, say: '裡面的 <code>pg_vec</code> 指標，要指向一串 <code>struct pgv</code>。', nodes: [prb, field] },
+        { line: 4, say: '<code>alloc_pg_vec()</code> 配出 <code>pg_vec_len</code> 格 <code>pgv</code>（這裡畫 4 格示意）。', move: 1300, nodes: [prb, field, pgArrow(0), ...pgArr()] },
+        { line: 5, say: '每一格的 <code>buffer</code> 再由 <code>alloc_one_pg_vec_page()</code> 向 <strong>buddy</strong>（不是 SLUB）要來一塊 order-N page。', move: 1400, nodes: [prb, field, pgArrow(0), ...pgArr(), ...[0, 1, 2, 3].map(pageArrow), ...pages()] },
+        { line: 6, say: 'USMA 要竄改的，正是其中一格 <code>pgv[i].buffer</code> 這條指標——不是 page 的內容，是它「指向哪裡」。', nodes: [prb, field, pgArrow(0), ...pgArr(1), ...[0, 1, 2, 3].map(pageArrow), ...pages(1)] },
+      ],
+    });
+  }
+
+  /* ===== 3. 正常 mmap vs USMA ===== */
+  {
+    const ptr = c => box('ptr', 10, 24, 210, 40, 'pg_vec[i].buffer', { c });
+    const target = (t, c) => box('tgt', 290, 24, 260, 40, t, { c });
+    const call = () => box('call', 150, 108, 260, 40, 'packet_mmap()', { c: 'slot' });
+    const vma = (t, c) => box('vma', 150, 182, 260, 54, t, { c });
+    const normal = () => ({
+      h: 260,
+      code: '/* pg_vec[i].buffer 本來指向 */\n/* 這個 socket 自己的 page */\npacket_mmap(file, sock, vma);\n/*  → vm_insert_page() */',
+      steps: [
+        { say: '正常情況下，<code>pg_vec[i].buffer</code> 指向這個 socket 自己要的 page。', nodes: [ptr('adr'), target('P_self（自己的 page）', 'tok'), arr('ar', 220, 44, 290, 44)] },
+        { line: 3, say: '<code>mmap(fd)</code> 呼叫到 <code>packet_mmap()</code>，它照著這條指標走。', move: 1300, nodes: [ptr('adr'), target('P_self（自己的 page）', 'tok'), call(), arr('ar2', 410, 64, 350, 108)] },
+        { line: 4, say: '用 <code>vm_insert_page()</code> 把 P_self 建成你的 PTE，映射進 user VMA。', move: 1300, nodes: [call(), vma('user VMA = P_self 的內容', 'good'), arr('ar3', 280, 148, 280, 182)] },
+        { say: '合法、無害：你看到的就是自己送出/收到的封包資料。', nodes: [call(), vma('user VMA = P_self 的內容', 'good')] },
+      ],
+    });
+    const usma = () => ({
+      h: 260,
+      code: '/* 用 OOB/UAF 寫原語覆寫 */\npg_vec[i].buffer = P_target;\n\npacket_mmap(file, sock, vma);\n/*  → 照樣 vm_insert_page() */',
+      steps: [
+        { line: 2, say: '攻擊者用一個 heap 寫入原語，把 <code>pg_vec[i].buffer</code> 覆寫成目標 kernel page 的位址。', nodes: [ptr('bad'), target('P_target（cred 的 page）', 'bad'), arr('aa', 220, 44, 290, 44, { c: 'bad' })] },
+        { line: 4, say: '<code>packet_mmap()</code> 完全不知道被騙，照樣呼叫 <code>vm_insert_page()</code>——它只認指標，不認「這頁本來該是誰的」。', move: 1300, nodes: [ptr('bad'), target('P_target（cred 的 page）', 'bad'), call(), arr('aa2', 410, 64, 350, 108)] },
+        { line: 4, say: '建出的 PTE 天生合法、present、user-accessible，因為它是 kernel 正規流程建出來的。', move: 1300, nodes: [call(), vma('user VMA = P_target 的 R/W', 'bad'), arr('aa3', 280, 148, 280, 182)] },
+        { say: '映射完成：你在 user space 讀寫這段記憶體，其實就是直接讀寫 kernel 的那塊 page。', nodes: [call(), vma('user VMA = P_target 的 R/W', 'bad')] },
+      ],
+    });
+    tabs($('#d-hijack'), [['正常 mmap', normal], ['USMA 竄改 pg_vec', usma]]);
+  }
+
+  /* ===== 4. 完整鏈路 ===== */
+  {
+    const Y = i => 14 + i * 70;
+    const steps4 = ['① PACKET_TX_RING\n配出 pg_vec（buddy page）'.replace('\n', '，'),
+      '② 用 OOB/UAF 寫原語\n覆寫 pg_vec[i].buffer → P_target'.replace('\n', '，'),
+      '③ mmap(fd) → packet_mmap()\nvm_insert_page() 建出 PTE'.replace('\n', '，'),
+      '④ user space 直接改\ncred->uid = cred->gid = 0'.replace('\n', '，')];
+    const box4 = (i, hit, c) => box('c' + i, 8, Y(i), 544, 48, steps4[i], { c: i === hit ? (c || 'hit') : 'dash' });
+    const chainArrow = i => arr('ca' + i, 280, Y(i) + 48, 280, Y(i + 1));
+    const upto = (hit, c) => [...Array(4)].flatMap((_, i) => i <= hit ? [box4(i, hit, c), ...(i < hit ? [chainArrow(i)] : [])] : []);
+    anim($('#d-chain'), {
+      h: 280,
+      code: '/* 1 */ setsockopt(fd, ..., PACKET_TX_RING, ...);\n/* 2 */ oob_write(&pg_vec[i].buffer, P_target);\n/* 3 */ mmap(fd, ...);\n/* 4 */ ((uint32_t*)mmap_addr)[UID_OFF] = 0;',
+      steps: [
+        { line: 1, say: '先配好 ring：kernel 從 buddy 要出一批 order-N page，掛在 <code>pg_vec[]</code> 上。', nodes: upto(0) },
+        { line: 2, say: '算出目標 page 的位址後，用你的 bug 把其中一格 <code>pg_vec[i].buffer</code> 覆寫過去。', move: 1300, nodes: upto(1) },
+        { line: 3, say: '呼叫 <code>mmap(fd)</code>，<code>packet_mmap()</code> 把被竄改指到的那塊 page 攤進你的 VMA。', move: 1300, nodes: upto(2) },
+        { line: 4, say: '不需要控制流劫持、不需要 ROP：直接在 user space 改 <code>cred</code> 的 uid/gid，當場提權。', move: 1300, nodes: upto(3, 'bad') },
+      ],
+    });
+  }
+
+  /* ===== 5. pgv 當 page-level spray ===== */
+  {
+    const slab = () => [box('sp', 8, 10, 544, 70, '', { c: 'frame left', top: 20 }),
+      lab('spl', 16, 20, 300, 'victim slab page（還在用）'),
+      box('obj', 300, 36, 140, 36, 'victim 物件', { c: 'hit' })];
+    const fa = (filled) => [box('fa', 150, 110, 260, 40, 'buddy free_area[order]', { c: filled ? 'dash' : 'slot' })];
+    const freed = () => box('fp', 180, 158, 200, 40, '剛釋放的 page', { c: 'dash' });
+    const socks = (hit, c) => [...Array(4)].map((_, i) =>
+      box('s' + i, 16 + i * 134, 220, 120, 40, i === hit ? '命中 victim page' : 'pgv socket #' + i, { c: i === hit ? (c || 'hit') : 'tok' }));
+    anim($('#d-spray'), {
+      h: 300,
+      code: '/* 1. 讓 victim 所在的 slab page 釋放 */\nkfree(victim);\n\n/* 2. 大量搶同一個 order 的 buddy page */\nfor (i = 0; i < N; i++)\n    pgv_alloc(block_size, block_nr);',
+      steps: [
+        { line: 2, say: 'cross-cache 的起手式：先讓裝著 victim 物件的那塊 slab page 被釋放。', nodes: slab() },
+        { line: 2, say: '整塊 page 回到 buddy 的 <code>free_area[order]</code>——它已經不屬於任何 slab cache。', move: 1400, nodes: [freed(), ...fa()] },
+        { line: 5, say: '大量開 <code>PACKET_TX_RING</code> socket，用同一個 order 把這一格搶空。', move: 1300, nodes: [...fa(true), ...socks()] },
+        { line: 6, say: '其中一個 <code>pgv</code> 很可能剛好搶回那塊剛釋放的實體 page。', nodes: [...fa(true), ...socks(2)] },
+        { say: 'pgv 的可控內容（塞進 ring 的資料）現在就落在 victim 原本的實體位置——粒度是 page、來源是 buddy，不受 kmalloc cache 分流影響。', move: 1500, nodes: [...fa(true), ...socks(2, 'bad'), lab('out', 8, 268, 544, '可控內容 = victim 原本所在的實體位置', 'left')] },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

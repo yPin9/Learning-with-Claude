@@ -90,7 +90,7 @@ mount(2) / fsopen(2)+fsconfig(2)+fsmount(2)
 ext4 是 Linux 最廣用的 fs，被 fuzz 的歷史最長。它有幾層防禦：
 
 - **metadata checksum**（`metadata_csum` feature，crc32c）。**注意：checksum 不是安全機制**。攻擊者自己構造 image，當然會算好正確的 crc32c。checksum 防的是隨機 bit rot，不是惡意輸入。這是新手最常搞混的一點，後面踩雷再講。
-- **`__ext4_ext_check`、`ext4_valid_inode`、`ext4_check_dir_entry`** 這類 sanity check 在讀取 metadata 時做結構驗證。
+- **`__ext4_ext_check`、`ext4_valid_extent_entries`、`ext4_check_dir_entry`** 這類 sanity check 在讀取 metadata 時做結構驗證（`ext4_valid_extent_entries` 是 `fs/ext4/extents.c` 裡實際存在的函式名，我們原先誤寫成不存在的 `ext4_valid_inode`，已更正）。
 - **維護者立場**（就我所知，請以 linux-ext4 list 的討論為準）：ext4 維護者長期認為「mount 一個惡意構造的 image」不屬於 kernel 要提供安全保證的威脅模型，修這類 bug 是 robustness 工作，不是 CVE 級的安全修補。這個立場直接影響你怎麼評估一個 ext4 image bug 的價值：它在 kernelCTF 這類「本地 unprivileged → root」情境裡通常**打不到**，因為一般 user 沒資格 mount（後文防禦節）。
 
 儘管如此，ext4 仍然持續出 bug，WebSearch 查到的公開紀錄：
@@ -187,8 +187,8 @@ if (len > PAGE_SIZE - 2 - size)      /* size 是 buffer 已用的長度 */
 
 這個 bug 在 fs 攻擊面的意義：
 
-1. 它**不需要惡意 image**，條件是能呼叫 `fsconfig`。但 `fsconfig` 設定的是某個 fs 的 context，需要 `CAP_SYS_ADMIN`。
-2. 沒有 root 時，攻擊者透過 `unshare(CLONE_NEWUSER | CLONE_NEWNS)` 進入新的 user namespace，在那裡取得 namespace 內的 `CAP_SYS_ADMIN`，就能對**允許在 user namespace 內掛載**的 fs 走這條路徑。oss-security 的通報明確寫了這個條件，且說這個 bug 從 5.1 起存在。
+1. 它**不需要惡意 image**，條件是能呼叫 `fsopen()` + `fsconfig(FSCONFIG_SET_STRING, ...)`。這一步設定的是 `fs_context` 的字串參數，檢查的是呼叫者在這個 `fs_context`所屬 user namespace 內有沒有 `CAP_SYS_ADMIN`——**不是**「這個 fs 有沒有被標記為可在 user namespace 內掛載（`FS_USERNS_MOUNT`）」。`FS_USERNS_MOUNT` 是後面真正建立 superblock／執行掛載時才會查的另一道閘；設定參數字串這一步本身不卡這道閘。
+2. 沒有 root 時，攻擊者透過 `unshare(CLONE_NEWUSER | CLONE_NEWNS)` 進入新的 user namespace，在那裡取得 namespace 內的 `CAP_SYS_ADMIN`，就足以呼叫 `fsconfig` 走到 `legacy_parse_param()`。`legacy_parse_param()` 服務的是**還沒轉換成新 `fs_context` API、走舊式 legacy 路徑**的 fs——ext4 這類傳統 block device fs 本身雖然不能在 user namespace 內被真的掛起來，但設定它的 legacy mount option 字串這一步，一樣會走到這個有漏洞的函式，所以 bug 本身可達，即使最終的「掛載」會在別的檢查點失敗。oss-security 的通報明確寫了「unprivileged user namespaces enabled」這個條件，且說這個 bug 從 5.1 起存在。
 3. 這個案例同時展示：**fs 攻擊面 = image parser + option parser + mount 流程本身**。
 
 類型對照 Ch 10：integer（underflow）→ heap OOB write。spray 與利用方式屬於 [Ch 17 — heap overflow](./17-heap-overflow.md) 的範疇，這裡不展開。

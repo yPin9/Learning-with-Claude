@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 39 kernel 並發模型（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用兩顆 CPU 的時間軸看 lost update、spinlock 與 mutex、RCU grace period、搶占、記憶體屏障與 check-then-use。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 39 章</p>
+<h1>kernel 並發模型：誰和誰同時在動這塊記憶體</h1>
+<p class="lead">讀 kernel 程式碼時要問三件事：共享狀態（shared state）是哪一塊、用什麼手段同步、同步包住的範圍夠不夠。時間軸圖一律<strong>由上往下</strong>是時間，黃色是正在發生的事。以 Linux 6.6、x86-64 為準。</p>
+
+<section id="why" data-title="為何天生並行">
+<h2>kernel 天生就是並行的</h2>
+<p>同一個 <code>struct</code> 可能被好幾條執行路徑碰到：另一顆 CPU 上的 syscall、插進來的中斷（interrupt）、延後執行的 softirq／workqueue，或是搶占（preemption）後換上來的另一個 task。</p>
+<div class="demo" id="d-why"></div>
+<p>關中斷（<code>local_irq_disable()</code>）只管得到自己這顆 CPU。單核年代這樣常常就夠了，SMP（多核心對稱式多處理）之後不夠。</p>
+</section>
+
+<section id="lock" data-title="lost update 與鎖">
+<h2>一行 <code>count++</code>，其實是三步</h2>
+<p>讀出、加一、寫回。兩顆 CPU 的三步一旦交錯，就會少算一次，這叫遺失更新（lost update）。鎖讓臨界區（critical section）一次只進一個人。</p>
+<div class="demo" id="d-lock"></div>
+</section>
+
+<section id="kind" data-title="spinlock 與 mutex">
+<h2>等鎖的方式：原地轉，或去睡</h2>
+<p>spinlock 拿不到就忙等待（busy-wait），持有期間<strong>不能睡</strong>。mutex 拿不到可以睡眠（它會先賭一下、短暫自旋），只能用在 process context。同一塊資料若中斷處理常式（interrupt handler）也會碰，還要關本地中斷。</p>
+<div class="demo" id="d-kind"></div>
+<p>讀多寫少時另有 <code>rw_semaphore</code>、<code>rwlock_t</code>（多個讀者併行）與 seqlock（讀者不上鎖，發現被改過就重讀）。開了 <code>PREEMPT_RT</code> 時，<code>spinlock_t</code> 會變成可睡眠的鎖，本頁的描述是一般組態。</p>
+</section>
+
+<section id="rcu" data-title="RCU 與 grace period">
+<h2>RCU：讀者不擋路，舊版本晚點再丟</h2>
+<p>RCU（Read-Copy-Update）的寫者不原地修改，而是做好一份新副本，再把指標換過去。舊版本要等<strong>換指標之前就開始讀的讀者全部離開</strong>才能釋放，這段等待叫寬限期（grace period）。</p>
+<div class="demo" id="d-rcu"></div>
+<p>RCU 保證的是舊版本「還活著」，不保證大家立刻看到新版本。多個寫者之間仍要另外用鎖排隊。<code>synchronize_rcu()</code> 會睡眠；不能睡的地方改用 <code>call_rcu()</code> 或 <code>kfree_rcu()</code>。</p>
+</section>
+
+<section id="percpu" data-title="per-cpu 與搶占">
+<h2>per-cpu：對手換成排程器</h2>
+<p>每顆 CPU 各有一份資料，就不必跨 CPU 搶鎖。前提是「我在哪顆 CPU」這個答案在使用期間不能過期。</p>
+<div class="demo" id="d-cpu"></div>
+<p><code>get_cpu()</code> 只關搶占，不關中斷。若中斷處理常式也改同一份 per-cpu 資料，仍要另外處理。</p>
+</section>
+
+<section id="barrier" data-title="記憶體屏障">
+<h2>記憶體屏障：寫的順序，不等於別人看到的順序</h2>
+<p>編譯器和 CPU 都可能在不改變單一執行緒結果的前提下重排。x86-64 的 CPU 本身不會把兩次寫入對調，但編譯器仍可能；arm64 這類弱順序（weakly ordered）架構則兩者都會。</p>
+<div class="demo" id="d-mb"></div>
+<p>鎖和 RCU 的 API 已經內含需要的順序保證（<code>spin_lock</code> 是 acquire，<code>spin_unlock</code> 是 release）。手刻無鎖（lock-free）程式才需要自己放 <code>smp_wmb()</code>、<code>smp_rmb()</code>、<code>smp_mb()</code>。</p>
+</section>
+
+<section id="toctou" data-title="漏掉保護會怎樣">
+<h2>檢查和使用之間的縫</h2>
+<p>鎖不是「有寫就好」。檢查條件（check）和依條件動手（use）必須在<strong>同一段</strong>臨界區裡，中間一放開，剛剛檢查的結果就可能過期。</p>
+<div class="demo" id="d-toc"></div>
+<div class="scroll"><table>
+<thead><tr><th>漏掉或用錯</th><th>可能的後果</th></tr></thead>
+<tbody>
+<tr><td>寫入沒上鎖</td><td>lost update，例如參考計數算錯</td></tr>
+<tr><td>中斷也會碰，卻只用 <code>spin_lock</code></td><td>同一顆 CPU 死鎖</td></tr>
+<tr><td>check 和 use 分在兩段臨界區</td><td>TOCTOU、use-after-free、double free</td></tr>
+<tr><td>RCU 換指標後立刻 <code>kfree</code></td><td>讀者 use-after-free</td></tr>
+<tr><td>發布指標沒有順序保證</td><td>讀到未初始化的欄位</td></tr>
+</tbody>
+</table></div>
+<p>這張表就是下一章 race condition 漏洞的起點：同一張同步地圖，反過來找缺口。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>鎖家族速查表、seqlock 範例、qspinlock 與延伸閱讀，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/39-concurrency-model.md">第 39 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* 兩顆 CPU 的時間軸。ev = [列, cpu, 文字, class]，同一格用同一個 k */
+  const Y = r => 40 + r * 42;
+  const tl = (heads, ev) => [
+    ...heads.map((t, i) => box('h' + i, 8 + i * 280, 4, 264, 30, t, { c: 'frame' })),
+    ...ev.map(([r, c, t, cls = 'tok']) => box('e' + r + '_' + c, 8 + c * 280, Y(r), 264, 36, t, { c: cls, from: [8 + c * 280, Y(r) - 14] })),
+  ];
+
+  /* ===== 1. 為何天生並行 ===== */
+  {
+    const one = () => {
+      const h = ['CPU 0', '（沒有第二顆）'];
+      const a = [0, 0, 'task A：改 list 前半'], i = [1, 0, '中斷：也改 list', 'bad'], b = [2, 0, 'task A：改 list 後半'];
+      const c = [1, 0, '中斷到了，但被擋住', 'dash'], d = [2, 0, 'task A：改完，開中斷', 'good'], e = [3, 0, '中斷現在才執行'];
+      return { irq: { h: 230, code: '/* process context */\nnode->next = p;\n/* 中斷插進來 */\np->prev = node;', steps: [
+          { line: 2, say: '單一 CPU：task A 正在改 linked list，只改了一半。', nodes: tl(h, [a]) },
+          { line: 3, say: '中斷插隊，看到<strong>改到一半</strong>的 list。沒有「同時」，一樣會壞。', nodes: tl(h, [a, i]) },
+          { line: 4, say: 'A 回來把後半寫完，但 handler 已經用過不一致的資料。', nodes: tl(h, [a, i, b]) },
+        ] }, off: { h: 230, code: 'local_irq_disable();\nnode->next = p;\np->prev = node;\nlocal_irq_enable();', steps: [
+          { line: 1, say: '先關掉本地中斷，再開始改。', nodes: tl(h, [a]) },
+          { line: 2, say: '中斷來了也得等。', nodes: tl(h, [a, c]) },
+          { line: 4, say: '兩半都寫完才開中斷。單核上這招有效。', nodes: tl(h, [a, c, d, e]) },
+        ] } };
+    };
+    const smp = () => {
+      const h = ['CPU 0', 'CPU 1'];
+      const a = [0, 0, '關中斷（只關自己）'], b = [1, 0, '改 list 前半', 'hit'], c = [1, 1, '讀同一個 list', 'bad'], d = [2, 0, '改 list 後半'], e = [2, 1, '拿到半套資料', 'bad'];
+      return { h: 230, code: '/* CPU 0 */\nlocal_irq_disable();\nnode->next = p;\np->prev = node;\n/* CPU 1 同時在讀 */', steps: [
+        { line: 2, say: 'CPU 0 照舊關中斷。', nodes: tl(h, [a]) },
+        { line: 5, say: 'CPU 1 根本不需要中斷 CPU 0。它自己就在跑，而且是<strong>物理上同時</strong>。', nodes: tl(h, [a, b, c]) },
+        { line: 4, say: '所以需要跨 CPU 有效的約定：鎖、RCU、記憶體屏障。', nodes: tl(h, [a, b, c, d, e]) },
+      ] };
+    };
+    tabs($('#d-why'), [['單核：被中斷插隊', () => one().irq], ['單核：關中斷', () => one().off], ['雙核：關中斷沒用', smp]]);
+  }
+
+  /* ===== 2. lost update ===== */
+  {
+    const scene = (cnt, cc, ev, lock, lc) => [
+      ...tl(['CPU 0', 'CPU 1'], ev),
+      box('cnt', 160, 300, 240, 40, 'count = ' + cnt, { c: cc }),
+      ...(lock ? [box('lk', 130, 350, 300, 34, lock, { c: lc })] : []),
+    ];
+    const bad = () => {
+      const E = [[0, 0, '讀 count，得 5'], [1, 1, '讀 count，得 5'], [2, 0, '算 5 + 1 = 6'], [3, 1, '算 5 + 1 = 6'], [4, 0, '寫回 6'], [5, 1, '寫回 6', 'bad']];
+      const s = (n, cnt, cc = 'tok') => scene(cnt, cc, E.slice(0, n));
+      return { h: 392, code: '/* 兩顆 CPU 都跑這行 */\ncount++;\n\n/* 實際上是 */\ntmp = count;\ntmp = tmp + 1;\ncount = tmp;', steps: [
+        { say: '<code>count</code> 是 5，兩顆 CPU 各要加一。正確答案是 7。', nodes: s(0, 5) },
+        { line: 5, say: 'CPU 0 讀到 5。', nodes: s(1, 5) },
+        { line: 5, say: 'CPU 0 還沒寫回，CPU 1 也讀到 5。', nodes: s(2, 5) },
+        { line: 6, say: '兩邊各自算出 6。', nodes: s(4, 5) },
+        { line: 7, say: 'CPU 0 寫回 6。', nodes: s(5, 6) },
+        { line: 7, say: 'CPU 1 也寫回 6。加了兩次，只長了 1。', nodes: s(6, '6（應該是 7）', 'bad') },
+      ] };
+    };
+    const good = () => {
+      const a = [0, 0, '拿到鎖', 'good'], b = [1, 1, '要鎖：原地轉', 'dash'], c = [1, 0, '讀 5，寫回 6'], d = [2, 0, '放鎖', 'good'], e = [3, 1, '拿到鎖', 'good'], f = [4, 1, '讀 6，寫回 7'], g = [5, 1, '放鎖', 'good'];
+      return { h: 392, code: 'spin_lock(&dev->lock);\ncount++;\nspin_unlock(&dev->lock);', steps: [
+        { line: 1, say: '同樣兩顆 CPU，這次先拿鎖。CPU 0 先到。', nodes: scene(5, 'tok', [a], 'lock：CPU 0 持有', 'hit') },
+        { line: 1, say: 'CPU 1 拿不到，停在 <code>spin_lock</code>。', nodes: scene(5, 'tok', [a, b], 'lock：CPU 0 持有', 'hit') },
+        { line: 2, say: 'CPU 0 讀、加、寫，一口氣做完，沒有人插得進來。', nodes: scene(6, 'tok', [a, b, c], 'lock：CPU 0 持有', 'hit') },
+        { line: 3, say: '放鎖。', nodes: scene(6, 'tok', [a, b, c, d], 'lock：空著', 'dash') },
+        { line: 1, say: 'CPU 1 接手，它讀到的一定是寫完的值。', nodes: scene(6, 'tok', [a, b, c, d, e], 'lock：CPU 1 持有', 'hit') },
+        { line: 3, say: '結果是 7。兩段臨界區被排成先後順序（serialized）。', nodes: scene(7, 'good', [a, b, c, d, e, f, g], 'lock：空著', 'dash') },
+      ] };
+    };
+    tabs($('#d-lock'), [['沒有鎖：交錯踩踏', bad], ['有 spinlock：序列化', good]]);
+  }
+
+  /* ===== 3. spinlock / mutex / irqsave ===== */
+  {
+    const h2 = ['CPU 0', 'CPU 1'];
+    const spin = () => {
+      const a = [0, 0, '持有 spinlock', 'good'], b = [1, 1, '忙等：還沒好？', 'hit'], c = [2, 1, '忙等：還沒好？', 'hit'], d = [2, 0, '放鎖', 'good'], e = [3, 1, '立刻拿到鎖', 'good'];
+      return { h: 215, code: 'spin_lock(&lock);\n/* 很短，不可睡眠 */\nspin_unlock(&lock);', steps: [
+        { line: 1, say: 'CPU 0 持有鎖。', nodes: tl(h2, [a]) },
+        { line: 1, say: 'CPU 1 不讓出 CPU，一直重試。', nodes: tl(h2, [a, b]) },
+        { line: 3, say: '臨界區很短時，原地等比切換出去再回來划算。', nodes: tl(h2, [a, b, c, d]) },
+        { line: 1, say: '鎖一放開馬上接手。若持有者睡著，這裡就會轉很久，甚至死鎖。', nodes: tl(h2, [a, b, c, d, e]) },
+      ] };
+    };
+    const mutex = () => {
+      const a = [0, 0, 'A 持有 mutex', 'good'], b = [1, 0, 'A 睡著等資料', 'dash'], c = [1, 1, 'B 要鎖：睡眠', 'dash'], d = [2, 1, '改跑別的 task C', 'hit'], e = [2, 0, 'A 醒來，放鎖', 'good'], f = [3, 1, 'B 被喚醒，拿鎖', 'good'];
+      return { h: 215, code: 'mutex_lock(&m);\nif (copy_from_user(k, u, n))\n    err = -EFAULT;\nmutex_unlock(&m);', steps: [
+        { line: 1, say: 'task A 拿到 mutex。mutex 會記錄持有者（owner）。', nodes: tl(h2, [a]) },
+        { line: 2, say: '<code>copy_from_user</code> 可能 page fault 而睡眠。持有 mutex 時允許。', nodes: tl(h2, [a, b]) },
+        { line: 1, say: 'task B 拿不到。持有者在睡，自旋沒意義，於是 B 也睡。', nodes: tl(h2, [a, b, c]) },
+        { line: 4, say: 'CPU 1 沒有空轉，可以做別的事。', nodes: tl(h2, [a, b, c, d, e]) },
+        { line: 1, say: 'A 放鎖，喚醒 B。', nodes: tl(h2, [a, b, c, d, e, f]) },
+      ] };
+    };
+    const irqBad = () => {
+      const h = ['CPU 0：process', 'CPU 0：中斷'];
+      const a = [0, 0, '拿到 lock', 'good'], b = [1, 1, '中斷插入', 'tok'], c = [2, 1, '要 lock：忙等', 'bad'], d = [3, 0, '被中斷壓住', 'bad'], e = [3, 1, '永遠等下去', 'bad'];
+      return { h: 215, code: '/* process context */\nspin_lock(&lock);\n  /* 中斷發生 */\n/* interrupt handler */\nspin_lock(&lock);', steps: [
+        { line: 2, say: '兩欄是<strong>同一顆</strong> CPU 的兩層執行。', nodes: tl(h, [a]) },
+        { line: 3, say: '持鎖中途，中斷插進來。', nodes: tl(h, [a, b]) },
+        { line: 5, say: 'handler 也要同一把鎖，開始忙等。', nodes: tl(h, [a, b, c]) },
+        { say: '能放鎖的程式被 handler 壓在底下，回不去。同一顆 CPU <strong>自己死鎖</strong>。', nodes: tl(h, [a, b, c, d, e]) },
+      ] };
+    };
+    const irqOk = () => {
+      const h = ['CPU 0：process', 'CPU 0：中斷'];
+      const a = [0, 0, '關中斷 + 拿鎖', 'good'], b = [1, 1, '中斷到了，先擱著', 'dash'], c = [1, 0, '改資料'], d = [2, 0, '放鎖 + 還原', 'good'], e = [3, 1, '現在執行，拿得到鎖', 'good'];
+      return { h: 215, code: 'spin_lock_irqsave(&lock, flags);\n/* 臨界區 */\nspin_unlock_irqrestore(&lock,\n        flags);', steps: [
+        { line: 1, say: '<code>_irqsave</code>：記下原本的中斷狀態，關掉本地中斷，再拿鎖。', nodes: tl(h, [a]) },
+        { line: 2, say: '中斷暫時進不來。', nodes: tl(h, [a, b, c]) },
+        { line: 3, say: '放鎖並還原中斷狀態，handler 這時才跑。', nodes: tl(h, [a, b, c, d, e]) },
+      ] };
+    };
+    tabs($('#d-kind'), [['spinlock：忙等', spin], ['mutex：可睡眠', mutex], ['中斷 + spin_lock', irqBad], ['中斷 + irqsave', irqOk]]);
+  }
+
+  /* ===== 4. RCU ===== */
+  {
+    const R = i => 8 + i * 186;
+    /* s: gp 指向 'A' 或 'B'；a / b: 物件文字與樣式；r: 三個讀者 [文字, 樣式, 手上的版本]；w: 寫者 */
+    const scene = ({ gp = 'A', a = ['A：舊版本', 'tok'], b, r, w = '', wc = 'tok' }) => [
+      box('gp', 205, 6, 150, 36, 'gp', { c: 'tok adr' }),
+      box('A', 40, 90, 200, 46, a[0], { c: a[1] }),
+      ...(b ? [box('B', 320, 90, 200, 46, b[0], { c: b[1], from: [320, 60] })] : []),
+      arr('gpa', 280, 43, gp === 'A' ? 150 : 410, 87),
+      ...r.flatMap((x, i) => x ? [
+        box('r' + i, R(i), 208, 174, 58, 'R' + (i + 1) + ' ' + x[0], { c: x[1] }),
+        ...(x[2] ? [arr('ra' + i, R(i) + 87, 205, x[2] === 'A' ? 80 + i * 60 : 420, 139, { c: x[3] || '' })] : []),
+      ] : []),
+      ...(w ? [box('w', 30, 288, 500, 40, w, { c: wc })] : []),
+    ];
+    const reading = v => ['讀 ' + v, 'hit', v], gone = ['已離開', 'dash', ''];
+    const good = () => ({ h: 334,
+      code: '/* 讀者 */\nrcu_read_lock();\np = rcu_dereference(gp);\nuse(p->val);\nrcu_read_unlock();\n/* 寫者 */\n*new = *old;\nnew->val = 2;\nrcu_assign_pointer(gp, new);\nsynchronize_rcu();\nkfree(old);',
+      steps: [
+        { line: 3, say: 'R1、R2 進入讀端臨界區，拿到指向 A 的指標。沒有搶任何鎖。', nodes: scene({ r: [reading('A'), reading('A')] }) },
+        { line: 8, say: '寫者另外複製出 B 並改好。讀者完全不受影響。', nodes: scene({ b: ['B：新版本', 'tok'], r: [reading('A'), reading('A')], w: '寫者：在旁邊準備 B' }) },
+        { line: 9, say: '一次指標寫入，把 <code>gp</code> 換到 B。舊讀者手上仍是 A。', nodes: scene({ gp: 'B', b: ['B：新版本', 'good'], r: [reading('A'), reading('A')], w: '寫者：已發布 B' }) },
+        { line: 10, say: '寬限期開始。之後才來的 R3 只會拿到 B，寫者不必等它。', nodes: scene({ gp: 'B', a: ['A：等待釋放', 'dash'], b: ['B：新版本', 'good'], r: [reading('A'), reading('A'), reading('B')], w: 'grace period：等 R1、R2', wc: 'hit' }) },
+        { line: 5, say: 'R1 離開了，但 R2 還在讀。A 不能丟。', nodes: scene({ gp: 'B', a: ['A：等待釋放', 'dash'], b: ['B：新版本', 'good'], r: [gone, reading('A'), reading('B')], w: 'grace period：等 R2', wc: 'hit' }) },
+        { line: 10, say: 'R2 也離開了。寬限期結束，R3 還在讀 B 沒有關係。', nodes: scene({ gp: 'B', a: ['A：沒人在讀', 'dash'], b: ['B：新版本', 'good'], r: [gone, gone, reading('B')], w: 'grace period 結束', wc: 'good' }) },
+        { line: 11, say: '現在 <code>kfree(old)</code> 才安全。', nodes: scene({ gp: 'B', a: ['A：已釋放', 'dash'], b: ['B：新版本', 'good'], r: [gone, gone, reading('B')], w: '寫者：kfree(A)', wc: 'good' }) },
+      ] });
+    const early = () => ({ h: 334,
+      code: 'rcu_assign_pointer(gp, new);\n/* 漏了 synchronize_rcu() */\nkfree(old);',
+      steps: [
+        { say: 'R1、R2 正在讀 A。', nodes: scene({ b: ['B：新版本', 'tok'], r: [reading('A'), reading('A')] }) },
+        { line: 1, say: '寫者換好指標。', nodes: scene({ gp: 'B', b: ['B：新版本', 'good'], r: [reading('A'), reading('A')], w: '寫者：已發布 B' }) },
+        { line: 3, say: '不等寬限期就釋放。換指標<strong>不會</strong>收回讀者手上的舊指標。', nodes: scene({ gp: 'B', a: ['A：已釋放', 'bad'], b: ['B：新版本', 'good'], r: [['讀 A', 'bad', 'A', 'bad'], ['讀 A', 'bad', 'A', 'bad']], w: '寫者：kfree(A)', wc: 'bad' }) },
+        { say: 'A 那塊記憶體被拿去配給別人，讀者讀到別人的資料：use-after-free。', nodes: scene({ gp: 'B', a: ['別的物件', 'bad'], b: ['B：新版本', 'good'], r: [['讀到垃圾', 'bad', 'A', 'bad'], ['讀到垃圾', 'bad', 'A', 'bad']], w: 'use-after-free', wc: 'bad' }) },
+      ] });
+    tabs($('#d-rcu'), [['等 grace period', good], ['立刻 kfree（出事）', early]]);
+  }
+
+  /* ===== 5. per-cpu 與搶占 ===== */
+  {
+    const X = i => 20 + i * 290;
+    const scene = ({ on = 0, t = 'task T', tc = 'hit', v = [0, 0], vc = [], note = '', nc = 'tok' }) => [
+      ...[0, 1].flatMap(i => [
+        box('c' + i, X(i), 8, 230, 100, 'CPU ' + i, { c: 'frame', top: 20 }),
+        box('v' + i, X(i), 150, 230, 46, 'counter[' + i + '] = ' + v[i], { c: vc[i] || 'slot' }),
+      ]),
+      box('t', X(on) + 20, 48, 190, 44, t, { c: tc }),
+      ...(note ? [box('n', 30, 228, 500, 40, note, { c: nc })] : []),
+    ];
+    const bad = () => ({ h: 276,
+      code: 'cpu = smp_processor_id();\ncounter[cpu]++;\n/* 可能被搶占、搬走 */\ncounter[cpu]++;',
+      steps: [
+        { line: 1, say: 'task T 在 CPU 0 上，把編號 0 記進區域變數。', nodes: scene({ t: 'T：cpu = 0' }) },
+        { line: 2, say: '改自己這顆的那一份。', nodes: scene({ t: 'T：cpu = 0', v: [1, 0], vc: ['hit'] }) },
+        { line: 3, say: 'T 被搶占，之後在 CPU 1 上恢復執行。變數 <code>cpu</code> 還是 0。', move: 1500, nodes: scene({ on: 1, t: 'T：cpu = 0', tc: 'bad', v: [1, 0], note: '編號已經過期', nc: 'bad' }) },
+        { line: 4, say: 'T 改的是 CPU 0 的那一份，而 CPU 0 上的其他人以為它是自己專用的。兩邊可能撞在一起。', nodes: [...scene({ on: 1, t: 'T：cpu = 0', tc: 'bad', v: [2, 0], vc: ['bad'], note: '跨 CPU 存取，沒有任何保護', nc: 'bad' }), arr('x', 345, 94, 200, 147, { c: 'bad' })] },
+      ] });
+    const good = () => ({ h: 276,
+      code: 'cpu = get_cpu();\ncounter[cpu]++;\n/* 這裡不可睡眠 */\ncounter[cpu]++;\nput_cpu();',
+      steps: [
+        { line: 1, say: '<code>get_cpu()</code> 先關搶占，再回傳編號。', nodes: scene({ t: 'T：cpu = 0', note: '搶占：關閉' }) },
+        { line: 2, say: '改第一次。', nodes: scene({ t: 'T：cpu = 0', v: [1, 0], vc: ['hit'], note: '搶占：關閉' }) },
+        { line: 4, say: 'T 不會被搬走，第二次改的仍是正確的那一份。', nodes: scene({ t: 'T：cpu = 0', v: [2, 0], vc: ['hit'], note: '搶占：關閉' }) },
+        { line: 5, say: '<code>put_cpu()</code> 打開搶占。之後編號就不能再用了。', nodes: scene({ t: 'task T', tc: 'tok', v: [2, 0], note: '搶占：開啟', nc: 'good' }) },
+      ] });
+    tabs($('#d-cpu'), [['沒關搶占', bad], ['get_cpu / put_cpu', good]]);
+  }
+
+  /* ===== 6. 記憶體屏障 ===== */
+  {
+    const scene = ({ val = 0, vc = 'slot', ptr = 'NULL', pc = 'slot', see = '', sc = 'tok', bar = false }) => [
+      lab('lm', 0, 4, 560, '其他 CPU 目前看得到的記憶體'),
+      box('val', 30, 40, 220, 46, 'obj->val = ' + val, { c: vc }),
+      box('gp', 310, 40, 220, 46, 'gp = ' + ptr, { c: pc }),
+      ...(ptr === 'obj' ? [arr('p', 308, 63, 253, 63)] : []),
+      ...(bar ? [box('bar', 30, 108, 500, 34, 'release：val 必須先可見', { c: 'frame' })] : []),
+      lab('lr', 0, 156, 560, '讀者 CPU 1'),
+      ...(see ? [box('see', 80, 188, 400, 42, see, { c: sc, from: [80, 214] })] : []),
+    ];
+    const bad = () => ({ h: 240,
+      code: '/* 寫者 CPU 0 */\nobj->val = 42;\ngp = obj;\n\n/* 讀者 CPU 1 */\np = gp;\nif (p)\n    use(p->val);',
+      steps: [
+        { say: '<code>val</code> 還沒初始化（這裡畫成 0），<code>gp</code> 是 <code>NULL</code>。', nodes: scene({}) },
+        { line: 3, say: '沒有任何順序要求時，指標的寫入可能<strong>先</strong>被別人看到。', move: 1300, nodes: scene({ ptr: 'obj', pc: 'hit' }) },
+        { line: 6, say: '讀者看到指標非空，以為物件準備好了。', nodes: scene({ ptr: 'obj', pc: 'hit', see: 'p = obj，非 NULL' }) },
+        { line: 8, say: '讀到的 <code>val</code> 是舊內容。', nodes: scene({ ptr: 'obj', vc: 'bad', see: '讀到 val = 0', sc: 'bad' }) },
+        { line: 2, say: '42 晚一步才到，來不及了。', nodes: scene({ val: 42, vc: 'tok', ptr: 'obj', see: '讀到 val = 0', sc: 'bad' }) },
+      ] });
+    const good = () => ({ h: 240,
+      code: '/* 寫者 CPU 0 */\nobj->val = 42;\nrcu_assign_pointer(gp, obj);\n\n/* 讀者（在 RCU 臨界區內） */\np = rcu_dereference(gp);\nif (p)\n    use(p->val);',
+      steps: [
+        { say: '同樣的起點。', nodes: scene({}) },
+        { line: 2, say: '先填好物件內容。', nodes: scene({ val: 42, vc: 'hit', bar: true }) },
+        { line: 3, say: '<code>rcu_assign_pointer</code> 帶 release 語意：看得到新指標的人，一定也看得到之前填的內容。', nodes: scene({ val: 42, vc: 'tok', ptr: 'obj', pc: 'hit', bar: true }) },
+        { line: 6, say: '讀者端用 <code>rcu_dereference</code>，阻止編譯器猜指標或重讀。兩端要<strong>成對</strong>。', nodes: scene({ val: 42, vc: 'tok', ptr: 'obj', bar: true, see: 'p = obj' }) },
+        { line: 8, say: '讀到 42。', nodes: scene({ val: 42, vc: 'good', ptr: 'obj', bar: true, see: '讀到 val = 42', sc: 'good' }) },
+      ] });
+    tabs($('#d-mb'), [['沒有順序保證', bad], ['publish / subscribe', good]]);
+  }
+
+  /* ===== 7. check-then-use ===== */
+  {
+    const scene = (ev, buf, bc) => [
+      ...tl(['thread A（CPU 0）', 'thread B（CPU 1）'], ev),
+      box('buf', 130, 300, 300, 40, 'dev->buf：' + buf, { c: bc }),
+    ];
+    const bad = () => {
+      const E = [[0, 0, 'check：非 NULL'], [1, 1, 'check：非 NULL'], [2, 0, 'kfree(buf)', 'hit'], [3, 1, '又 kfree(buf)', 'bad'], [4, 0, 'buf = NULL'], [5, 1, 'buf = NULL']];
+      const s = (n, b, c) => scene(E.slice(0, n), b, c);
+      return { h: 348, code: 'if (dev->buf != NULL) {\n    kfree(dev->buf);\n    dev->buf = NULL;\n}', steps: [
+        { say: '兩個 thread 對同一個裝置呼叫同一個 ioctl，沒有鎖。', nodes: s(0, '有效', 'tok') },
+        { line: 1, say: 'A 檢查通過。', nodes: s(1, '有效', 'tok') },
+        { line: 1, say: 'B 也通過，因為 A 還沒改任何東西。', nodes: s(2, '有效', 'tok') },
+        { line: 2, say: 'A 釋放了緩衝區，指標還沒清掉。', nodes: s(3, '指向已釋放', 'dash') },
+        { line: 2, say: 'B 拿同一個指標再釋放一次：<strong>double free</strong>。', nodes: s(4, '釋放兩次', 'bad') },
+        { line: 3, say: '事後清成 <code>NULL</code> 已經太遲。時序不同時 B 可能剛好沒事，所以這種 bug 不一定重現得出來。', nodes: s(6, 'NULL', 'bad') },
+      ] };
+    };
+    const good = () => {
+      const a = [0, 0, '拿鎖', 'good'], b = [1, 1, '要鎖：原地轉', 'dash'], c = [1, 0, 'check：非 NULL'], d = [2, 0, 'kfree + 清 NULL'], e = [3, 0, '放鎖', 'good'], f = [4, 1, '拿到鎖', 'good'], g = [5, 1, 'check：是 NULL', 'good'];
+      return { h: 348, code: 'spin_lock(&dev->lock);\nif (dev->buf != NULL) {\n    kfree(dev->buf);\n    dev->buf = NULL;\n}\nspin_unlock(&dev->lock);', steps: [
+        { line: 1, say: '把 check 和 use 一起包進同一把鎖。', nodes: scene([a], '有效', 'tok') },
+        { line: 1, say: 'B 在鎖外等，還沒做檢查。', nodes: scene([a, b, c], '有效', 'tok') },
+        { line: 4, say: 'A 釋放並清指標，全程在鎖內。', nodes: scene([a, b, c, d], 'NULL', 'hit') },
+        { line: 6, say: 'A 放鎖。', nodes: scene([a, b, c, d, e], 'NULL', 'tok') },
+        { line: 2, say: 'B 這時才檢查，看到最新狀態，什麼都不做。其他<strong>使用</strong> <code>buf</code> 的路徑也得拿同一把鎖才算數。', nodes: scene([a, b, c, d, e, f, g], 'NULL', 'good') },
+      ] };
+    };
+    tabs($('#d-toc'), [['沒有鎖：double free', bad], ['鎖包住 check + use', good]]);
+  }
+})();
+</script>
+</body>
+</html>

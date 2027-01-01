@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 34 檔案系統攻擊面（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 kernel 怎麼解析不受信任的磁碟映像：mount 流程、欄位越界、UAF、FUSE，以及誰有資格觸發 mount。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 34 章</p>
+<h1>讓 kernel 讀一顆你做的磁碟</h1>
+<p class="lead">檔案系統 driver 用 ring 0 權限解析磁碟上的 metadata（描述資料的資料）。磁碟內容是誰寫的，driver 並不知道。黃色代表正在處理的地方，紅色代表出事的地方。以 Linux 6.6、x86-64 為準。</p>
+
+<section id="input" data-title="輸入藏在磁碟裡">
+<h2>參數很小，映像很大</h2>
+<p>一般 syscall 的攻擊面是幾個整數和 buffer。mount 一個 image（磁碟映像）時，輸入變成整套結構：superblock、inode table、extent tree、journal、xattr。</p>
+<div class="demo" id="d-input"></div>
+<p>ext4、f2fs、ntfs3、btrfs、xfs、vfat、exfat……每一種可掛載的格式都是一套獨立的 parser。其中 ext4 路徑最多、f2fs 有多張互相引用的表、ntfs3（5.15 起）則是較新且格式複雜。</p>
+</section>
+
+<section id="mount" data-title="mount 的四個面">
+<h2>mount 成功，不代表 image 乾淨</h2>
+<p><code>fill_super()</code> 只讀、只驗掛載需要的那部分。很多欄位要等到之後的檔案操作才第一次被碰到。</p>
+<div class="demo" id="d-mount"></div>
+<p>所以許多 CVE 描述的句型是「mount a crafted image <strong>and then perform some operations</strong>」。另外，option parser（解析掛載選項字串）也是攻擊面：CVE-2022-0185 就是 <code>legacy_parse_param</code> 的 unsigned 減法下溢，讓長度檢查失效，和 image 內容無關。</p>
+</section>
+
+<section id="oob" data-title="欄位被信任：OOB">
+<h2>offset 是磁碟說的，指標是 kernel 算的</h2>
+<p>on-disk 結構裡有 offset、length、count。driver 拿它們做指標運算，漏掉一條約束就會 OOB（out-of-bounds，越界存取）。下面是簡化示意，不是任何版本的原始碼。</p>
+<div class="demo" id="d-oob"></div>
+<p>ntfs3 <code>run_unpack()</code> 的 <code>slab-out-of-bounds</code> 就屬於這類，修補補上了「run 的 offset 必須落在 attribute 範圍內」。注意 checksum 幫不上忙：<code>metadata_csum</code> 防的是隨機 bit rot，做映像的人自己會算出正確的 crc32c。</p>
+</section>
+
+<section id="uaf" data-title="生命週期錯亂：UAF">
+<h2>壞掉的 metadata 走出沒人想過的路徑</h2>
+<p>UAF（use-after-free，釋放後使用）常見的成因：兩條路徑都以為自己管著同一個物件。正常的磁碟不會讓它們同時走到，損毀的磁碟會。下圖是概念示意。</p>
+<div class="demo" id="d-uaf"></div>
+<p>ext4 的 CVE-2018-10876、CVE-2018-10879、CVE-2019-19447、CVE-2022-1184 都是 UAF，位置分散在 extent 移除、xattr 修改、umount、htree 插入這些深路徑。</p>
+</section>
+
+<section id="paths" data-title="兩條觸達路徑">
+<h2>改磁碟內容，或自己當檔案系統</h2>
+<p>FUSE（Filesystem in Userspace）讓一支 user space 程式（daemon）回答 kernel 的檔案系統請求。它打到的 parser 不是 ext4，而是 kernel 的 <code>fs/fuse</code>；它更大的用處是控制「什麼時候回答」。</p>
+<div class="demo" id="d-paths"></div>
+<p>靜態 image 的內容在掛載前就寫死，適合大量 mutation（fuzzing）。FUSE 的回覆是即時產生的，每次都能不同，也能暫停，常用來拉長 race window（競爭窗口，<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/41-widening-race-window.md">第 41 章</a>）。syzkaller 則用 <code>syz_mount_image</code> 走前一條路，配合 KASAN 抓出無聲的越界。</p>
+</section>
+
+<section id="who" data-title="誰能觸發 mount">
+<h2>先問 mount 是誰做的</h2>
+<p>parser 有 bug，不等於一般使用者打得到。ext4、f2fs、ntfs3 這類 block device 型 fs 沒有 <code>FS_USERNS_MOUNT</code> 旗標，在 user namespace 裡取得的 <code>CAP_SYS_ADMIN</code> 掛不了它們。</p>
+<div class="demo" id="d-who"></div>
+<p>FUSE、overlayfs、tmpfs 可以在 user namespace 裡掛載，因此它們才是非特權提權（LPE）比較實際的 fs 目標（<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/36-user-namespace.md">第 36 章</a>）。</p>
+</section>
+
+<section id="defense" data-title="緩解">
+<h2>限制誰能餵資料，比只修 parser 有效</h2>
+<div class="scroll"><table>
+<thead><tr><th>手段</th><th>擋住什麼</th><th>擋不住什麼</th></tr></thead>
+<tbody>
+<tr><td>parser 硬化（使用前驗欄位）</td><td>該欄位的 bug</td><td>下一個漏掉的欄位</td></tr>
+<tr><td>不開放非特權掛載、鎖屏不自動掛載</td><td>一般使用者或實體插入的映像</td><td>已經有掛載權限的人</td></tr>
+<tr><td>不編入或停用用不到的 driver</td><td>該 driver 的全部 bug</td><td>仍在用的 fs</td></tr>
+<tr><td>用 FUSE 版 driver 或隔離 VM 解析</td><td>bug 落在 user process 或可丟棄的 VM</td><td>FUSE 自身的 bug、VM escape</td></tr>
+<tr><td><code>nosuid,nodev,noexec</code></td><td>掛上後利用映像內的 setuid 檔與 device node</td><td>parser 本身的 bug</td></tr>
+</tbody>
+</table></div>
+<p>停用模組時，<code>blacklist ntfs3</code> 只擋自動載入的 alias，手動 <code>modprobe</code> 仍可載入；要硬擋用 <code>install ntfs3 /bin/false</code> 或編譯期移除。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>三個 fs 的比較、CVE 清單和動手練習，在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/34-filesystem-attack-surface.md">第 34 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+  const frame = (k, x, y, w, h, t, c = '') => box(k, x, y, w, h, t, { c: 'frame left ' + c, top: 20 });
+
+  /* ===== 1. 輸入來源 ===== */
+  {
+    const P = ['superblock', 'group desc', 'inode table', 'extent tree', 'journal', 'xattr'];
+    const img = (hit = -1, n = 6) => P.slice(0, n).map((t, i) =>
+      box('p' + i, 24, 50 + i * 44, 168, 36, t, { c: i === hit ? 'hit' : 'tok' }));
+    const base = (kc = '') => [
+      frame('img', 8, 8, 200, 316, 'evil.img'),
+      frame('k', 320, 8, 232, 316, 'kernel（ring 0）', kc),
+      box('drv', 344, 140, 184, 48, 'fs driver', { c: 'tok' }),
+    ];
+    anim($('#d-input'), {
+      h: 332,
+      code: '/* 一般 syscall */\nwrite(fd, buf, len);\n\n/* 掛載映像 */\nmount("/dev/loop0", "/mnt",\n      "ext4", 0, NULL);',
+      steps: [
+        { line: 2, say: '一般 syscall：你能控制的就是幾個參數和一塊 buffer，kernel 在入口處就能檢查。', nodes: [frame('k', 320, 8, 232, 316, 'kernel（ring 0）'), box('a', 24, 90, 168, 36, 'fd', { c: 'tok' }), box('b', 24, 134, 168, 36, 'buf', { c: 'tok' }), box('c', 24, 178, 168, 36, 'len', { c: 'tok' }), box('drv', 344, 134, 184, 48, 'sys_write', { c: 'hit' }), arr('go', 196, 152, 340, 156)] },
+        { line: 5, say: 'mount 的參數看起來也很少。真正的輸入是 <code>/dev/loop0</code> 後面那一整份映像。', move: 1400, nodes: [...base(), ...img()] },
+        { line: 6, say: 'driver 逐一讀出結構，欄位裡的大小、數量、block 號都來自映像。', nodes: [...base(), ...img(0), arr('go', 208, 68, 340, 152)] },
+        { line: 6, say: '讀到的值會決定下一次讀哪裡、複製多少。也就是<strong>資料在指揮指標運算</strong>。', nodes: [...base(), ...img(3), arr('go', 208, 200, 340, 172), lab('u', 330, 210, 214, '欄位 → 指標、長度')] },
+        { say: '映像可以來自 USB 隨身碟、下載的 <code>.img</code>、VM 磁碟。driver 不能假設它是自己 <code>mkfs</code> 出來的。', nodes: [...base(), ...img(), lab('u', 330, 210, 214, '來源不可信', 'bad')] },
+      ],
+    });
+  }
+
+  /* ===== 2. mount 流程 ===== */
+  {
+    const S = [['A', '解析 mount options'], ['B', '讀 superblock 與全域表'], ['C', 'journal / log replay'], ['D', 'open、rename、getxattr…']];
+    const Y = i => 20 + i * 66 + (i === 3 ? 40 : 0);
+    const nodes = (hit, extra = []) => [
+      ...S.flatMap(([id, t], i) => [
+        box('id' + i, 8, Y(i), 44, 46, id, { c: hit === i ? 'hit' : 'tok' }),
+        box('s' + i, 62, Y(i), 280, 46, t, { c: hit === i ? 'hit' : i < hit ? '' : 'slot' }),
+      ]),
+      box('line', 8, 224, 544, 4, '', { c: 'dash' }),
+      lab('m', 352, 188, 200, 'mount 回傳成功'),
+      lab('a1', 352, 236, 200, '之後的每次操作'),
+      ...extra,
+    ];
+    const note = (i, t, c = '') => lab('n', 352, Y(i) + 11, 200, t, c);
+    anim($('#d-mount'), {
+      h: 316,
+      code: 'mount(2) / fsconfig(2)\n  -> fs_context\n  -> get_tree\n     -> fill_super()\n\nopen / rename / getxattr',
+      steps: [
+        { line: 2, say: '<strong>面 A</strong>：先解析選項字串。這裡的長度運算錯了，不需要壞映像也會出事。', nodes: nodes(0, [note(0, 'option parser')]) },
+        { line: 4, say: '<strong>面 B</strong>：<code>fill_super()</code> 讀 superblock、驗 magic 與 feature flag，再讀 group descriptor、checkpoint 或 MFT。', nodes: nodes(1, [note(1, '欄位驗證')]) },
+        { line: 4, say: '<strong>面 C</strong>：上次沒正常卸載時要 replay。這是在 mount 期間<strong>照著映像裡的紀錄去改資料</strong>，狀態還沒建完。', nodes: nodes(2, [note(2, '依映像內容重做')]) },
+        { line: 6, say: '<strong>面 D</strong>：mount 已經成功。之後的操作才走到 extent、目錄樹、xattr。', move: 1400, nodes: nodes(3, [note(3, '深路徑')]) },
+        { line: 6, say: '某個欄位 mount 時沒人驗過，使用它的函式又直接信任，bug 就在這裡爆。', nodes: nodes(3, [note(3, '沒驗到的欄位', 'bad')]) },
+      ],
+    });
+  }
+
+  /* ===== 3. OOB ===== */
+  {
+    const X = i => 16 + i * 66;
+    /* run: run_off 指到第幾格；read: 已讀到第幾格 */
+    const mem = ({ val = '?', vc = 'slot', read = [], bad = false } = {}) => [
+      frame('rec', 8, 66, 404, 112, 'record buffer（slab）'),
+      frame('nb', 420, 66, 132, 112, '鄰居物件', bad ? 'bad' : 'dash'),
+      lab('f', 8, 14, 150, '磁碟欄位'),
+      box('off', 160, 8, 180, 36, 'run_off = ' + val, { c: vc }),
+      ...[0, 1, 2, 3, 4, 5].map(i => box('c' + i, X(i), 110, 60, 46, i < 2 ? 'hdr' : 'run', { c: read.includes(i) ? 'hit' : i < 2 ? 'tok' : '' })),
+      ...[6, 7].map(i => box('c' + i, 434 + (i - 6) * 58, 110, 50, 46, '…', { c: read.includes(i) ? 'bad' : 'dash' })),
+    ];
+    const ptr = (i, c = '') => {
+      const x = i > 5 ? 459 + (i - 6) * 58 : X(i) + 30;
+      return [arr('p', x, 222, x, 162, { c }), lab('pl', x - 42, 228, 84, 'run 指標', c)];
+    };
+    const msg = (t, c = 'tok') => box('msg', 90, 270, 380, 40, t, { c });
+    const noCheck = () => ({
+      h: 318,
+      code: 'attr = rec + attr_off;\nrun  = attr + run_off;\n\n/* 漏檢 run_off */\nrun_unpack(run);',
+      steps: [
+        { say: 'kernel 把一筆 record 讀進 slab。裡面的 <code>run_off</code> 說「資料從哪裡開始」。', nodes: mem() },
+        { line: 2, say: '合法的值指向 record 內部。指標落在自己的範圍裡。', nodes: [...mem({ val: '合法', vc: 'good' }), ...ptr(2)] },
+        { line: 2, say: '映像把它改得太大。kernel 照算，指標<strong>跑出 record</strong>。', move: 1400, nodes: [...mem({ val: '過大', vc: 'bad' }), ...ptr(6, 'bad')] },
+        { line: 5, say: 'parser 繼續往後解碼，讀到的是隔壁物件的內容：slab-out-of-bounds read。', nodes: [...mem({ val: '過大', vc: 'bad', read: [6, 7], bad: true }), ...ptr(7, 'bad'), msg('KASAN: slab-out-of-bounds', 'bad')] },
+      ],
+    });
+    const check = () => ({
+      h: 318,
+      code: 'attr = rec + attr_off;\nif (run_off >= attr_size)\n    return -EINVAL;\nrun = attr + run_off;\nrun_unpack(run);',
+      steps: [
+        { say: '同一份壞映像。這次在算指標<strong>之前</strong>先比大小。', nodes: mem({ val: '過大', vc: 'bad' }) },
+        { line: 2, say: '<code>run_off</code> 超出 attribute 的大小，條件成立。', nodes: [...mem({ val: '過大', vc: 'bad' }), msg('run_off ≥ attr_size', 'hit')] },
+        { line: 3, say: '回傳錯誤，指標從未產生。實際程式還得驗 <code>attr_off</code> 和 <code>attr_size</code> 本身，它們也來自磁碟。', nodes: [...mem({ val: '過大', vc: 'bad' }), msg('return -EINVAL', 'good')] },
+      ],
+    });
+    tabs($('#d-oob'), [['漏掉檢查', noCheck], ['使用前驗證', check]]);
+  }
+
+  /* ===== 4. UAF ===== */
+  {
+    const base = (obj, oc, ref, extra = []) => [
+      box('a', 8, 30, 172, 48, '路徑 A：查找', { c: 'tok' }),
+      box('b', 380, 30, 172, 48, '路徑 B：清理', { c: 'tok' }),
+      lab('rl', 190, 134, 180, 'refcount = ' + ref, ref === 0 ? 'bad' : ''),
+      box('obj', 190, 164, 180, 56, obj, { c: oc }),
+      ...extra,
+    ];
+    const pa = (c = '') => arr('pa', 100, 82, 214, 160, { c });
+    const pb = arr('pb', 460, 82, 346, 160);
+    anim($('#d-uaf'), {
+      h: 280,
+      code: 'a = lookup(block);  /* A */\n...\nif (corrupted_path)\n    put(obj);       /* B */\n...\nuse(a);             /* A */',
+      steps: [
+        { line: 1, say: '路徑 A 找到一個 in-memory 物件，記下指標。', nodes: base('buffer / node', 'hit', 1, [pa()]) },
+        { line: 3, say: '映像讓兩份紀錄<strong>指向同一個 block</strong>。清理路徑 B 因此碰到 A 正在用的物件。', nodes: base('buffer / node', 'hit', 1, [pa(), pb]) },
+        { line: 4, say: 'B 放掉它自己沒拿過的一份 reference，計數歸零，記憶體被釋放。', move: 1400, nodes: base('已釋放', 'dash', 0, [pa(), pb]) },
+        { say: '那塊記憶體很快被別的配置拿走。', nodes: base('別人的新物件', 'bad', 0, [pa(), lab('n', 140, 236, 280, '同一個位址，不同內容', 'bad')]) },
+        { line: 6, say: 'A 不知道，繼續用舊指標讀寫：<strong>use-after-free</strong>。', nodes: base('別人的新物件', 'bad', 0, [pa('bad'), lab('n', 140, 236, 280, 'KASAN: use-after-free', 'bad')]) },
+      ],
+    });
+  }
+
+  /* ===== 5. 兩條路徑 ===== */
+  {
+    const k = (t, c = 'tok') => [frame('k', 320, 8, 232, 290, 'kernel'), box('drv', 344, 130, 184, 48, t, { c })];
+    const imgPath = () => ({
+      h: 306,
+      code: '/* 需要掛載權限 */\nmount -o loop evil.img /mnt\nls -R /mnt',
+      steps: [
+        { say: '前提：有人有權掛載（root，或代替你掛載的系統服務）。', nodes: [...k('ext4 / ntfs3…'), box('who', 24, 30, 180, 44, '具權限者', { c: 'hit' }), box('img', 24, 130, 180, 48, 'evil.img', { c: 'tok' })] },
+        { line: 2, say: '掛載：driver 開始讀映像裡事先寫好的結構。', nodes: [...k('ext4 / ntfs3…', 'hit'), box('who', 24, 30, 180, 44, '具權限者', { c: 'tok' }), box('img', 24, 130, 180, 48, 'evil.img', { c: 'hit' }), arr('rd', 206, 154, 340, 154)] },
+        { line: 3, say: '再做檔案操作，把深處的 parser 也跑一遍。fuzzer 就是反覆變異映像、掛載、操作。', nodes: [...k('深路徑 parser', 'hit'), box('who', 24, 30, 180, 44, '具權限者', { c: 'tok' }), box('img', 24, 130, 180, 48, '變異後的映像', { c: 'bad' }), arr('rd', 206, 154, 340, 154), box('boom', 344, 220, 184, 40, 'KASAN 報告', { c: 'bad' })] },
+      ],
+    });
+    const d = (t, c = 'tok') => box('img', 24, 130, 180, 48, t, { c });
+    const reply = () => ({
+      h: 306,
+      code: '/* FUSE：回覆由你決定 */\nstat("/mnt/f");\n/* daemon 收到 GETATTR */',
+      steps: [
+        { line: 2, say: '程式對 FUSE 掛載點上的檔案做 <code>stat</code>。', nodes: [...k('VFS → fs/fuse'), d('FUSE daemon')] },
+        { line: 3, say: 'kernel 經由 <code>/dev/fuse</code> 把問題轉給 user space 的 daemon。', nodes: [...k('VFS → fs/fuse', 'hit'), d('FUSE daemon'), arr('q', 340, 142, 208, 142), lab('ql', 208, 112, 130, 'GETATTR ?')] },
+        { say: 'daemon 可以回任意的大小、類型、名稱長度。<code>fs/fuse</code> 必須把回覆當成不可信輸入檢查。', nodes: [...k('檢查回覆', 'hit'), d('怪異的回覆', 'bad'), arr('r', 208, 166, 340, 166, { c: 'bad' }), lab('rl', 208, 184, 130, 'size = ?')] },
+        { say: '下一次問同一個檔案，可以給<strong>不一樣</strong>的答案。信任第一次答案的程式就會出錯。', nodes: [...k('前後不一致', 'bad'), d('換一個答案', 'hit'), arr('r', 208, 166, 340, 166, { c: 'bad' }), lab('rl', 208, 184, 130, '第 2 次')] },
+      ],
+    });
+    const stall = () => ({
+      h: 306,
+      code: 'p = mmap(..., fuse_fd, 0);\nsome_syscall(p);\n/* kernel 內： */\ncheck(obj);\ncopy_from_user(buf, p, n);\nuse(obj);',
+      steps: [
+        { line: 4, say: 'kernel 路徑先檢查某個物件。', nodes: [...k('check(obj)', 'hit'), d('FUSE daemon')] },
+        { line: 5, say: '接著讀 user 指標。那一頁背後是 FUSE 檔案，還沒載入，於是 page fault。', move: 1400, nodes: [...k('page fault', 'hit'), d('FUSE daemon'), arr('q', 340, 154, 208, 154), lab('ql', 208, 124, 130, 'READ ?')] },
+        { line: 5, say: 'daemon 故意不回。這條 thread 停在 kernel 裡，檢查和使用中間被撐開。', move: 1500, nodes: [...k('睡著等待', 'dash'), d('暫不回覆', 'bad'), box('w', 344, 220, 184, 40, 'race window', { c: 'hit' })] },
+        { say: '另一條 thread 趁這段時間改掉 <code>obj</code>。原本很難命中的競爭，變得可以安排。', nodes: [...k('睡著等待', 'dash'), d('暫不回覆', 'bad'), box('w', 344, 220, 184, 40, 'obj 被改掉', { c: 'bad' }), box('t2', 24, 220, 180, 40, 'thread 2', { c: 'hit' }), arr('m', 208, 240, 340, 240, { c: 'bad' })] },
+        { line: 6, say: 'daemon 回覆，kernel 醒來，拿著過期的檢查結果往下用。修法是持有 lock 或 reference，或在睡眠後重新檢查。', nodes: [...k('use(obj)', 'bad'), d('回覆資料', 'good'), arr('r', 208, 154, 340, 154)] },
+      ],
+    });
+    tabs($('#d-paths'), [['惡意映像', imgPath], ['FUSE 回覆', reply], ['FUSE 卡住', stall]]);
+  }
+
+  /* ===== 6. 誰能 mount ===== */
+  {
+    const F = (hit) => [
+      box('e', 320, 40, 232, 44, 'ext4 / ntfs3 / f2fs', { c: hit === 'e' ? 'bad' : 'tok' }),
+      box('t', 320, 150, 232, 44, 'tmpfs / overlay / fuse', { c: hit === 't' ? 'good' : 'tok' }),
+    ];
+    const ns = () => ({
+      h: 270,
+      code: 'unshare(CLONE_NEWUSER\n      | CLONE_NEWNS);\nmount(..., "ext4", ...);\nmount(..., "tmpfs", ...);',
+      steps: [
+        { say: '起點：一般使用者，沒有任何特權。', nodes: [box('u', 8, 92, 220, 48, 'uid 1000', { c: 'hit' }), ...F()] },
+        { line: 1, say: '建立新的 user namespace 後，在<strong>這個 namespace 內</strong>擁有 <code>CAP_SYS_ADMIN</code>（部分發行版會限制這一步）。', nodes: [frame('ns', 8, 60, 236, 100, 'user namespace'), box('u', 20, 96, 212, 48, 'ns 內 SYS_ADMIN', { c: 'hit' }), ...F()] },
+        { line: 3, say: 'ext4 沒有 <code>FS_USERNS_MOUNT</code>，回 <code>EPERM</code>。', nodes: [frame('ns', 8, 60, 236, 100, 'user namespace'), box('u', 20, 96, 212, 48, 'ns 內 SYS_ADMIN', { c: 'tok' }), ...F('e'), arr('g', 236, 112, 316, 64, { c: 'bad' }), lab('r', 320, 96, 232, '被拒絕：EPERM', 'bad')] },
+        { line: 4, say: 'tmpfs 這類有旗標的可以掛。非特權攻擊面是它們的 option 和操作路徑。', nodes: [frame('ns', 8, 60, 236, 100, 'user namespace'), box('u', 20, 96, 212, 48, 'ns 內 SYS_ADMIN', { c: 'tok' }), ...F('t'), arr('g', 236, 130, 316, 170), lab('r', 320, 206, 232, '可以掛載')] },
+      ],
+    });
+    const C = ['插入 USB 隨身碟', 'udev 偵測到裝置', 'automounter（udisks2）', 'mount(2)（root）', 'fs driver 解析映像'];
+    const chain = n => C.slice(0, n).map((t, i) => box('c' + i, 140, 8 + i * 54, 280, 38, t, { c: i === n - 1 ? (i === 4 ? 'bad' : 'hit') : 'tok', from: [140, Math.max(8, i * 54 - 30)] }))
+      .concat(C.slice(1, n).map((_, i) => arr('a' + i, 280, 46 + i * 54, 280, 62 + i * 54)));
+    const usb = () => ({
+      h: 270,
+      code: '/* 桌面自動掛載 */\n實體插入;\nudev event;\nudisks2;\nmount(2);\nfill_super();',
+      steps: [
+        { line: 2, say: '實體接觸：有人插上一支準備好的隨身碟。', nodes: chain(1) },
+        { line: 3, say: '系統偵測到新裝置。', nodes: chain(2) },
+        { line: 4, say: '桌面服務依 polkit 政策決定是否自動掛載。鎖屏時的政策各發行版不同。', nodes: chain(3) },
+        { line: 5, say: '服務用自己的權限呼叫 <code>mount</code>。使用者不需要是 root。', nodes: chain(4) },
+        { line: 6, say: 'ring 0 開始解析陌生的映像。掛載權限的限制，在這裡被系統服務代勞繞過了。', nodes: chain(5) },
+      ],
+    });
+    tabs($('#d-who'), [['user namespace', ns], ['USB 自動掛載', usb]]);
+  }
+})();
+</script>
+</body>
+</html>

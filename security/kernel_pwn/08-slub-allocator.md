@@ -35,7 +35,7 @@ SLUB 的心態：
    我直接給你排隊最前面那一格的鑰匙。」
 ```
 
-這個「事先切好一整排固定大小的格子」的區域，就叫一個 **slab**。每個 slab 屬於一個特定的 **kmem_cache**（例如 `kmalloc-64`），裡面所有格子（object）大小完全相同。拿（alloc）跟還（free）的動作，本質上就是「從一個清單裡拿一個格子的鑰匙」或「把鑰匙放回清單」——這份清單就是 **freelist**，而且（這是本章最重要的機制）**這份清單不是額外用一塊記憶體存的，它直接借用每個「目前是空的」格子本身的頭幾個 bytes，存著『下一個空格子在哪裡』的指標**：
+這個「事先切好一整排固定大小的格子」的區域，就叫一個 **slab**。每個 slab 屬於一個特定的 **kmem_cache**（例如 `kmalloc-64`），裡面所有格子（object）大小完全相同。拿（alloc）跟還（free）的動作，本質上就是「從一個清單裡拿一個格子的鑰匙」或「把鑰匙放回清單」——這份清單就是 **freelist**，而且（這是本章最重要的機制）**這份清單不是額外用一塊記憶體存的，它直接借用每個「目前是空的」格子本身裡的一段 bytes（位置依 cache 而定，不一定是開頭），存著『下一個空格子在哪裡』的指標**：
 
 ```
 一個 slab（假設是 kmalloc-64，每格 64 bytes）：
@@ -49,6 +49,7 @@ SLUB 的心態：
 
 freelist 的「清單」= object 1 → object 3 → object 4 → NULL
 這條鏈完全靠「空格子裡存的指標」串起來，不額外佔記憶體
+（這張圖把指標畫在格子開頭只是示意方便，實際位置依查證見下面「freelist 怎麼串」一節）
 ```
 
 這就是為什麼理解 SLUB 必須先建立這個圖像：**一個「空閒」的 object，它的記憶體內容不是垂直的、歸零的，它的頭幾個 bytes 存著下一個空閒 object 的位址**。如果你能透過某個漏洞寫壞這個指標（UAF、heap overflow），你就是在直接竄改 allocator 下一次要給誰記憶體的決策——這是 Part 3 幾乎所有 heap corruption 技巧的起點。
@@ -81,7 +82,7 @@ struct kmem_cache {
 幾個欄位值得先點出來，後面機制講解會一直回來用：
 
 - **`cpu_slab`**：每個 CPU 核心專屬的一份狀態（下面「per-cpu fast path」整節都在講它）。
-- **`offset`**：freepointer 在 object 裡存放的位置——不一定是 object 的最開頭，這點下面「freelist 怎麼串」會解釋為什麼。
+- **`offset`**：freepointer 在 object 裡存放的位置——**依查證（`mm/slub.c` `calculate_sizes()`，v6.6），預設（無 ctor、無相關 debug flag）情況下這個位置落在 object 中段，不是開頭**，這點下面「freelist 怎麼串」會解釋為什麼。
 - **`node[]`**：每個 NUMA node 各自維護自己的 partial slab list（Ch 7 提過 NUMA 下 direct map 的對應關係，這裡是分配器層級的對應）。
 
 ### kmalloc-N 系列：size 怎麼對齊到 cache
@@ -154,7 +155,7 @@ freelist 往前移到         或向 buddy allocator 要一塊全新頁面
 
 **這整段 fast path 完全沒有 spinlock**——它靠 `this_cpu_cmpxchg`（一種 CPU 層級的 compare-and-swap，保證「讀 freelist、算出下一個值、寫回去」這整個動作對同一個 CPU 上的並行存取是原子的）取代傳統的鎖。這是 SLUB 名字裡 "unqueued"（U）的由來之一：它刻意避開了舊 SLAB allocator 大量使用的 per-cpu queue 加鎖機制，換成這種更輕量的 CAS 操作。
 
-為什麼只需要處理「同一個 CPU 上的並行」而不是「所有 CPU 之間的並行」？因為 `kmem_cache_cpu` 是 per-cpu 變數，正常情況下只有擁有這個 CPU 的 thread 會去動它。真正麻烦的並行情況是：這個 thread 在 fast path 執行途中被**中斷**（interrupt handler 也可能呼叫 `kmalloc()`，用的是同一個 per-cpu 結構），或者**被搶占後排程到別的 CPU 上**（這種情況下 `tid` 欄位會偵測到不一致，fast path 失敗後退回 slow path 重試）——`cmpxchg` 加上 `tid` 檢查,就是用來保證這些邊界情況下不會讀到一半被打斷的髒資料。
+為什麼只需要處理「同一個 CPU 上的並行」而不是「所有 CPU 之間的並行」？因為 `kmem_cache_cpu` 是 per-cpu 變數，正常情況下只有擁有這個 CPU 的 thread 會去動它。真正麻煩的並行情況是：這個 thread 在 fast path 執行途中被**中斷**（interrupt handler 也可能呼叫 `kmalloc()`，用的是同一個 per-cpu 結構），或者**被搶占後排程到別的 CPU 上**（這種情況下 `tid` 欄位會偵測到不一致，fast path 失敗後退回 slow path 重試）——`cmpxchg` 加上 `tid` 檢查,就是用來保證這些邊界情況下不會讀到一半被打斷的髒資料。
 
 ### slow path：partial list 與向 buddy 要新 slab
 
@@ -198,21 +199,37 @@ kmem_cache_cpu,     切成一排全新的 object，串出一條全新
 
 ## 底層機制：freelist 怎麼串——freepointer 位置
 
-### 最簡單情況：freepointer 就放在 object 開頭
+### 最常見情況：freepointer 放在 object 中段，不是開頭
 
-預設情況下（沒有特殊 debug flag、物件沒有自己的建構子需要用到物件開頭那塊記憶體），SLUB 把下一個空閒物件的指標，直接寫在**這個空閒物件本身的最開頭幾個 bytes**：
+**依查證，`mm/slub.c` 的 `calculate_sizes()`（v6.6）決定 `s->offset` 的邏輯如下**：預設情況下（這個 cache 沒有 `ctor`、不是 `SLAB_TYPESAFE_BY_RCU`、沒開 `SLAB_POISON`、也不需要 redzone/orig-size 這類 debug 記帳）：
+
+```c
+/* mm/slub.c, calculate_sizes()，依查證 */
+} else {
+    /*
+     * Store freelist pointer near middle of object to keep
+     * it away from the edges of the object to avoid small
+     * sized over/underflows from neighboring allocations.
+     */
+    s->offset = ALIGN_DOWN(s->object_size / 2, sizeof(void *));
+}
+```
+
+也就是說，**「一般」情況下 freepointer 根本不在 offset 0，而是被刻意放在物件中段**（`object_size / 2`，向下對齊到指標大小）。註解寫得很直白：這是故意的，目的是讓 freepointer 離物件的頭尾兩端都有一段距離，這樣鄰近物件的小範圍 overflow/underflow（蓋過頭或蓋不夠）比較不容易剛好打中它：
 
 ```
-一個空閒的 kmalloc-64 object（64 bytes）：
+一個空閒的 kmalloc-64 object（64 bytes，無 ctor、無 debug flag 的典型情況）：
 
-┌────────────────┬──────────────────────────────────┐
-│ next freelist 指標 │          剩下沒用到的空間            │
-│   (8 bytes)       │        (56 bytes，內容不確定)        │
-└────────────────┴──────────────────────────────────┘
-offset 0                                        offset 63
+┌───────────────────────┬────────────────┬──────────────────┐
+│     前半段（未用到）        │ next freelist 指標 │   後半段（未用到）     │
+│       (32 bytes)         │    (8 bytes)       │   (24 bytes)        │
+└───────────────────────┴────────────────┴──────────────────┘
+offset 0                offset 32                          offset 63
 ```
 
-這解釋了 `kmem_cache->offset` 欄位的意義：大多數情況下它是 0（freepointer 放在最前面），但**如果這個 cache 的物件有 constructor（`ctor`），而這個 constructor 需要在物件配置出來、還沒被呼叫者寫入任何東西之前，就把某些欄位初始化好（例如某些 kernel 內部結構，物件一配置出來就要有合法的 lock 或 list_head 初始狀態)**，SLUB 就不能把 freepointer 疊在這塊記憶體上（會破壞 constructor 初始化的內容）,這時 `offset` 會被設成一個非 0 的值，把 freepointer 藏到物件的別的位置（通常是物件尾端）。
+那什麼時候 freepointer 才會被**移出物件本體、放到物件尾端之後**？依查證，`calculate_sizes()` 在以下任一條件成立時，會把 `s->offset` 設成 `size`（也就是 in-use 區域結束的地方，等於緊接在物件資料之後，不再疊在物件本體裡）：這個 cache 有 `ctor`；或是 `SLAB_TYPESAFE_BY_RCU`（物件釋放後可能被 RCU 延遲重用，內容不能被 freepointer 弄髒）；或是開了 `SLAB_POISON`（要整塊物件填 poison pattern，freepointer 不能疊上去）；或是 `SLAB_RED_ZONE` 且物件本身比一個指標還小（塞不下）；或是需要追蹤 `orig_size`（`SLAB_STORE_USER` + `SLAB_KMALLOC`）。這些情況的共通點都是「物件本體這塊記憶體在釋放後仍然不能被 freepointer 覆寫」，所以 SLUB 把 freepointer 整個搬到物件資料範圍之外，另外多佔一個指標大小的空間。
+
+這解釋了 `kmem_cache->offset` 欄位的意義：**它不是一個固定在 0 的值，大多數一般 cache 上會是物件中段的某個 offset；只有上述幾種情況才會被設成物件尾端之外的位置**。分析一個不熟的 cache 時，永遠該假設「offset 要查 `/sys/kernel/slab/<cache>/` 或用 debugger 確認」，不要套用任何固定假設。
 
 ### `set_freepointer()` / `get_freepointer()`：讀寫的統一入口
 
@@ -402,7 +419,7 @@ kmalloc-64           18432  18432     64   64    1 : tunables ...
 
 3. **邊界情況：fast path 不是「永遠免費」**。fast path 的 cmpxchg 在高並發、該 CPU 剛好被中斷打斷的情況下**會失敗並重試**，重試多次失敗後還是會退回 slow path。單執行緒、低負載下你看到的「幾乎零成本」不代表在高度並發的真實系統下完全沒有競爭——Part 6（並發章節）會回來討論這種競爭窗口如何被利用來擴大 race condition。
 
-4. **錯誤直覺：「freepointer 永遠在 object 的第 0 個 byte」**。只有在沒有 constructor 需要用到那塊記憶體的「一般」情況下才是如此。某些 cache（有 `ctor` 的）會把 `offset` 設成非 0，freepointer 被藏到別處。如果你在分析一個不熟的 cache 時假設 offset 永遠是 0，覆寫 primitive 設計出來的 payload 可能完全打不中 freepointer。
+4. **錯誤直覺：「freepointer 永遠在 object 的第 0 個 byte」**。**依查證（`mm/slub.c` `calculate_sizes()`）恰好相反**：多數一般 cache（無 ctor、無相關 debug flag）的 freepointer 預設落在**物件中段**（`ALIGN_DOWN(object_size / 2, sizeof(void*))`），不是開頭；只有當 cache 有 `ctor`、是 `SLAB_TYPESAFE_BY_RCU`、開了 `SLAB_POISON`、redzone 小物件或需要追蹤 orig_size 時，才會把 freepointer 整個搬到物件資料範圍**之外**（尾端之後）。如果你在分析一個不熟的 cache 時假設 offset 是 0 或永遠在尾端，覆寫 primitive 設計出來的 payload 可能完全打不中 freepointer——實際 offset 務必用 `/sys/kernel/slab/<cache>/` 或對照原始碼算出來。
 
 5. **效能/正確性混淆：「per-cpu slab 代表這塊記憶體『屬於』某個 CPU，其他 CPU 存取會出錯」**。不是這樣——`kmem_cache_cpu` 只是**管理權**（誰負責從這塊 slab 切 object 出去）屬於某個 CPU，記憶體本身依然是全域可被任何 CPU 讀寫的一般 kernel 記憶體（透過 direct map，Ch 6）。另一個 CPU 上執行的程式碼完全可以合法地讀寫同一個 object 的內容（例如透過一個共享的指標），per-cpu 的設計只是為了減少「配置/釋放的簿記」上的鎖競爭,不是記憶體存取權限的隔離機制。
 
@@ -426,7 +443,7 @@ kmalloc-64           18432  18432     64   64    1 : tunables ...
 
 - SLUB 用固定的 `kmalloc-N` size class 管理物件，不做跨物件的合併/切分，和 glibc heap 的 chunk consolidation 概念完全不同。
 - 效能核心是 **per-cpu fast path**：每個 CPU 持有自己的 slab 與 freelist，靠 `cmpxchg` + `tid` 做無鎖的並行保護；slow path 才會動到 per-node partial list 的 spinlock，或往 buddy allocator 要新頁面。
-- freelist 靠**物件本身**存放 freepointer（通常在 offset 0，但有 constructor 的 cache 會移到別處），這個設計讓「覆寫一個空閒物件」直接等於「竄改 allocator 的下一次配置決策」。
+- freelist 靠**物件本身**存放 freepointer（依查證，一般 cache 預設落在物件中段，有 `ctor`/poison/RCU/redzone 小物件等情況則移到物件資料之外），這個設計讓「覆寫一個空閒物件」直接等於「竄改 allocator 的下一次配置決策」。
 - SLUB 的 LIFO 行為，讓「釋放後立刻用同大小重新配置」在單 CPU、無干擾情況下大概率拿到同一塊記憶體——這是 UAF 利用的核心前提，但不是 100% 保證，受並行與 cache 狀態影響。
 
 ## 自我檢核

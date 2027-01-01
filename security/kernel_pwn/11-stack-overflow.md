@@ -68,6 +68,8 @@ static long vuln_do_write(struct vuln_req *req)
 
 bug 一眼可見：`req.size` 是 user 給的，`copy_from_user` 卻用它當長度把資料灌進 64 bytes 的 `stack_buf`。給 `size = 200`，就蓋過 canary、RBP、RIP。user 端透過 `ioctl(fd, VULN_IOCTL_WRITE, &req)` 觸發，其中 `req.buf` 指向我們排好的 payload、`req.size` 是 payload 長度。
 
+> **依查證，回扣 Ch 5 的提醒**：`copy_from_user()` 內部的 `check_copy_size()` 會用 `__builtin_object_size()` 取得 `stack_buf` 這個編譯期已知大小（64）的陣列,如果 `req->size` 在執行期被發現大於 64，會先觸發 `WARN_ON_ONCE`（`copy_overflow()`）並直接讓這次 `copy_from_user()` 回報失敗，**不會真的把超出 64 bytes 的部分寫出去**。也就是說，Ch 5/Ch 11 這個骨架如果照抄原樣編譯,本章要打的溢位在現代 kernel 上可能根本不會發生，只會看到 dmesg 噴一行 `WARN_ON_ONCE` 加上 `vuln_do_write` 回傳 `-EFAULT`。要讓本章的 overflow 真的成立，必須讓編譯器看不到目的地緩衝區的編譯期大小（例如透過一層指標間接存取 `stack_buf`,而不是讓編譯器直接看到區域陣列宣告），或者這一行改用不做邊界檢查的 `__copy_from_user()`。動手做本章練習前，先確認你實際編譯的 module 有沒有踩到這個檢查。
+
 > 這就是 [Ch 10](./10-vulnerability-taxonomy.md) 總表裡最左上那格：**OOB write，relative，長度與值皆可控**。在 stack 上，relative write 蓋到的「相鄰物件」正好是 saved RIP——所以它直接接近控制流那端，不用 grooming。
 
 ## 第一道牆：stack canary
@@ -205,7 +207,7 @@ win()（ring 3，已 root）→ system("/bin/sh")
 ## 踩雷集錦
 
 1. **忘了 `save_state`／在溢位後才存狀態**——user 暫存器必須在**觸發 bug 之前**存好。bug 觸發後你人已經在 kernel、stack 爛了，再去讀 `%cs`/`%rsp` 拿到的是錯的，`iretq` 回去直接 panic。順序是鐵律。
-2. **把 panic 當成「沒打中」**——dmesg 噴 `stack-protector: Kernel stack is corrupted` 代表你**蓋到了**，只是撞上 canary；噴 `unable to handle page fault` / `BUG: unable to handle` 代表 RIP 已被你控、但落點不對（位址填錯或 SMEP 擋）。panic 的**訊息**會告訴你走到哪一步，別一看 panic 就全部重來——讀它。
+2. **把 panic 當成「沒打中」**——dmesg 噴 `stack-protector: Kernel stack is corrupted` 代表你**蓋到了**，只是撞上 canary；RIP 已被你控但落點不對時,訊息內容要看你蓋進去的值是什麼位址。像本章「動手練習」第 1 步故意蓋成 `0x4141414141414141` 這種 **non-canonical**（不滿足 x86-64 位址 bit 63–47 必須全同的規則）的值，CPU 嘗試跳過去會是 **general protection fault（#GP）**，dmesg 類似 `general protection fault, probably for non-canonical address 0x4141414141414141`——不是 `unable to handle page fault`。`unable to handle page fault` 這個訊息是給**canonical 但沒有合法映射**的位址用的（例如蓋成了一個「看起來像合法 kernel 位址、但該頁根本沒映射」的值）。這個差異本身就是一個除錯線索：看到 #GP 通常代表你蓋出的是一串「風格明顯、重複 pattern」的垃圾值（像全部是 `0x41`）；看到 page fault 則代表蓋出來的位址已經落在 canonical 範圍、只是沒對到實際映射，值可能更接近真實位址的格式。panic 的**訊息**會告訴你走到哪一步，別一看 panic 就全部重來——讀它。
 3. **`prepare_kernel_cred(0)` 照抄舊 writeup**——這個 API 的參數語意 5.19 前後有變（見前文）。新 kernel 上照舊寫可能拿到的不是全 0 cred，提權「成功」了 `getuid()` 卻不是 0。以你的 kernel source 為準。
 4. **以為 ret2usr 是通用招**——它**只在 SMEP 關**時能用。真實環境 SMEP 預設開，kernel 不能執行 user page，`escalate` 一跑就 fault。本章能用純粹因為 `nosmep`；[Ch 13](./13-smep-smap.md) 一開 SMEP，整條路就得換成 kernel ROP。別把這章的 ret2usr 當成以後都能用的模板。
 5. **回 user 後在 `win` 裡才檢查 `getuid()` 失敗就以為提權沒成**——也可能是**回 user 的 trampoline** 錯了（落點、swapgs、iretq frame），process 根本沒乾淨回來、或回到錯的地方。把提權和回程當兩個獨立的 bug 分開除錯：先用 gdb 確認 `commit_creds` 真的被呼叫、cred 真的換了，再查回程。
@@ -249,7 +251,7 @@ win()（ring 3，已 root）→ system("/bin/sh")
 - [ ] 能解釋為什麼 `commit_creds(prepare_kernel_cred(NULL))` 之後還要「回 user」才拿得到 shell
 - [ ] 能說出為什麼 `save_state` 一定要在觸發 bug 之前做
 - [ ] 知道 ret2usr 依賴哪一個 mitigation 關閉，以及它一旦開了這招為什麼失效
-- [ ] 看到 dmesg 的 `stack-protector: corrupted` 與 `unable to handle page fault`，能分辨各自代表鏈走到哪一步
+- [ ] 看到 dmesg 的 `stack-protector: corrupted`、`general protection fault`（跳到 non-canonical 位址）、`unable to handle page fault`（跳到 canonical 但未映射的位址），能分辨各自代表鏈走到哪一步
 
 ## 延伸閱讀
 

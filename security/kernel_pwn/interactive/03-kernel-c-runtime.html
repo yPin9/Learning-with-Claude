@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 3 kernel C 與執行環境（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 atomic/sleepable context、GFP flags、per-cpu 變數、ERR_PTR、goto 清理階梯與 container_of。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 3 章</p>
+<h1>kernel C 與執行環境：底下沒有人兜底</h1>
+<p class="lead">kernel 裡沒有 libc：<code>malloc</code> 換成 <code>kmalloc</code>，<code>printf</code> 換成 <code>printk</code>，而且要自己知道「現在能不能睡」。<span class="addr">藍色代表位址</span>，黃色代表正在處理的地方。以 Linux 6.6、x86-64 為準。</p>
+
+<section id="ctx" data-title="atomic vs sleepable">
+<h2>atomic context：這段時間不准睡</h2>
+<p>睡眠（sleep）是指目前的 thread 主動讓出 CPU，等條件成立再被叫醒。一般 syscall、ioctl、workqueue 跑在可睡的 process context。持有 spinlock、interrupt handler、<code>rcu_read_lock()</code> 區間、<code>preempt_disable()</code> 區間則是 atomic context（不可睡）。</p>
+<div class="demo" id="d-ctx"></div>
+<p>開了 <code>CONFIG_DEBUG_ATOMIC_SLEEP</code>，<code>might_sleep()</code> 檢查會印出 <code>BUG: sleeping function called from invalid context</code>。就算當下記憶體很夠、沒有真的睡著，也抓得到。</p>
+</section>
+
+<section id="gfp" data-title="GFP flags">
+<h2>GFP flags：告訴 allocator 你的處境</h2>
+<p><code>kmalloc</code> 的第二個參數 GFP（Get Free Page）flags 不是效能選項。它宣告「記憶體不夠時，可以替我做到什麼程度」。</p>
+<div class="demo" id="d-gfp"></div>
+<p>另外兩個常見的：<code>__GFP_ZERO</code> 把配置到的內容清零（<code>kzalloc</code> 就是這個效果），可避免洩漏舊資料。<code>GFP_KERNEL_ACCOUNT</code> 把用量記到 cgroup 帳上，物件也可能落在另一組 <code>kmalloc-cg-N</code> cache（第 8、9 章）。</p>
+</section>
+
+<section id="percpu" data-title="per-cpu 變數">
+<h2>per-cpu：每顆 CPU 記自己的帳</h2>
+<p>所有 CPU 更新同一個計數器，就得用鎖排隊。per-cpu 變數改成每顆 CPU 各有一份，寫的時候只碰自己那份，要總數時才全部加起來。</p>
+<div class="demo" id="d-cpu"></div>
+<p><code>this_cpu_inc</code> 只保證這一個操作安全。如果「讀、判斷、寫」分成好幾步，中途可能被搶占（preempt）搬到別顆 CPU，就要用 <code>get_cpu_var()</code>／<code>put_cpu_var()</code> 或 <code>preempt_disable()</code> 包起來。</p>
+</section>
+
+<section id="errptr" data-title="ERR_PTR / IS_ERR">
+<h2>回傳指標，也要能回報錯誤碼</h2>
+<p>回傳型別是指標時，kernel 把負的 errno 直接當成指標數值回傳。位址空間最頂端的 4095 個值保留給這個用途（<code>MAX_ERRNO</code>），不會是合法物件。</p>
+<div class="demo" id="d-err"></div>
+<p><code>IS_ERR(NULL)</code> 是 false。函式失敗時回 <code>NULL</code> 就用 <code>!p</code> 檢查，回 <code>ERR_PTR</code> 就用 <code>IS_ERR(p)</code>。先讀該函式的註解，確認它用哪一套。</p>
+</section>
+
+<section id="goto" data-title="goto 清理階梯">
+<h2>goto 清理階梯：倒著拆</h2>
+<p>C 沒有自動解構，kernel 洩漏的記憶體也不會因為某個 process 結束就收回。慣例是把清理碼由下往上疊成階梯，哪一步失敗就跳到對應的那一階，依配置的相反順序釋放。</p>
+<div class="demo" id="d-goto"></div>
+<p>跳錯階會造成漏釋放，或同一塊釋放兩次（double free）。讀漏洞分析時，錯誤路徑值得逐行對。</p>
+</section>
+
+<section id="cof" data-title="container_of">
+<h2>container_of：從成員走回外層</h2>
+<p>kernel 的 linked list 節點 <code>struct list_head</code> 是嵌在你的 struct 裡面的。走訪時拿到的是成員的位址，要減掉成員的偏移（offset）才是整個物件。</p>
+<div class="demo" id="d-cof"></div>
+<p><code>container_of</code> 只做位址減法，執行時不會檢查那裡是不是真的有這種物件。型別給錯就算到錯的起點，這是 type confusion（型別混淆）類問題的背景。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p><code>printk</code>、<code>refcount_t</code>／<code>kref</code>、完整範例與練習，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/03-kernel-c-runtime.md">第 3 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. atomic vs sleepable ===== */
+  {
+    /* cpu: 目前誰在 CPU 上；a / b: 兩個 thread 的狀態文字與樣式 */
+    const scene = ({ a, ac = '', b, bc = '', on = 'A', lock = '', lc = 'dash', mem = '記憶體：吃緊', note = '', nc = '' }) => [
+      box('cpu', 180, 8, 200, 96, 'CPU 0（只有一顆）', { c: 'frame', top: 20 }),
+      box('ta', on === 'A' ? 200 : 8, on === 'A' ? 46 : 134, 160, 44, 'thread A', { c: on === 'A' ? 'hit' : 'tok' }),
+      box('tb', on === 'B' ? 200 : 392, on === 'B' ? 46 : 134, 160, 44, 'thread B', { c: on === 'B' ? 'hit' : 'tok' }),
+      lab('sa', 0, 184, 210, a, ac), lab('sb', 350, 184, 210, b, bc),
+      box('lk', 180, 220, 200, 40, lock ? 'my_lock：' + lock + ' 持有' : 'my_lock：空著', { c: lc }),
+      lab('mem', 0, 270, 560, mem),
+      ...(note ? [lab('nt', 0, 300, 560, note, nc)] : []),
+    ];
+    const ok = () => ({
+      h: 335,
+      code: '/* ioctl handler */\nbuf = kmalloc(1024, GFP_KERNEL);\nif (!buf)\n    return -ENOMEM;\nspin_lock(&my_lock);\n/* 使用 buf */\nspin_unlock(&my_lock);',
+      steps: [
+        { say: 'thread A 在 ioctl 裡，沒有拿任何鎖。這是可睡的 context。', nodes: scene({ a: '執行中', b: '排隊等 CPU' }) },
+        { line: 2, say: '記憶體吃緊，<code>GFP_KERNEL</code> 讓 A 睡著等回收。CPU 交給 B，完全沒問題。', move: 1400, nodes: scene({ on: 'B', a: '睡眠：等記憶體', b: '執行中' }) },
+        { line: 2, say: '記憶體回收到了，A 被叫醒，拿到 <code>buf</code>。', move: 1400, nodes: scene({ a: '拿到 buf', b: '排隊等 CPU', mem: '記憶體：回收完成' }) },
+        { line: 5, say: '配置做完才上鎖。鎖裡只做不會睡的事。', nodes: scene({ a: '鎖內工作', b: '排隊等 CPU', lock: 'A', lc: 'hit', mem: '記憶體：回收完成' }) },
+        { line: 7, say: '放鎖。這就是修法一：<strong>把會睡的呼叫移到鎖外</strong>。', nodes: scene({ a: '完成', b: '排隊等 CPU', mem: '記憶體：回收完成', note: '睡眠發生在沒拿鎖的時候' }) },
+      ],
+    });
+    const bad = () => ({
+      h: 335,
+      code: 'spin_lock(&my_lock);\nbuf = kmalloc(1024, GFP_KERNEL);\nspin_unlock(&my_lock);',
+      steps: [
+        { line: 1, say: 'A 拿到 spinlock。從這裡到解鎖是 atomic context，preempt 也被關掉了。', nodes: scene({ a: '執行中', b: '排隊等 CPU', lock: 'A', lc: 'hit' }) },
+        { line: 2, say: '在鎖內用 <code>GFP_KERNEL</code>。記憶體吃緊時，allocator 可能讓 A 睡著。', nodes: scene({ a: '要睡了', ac: 'bad', b: '排隊等 CPU', lock: 'A', lc: 'hit' }) },
+        { line: 2, say: 'A 抱著鎖睡下去，CPU 換 B 上場。', move: 1500, nodes: scene({ on: 'B', a: '睡眠，鎖沒放', ac: 'bad', b: '執行中', lock: 'A', lc: 'bad' }) },
+        { line: 1, say: 'B 也要 <code>my_lock</code>，於是原地打轉（spin）。spin 不會讓出 CPU。', nodes: [...scene({ on: 'B', a: '醒了也沒 CPU', ac: 'bad', b: 'spin、spin、spin', bc: 'bad', lock: 'A', lc: 'bad' }), arr('w', 300, 92, 300, 216, { c: 'bad', b: -40 })] },
+        { say: 'B 等 A 放鎖，A 等 B 讓 CPU。兩邊都動不了，<strong>死鎖（deadlock）</strong>。平常記憶體夠時不發作，所以很難抓。', nodes: scene({ on: 'B', a: '等 CPU', ac: 'bad', b: '等鎖', bc: 'bad', lock: 'A', lc: 'bad', note: '死鎖', nc: 'bad' }) },
+      ],
+    });
+    const atomic = () => ({
+      h: 335,
+      code: 'spin_lock(&my_lock);\nbuf = kmalloc(1024, GFP_ATOMIC);\nif (!buf) {\n    spin_unlock(&my_lock);\n    return -ENOMEM;\n}\n/* 使用 buf */\nspin_unlock(&my_lock);',
+      steps: [
+        { line: 1, say: '修法二：一定得在鎖內配置，就換成 <code>GFP_ATOMIC</code>。', nodes: scene({ a: '執行中', b: '排隊等 CPU', lock: 'A', lc: 'hit' }) },
+        { line: 2, say: '它保證不睡。A 全程留在 CPU 上，拿得到就拿，拿不到回 <code>NULL</code>。', nodes: scene({ a: '不睡，立刻有答案', b: '排隊等 CPU', lock: 'A', lc: 'hit' }) },
+        { line: 4, say: '所以 <code>NULL</code> 一定要處理，而且離開前<strong>記得解鎖</strong>。', nodes: scene({ a: '失敗也先解鎖', b: '排隊等 CPU', note: '回傳 -ENOMEM，鎖已釋放' }) },
+      ],
+    });
+    tabs($('#d-ctx'), [['鎖外配置（OK）', ok], ['鎖內睡眠（出事）', bad], ['鎖內用 GFP_ATOMIC', atomic]]);
+  }
+
+  /* ===== 2. GFP flags ===== */
+  {
+    const scene = ({ pos, flag, hit = '', free = '沒有現成空間', res = '', rc = 'tok' }) => {
+      const P = { call: [150, 20], free: [150, 92], wait: [6, 180], res: [294, 180], out: [150, 268] };
+      const node = (k, x, y, w, t, c = '') => box(k, x, y, w, 44, t, { c: hit === k ? 'hit' : c });
+      return [
+        node('call', 140, 8, 280, 'kmalloc(1024, ' + flag + ')'),
+        node('free', 140, 80, 280, free),
+        node('wait', 6, 168, 260, '回收記憶體，可睡眠', flag === 'GFP_ATOMIC' ? 'dash' : ''),
+        node('res', 294, 168, 260, '動用緊急保留區', flag === 'GFP_KERNEL' ? 'dash' : ''),
+        ...(res ? [box('out', 140, 260, 280, 44, res, { c: rc })] : []),
+        arr('a1', 280, 54, 280, 76),
+        ...(pos ? [box('dot', P[pos][0] - 22, P[pos][1] - 2, 16, 16, '', { c: 'hit' })] : []),
+      ];
+    };
+    const enough = () => ({
+      h: 320, code: 'p = kmalloc(1024, GFP_KERNEL);\nq = kmalloc(1024, GFP_ATOMIC);',
+      steps: [
+        { line: 1, say: '記憶體充足時，兩種 flag 走起來幾乎一樣。', nodes: scene({ pos: 'call', flag: 'GFP_KERNEL', hit: 'call', free: '有現成空間？' }) },
+        { line: 1, say: '<code>GFP_KERNEL</code>：有空格，直接給。這次沒有睡。', nodes: scene({ pos: 'out', flag: 'GFP_KERNEL', hit: 'free', free: '有現成空間', res: 'p = 有效指標' }) },
+        { line: 2, say: '<code>GFP_ATOMIC</code>：一樣直接給。差別只在不夠的時候才顯現。', nodes: scene({ pos: 'out', flag: 'GFP_ATOMIC', hit: 'free', free: '有現成空間', res: 'q = 有效指標' }) },
+      ],
+    });
+    const kernel = () => ({
+      h: 320, code: 'p = kmalloc(1024, GFP_KERNEL);\nif (!p)\n    return -ENOMEM;',
+      steps: [
+        { line: 1, say: '同一行配置，但這次記憶體吃緊。', nodes: scene({ pos: 'call', flag: 'GFP_KERNEL', hit: 'call', free: '有現成空間？' }) },
+        { line: 1, say: '沒有現成的可以給。', nodes: scene({ pos: 'free', flag: 'GFP_KERNEL', hit: 'free' }) },
+        { line: 1, say: '<code>GFP_KERNEL</code> 允許直接回收（direct reclaim）：寫回髒頁、清快取，期間呼叫者可能睡著。', move: 1500, nodes: scene({ pos: 'wait', flag: 'GFP_KERNEL', hit: 'wait' }) },
+        { line: 1, say: '回收到空間後拿到指標。代價是時間不可預期。', nodes: scene({ pos: 'out', flag: 'GFP_KERNEL', res: 'p = 有效指標' }) },
+        { line: 2, say: '小配置很少失敗，但仍可能回 <code>NULL</code>，檢查不能省。', nodes: scene({ flag: 'GFP_KERNEL', res: '還是要檢查 !p' }) },
+      ],
+    });
+    const atomic = () => ({
+      h: 320, code: 'p = kmalloc(1024, GFP_ATOMIC);\nif (!p)\n    return -ENOMEM;',
+      steps: [
+        { line: 1, say: '同樣吃緊的情況，換成 <code>GFP_ATOMIC</code>。', nodes: scene({ pos: 'free', flag: 'GFP_ATOMIC', hit: 'free' }) },
+        { line: 1, say: '不能睡，所以不做直接回收。它只叫背景的 <code>kswapd</code> 起來收，並允許多挖一點保留記憶體。', move: 1500, nodes: scene({ pos: 'res', flag: 'GFP_ATOMIC', hit: 'res' }) },
+        { line: 3, say: '保留區也不夠，<strong>馬上</strong>回 <code>NULL</code>，不等任何人。', nodes: scene({ pos: 'out', flag: 'GFP_ATOMIC', res: 'p = NULL', rc: 'bad' }) },
+        { say: '所以可睡的地方別隨手用 <code>GFP_ATOMIC</code>：比較容易失敗，還消耗別人救急用的保留量。', nodes: scene({ flag: 'GFP_ATOMIC', res: '不睡，但較易失敗' }) },
+      ],
+    });
+    tabs($('#d-gfp'), [['記憶體充足', enough], ['吃緊：GFP_KERNEL', kernel], ['吃緊：GFP_ATOMIC', atomic]]);
+  }
+
+  /* ===== 3. per-cpu ===== */
+  {
+    const X = i => 8 + i * 140;
+    const cpus = (st, sc = []) => [0, 1, 2, 3].map(i => [
+      box('c' + i, X(i), 12, 124, 44, 'CPU ' + i, { c: sc[i] || '' }),
+      lab('s' + i, X(i), 62, 124, st[i] || '', sc[i] === 'bad' ? 'bad' : ''),
+    ]).flat();
+    const shared = () => {
+      const s = (holder, v, st) => [
+        ...cpus(st, [0, 1, 2, 3].map(i => i === holder ? 'hit' : holder >= 0 ? 'bad' : '')),
+        box('v', 190, 210, 180, 56, 'counter = ' + v, { c: 'tok' }),
+        lab('lk', 0, 276, 560, holder >= 0 ? '鎖在 CPU ' + holder + ' 手上' : '鎖空著'),
+        ...(holder >= 0 ? [arr('w', X(holder) + 62, 90, 280, 206)] : []),
+      ];
+      return {
+        h: 310, code: 'spin_lock(&lock);\ncounter++;\nspin_unlock(&lock);',
+        steps: [
+          { say: '四顆 CPU 想同時把同一個計數器加一。', nodes: s(-1, 0, ['想 +1', '想 +1', '想 +1', '想 +1']) },
+          { line: 2, say: 'CPU 0 搶到鎖，另外三顆只能空轉。', nodes: s(0, 1, ['寫入', '等', '等', '等']) },
+          { line: 2, say: '換 CPU 1，其他繼續等。', nodes: s(1, 2, ['完成', '寫入', '等', '等']) },
+          { line: 2, say: '再換 CPU 2。', hold: 900, nodes: s(2, 3, ['完成', '完成', '寫入', '等']) },
+          { line: 2, say: '最後是 CPU 3。這就是鎖競爭（lock contention）：CPU 越多，排隊越久。', nodes: s(3, 4, ['完成', '完成', '完成', '寫入']) },
+        ],
+      };
+    };
+    const per = () => {
+      const s = (v, st, c = [], sum = null) => [
+        ...cpus(st, c),
+        ...v.map((n, i) => box('v' + i, X(i), 130, 124, 48, String(n), { c: c[i] === 'hit' ? 'hit' : 'slot' })),
+        lab('cap', 0, 182, 560, '每顆 CPU 自己的 my_counter'),
+        ...(sum === null ? [] : [box('t', 190, 250, 180, 48, 'total = ' + sum, { c: 'tok' })]),
+      ];
+      const all = ['hit', 'hit', 'hit', 'hit'];
+      const code = 'DEFINE_PER_CPU(int, my_counter);\n\nthis_cpu_inc(my_counter);\n\nfor_each_possible_cpu(cpu)\n    total += per_cpu(my_counter,\n                     cpu);';
+      return {
+        h: 310, code,
+        steps: [
+          { line: 1, say: '宣告一次，實際上每顆 CPU 各有一格。', nodes: s([0, 0, 0, 0], []) },
+          { line: 3, say: '四顆同時加一，各寫各的。不用鎖，沒人等人。', nodes: s([1, 1, 1, 1], ['+1', '+1', '+1', '+1'], all) },
+          { line: 3, say: 'CPU 1 和 CPU 3 又多加幾次，其他格不受影響。', nodes: s([1, 3, 1, 2], ['', '+2', '', '+1'], ['', 'hit', '', 'hit']) },
+          { line: 6, say: '要總數時，一格一格讀過來加。', nodes: [...s([1, 3, 1, 2], [], ['hit', 'hit'], 4), arr('r', 210, 208, 250, 246)] },
+          { line: 6, say: '總共 7。加總期間別顆 CPU 仍可能在寫，所以它是近似的快照，適合統計用途。', move: 1400, nodes: [...s([1, 3, 1, 2], [], all, 7), arr('r', 350, 208, 310, 246)] },
+        ],
+      };
+    };
+    tabs($('#d-cpu'), [['共用一份 + 鎖', shared], ['per-cpu', per]]);
+  }
+
+  /* ===== 4. ERR_PTR ===== */
+  {
+    const scene = ({ val, vc = 'tok adr', at, chk, cc = 'tok', chk2 }) => [
+      lab('t', 0, 8, 560, '64-bit 指標數值的範圍（未按比例）'),
+      box('n', 8, 90, 70, 56, 'NULL', { c: at === 'null' ? 'hit' : 'dash' }),
+      box('m', 84, 90, 276, 56, '其他位址', { c: at === 'obj' ? 'hit' : 'slot' }),
+      box('e', 366, 90, 186, 56, '錯誤碼保留區', { c: at === 'err' ? 'hit' : 'bad' }),
+      lab('z', 8, 152, 70, '0', 'adr'), lab('lo', 326, 152, 120, '…fffff001', 'adr'), lab('hi', 456, 152, 96, '…ffff', 'adr'),
+      ...(val ? [box('p', at === 'null' ? 8 : at === 'obj' ? 112 : 340, 38, at === 'null' ? 70 : 212, 34, val, { c: vc })] : []),
+      ...(chk ? [box('c1', 80, 200, 400, 40, chk, { c: cc })] : []),
+      ...(chk2 ? [box('c2', 80, 250, 400, 40, chk2, { c: 'tok' })] : []),
+    ];
+    const fail = () => ({
+      h: 300,
+      code: 'if (id < 0)\n    return ERR_PTR(-EINVAL);\n/* 呼叫端 */\nf = get_foo(-1);\nif (IS_ERR(f))\n    err = PTR_ERR(f);',
+      steps: [
+        { say: '一個指標就是一個 64-bit 數值。最頂端那一小段保留給錯誤碼。', nodes: scene({}) },
+        { line: 2, say: '<code>-EINVAL</code> 是 -22。直接轉型成指標，位元長成 <code>0xffff…ffea</code>。', nodes: scene({ at: 'err', val: '0xffff…ffea' }) },
+        { line: 5, say: '<code>IS_ERR</code> 只問一件事：這個數值是否落在保留區。', nodes: scene({ at: 'err', val: '0xffff…ffea', chk: 'IS_ERR(f) → true', cc: 'hit' }) },
+        { line: 6, say: '<code>PTR_ERR</code> 轉回整數，拿回 -22。這種假指標絕不能解參考。', nodes: scene({ at: 'err', val: '0xffff…ffea', chk: 'IS_ERR(f) → true', chk2: 'PTR_ERR(f) → -22' }) },
+      ],
+    });
+    const good = () => ({
+      h: 300, code: 'f = get_foo(5);\nif (IS_ERR(f))\n    return;\npr_info("%d\\n", f->id);',
+      steps: [
+        { line: 1, say: '成功時回傳一般的 kernel 位址。', nodes: scene({ at: 'obj', val: '0xffff8880…c040' }) },
+        { line: 2, say: '不在保留區，<code>IS_ERR</code> 是 false。', nodes: scene({ at: 'obj', val: '0xffff8880…c040', chk: 'IS_ERR(f) → false' }) },
+        { line: 4, say: '放心當指標用。', nodes: scene({ at: 'obj', val: '0xffff8880…c040', chk: 'IS_ERR(f) → false', chk2: 'f->id 讀取成功' }) },
+      ],
+    });
+    const nul = () => ({
+      h: 300, code: 'p = kmalloc(64, GFP_KERNEL);\nif (IS_ERR(p))   /* 錯 */\n    return -ENOMEM;\nif (!p)          /* 對 */\n    return -ENOMEM;',
+      steps: [
+        { line: 1, say: '<code>kmalloc</code> 失敗回的是 <code>NULL</code>，不是 <code>ERR_PTR</code>。', nodes: scene({ at: 'null', val: '0' }) },
+        { line: 2, say: '0 不在保留區，<code>IS_ERR</code> 放行，接下來就解參考到 <code>NULL</code>。', nodes: scene({ at: 'null', val: '0', chk: 'IS_ERR(NULL) → false', cc: 'bad' }) },
+        { line: 4, say: '這種函式要用 <code>!p</code>。', nodes: scene({ at: 'null', val: '0', chk: 'IS_ERR(NULL) → false', cc: 'bad', chk2: '!p → true，正確攔下' }) },
+      ],
+    });
+    tabs($('#d-err'), [['失敗：ERR_PTR', fail], ['成功', good], ['NULL 是另一套', nul]]);
+  }
+
+  /* ===== 5. goto 階梯 ===== */
+  {
+    const code = 'buf1 = kmalloc(..);\nif (!buf1) goto err_buf1;\nbuf2 = kmalloc(..);\nif (!buf2) goto err_buf2;\nret = register_x(dev);\nif (ret) goto err_register;\nreturn 0;\nerr_register:\n  kfree(buf2);\nerr_buf2:\n  kfree(buf1);\nerr_buf1:\n  return ret;';
+    const NAME = ['buf1', 'buf2', '註冊'];
+    /* st: 每個資源 0 還沒有 1 持有中 2 已釋放 3 這步失敗 */
+    const scene = (st, at = '', done = '', dc = 'tok') => [
+      lab('h1', 20, 8, 220, '手上的資源'), lab('h2', 320, 8, 220, '清理階梯'),
+      ...st.map((s, i) => box('r' + i, 20, 44 + i * 76, 220, 52, NAME[i] + ['：尚無', '：持有', '：已釋放', '：失敗'][s],
+        { c: ['dash', 'tok', 'dash', 'bad'][s] })),
+      ...['err_register', 'err_buf2', 'err_buf1'].map((n, i) => box('l' + i, 320 + i * 0, 44 + i * 76, 220, 52, n, { c: at === n ? 'hit' : 'slot' })),
+      arr('d1', 430, 98, 430, 118), arr('d2', 430, 174, 430, 194),
+      ...(done ? [box('done', 100, 284, 360, 44, done, { c: dc })] : []),
+    ];
+    const h = 340;
+    const f1 = () => ({ h, code, steps: [
+      { line: 1, say: '第一個配置就失敗。', nodes: scene([3, 0, 0]) },
+      { line: 2, say: '跳到最底層 <code>err_buf1</code>。', nodes: scene([3, 0, 0], 'err_buf1') },
+      { line: 13, say: '手上什麼都沒有，直接回傳。', nodes: scene([3, 0, 0], 'err_buf1', '回傳 -ENOMEM，沒有洩漏') },
+    ] });
+    const f2 = () => ({ h, code: code.replace('!buf1) goto', '!buf1) goto'), steps: [
+      { line: 1, say: '<code>buf1</code> 成功。', nodes: scene([1, 0, 0]) },
+      { line: 3, say: '<code>buf2</code> 失敗。', nodes: scene([1, 3, 0]) },
+      { line: 4, say: '跳到 <code>err_buf2</code>，跳過上面那一階。', nodes: scene([1, 3, 0], 'err_buf2') },
+      { line: 11, say: '這一階釋放 <code>buf1</code>。', nodes: scene([2, 3, 0], 'err_buf2') },
+      { line: 13, say: '往下落到 return。沒配到的 <code>buf2</code> 不會被動到。', nodes: scene([2, 3, 0], 'err_buf1', '回傳 -ENOMEM，沒有洩漏') },
+    ] });
+    const f3 = () => ({ h, code, steps: [
+      { line: 3, say: '兩塊記憶體都到手。', nodes: scene([1, 1, 0]) },
+      { line: 5, say: '註冊失敗。', nodes: scene([1, 1, 3]) },
+      { line: 6, say: '跳到最上面的 <code>err_register</code>。', nodes: scene([1, 1, 3], 'err_register') },
+      { line: 9, say: '先釋放<strong>後</strong>拿到的 <code>buf2</code>。', nodes: scene([1, 2, 3], 'err_register') },
+      { line: 11, say: '沒有 return，自然往下掉一階（fall through），釋放 <code>buf1</code>。', nodes: scene([2, 2, 3], 'err_buf2') },
+      { line: 13, say: '配置順序 1、2，釋放順序 2、1。', nodes: scene([2, 2, 3], 'err_buf1', '回傳註冊的錯誤碼') },
+    ] });
+    const ok = () => ({ h, code, steps: [
+      { line: 3, say: '兩塊記憶體到手。', nodes: scene([1, 1, 0]) },
+      { line: 5, say: '註冊成功。', nodes: scene([1, 1, 1]) },
+      { line: 7, say: '成功路徑在階梯之前就 <code>return 0</code>。資源留給裝置用，之後由移除函式釋放。', nodes: scene([1, 1, 1], '', '回傳 0，資源保留') },
+    ] });
+    tabs($('#d-goto'), [['buf1 失敗', f1], ['buf2 失敗', f2], ['註冊失敗', f3], ['全部成功', ok]]);
+  }
+
+  /* ===== 6. container_of ===== */
+  {
+    const obj = (hit = '') => [
+      lab('t', 0, 100, 560, 'struct my_obj（共 40 bytes）'),
+      box('id', 40, 130, 96, 52, 'id+pad', { c: hit === 'id' ? 'hit' : '' }),
+      box('nm', 136, 130, 192, 52, 'name[20]', { c: hit === 'nm' ? 'hit' : '' }),
+      box('ls', 328, 130, 192, 52, 'list', { c: hit === 'ls' ? 'hit' : 'slot' }),
+      lab('o0', 16, 186, 48, '+0'), lab('o4', 112, 186, 48, '+4'), lab('o18', 298, 186, 60, '+0x18'), lab('o28', 490, 186, 60, '+0x28'),
+    ];
+    /* id 佔 4、name 佔 20，list 對齊 8，所以落在 +0x18 */
+    const fix = nodes => nodes.map(n => n.k === 'id' ? { ...n, t: 'id' } : n);
+    const pos = [box('pos', 340, 26, 180, 36, 'pos = …c058', { c: 'tok adr' }), arr('pa', 340, 64, 329, 126)];
+    const meas = [arr('m', 328, 222, 42, 222), lab('ml', 40, 236, 288, '往回退 0x18 bytes')];
+    const res = (t, c = 'tok adr') => box('res', 40, 26, 200, 36, t, { c });
+    const right = () => ({
+      h: 300,
+      code: 'struct my_obj {\n    int id;\n    char name[20];\n    struct list_head list;\n};\n\nobj = container_of(pos,\n        struct my_obj, list);',
+      steps: [
+        { say: '外層是 <code>my_obj</code>，串 list 用的節點是它的一個成員。', nodes: fix(obj()) },
+        { line: 4, say: '走訪 list 時，手上只有 <code>pos</code>：<strong>成員</strong> <code>list</code> 的位址。', nodes: [...fix(obj('ls')), ...pos] },
+        { line: 8, say: '型別和成員名稱決定偏移：<code>offsetof(struct my_obj, list)</code> 是 0x18，編譯期就知道。', nodes: [...fix(obj('ls')), ...pos, ...meas] },
+        { line: 7, say: '<code>…c058 − 0x18 = …c040</code>，這就是整個物件的起點。', move: 1500, nodes: [...fix(obj()), ...pos, ...meas, res('obj = …c040'), arr('ra', 42, 64, 42, 126)] },
+        { line: 7, say: '現在可以讀 <code>obj-&gt;id</code> 了。', nodes: [...fix(obj('id')), res('obj = …c040'), arr('ra', 42, 64, 42, 126)] },
+      ],
+    });
+    const wrong = () => ({
+      h: 300,
+      code: '/* pos 其實屬於 my_obj */\n\nstruct other {\n    char pad[0x30];\n    struct list_head node;\n};\n\no = container_of(pos,\n        struct other, node);',
+      steps: [
+        { line: 1, say: '同一個 <code>pos</code>，記憶體裡實際放的是 <code>my_obj</code>。', nodes: [...fix(obj('ls')), ...pos] },
+        { line: 5, say: '程式卻當它是 <code>struct other</code>，偏移變成 0x30。', nodes: [...fix(obj('ls')), ...pos, box('o', 40, 232, 480, 44, '認定的型別：other，node 在 +0x30', { c: 'dash' })] },
+        { line: 8, say: '<code>…c058 − 0x30 = …c028</code>，比真正的起點還前面 0x18 bytes，落在別人的記憶體。', move: 1500, nodes: [...fix(obj()), ...pos, res('o = …c028', 'bad'), box('o', 8, 232, 320, 44, '物件之前的記憶體', { c: 'bad' }), arr('ra', 20, 64, 20, 228, { c: 'bad' })] },
+        { say: '編譯器不會報錯。之後透過 <code>o</code> 的每次讀寫，都打在錯的位置。', nodes: [...fix(obj()), res('o = …c028', 'bad'), box('o', 8, 232, 320, 44, '讀寫落在這裡', { c: 'bad' }), arr('ra', 20, 64, 20, 228, { c: 'bad' })] },
+      ],
+    });
+    tabs($('#d-cof'), [['型別正確', right], ['型別給錯', wrong]]);
+  }
+})();
+</script>
+</body>
+</html>

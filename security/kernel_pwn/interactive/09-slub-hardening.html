@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 9 SLUB hardening（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 SLUB 的 freepointer 混淆、cache merge、kmalloc-cg 分流與 hardened usercopy。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 9 章</p>
+<h1>SLUB hardening：替格子倉庫加鎖</h1>
+<p class="lead">第 8 章的倉庫很好懂，也很好亂改。看 kernel 加了哪幾層防護，各自擋什麼、擋不了什麼。<span class="addr">藍色代表位址</span>，黃色代表正在處理的地方。以 Linux 6.6、x86-64 為準。</p>
+<p>這些防護各有自己的 config 或開機參數，不同 kernel 開的組合不一樣。實際狀態要查目標機器的 <code>/boot/config-$(uname -r)</code> 與 <code>/proc/cmdline</code>。</p>
+
+<section id="obf" data-title="freepointer 混淆">
+<h2>空格子裡存的不再是明碼位址</h2>
+<p>開了 <code>CONFIG_SLAB_FREELIST_HARDENED</code>，freepointer 寫進記憶體前會先做 XOR 混淆（obfuscation）。三個運算元是：真正的指標、每個 cache 各自的隨機值 <code>s-&gt;random</code>、存放位置的位址（6.6 會先用 <code>swab()</code> 把位元組順序反轉）。</p>
+<div class="demo" id="d-obf"></div>
+<p>XOR 混淆不是加密。若混淆值和對應的明碼同時外洩，隨機值就保不住。它提高的是成本，而且只保護 freepointer 這一個欄位，物件裡的其他資料照舊是明碼。同一個 config 還順手加了一個粗略的 double free 檢查：要寫入的下一格就是自己時，直接 <code>BUG()</code>。</p>
+<p>另一個相關選項 <code>CONFIG_SLAB_FREELIST_RANDOM</code> 打亂的是新 slab 第一次串 freelist 的順序。釋放後重用仍然是第 8 章講的 LIFO。</p>
+</section>
+
+<section id="merge" data-title="cache merge">
+<h2>兩個名字，可能是同一個倉庫</h2>
+<p>很多子系統會用 <code>kmem_cache_create()</code> 開自己的 cache。大小和屬性相容時，SLUB 把它們合併（cache merge）成同一個，省下管理成本。名字還是兩個，底下的 slab 只有一份。</p>
+<div class="demo" id="d-merge"></div>
+<p>合併是正常行為，不是 bug。它的代價是隔離變弱：A 的程式出錯，受害的可能是 B 的物件。開機參數 <code>slab_nomerge</code> 可以整個關掉；<code>/sys/kernel/slab/</code> 底下的符號連結看得出誰和誰併在一起。</p>
+</section>
+
+<section id="dedicated" data-title="什麼時候真的獨立">
+<h2>自己開 cache，不保證自己住</h2>
+<p>「dedicated cache（專用 cache）」要真的專用，得讓合併條件不成立。下面的動畫依序過幾道關卡。</p>
+<div class="demo" id="d-gate"></div>
+<p>常見的誤解是「<code>kmem_cache_create()</code> 開的一定不會和 <code>kmalloc-N</code> 混在一起」。在 6.6，開了 <code>CONFIG_HARDENED_USERCOPY</code> 時 <code>kmalloc-N</code> 帶有 usercopy 範圍，因此不接受合併；關掉這個選項就沒有這層保證。</p>
+</section>
+
+<section id="cg" data-title="kmalloc-cg-N 分流">
+<h2>要記帳的配置走另一排貨架</h2>
+<p>帶 <code>GFP_KERNEL_ACCOUNT</code> 的配置要算進 memory cgroup（記憶體控制群組）的用量。開了 <code>CONFIG_MEMCG_KMEM</code> 時，它們改由 <code>kmalloc-cg-N</code> 供應。</p>
+<div class="demo" id="d-cg"></div>
+<p>分析時只比大小不夠，還要讀原始碼確認 GFP flag。另外，6.6 加入了 <code>CONFIG_RANDOM_KMALLOC_CACHES</code>：開啟後一般的 <code>kmalloc-N</code> 會再分成多份，依呼叫端位置挑一份。</p>
+</section>
+
+<section id="usercopy" data-title="hardened usercopy">
+<h2>搬資料之前，先量邊界</h2>
+<p><code>copy_to_user()</code> 的長度算錯，就可能把隔壁物件一起送給 user space。<code>CONFIG_HARDENED_USERCOPY</code> 在搬動前先檢查範圍有沒有超出這個物件可複製的區域。</p>
+<div class="demo" id="d-uc"></div>
+<p>它只守 usercopy 這條路。kernel 內部用 <code>memcpy</code> 寫過界，它看不到。長度是編譯期常數時也不做這項執行期檢查。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p><code>SLUB_DEBUG</code> 的 redzone 與 poison、各機制的成本比較、排查順序和練習，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/09-slub-hardening.md">第 9 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. freepointer 混淆 ===== */
+  {
+    const NEXT = '0xffff8880123400c0', RND = '0x5c1e9a77d203b4f1', AD = '0x600034128088ffff', ENC = '0xc3e126e540bf4bce';
+    const W = 108, cx = i => 64 + i * W;
+    /* 一塊 slab 的前 4 格，obj1 中段是 freepointer */
+    const mem = (v, c = 'adr') => [
+      ...[0, 1, 2, 3].flatMap(i => [
+        box('o' + i, cx(i), 296, W, 58, '', { c: i === 1 || i === 3 ? 'slot' : '' }),
+        lab('n' + i, cx(i), 356, W, 'obj' + i + (i === 1 || i === 3 ? ' 空' : '')),
+      ]),
+      lab('at', 0, 250, 250, 'obj1+0x20 的 8 bytes：', ''),
+      box('fp', 250, 244, 220, 36, v, { c }),
+      arr('fa', cx(1) + 54, 282, cx(1) + 54, 306),
+    ];
+    const row = (k, y, name, v, c = 'tok', o = {}) => [lab(k + 'l', 0, y + 6, 190, name), box(k, 250, y, 220, 36, v, { c, ...o })];
+    const xor = (k, y) => box(k, 484, y, 66, 36, 'XOR', { c: 'plain' });
+    const a = () => row('a', 14, '下一格 obj3 的位址', NEXT, 'tok adr');
+    const b = () => [...row('b', 66, 's->random', RND), xor('x1', 66)];
+    const c = () => [...row('c', 118, 'swab(存放位址)', AD), xor('x2', 118)];
+    const ok = () => ({
+      h: 390,
+      code: '/* 寫入 */\nstored = ptr ^ s->random\n             ^ swab(addr);\n/* 讀出 */\nptr = stored ^ s->random\n             ^ swab(addr);',
+      steps: [
+        { say: 'obj1 和 obj3 是空的。要在 obj1 裡記下「下一個空格子是 obj3」。數值為示意。', nodes: [...mem('（待寫入）', 'dash'), ...a()] },
+        { line: 2, say: '先混入這個 cache 的隨機值。它在建立 cache 時產生，存在 <code>kmem_cache</code> 裡。', nodes: [...mem('（待寫入）', 'dash'), ...a(), ...b()] },
+        { line: 3, say: '再混入「這 8 bytes 自己放在哪」。同一個指標放在不同位置，存出來的值也不同。', nodes: [...mem('（待寫入）', 'dash'), ...a(), ...b(), ...c()] },
+        { line: 2, say: '寫進格子的是混淆值。單看記憶體，看不出它指向哪裡。', move: 1600, nodes: [...mem(ENC, 'hit'), ...a(), ...b(), ...c(), arr('dn', 360, 156, 360, 240)] },
+        { line: 5, say: '配置時讀出混淆值，再 XOR 一次同樣兩個數。<code>A ^ B ^ B = A</code>，原本的指標回來了。', move: 1600, nodes: [...mem(ENC), ...row('a', 14, '還原出的指標', NEXT, 'hit adr', { from: [250, 244] }), ...b(), ...c(), arr('up', 360, 240, 360, 156)] },
+      ],
+    });
+    const T = '0xffff888044440000';
+    const plain = () => ({
+      h: 390,
+      code: '/* 沒開 HARDENED */\nstored = ptr;\n/* 某個 bug 改掉這 8 bytes */\nptr = stored;',
+      steps: [
+        { line: 2, say: '沒有混淆時，格子裡就是位址本身。', nodes: mem(NEXT) },
+        { line: 3, say: '假設某個記憶體錯誤（例如 use-after-free 寫入）把它改成另一個位址。', move: 1400, nodes: mem(T, 'bad') },
+        { line: 4, say: 'allocator 無從分辨，照單全收。之後的配置會交出那個不該交出的位址。', nodes: [...mem(T, 'bad'), ...row('a', 14, 'allocator 讀到', T, 'bad', { from: [250, 244] })] },
+      ],
+    });
+    const hard = () => ({
+      h: 390,
+      code: '/* 開了 HARDENED */\n/* 某個 bug 改掉這 8 bytes */\nptr = stored ^ s->random\n             ^ swab(addr);',
+      steps: [
+        { say: '格子裡是混淆值。', nodes: mem(ENC) },
+        { line: 2, say: '同樣的錯誤，寫入者不知道隨機值，只填了一個明碼位址。', move: 1400, nodes: mem(T, 'bad') },
+        { line: 3, say: '讀出時，allocator 照規矩再 XOR 一次。', nodes: [...mem(T, 'bad'), ...b(), ...c(), lab('wl', 0, 186, 250, '讀到的內容'), box('w', 250, 180, 220, 36, T, { c: 'tok adr', from: [250, 244] })] },
+        { line: 3, say: '解出來的是一串亂碼，和寫入者想要的位址無關。', move: 1400, nodes: [...mem(T, 'bad'), ...b(), ...c(), ...row('a', 14, '還原結果', '0xc3e126e516cf4b0e', 'bad', { from: [250, 180] })] },
+        { say: '6.6 不會在解碼當下驗證它。等 allocator 去讀這個亂碼位址，多半就 oops（kernel 錯誤）了。', nodes: [...mem(T, 'bad'), ...row('a', 14, '還原結果', '0xc3e126e516cf4b0e', 'bad'), box('boom', 160, 100, 240, 48, 'page fault → oops', { c: 'bad' })] },
+      ],
+    });
+    tabs($('#d-obf'), [['寫入與讀出', ok], ['覆寫：沒混淆', plain], ['覆寫：有混淆', hard]]);
+  }
+
+  /* ===== 2. cache merge ===== */
+  {
+    const cx = i => 24 + i * 86;
+    const names = () => [
+      box('na', 24, 14, 240, 40, '"sensor_ev" 192 B', { c: 'tok' }),
+      box('nb', 296, 14, 240, 40, '"chat_msg" 192 B', { c: 'tok' }),
+    ];
+    const shared = (t) => [box('kc', 130, 104, 300, 44, t, { c: '' }), arr('ka', 144, 56, 220, 101), arr('kb', 416, 56, 340, 101)];
+    const slab = (own, hit) => own.map((t, i) => box('s' + i, cx(i), 206, 84, 56, t, { c: i === hit ? 'hit' : t ? '' : 'slot' }));
+    const sl = lab('sl', 24, 270, 512, '同一塊 slab 上的格子（A = sensor_ev，B = chat_msg）');
+    const merged = () => ({
+      h: 310,
+      code: 'a = kmem_cache_create("sensor_ev",\n      192, 0, 0, NULL);\nb = kmem_cache_create("chat_msg",\n      192, 0, 0, NULL);\np = kmem_cache_alloc(a, GFP_KERNEL);\nq = kmem_cache_alloc(b, GFP_KERNEL);',
+      steps: [
+        { line: 1, say: '子系統 A 開了自己的 cache。', nodes: [names()[0], box('kc', 130, 104, 300, 44, 'kmem_cache #1', {}), arr('ka', 144, 56, 220, 101)] },
+        { line: 3, say: '子系統 B 也要一個。SLUB 先找：有沒有大小、對齊、flag 都相容的現成 cache？有。', nodes: [...names(), box('kc', 130, 104, 300, 44, 'kmem_cache #1', { c: 'hit' }), arr('ka', 144, 56, 220, 101)] },
+        { line: 3, say: '於是不開新的，<code>b</code> 拿到的和 <code>a</code> 是<strong>同一個</strong> <code>kmem_cache</code>，只多記一個別名。', move: 1400, nodes: [...names(), ...shared('kmem_cache #1（共用）'), ...slab(['', '', '', '', '', '']), sl] },
+        { line: 5, say: 'A 的配置從共用的 slab 拿格子。示意圖省略了 freelist 隨機化。', nodes: [...names(), ...shared('kmem_cache #1（共用）'), ...slab(['A', '', '', '', '', ''], 0), sl] },
+        { line: 6, say: 'B 的配置接著拿下一格。兩個不相干的子系統成了鄰居。', nodes: [...names(), ...shared('kmem_cache #1（共用）'), ...slab(['A', 'B', '', '', '', ''], 1), sl] },
+        { say: '使用一陣子後，A、B 的物件交錯分布。', nodes: [...names(), ...shared('kmem_cache #1（共用）'), ...slab(['A', 'B', 'A', 'B', 'B', '']), sl] },
+        { say: '如果 A 的程式有 bug，寫超過自己的格子，被弄髒的是 B 的物件。A 釋放後的舊指標，也可能指到 B 的新物件。', move: 1500, nodes: [...names(), ...shared('kmem_cache #1（共用）'), ...slab(['A', 'B', 'A', 'B', 'B', '']).map((n, i) => i === 3 ? { ...n, c: 'bad' } : n), sl, arr('ov', cx(2) + 42, 204, cx(3) + 42, 204, { b: 36, c: 'bad' })] },
+      ],
+    });
+    const nomerge = () => {
+      const two = [box('kc', 24, 104, 240, 44, 'kmem_cache #1'), arr('ka', 144, 56, 144, 101)];
+      const k2 = [box('k2', 296, 104, 240, 44, 'kmem_cache #2'), arr('kb', 416, 56, 416, 101)];
+      const sa = (n) => [0, 1, 2].map(i => box('s' + i, 24 + i * 80, 206, 78, 56, i < n ? 'A' : '', { c: i < n ? '' : 'slot' }));
+      const sb = (n) => [0, 1, 2].map(i => box('t' + i, 298 + i * 80, 206, 78, 56, i < n ? 'B' : '', { c: i < n ? '' : 'slot' }));
+      const l = [lab('la', 24, 270, 240, 'A 的 slab'), lab('lb', 296, 270, 240, 'B 的 slab')];
+      return {
+        h: 310,
+        code: '# kernel cmdline\nslab_nomerge',
+        steps: [
+          { line: 2, say: '加了 <code>slab_nomerge</code>，每次 <code>kmem_cache_create()</code> 都保有自己的 cache。', nodes: [...names(), ...two, ...k2] },
+          { say: '兩邊各用各的 slab，格子不會混放。代價是多一些沒填滿的 slab。', nodes: [...names(), ...two, ...k2, ...sa(2), ...sb(2), ...l] },
+        ],
+      };
+    };
+    tabs($('#d-merge'), [['預設：合併', merged], ['slab_nomerge', nomerge]]);
+  }
+
+  /* ===== 3. 合併關卡 ===== */
+  {
+    const G = ['沒有 slab_nomerge', '沒有 ctor', '沒有 usercopy 範圍', '沒有除錯 / RCU flag', 'ACCOUNT 等 flag 一致', '大小、對齊相容'];
+    const gy = i => 62 + i * 46;
+    /* upto: 已通過幾關；fail: 卡住的那關 */
+    const gates = (upto, fail = -1) => G.map((t, i) => box('g' + i, 20, gy(i), 300, 38, t, { c: i === fail ? 'bad' : i < upto ? 'hit' : 'dash' }));
+    const tk = (y, t = '新 cache') => box('tk', 356, y, 180, 38, t, { c: 'tok' });
+    const end = (t, c) => box('end', 20, 346, 520, 42, t, { c });
+    const run = (code, fail, why, result) => () => ({
+      h: 400, code,
+      steps: [
+        { say: '新的 cache 想併進現有的某一個，得通過全部關卡（這裡列主要的幾項）。', nodes: [...gates(0), tk(12)] },
+        ...G.slice(0, fail < 0 ? G.length : fail).map((t, i) => ({ say: `通過：${t}。`, move: 500, hold: 500, nodes: [...gates(i + 1), tk(gy(i))] })),
+        ...(fail < 0 ? [] : [{ say: why, nodes: [...gates(fail, fail), tk(gy(fail))] }]),
+        { say: result[0], nodes: [...gates(fail < 0 ? G.length : fail, fail), tk(fail < 0 ? gy(5) : gy(fail)), end(result[1], fail < 0 ? 'hit' : 'tok')] },
+      ],
+    });
+    const own = ['結果是一個獨立的 cache，有自己的 slab。', '獨立的 dedicated cache'];
+    tabs($('#d-gate'), [
+      ['沒特別條件', run('kmem_cache_create("note",\n    192, 0, 0, NULL);', -1, '', ['全部通過。SLUB 回傳現有的 cache，<code>"note"</code> 只是別名。', '併入現有 cache'])],
+      ['有 ctor', run('kmem_cache_create("note",\n    192, 0, 0, note_ctor);', 1, '有建構函式（constructor）。每個物件要先初始化成特定內容，不能和別人共用。', own)],
+      ['usercopy 範圍', run('kmem_cache_create_usercopy(\n    "note", 192, 0, 0,\n    0, 64, NULL);', 2, '指定了可和 user space 複製的範圍。開著 <code>HARDENED_USERCOPY</code> 時，這種 cache 不合併。', own)],
+      ['SLAB_ACCOUNT', run('kmem_cache_create("note",\n    192, 0, SLAB_ACCOUNT,\n    NULL);', 4, '要記帳的 cache 只和同樣帶 <code>SLAB_ACCOUNT</code> 的併。這裡假設沒有相容的對象。', own)],
+    ]);
+  }
+
+  /* ===== 4. kmalloc-cg ===== */
+  {
+    const S = [32, 64, 96, 128];
+    const cx = i => 24 + i * 130;
+    const shelf = (p, y, pre, hit) => S.map((v, i) => box(p + i, cx(i), y, 122, 44, pre + v, { c: i === hit ? 'hit' : '' }));
+    const all = (h1, h2) => [
+      lab('t1', 0, 74, 560, '一般：kmalloc-N'), ...shelf('a', 100, 'kmalloc-', h1),
+      lab('t2', 0, 196, 560, '記帳：kmalloc-cg-N'), ...shelf('b', 222, 'cg-', h2),
+    ];
+    const tok = (k, t, x, y, o = {}) => box(k, x, y, 122, 40, t, { c: 'tok', ...o });
+    anim($('#d-cg'), {
+      h: 320,
+      code: 'p = kmalloc(64, GFP_KERNEL);\n\nq = kmalloc(64,\n      GFP_KERNEL_ACCOUNT);\nkfree(q);\nr = kmalloc(64, GFP_KERNEL);',
+      steps: [
+        { say: '兩排尺碼相同的 cache，slab 各自獨立。下排簡寫成 <code>cg-N</code>。', nodes: all() },
+        { line: 1, say: '一般的 64 bytes 配置走上排。', move: 1300, nodes: [...all(1), tok('p', 'p', cx(1), 146, { from: [cx(1), 10] })] },
+        { line: 3, say: '一樣是 64 bytes，但帶 <code>GFP_KERNEL_ACCOUNT</code>，走下排。', move: 1500, nodes: [...all(-1, 1), tok('p', 'p', cx(1), 146), tok('q', 'q（記帳）', cx(1), 268, { from: [cx(2), 10] })] },
+        { line: 5, say: '<code>q</code> 釋放後，空格子回到 <code>kmalloc-cg-64</code> 的 freelist。', nodes: [...all(-1, 1), tok('p', 'p', cx(1), 146), box('q', cx(1), 268, 122, 40, '空格子', { c: 'dash' })] },
+        { line: 6, say: '下一次一般配置仍從上排拿，拿不到 <code>q</code> 剛空出的格子。大小相同不代表同一個 cache。', nodes: [...all(1), tok('p', 'p', cx(1), 146), box('q', cx(1), 268, 122, 40, '空格子', { c: 'dash' }), tok('r', 'r', cx(1), 24, { from: [cx(2), 0] })] },
+      ],
+    });
+  }
+
+  /* ===== 5. hardened usercopy ===== */
+  {
+    const X = 24, W = 256;
+    const mem = c1 => [
+      box('o0', X, 110, W, 60, '物件 A（64 B）', { c: c1 }),
+      box('o1', X + W, 110, W, 60, '鄰居 B（64 B）'),
+      lab('a0', X, 80, 120, '…c000', 'adr left'), lab('a1', X + W, 80, 120, '…c040', 'adr left'),
+    ];
+    const rng = (n, c) => box('r', X, 186, W * n / 64, 30, 'n = ' + n, { c });
+    const chk = (t, c = 'tok') => box('k', 130, 14, 300, 44, t, { c });
+    const out = (t, c) => [box('u', 24, 250, 512, 48, t, { c })];
+    const make = (n, on) => () => ({
+      h: 310,
+      code: `p = kmalloc(64, GFP_KERNEL);\n/* n = ${n} */\ncopy_to_user(ubuf, p, n);`,
+      steps: [
+        { line: 1, say: 'A 是剛配置的 64 bytes 物件，隔壁是別人的資料。', nodes: mem('hit') },
+        { line: 3, say: n > 64 ? '長度算錯了：要從 A 的開頭複製 128 bytes，一路蓋到 B。' : '要複製 48 bytes，整段都在 A 裡面。', nodes: [...mem('hit'), rng(n, 'tok')] },
+        ...(on ? [
+          { line: 3, say: '搬動前先檢查：由指標找到它所在的 slab 和 cache，算出在物件裡的偏移，再比對 <code>offset + n</code>。', nodes: [...mem('hit'), rng(n, 'tok'), chk(`0 + ${n} <= 64 ?`)] },
+          n > 64
+            ? { line: 3, say: '超出物件邊界。<code>usercopy_abort()</code> 觸發 <code>BUG()</code>，一個 byte 都沒送出去。', nodes: [...mem('hit'), rng(n, 'bad'), chk('超出 64 bytes', 'bad'), ...out('usercopy: Kernel memory exposure … BUG', 'bad')] }
+            : { line: 3, say: '範圍合法，照常複製。', move: 1400, nodes: [...mem('hit'), rng(n, 'tok'), chk('通過', 'hit'), ...out('user space 收到 A 的 48 bytes', 'tok')] },
+        ] : [
+          { line: 3, say: '沒有這項檢查時，128 bytes 全部送出，B 的內容跟著洩漏（information leak）。程式照常執行。', move: 1400, nodes: [...mem('hit').map(x => x.k === 'o1' ? { ...x, c: 'bad' } : x), rng(n, 'bad'), ...out('user space 收到 A + B 的內容', 'bad')] },
+        ]),
+      ],
+    });
+    tabs($('#d-uc'), [['範圍合法', make(48, true)], ['超出物件', make(128, true)], ['沒開檢查', make(128, false)]]);
+  }
+})();
+</script>
+</body>
+</html>

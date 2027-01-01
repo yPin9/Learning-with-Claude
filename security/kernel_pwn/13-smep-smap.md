@@ -63,14 +63,14 @@ copy_from_user:
   │ pop rdi ; ret              │  → 下一格進 rdi
   │ 0 (NULL)                   │     prepare_kernel_cred 的參數
   │ prepare_kernel_cred        │  → 回傳值在 rax
-  │ pop rcx ; ret / mov rdi,rax│  → 把 rax 搬進 rdi（視 gadget 而定）
+  │ mov rdi, rax ; ret         │  → 把 rax 搬進 rdi（理想情況；見下）
   │ commit_creds               │  → commit_creds(那份 cred)
   │ <KPTI 回程 trampoline>     │  → swapgs_restore_regs_and_return_to_usermode (Ch 15)
   │ ... iretq frame ...        │
   └────────────────────────────┘
 ```
 
-難點在「把 `prepare_kernel_cred` 的回傳值（rax）接到 `commit_creds` 的參數（rdi）」——需要一個 `mov rdi, rax ; ret` 或等效的搬運 gadget，這類 gadget 不一定好找，常要退而求其次用幾個 gadget 接力。找 gadget 的工具：對你的 vmlinux 跑 `ROPgadget --binary vmlinux` 或 `ropper`。
+難點在「把 `prepare_kernel_cred` 的回傳值（rax）接到 `commit_creds` 的參數（rdi）」——理想情況下是找一個乾淨的 `mov rdi, rax ; ret` gadget 直接接上去，但**依查證**：這種單純、不帶副作用、剛好以 `ret` 結尾的 `mov rdi, rax` gadget，在特定的 vmlinux build 裡不一定存在（常見的是 `mov rdi, rax` 後面接著 `call`、或夾著其他會動到暫存器的指令，例如 `mov rdi, rax ; jne ... ; pop rbx ; pop rbp ; ret` 這類帶副作用的版本，需要用假值墊掉多出來的 `pop`）。找不到乾淨版本時，常見替代方案是改用一個以 `call` 結尾、能把 `rax` 內容間接餵進某個暫存器的 gadget，或乾脆換一條完全不同的暫存器搬運路徑接力湊出來。別把「`pop rcx ; ret`」這類與 rdi/rax 搬運無關的 gadget 和這一步混為一談——`pop rcx` 動的是 `rcx`，幫不上把 `rax` 搬進 `rdi` 這件事。找 gadget 的工具：對你的 vmlinux 跑 `ROPgadget --binary vmlinux` 或 `ropper`，親自確認你這份 build 裡實際有什麼可用的搬運 gadget。
 
 ```bash
 # 對你自己的 vmlinux 抽 gadget（位址是未 KASLR 的靜態位址；

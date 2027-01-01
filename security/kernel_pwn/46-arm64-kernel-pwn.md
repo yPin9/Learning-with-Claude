@@ -269,9 +269,9 @@ allocator（kernel 的 SLUB、或 user space 的 heap）在配置一塊記憶體
    同一條路在開滿 PAC+BTI+MTE 的 ARM64 上：
    overflow 回傳位址 ──▶ PAC：你改的值簽章驗不過 ──▶ fault（擋下）
           │
-          └─ 换成覆寫函式指標 ──▶ BTI：目標不是合法 landing pad ──▶ fault（擋下）
+          └─ 換成覆寫函式指標 ──▶ BTI：目標不是合法 landing pad ──▶ fault（擋下）
                   │
-                  └─ 换成改成「合法」函式指標（如 commit_creds）──▶ 兩者都繞過
+                  └─ 換成改成「合法」函式指標（如 commit_creds）──▶ 兩者都繞過
                           │
                           └─ 但觸發這次 overflow/UAF 的那一瞬間
                              若裝置開了 MTE：tag 不符，可能在你做任何事之前就 fault

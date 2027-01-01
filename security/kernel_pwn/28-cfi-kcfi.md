@@ -65,14 +65,14 @@ KCFI 只管 forward-edge 的**間接呼叫**。同一個「方向」的其他方
 | FineIBT（x86） | 中：型別 + IBT | 把型別檢查搬進函式入口，與 `endbr` 結合 | 6.2 前後引入（就我所知，未逐字驗證）；執行期可選用 KCFI 或 FineIBT |
 | arm64 BTI + PAC | 粗 + 簽章 | 見 [Ch 46](./46-arm64-kernel-pwn.md) | |
 
-> IBT 的粒度是「全部函式入口」：任何函式都是合法目標，所以它擋的是「跳到函式中間」（ROP gadget 的典型位置），不是「跳到任意函式」。KCFI 在此之上再縮小為「型別相同的函式」。兩者疊加才是現代 x86 的 forward-edge 防線。
+> IBT 的粒度是「函式入口」：編譯期看起來**所有**函式入口都帶 `endbr64`，所以它擋的是「跳到函式中間」（ROP gadget 的典型位置），不是「跳到任意位址」。但 x86 的 IBT 實作另外有一道「sealing」：objtool 在建置期找出「這個函式從未被間接呼叫過」的 `endbr64`，記進 `.ibt_endbr_seal`，開機（或 module 載入）時把這些 `endbr64` patch 成 `nop`（查證：Peter Zijlstra 的 `apply_seal_endbr()`，源自 2022–2023 的 `x86/alternative` patch 系列）。被 seal 掉之後，那些函式的入口就**不再是**合法的間接跳轉目標。所以「任何函式都是合法目標」只是編譯期的粗略說法，實際在開機後的 kernel 上，合法目標集合會被 sealing 再縮小一輪。KCFI 在此之上再縮小為「型別相同的函式」。三者疊加才是現代 x86 的 forward-edge 防線。
 
 ## 核心機制：型別 hash 放在哪、怎麼檢查
 
 ### 編譯期做兩件事
 
-1. **算出每個「address-taken」函式的型別 hash，放在函式入口前**。
-   - 「address-taken」指程式裡有取過這個函式位址的（賦給函式指標、塞進 ops table）。純粹被直接 `call foo` 的函式不需要被間接呼叫，也就不需要簽章。
+1. **算出需要支援間接呼叫的函式的型別 hash，放在函式入口前**。
+   - 核心判準是「address-taken」：程式裡有取過這個函式位址的（賦給函式指標、塞進 ops table）。純粹只被直接 `call foo` 的函式不需要被間接呼叫，理論上不需要簽章。但編譯器是**以單一翻譯單元（TU）為範圍**判斷的：一個函式只要有**非 `static`（非 internal linkage）**，其他 TU 就有可能對它取址，單一 TU 內看不出來，所以 clang 對這類函式也保守地加上 hash（查證：LLVM 的 KCFI 型別識別只對「address-taken 的宣告」發出 `__kcfi_typeid_*` 符號，但我們沒有找到一手文件明確逐字說明「非 local linkage 函式一律加 hash」這個保守規則在目前版本的確切條件，請以你的 clang 版本與 `-fsanitize=kcfi` 產生的組語自行驗證；純粹是本 TU 內 `static` 且從未被取址的函式，才確定不會有 hash 前綴）。
    - hash 是對該函式型別（回傳型別 + 參數型別）的 mangled name 做 hash 取 32 bit（就我所知 clang 用 xxHash 系列；演算法細節不影響本章的推理，請以 clang 文件為準）。型別相同 → hash 相同。
 2. **在每個間接呼叫點前插入檢查**：取出目標函式入口前的 hash，與編譯器已知的「這個呼叫點預期的 hash」比較，不符就觸發 trap。
 
@@ -81,18 +81,20 @@ KCFI 只管 forward-edge 的**間接呼叫**。同一個「方向」的其他方
 下面的序列來自 2022 年 x86 KCFI patch 的討論串，用來說明結構；**最終 clang 的輸出（暫存器選擇、padding 長度、是否含 `endbr64`）會隨版本變動，未實測**：
 
 ```asm
-; ---- 被呼叫端：每個 address-taken 函式前 ----
+; ---- 被呼叫端：每個需要被間接呼叫的函式前 ----
 __cfi_foo:
-    mov   $0xDEADC0DE, %eax        ; 這個立即值就是 foo 的型別 hash
-                                   ; （此指令從不被執行，是被「當資料」讀）
-    int3 ... (padding)
-foo:                                ; ← 函式指標指向這裡
+    int3 ... (padding，補到對齊邊界)  ; 讓整個 preamble 搭配函式對齊；
+                                      ; 查證：x86 Kconfig 的 FUNCTION_PADDING_CFI
+                                      ; 搭配 5-byte mov 湊成對齊長度（例如 11+5=16）
+    mov   $0xDEADC0DE, %eax        ; 這個立即值就是 foo 的型別 hash，
+                                   ; 緊貼在 foo: 之前（此指令從不被執行，是被「當資料」讀）
+foo:                                ; ← 函式指標指向這裡；foo-4 正是上面 mov 的立即值
     endbr64
     push  %rbp
     ...
 
 ; ---- 呼叫端：每個間接呼叫點 ----
-    mov   $(-0xDEADC0DE), %r10d    ; 呼叫點預期型別 hash 的「取反」（編譯期常數）
+    mov   $(-0xDEADC0DE), %r10d    ; 呼叫點預期型別 hash 的「取負」（二補數的負值，編譯期常數）
     add   -0x4(%r11), %r10d        ; r11 = 目標；-4(%r11) = foo 前 4 byte 的 hash
     je    1f                       ; 相加為 0 → 兩者相等 → 放行
     ud2                            ; 否則：非法指令 trap
@@ -101,7 +103,8 @@ foo:                                ; ← 函式指標指向這裡
 
 幾個關鍵設計：
 
-- **hash 存在函式入口前 4 byte（offset -4）**，呼叫端用 `-0x4(%r11)` 取。「取反再相加比 0」是為了避免把 hash 立即值**直接**寫在呼叫點的 `cmp` 指令裡。2022 年討論串中有人指出：如果呼叫點是 `cmpl $imm32, -6(%r11)` 這種形式，那條指令本身帶有完整的 32-bit hash，**距離這個 cmpl 固定 offset 的位置都可能被當成合法的間接呼叫目標**（意外地創造 gadget）。最終版本改成目前這種樣子，就是避免這個問題。這是個漂亮的例子：防禦機制本身的 byte pattern 也會成為攻擊面。
+- **padding 放在 `mov` 之前，不是之後**：hash 必須是 `foo:` 入口前緊貼的 4 byte，呼叫端才能用固定的 `-0x4(%r11)` 讀到它；如果把 padding 擺在 `mov` 和 `foo:` 之間，`-4(%r11)` 讀到的會是 padding 的 byte 而不是 hash。真實佈局是「對齊用的 padding／nop 在最前面，帶 hash 的 5-byte `mov` 緊接在函式入口之前」（查證：Linux `FUNCTION_PADDING_CFI` 系列 Kconfig 搭配函式對齊長度計算 padding 大小，細節隨 clang / kernel 版本而異，請以你版本的 `arch/x86/Kconfig` 與 objtool 輸出為準）。
+- **hash 存在函式入口前 4 byte（offset -4）**，呼叫端用 `-0x4(%r11)` 取。「取負再相加比 0」是為了避免把 hash 立即值**直接**寫在呼叫點的 `cmp` 指令裡。2022 年討論串中有人指出：如果呼叫點是 `cmpl $imm32, -6(%r11)` 這種形式，那條指令本身帶有完整的 32-bit hash，**距離這個 cmpl 固定 offset 的位置都可能被當成合法的間接呼叫目標**（意外地創造 gadget）。最終版本改成目前這種樣子，就是避免這個問題。這是個漂亮的例子：防禦機制本身的 byte pattern 也會成為攻擊面。
 - **trap 用 `ud2`**：觸發 invalid opcode exception（`#UD`），由 kernel 的 trap handler 接手。
 
 ### 真實反組譯：舊式 CFI 的對照

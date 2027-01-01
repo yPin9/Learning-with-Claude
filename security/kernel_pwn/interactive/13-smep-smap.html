@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 13 SMEP／SMAP（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 SMEP 怎麼擋 ret2usr 的執行面、SMAP 怎麼擋資料面、stac/clac 開的縫，以及封死之後改走的 kernel ROP 與 stack pivot。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 13 章</p>
+<h1>SMEP／SMAP：ret2usr 被兩道牆擋死之後</h1>
+<p class="lead">ret2usr 靠兩個假設活著：kernel 能<strong>執行</strong> user page、kernel 能<strong>讀寫</strong> user 資料。SMEP 和 SMAP 各自斬斷一個假設。<span class="addr">藍色代表位址</span>，黃色代表正在處理的地方，紅色代表被硬體擋下。</p>
+
+<section id="assume" data-title="ret2usr 踩的兩個假設">
+<h2>同一道牆，兩個獨立的 bit</h2>
+<p>SMEP（2012，Ivy Bridge）禁止 ring 0 執行 user page 上的指令；SMAP（2014，Broadwell）禁止 ring 0 存取 user space 的資料。兩者都是 <code>CR4</code> 裡的一個 bit，由 CPU 硬體強制，kernel 只負責開機時打開它。設計哲學一致：<strong>ring 0 不該碰 ring 3 的東西</strong>——要讀 user 資料就該走 <code>copy_from_user</code> 這種受控介面。</p>
+</section>
+
+<section id="smep" data-title="SMEP：擋執行面">
+<h2>跳過去的那一刻，CPU 先檢查你在哪個特權層</h2>
+<p>ret2usr 把 saved RIP 蓋成 user space 裡 <code>escalate()</code> 的位址。SMEP 關的時候，<code>ret</code> 照跳不誤；SMEP 開的時候，CPU 在真正執行前就先比對「目的地屬於 user page，但現在是 ring 0」，直接 fault。</p>
+<div class="demo" id="d-smep"></div>
+<p>關鍵在「執行」這個動作本身，資料還是能碰（那是 SMAP 管的事）——所以兩道牆要分開測。</p>
+</section>
+
+<section id="smap" data-title="SMAP：擋資料面">
+<h2>連讀一個 user 指標都不准</h2>
+<p>就算不跳過去執行，kernel 也常需要直接讀 user buffer 裡的資料（例如把它當函式指標呼叫，或讀出一段 payload）。SMAP 開著時，ring 0 的指令只要存取位址落在 user space，CPU 一樣 fault——不管是讀是寫。</p>
+<div class="demo" id="d-smap"></div>
+</section>
+
+<section id="stac" data-title="stac/clac 開的縫">
+<h2>SMAP 不是全封：合法路徑臨時開窗</h2>
+<p><code>copy_from_user</code> 總得運作，解法是 <code>stac</code>（set AC flag）先臨時解除 SMAP、搬完資料再用 <code>clac</code> 恢復。這是 SMAP 唯一受控的縫——你不能在任意 RIP 控制點直接解 user 指標，除非剛好劫持到一段本來就夾在 <code>stac</code>/<code>clac</code> 之間的邏輯。</p>
+<div class="demo" id="d-stac"></div>
+</section>
+
+<section id="rop" data-title="替代打法一：kernel ROP">
+<h2>只用 kernel 自己的指令，全程留在 kernel space</h2>
+<p>既然不能跳 user page，就在已載入的 kernel text 裡找以 <code>ret</code> 結尾的小片段（gadget），用蓋在 stack 上的一串位址把它們串起來。最常見的目標：用 ROP 呼叫 <code>commit_creds(prepare_kernel_cred(NULL))</code>。</p>
+<div class="demo" id="d-rop"></div>
+<p>難點通常是把 <code>prepare_kernel_cred</code> 的回傳值（<code>rax</code>）接到 <code>commit_creds</code> 的參數（<code>rdi</code>）——需要一個 <code>mov rdi, rax ; ret</code> 或等效的搬運 gadget。gadget 位址綁死在你那份 vmlinux 的 build，用 <code>ROPgadget --binary vmlinux</code> 自己抽，照抄別人的位址幾乎一定錯。</p>
+</section>
+
+<section id="pivot" data-title="替代打法二：stack pivot">
+<h2>短控制接到長 payload</h2>
+<p>kernel ROP 的前提是能在 stack 上連續排一長串 gadget 位址。但很多 bug 給的控制很有限——也許只夠蓋一兩個 8-byte，真正能塞滿整條鏈的大塊可控記憶體卻在 heap。<strong>stack pivot</strong> 就是先用一兩個 gadget 把 <code>rsp</code> 轉指到那塊可控記憶體，之後 <code>ret</code> 就沿著它跑。</p>
+<div class="demo" id="d-pivot"></div>
+<p>常見 pivot gadget：<code>mov rsp, rXX ; ret</code>、<code>xchg rax, rsp ; ret</code>、<code>leave ; ret</code>。pivot 的目標位址在 pivot 當下要「還活著、內容還在」，heap 類漏洞尤其要留意這塊記憶體有沒有被別的配置覆寫。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>這些招都假設位址已知</h2>
+<p>本章全程關著 KASLR——gadget、<code>commit_creds</code>、你 payload 所在記憶體的位址都是靜態已知值。寫 CR4 關 SMEP 這招也曾流行過，但 2019 進主線的 CR4 pinning 讓它在新 kernel 上通常失效；ret2dir 則是用 physmap「同一實體、兩個視角」繞過 SMEP 的執行面，兩者細節與踩雷集錦都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/13-smep-smap.md">第 13 章全文</a>。下一章把 KASLR 加回來，處理「連一個 gadget 位址都不知道」的現實狀況。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. SMEP：擋執行面 ===== */
+  {
+    const kf = (bit, c) => [
+      box('kf', 10, 14, 540, 118, '', { c: 'frame left', top: 18 }),
+      lab('kl', 26, 22, 300, 'kernel space（ring 0）'),
+      box('cr4', 380, 18, 150, 30, 'CR4.SMEP = ' + bit, { c }),
+    ];
+    const rip = (t, c = 'adr') => box('rip', 40, 72, 240, 40, t, { c });
+    const uf = (c = '') => [
+      box('uf', 10, 148, 540, 100, '', { c: 'frame left dash ' + c, top: 18 }),
+      lab('ul', 26, 156, 300, 'user space（ring 3）'),
+    ];
+    const esc = (c = 'slot') => box('esc', 60, 190, 240, 40, 'escalate()（user page）', { c });
+    const jump = (c = '') => arr('j', 160, 112, 180, 190, { c, b: -10 });
+    const off = () => ({
+      h: 300,
+      code: '// saved RIP 被蓋成 escalate 的位址\nret;              // CPU 跳過去\nescalate();        // 在 user page 執行',
+      steps: [
+        { say: 'stack overflow 蓋掉 saved RIP，換成 user space 裡 <code>escalate()</code> 的位址。SMEP 關著。', nodes: [...kf('0', 'tok'), rip('saved RIP = &escalate'), ...uf(), esc()] },
+        { line: 2, say: '函式返回，<code>ret</code> 照指令跳過去，沒有人攔。', move: 1300, nodes: [...kf('0', 'tok'), rip('saved RIP = &escalate', 'hit adr'), ...uf(), esc(), jump()] },
+        { line: 3, say: 'CPU 開始在 user page 上取指執行。<code>escalate()</code> 把目前 process 的 cred 換成 root。', move: 1500, nodes: [...kf('0', 'tok'), rip('ret 已跳走'), ...uf(), esc('hit'), jump()] },
+        { say: '回到 user space，<code>getuid()</code> 回傳 0。這就是 2012 年以前的萬用招：ret2usr。', nodes: [...kf('0', 'tok'), ...uf(), esc('hit'), box('out', 160, 262, 240, 30, 'uid=0，提權成功', 'tok')] },
+      ],
+    });
+    const on = () => ({
+      h: 300,
+      code: '// saved RIP 被蓋成 escalate 的位址\nret;              // CPU 嘗試跳過去\n// → #PF：instruction fetch 違反 SMEP',
+      steps: [
+        { say: '同樣的 payload，這次 <code>CR4.SMEP = 1</code>。', nodes: [...kf('1', 'hit'), rip('saved RIP = &escalate'), ...uf(), esc()] },
+        { line: 2, say: '<code>ret</code> 讓 RIP 指向那個位址，但這一步只是「指向」，CPU 真正取指前還會先檢查權限。', move: 1300, nodes: [...kf('1', 'hit'), rip('saved RIP = &escalate', 'hit adr'), ...uf(), esc(), jump()] },
+        { line: 3, say: '硬體發現：目的地的 page table entry 標著 <code>U/S=1</code>（user page），但目前在 ring 0 執行——SMEP 規定這組合非法。', move: 1700, nodes: [...kf('1', 'bad'), rip('saved RIP = &escalate'), ...uf('bad'), esc('bad'), jump('bad')] },
+        { say: '觸發 page fault，<code>escalate()</code> 裡的指令<strong>一行都沒執行</strong>。dmesg 會看到 RIP 停在跳轉前、錯誤碼帶著 instruction-fetch 位元。ret2usr 的執行面死在這裡。', move: 1600, nodes: [...kf('1', 'bad'), rip('saved RIP = &escalate'), ...uf('bad'), esc('bad'), jump('bad'), box('out', 160, 262, 260, 30, 'Oops: #PF（SMEP violation）', 'bad')] },
+      ],
+    });
+    tabs($('#d-smep'), [['SMEP 關：照跳不誤', off], ['SMEP 開：CPU 擋下', on]]);
+  }
+
+  /* ===== 2. SMAP：擋資料面 ===== */
+  {
+    const kf = (bit, c) => [
+      box('kf', 10, 14, 540, 118, '', { c: 'frame left', top: 18 }),
+      lab('kl', 26, 22, 300, 'kernel space（ring 0）'),
+      box('cr4', 380, 18, 150, 30, 'CR4.SMAP = ' + bit, { c }),
+      box('mv', 40, 72, 300, 36, 'payload = *(size_t *)user_ptr;', { c: 'plain' }),
+    ];
+    const uf = (c = '') => [
+      box('uf', 10, 148, 540, 100, '', { c: 'frame left dash ' + c, top: 18 }),
+      lab('ul', 26, 156, 300, 'user space（ring 3）'),
+    ];
+    const buf = (c = 'slot') => box('buf', 60, 190, 240, 40, 'buf[0] = fake_fnptr', { c });
+    const read = (c = '') => arr('r', 160, 190, 160, 112, { c, b: 10 });
+    const off = () => ({
+      h: 300,
+      code: 'char *user_ptr = buf;  // 攻擊者在 user space 準備好的 buffer\nvoid *payload = *(void **)user_ptr;  // 在 kernel 裡直接讀\n((void (*)(void))payload)();          // 當函式指標呼叫',
+      steps: [
+        { say: '攻擊者在 user space 的 <code>buf</code> 裡放了一個值，想讓 kernel 直接讀走。SMAP 關著。', nodes: [...kf('0', 'tok'), ...uf(), buf()] },
+        { line: 2, say: 'kernel 裡某段程式碼（被劫持的控制流）直接解參考這個 user 指標，不經 <code>copy_from_user</code>。', move: 1500, nodes: [...kf('0', 'tok'), ...uf(), buf('hit'), read()] },
+        { say: '讀取成功，<code>payload</code> 拿到攻擊者完全控制的值。沒有任何硬體攔截——這就是 ret2usr 的資料面。', move: 1400, nodes: [...kf('0', 'tok'), ...uf(), buf('hit'), read(), box('out', 160, 262, 260, 30, 'payload = fake_fnptr（可控）', 'tok')] },
+      ],
+    });
+    const on = () => ({
+      h: 300,
+      code: 'char *user_ptr = buf;\nvoid *payload = *(void **)user_ptr;  // ring 0 直接存取 user 位址\n// → #PF：data access 違反 SMAP',
+      steps: [
+        { say: '同樣的直接解參考，這次 <code>CR4.SMAP = 1</code>。', nodes: [...kf('1', 'hit'), ...uf(), buf()] },
+        { line: 2, say: 'CPU 準備執行這個 load，發現目的地址屬於 user space——不只是執行，<strong>任何資料存取</strong>都比照辦理。', move: 1600, nodes: [...kf('1', 'hit'), ...uf(), buf('hit'), read()] },
+        { say: '觸發 page fault，連「讀一個值」都沒做到。ret2usr 的資料面死在這裡：執行面有 SMEP 擋，資料面有 SMAP 擋，兩道互不依賴。', move: 1600, nodes: [...kf('1', 'bad'), ...uf('bad'), buf('bad'), read('bad'), box('out', 160, 262, 260, 30, 'Oops: #PF（SMAP violation）', 'bad')] },
+      ],
+    });
+    tabs($('#d-smap'), [['SMAP 關：直接讀走', off], ['SMAP 開：CPU 擋下', on]]);
+  }
+
+  /* ===== 3. stac / clac 的縫 ===== */
+  {
+    const bit = (v, c) => box('bit', 400, 18, 150, 32, 'AC flag = ' + v, { c });
+    const code = [
+      box('l1', 40, 70, 320, 36, 'stac', { c: 'plain' }),
+      box('l2', 40, 112, 320, 36, 'rep movsb', { c: 'plain' }),
+      box('l3', 40, 154, 320, 36, 'clac', { c: 'plain' }),
+    ];
+    const seg = (i, c) => code.map((n, j) => j === i ? { ...n, c: c + ' ' + (n.c || '') } : n);
+    const uf = c => [box('uf', 10, 210, 540, 70, '', { c: 'frame left dash ' + (c || ''), top: 16 }), lab('ul', 26, 216, 300, 'user space：來源 buffer')];
+    const kf = () => [box('kf', 10, 14, 540, 184, '', { c: 'frame left', top: 18 }), lab('kl', 26, 22, 300, 'copy_from_user() 內部')];
+    anim($('#d-stac'), {
+      h: 300,
+      code: 'copy_from_user(dst, src, n):\n    stac              ; 暫時解除 SMAP\n    rep movsb          ; 真正搬資料\n    clac               ; 恢復 SMAP',
+      steps: [
+        { say: 'SMAP 開著，但 <code>copy_from_user</code> 總得把 user buffer 的內容搬進 kernel。此刻 <code>AC flag = 0</code>，SMAP 正常生效。', nodes: [...kf(), ...seg(-1, ''), bit('0', 'tok'), ...uf()] },
+        { line: 1, say: '<code>stac</code>（set AC flag）執行，<strong>臨時解除</strong> SMAP 的限制——僅限這顆 CPU、僅限接下來這幾條指令。', move: 1400, nodes: [...kf(), ...seg(0, 'hit'), bit('1', 'hit'), ...uf()] },
+        { line: 2, say: '窗口開著的這段時間，<code>rep movsb</code> 合法地把 user buffer 的資料搬進 kernel。', move: 1600, nodes: [...kf(), ...seg(1, 'hit'), bit('1', 'hit'), ...uf('hit'), arr('m', 200, 214, 200, 190, { c: 'hit' })] },
+        { line: 3, say: '搬完立刻 <code>clac</code> 恢復 SMAP，窗口關上。全程只有這幾條指令能碰 user 資料。', move: 1500, nodes: [...kf(), ...seg(2, 'hit'), bit('0', 'tok'), ...uf()] },
+        { say: '對攻擊者的意義：不能在任意 RIP 控制點直接解 user 指標，<strong>除非</strong>劫持到一段本來就夾在 <code>stac</code>/<code>clac</code> 之間的邏輯、或湊出單獨的 <code>stac</code> gadget。真實題偶爾用這招，但更常見的做法是乾脆不碰 user memory。', nodes: [...kf(), ...seg(-1, ''), bit('0', 'tok'), ...uf(), lab('note', 10, 290, 540, '合法縫隙很窄，不是常態可用的後門', 'adr')] },
+      ],
+    });
+  }
+
+  /* ===== 4. kernel ROP chain ===== */
+  {
+    const W = 460, X0 = 50, Y0 = 50, H = 34, GAP = 42;
+    const G = [
+      ['pop rdi ; ret', ''],
+      ['0  (NULL)', 'adr'],
+      ['prepare_kernel_cred', ''],
+      ['mov rdi, rax ; ret', ''],
+      ['commit_creds', ''],
+      ['KPTI trampoline（Ch 15）', 'dash'],
+    ];
+    const chain = (hit, reg) => [
+      ...G.map(([t, c], i) => box('g' + i, X0, Y0 + i * GAP, W, H, t, { c: (i === hit ? 'hit ' : '') + c })),
+      box('rsp', X0 - 42, Y0 + hit * GAP, 34, H, 'rsp', { c: 'tok adr' }),
+      ...(reg ? [box('reg', X0 + W + 14, Y0 + hit * GAP, 56, H, reg, { c: 'tok adr' })] : []),
+    ];
+    anim($('#d-rop'), {
+      h: 310,
+      code: '// stack 上排好的 gadget 位址（由上往下，ret 逐格往下走）\npop rdi ; ret\n0\nprepare_kernel_cred\nmov rdi, rax ; ret\ncommit_creds\n<KPTI trampoline>',
+      steps: [
+        { say: '觸發漏洞時，stack 上已經蓋好一串 gadget 位址。<code>rsp</code> 現在指著第一格。', nodes: chain(0) },
+        { say: '<code>ret</code> 彈出第一格：<code>pop rdi ; ret</code>。先把下一格的值塞進 <code>rdi</code>，再往下 <code>ret</code>。', move: 1500, nodes: chain(1) },
+        { say: '<code>rdi = 0</code>，也就是 <code>prepare_kernel_cred</code> 要的參數（NULL）。', move: 1400, nodes: chain(2, 'rdi=0') },
+        { say: '<code>ret</code> 跳進 <code>prepare_kernel_cred(0)</code>，它配出一份 root 權限的 <code>struct cred</code>，位址留在 <code>rax</code>。函式本身以 <code>ret</code> 收尾，繼續往下走鏈。', move: 1700, nodes: chain(3, 'rax=cred') },
+        { say: '難點在這格：要把 <code>rax</code> 的值接到 <code>commit_creds</code> 的參數 <code>rdi</code>。用一個 <code>mov rdi, rax ; ret</code> gadget 完成——這類搬運 gadget不一定好找。', move: 1700, nodes: chain(4, 'rdi=cred') },
+        { say: '<code>ret</code> 跳進 <code>commit_creds(cred)</code>：目前 process 的 cred 換成那份 root cred。提權在這一刻完成。', move: 1700, nodes: chain(5, '') },
+        { say: '鏈尾一定要接回程（KPTI trampoline + <code>iretq</code> frame），否則提權成功卻卡在 kernel panic——別忘了這格。', nodes: [...chain(5, ''), lab('note', 10, 262, 540, '全程只用 kernel 自己的指令，完全沒碰 user memory', 'adr')] },
+      ],
+    });
+  }
+
+  /* ===== 5. stack pivot ===== */
+  {
+    const stk = (hit) => [
+      box('sf', 10, 46, 220, 120, '', { c: 'frame left', top: 18 }),
+      lab('sl', 24, 52, 190, '可控的 stack（很短）'),
+      box('s0', 30, 86, 180, 34, 'saved RIP', { c: hit === 0 ? 'hit' : '' }),
+      box('s1', 30, 126, 180, 34, 'pivot gadget 位址', { c: hit === 1 ? 'hit' : '' }),
+    ];
+    const heap = (hit) => [
+      box('hf', 270, 46, 280, 230, '', { c: 'frame left dash', top: 18 }),
+      lab('hl', 284, 52, 250, '可控的大塊記憶體（heap buffer）'),
+      ...[0, 1, 2, 3, 4].map(i => box('h' + i, 284, 88 + i * 36, 250, 30, ['gadget 1', 'gadget 2', 'gadget 3', 'commit_creds', '…整條鏈'][i], { c: i === hit ? 'hit' : '' })),
+    ];
+    const rsp = (x, y, c = 'tok adr') => box('rsp', x, y, 34, 28, 'rsp', { c });
+    anim($('#d-pivot'), {
+      h: 320,
+      code: '// bug 只給你蓋 2 個 8-byte 的機會\nsaved RIP = pivot_gadget;     // mov rsp, rax ; ret\n// rax 當下指向 heap 上那塊排好完整鏈的 buffer',
+      steps: [
+        { say: '這次的 bug 只夠蓋 stack 上很短的一段——放不下完整的 ROP 鏈。真正的鏈排在別處：heap 上一塊攻擊者能控制內容的 <code>kmalloc</code> buffer。', nodes: [...stk(), ...heap(), rsp(-26 + 30, 86)] },
+        { line: 2, say: '把 saved RIP 蓋成一個 <strong>pivot gadget</strong>：<code>mov rsp, rax ; ret</code>。選它是因為觸發當下 <code>rax</code> 剛好指向那塊 heap buffer。', move: 1500, nodes: [...stk(1), ...heap(), rsp(-26 + 30, 126)] },
+        { say: '<code>ret</code> 跳進 pivot gadget，執行 <code>mov rsp, rax</code>：<code>rsp</code> 從 stack 那短短兩格，一口氣轉指到 heap buffer 開頭。', move: 1700, nodes: [...stk(), ...heap(0), rsp(238, 88)] },
+        { say: 'gadget 尾端的 <code>ret</code> 彈出的不再是 stack 上的東西，而是 heap buffer 第一格。之後每個 <code>ret</code> 都沿著這條<strong>完整</strong>的鏈走下去。', move: 1700, nodes: [...stk(), ...heap(1), rsp(238, 124)] },
+        { say: '一路走到 <code>commit_creds</code>，提權完成。短短兩格的控制，接上了放在別處的長 payload。', move: 1600, nodes: [...stk(), ...heap(3), rsp(238, 232)] },
+        { say: '前提是：pivot 發生的那一刻，heap buffer 裡的鏈<strong>還活著</strong>。若它在觸發 bug 時已被其他配置覆寫，pivot 過去就是垃圾——pivot 與 payload 的存活要一起規劃。', nodes: [...stk(), ...heap(3), rsp(238, 232), lab('note', 10, 288, 540, '常見 pivot gadget：mov rsp,rXX / xchg rax,rsp / leave ; ret', 'adr')] },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

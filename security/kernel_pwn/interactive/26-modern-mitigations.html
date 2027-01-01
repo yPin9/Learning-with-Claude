@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 26 現代 mitigation 全景（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 Linux kernel 的防禦層疊：每一層擋哪一招、擋不住什麼，以及哪些設定預設有開。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 26 章</p>
+<h1>現代 mitigation 全景：一道道只擋特定動作的閘門</h1>
+<p class="lead">mitigation（緩解措施）不是一面牆。每一層只打破攻擊者依賴的某一個前提，疊起來才讓能走的路變窄。黃色代表正在看的那一層，紅色代表被擋下，綠色代表保護生效。以 Linux 6.6、x86-64 為基準。</p>
+
+<section id="layers" data-title="防禦層疊圖">
+<h2>五層防禦，從硬體一路疊到 heap</h2>
+<p>第一代防禦（SMEP、SMAP、KASLR、KPTI）多半在攻擊鏈後段設卡。第二代開始破壞攻擊者的<strong>可預測性</strong>（我知道物件會落在哪）與<strong>可轉換性</strong>（我能把一種能力換成另一種）。</p>
+<div class="demo" id="d-layers"></div>
+</section>
+
+<section id="block" data-title="每層擋哪一招">
+<h2>一層對一招，旁邊永遠有別的路</h2>
+<p>切換分頁看各層對上的招式。每段最後一步都是「這一層管不到什麼」。</p>
+<div class="demo" id="d-block"></div>
+</section>
+
+<section id="rnd" data-title="heap 布局防禦">
+<h2>讓「同樣大小就同一個 cache」不再成立</h2>
+<p><code>CONFIG_RANDOM_KMALLOC_CACHES</code>（6.6）替一般的 <code>kmalloc-N</code> 多建 15 份複本，連原本那份共 16 份。配置時用<strong>呼叫端的 code 位址</strong>和<strong>開機時產生的隨機值</strong>做 hash 選一份。同一個呼叫點（call site）在同一次開機內永遠選到同一份，並不是每次配置都重擲。</p>
+<div class="demo" id="d-rnd"></div>
+<p>它是機率型防禦：兩個呼叫點撞到同一份的機率約 1/16。帶 <code>__GFP_ACCOUNT</code> 的配置走 <code>kmalloc-cg-N</code>、專用 cache（<code>kmem_cache_alloc</code>）也不在此機制內。SLAB_VIRTUAL 則是 2023 年的 RFC 提案，就本課查證範圍沒有進 mainline。</p>
+</section>
+
+<section id="mem" data-title="內容與邊界">
+<h2>清掉殘留、檢查長度</h2>
+<p><code>INIT_ON_ALLOC</code>／<code>INIT_ON_FREE</code> 在配置或釋放時清零；<code>HARDENED_USERCOPY</code> 在 <code>copy_to_user</code>／<code>copy_from_user</code> 前檢查 kernel 端的範圍有沒有超出物件。</p>
+<div class="demo" id="d-mem"></div>
+<p>有 constructor 或 <code>SLAB_TYPESAFE_BY_RCU</code> 的 cache 必須保留內容，不會自動清零。清零也不阻止記憶體被重用。</p>
+</section>
+
+<section id="depth" data-title="縱深防禦">
+<h2>繞過一層，不等於整條鏈成功</h2>
+<p>縱深防禦（defense in depth）的重點是攻擊者必須<strong>同時</strong>滿足好幾個條件。下面沿用一個概念情境：某 driver 的 <code>kmalloc-512</code> 物件有 use-after-free。這是理論預期行為，未實測。</p>
+<div class="demo" id="d-depth"></div>
+<p>KCFI 只檢查間接呼叫（forward edge）的目標型別。<code>ret</code> 回傳路徑和只改資料的路徑（data-only，例如改 <code>cred</code>）都不在它的檢查範圍。這就是第 29 章的起點。</p>
+</section>
+
+<section id="config" data-title="哪些預設有開">
+<h2>便宜的常開，昂貴的要自己選</h2>
+<p>下面是大致的取向，不是任何一台機器的保證。發行版、Android GKI、雲端映像的設定都可能不同。</p>
+<div class="demo" id="d-config"></div>
+<p>本課在一台 WSL2（6.18）實測到：<code>INIT_ON_ALLOC</code>、<code>HARDENED_USERCOPY</code>、<code>SLAB_FREELIST_RANDOM</code>／<code>HARDENED</code> 有開，<code>INIT_ON_FREE</code>、<code>RANDOM_KMALLOC_CACHES</code>、<code>STATIC_USERMODEHELPER</code> 沒開。Android GKI（arm64）是 KCFI 大規模量產的例子。kernelCTF 另設 mitigation 賽道，用來量測加固後還剩多少路可走；實際設定以賽方公布的 config 為準。</p>
+<p>查自己的機器：</p>
+<pre class="sheet"><span class="ln">zcat /proc/config.gz   # 或 cat /boot/config-$(uname -r)</span><span class="ln">cat /proc/cmdline      # 開機參數可能覆蓋預設值</span></pre>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>下一步：拆開第一道閘門</h2>
+<p>評估防禦時問兩件事：它擋哪一招？攻擊者還剩哪幾招？完整版本表、參考資料和動手練習在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/26-modern-mitigations.md">第 26 章全文</a>。下一章細看 random kmalloc caches。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '') => box(k, x, y, w, 24, t, { c: 'lab plain ' + c });
+  const frame = (k, x, y, w, h, t, c = '') => box(k, x, y, w, h, t, { c: 'frame left ' + c, top: 18 });
+
+  /* ===== 1. 防禦層疊圖 ===== */
+  {
+    const L = [
+      ['硬體層', 'SMEP／SMAP（arm64：PXN／PAN）'],
+      ['位址層', 'KASLR'],
+      ['頁表層', 'KPTI'],
+      ['控制流層', 'CFI／KCFI'],
+      ['堆層', 'RANDOM_KMALLOC・FREELIST_*'],
+    ];
+    const stack = n => L.flatMap(([name, cfg], i) => {
+      const y = 222 - i * 52;
+      const c = i === n ? 'hit' : i < n ? 'good' : 'dash';
+      return [box('n' + i, 10, y, 130, 44, name, { c }), box('c' + i, 148, y, 402, 44, cfg, { c })];
+    });
+    const heapMore = lab('more', 10, 276, 540, '堆層另有 INIT_ON_ALLOC／FREE、HARDENED_USERCOPY');
+    anim($('#d-layers'), {
+      h: 310,
+      code: '// 由下往上疊\n硬體：CPU 檢查特權與頁屬性\n位址：開機時搬動 kernel\n頁表：user／kernel 分兩套\n控制流：間接呼叫比對型別\nheap：打亂布局、清掉殘留',
+      steps: [
+        { say: '攻擊者手上有一個 kernel bug。先看他和 root 之間隔著哪些層。', nodes: stack(-1) },
+        { line: 2, say: '<strong>硬體層</strong>：ring 0 不准執行（SMEP）或任意存取（SMAP）user page。arm64 對應的是 PXN 與 PAN。', nodes: stack(0) },
+        { line: 3, say: '<strong>位址層</strong>：KASLR 在開機時把 kernel 搬到隨機位置，寫死的位址失效。', nodes: stack(1) },
+        { line: 4, say: '<strong>頁表層</strong>：KPTI 讓 user mode 使用的頁表幾乎看不到 kernel。', nodes: stack(2) },
+        { line: 5, say: '<strong>控制流層</strong>：KCFI 在間接呼叫前核對目標函式的型別。', nodes: stack(3) },
+        { line: 6, say: '<strong>堆層</strong>：讓物件落點更難猜、freelist 更難改、舊資料更難讀。', nodes: [...stack(4), heapMore] },
+        { say: '五層各管各的前提。亮起來不代表安全，代表攻擊者多了一個必須解決的問題。實際開了幾層要看設定。', nodes: [...stack(5), heapMore] },
+      ],
+    });
+  }
+
+  /* ===== 2. 每層擋哪一招 ===== */
+  {
+    const gate = o => () => {
+      const base = (gc, tc) => [
+        box('a', 20, 20, 520, 40, o.attack, { c: 'tok' }),
+        box('g', 20, 130, 440, 46, o.gate, { c: gc }),
+        box('t', 20, 240, 520, 40, o.target, { c: tc }),
+      ];
+      const down = c => arr('d', 240, 62, 240, 126, { c });
+      return {
+        h: 326,
+        code: o.code,
+        steps: [
+          { say: o.s1, nodes: base('dash', 'slot') },
+          { line: 1, say: o.s2, nodes: [...base('dash', 'bad'), down(''), arr('d2', 240, 180, 240, 236)] },
+          { line: 2, say: o.s3, nodes: [...base('hit', 'good'), down('bad'), lab('x', 20, 186, 440, '擋下', 'bad')] },
+          { line: 3, say: o.s4, nodes: [...base('good', 'slot'), arr('by', 505, 62, 505, 236, { b: 30 }), lab('m', 10, 294, 540, o.miss, 'adr')] },
+        ],
+      };
+    };
+    tabs($('#d-block'), [
+      ['硬體層', gate({
+        attack: 'ret2usr：跳到 user page 上的函式', gate: 'SMEP／SMAP（PXN／PAN）', target: 'ring 0 使用 user page',
+        code: '沒有防護：直接執行 user code\n有防護：CPU 產生 page fault\n另一條路：只用 kernel 的指令', miss: 'kernel ROP 全程不碰 user page（Ch 13）',
+        s1: '第 12、13 章的招：把返回位址指向 user space 裡自己寫的函式。',
+        s2: '沒有硬體檢查時，CPU 在 ring 0 照樣執行或讀取那一頁。',
+        s3: 'SMEP 擋執行、SMAP 擋存取，違規就是 page fault。',
+        s4: '它不管 kernel 自己的程式碼，重用既有指令的 ROP 不受影響。',
+      })],
+      ['位址層', gate({
+        attack: '把固定的 kernel 位址寫進 payload', gate: 'KASLR（開機隨機 offset）', target: '命中想要的 kernel 函式',
+        code: '沒有防護：位址每次開機相同\n有防護：整個 image 一起平移\n另一條路：先洩漏一個指標', miss: '一次 infoleak 可推出其他位址（Ch 14）',
+        s1: '前幾章關掉 KASLR 練習時，符號位址是固定值。',
+        s2: '位址固定時，事先查好就能直接使用。',
+        s3: '開啟後，事先查的位址不再正確，猜錯通常直接 oops。',
+        s4: '函式間的相對距離沒變。FGKASLR 想打亂它，但就本課查證沒進 mainline，且不洗牌 data。',
+      })],
+      ['頁表層', gate({
+        attack: 'user mode 旁通道讀取（Meltdown 類）', gate: 'KPTI（兩套頁表）', target: '讀到 kernel 記憶體內容',
+        code: '沒有防護：kernel 映射都在\n有防護：user 端幾乎沒有映射\n另一條路：bug 在 kernel 內部', miss: '已能在 ring 0 讀寫的 bug 不受影響（Ch 15）',
+        s1: 'KPTI 主要是為了 Meltdown 這類硬體漏洞而設。',
+        s2: '舊作法是 kernel 與 user 共用一套頁表，推測執行可能讀到不該讀的資料。',
+        s3: '返回 user mode 時換到精簡頁表；kernel 端的 user 映射也標成不可執行。',
+        s4: '它不修 kernel bug。ROP 鏈結尾只需走 KPTI trampoline 正常返回。',
+      })],
+      ['控制流層', gate({
+        attack: '覆寫函式指標，間接呼叫任意位置', gate: 'KCFI（呼叫點型別檢查）', target: '把 RIP 帶到指定位置',
+        code: '沒有防護：指標寫什麼跳什麼\n有防護：型別雜湊不符就 oops\n另一條路：只改資料', miss: '型別相符的目標、ret、data-only（Ch 28、29）',
+        s1: '第 21 章的招：heap 上的 ops 指標被覆寫，下次呼叫時控制流改道。',
+        s2: '沒有 CFI 時，CPU 不在乎目標是不是合理的函式。',
+        s3: 'clang 的 KCFI（6.1 起）在間接呼叫前比對型別，不符就停下。',
+        s4: '它沒有阻止記憶體被改壞，只管「用壞掉的函式指標呼叫」這一步。',
+      })],
+      ['特權路徑', gate({
+        attack: '改寫 modprobe_path 字串', gate: 'STATIC_USERMODEHELPER', target: 'root 執行指定的程式',
+        code: '沒有防護：照字串內容執行\n有防護：固定執行同一支 wrapper\n另一條路：直接改憑證', miss: '改 cred、Dirty Cred 不經過 helper（Ch 24）',
+        s1: '第 16 章的招：改掉全域路徑，讓 kernel 以 root 幫忙執行程式。',
+        s2: 'kernel 依照可寫的字串決定要執行誰。',
+        s3: '開啟後執行路徑是編譯期常數，由管理員的 wrapper 決定放不放行。',
+        s4: '它只管 usermode helper 這一類，而且 wrapper 太寬鬆就等於沒開。',
+      })],
+    ]);
+  }
+
+  /* ===== 3. heap 布局 ===== */
+  {
+    const cell = (i, c, t) => box('s' + i, 10 + (i % 4) * 136, 100 + Math.floor(i / 4) * 44, 128, 36, t || (i ? 'rnd-' + String(i).padStart(2, '0') : 'kmalloc-512'), { c });
+    const grid = m => Array.from({ length: 16 }, (_, i) => cell(i, m[i] || 'slot'));
+    const sites = (v, m) => [
+      box('v', 20, 14, 230, 36, 'V：victim 配置點', { c: v }),
+      box('m', 310, 14, 230, 36, 'S：spray 配置點', { c: m }),
+    ];
+    const off = () => ({
+      h: 290,
+      code: 'kmalloc(512, GFP_KERNEL)\n// 只看大小與型別\n// → kmalloc-512',
+      steps: [
+        { say: '兩個不同的呼叫點，都要 512 bytes、旗標同為 <code>GFP_KERNEL</code>。', nodes: [...sites('tok', 'tok'), frame('c', 80, 140, 400, 120, 'kmalloc-512')] },
+        { line: 1, say: 'victim 配置在 <code>kmalloc-512</code>。', nodes: [...sites('hit', 'tok'), frame('c', 80, 140, 400, 120, 'kmalloc-512'), box('ov', 100, 188, 170, 46, 'victim', { c: 'tok', from: [20, 14] })] },
+        { line: 2, say: 'spray 端（例如 <code>user_key_payload</code>）只要大小相同，就進同一個 cache。釋放後的空格能被它補上。', nodes: [...sites('tok', 'hit'), frame('c', 80, 140, 400, 120, 'kmalloc-512'), box('ov', 100, 188, 170, 46, '已釋放', { c: 'dash' }), box('os', 100, 188, 170, 46, 'spray 佔位', { c: 'bad', from: [340, 14] })] },
+      ],
+    });
+    const on = () => ({
+      h: 290,
+      code: 'idx = hash(caller ^ seed)  // 0..15\ncache = 第 idx 份 kmalloc-512',
+      steps: [
+        { say: '現在同一個大小有 16 份 cache，第 0 份就是原本的 <code>kmalloc-512</code>。', nodes: [...sites('tok', 'tok'), ...grid({})] },
+        { line: 1, say: 'victim 的呼叫點經 hash 落在第 3 份（示意值）。', nodes: [...sites('hit', 'tok'), ...grid({ 3: 'hit' }), arr('av', 135, 52, 470, 97, { b: -10 })] },
+        { line: 2, say: 'spray 的呼叫點落在第 11 份。兩邊不在同一批 slab，重用不到。', nodes: [...sites('tok', 'hit'), ...grid({ 3: 'good', 11: 'bad' }), arr('as', 540, 34, 540, 207, { c: 'bad', b: 26 })] },
+        { say: '重跑幾次都一樣：同一次開機內，結果是固定的。重開機換 seed，對應關係才重洗。', nodes: [...sites('tok', 'tok'), ...grid({ 3: 'good', 11: 'bad' })] },
+        { say: '但若另一個可觸發的配置點剛好也落在第 3 份，它仍能用。成本提高，bug 沒有消失。', nodes: [box('v', 20, 14, 230, 36, 'V：victim 配置點', { c: 'tok' }), box('m', 310, 14, 230, 36, "S'：另一個配置點", { c: 'hit' }), ...grid({ 3: 'bad', 11: 'slot' }), lab('n', 10, 268, 540, '碰撞：同一份 cache（約 1/16）', 'bad')] },
+      ],
+    });
+    const virt = () => ({
+      h: 290,
+      code: '// cross-cache：page 換主人\n// SLAB_VIRTUAL（RFC 概念）：\n// 虛擬位址只留給同一種 cache',
+      steps: [
+        { say: 'cross-cache（第 22 章）：整個 slab 還給 page 配置器，再被別種用途拿走。舊指標於是指到不同型別。', nodes: [box('va', 20, 30, 250, 40, '虛擬位址 V', { c: 'adr' }), box('pa', 20, 180, 250, 40, '實體 page', { c: 'tok' }), box('old', 310, 30, 230, 40, 'dangling pointer', { c: 'bad' }), arr('p', 308, 50, 274, 50, { c: 'bad' }), arr('mp', 145, 72, 145, 176)] },
+        { line: 1, say: '沒有防護時，同一塊記憶體被另一種物件或 page table 使用，舊指標碰得到它。', nodes: [box('va', 20, 30, 250, 40, '虛擬位址 V', { c: 'adr' }), box('pa', 20, 180, 250, 40, '實體 page：新用途', { c: 'bad' }), box('old', 310, 30, 230, 40, 'dangling pointer', { c: 'bad' }), arr('p', 308, 50, 274, 50, { c: 'bad' }), arr('mp', 145, 72, 145, 176, { c: 'bad' })] },
+        { line: 2, say: 'SLAB_VIRTUAL 的想法：slab 改用專屬虛擬區域。實體 page 仍可回收利用。', nodes: [box('va', 20, 30, 250, 40, '虛擬位址 V（未映射）', { c: 'dash' }), box('pa', 310, 180, 230, 40, 'page 給別人（新位址）', { c: 'tok' }), box('old', 310, 30, 230, 40, 'dangling pointer', { c: 'tok' }), arr('p', 308, 50, 274, 50)] },
+        { line: 3, say: '位址 V 不會交給別種型別：舊指標只會 fault，或碰到同型別物件。同型別的 use-after-free 依然存在。', nodes: [box('va', 20, 30, 250, 40, 'V：只給同一種 cache', { c: 'good' }), box('pa', 310, 180, 230, 40, 'page 給別人（新位址）', { c: 'tok' }), box('old', 310, 30, 230, 40, 'dangling pointer', { c: 'tok' }), arr('p', 308, 50, 274, 50), lab('n', 10, 250, 540, '提案階段，未進 mainline（本課查證範圍）', 'adr')] },
+      ],
+    });
+    tabs($('#d-rnd'), [['沒開：只看大小', off], ['開：看呼叫點', on], ['cross-cache 與 SLAB_VIRTUAL', virt]]);
+  }
+
+  /* ===== 4. 內容與邊界 ===== */
+  {
+    const fields = (arr4, cs) => [frame('o', 10, 50, 540, 100, 'slab 物件'), ...arr4.map((t, i) => box('f' + i, 22 + i * 131, 88, 123, 46, t, { c: cs[i] || 'slot' }))];
+    const user = (t, c) => box('u', 100, 214, 360, 42, t, { c });
+    const uninit = on => () => ({
+      h: 280,
+      code: 'p = kmalloc(sizeof(*p), ...);\np->id = 1;  p->len = 8;\ncopy_to_user(ubuf, p, sizeof(*p));',
+      steps: [
+        { say: '這格之前放過別的物件，裡面留有 kernel 指標。INIT_ON_ALLOC ' + (on ? '已開啟。' : '沒開。'), nodes: [...fields(['舊資料', '舊資料', '舊指標', '舊指標'], ['dash', 'dash', 'adr', 'adr']), user('user buffer', 'dash')] },
+        { line: 1, say: on ? '配置時整格先清成 0。' : '<code>kmalloc</code> 原封不動交出這一格。', nodes: [...fields(on ? ['0', '0', '0', '0'] : ['舊資料', '舊資料', '舊指標', '舊指標'], on ? ['good', 'good', 'good', 'good'] : ['dash', 'dash', 'adr', 'adr']), user('user buffer', 'dash')] },
+        { line: 2, say: '程式只填了前兩個欄位。', nodes: [...fields(['id=1', 'len=8', on ? '0' : '舊指標', on ? '0' : '舊指標'], ['hit', 'hit', on ? 'good' : 'adr', on ? 'good' : 'adr']), user('user buffer', 'dash')] },
+        { line: 3, say: on ? '整個結構複製出去，沒填的部分只有 0。這條 uninit leak 沒料可拿。' : '整個結構複製出去，舊指標跟著送到 user space，KASLR 就可能被推算出來。', nodes: [...fields(['id=1', 'len=8', on ? '0' : '舊指標', on ? '0' : '舊指標'], ['slot', 'slot', on ? 'good' : 'bad', on ? 'good' : 'bad']), user(on ? 'user 只拿到 0' : 'user 拿到舊指標', on ? 'good' : 'bad'), arr('c', 280, 152, 280, 210, { c: on ? '' : 'bad' })] },
+      ],
+    });
+    const onFree = () => ({
+      h: 280,
+      code: 'kfree(p);\n// init_on_free：釋放當下清零\nuse(p->ops);  // dangling pointer',
+      steps: [
+        { say: '物件還活著，裡面有敏感資料。', nodes: fields(['id', 'len', '指標', '指標'], ['slot', 'slot', 'adr', 'adr']) },
+        { line: 1, say: '<code>kfree</code> 之後內容立刻清掉（freelist 指標另外寫入，圖中省略）。', nodes: fields(['0', '0', '0', '0'], ['good', 'good', 'good', 'good']) },
+        { line: 3, say: '透過舊指標去<strong>讀</strong>，讀不到原本的資料。', nodes: [...fields(['0', '0', '0', '0'], ['good', 'good', 'hit', 'good']), user('讀到 0', 'good'), arr('c', 345, 152, 300, 210)] },
+        { say: '但這格再被配置出去、填入新內容後，舊指標看到的是新內容。清零擋不住<strong>重用</strong>。', nodes: [...fields(['新資料', '新資料', '新資料', '新資料'], ['bad', 'bad', 'bad', 'bad']), user('舊指標讀到新內容', 'bad'), arr('c', 345, 152, 300, 210, { c: 'bad' })] },
+      ],
+    });
+    const objs = c => [
+      box('a', 20, 90, 250, 48, 'kbuf（64 bytes）', { c: 'slot' }),
+      box('b', 278, 90, 262, 48, '鄰居物件', { c: c || 'dash' }),
+    ];
+    const copy = () => ({
+      h: 280,
+      code: 'copy_to_user(ubuf, kbuf, n);\n  check_object_size(kbuf, n);\n  // 超出物件 → BUG()',
+      steps: [
+        { say: '長度 <code>n</code> 來自使用者輸入，driver 忘了檢查。', nodes: [...objs(), box('n', 20, 24, 250, 36, 'n = 128', { c: 'tok' })] },
+        { line: 1, say: '沒有檢查的話，複製範圍蓋進鄰居物件。', nodes: [...objs('bad'), box('n', 20, 24, 250, 36, 'n = 128', { c: 'tok' }), box('r', 20, 148, 520, 30, '要複製的 128 bytes', { c: 'dash' })] },
+        { line: 2, say: 'HARDENED_USERCOPY 查出 <code>kbuf</code> 屬於哪個 slab 物件，比對允許的範圍。', nodes: [...objs(), box('n', 20, 24, 250, 36, 'n = 128', { c: 'hit' }), box('r', 20, 148, 250, 30, '允許：64 bytes', { c: 'good' })] },
+        { line: 3, say: '超出就在複製前中止。反向的 <code>copy_from_user</code> 過量寫入也一樣。', nodes: [...objs(), box('n', 20, 24, 250, 36, 'n = 128', { c: 'bad' }), box('r', 100, 200, 360, 36, 'usercopy: ... attempt detected', { c: 'bad' })] },
+        { say: '限制：物件範圍<strong>內</strong>的錯誤，以及不經 usercopy 的 <code>memcpy</code> 或迴圈越界，它看不到。', nodes: [...objs('bad'), box('n', 20, 24, 250, 36, 'memcpy 越界', { c: 'tok' }), arr('w', 200, 62, 400, 88, { c: 'bad', b: 14 }), lab('z', 10, 200, 540, '沒有經過 usercopy，就沒有這道檢查', 'adr')] },
+      ],
+    });
+    tabs($('#d-mem'), [['沒開：uninit 洩漏', uninit(false)], ['INIT_ON_ALLOC', uninit(true)], ['INIT_ON_FREE', onFree], ['HARDENED_USERCOPY', copy]]);
+  }
+
+  /* ===== 5. 縱深防禦 ===== */
+  {
+    const NAMES = ['佔到原位', '洩漏位址', '控制流', '提權'];
+    const Y = i => 16 + i * 58;
+    /* gates: [文字, class]；at: 攻擊者停在哪一列 */
+    const view = (gates, at, tc = 'tok') => [
+      ...gates.flatMap(([t, c], i) => [
+        box('s' + i, 76, Y(i), 140, 42, NAMES[i], { c: i === at ? 'hit' : 'slot' }),
+        box('g' + i, 228, Y(i), 322, 42, t, { c }),
+      ]),
+      box('k', 10, Y(at), 54, 42, '攻', { c: tc }),
+    ];
+    const root = (t, c) => box('r', 130, 252, 300, 38, t, { c });
+    const a = () => {
+      const G = [['只看大小', 'dash'], ['uninit 資料未清', 'dash'], ['沒有 CFI', 'dash'], ['沒有通用防護', 'dash']];
+      return {
+        h: 300,
+        code: '// 場景 A：基本設定\nSMEP SMAP KASLR KPTI\nSLAB_FREELIST_HARDENED',
+        steps: [
+          { say: '場景 A：第一代防禦加上 freelist 混淆。', nodes: view(G, 0) },
+          { say: '同大小的 spray 物件佔到被釋放的位置。這招不必改 freelist，混淆用不上。', nodes: view(G, 1) },
+          { say: '靠佔位物件讀回指標，KASLR 被解開。', nodes: view(G, 2) },
+          { say: '改寫函式指標，用 kernel ROP 繞開 SMEP／SMAP。', nodes: view(G, 3) },
+          { say: '提權完成。每一道有開的防護，都沒有剛好擋在這條路上。', nodes: [...view(G, 3, 'bad'), root('root', 'bad')] },
+        ],
+      };
+    };
+    const G = (p, l, c) => [['RANDOM_KMALLOC_CACHES', p], ['INIT_ON_ALLOC', l], ['KCFI', c], ['沒有通用防護', 'dash']];
+    const b = () => ({
+      h: 300,
+      code: '// 場景 B：再加三層\nRANDOM_KMALLOC_CACHES\nINIT_ON_ALLOC\nKCFI',
+      steps: [
+        { say: '場景 B：同一個 bug，多開三層。', nodes: view(G('slot', 'slot', 'slot'), 0) },
+        { line: 2, say: '原本的 spray 物件多半落在別份 cache（約 15/16），第一步就失敗。', nodes: view(G('bad', 'slot', 'slot'), 0) },
+        { line: 2, say: '假設攻擊者找到撞在同一份的配置點：<strong>這一層被繞過了</strong>。', nodes: view(G('dash', 'slot', 'slot'), 1) },
+        { line: 3, say: '清零讓 uninit 類洩漏失效，得另找洩漏來源。', nodes: view(G('dash', 'bad', 'slot'), 1) },
+        { line: 4, say: '假設洩漏也解決了。改寫函式指標後，KCFI 在呼叫點擋下。', nodes: view(G('dash', 'dash', 'bad'), 2) },
+        { say: '兩層被繞，攻擊仍然失敗。要成功必須每個必經步驟都找到出路。', nodes: [...view(G('dash', 'dash', 'bad'), 2), root('沒拿到 root', 'good')] },
+      ],
+    });
+    const c = () => ({
+      h: 300,
+      code: '// 場景 C：同 B 的設定\n// 不改函式指標\n// 改資料（data-only）',
+      steps: [
+        { say: '場景 C：攻擊者放棄控制流。前提是仍能解決佔位和必要的洩漏。', nodes: view(G('dash', 'dash', 'good'), 1) },
+        { line: 2, say: '把 use-after-free 轉成「改某個資料結構」的能力，不觸發任何間接呼叫。', nodes: [...view(G('dash', 'dash', 'good'), 1), arr('j', 72, Y(1) + 30, 72, Y(3) + 16, { b: -26 })] },
+        { line: 3, say: 'KCFI 沒有東西可檢查。改到憑證或 page table 之類的資料，就直達提權（第 22 到 25 章）。', nodes: view(G('dash', 'dash', 'good'), 3) },
+        { say: '防禦沒有失效，它讓可用的技術變窄、條件變多。剩下的那條窄路就是下一步要加固的地方。', nodes: [...view(G('dash', 'dash', 'good'), 3, 'bad'), root('條件全湊齊才有 root', 'bad')] },
+      ],
+    });
+    tabs($('#d-depth'), [['A：基本設定', a], ['B：多開三層', b], ['C：改走 data-only', c]]);
+  }
+
+  /* ===== 6. 哪些預設有開 ===== */
+  {
+    const C = [
+      ['SMEP／SMAP', 0], ['KASLR', 0], ['KPTI', 0], ['INIT_ON_ALLOC', 0], ['HARDENED_USERCOPY', 0], ['FREELIST_*', 0],
+      ['INIT_ON_FREE', 1], ['RANDOM_KMALLOC_CACHES', 1], ['KCFI', 1], ['STATIC_USERMODEHELPER', 1],
+      ['SLAB_VIRTUAL', 2], ['FGKASLR', 2],
+    ];
+    const BY = [10, 172, 298];
+    const view = shown => {
+      let pool = 0;
+      const n = [0, 0, 0];
+      const nodes = [];
+      if (shown > 0) nodes.push(frame('b0', 10, BY[0], 540, 152, '常見為開', 'dash'));
+      if (shown > 1) nodes.push(frame('b1', 10, BY[1], 540, 116, '多半要自己開', 'dash'));
+      if (shown > 2) nodes.push(frame('b2', 10, BY[2], 540, 80, '未進 mainline（本課查證範圍）', 'dash'));
+      C.forEach(([t, g], i) => {
+        if (g < shown) {
+          const k = n[g]++;
+          nodes.push(box('c' + i, 22 + (k % 2) * 264, BY[g] + 36 + Math.floor(k / 2) * 36, 252, 30, t, { c: ['good', 'tok', 'dash'][g] }));
+        } else {
+          const k = pool++;
+          /* 尚未分類的放在已出現框的下方 */
+          const top = [10, 172, 298, 0][shown];
+          nodes.push(box('c' + i, 22 + (k % 2) * 264, top + Math.floor(k / 2) * 36, 252, 30, t, { c: 'slot' }));
+        }
+      });
+      return nodes;
+    };
+    anim($('#d-config'), {
+      h: 390,
+      code: '// 分類依據\n成本低、不需整合 → 常開\n成本高或要配套 → 自己開\n仍是提案 → 要自己打補丁',
+      steps: [
+        { say: '把本章出現過的名字攤開，再依「實際拿到的 kernel 多半如何」分類。', nodes: view(0) },
+        { line: 2, say: '<strong>常見為開</strong>：硬體或低成本的防護。KPTI 視 CPU 是否受影響；freelist 選項視發行版而定。', nodes: view(1) },
+        { line: 3, say: '<strong>多半要自己開</strong>：有效能成本、要換 clang 編譯，或要自備 wrapper。', nodes: view(2) },
+        { line: 4, say: '<strong>未進 mainline</strong>：研究方向值得讀，但別假設你的機器上有。最後仍以目標機器的 config 與開機參數為準。', nodes: view(3) },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 42 讀 patch 找 root cause（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看怎麼從 fixing commit 反推原始 bug：讀 diff、找出補了什麼、追可達路徑、讀 Fixes 標籤，再確認目標版本是否仍受影響。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 42 章</p>
+<h1>從 patch 反推 bug：讀 diff 找 root cause</h1>
+<p class="lead">修補 commit 是一張「事後」照片。你的工作是從補上去的那幾行，倒推出事前哪個壞狀態是到得了的。分析已公開、已修復的漏洞（N-day），多半從這裡開始。本頁程式碼與 commit 都是虛構的示意。</p>
+
+<section id="flow" data-title="五步流程">
+<h2>拿到一個 fixing commit 之後</h2>
+<p>這套讀法不綁定特定漏洞，任何 commit 都能照著走。</p>
+<div class="demo" id="d-flow"></div>
+</section>
+
+<section id="diff" data-title="一行檢查說了什麼">
+<h2>新增的 <code>if</code>，等於在說「以前少了我」</h2>
+<p>先掃沒有 <code>+</code>／<code>-</code> 的上下文行（context），確定自己站在哪個函式、哪條分支，再看改了什麼。</p>
+<div class="demo" id="d-diff"></div>
+</section>
+
+<section id="reach" data-title="從那一行往回追">
+<h2>脆弱的那一行，使用者走得到嗎</h2>
+<p>從被修的函式往上找呼叫者（caller），一路追到 syscall 邊界，再順著同一條路檢查資料流。</p>
+<div class="demo" id="d-reach"></div>
+<p>走得到之後，再問：需要什麼權限或 capability？觸發穩不穩定？拿到的原語（primitive）是讀還是寫、相對還是任意位址？目標開了哪些 mitigation？四個軸的定義見第 10 章。</p>
+</section>
+
+<section id="modes" data-title="加鎖與改順序">
+<h2>不是每個修補都是一行 <code>if</code></h2>
+<p>另外兩種常見模式：加鎖（原本有 race，競態），以及調整物件生命週期的順序（原本是狀態機的 logic bug）。兩者常常收斂成 use-after-free 或越界。</p>
+<div class="demo" id="d-modes"></div>
+</section>
+
+<section id="msg" data-title="commit message">
+<h2>commit message 給線索，不給全貌</h2>
+<p>作者寫的是「為什麼改」，通常只描述親眼看到的那條觸發路徑。</p>
+<div class="demo" id="d-msg"></div>
+<p>有附 syzbot 的 <code>Reported-by:</code> 時，循著 report 可以看到 crash log，有時還有 reproducer 與 bisection 結果。沒有 <code>Fixes:</code> 就用 <code>git blame</code> 往回找；<code>blame</code> 只指出最後改過那行的 commit，要確認真正的引入點，需要讀歷史，或用可重現的觸發條件跑 <code>git bisect</code>。</p>
+</section>
+
+<section id="ver" data-title="目標版本還有洞嗎">
+<h2>版本號只是起點，原始碼才算數</h2>
+<p>受影響的條件是兩件事同時成立：引入 bug 的改動在裡面，修補不在裡面。stable 分支的 backport（回移植）是另一個 commit，hash 和 mainline 不同。</p>
+<div class="demo" id="d-ver"></div>
+<p>發行版與廠商 kernel 會自行挑 patch，版本字串看不出來。要確認就看該套件的 changelog 和實際原始碼，也要查 config 有沒有把那段程式編進去。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>兩個真實案例（nf_tables 與 io_uring）的 diff 拆解、unified diff 速查、三種找洞方法的比較和練習，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/42-patch-to-rootcause.md">第 42 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. 五步流程 ===== */
+  {
+    const P = [
+      ['1 拿到 fixing commit', 'CVE、report、git log'],
+      ['2 讀 diff', '- 舊的，+ 新的'],
+      ['3 補了什麼', '檢查、鎖、邊界、順序'],
+      ['4 缺了它會怎樣', '哪個壞狀態到得了'],
+      ['5 找可達路徑', '從 syscall 走到這裡'],
+    ];
+    const flow = n => P.slice(0, n).flatMap(([t, w], i) => [
+      box('s' + i, 20, 8 + i * 68, 280, 44, t, { c: i === n - 1 ? 'hit' : 'tok' }),
+      lab('w' + i, 312, 18 + i * 68, 244, w),
+      ...(i ? [arr('a' + i, 160, 52 + (i - 1) * 68, 160, 8 + i * 68)] : []),
+    ]);
+    anim($('#d-flow'), {
+      h: 340,
+      code: '$ git show <fix>\n\n  子系統: 做了什麼\n  為什麼要改…\n  Fixes: …\n\n  diff --git …\n  - 舊程式\n  + 新增的保護',
+      steps: [
+        { line: 1, say: '起點是一個修補：可能來自 CVE 公告、syzbot report，或自己掃 <code>git log</code> 找到的。', nodes: flow(1) },
+        { line: 7, say: '讀 diff。message 是線索，diff 才是實際改了什麼。', nodes: flow(2) },
+        { line: 9, say: '把新增的部分歸類：多了一個<strong>檢查</strong>、一把<strong>鎖</strong>、一個<strong>邊界</strong>，還是換了<strong>順序</strong>。', nodes: flow(3) },
+        { line: 8, say: '把保護拿掉，想像舊程式：什麼輸入或時序，會走到保護原本要擋的狀態？', nodes: flow(4) },
+        { say: '最後確認這個狀態從 user space 走得到。走不到的話，它只是程式瑕疵，還談不上可觸發的漏洞。', nodes: flow(5) },
+      ],
+    });
+  }
+
+  /* ===== 2. 一行檢查 ===== */
+  {
+    const cx = i => 8 + i * 64;
+    const cells = (bad = false, v = -1) => [
+      lab('hs', 8, 120, 384, 'd->slot[]，合法索引 0 到 5'),
+      lab('hn', 400, 120, 152, '相鄰記憶體'),
+      ...[...Array(6)].map((_, i) => box('c' + i, cx(i), 148, 64, 48, i === v ? 'val' : String(i), { c: i === v ? 'hit' : 'slot' })),
+      box('n0', 400, 148, 76, 48, '別人'),
+      box('n1', 476, 148, 76, 48, v === 7 ? 'val' : '別人', { c: bad ? 'bad' : '' }),
+    ];
+    const vars = (idx, hi = '') => [
+      box('vi', 60, 16, 180, 44, 'idx = ' + idx, { c: 'tok ' + hi }),
+      box('vn', 320, 16, 180, 44, 'd->n = 6', { c: 'tok ' + (hi === 'hit' ? 'hit' : '') }),
+    ];
+    const point = (i, c = '') => [
+      box('p', (i < 6 ? cx(i) + 32 : 514) - 30, 240, 60, 34, 'idx', { c: 'tok ' + c }),
+      arr('pa', i < 6 ? cx(i) + 32 : 514, 238, i < 6 ? cx(i) + 32 : 514, 200, { c }),
+    ];
+    const state = (t, c = 'tok') => box('st', 40, 72, 480, 36, t, { c });
+    anim($('#d-diff'), {
+      h: 290,
+      code: ' /* 虛構：demo.c */\n long demo_set(\n   struct demo *d,\n   u32 idx, u64 val)\n {\n+  if (idx >= d->n)\n+    return -EINVAL;\n   d->slot[idx] = val;\n   return 0;\n }',
+      steps: [
+        { line: 6, say: '整個 diff 只多了兩行。先看條件裡比了誰：<code>idx</code> 和 <code>d-&gt;n</code>。', nodes: [...vars('?', 'hit'), ...cells()] },
+        { line: 8, say: '再看被保護的是哪一行：<code>idx</code> 拿來當陣列索引寫入。所以它守的是 <code>slot[]</code> 的上界。', nodes: [...vars('?', 'hit'), ...cells(), ...point(2)] },
+        { line: 8, say: '回到補丁前（把兩行 <code>+</code> 拿掉）。合法的 <code>idx = 3</code> 沒有任何問題。', nodes: [...vars(3), state('補丁前：沒有檢查'), ...cells(false, 3), ...point(3)] },
+        { line: 8, say: '換成 <code>idx = 7</code>，沒有東西擋它。寫入落在陣列外面：<strong>OOB write</strong>（越界寫）。', move: 1400, nodes: [...vars(7, 'bad'), state('補丁前：沒有檢查'), ...cells(true, 7), ...point(7, 'bad')] },
+        { line: 7, say: '補丁後，同樣的輸入在寫入前就回傳 <code>-EINVAL</code>。到這裡可以寫下 root cause：外部可控的索引缺少上界檢查。', nodes: [...vars(7, 'hit'), state('補丁後：回傳 -EINVAL', 'good'), ...cells(), ...point(7)] },
+        { say: '別停在這。<code>d-&gt;n</code> 一定等於陣列實際大小嗎？同一個 <code>slot[]</code> 有沒有讀取路徑也漏了同樣的檢查？這叫 variant analysis（找同類變體）。', nodes: [...vars('?'), state('還有哪裡用 idx 存取 slot[]？', 'hit'), ...cells()] },
+      ],
+    });
+  }
+
+  /* ===== 3. 可達路徑 ===== */
+  {
+    const C = [
+      'user：ioctl(fd, …)',
+      'syscall 進入 kernel',
+      'vfs_ioctl()',
+      'f_op->unlocked_ioctl',
+      'demo_ioctl()',
+      'demo_set() 寫入行',
+    ];
+    const Y = i => 8 + i * 58;
+    /* 從下往上長：from 是最上面已經找到的那一格 */
+    const chain = (from, hi = from) => C.flatMap((t, i) => i < from ? [] : [
+      box('n' + i, 20, Y(i), 280, 40, t, { c: i === hi ? 'hit' : 'tok' }),
+      ...(i > from ? [arr('a' + i, 160, Y(i - 1) + 40, 160, Y(i))] : []),
+    ]);
+    const note = (i, t, c = '') => lab('w' + i, 312, Y(i) + 8, 244, t, c);
+    const notes = [note(4, 'cmd 要對，參數被抄進來'), note(5, 'req.idx 直接傳到這')];
+    anim($('#d-reach'), {
+      h: 350,
+      code: '/* 虛構的呼叫端 */\ndemo_ioctl(f, cmd, arg)\n{\n  if (copy_from_user(\n      &req, arg, sizeof(req)))\n    return -EFAULT;\n  if (cmd == DEMO_SET)\n    return demo_set(d,\n      req.idx, req.val);\n  return -ENOTTY;\n}',
+      steps: [
+        { say: '從被修的那一行開始，往上問「誰呼叫它」。', nodes: chain(5) },
+        { line: 8, say: '呼叫者是 <code>demo_ioctl</code>。<code>idx</code> 來自 <code>req</code>。', nodes: [...chain(4), note(5, 'req.idx 直接傳到這')] },
+        { say: '沒有人直接呼叫 <code>demo_ioctl</code> 的名字。它被填進 <code>file_operations</code>，由函式指標分派。', nodes: [...chain(3), ...notes] },
+        { say: '再往上是 VFS 的 ioctl 路徑與 syscall 入口。', nodes: [...chain(1), ...notes] },
+        { say: '追到 user space 了。靜態上，這條路從一次 <code>ioctl</code> 走得到寫入行。', nodes: [...chain(0), ...notes] },
+        { line: 4, say: '正向再走一遍資料：<code>idx</code> 由 user 填入，<code>copy_from_user</code> 抄進 kernel，中途沒有任何地方限制它。', move: 1600, nodes: [...chain(0, 5), ...notes, note(0, 'idx 由 user 決定', 'bad')] },
+        { say: '最後列出途中的閘門：裝置節點開得了嗎？有沒有 <code>capable()</code> 檢查？這個 driver 在目標上有編進去、有載入嗎？任何一關不過，就到不了。', nodes: [...chain(0, -1), note(0, '開得了裝置節點嗎？'), note(1, 'seccomp 有沒有擋？'), note(3, '有編入、有載入嗎？'), note(4, '有權限檢查嗎？'), note(5, '以上全過才算可達')] },
+      ],
+    });
+  }
+
+  /* ===== 4. 加鎖與改順序 ===== */
+  {
+    const lock = () => {
+      const heads = [lab('ta', 8, 4, 260, '執行緒 A：demo_set'), lab('tb', 292, 4, 260, '執行緒 B：demo_shrink')];
+      const A = (k, row, t, c = 'tok') => box(k, 8, 34 + row * 50, 260, 40, t, { c });
+      const B = (k, row, t, c = 'tok') => box(k, 292, 34 + row * 50, 260, 40, t, { c });
+      const mem = (t, c = '') => box('m', 130, 250, 300, 44, t, { c });
+      return {
+        h: 310,
+        code: '+ mutex_lock(&d->lock);\n  if (idx >= d->n)\n    goto out;\n  d->slot[idx] = val;\n+ mutex_unlock(&d->lock);\n\n/* B：縮小陣列 */\nkfree(d->slot);\nd->slot = smaller;\nd->n = 2;',
+        steps: [
+          { line: 1, say: 'diff 只加了鎖，檢查本來就在。這暗示問題出在時序：檢查之後、使用之前，狀態被別人改了。', nodes: [...heads, mem('slot[] 8 格，n = 8')] },
+          { line: 2, say: '補丁前。A 要寫 <code>idx = 7</code>，檢查 <code>7 &lt; 8</code> 通過。', nodes: [...heads, A('a1', 0, '1 檢查 7 < n：通過'), mem('slot[] 8 格，n = 8', 'hit')] },
+          { line: 8, say: 'B 在空檔換掉陣列，新的只有 2 格。A 剛才的檢查結果已經過期。', move: 1400, nodes: [...heads, A('a1', 0, '1 檢查 7 < n：通過'), B('b1', 1, '2 換成 2 格，n = 2'), mem('slot[] 2 格，n = 2', 'hit')] },
+          { line: 4, say: 'A 照舊寫第 7 格，越出新陣列。這是 <strong>TOCTOU</strong>（檢查與使用之間的競態）。', move: 1400, nodes: [...heads, A('a1', 0, '1 檢查 7 < n：通過'), B('b1', 1, '2 換成 2 格，n = 2'), A('a2', 2, '3 寫 slot[7]', 'bad'), mem('2 格陣列被越界寫入', 'bad')] },
+          { line: 5, say: '補丁後，A 持鎖期間 B 只能等。前提是 B 也拿同一把鎖：讀 diff 時要確認另一邊本來就有，或這次一起補上。', move: 1400, nodes: [...heads, A('a1', 0, '1 上鎖、檢查', 'good'), A('a2', 1, '2 寫 slot[7]', 'good'), A('a3', 2, '3 解鎖', 'good'), B('b1', 3, '4 B 才能換陣列'), mem('slot[] 2 格，n = 2')] },
+        ],
+      };
+    };
+    const order = () => {
+      const op = (i, t, c = 'tok') => box('op' + i, 8 + i * 186, 34, 172, 44, t, { c });
+      const ops = (hi, c = 'hit') => ['刪除 obj', '更新 obj', 'commit'].map((t, i) => op(i, t, i === hi ? c : 'tok'));
+      const head = lab('h', 8, 4, 544, '同一批操作（transaction），由左到右處理');
+      const obj = (t, c = '') => box('o', 170, 130, 220, 52, t, { c });
+      const st = (t, c = 'tok') => box('st', 40, 212, 480, 40, t, { c });
+      return {
+        h: 270,
+        code: '/* 刪除：準備階段 */\n+ obj->dying = true;\n  queue_delete(obj);\n\n/* 更新 */\n+ if (obj->dying)\n+   return -ENOENT;\n  add_update(obj, req);\n\n/* commit：真正釋放 */\n/* abort：要還原 dying */',
+        steps: [
+          { line: 3, say: '有些子系統分兩段做事：先排隊（prepare），全部成功才生效（commit），失敗就回復（abort）。', nodes: [head, ...ops(-1), obj('obj：存在')] },
+          { line: 3, say: '補丁前：刪除只是排進佇列，<code>obj</code> 身上看不出它快死了。', nodes: [head, ...ops(0), obj('obj：存在'), st('待刪除，但沒有標記')] },
+          { line: 8, say: '同一批的下一個操作照樣找到它，掛上一筆新的更新。', move: 1300, nodes: [head, ...ops(1, 'bad'), obj('obj：存在', 'hit'), st('多了一筆指向 obj 的更新', 'bad'), arr('r', 280, 210, 280, 185, { c: 'bad' })] },
+          { line: 10, say: 'commit 釋放 <code>obj</code>，那筆更新還指著它。之後一處理就是 <strong>use-after-free</strong>。', move: 1300, nodes: [head, ...ops(2, 'bad'), obj('（已釋放）', 'dash'), st('更新仍指向已釋放的 obj', 'bad'), arr('r', 280, 210, 280, 185, { c: 'bad' })] },
+          { line: 6, say: '補丁後：準備階段就標記，之後的操作直接被拒絕。讀這類修補，要連 abort 路徑有沒有把標記還原一起檢查。', nodes: [head, op(0, '刪除 obj'), op(1, '被拒絕', 'good'), op(2, 'commit'), obj('obj：dying', 'dash'), st('沒有新的引用掛上去', 'good')] },
+        ],
+      };
+    };
+    tabs($('#d-modes'), [['加鎖', lock], ['生命週期順序', order]]);
+  }
+
+  /* ===== 5. commit message ===== */
+  {
+    const R = [
+      ['標題', '子系統與動作：check、lock'],
+      ['內文、splat', '原因與一條觸發路徑'],
+      ['Reported-by', '回報者，循線找 report'],
+      ['Fixes:', '作者認定的引入 commit'],
+      ['Cc: stable', '建議 backport'],
+    ];
+    const rows = (n, hit = n - 1, rep = {}) => R.slice(0, n).flatMap(([k, v], i) => [
+      box('k' + i, 8, 8 + i * 58, 160, 44, k, { c: i === hit ? 'hit' : 'tok' }),
+      box('v' + i, 180, 8 + i * 58, 372, 44, rep[i] || v, { c: rep[i] ? 'bad' : '' }),
+    ]);
+    anim($('#d-msg'), {
+      h: 300,
+      code: 'demo: check index in demo_set\n\nidx comes from user space and\nis used without a check.\n\nReported-by: (reporter)\nFixes: 1a2b3c4d5e6f ("…")\nCc: stable@vger.kernel.org',
+      steps: [
+        { line: 1, say: '標題的格式是「子系統: 做了什麼」。動詞常常暗示類型。', nodes: rows(1) },
+        { line: 3, say: '內文解釋為什麼改。有附 KASAN splat（記憶體錯誤報告）就直接當線索：出事的函式和呼叫堆疊都在上面。', nodes: rows(2) },
+        { line: 6, say: '<code>Reported-by:</code> 或旁邊的 <code>Link:</code>，常能帶你找到原始回報與討論串。', nodes: rows(3) },
+        { line: 7, say: '<code>Fixes:</code> 指向<strong>引入</strong>問題的 commit，不是這次的修補。它是判斷版本區間的起點。', nodes: rows(4) },
+        { line: 8, say: '<code>Cc: stable</code> 表示作者認為值得回移植到 stable 分支。', nodes: rows(5) },
+        { say: '但每一欄都有限度：標籤是人填的，可能缺漏或指錯；建議 backport 也不等於各分支都收了。', nodes: rows(5, -1, { 1: '不保證只有這一條路徑', 3: '可能缺漏，或只指到重構', 4: '不代表分支已經收了' }) },
+      ],
+    });
+  }
+
+  /* ===== 6. 版本 ===== */
+  {
+    const L = [['main', 'mainline'], ['a', 'stable 甲'], ['b', 'stable 乙'], ['c', 'stable 丙']];
+    const Y = j => 16 + j * 66;
+    const X = i => 120 + i * 92;
+    const lanes = () => L.flatMap(([k, n], j) => [
+      lab('l' + k, 0, Y(j) + 8, 112, n),
+      box('line' + k, X(0), Y(j) + 19, 260, 2, '', { c: 'dash' }),
+    ]);
+    const C = (k, j, i, t, c = 'tok', o = {}) => box(k, X(i), Y(j), 76, 40, t, { c, ...o });
+    const main = [C('mi', 0, 1, '引入', 'bad'), C('mf', 0, 2, '修補', 'good')];
+    const branch = [
+      C('ai', 1, 1, '引入', 'bad', { from: [X(1), Y(0)] }),
+      C('bi', 2, 1, '引入', 'bad', { from: [X(1), Y(0)] }),
+      C('cb', 3, 0, '舊版', 'tok'),
+    ];
+    const bp = C('af', 1, 2, '回移植', 'good', { from: [X(2), Y(0)] });
+    const res = (j, t, c) => box('r' + j, 408, Y(j), 144, 40, t, { c });
+    const final = [res(1, '已修', 'good'), res(2, '仍有洞', 'bad'), res(3, '未引入', 'tok')];
+    anim($('#d-ver'), {
+      h: 270,
+      code: '# 引入點進了哪些版本\ngit tag --contains <intro>\n\n# 分支有沒有收修補\ngit log <branch> \\\n  --grep=<upstream hash>\n\n# 直接看原始碼\ngit show <tag>:demo.c',
+      steps: [
+        { line: 2, say: 'mainline 上先後有兩個點：引入 bug 的 commit，和修掉它的 commit。', nodes: [...lanes(), ...main] },
+        { line: 2, say: '假設甲、乙兩條分支切出時已帶著引入點，丙切得更早，沒有。', move: 1400, nodes: [...lanes(), ...main, ...branch] },
+        { line: 6, say: '修補回移植到甲。backport 的 commit 有自己的 hash，內文通常記著 upstream hash，所以用 <code>--grep</code> 找；只看 <code>--oneline</code> 的輸出會漏掉。', move: 1400, nodes: [...lanes(), ...main, ...branch, bp] },
+        { line: 6, say: '乙找不到修補，丙連引入點都沒有。三條分支三種結果。', nodes: [...lanes(), ...main, ...branch, bp, ...final] },
+        { line: 2, say: '陷阱：引入的改動本身也可能被 backport 到丙，而且 hash 不同，<code>git tag --contains</code> 看不出來。', move: 1400, nodes: [...lanes(), ...main, ...branch, bp, C('ci', 3, 1, '引入?', 'hit', { from: [X(1), Y(0)] }), res(1, '已修', 'good'), res(2, '仍有洞', 'bad'), res(3, '要查原始碼', 'hit')] },
+        { line: 9, say: '結論以目標那一版的原始碼為準：脆弱的寫法在不在，保護在不在。查不到標記，不代表沒修或沒洞。', nodes: [...lanes(), ...main, ...branch, bp, C('ci', 3, 1, '引入?', 'hit'), res(1, '已修', 'good'), res(2, '仍有洞', 'bad'), res(3, '要查原始碼', 'hit')] },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

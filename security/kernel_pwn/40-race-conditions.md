@@ -6,7 +6,7 @@
 
 ## 為什麼需要這一章
 
-[Ch 39](./39-concurrency-model.md) 結尾那個「check + use」的最小示意已經把本章的主題帶出來了:**檢查(check)和使用(use)之間,只要沒有同步手段包住,就是一個天生的 race candidate**。但「看得出哪裡有共享狀態」和「看得出這段程式碼是不是真的有可利用的 race」是兩層不同的能力——前者是 [Ch 39](./39-concurrency-model.md) 教的,後者需要一套**分類詞彙**,讓你一看到某種程式碼形狀,就能說出「這是哪種 race、能换到什麼」。
+[Ch 39](./39-concurrency-model.md) 結尾那個「check + use」的最小示意已經把本章的主題帶出來了:**檢查(check)和使用(use)之間,只要沒有同步手段包住,就是一個天生的 race candidate**。但「看得出哪裡有共享狀態」和「看得出這段程式碼是不是真的有可利用的 race」是兩層不同的能力——前者是 [Ch 39](./39-concurrency-model.md) 教的,後者需要一套**分類詞彙**,讓你一看到某種程式碼形狀,就能說出「這是哪種 race、能換到什麼」。
 
 這套詞彙也解釋了為什麼 race condition 在 [Ch 10](./10-vulnerability-taxonomy.md) 的分類裡被歸進 logic bug,而不是 memory corruption:**race 本身不直接寫壞記憶體**,它利用的是「時序假設被打破」。但這不代表它比較弱——race 經常是**通往** memory corruption(UAF、double-free)的入口,本章要講清楚這條「邏輯錯誤 → 記憶體錯誤」的轉換路徑具體怎麼發生。
 
@@ -90,7 +90,7 @@ copy_from_user(kbuf, uarg->data, len);           /* 用的是第二次讀到的 
 
 這個模式在真實 kernel 程式碼裡通常不會寫得這麼直白(沒有人會蠢到故意讀兩次同一個變數),它真正出現的情境是**兩次讀取發生在不同的函式呼叫、甚至不同的子系統邊界**:上層函式讀一次做了檢查,把資料傳給下層函式,下層函式出於某種「保險」或程式碼重構的歷史原因,**又**從原始的 user 指標重新讀了一次同一塊記憶體——兩次讀取之間,如果有另一個 thread 透過 mmap 共享記憶體不斷改寫這塊 user buffer,就能讓「檢查時讀到的值」和「真正使用時讀到的值」不同。
 
-> 這類 bug 的學術性研究相對完整。Wang 與 Krinke 在 *Pairing Program with Potentially Vulnerable Fates*(見延伸閱讀)用模式比對系統性地在 Linux 4.5 掃出 double-fetch 候選,人工驗證後確認其中多個真實可利用,歸納出「type selection(用第一次讀到的值選型別,第二次讀取時型別判斷已經過時)」「size checking(本節示範的模式)」「shallow copy(淺層複製後,內部指標仍指向使用者可改的記憶體)」三種典型場景。這份研究沒有針對某個特定 CVE 編號,我們也沒有找到一個廣為人知、帶明確 CVE 編號的教科書級 double-fetch 案例可以在這裡放心引用根因細節,因此本節以這份學術研究的分類作為權威來源,而不是編造一個 CVE 細節。
+> 這類 bug 的學術性研究相對完整。Wang 等人在 *How Double-Fetch Situations turn into Double-Fetch Vulnerabilities*(USENIX Security 2017,見延伸閱讀)用模式比對系統性地分析 Linux 4.5,找出 90 個 double fetch 情境並人工檢視;搭配改良後的偵測方法(對象含 Linux、Android、FreeBSD)共確認 6 個先前未知的 double-fetch bug(其中 3 個可利用)。論文歸納出「type selection(用第一次讀到的值選型別,第二次讀取時型別判斷已經過時)」「size checking(本節示範的模式)」「shallow copy(淺層複製後,內部指標仍指向使用者可改的記憶體)」三種典型場景。論文舉的例子之一是 `sclp_ctl.c`(s390 driver)的 CVE-2016-6130:長度欄位在兩次 `copy_from_user` 之間可被使用者改掉。本節不展開該 CVE 的細節,以這份研究的分類作為主要依據。
 
 ## Refcount race：併發 get/put 失衡
 
@@ -101,10 +101,10 @@ copy_from_user(kbuf, uarg->data, len);           /* 用的是第二次讀到的 
   Thread A: lock; refcount++ (0→1); unlock          （A 拿到一份引用）
   Thread B: lock; refcount++ (1→2); unlock          （B 也拿到一份）
   Thread A: lock; refcount-- (2→1); unlock          （A 用完放手）
-  Thread B: lock; refcount-- (1→0); unlock          （B 用完放手，归零才真正釋放）
+  Thread B: lock; refcount-- (1→0); unlock          （B 用完放手，歸零才真正釋放）
 
-  Refcount race（檢查與遞減之間有 window，或遞減本身沒上鎖）：
-  Thread A: 讀到 refcount == 1（以為只有自己在用）
+  Refcount race（A 只是「借用」指標,沒有先 get 自己的引用）：
+  Thread A: 拿到指標,看到 refcount == 1（那一份是 B 的,A 沒做 refcount++）
   Thread B: refcount-- (1→0) ──▶ 歸零，物件被釋放！
   Thread A: 繼續使用它以為還活著的物件 ──▶ UAF
 ```
@@ -122,37 +122,38 @@ Dirty COW 是最適合拿來理解「race 如何變成記憶體寫壞」的經�
 
 **背景(write-time COW,copy-on-write)**:一個只讀映射的 page(例如用 `MAP_PRIVATE` 映射一個你只有讀權限的檔案),如果某個路徑需要寫入它,kernel 不會直接寫原始 page,而是先配一份私有副本,把寫入導到副本上(這就是 COW 的字面意義)。
 
-**根因(查證:CVE-2016-5195 官方描述與修復 commit 19be0eaf,作者 Linus Torvalds,2016 年 10 月)**:`mm/gup.c` 裡 `get_user_pages()` 系列函式,在處理「對一個只讀映射做寫入嘗試、觸發 COW」這條路徑時,存在一個 race window:
+**根因(查證:CVE-2016-5195 官方描述、Dirty COW wiki 與修復 commit 19be0eaf,作者 Linus Torvalds,2016 年 10 月)**:`mm/gup.c` 裡 `get_user_pages()` 系列函式,在處理「對一個只讀映射做寫入嘗試、觸發 COW」這條路徑時,存在一個 race window:
 
 ```
   Thread A（例如透過 /proc/self/mem 寫入一個只讀映射的 page）：
-    1. 嘗試 FOLL_WRITE（帶寫入意圖）呼叫 get_user_pages()
-    2. 發現這是只讀映射，觸發 COW，準備配一份私有副本
-    3. ---- window：COW 還沒完全生效前，返回路徑在某個條件下
-                     把 FOLL_WRITE 這個意圖「降級」成一次讀取 ----
-    4. 之後的程式碼因為第 3 步的降級，誤以為這是一次單純讀取，
-       沒有走 COW 該走的那條正確路徑
+    1. 帶 FOLL_WRITE（寫入意圖）呼叫 get_user_pages()；
+       page 不在 → fault，COW 配出私有副本（PTE 仍是唯讀）
+    2. 重試時看到 PTE 不可寫，再 fault 一次；fault 回報 COW 已完成
+       （VM_FAULT_WRITE），但 VMA 本身沒有 VM_WRITE，
+       於是 kernel 把 FOLL_WRITE 清掉，準備再重試
+    3. ---- window：FOLL_WRITE 已清掉、還沒重新查到 page ----
+    4. 重試：這次不帶寫入意圖，當成單純讀取
 
-  Thread B（同時對同一塊映射呼叫 madvise(MADV_DONTNEED)）：
-    把這塊映射標記成「可以丟棄，之後重新 fault 回來」，
-    干擾 Thread A 在第 3 步的狀態判斷，讓 race window 變得可以被穩定命中。
+  Thread B（在第 3 步的窗口呼叫 madvise(MADV_DONTNEED)）：
+    把剛做好的私有副本丟掉。於是 A 的第 4 步走 read fault，
+    拿到的是原始的 page cache 頁，而不是私有副本。
 
   結果：寫入操作最終落在了原始的 page（而不是 COW 該產生的私有副本）上，
         一個只有讀權限的映射，被寫入了——
         攻擊者藉此寫入本該只讀的檔案（例如 setuid 的系統二進位檔）。
 ```
 
-**修復的方式**(查證:同一個 commit)印證了這是一個典型的 TOCTOU:修復不是「加鎖」,是**消除可被利用的中間狀態降級**——引入一個內部的 `FOLL_COW` flag,明確記錄「這次存取已經走過 COW 判斷」,並透過檢查 PTE 的 dirty bit 來確認這個標記在整個過程中沒有被繞過,讓「這次存取的寫入意圖」不會在中途被意外丟掉。這是本章給你的第一個教訓:**race 的修復不一定是加鎖,也可能是消除那個「check 之後,状态被悄悄改變」的中間縫隙本身**。
+**修復的方式**(查證:同一個 commit)印證了這是一個典型的 TOCTOU:修復不是「加鎖」,是**消除可被利用的中間狀態降級**——引入一個內部的 `FOLL_COW` flag,明確記錄「這次存取已經走過 COW 判斷」,並透過檢查 PTE 的 dirty bit 來確認這個標記在整個過程中沒有被繞過,讓「這次存取的寫入意圖」不會在中途被意外丟掉。這是本章給你的第一個教訓:**race 的修復不一定是加鎖,也可能是消除那個「check 之後,狀態被悄悄改變」的中間縫隙本身**。
 
 > 這一節的機制描述基於已查證的公開來源(CVE record、修復 commit 的 commit message、Dirty COW 官方 wiki 的 vulnerability details 頁)。涉及 exploit 細節的部分(例如使用 `/proc/self/mem` 配合 `ptrace(PTRACE_POKEDATA)` 的完整利用鏈)我們沒有在本環境重現,標注為需要你自行查閱原始公開 PoC 驗證。
 
 ## 案例二:CVE-2022-2588(route4_change)——refcount/list 不一致引發的 double-free
 
-這個案例發生在 `net/sched/cls_route.c` 的 `route4_change()`,是 netfilter/tc(traffic control)filter 子系統的一個 bug,也是 Pwn2Own 曾經被用來做權限提升示範的題目之一。
+這個案例發生在 `net/sched/cls_route.c` 的 `route4_change()`,是 tc(traffic control,`net/sched`,和 netfilter 是不同子系統)filter 的一個 bug,也是 Pwn2Own 曾經被用來做權限提升示範的題目之一。
 
 **背景**:`cls_route` 是 Linux traffic control 的一種封包分類 filter,每個 filter 有一個 handle(識別碼)。當你用同一個 handle 建立新 filter 去「替換」舊的,kernel 要負責把舊 filter 從它所在的 hash table/linked list 上移除,再釋放它。
 
-**根因(查證:多份公開分析一致指出的機制,含 CVE 官方描述與 Zero Day Initiative 的 advisory ZDI-22-1117)**:當舊的 filter 的 handle 剛好是 **0** 時,`route4_change()` 的移除與釋放邏輯出現不一致——舊 filter 被 `kfree()` 釋放了,但**沒有**被正確地從它所在的連結串列上移除。
+**根因(查證:多份公開分析一致指出的機制,含 CVE 官方描述與 Zero Day Initiative 的 advisory ZDI-22-1117)**:當舊的 filter 的 handle 剛好是 **0** 時,`route4_change()` 的移除與釋放邏輯出現不一致——舊 filter 被排程釋放了,但**沒有**被正確地從它所在的 hash table 連結串列上移除。
 
 ```
   正常情況：
@@ -176,9 +177,9 @@ Dirty COW 是最適合拿來理解「race 如何變成記憶體寫壞」的經�
 
 **和本章分類的對應**:這不是傳統的「兩個 thread 同時執行」的併發 race,它更接近「單一操作路徑裡,兩個本該同步一致的資料結構(連結串列的狀態 vs 記憶體是否已釋放)之間出現了邏輯不一致」——但它依然歸入 race 家族討論,原因是:它和 refcount race 共享同一個根本模式:**「這塊記憶體還有誰在引用它」這件事的追蹤機制(這裡是 list 成員資格,其他案例可能是 refcount 數字)出現了與實際狀況不符的情況,導致 double-free/UAF**。公開分析(見延伸閱讀)也指出它與更早的 CVE-2021-3715(同樣是 `route4_filter` 的連結串列操作問題)高度相似,顯示這類「資料結構一致性」bug 在這個子系統裡不是單一個案。
 
-**修復**(查證:修復於 Linux v5.19,上游 commit 9ad36309e2719a884f946678e0296be10f):讓 handle 為 0 的情況走到與其他 handle 值一致的移除邏輯,消除這個特殊值造成的分支不一致。
+**修復**(查證:上游 commit [`9ad36309e2719a884f946678e0296be10f0bb4c1`](https://github.com/torvalds/linux/commit/9ad36309e2719a884f946678e0296be10f0bb4c1),在 v6.0-rc1 併入主線,再 backport 到各 stable 分支):把移除舊 filter 的條件從 `if (fold && fold->handle && f->handle != fold->handle)` 改成 `if (fold)`,不再因 handle 值而跳過移除。
 
-> 本案例的機制描述整合自公開的二手分析來源(含中文圈的技術部落格與多個公開 PoC 專案的 README),我們沒有找到官方 commit message 對這個 bug 的逐行說明作為一手來源進行逐字核對,relevant 細節(例如「list 上殘留節點之後具體在哪個路徑被再次走到」)請以你實際閱讀 `net/sched/cls_route.c` 的 v5.19 之前/之後 diff 為最終依據。
+> 「handle 為 0 的舊 filter 被釋放卻沒從 hashtable 移除」這一點已用上游 commit message 與 diff 核對;後續利用細節(例如「list 上殘留節點之後具體在哪個路徑被再次走到」)來自二手分析,請以你實際閱讀 `net/sched/cls_route.c` 原始碼為最終依據。
 
 ## 從 race 到原語:為什麼這條路值得走
 
@@ -236,7 +237,7 @@ TOCTOU 不是 kernel 專屬概念——user-space 的 `access()`/`open()` race�
 
 1. 回頭看 [Ch 39](./39-concurrency-model.md) 例子二的「少上鎖」版本,把它正式標注成本章定義的哪一類模式(TOCTOU),並寫下它的 check 是哪一行、use 是哪一行、window 裡「中間插隊者」理論上會做什麼。
 2. 寫一個教學用 kernel module,刻意實作一個 double-fetch 的 ioctl 處理函式(模仿本章「size checking」那個模式),用兩個 user-space thread 嘗試觸發(一個不斷呼叫 ioctl,另一個不斷修改共享的 user buffer 裡的 len 欄位),在開 KASAN 的 kernel 上觀察能不能看到任何異常(此練習**未實測**,預期在沒有 [Ch 41](./41-widening-race-window.md) 的拉長 window 技巧輔助下,命中率可能很低,這正是下一章要解決的問題)。
-3. 找 Linux `net/sched/cls_route.c` 在 v5.19 前後的 diff(可用 `git log -p` 或在 kernel.org 的 cgit 上查),對照本章案例二的描述,確認修復具體改了哪幾行、新加的條件判斷是什麼。
+3. 找 Linux `net/sched/cls_route.c` 在 commit `9ad36309e271` 前後的 diff(可用 `git log -p` 或在 kernel.org 的 cgit 上查),對照本章案例二的描述,確認修復具體改了哪幾行、新加的條件判斷是什麼。
 4. 讀 Dirty COW 修復 commit `19be0eaffa3ac7d8eb6784ad9bdbc7d67ed8e619`(可在 Bootlin Elixir 或任意 kernel git mirror 查),找出 `FOLL_COW` 這個 flag 第一次出現在程式碼的位置,以及它和哪個檢查函式(`can_follow_write_pte` 一類)配合使用。
 
 ## 本章重點整理
@@ -275,10 +276,10 @@ TOCTOU 不是 kernel 專屬概念——user-space 的 `access()`/`open()` race�
 
 ### 學術論文
 
-- **[Wang, T. & Krinke, J., "Pairing Program with Potentially Vulnerable Fates" 相關的 double-fetch 系統性研究（The Secret That Is Hidden in Your Kernel 一系列,含 "Toward Efficient and Effective Detection of Linux Kernel Double-Fetch Bugs" 等）](https://discovery.ucl.ac.uk/1557280/)**
-  - **核心貢獻**：用靜態模式比對系統性地在 Linux kernel 掃出 double-fetch 候選,人工驗證後分類成 type selection、size checking、shallow copy 三種典型場景。
-  - **讀哪裡**：分類方法與案例研究段落(數學證明/工具實作細節可跳過)。
-  - **和本章的關聯**：本章「double-fetch」一節的三種場景分類直接引用這份研究的分類框架;前提知識是本章 double-fetch 一節。
+- **[Wang, P., Krinke, J., Lu, K., Li, G. & Dodier-Lazaro, S., "How Double-Fetch Situations turn into Double-Fetch Vulnerabilities: A Study of Double Fetches in the Linux Kernel"（USENIX Security 2017）](https://www.usenix.org/conference/usenixsecurity17/technical-sessions/presentation/wang-pengfei)**
+  - **核心貢獻**：用靜態模式比對（Coccinelle）系統性地在 Linux kernel 找出 double fetch，人工檢視後分類成 type selection、size checking、shallow copy 三種典型場景。
+  - **讀哪裡**：分類方法與案例研究段落（工具實作細節可跳過）。
+  - **和本章的關聯**：本章「double-fetch」一節的三種場景分類直接引用這份研究的分類框架；前提知識是本章 double-fetch 一節。
 
 ### 官方文件
 

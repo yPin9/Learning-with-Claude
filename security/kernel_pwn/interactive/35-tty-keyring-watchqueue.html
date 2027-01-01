@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 35 TTY／keyring／watch_queue（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 TTY、keyring、watch_queue 為什麼反覆被當成 kernel exploit 的零件庫，以及 CVE-2016-0728 refcount 洩漏、CVE-2022-0995 OOB write 兩個子系統自己出的 bug。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 35 章</p>
+<h1>TTY／keyring／watch_queue：零件庫為什麼是它們</h1>
+<p class="lead">這三個子系統在 <a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/19-spray-objects.md">第 19 章</a>、<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/21-heap-to-rip.md">第 21 章</a>已經被你當工具用過。這裡換個角度：從子系統設計者的視角，看它們為什麼「好用」，又為什麼這正是它們自己容易出 bug 的原因。<span class="addr">藍色代表位址</span>，黃色代表攻擊者控制或正在處理的地方。以 Linux 6.6、x86-64 為準。</p>
+
+<section id="traits" data-title="好用零件的共同特徵">
+<h2>四條特徵，缺一不可</h2>
+<p>kernel 裡能配置的物件成千上萬，反覆被拿出來用的幾乎總是這幾個。不是巧合，是它們同時符合幾個結構性條件。</p>
+<div class="demo" id="d-traits"></div>
+</section>
+
+<section id="systems" data-title="子系統視角：可控物件＋可觸發操作">
+<h2>一次配置，換到「可控物件」與「觸發路徑」的配對</h2>
+<p>每個子系統都提供一條固定的路：user space 的某個呼叫 → kernel 配置一個物件 → 物件裡有可控欄位或函式指標 → 另一個呼叫把它用出來。把這條路看清楚，比記住欄位名字更重要。</p>
+<div class="demo" id="d-systems"></div>
+</section>
+
+<section id="keyring-cve" data-title="CVE-2016-0728：keyring 的 refcount 洩漏">
+<h2>一個合法 syscall，重複呼叫就能撞出 UAF</h2>
+<p><code>join_session_keyring()</code> 的 early-return 分支漏了一次 <code>key_put()</code>。不需要任何競態、不需要任何特殊權限，決定成敗的只有迴圈次數。</p>
+<div class="demo" id="d-keyring"></div>
+</section>
+
+<section id="wq-cve" data-title="CVE-2022-0995：watch_queue 的 OOB write">
+<h2>配置用一個數字，寫入卻用另一個索引</h2>
+<p><code>watch_queue_set_filter()</code> 依「保留下來的筆數」配置陣列，複製迴圈卻繼續用原始索引寫入——兩個數字沒被強制同步，OOB write 就這樣發生。新機制，老問題。</p>
+<div class="demo" id="d-wq"></div>
+<p>同一塊記憶體結構裡，<code>pipe_buffer.flags</code> 還有一個 <code>PIPE_BUF_FLAG_LOSS</code>（僅 <code>CONFIG_WATCH_QUEUE</code> 啟用時存在）——這也是 watch_queue 和 pipe 在原文被放在一起講的原因：它們在原始碼裡字面上共用著同一組 flag 空間。</p>
+</section>
+
+<section id="converge" data-title="收斂：挑 spray 物件的準則">
+<h2>四條特徵，三個子系統都中</h2>
+<p>把三個子系統攤開比對，可以看出同一組特徵在它們身上重複出現——這就是用來評估「下一個新子系統會不會變成熱門的牌」的準則。</p>
+<div class="demo" id="d-converge"></div>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>TTY 的 pty 配置路徑細節、keyring 的 key/keyring 樹狀結構、watch_queue 與 pipe 的關係、Dirty Pipe（CVE-2022-0847）案例，以及完整的對比取捨表與踩雷集錦，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/35-tty-keyring-watchqueue.md">第 35 章全文</a>。下一章換一個切角：unprivileged user 怎麼透過 <code>unshare(CLONE_NEWUSER)</code> 把攻擊面放大。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. 好用零件的共同特徵 ===== */
+  {
+    const CRIT = [
+      '① unprivileged 可配置',
+      '② 低成本、可大量 spray',
+      '③ 函式指標表／大段可控內容',
+      '④ 生命週期 user 可控（free 操之在己）',
+    ];
+    const rows = (hit = []) => CRIT.map((t, i) => box('r' + i, 10, 44 + i * 62, 540, 48, t, { c: hit.includes(i) ? 'hit' : '' }));
+    anim($('#d-traits'), {
+      h: 330,
+      code: '/* 好用的零件要符合這幾條 */\nunprivileged();          // 不需要 CAP_* / root\nspray_many();            // 配置成本低，能大量複製\ncontrollable_fields();   // 函式指標表或大段可控內容\nuser_controls_life();    // open/close、add_key、pipe2 操之在己',
+      steps: [
+        { say: 'TTY、keyring、watch_queue 反覆被拿來用，背後是同一組結構性特徵，不是巧合。', nodes: rows() },
+        { line: 2, say: '三者都不需要任何 capability 就能配置：<code>open(/dev/ptmx)</code>、<code>add_key</code>/<code>keyctl</code>、<code>pipe2</code> 全部對一般 user 開放。', move: 1500, nodes: rows([0]) },
+        { line: 3, say: '配置成本低，輕鬆就能 spray 到幾百個——都沒有嚴格的數量上限。', move: 1500, nodes: rows([1]) },
+        { line: 4, say: 'tty 有函式指標表（<code>ops</code>）；keyring 有大段可控 payload；watch_queue 有可控的 filter 陣列與 bitmap。', move: 1600, nodes: rows([2]) },
+        { line: 5, say: 'open/close、add_key/keyctl、pipe2/ioctl/close 都讓 user 自己決定什麼時候 free——UAF 的「free 那一步」因此特別容易操控。', move: 1600, nodes: rows([3]) },
+        { say: '好用的特質，正是它們自己最常出 bug 的原因：函式指標表密集、索引/長度運算頻繁，一算錯殺傷力就特別大。', nodes: rows([0, 1, 2, 3]) },
+      ],
+    });
+  }
+
+  /* ===== 2. 子系統視角：可控物件＋可觸發操作 ===== */
+  {
+    const chain = (rows, hitIdx = -1) => {
+      const X = 20, W = 520;
+      const out = [];
+      rows.forEach((t, i) => {
+        out.push(box('b' + i, X, 16 + i * 76, W, 46, t, { c: i === hitIdx ? 'hit' : '' }));
+        if (i < rows.length - 1) out.push(arr('a' + i, X + W / 2, 62 + i * 76, X + W / 2, 92 + i * 76, {}));
+      });
+      return out;
+    };
+    const tty = () => ({
+      h: 310,
+      code: 'open("/dev/ptmx");\n\n/* kernel 內部 */\nalloc_tty_struct();        // master + slave 各一個\ntty->ops = &pty_unix98_ops;\n\nioctl(fd, TIOCXXX, arg);',
+      steps: [
+        { line: 1, say: '使用者 <code>open("/dev/ptmx")</code>，表面上只拿到一個 fd。', nodes: chain(['使用者：open("/dev/ptmx")', '', '', '']) },
+        { line: 4, say: '實際上 kernel 一次配了<strong>兩個獨立的</strong> <code>tty_struct</code>：master 端與 slave 端，各自有自己的 <code>ops</code>。', move: 1500, nodes: chain(['使用者：open("/dev/ptmx")', 'kernel：alloc_tty_struct() ×2（master + slave）', '', '']) },
+        { say: '<code>tty_struct-&gt;ops</code> 指向 <code>tty_operations</code>，這是一張函式指標表；<code>ldisc</code> 還有另一層 <code>tty_ldisc_ops</code>。', move: 1500, nodes: chain(['使用者：open("/dev/ptmx")', 'kernel：alloc_tty_struct() ×2（master + slave）', 'tty_struct->ops ──▶ tty_operations（函式指標表）', '']) },
+        { line: 6, say: '<code>ioctl</code>/<code>write</code> 最終走到 <code>tty-&gt;ops-&gt;ioctl(...)</code>——UAF 或 overflow 的著力點就在這裡（呼應 Ch 21）。', move: 1500, nodes: chain(['使用者：open("/dev/ptmx")', 'kernel：alloc_tty_struct() ×2（master + slave）', 'tty_struct->ops ──▶ tty_operations（函式指標表）', 'ioctl/write → tty->ops->ioctl(...) ← 攻擊面'], 3) },
+      ],
+    });
+    const keyring = () => ({
+      h: 310,
+      code: 'add_key("user", desc, payload, plen, ks);\n\n/* kernel 內部 */\nuser_key_payload { rcu; datalen; data[]; }\n\nkeyctl(KEYCTL_READ/UPDATE/INVALIDATE, id);',
+      steps: [
+        { line: 1, say: '使用者 <code>add_key("user", desc, payload, plen)</code>，<code>plen</code> 與內容都由自己決定。', nodes: chain(['使用者：add_key("user", desc, payload, plen)', '', '', '']) },
+        { line: 4, say: 'kernel 配一個 <code>user_key_payload</code>：header 之後緊接著 <code>plen</code> bytes 的 <code>data[]</code>。', move: 1500, nodes: chain(['使用者：add_key("user", desc, payload, plen)', 'kernel：配置 user_key_payload（header + plen bytes）', '', '']) },
+        { say: '沒有函式指標，<code>data[]</code> 整段內容幾乎任你填——這是純資料的可控載體。', move: 1500, nodes: chain(['使用者：add_key("user", desc, payload, plen)', 'kernel：配置 user_key_payload（header + plen bytes）', 'payload->data[] ──▶ 整段可控內容（無函式指標）', '']) },
+        { line: 6, say: '<code>keyctl(READ/UPDATE/INVALIDATE)</code> 讀、改、釋放都是一般 user 自己的操作，生命週期完全操之在己。', move: 1500, nodes: chain(['使用者：add_key("user", desc, payload, plen)', 'kernel：配置 user_key_payload（header + plen bytes）', 'payload->data[] ──▶ 整段可控內容（無函式指標）', 'keyctl(READ/UPDATE/INVALIDATE) ← 讀寫/釋放操之在己'], 3) },
+      ],
+    });
+    const wq = () => ({
+      h: 310,
+      code: 'pipe2(fds, O_NOTIFICATION_PIPE);\n\n/* kernel 內部 */\npipe_inode_info { ...; watch_queue *wq; }\n\nioctl(fds[0], IOC_WATCH_QUEUE_SET_FILTER, &f);',
+      steps: [
+        { line: 1, say: '使用者 <code>pipe2(fds, O_NOTIFICATION_PIPE)</code> 建一個「通知管道」，本質上還是 pipe。', nodes: chain(['使用者：pipe2(fds, O_NOTIFICATION_PIPE)', '', '', '']) },
+        { line: 4, say: '<code>pipe_inode_info</code> 多一個 <code>watch_queue</code> 欄位——它直接架在 pipe 的 ring buffer 上，不是另起爐灶。', move: 1500, nodes: chain(['使用者：pipe2(fds, O_NOTIFICATION_PIPE)', 'kernel：pipe_inode_info 多一個 watch_queue 欄位', '', '']) },
+        { say: '<code>IOC_WATCH_QUEUE_SET_FILTER</code> 寫入 filter 陣列與 <code>type_filter</code> bitmap，長度與索引都由 user 傳入。', move: 1500, nodes: chain(['使用者：pipe2(fds, O_NOTIFICATION_PIPE)', 'kernel：pipe_inode_info 多一個 watch_queue 欄位', 'ioctl(SET_FILTER) ──▶ filter 陣列 + type_filter bitmap（可控長度/索引）', '']) },
+        { line: 6, say: '<code>watch_queue_set_size</code>／<code>set_filter</code> 都沒有 <code>capable()</code> 檢查——一般 user 就能完整操作整套機制。', move: 1500, nodes: chain(['使用者：pipe2(fds, O_NOTIFICATION_PIPE)', 'kernel：pipe_inode_info 多一個 watch_queue 欄位', 'ioctl(SET_FILTER) ──▶ filter 陣列 + type_filter bitmap（可控長度/索引）', '無 capability 檢查 ← 一般 user 就能完整操作'], 3) },
+      ],
+    });
+    tabs($('#d-systems'), [['TTY (pty)', tty], ['keyring', keyring], ['watch_queue', wq]]);
+  }
+
+  /* ===== 3. CVE-2016-0728：keyring refcount 洩漏 ===== */
+  {
+    const keyObj = (c = '') => box('key', 30, 36, 230, 70, 'keyring（struct key）', { c: 'frame left' + (c ? ' ' + c : ''), top: 18 });
+    const usage = (t, c = 'tok') => box('usage', 300, 36, 230, 70, t, { c });
+    const agp = (c = 'adr') => arr('agp', 260, 70, 300, 70, { c });
+    const note = (t, c = '') => lab('note', 14, 152, 532, t, c);
+    anim($('#d-keyring'), {
+      h: 240,
+      code: 'key_get(keyring);                 /* usage +1 */\nif (keyring == current->session_keyring) {\n    return keyring->serial;       /* 漏了 key_put() */\n}\nkey_put(keyring);                 /* 正常路徑才會走到 */',
+      steps: [
+        { line: 1, say: '<code>join_session_keyring()</code> 一開始先對目標 keyring 呼叫 <code>key_get()</code>，<code>usage</code> +1。', nodes: [keyObj(), usage('usage = 1'), agp()] },
+        { line: 2, say: '如果目標剛好就是目前的 session keyring，條件成立，直接走進這個分支。', move: 1400, nodes: [keyObj(), usage('usage = 1'), agp()] },
+        { line: 3, say: '這個分支直接 <code>return</code>，忘了呼叫配對的 <code>key_put()</code>——剛才多拿的那次引用,從沒被還回去。', move: 1500, nodes: [keyObj('bad'), usage('usage = 1', 'bad'), note('正常路徑（keyring 不同時）才會走到第 5 行的 key_put()，這條 early-return 分支沒有')] },
+        { say: '反覆呼叫同一個完全合法的 syscall：<code>usage</code> 只漲不跌，1 → 2 → 3 → ……不依賴任何競態條件。', move: 1500, nodes: [keyObj('bad'), usage('usage = 3', 'bad'), note('決定成敗的只有迴圈次數，不需要任何特殊權限或 race')] },
+        { say: '32-bit 的 <code>usage</code> 欄位終於被撞過頂，整數溢位繞回 0。', move: 1500, nodes: [keyObj('bad'), usage('usage = 0（溢位繞回）', 'bad'), note('usage=0 讓 GC 判斷「沒人用了」，直接把這個 keyring 回收')] },
+        { say: 'process 手上還握著對這個 keyring 的參照，繼續使用已經被回收的記憶體——use-after-free 成立。', nodes: [keyObj('bad'), usage('已回收 / UAF', 'bad'), note('CVE-2016-0728：引用計數的每個分支都要配對（get 必有對應的 put），包括 early-return')] },
+      ],
+    });
+  }
+
+  /* ===== 4. CVE-2022-0995：watch_queue OOB write ===== */
+  {
+    const cellW = 86, X0 = 4;
+    const cx = i => X0 + i * cellW;
+    const VALID = [true, false, true, true, false, true]; // 4 筆合法 → nr_kept = 4
+    const entries = (marked) => [0, 1, 2, 3, 4, 5].map(i => {
+      const ok = VALID[i];
+      const c = marked ? (ok ? 'good' : 'dash') : '';
+      return box('e' + i, cx(i), 40, cellW - 6, 50, ok ? 'type OK' : 'type≥NR', { c });
+    });
+    const frame = () => box('wf', X0 - 2, 170, 4 * cellW - 6, 56, 'wf->filters[0..3]（依 nr_kept=4 配置）', { c: 'frame left dash', top: 16 });
+    const ghost = () => box('ghost', cx(4) - 4, 170, 2 * cellW + 2, 56, '配置之外的記憶體', { c: 'dash bad' });
+    const wArrow = (i, bad) => arr('w' + i, cx(i) + (cellW - 6) / 2, 90, cx(i) + (cellW - 6) / 2, 170, { c: bad ? 'bad' : '' });
+    const note = (t, c = '') => lab('note', 4, 240, 552, t, c);
+    anim($('#d-wq'), {
+      h: 310,
+      code: 'memdup_user(entries, nr_filters);  // nr_filters ≤ 16\n\nfor (i = 0; i < nr_filters; i++)\n    if (entries[i].type < NR) nr_kept++;\n\nwf = kzalloc(struct_size(wf, filters, nr_kept));\n\nfor (i = 0; i < nr_filters; i++)\n    if (entries[i].type < NR)\n        wf->filters[i] = entries[i];   /* 該用遞增的 j，不是 i */',
+      steps: [
+        { line: 1, say: 'user 傳入 6 筆 filter entry，整段用 <code>memdup_user()</code> 原封不動複製進 kernel。', nodes: entries(false) },
+        { line: 4, say: '掃一遍，只有 <code>type</code> 合法（<code>&lt; WATCH_TYPE__NR</code>）的才算進 <code>nr_kept</code>——這裡算出 4 筆。', move: 1500, nodes: entries(true) },
+        { line: 6, say: '依 <code>nr_kept = 4</code> 配置 <code>wf-&gt;filters</code>，只留 4 格空間，不是 6 格。', move: 1500, nodes: [...entries(true), frame(), ghost()] },
+        { line: 9, say: '複製迴圈卻繼續用原始索引 <code>i</code> 寫入 <code>wf-&gt;filters[i]</code>——不是用遞增的 <code>j</code>。', move: 1500, nodes: [...entries(true), frame(), ghost()] },
+        { say: '原始索引 0、2、3 的合法 entry，寫入位置剛好還落在配置範圍內——純屬巧合，不是因為邊界檢查成立。', move: 1600, nodes: [...entries(true), frame(), ghost(), wArrow(0), wArrow(2), wArrow(3)] },
+        { say: '但第 4 筆合法 entry 原始索引是 5——<code>wf</code> 只配了 4 格，這一寫直接寫出界，落進配置之外的記憶體。', move: 1700, nodes: [...entries(true), frame(), ghost(), wArrow(0), wArrow(2), wArrow(3), wArrow(5, true), note('配置用 nr_kept，寫入卻用原始 i——兩個數字沒被強制同步，OOB write 就這樣發生', 'bad')] },
+      ],
+    });
+  }
+
+  /* ===== 5. 收斂：挑 spray 物件的準則 ===== */
+  {
+    const COL = ['①', '②', '③', '④'];
+    const SYS = ['TTY', 'keyring', 'watch_queue'];
+    const colX = i => 86 + i * 113;
+    const rowY = i => 68 + i * 52;
+    const header = () => COL.map((t, i) => box('h' + i, colX(i), 16, 104, 38, t, { c: 'lab' }));
+    const sideLabel = () => SYS.map((t, i) => box('s' + i, 4, rowY(i), 76, 40, t, { c: 'lab left' }));
+    const cell = (r, c, on) => box(`c${r}_${c}`, colX(c), rowY(r), 104, 40, on ? '✓' : '', { c: on ? 'hit' : 'dash' });
+    const grid = (cols) => {
+      const out = [];
+      for (let c = 0; c < 4; c++) for (let r = 0; r < 3; r++) out.push(cell(r, c, cols.includes(c)));
+      return out;
+    };
+    const note = (t) => lab('note', 4, 240, 552, t);
+    anim($('#d-converge'), {
+      h: 330,
+      code: '/* 四條準則，三個子系統逐一核對 */\nunprivileged;            // ①\nspray_many;              // ②\ncontrollable_or_fnptr;   // ③\nuser_controls_life;      // ④',
+      steps: [
+        { say: 'TTY、keyring、watch_queue 都要拿四條準則逐一核對，看它們是不是真的都中。', nodes: [...header(), ...sideLabel(), ...grid([])] },
+        { line: 2, say: '① unprivileged：<code>open(/dev/ptmx)</code>、<code>add_key</code>/<code>keyctl</code>、<code>pipe2</code> 全部不需要 capability。', move: 1500, nodes: [...header(), ...sideLabel(), ...grid([0])] },
+        { line: 3, say: '② 低成本可大量 spray：三者都沒有嚴格的數量上限，能輕鬆灑到幾百個。', move: 1500, nodes: [...header(), ...sideLabel(), ...grid([0, 1])] },
+        { line: 4, say: '③ 的內容形式其實不同：tty 是函式指標表（<code>ops</code>），keyring 是可控 payload，watch_queue 是可控 filter 陣列/bitmap——但都算「可控點」。', move: 1700, nodes: [...header(), ...sideLabel(), ...grid([0, 1, 2])] },
+        { line: 5, say: '④ 生命週期都操之在己：open/close、add_key/keyctl、pipe2/ioctl/close，free 的時機完全由 user 決定。', move: 1600, nodes: [...header(), ...sideLabel(), ...grid([0, 1, 2, 3])] },
+        { say: '收斂：挑 spray 物件就看這四條；一個新的 kernel 子系統符合越多條，越可能變成下一張熱門的牌。', nodes: [...header(), ...sideLabel(), ...grid([0, 1, 2, 3]), note('低門檻 + 生命週期可控，這個結構性特徵不會消失，只會換新的物件繼續扮演這個角色')] },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

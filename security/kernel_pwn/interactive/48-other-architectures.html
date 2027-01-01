@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 48 其他架構速覽（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 RISC-V、MIPS 與嵌入式 Linux 怎麼重新校準 kernel pwn 的每個假設：ABI、特權分層、端序、mitigation 密度。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 48 章</p>
+<h1>換一個架構，先重新檢查假設</h1>
+<p class="lead">x86-64 和 ARM64 訓練出的直覺——「kernel 應該夠新」「mitigation 應該都開了」——搬到 RISC-V、MIPS 和一般嵌入式 Linux 上大概率是錯的。方法論同一套，但每個旋鈕要重新校準。</p>
+
+<section id="why" data-title="同一套方法論，不同的校準旋鈕">
+<h2>不是技術落後，是假設全部要重新檢查</h2>
+<p>x86-64／ARM64 是桌面與手機的主場：kernel 版本新、mitigation 預設全開。RISC-V／MIPS 嵌入式是另一個世界：kernel 版本凍結多年、mitigation 常常直接不存在。一列一列看完，再想想為什麼。</p>
+<div class="demo" id="d-why"></div>
+<p>結論不是「嵌入式比較好打」這麼籠統——除錯環境的建置成本可能更高。結論是：<strong>一旦除錯環境搭起來，利用階段的防禦密度通常低了一整個世代</strong>。</p>
+</section>
+
+<section id="abi" data-title="syscall ABI 對照">
+<h2>一個暫存器放 number，接下來幾個放參數</h2>
+<p>換架構最先要確認的是 ABI。三個架構的觸發指令、暫存器名稱都不同，但底層的規律幾乎一樣——抓住規律，換架構時找暫存器的速度會快很多。</p>
+<div class="demo" id="d-abi"></div>
+</section>
+
+<section id="priv" data-title="特權分層">
+<h2>層數不同，但 kernel pwn 的終點都一樣</h2>
+<p>x86-64 兩層實際用到、ARM64 四層 EL、RISC-V 三層 M/S/U。層數不是重點，重點是：<strong>kernel 跑在哪一層，攻擊的終點就是拿到那一層的完整控制權</strong>，不必打穿更高的層。</p>
+<div class="demo" id="d-priv"></div>
+</section>
+
+<section id="endian" data-title="端序：不是細節，是會讓 payload 失效的分野">
+<h2>位元組順序寫反，不會報錯，只會跳到別的地方</h2>
+<p>MIPS 同時存在大端（<code>mips</code>）與小端（<code>mipsel</code>）。同一個位址，兩種排法的 bytes 完全相反——payload 位元組順序寫反，不會得到一個清楚的錯誤訊息，而是悄悄跳到不是你以為的位置。</p>
+<div class="demo" id="d-endian"></div>
+<p>排查這類問題最浪費時間，因為症狀看起來像別的 bug。拿到目標的第一步，永遠是先用 <code>file</code> 確認架構與端序，再動手寫任何位址。</p>
+</section>
+
+<section id="checklist" data-title="換架構的檢查清單">
+<h2>碰到陌生架構，照順序重新確認六件事</h2>
+<p>不要把 x86-64／ARM64 的經驗值直接套用。每一題都要用這個架構、這個 kernel 版本的實際資料回答，而不是用印象回答。</p>
+<div class="demo" id="d-check"></div>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把地圖拉到最寬之後</h2>
+<p>x86-64、ARM64、RISC-V、MIPS 的差異都放進同一張方法論地圖了。完整的對照表、端序與 cache coherency 的細節、嵌入式更好打的五個結構性原因，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/48-other-architectures.md">第 48 章的文字版</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== A. 同一套方法論，不同的校準旋鈕 ===== */
+  {
+    const LX = 0, LW = 148, CX = 156, CW = 196, RX = 360, RW = 196;
+    const Y0 = 56, RH = 42, GAP = 8;
+    const rows = [
+      ['kernel 版本', '持續更新（6.x）', 'good', '凍結多年（2.6～5.x）', 'bad'],
+      ['SMEP/SMAP 類', '有，預設開', 'good', '常缺或剛起步', 'bad'],
+      ['KASLR', '有，預設開', 'good', '常常沒開', 'bad'],
+      ['stack canary', '有', 'good', '部分 BSP 編譯關閉', 'bad'],
+      ['硬體 CFI', 'ARM64 有；x86-64 無', 'dash', 'RISC-V 初期；MIPS 無', 'bad'],
+      ['panic 的代價', '高，會被監控、被注意到', 'good', '低，自動重啟沒人管', 'bad'],
+    ];
+    const header = [lab('h0', LX, 16, LW, ''), lab('h1', CX, 16, CW, 'x86-64 ／ ARM64'), lab('h2', RX, 16, RW, 'RISC-V ／ MIPS 嵌入式')];
+    const rowNodes = (i, hit) => {
+      const [name, lv, lc, rv, rc] = rows[i], y = Y0 + i * (RH + GAP);
+      return [
+        lab('n' + i, LX, y + 8, LW, name, 'left'),
+        box('l' + i, CX, y, CW, RH, lv, { c: lc + (hit ? ' ring' : '') }),
+        box('r' + i, RX, y, RW, RH, rv, { c: rc + (hit ? ' ring' : '') }),
+      ];
+    };
+    const sayFor = [
+      '持續更新的 kernel 會一直跟進修補；凍結多年的 kernel，之後主線修掉的漏洞在這台裝置上可能仍然活著。',
+      'x86-64／ARM64 的「kernel 不可碰 user 記憶體／執行 user 頁」保護是常態；舊 MIPS 路由器大概率沒有等效機制，ret2usr 式攻擊經常直接可用。',
+      '沒有 KASLR，意味著不需要任何 info leak 就能算出目標函式的絕對位址——這是整條利用鏈少掉一個最磨人的階段。',
+      '溢位可以直接覆寫到回傳位址，不會先踩到一個會讓程式提前崩潰的檢查值。',
+      'ARM64 的 PAC/BTI 已是量產裝置的現實；RISC-V 的 Zicfilp/Zicfiss 規格剛定案，硬體與工具鏈支援還在早期，不能假設已經普及。',
+      '桌面／伺服器 panic 是事故，會被立刻標記；家用路由器 panic 之後往往只是靜默重啟，失敗重試幾乎沒有成本。',
+    ];
+    const steps = [{ say: '六個維度，左邊是本書主線（x86-64／ARM64），右邊是 RISC-V／MIPS 嵌入式。逐列看差異。', nodes: [...header, ...rows.map((_, i) => lab('n' + i, LX, Y0 + i * (RH + GAP) + 8, LW, rows[i][0], 'left'))] }];
+    rows.forEach((_, i) => {
+      const prev = rows.slice(0, i).flatMap((__, j) => rowNodes(j));
+      steps.push({ say: sayFor[i], move: i === 0 ? 1000 : 700, nodes: [...header, ...prev, ...rowNodes(i, false)] });
+    });
+    steps.push({ say: '把六列合起來看：不是嵌入式的工程師比較差，是資源與相容性限制讓廠商<strong>主動選擇</strong>不啟用這些機制——這點決定了你該怎麼規劃利用策略。', move: 1200, nodes: [...header, ...rows.map((_, i) => rowNodes(i, i >= 4))].flat() });
+    anim($('#d-why'), { h: 420, code: '// x86-64 / ARM64\n// 本書主線，持續更新\n\n// RISC-V / MIPS 嵌入式\n// 凍結多年，防禦密度低一個世代', steps });
+  }
+
+  /* ===== B. syscall ABI 對照（tabs） ===== */
+  {
+    const LX = 0, LW = 150, VX = 156, VW = 400, Y0 = 20, RH = 40, GAP = 8;
+    const mk = (title, rows, note) => () => {
+      const label = ['觸發指令', 'syscall number', '參數 1–6', '回傳值'];
+      const rowAt = (i, hit) => box('v' + i, VX, Y0 + i * (RH + GAP), VW, RH, rows[i], { c: hit ? 'hit' : 'tok' });
+      const names = label.map((t, i) => lab('n' + i, LX, Y0 + i * (RH + GAP) + 8, LW, t, 'left'));
+      const steps = [{ say: `${title} 的 syscall 怎麼觸發？先看四個關鍵欄位。`, nodes: [names[0]] }];
+      for (let i = 0; i < 4; i++) {
+        steps.push({
+          say: [
+            `觸發指令是 <code>${rows[0]}</code>——使用者態執行它，交出控制權給 kernel。`,
+            `syscall number 放在 <code>${rows[1]}</code>。`,
+            `參數依序放進 <code>${rows[2]}</code>。`,
+            `回傳值放在 <code>${rows[3]}</code>。`,
+          ][i],
+          move: 900,
+          nodes: [...names.slice(0, i + 2), ...Array.from({ length: i + 1 }, (_, j) => rowAt(j))],
+        });
+      }
+      steps.push({ say: note, move: 1400, nodes: [...names, ...Array.from({ length: 4 }, (_, j) => rowAt(j, j === 2 || j === 3))] });
+      return { h: 260, code: `// ${title}\n// number → 參數 → 回傳`, steps };
+    };
+    tabs($('#d-abi'), [
+      ['x86-64', mk('x86-64', ['syscall', 'rax', 'rdi, rsi, rdx, r10, r8, r9', 'rax'],
+        'x86-64 是例外：放 number 的那個暫存器 <code>rax</code> 自己兼職做回傳值，不是「第一個參數暫存器」兼職——call 之前放 number，call 之後被覆寫成回傳值。')],
+      ['ARM64', mk('ARM64', ['svc #0', 'x8', 'x0–x5', 'x0'],
+        '注意 <code>x0</code> 被標亮兩次：第一個參數暫存器 <code>x0</code> 兼職放回傳值，number 暫存器 <code>x8</code> 全程只做 number，呼應 Ch 46 的對照表。')],
+      ['RISC-V', mk('RISC-V', ['ecall', 'a7', 'a0–a5', 'a0'],
+        '和 ARM64 同一套規律：第一個參數暫存器 <code>a0</code> 兼職放回傳值，number 放在獨立的 <code>a7</code>。換成任何新架構，先找這四個欄位就對了。')],
+    ]);
+  }
+
+  /* ===== C. 特權分層（tabs） ===== */
+  {
+    const BX = 130, BW = 300, BH = 48, GAP = 14, TOP = 24;
+    const mk = (title, levels, kernelIdx, note) => () => {
+      const n = levels.length;
+      const y = i => TOP + (n - 1 - i) * (BH + GAP); // i=0 是最底層（user）
+      const nodes = (upto, hitKernel) => levels.map((t, i) => i > upto ? null : box('b' + i, BX, y(i), BW, BH, t, { c: i === kernelIdx && hitKernel ? 'hit' : i === kernelIdx ? 'ring' : 'tok' })).filter(Boolean);
+      const steps = [{ say: `${title}：由下而上疊起來，最底是使用者態。`, nodes: nodes(0) }];
+      for (let i = 1; i < n; i++) steps.push({ say: `再往上一層：${levels[i]}。`, move: 900, nodes: nodes(i) });
+      steps.push({ say: note, move: 1500, nodes: nodes(n - 1, true) });
+      return { h: TOP + n * (BH + GAP) + 60, code: `// ${title}\n// kernel 跑在中間那一層\n// 目標：拿到這一層的完整控制權`, steps };
+    };
+    tabs($('#d-priv'), [
+      ['x86-64', mk('x86-64', ['Ring 3 — user', 'Ring 0 — kernel'], 1, 'x86-64 規格上有 4 個 ring，實務上只用 Ring 0 和 Ring 3 兩層——這就是本書前面章節一路談的「拿到 ring 0」。')],
+      ['ARM64', mk('ARM64', ['EL0 — user', 'EL1 — kernel', 'EL2 — hypervisor', 'EL3 — secure monitor'], 1, '四層 EL，但 kernel LPE 的終點是 EL1 的完整控制權，通常不需要打穿 EL2／EL3，呼應 Ch 46。')],
+      ['RISC-V', mk('RISC-V', ['U-mode — user', 'S-mode — kernel（Linux）', 'M-mode — firmware（SBI）'], 1, 'S-mode 的 kernel 要透過 SBI 呼叫向 M-mode 固件借一部分特權操作，但 kernel LPE 的終點仍是「在 S-mode 裡拿到完整控制權」，和拿到 ring 0／EL1 是同一個等級的終點。')],
+    ]);
+  }
+
+  /* ===== D. 端序地雷 ===== */
+  {
+    const W = 70, X0 = 30, Y = 70;
+    const LE = ['ef', 'be', 'ad', 'de'], BE = ['de', 'ad', 'be', 'ef'];
+    const bytes = (arr4, hit) => arr4.map((v, i) => box('b' + i, X0 + i * W, Y, W, 46, v, { c: hit ? 'hit' : 'tok' }));
+    const title = (k, t, c = '') => lab(k, X0, Y - 30, W * 4, t, c);
+    anim($('#d-endian'), {
+      h: 360,
+      code: '// 目標位址 0xdeadbeef\n// payload 要把這個位址寫成 4 bytes\n// 小端？大端？順序完全相反',
+      steps: [
+        { say: '目標位址是 <code>0xdeadbeef</code>。要把它寫進 payload 的 4 個 bytes，第一個問題：這台機器是大端還是小端？', nodes: [title('t0', '0xdeadbeef（概念值）')] },
+        { say: '如果是小端（<code>mipsel</code>）：最低位元組 <code>ef</code> 放在最前面。', nodes: [title('t0', '小端（mipsel）：ef be ad de'), ...bytes(LE)] },
+        { say: '如果是大端（<code>mips</code>）：最高位元組 <code>de</code> 放在最前面——同一個位址，bytes 的排法完全相反。', move: 1300, nodes: [title('t0', '大端（mips）：de ad be ef'), ...bytes(BE)] },
+        { say: '假設你照小端寫好 <code>ef be ad de</code>，但目標其實是大端機器……', nodes: [title('t0', 'payload 寫的是（假設小端）'), ...bytes(LE, true)] },
+        { say: 'CPU 照大端規則去讀同一串 bytes，組回來的不是 <code>0xdeadbeef</code>，而是 <code>0xefbeadde</code>——一個完全不相干的位址。', move: 1600, nodes: [title('t0', 'CPU 讀到的位址'), box('wrong', X0, Y, W * 4, 46, '0xefbeadde', { c: 'bad' })] },
+        { say: '<strong>不會有清楚的錯誤訊息</strong>，exploit 只是跳到一個莫名其妙的位置然後 crash 或悄悄失敗——這是排查這類 bug 最浪費時間的地方。', nodes: [title('t0', 'CPU 讀到的位址'), box('wrong', X0, Y, W * 4, 46, '0xefbeadde', { c: 'bad' }), arr('jump', X0 + W * 2, Y + 46, X0 + W * 2 + 90, Y + 120, { c: 'bad', b: 30 }), box('crash', X0 + 40, Y + 130, 260, 44, '跳到未知位置 → crash', { c: 'bad' })] },
+      ],
+    });
+  }
+
+  /* ===== E. 換架構檢查清單 ===== */
+  {
+    const items = [
+      ['① 架構與 ABI', 'syscall 怎麼觸發？number 放哪個暫存器？參數放哪幾個？'],
+      ['② 端序', '大端還是小端？決定怎麼寫位址、怎麼讀 dump 出來的記憶體。'],
+      ['③ kernel 版本與 config', '從韌體裡挖出版本與 .config，對照有沒有本書講過的 mitigation——不要假設「應該有」。'],
+      ['④ 特權分層', '這個架構有幾層特權等級？kernel 跑在哪一層？終點就是拿到那一層的完整控制權。'],
+      ['⑤ 除錯環境', '能不能跑在 QEMU 裡？有沒有現成 gdb stub？還是要接 UART/JTAG？這一步常常最花時間。'],
+      ['⑥ 攻擊面盤點', '這個 kernel config 編了哪些子系統？客製驅動佔比多高？決定力氣該花在翻舊 CVE 還是逆向客製驅動。'],
+    ];
+    const Y0 = 24, RH = 42, GAP = 10, X0 = 10, W = 540;
+    const row = (i, hit) => box('i' + i, X0, Y0 + i * (RH + GAP), W, RH, items[i][0], { c: hit ? 'ring' : 'tok', top: RH / 2 });
+    const steps = items.map((_, i) => ({
+      say: `${items[i][0]}：${items[i][1]}`,
+      move: 1300,
+      nodes: Array.from({ length: i + 1 }, (_, j) => row(j, j === i)),
+    }));
+    steps.push({ say: '六步的順序不是隨便排的：先搞懂怎麼跟 kernel 對話（ABI／端序），再確認防禦現況（版本／mitigation），接著定位終點（特權分層），最後才是環境與攻擊面——缺了前面任何一步，後面都在猜。', move: 1600, nodes: items.map((_, i) => row(i, false)) });
+    anim($('#d-check'), { h: 410, code: '// 拿到一個全新架構的目標\n// 不要照搬 x86-64/ARM64 的經驗值\n// 照順序重新確認', steps });
+  }
+})();
+</script>
+</body>
+</html>

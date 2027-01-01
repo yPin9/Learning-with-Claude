@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 40 Race Condition（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用兩顆 CPU 的時間軸看 TOCTOU、double-fetch、refcount race 怎麼發生，以及視窗寬度和重試次數為什麼重要。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 40 章</p>
+<h1>Race Condition：你檢查過的事，用的時候已經變了</h1>
+<p class="lead">兩顆 CPU、一份共享狀態，看時序怎麼交錯。時間由左往右，黃色是正在執行的那一步，紅框是視窗（race window），紅色方塊代表壞掉的狀態。程式碼都是示意用的簡化版本。</p>
+
+<section id="essence" data-title="race 的本質">
+<h2>check 和 use 之間有一段空檔</h2>
+<p>程式先檢查（check）一個條件，再依賴它做事（use）。它默默假設這兩步之間狀態不會變，但除非有同步手段（synchronization）保護，沒有任何東西保證這件事。這就是 <strong>TOCTOU</strong>（Time-Of-Check to Time-Of-Use）。</p>
+<div class="demo" id="d-essence"></div>
+<p>鎖要同時包住 check 和 use，而且<strong>改狀態的那一方也要拿同一把鎖</strong>。只有一邊上鎖等於沒鎖。</p>
+</section>
+
+<section id="release" data-title="漏鎖與重複釋放">
+<h2>兩條路徑都通過檢查，都去釋放</h2>
+<p>「指標非空才釋放，釋放完清成 <code>NULL</code>」在單執行緒下完全正確。兩顆 CPU 同時走這段，第二顆可能在第一顆清掉指標之前就通過檢查，結果是 <strong>double free</strong>（<a href="18-uaf-double-free.html">第 18 章</a>）。</p>
+<div class="demo" id="d-release"></div>
+</section>
+
+<section id="fetch" data-title="double-fetch">
+<h2>Double-fetch：同一個 user 欄位讀兩次</h2>
+<p>user space 的記憶體隨時可能被同一個 process 的另一條 thread 改寫。kernel 對同一個欄位讀兩次，第一次拿來檢查、第二次拿來使用，兩次的值就可能不同。</p>
+<div class="demo" id="d-fetch"></div>
+<p>原則：user 資料<strong>只抓一次</strong>（single fetch），之後只用 kernel 裡的那份副本。真實程式碼裡的兩次讀取常分散在不同函式，要沿著 user 指標追下去才看得到。</p>
+</section>
+
+<section id="refcount" data-title="refcount race">
+<h2>Refcount race：少算一個使用者</h2>
+<p>引用計數（reference count）記錄「還有幾個人在用」，歸零就釋放。<code>refs++</code> 其實是讀、加、寫三步；沒有保護時兩顆 CPU 的更新會互相蓋掉（lost update）。</p>
+<div class="demo" id="d-ref"></div>
+<p>方向很重要：計數<strong>多了</strong>是 memory leak，計數<strong>少了</strong>才會提早釋放，走向 <strong>UAF</strong>（use-after-free）。<code>refcount_t</code> 讓增減本身是 atomic，但「先找到指標、再拿引用」這段仍需要鎖或 RCU 保護。</p>
+</section>
+
+<section id="window" data-title="視窗與重試">
+<h2>中不中，看視窗多寬、能試幾次</h2>
+<p>race 有漏洞不代表一試就中。直覺上可以看兩個量：<strong>視窗寬度</strong>決定單次命中機率，<strong>可重試次數</strong>決定累積機率。下圖每一列是一次嘗試，是示意圖，不是量測數據。</p>
+<div class="demo" id="d-window"></div>
+<p>若每次獨立、單次命中率是 p，試 N 次至少中一次的機率是 <code>1 − (1 − p)^N</code>。但失敗一次就讓系統 crash 的 race，N 實際上等於 1。怎麼把視窗拉寬，是<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/41-widening-race-window.md">第 41 章</a>的主題。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>三種模式，一個骨架</h2>
+<div class="scroll"><table>
+<thead><tr><th>模式</th><th>被搶的東西</th><th>視窗在哪</th><th>常見後果</th></tr></thead>
+<tbody>
+<tr><td>TOCTOU</td><td>欄位或指標的狀態</td><td>檢查到使用之間</td><td>double free、UAF、權限判斷失效</td></tr>
+<tr><td>Double-fetch</td><td>user 可寫的記憶體</td><td>兩次讀取之間</td><td>heap overflow、型別混淆</td></tr>
+<tr><td>Refcount race</td><td>引用計數</td><td>讀、改、寫之間</td><td>提早釋放，接著 UAF</td></tr>
+</tbody>
+</table></div>
+<p>Dirty COW（CVE-2016-5195）與 <code>route4_change</code>（CVE-2022-2588）兩個案例的拆解，在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/40-race-conditions.md">第 40 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ---- 兩顆 CPU 的時間軸：上列 CPU 0、中間共享狀態、下列 CPU 1；時間分四欄 ---- */
+  const X = i => 78 + i * 121;
+  const lanes = () => [
+    lab('c0', 0, 48, 70, 'CPU 0'),
+    lab('c1', 0, 200, 70, 'CPU 1'),
+    lab('tm', 440, 250, 110, '時間 →'),
+    arr('axis', 78, 244, 555, 244),
+  ];
+  const op = (k, col, cpu, t, c = 'tok') => box(k, X(col), cpu ? 190 : 38, 114, 44, t, { c, from: [X(col) - 40, cpu ? 190 : 38] });
+  const shared = (name, val, c = '') => [
+    lab('sn', 0, 124, 130, name),
+    box('sv', 150, 116, 300, 40, val, { c }),
+  ];
+  const win = (a, b) => [
+    box('win', X(a) - 3, 32, X(b) - X(a) + 120, 56, '', { c: 'ring bad' }),
+    lab('winl', X(a), 4, X(b) - X(a) + 114, '視窗 window', 'bad'),
+  ];
+
+  /* ===== 1. race 的本質（tabs） ===== */
+  {
+    const calm = () => ({
+      h: 280,
+      code: 'if (obj->ready) {   /* check */\n\n    use(obj->data); /* use */\n}',
+      steps: [
+        { say: '共享狀態 <code>ready = 1</code>。CPU 0 打算先檢查、再使用。', nodes: [...lanes(), ...shared('obj', 'ready = 1')] },
+        { line: 1, say: 'CPU 0 檢查 <code>ready</code>，結果為真。', nodes: [...lanes(), ...shared('obj', 'ready = 1'), op('chk', 0, 0, 'check ✓', 'hit')] },
+        { line: 3, say: '沒有人插隊，use 的時候狀態和 check 時一樣。程式正確，但靠的是運氣，不是保證。', nodes: [...lanes(), ...shared('obj', 'ready = 1', 'good'), op('chk', 0, 0, 'check ✓'), op('use', 2, 0, 'use ✓', 'good')] },
+      ],
+    });
+    const raced = () => ({
+      h: 280,
+      code: 'if (obj->ready) {   /* check */\n    /* CPU 1 在此插入 */\n    use(obj->data); /* use */\n}',
+      steps: [
+        { line: 1, say: 'CPU 0 檢查 <code>ready</code>，通過。', nodes: [...lanes(), ...shared('obj', 'ready = 1'), op('chk', 0, 0, 'check ✓', 'hit')] },
+        { line: 2, say: '從這一刻到 use 之前是<strong>視窗</strong>。CPU 0 手上的結論「ready 為真」只是舊快照。', nodes: [...lanes(), ...shared('obj', 'ready = 1'), ...win(0, 2), op('chk', 0, 0, 'check ✓')] },
+        { line: 2, say: 'CPU 1 在視窗裡把 <code>data</code> 拆掉，並把 <code>ready</code> 改成 0。', move: 1400, nodes: [...lanes(), ...shared('obj', 'ready = 0，data 已拆除', 'bad'), ...win(0, 2), op('chk', 0, 0, 'check ✓'), op('chg', 1, 1, '拆除 data', 'hit')] },
+        { line: 3, say: 'CPU 0 不知道世界已經變了，照著舊結論使用 <code>data</code>。這就是 race。', move: 1400, nodes: [...lanes(), ...shared('obj', 'ready = 0，data 已拆除', 'bad'), ...win(0, 2), op('chk', 0, 0, 'check ✓'), op('chg', 1, 1, '拆除 data'), op('use', 2, 0, 'use ✗', 'bad')] },
+      ],
+    });
+    const locked = () => ({
+      h: 280,
+      code: 'mutex_lock(&obj->lock);\nif (obj->ready)\n    use(obj->data);\nmutex_unlock(&obj->lock);\n/* CPU 1 拆除前也要拿 lock */',
+      steps: [
+        { line: 1, say: 'CPU 0 先拿 <code>lock</code>，再檢查。', nodes: [...lanes(), ...shared('obj', 'ready = 1，鎖：CPU 0'), op('chk', 0, 0, 'lock+check', 'hit')] },
+        { line: 5, say: 'CPU 1 想拆除，但拿不到同一把鎖，只能等。', nodes: [...lanes(), ...shared('obj', 'ready = 1，鎖：CPU 0'), op('chk', 0, 0, 'lock+check'), op('wait', 1, 1, '等鎖…', 'dash')] },
+        { line: 3, say: 'CPU 0 在鎖的保護下使用 <code>data</code>，狀態保持不變。', nodes: [...lanes(), ...shared('obj', 'ready = 1，鎖：CPU 0', 'good'), op('chk', 0, 0, 'lock+check'), op('wait', 1, 1, '等鎖…', 'dash'), op('use', 1, 0, 'use ✓', 'good')] },
+        { line: 4, say: 'CPU 0 解鎖後，CPU 1 才拆除。check 和 use 之間不再有縫。', move: 1400, nodes: [...lanes(), ...shared('obj', 'ready = 0，鎖：CPU 1'), op('chk', 0, 0, 'lock+check'), op('wait', 1, 1, '等鎖…', 'dash'), op('use', 1, 0, 'use ✓', 'good'), op('un', 2, 0, 'unlock'), op('chg', 3, 1, '拆除 data', 'hit')] },
+      ],
+    });
+    tabs($('#d-essence'), [['沒人插隊', calm], ['有人插隊', raced], ['用鎖包住', locked]]);
+  }
+
+  /* ===== 2. 漏鎖 → double free（tabs） ===== */
+  {
+    const code = 'if (dev->buf != NULL) {\n    kfree(dev->buf);\n    dev->buf = NULL;\n}';
+    const st = (v, c) => shared('dev->buf', v, c);
+    const bug = () => ({
+      h: 280, code,
+      steps: [
+        { say: '兩條 thread 幾乎同時呼叫同一個釋放路徑。<code>dev-&gt;buf</code> 指向一塊配置好的記憶體 A。', nodes: [...lanes(), ...st('指向 A')] },
+        { line: 1, say: 'CPU 0 檢查：非 <code>NULL</code>，通過。', nodes: [...lanes(), ...st('指向 A'), op('a1', 0, 0, 'check ✓', 'hit')] },
+        { line: 1, say: 'CPU 0 還沒清指標，CPU 1 也來檢查，同樣通過。', move: 1300, nodes: [...lanes(), ...st('指向 A'), op('a1', 0, 0, 'check ✓'), op('b1', 1, 1, 'check ✓', 'hit')] },
+        { line: 2, say: 'CPU 0 執行 <code>kfree</code>，A 回到 freelist。', nodes: [...lanes(), ...st('指向 A（已釋放）', 'dash'), op('a1', 0, 0, 'check ✓'), op('b1', 1, 1, 'check ✓'), op('a2', 2, 0, 'kfree(A)', 'hit')] },
+        { line: 2, say: 'CPU 1 憑著剛才的檢查結果，也對 A 執行 <code>kfree</code>：<strong>double free</strong>。之後清成 <code>NULL</code> 已經來不及。', move: 1500, nodes: [...lanes(), ...st('A 被釋放兩次', 'bad'), op('a1', 0, 0, 'check ✓'), op('b1', 1, 1, 'check ✓'), op('a2', 2, 0, 'kfree(A)'), op('b2', 3, 1, 'kfree(A)', 'bad')] },
+      ],
+    });
+    const fixed = () => ({
+      h: 280,
+      code: 'mutex_lock(&dev->lock);\nif (dev->buf != NULL) {\n    kfree(dev->buf);\n    dev->buf = NULL;\n}\nmutex_unlock(&dev->lock);',
+      steps: [
+        { line: 1, say: 'CPU 0 先拿鎖。CPU 1 同時到達，卡在 <code>mutex_lock</code>。', nodes: [...lanes(), ...st('指向 A'), op('a1', 0, 0, 'lock', 'hit'), op('bw', 0, 1, '等鎖…', 'dash')] },
+        { line: 4, say: 'CPU 0 檢查、釋放、清成 <code>NULL</code>，全部在鎖裡完成。', move: 1400, nodes: [...lanes(), ...st('NULL', 'good'), op('a1', 0, 0, 'lock'), op('bw', 0, 1, '等鎖…', 'dash'), op('a2', 1, 0, 'kfree(A)'), op('a3', 2, 0, '= NULL', 'hit')] },
+        { line: 2, say: 'CPU 1 拿到鎖才檢查，看到的是 <code>NULL</code>，直接跳過。A 只被釋放一次。', move: 1400, nodes: [...lanes(), ...st('NULL', 'good'), op('a1', 0, 0, 'lock'), op('bw', 0, 1, '等鎖…', 'dash'), op('a2', 1, 0, 'kfree(A)'), op('a3', 2, 0, '= NULL'), op('b1', 3, 1, 'check ✗', 'good')] },
+      ],
+    });
+    tabs($('#d-release'), [['漏鎖：double free', bug], ['上鎖：只放一次', fixed]]);
+  }
+
+  /* ===== 3. double-fetch（tabs）：上方 user 記憶體、下方 kernel ===== */
+  {
+    const base = (len, c, kb) => [
+      lab('ul', 0, 6, 170, 'user 記憶體'),
+      box('uf', 10, 34, 540, 66, '', { c: 'frame' }),
+      box('ulen', 180, 47, 200, 40, 'uarg->len = ' + len, { c: 'tok ' + c }),
+      lab('kl', 0, 118, 170, 'kernel 記憶體'),
+      box('kf', 10, 146, 540, 124, '', { c: 'frame' }),
+      ...(kb ? [kb] : []),
+    ];
+    const t2 = lab('t2', 400, 55, 140, 'thread 2 改寫', 'bad');
+    const len = (v, c = 'tok') => box('klen', 26, 162, 170, 40, v, { c, from: [180, 47] });
+    const buf = (w, t, c = '') => box('kbuf', 26, 216, w, 40, t, { c });
+    const bug = () => ({
+      h: 282,
+      code: 'get_user(len, &uarg->len);\nif (len > MAX_LEN)  /* 64 */\n    return -EINVAL;\nkbuf = kmalloc(len, GFP_KERNEL);\nget_user(len, &uarg->len);\ncopy_from_user(kbuf, udata, len);',
+      steps: [
+        { say: 'user 端傳入 <code>len = 32</code>，上限是 64。', nodes: base(32, '') },
+        { line: 1, say: '<strong>第一次讀</strong>：kernel 拿到 32。', nodes: [...base(32, '', len('len = 32', 'hit'))] },
+        { line: 4, say: '32 通過檢查，<code>kmalloc(32)</code> 配出 32 bytes 的緩衝區。', nodes: [...base(32, '', len('len = 32')), buf(150, 'kbuf：32', 'hit')] },
+        { line: 4, say: '視窗：另一條 user thread 把 <code>len</code> 改成大很多的值。kernel 這邊毫無察覺。', move: 1400, nodes: [...base(256, 'bad', len('len = 32')), t2, buf(150, 'kbuf：32')] },
+        { line: 5, say: '<strong>第二次讀</strong>：同一個欄位，這次拿到 256。檢查過的值被蓋掉了。', move: 1400, nodes: [...base(256, 'bad', len('len = 256', 'bad')), t2, buf(150, 'kbuf：32')] },
+        { line: 6, say: '用 256 去複製到 32 bytes 的緩衝區：<strong>heap overflow</strong>（<a href="17-heap-overflow.html">第 17 章</a>）。', move: 1800, nodes: [...base(256, 'bad', len('len = 256', 'bad')), t2, buf(150, 'kbuf：32'), box('over', 176, 216, 364, 40, '溢出到相鄰物件 →', { c: 'bad', from: [26, 216] })] },
+      ],
+    });
+    const fixed = () => ({
+      h: 282,
+      code: 'get_user(len, &uarg->len);\nif (len > MAX_LEN)  /* 64 */\n    return -EINVAL;\nkbuf = kmalloc(len, GFP_KERNEL);\n\ncopy_from_user(kbuf, udata, len);',
+      steps: [
+        { line: 1, say: '只讀一次，值存進 kernel 的區域變數 <code>len</code>。', nodes: base(32, '', len('len = 32', 'hit')) },
+        { line: 4, say: '檢查和配置都用這份副本。', nodes: [...base(32, '', len('len = 32')), buf(150, 'kbuf：32', 'hit')] },
+        { line: 4, say: 'user 端照樣可以改 <code>len</code>，但 kernel 不會再回頭看它。', move: 1400, nodes: [...base(256, 'bad', len('len = 32')), t2, buf(150, 'kbuf：32')] },
+        { line: 6, say: '複製長度仍是 32，剛好放得下。實際程式還要檢查 <code>get_user</code>、<code>copy_from_user</code> 的回傳值。', nodes: [...base(256, 'bad', len('len = 32', 'good')), t2, buf(150, 'kbuf：32', 'good')] },
+      ],
+    });
+    tabs($('#d-fetch'), [['讀兩次：溢位', bug], ['只讀一次', fixed]]);
+  }
+
+  /* ===== 4. refcount lost update（tabs） ===== */
+  {
+    const st = (v, c) => shared('obj->refs', v, c);
+    const who = (t, c = '') => box('who', 150, 270, 300, 40, t, { c });
+    const L = () => lanes();
+    const lost = () => ({
+      h: 320,
+      code: '/* get：多一個使用者 */\ntmp = obj->refs;     /* 讀 */\nobj->refs = tmp + 1; /* 寫 */\n\n/* put：用完放手 */\nif (--obj->refs == 0)\n    kfree(obj);',
+      steps: [
+        { say: '一開始只有某張全域表格持有 <code>obj</code>，<code>refs = 1</code>。兩顆 CPU 各要拿一份引用。', nodes: [...L(), ...st('refs = 1'), who('實際持有者：1')] },
+        { line: 2, say: 'CPU 0 讀到 1。', nodes: [...L(), ...st('refs = 1'), who('實際持有者：1'), op('a1', 0, 0, '讀到 1', 'hit')] },
+        { line: 2, say: 'CPU 0 還沒寫回，CPU 1 也讀到 1。', nodes: [...L(), ...st('refs = 1'), who('實際持有者：1'), op('a1', 0, 0, '讀到 1'), op('b1', 1, 1, '讀到 1', 'hit')] },
+        { line: 3, say: '兩邊各自寫回 <code>1 + 1</code>。應該是 3，結果是 2：有一次更新不見了。', move: 1500, nodes: [...L(), ...st('refs = 2（應該是 3）', 'bad'), who('實際持有者：3', 'hit'), op('a1', 0, 0, '讀到 1'), op('b1', 1, 1, '讀到 1'), op('a2', 2, 0, '寫入 2'), op('b2', 3, 1, '寫入 2', 'bad')] },
+        { line: 6, say: '之後兩個使用者依序正常地 put：2 → 1 → 0。', nodes: [...L(), ...st('refs = 0', 'bad'), who('還有 1 人在用', 'hit'), op('p1', 1, 0, 'put → 1'), op('p2', 2, 1, 'put → 0', 'hit')] },
+        { line: 7, say: '歸零就 <code>kfree</code>，但第三位持有者的指標還在。下次使用就是 <strong>UAF</strong>。', move: 1500, nodes: [...L(), ...st('obj 已釋放', 'bad'), who('殘留指標 → UAF', 'bad'), op('p1', 1, 0, 'put → 1'), op('p2', 2, 1, 'put → 0'), op('p3', 3, 1, 'kfree', 'bad')] },
+      ],
+    });
+    const atomic = () => ({
+      h: 320,
+      code: '/* get */\nrefcount_inc(&obj->refs);\n\n/* put */\nif (refcount_dec_and_test(\n        &obj->refs))\n    kfree(obj);',
+      steps: [
+        { say: '同樣從 <code>refs = 1</code> 開始。這次增減是 atomic 操作。', nodes: [...L(), ...st('refs = 1'), who('實際持有者：1')] },
+        { line: 2, say: 'CPU 0 的「讀、加、寫」一步完成，別的 CPU 插不進中間。', nodes: [...L(), ...st('refs = 2', 'good'), who('實際持有者：2'), op('a1', 0, 0, 'inc → 2', 'hit')] },
+        { line: 2, say: 'CPU 1 接在後面加，得到 3。', nodes: [...L(), ...st('refs = 3', 'good'), who('實際持有者：3'), op('a1', 0, 0, 'inc → 2'), op('b1', 1, 1, 'inc → 3', 'hit')] },
+        { line: 5, say: '兩次 put 之後剩 1，和實際持有者一致，物件不會提早被釋放。', nodes: [...L(), ...st('refs = 1', 'good'), who('實際持有者：1', 'good'), op('a1', 0, 0, 'inc → 2'), op('b1', 1, 1, 'inc → 3'), op('a2', 2, 0, 'put → 2'), op('b2', 3, 1, 'put → 1', 'good')] },
+      ],
+    });
+    tabs($('#d-ref'), [['refs++ 沒保護', lost], ['refcount_t', atomic]]);
+  }
+
+  /* ===== 5. 視窗寬度 × 重試（tabs） ===== */
+  {
+    /* 每次嘗試 CPU 1 寫入的時間點（固定示意值），兩個分頁共用 */
+    const HITS = [130, 330, 205, 385, 268, 160];
+    const run = (wx, ww, code, intro, outro) => () => {
+      const rows = n => {
+        const out = [
+          lab('h', 90, 2, 350, '時間 →'),
+          lab('res', 460, 2, 90, '結果'),
+        ];
+        let won = 0;
+        for (let i = 0; i < 6; i++) {
+          const y = 34 + i * 36;
+          out.push(lab('n' + i, 0, y + 2, 80, '第 ' + (i + 1) + ' 次'));
+          out.push(box('bar' + i, 90, y, 350, 28, '', { c: 'slot' }));
+          out.push(box('w' + i, wx, y, ww, 28, '', { c: 'hit' }));
+          if (i < n) {
+            const ok = HITS[i] >= wx && HITS[i] + 10 <= wx + ww;
+            if (ok) won++;
+            out.push(box('b' + i, HITS[i], y - 2, 10, 32, '', { c: ok ? 'bad' : 'tok', from: [90, y - 2] }));
+            out.push(lab('r' + i, 460, y + 2, 90, ok ? '命中' : '沒中', ok ? 'bad' : ''));
+          }
+        }
+        out.push(box('sum', 90, 256, 350, 36, '試 ' + n + ' 次，命中 ' + won + ' 次', { c: won ? 'bad' : 'dash' }));
+        return out;
+      };
+      return {
+        h: 300, code,
+        steps: [
+          { say: intro, nodes: rows(0) },
+          { say: '第一次嘗試。細框是 CPU 1 寫入的時間點，落在黃色區段內才算撞上。', nodes: rows(1) },
+          { say: '再試兩次。每次的相對時間點都不一樣，因為排程、中斷、cache 狀態都在變。', nodes: rows(3) },
+          { say: outro, move: 1400, nodes: rows(6) },
+        ],
+      };
+    };
+    tabs($('#d-window'), [
+      ['窄視窗', run(250, 14, 'check(x);\nuse(x);     /* 中間只有幾個指令 */',
+        '黃色是視窗。check 緊接著 use，視窗很窄。',
+        '六次全部落空。漏洞仍然存在，只是還沒撞上；「測不到」不等於「沒有 race」。')],
+      ['寬視窗', run(150, 190, 'check(x);\nslow_work();  /* 可能睡眠或卡住 */\nuse(x);',
+        'check 和 use 之間夾了一段很慢的工作，視窗變寬。寫入的時間點和上一個分頁相同。',
+        '同樣的六個時間點，大多數落進視窗。視窗越寬、能重試越多次，可利用性越高。')],
+    ]);
+  }
+})();
+</script>
+</body>
+</html>

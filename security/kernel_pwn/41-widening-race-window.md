@@ -278,7 +278,7 @@ FUSE 掛載本身通常不需要 `CAP_SYS_PTRACE` 這類特權(一般使用者�
 
 - **[James Forshaw（Project Zero）— Windows Exploitation Tricks: Trapping Virtual Memory Access](https://projectzero.google/2021/01/windows-exploitation-tricks-trapping.html)**
   - **這篇說什麼**：雖然主題是 Windows,但文中明確點出 Linux 上 userfaultfd 是這類「卡住記憶體存取」技巧的第一個範例,FUSE 可以達到類似效果,是理解「卡住 victim」這個通用設計思路的跨平台參照。
-  - **讀哪裡**：開頭對 Linux userfaultfd/FUSE 的簡短對照段落,以及後續 Windows 對應機制的详細部分可視興趣選讀。
+  - **讀哪裡**：開頭對 Linux userfaultfd/FUSE 的簡短對照段落,以及後續 Windows 對應機制的詳細部分可視興趣選讀。
   - **為什麼值得讀**：作者是 Project Zero 的資深研究員,這篇把「拖延記憶體存取以拉長 race window」當成一個跨平台的通用攻擊模式來討論,幫你把本章技巧放進更大的攻防脈絡。
 - **[Project Zero — 分析 `dup`/`__fget_files` race 的相關研究](https://googleprojectzero.blogspot.com/)**
   - **這篇說什麼**：示範如何透過讓目標資料結構脫離 CPU cache,把原本僅十餘條指令的視窗放大到可利用的程度——技巧三(cache eviction)的實戰案例。

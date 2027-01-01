@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 30 netfilter / nf_tables（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 nf_tables 為什麼是 kernelCTF 最大礦區：物件骨架與迷你 VM、register 越界寫概念、commit/abort 生命週期錯誤，以及為何這類 bug 好利用。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 30 章</p>
+<h1>netfilter / nf_tables：為什麼是 kernelCTF 最大礦區</h1>
+<p class="lead">看三個結構性原因怎麼疊加成一個礦區，規則怎麼變成一棵在迷你 register VM 上跑的物件圖，以及一個越界寫概念上怎麼腐化鄰居的狀態。<span class="addr">藍色代表位址</span>，黃色代表攻擊者可控或正在處理的地方，紅色代表壞掉的狀態。純概念示意，不是任何特定 CVE 的可重用 PoC。</p>
+
+<section id="why" data-title="為何是熱門攻擊面">
+<h2>三個原因疊加，不是單一個 bug</h2>
+<p>nf_tables 能長期佔 kernelCTF 提交量最大宗，不是運氣：物件圖本身複雜、commit/abort 是雙倍且覆蓋不均的程式碼路徑、可達性又被 user namespace 從「只有 root」放大成「任何本地帳號」。三者疊加,才是礦區的真正原因。</p>
+<div class="demo" id="d-why"></div>
+</section>
+
+<section id="model" data-title="物件骨架與迷你 VM">
+<h2>table → chain → rule → expression，expression 在 register 陣列上跑</h2>
+<p>一條 <code>nft</code> 規則編譯成一串 expression，每個 expression 是 <code>eval()</code> 的一個呼叫；expression 之間傳資料靠一組固定數量的 register——概念上就是一個很小、沒有通用防護機制的直譯器。</p>
+<div class="demo" id="d-model"></div>
+</section>
+
+<section id="oob" data-title="register 越界寫概念">
+<h2>某個 expression 寫 register 時，少檢查一下長度</h2>
+<p>這不是任何一個具體 CVE 的程式碼，是這一整類 bug 的共同形狀：expression 宣告要寫入某個 register，但沒有把「要寫幾個 byte」和「這個 register 槽真正的大小」對齊，多寫的部分直接疊進鄰居的 register。</p>
+<div class="demo" id="d-oob"></div>
+</section>
+
+<section id="lifecycle" data-title="commit／abort 生命週期錯誤">
+<h2>同一個物件，commit 和 abort 對它的生死判斷不一致</h2>
+<p>一個 set 在 commit path 被某條 rule 綁定之後，如果同一個 batch 因為別的原因要 abort，kernel 得精確回答「這個 set 現在算不算已經綁定過」。概念上，只要這個判斷用了過期的狀態，就會有物件被釋放兩次，或是釋放之後還有指標指向它。</p>
+<div class="demo" id="d-lifecycle"></div>
+</section>
+
+<section id="exploitable" data-title="為何好利用">
+<h2>可控大小的 cache + 低門檻的入口</h2>
+<p><code>nft_set</code>、<code>nft_rule</code>、<code>nft_trans_*</code> 這些物件通常不大，落在和很多常見 spray 牌共享的 <code>kmalloc-N</code> cache；而整條入口只要 <code>unshare(CLONE_NEWUSER|CLONE_NEWNET)</code> 就免費打開，完全不需要真正的 root。</p>
+<div class="demo" id="d-exploitable"></div>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>三個公開 CVE（CVE-2022-32250、CVE-2023-32233、CVE-2024-1086）的完整 root cause 比較、利用思路四步骨架、防禦面分層表，以及動手練習，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/30-netfilter-nftables.md">第 30 章全文</a>。下一章接著講 io_uring：不需要任何 capability，靠 async 執行模型本身就容易出 race。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. 為何是熱門攻擊面：三個原因疊加 ===== */
+  {
+    const factor = (k, y, t, c = 'tok') => box(k, 20, y, 520, 56, t, { c });
+    anim($('#d-why'), {
+      h: 360,
+      code: '/* 不是程式碼，是三個結構性原因 */\n1) 物件圖複雜：table/chain/rule/expr/set 用指標+refcount 串起\n2) commit/abort 雙倍路徑：abort 用例少，覆蓋天生不足\n3) user namespace 放大可達性：unshare 免費拿 CAP_NET_ADMIN',
+      steps: [
+        { line: 1, say: '原因一：<strong>物件圖本身就複雜</strong>。table、chain、rule、expression、set、set element 彼此用指標與 refcount 串起來，expression 還能遞迴嵌套——物件越多，生命週期管理出錯的機會越多。', nodes: [factor('f1', 30, '① 物件圖複雜：指標 + refcount 串成一張可遞迴的圖')] },
+        { line: 2, say: '原因二：<strong>commit/abort 是雙倍程式碼路徑</strong>。一次 batch 先 staging，全部驗證通過才 commit；中途失敗要 abort、精確復原。abort 的用例遠少於 commit，天生測試覆蓋低，偏偏它要處理「物件該不該被釋放」這種最容易出錯的邏輯。', move: 1500, nodes: [factor('f1', 30, '① 物件圖複雜：指標 + refcount 串成一張可遞迴的圖'), factor('f2', 100, '② commit/abort 雙倍路徑：abort 覆蓋天生不足')] },
+        { line: 3, say: '原因三：<strong>可達性被 user namespace 放大</strong>。nf_tables 要 <code>CAP_NET_ADMIN</code>，但任何本地帳號 <code>unshare(CLONE_NEWUSER|CLONE_NEWNET)</code> 就能在 namespace 內免費拿到它——從「只有 root 摸得到」變成「任何人都摸得到」。', move: 1500, nodes: [factor('f1', 30, '① 物件圖複雜：指標 + refcount 串成一張可遞迴的圖'), factor('f2', 100, '② commit/abort 雙倍路徑：abort 覆蓋天生不足'), factor('f3', 170, '③ user namespace 放大：unshare 免費拿 CAP_NET_ADMIN')] },
+        { say: '三者同時疊加，缺一不可：少了①就沒什麼好腐化的物件，少了②就沒有覆蓋不足的角落，少了③就只有 root 摸得到。這正是 nf_tables 長年佔 kernelCTF 提交量最大宗的原因。', move: 1700, nodes: [factor('f1', 30, '① 物件圖複雜：指標 + refcount 串成一張可遞迴的圖', 'dash'), factor('f2', 100, '② commit/abort 雙倍路徑：abort 覆蓋天生不足', 'dash'), factor('f3', 170, '③ user namespace 放大：unshare 免費拿 CAP_NET_ADMIN', 'dash'), arr('a1', 120, 86, 280, 250, {}), arr('a2', 280, 156, 280, 250, {}), arr('a3', 440, 226, 280, 250, {}), box('sum', 140, 250, 280, 56, 'kernelCTF 最大礦區', { c: 'hit', from: [280, 170] })] },
+      ],
+    });
+  }
+
+  /* ===== 2. 物件骨架與迷你 VM ===== */
+  {
+    const node = (k, x, y, w, t, c = 'tok') => box(k, x, y, w, 40, t, c ? { c } : {});
+    const link = (k, x1, y1, x2, y2) => arr(k, x1, y1, x2, y2, { b: 0 });
+    anim($('#d-model'), {
+      h: 360,
+      code: 'nft add table inet filter\nnft add chain inet filter input { hook input; }\nnft add rule inet filter input ip saddr @blocklist drop\n/* 一條 rule = 一串 expression，逐個 eval() */\n/* expression 之間靠固定數量的 register 傳資料 */',
+      steps: [
+        { line: 1, say: '<code>nft add table</code>：最外層容器，對應一個 address family。', nodes: [node('t', 180, 20, 200, 'nft_table "filter"')] },
+        { line: 2, say: '<code>nft add chain</code>：掛在 netfilter hook 上的一串 rule。表→鏈用指標連起來。', move: 1300, nodes: [node('t', 180, 20, 200, 'nft_table "filter"'), link('lc', 280, 60, 280, 90), node('c', 180, 92, 200, 'nft_chain "input"')] },
+        { line: 3, say: '<code>nft add rule</code>：鏈下掛一條 rule，rule 不是單一指令，是一串 expression 依序執行，直到某個 expression 給出 verdict。', move: 1500, nodes: [node('t', 180, 20, 200, 'nft_table "filter"'), link('lc', 280, 60, 280, 90), node('c', 180, 92, 200, 'nft_chain "input"'), link('lr', 280, 132, 280, 162), node('r', 100, 164, 360, 40, 'nft_rule #1')] },
+        { say: 'rule 展開是三個 expression：<code>payload</code> 讀欄位、<code>lookup</code> 查 set、<code>immediate</code> 給 verdict。每個都是函式指標 <code>ops-&gt;eval()</code>，逐個被呼叫。', move: 1700, nodes: [node('t', 180, 20, 200, 'nft_table "filter"'), link('lc', 280, 60, 280, 90), node('c', 180, 92, 200, 'nft_chain "input"'), link('lr', 280, 132, 280, 162), node('r', 100, 164, 360, 40, 'nft_rule #1'), link('le1', 150, 204, 90, 236), link('le2', 280, 204, 280, 236), link('le3', 410, 204, 470, 236), node('e1', 20, 238, 140, 'payload'), node('e2', 210, 238, 140, 'lookup'), node('e3', 400, 238, 140, 'immediate')] },
+        { say: '關鍵在最下面：這三個 expression 之間不是直接傳變數，是共用一組<strong>固定數量的 register</strong>（概念上 16 個 slot）。<code>payload</code> 把讀到的欄位寫進某個 register，<code>lookup</code> 再從同一個 register 讀出來查 set——這就是一個沒有通用邊界檢查機制的小型直譯器。', move: 1900, nodes: [node('t', 180, 20, 200, 'nft_table "filter"', 'dash'), node('c', 180, 92, 200, 'nft_chain "input"', 'dash'), node('r', 100, 164, 360, 40, 'nft_rule #1', 'dash'), node('e1', 20, 238, 140, 'payload'), node('e2', 210, 238, 140, 'lookup'), node('e3', 400, 238, 140, 'immediate'), lab('rl', 20, 288, 520, 'register 陣列（expression 之間傳資料的唯一管道）'), box('r0', 20, 312, 125, 36, 'r0', { c: 'frame' }), box('r1', 150, 312, 125, 36, 'r1', { c: 'hit' }), box('r2', 280, 312, 125, 36, 'r2', { c: 'frame' }), box('r3', 410, 312, 125, 36, 'r3', { c: 'frame' })] },
+      ],
+    });
+  }
+
+  /* ===== 3. register 越界寫概念 ===== */
+  {
+    const reg = (k, x, t, c = 'frame') => box(k, x, 150, 125, 44, t, { c });
+    const lab2 = (k, x, w, t, c = '') => box(k, x, 112, w, 24, t, { c: 'lab plain ' + c });
+    anim($('#d-oob'), {
+      h: 300,
+      code: '/* 概念示意，不對應任何特定 CVE 的真實程式碼 */\nregs[1] = read_payload(skb, offset, len);  /* 正常：len 對齊 r1 的大小 */\n\nregs[1] = read_payload(skb, offset, len_bug);  /* bug：len_bug 比 r1 的槽大 */\n/* 多出來的 bytes 直接疊進 regs[2]，不是 regs[1] 自己的空間 */',
+      steps: [
+        { line: 2, say: '正常情況：某個 expression 宣告要寫 <code>r1</code>，長度剛好對齊 <code>r1</code> 這個 register 槽的大小，寫完資料乖乖待在自己的格子裡。<code>r2</code> 這格這時存著下一步要用的跳轉目標，沒被動到。', nodes: [lab2('l0', 20, 520, 'register 陣列（示意）'), reg('r0', 20, 'r0'), reg('r1', 150, '0x0a0001', 'hit'), reg('r2', 280, 'r2 跳轉值'), reg('r3', 410, 'r3')] },
+        { line: 4, say: '出問題的版本：expression 宣告的長度和 <code>r1</code> 槽的真正大小沒有對齊檢查——攻擊者能讓它多寫幾個 byte，超出 <code>r1</code> 自己的邊界。', move: 1600, nodes: [lab2('l0', 20, 520, 'register 陣列（示意）'), reg('r0', 20, 'r0'), reg('r1', 150, '0x0a0001…', 'bad'), reg('r2', 280, 'r2 跳轉值'), reg('r3', 410, 'r3'), box('ov', 260, 150, 40, 44, '', { c: 'bad', from: [150, 150] })] },
+        { say: '多寫的那幾個 byte 不是落在空地，是直接疊進<strong>鄰居 <code>r2</code></strong> 的內容——而 <code>r2</code> 在這條 rule 裡可能正存著「要跳到哪個 chain」這種控流用的值。', move: 1700, nodes: [lab2('l0', 20, 520, 'register 陣列（示意）'), reg('r0', 20, 'r0'), reg('r1', 150, '0x0a0001…', 'bad'), reg('r2', 280, 'r2 被污染', 'bad'), reg('r3', 410, 'r3')] },
+        { say: '下一個 expression（例如 <code>lookup</code> 的 verdict 分支）照原本的假設去讀 <code>r2</code>，以為那是正常的跳轉目標，實際讀到的是被越界寫污染過的值——控制流被悄悄帶往攻擊者想要的方向。這就是「register 範圍/型別檢查缺失」這類 bug 的共同形狀：壞的不是資料本身，是鄰居的狀態被意外改寫。', move: 1900, nodes: [lab2('l0', 20, 520, 'register 陣列（示意）'), reg('r0', 20, 'r0'), reg('r1', 150, '0x0a0001…', 'bad'), reg('r2', 280, 'r2 被污染', 'bad'), reg('r3', 410, 'r3'), arr('jmp', 342, 150, 342, 250, { c: 'bad' }), box('note', 100, 250, 360, 36, '下一個 expression 讀到被污染的 r2', { c: 'bad', from: [342, 150] })] },
+      ],
+    });
+  }
+
+  /* ===== 4. commit／abort 生命週期錯誤 ===== */
+  {
+    const slot = (k, x, y, w, t, c = 'tok') => box(k, x, y, w, 50, t, { c });
+    anim($('#d-lifecycle'), {
+      h: 340,
+      code: '/* 概念骨架，不對應任何特定 CVE 的真實程式碼 */\nnf_tables_newrule(ctx);        /* staging：rule 要綁定 set */\nnft_set_bind(set, rule);      /* commit path：set->bound = true */\n\n/* 同一個 batch 另一步驗證失敗 */\nnf_tables_abort(ctx);          /* abort：要精確復原剛才的綁定 */\n/* 若 abort 誤判 set 「還沒綁定」，就會把它釋放掉 */',
+      steps: [
+        { line: 1, say: '一個匿名 set 跟著某條 rule 一起送進同一個 netlink batch，kernel 先把兩者都放進 staging list，還沒真正生效。', nodes: [slot('rule', 20, 30, 240, 'staging: rule（待生效）'), slot('set', 300, 30, 240, 'staging: set（待生效）', 'dash')] },
+        { line: 3, say: 'commit path 執行到 <code>nft_set_bind()</code>：rule 綁定了這個 set，<code>set-&gt;bound</code> 被設成 true，兩者正式建立引用關係。', move: 1500, nodes: [slot('rule', 20, 30, 240, 'rule（已生效）', 'good'), slot('set', 300, 30, 240, 'set（bound = true）', 'good'), arr('bind', 260, 55, 300, 55, {})] },
+        { line: 5, say: '同一個 batch 裡，另一個不相干的步驟驗證失敗，kernel 必須整批 <code>abort</code>——反向走 staging list，把已經做的動作精確復原。', move: 1600, nodes: [slot('rule', 20, 30, 240, 'rule（要被 abort）', 'bad'), slot('set', 300, 30, 240, 'set（bound = true）', 'good'), arr('bind', 260, 55, 300, 55, {}), box('fail', 160, 110, 240, 36, '批次中另一步驗證失敗', { c: 'bad' })] },
+        { say: '問題出在這裡：abort 要回答「這個 set 現在算不算已經綁定」。如果這個判斷用的是<strong>過期的狀態</strong>（例如以為還沒 bind），就會照「還沒綁定、可以直接釋放」的分支把 set 放掉——但 commit path 其實已經建立了引用。', move: 1900, nodes: [slot('rule', 20, 30, 240, 'rule（abort 中）', 'bad'), slot('set', 300, 30, 240, 'set（誤判為未綁定）', 'bad'), box('chk', 160, 110, 240, 40, 'abort 誤判成未綁定', { c: 'bad' })] },
+        { say: '結果：這個 set 被 free 了一次——而 commit path 建立的引用關係還留著指標指向它。<strong>同一塊記憶體被釋放兩次，或是之後還有路徑透過那個指標去碰已釋放的物件</strong>，正是這一類 bug 的共同形狀：commit 和 abort 對同一個物件的生死判斷互相不一致。', move: 2000, nodes: [slot('rule', 20, 30, 240, 'rule（abort 中）', 'bad'), slot('set', 300, 170, 240, '（已釋放）', 'bad', ), box('panic', 20, 230, 520, 44, 'commit 留的引用還在，abort 又 free 一次', { c: 'bad', from: [300, 55] })] },
+      ],
+    });
+  }
+
+  /* ===== 5. 為何好利用（tabs） ===== */
+  {
+    const cacheView = () => ({
+      h: 300,
+      code: '/* kmalloc-N cache 裡混住的鄰居 */\nnft_set        // 幾十到上百 bytes\nnft_rule       // 依 expression 數量而定\nnft_trans_*    // staging 記錄，通常不大\nmsg_msg        // 常見 spray 牌，大小可控\nseq_operations // 常見 spray 牌，帶函式指標',
+      steps: [
+        { say: '<code>nft_set</code>、<code>nft_rule</code>、<code>nft_trans_*</code> 這些物件通常不大，會落在某個 <code>kmalloc-N</code> cache 裡。', nodes: [lab('t1', 20, 20, 520, 'kmalloc-N cache（同一個 size class）'), box('v', 20, 50, 160, 44, 'nft_set / rule', { c: 'bad' })] },
+        { say: '同一個 cache 裡，<strong>常見的 spray 牌也落在這裡</strong>——大小剛好對得上。victim 被 free 之後，攻擊者能用熟悉的牌（如 <a href="19-spray-objects.html"><code>msg_msg</code></a>）去 reclaim 那個洞。', move: 1700, nodes: [lab('t1', 20, 20, 520, 'kmalloc-N cache（同一個 size class）'), box('v', 20, 50, 160, 44, 'nft_set / rule（已釋放）', { c: 'dash' }), box('s1', 200, 50, 150, 44, 'msg_msg', { c: 'hit', from: [20, 50] }), box('s2', 370, 50, 150, 44, 'seq_operations', { c: 'tok' })] },
+        { say: '可控大小 + 牌庫夠多，意味著「free 之後能不能穩定佔回那個洞」這一關相對好過——這正是 [Ch 19] 整章在講的 spray 牌庫，直接可以搬來用在 nf_tables 的 victim 上。', move: 1700, nodes: [lab('t1', 20, 20, 520, 'kmalloc-N cache（同一個 size class）'), box('v', 20, 50, 160, 44, 'nft_set / rule（已釋放）', { c: 'dash' }), box('s1', 200, 50, 150, 44, 'msg_msg', { c: 'hit' }), box('s2', 370, 50, 150, 44, 'seq_operations', { c: 'tok' }), box('note', 20, 130, 500, 40, '可控 size + 現成牌庫 = reclaim 相對好過', { c: 'good' })] },
+      ],
+    });
+    const nsView = () => ({
+      h: 300,
+      code: 'uid=1000$ unshare(CLONE_NEWUSER | CLONE_NEWNET);\nuid=1000$ /* 現在在 namespace 內部 */\nuid=1000$ capable(CAP_NET_ADMIN);  /* true，namespace 內的視角 */\nuid=1000$ socket(AF_NETLINK, ..., NETLINK_NETFILTER);  /* 成功 */',
+      steps: [
+        { line: 1, say: '一個完全沒有特權的本地帳號（<code>uid=1000</code>）呼叫 <code>unshare(CLONE_NEWUSER|CLONE_NEWNET)</code>。', nodes: [box('u', 20, 30, 220, 44, 'uid=1000（無特權）'), arr('a1', 240, 52, 300, 52, {})] },
+        { line: 3, say: '在新建立的 namespace 內部，這個行程對 <strong>namespace 內的資源</strong>自動擁有 <code>CAP_NET_ADMIN</code>——完全不需要向系統管理員要任何權限。', move: 1600, nodes: [box('u', 20, 30, 220, 44, 'uid=1000（無特權）'), arr('a1', 240, 52, 300, 52, {}), lab('nsl', 320, 10, 220, 'user+net namespace', 'adr'), box('ns', 320, 36, 220, 56, 'CAP_NET_ADMIN（ns 內有效）', { c: 'hit', from: [240, 52] })] },
+        { line: 4, say: '這個 capability 已經足夠開一條 <code>NETLINK_NETFILTER</code> socket，直接開始建 table/chain/rule——整個 nf_tables 入口，從「只有 root」變成「任何本地帳號都摸得到」。', move: 1800, nodes: [box('u', 20, 30, 220, 44, 'uid=1000（無特權）', 'good'), lab('nsl', 320, 10, 220, 'user+net namespace', 'adr'), box('ns', 320, 36, 220, 56, 'CAP_NET_ADMIN（ns 內有效）', 'good'), arr('a2', 430, 96, 430, 156, { c: 'bad' }), lab('nfl', 320, 162, 220, 'nf_tables netlink 介面', ''), box('nf', 320, 188, 220, 44, '全部摸得到', { c: 'bad', from: [430, 55] })] },
+      ],
+    });
+    tabs($('#d-exploitable'), [['可控大小的 cache', cacheView], ['低門檻的入口', nsView]]);
+  }
+})();
+</script>
+</body>
+</html>

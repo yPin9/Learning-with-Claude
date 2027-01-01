@@ -79,7 +79,7 @@ KMSAN     KMALLOC_     ALLOC/FREE   (擋劫 RIP)      USERMODE-    BUG_ON_
 
 - 作者是 Gong Ruiqi（Huawei），經過多輪 patch（RFC v2、v3、v4、v5）後，由 Vlastimil Babka 在 slab 的 `6.6` pull request 中合入。我們從 LKML 的 pull request 與 Linus 的 merge commit 查證了「6.6 引入」這一點。
 - 做法：為每個一般 `kmalloc-N` 另外建立**多份永不合併的複本**。最終版本是 15 份複本（`RANDOM_KMALLOC_CACHES_NR = 15`），加上原本的一份，共 16 份。
-- 選哪份：以**呼叫 `kmalloc` 的 code 位址**（return address）和一個**每次開機產生的隨機 seed** 做 hash，結果決定落在哪一份。
+- 選哪份：以**呼叫 `kmalloc` 的 code 位址**（return address）和一個**每次開機產生的隨機 seed** 做 hash，結果決定落在 16 份裡的哪一份（查證：`include/linux/slab.h` 的 `kmalloc_type()` 是 `KMALLOC_RANDOM_START + hash_64(caller ^ random_kmalloc_seed, ilog2(RANDOM_KMALLOC_CACHES_NR + 1))`，`RANDOM_KMALLOC_CACHES_NR = 15`，`ilog2(16) = 4` bit，所以 `idx` 落在 0–15 共 16 格；`KMALLOC_RANDOM_START` 本身就等於 `KMALLOC_NORMAL`，即 `idx = 0` 對應的就是原本那個 `kmalloc-N`，不是另外排除在外的第 17 個選項）。
 - Kconfig：`default n`，`depends on SLUB && !SLUB_TINY`。
 
 關鍵觀念：**同一個 call site 在同一次開機內永遠落在同一份複本**。它不是「每次呼叫擲骰子」，而是「每個 call site、每次開機擲一次骰子」。
@@ -91,22 +91,26 @@ KMSAN     KMALLOC_     ALLOC/FREE   (擋劫 RIP)      USERMODE-    BUG_ON_
         │  Ch 8 以前：只看 size   │──▶ kmalloc-512  （唯一一個）
         └────────────────────────┘
 
-        ┌─────────────────────────────────────────────┐
-        │ 6.6 + RANDOM_KMALLOC_CACHES：                │
-        │   idx = hash( caller_ip ^ boot_seed ) % 15   │
-        └─────────────────────────────────────────────┘
+        ┌───────────────────────────────────────────────────┐
+        │ 6.6 + RANDOM_KMALLOC_CACHES：                      │
+        │   idx = hash_64( caller_ip ^ boot_seed, 4 )        │
+        │   （4 bit，idx ∈ [0, 15]，共 16 選 1）              │
+        └───────────────────────────────────────────────────┘
                     │
-   call site A ─────┼──▶ kmalloc-rnd-03-512
-   call site B ─────┼──▶ kmalloc-rnd-11-512
-   call site C ─────┼──▶ kmalloc-rnd-03-512   （碰撞：和 A 同一份）
+   call site A ─────┼──▶ idx = 3  → kmalloc-512（原本那份，idx 0 時的別名）
+   call site B ─────┼──▶ idx = 11 → kmalloc-rnd-11-512
+   call site C ─────┼──▶ idx = 3  → kmalloc-512   （碰撞：和 A 同一份）
                     │
-   （一般 cache kmalloc-512 對「有 hash 的 call site」不再被選用；
-     名稱格式以你的 kernel /proc/slabinfo 為準，未實測）
+   （查證：include/linux/slab.h 把 idx=0 的那份定義成
+     KMALLOC_RANDOM_START = KMALLOC_NORMAL，也就是「有 hash 的 call site」
+     仍有 1/16 機率落回原本的 kmalloc-512，不是被排除在外；
+     其餘 15 份才是另外新增的複本。確切的 slabinfo 名稱格式
+     以你的 kernel 為準，未實測）
 ```
 
 ### 它擋什麼、擋不住什麼
 
-擋的是：**spray 物件和 victim 在不同 call site**這個情況。以 [Ch 18](./18-uaf-double-free.md) 的 UAF 為例：victim 是 driver 在 call site V 配置的 512 byte 物件，你用 `msg_msg`（call site M，在 `load_msg`/`alloc_msg`）去重用它。沒有 random caches 時，V 和 M 都落在 `kmalloc-512`；有了之後，V 和 M 各自 hash 到不同的複本，你的 spray 物件根本不在 victim 所在的 slab。
+擋的是：**spray 物件和 victim 在不同 call site**這個情況。以 [Ch 18](./18-uaf-double-free.md) 的 UAF 為例：victim 是 driver 在 call site V 配置的 512 byte 物件（`GFP_KERNEL`，不帶 `__GFP_ACCOUNT`），你用 `user_key_payload`（call site U，在 `user_preparse`，查證：同樣是 `kmalloc(datalen, GFP_KERNEL)`，不帶 ACCOUNT）去重用它。沒有 random caches 時，V 和 U 都落在 `kmalloc-512`；有了之後，V 和 U 各自 hash 到不同的複本，你的 spray 物件根本不在 victim 所在的 slab。（這裡刻意不挑 `msg_msg`：6.6 的 `alloc_msg()` 是以 `GFP_KERNEL_ACCOUNT` 配置，落在獨立的 `kmalloc-cg-512`，不論有沒有開 random caches，都不會和一個不帶 ACCOUNT 的 victim 同池——這正是下一節「cgroup 記帳的配置」要談的分流，用 `msg_msg` 當「沒開 random caches 時同池」的例子會自相矛盾。）
 
 擋不住的：
 
@@ -114,6 +118,8 @@ KMSAN     KMALLOC_     ALLOC/FREE   (擋劫 RIP)      USERMODE-    BUG_ON_
 2. **不走 `kmalloc` 這條路的配置**：dedicated cache（`kmem_cache_alloc` 直接用專屬 cache，如 `struct file` 的 `filp`）不在這個機制裡。
 3. **cgroup 記帳的配置（`GFP_KERNEL_ACCOUNT`）**：6.6 的實作只對一般（normal）類型做隨機化，帶 `__GFP_ACCOUNT` 的配置走 `kmalloc-cg-N`。這會讓「victim 不帶 ACCOUNT、spray 物件帶 ACCOUNT」形成**結構性錯位**，反過來也是攻擊者能利用的分流。細節是 [Ch 27](./27-random-kmalloc-caches.md) 的主題，這裡只要記得「有這回事」。
 4. **能自己決定 call site 的 spray**：如果 victim 和攻擊者都能走到「同一個 call site」（例如 victim 本身就是 `msg_msg` 或 `seq_operations` 這種 user 可觸發的配置），hash 結果必然相同。
+
+> **版本提醒（晚於本書 6.6 基線）**：Kees Cook 之後推的 `CONFIG_SLAB_BUCKETS`（查證：patch 系列約落在 6.11 前後，請以你的 kernel 為準）把 `msg_msg`/`memdup_user` 這類原本共用通用 cache 的使用者可控配置，改成各自獨立的 bucket，用意正是堵住本章與 [Ch 27](./27-random-kmalloc-caches.md) 講的「挑一個共用 helper 當 call site 對齊」這類技法。6.6 還沒有這個機制，這裡只是先提醒你：讀新版 kernel 原始碼時看到 `kmem_buckets_create` 不要誤以為還是舊規則。
 
 因此我們對它的評價是：**它把「已知可行的 spray 清單」從「幾十個通用物件」砍到「必須逐一驗證 hash 是否碰撞的少數物件」**，大幅提高了成本，但沒有改變 bug 的可利用性。
 
@@ -327,14 +333,14 @@ CONFIG_X86_KERNEL_IBT=y
 **場景 A：6.6 LTS，只有 Ch 0 的預設設定（SMEP / SMAP / KASLR / KPTI + SLAB_FREELIST_HARDENED）**
 
 1. UAF：釋放 `vuln_obj`，dangling pointer 保留。
-2. spray：大量 `msg_msg`（或 `user_key_payload`），其中一個佔到原位。
-3. leak：透過 `msg_msg` 的讀取拿到 heap / text 位址。
+2. spray：大量 `user_key_payload`（`GFP_KERNEL`，不帶 ACCOUNT，和 `vuln_obj` 同一類 cache），其中一個佔到原位。
+3. leak：透過 `user_key_payload` 的讀取拿到 heap / text 位址。
 4. 劫 RIP：覆寫 `vuln_obj` 的函式指標，ROP，`commit_creds`。
 
 **場景 B：同一份 kernel + `RANDOM_KMALLOC_CACHES` + `INIT_ON_ALLOC` + KCFI**
 
 1. UAF：同上。
-2. spray：`msg_msg` 的 call site 與 `vuln_obj` 的 hash 到不同複本（約 15/16 機率），你 spray 不進去。你得改找其他 call site，或換 victim。
+2. spray：`user_key_payload` 的 call site 與 `vuln_obj` 的 hash 到不同複本（約 15/16 機率），你 spray 不進去。你得改找其他 call site，或換 victim。
 3. leak：就算有，`INIT_ON_ALLOC` 讓大部分 uninit 路徑無料可洩。
 4. 劫 RIP：就算覆寫成功，KCFI 在呼叫點檢查目標，不通過直接 oops。
 
@@ -363,7 +369,7 @@ CONFIG_X86_KERNEL_IBT=y
 
 1. **「開了 CONFIG_X 就安全了」**：每個 mitigation 只擋一種動作（本章第一張表）。KCFI 開了，攻擊者轉去 data-only；random caches 開了，攻擊者轉去 cg 分流。評估防禦要問「它擋哪一招、攻擊者還剩哪幾招」，而不是「它有沒有開」。
 2. **「random kmalloc caches = 每次 kmalloc 都隨機」**：不是。一個 call site 在一次開機內固定落在同一份複本。這一點決定了 Ch 27 的整個攻擊面——你可以在同一次開機內重複觀察同一個 call site 的行為。
-3. **「`INIT_ON_FREE` 能擋 UAF」**：它只擋 UAF 的**讀殘留**。重用（spray 填入攻擊者資料）完全不受影響。擋 UAF 重用要靠 SLAB_VIRTUAL 這類型別安全機制。
+3. **「`INIT_ON_FREE` 能擋 UAF」**：它只擋 UAF 的**讀殘留**。重用（spray 填入攻擊者資料）完全不受影響。SLAB_VIRTUAL 這類機制能縮小重用的範圍——把 cross-cache（跨型別重用）擋掉——但同型別物件之間的重用（type-safe reuse）本來就是 allocator 允許的行為，SLAB_VIRTUAL 自己在第 2 節也說了擋不住這塊；目前沒有任何一層 production mitigation 真正擋住「UAF 之後被同型別重用」這件事本身。
 4. **「看 mainline 就知道我的 kernel 有什麼」**：mitigation 的啟用高度取決於 distro、Android GKI、雲端廠商的 config。實務上你一定要看 `/proc/config.gz` 或 `/boot/config-$(uname -r)`。同一個 6.6，Ubuntu 與 Debian 與 COS 的 config 可以差很多。
 5. **把 FGKASLR 和 SLAB_VIRTUAL 當成「現代 kernel 都有」**：就我們查證的範圍，兩者都沒進 mainline。教材描述它們是因為它們代表防守端的研究方向，讀 patch 討論串是理解「為什麼 mainline 卡住」的好教材。
 6. **「`STATIC_USERMODEHELPER` 開了就沒有 modprobe 了」**：開了之後 modprobe 仍可執行，只是**經過你指定的 wrapper**。路徑變成編譯期常數，攻擊者無法重導向。

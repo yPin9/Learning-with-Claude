@@ -236,6 +236,10 @@ MODULE_DESCRIPTION("Ch5 teaching vulnerable misc device (controlled lab use only
 
 這是一個經典的 **stack buffer overflow**——固定大小的 stack 區域（`stack_buf[64]`），被一個攻擊者完全控制、沒有上限檢查的長度參數（`req.size`）寫入。如果 `req.size` 遠大於 64，`copy_from_user` 會乖乖把超出 `stack_buf` 邊界的資料繼續往更高位址寫——覆寫 `vuln_do_write` 這個函式 stack frame 裡 `stack_buf`之後的記憶體（可能是其他局部變數、saved 暫存器、最終是 return address）。這正是 Ch 11 要完整打穿的目標。本章的任務只是把這個洞**建出來**、**確認它存在且能被觸發**,不要求你在這章就打穿它。
 
+> **依查證的重要提醒**：`copy_from_user()` 實際呼叫前會先經過 `check_copy_size()`（`include/linux/thread_info.h`）。它用 `__builtin_object_size()` 取得目的地緩衝區在**編譯期已知**的大小——這裡的 `stack_buf` 是函式內直接宣告的固定陣列，編譯器算得出它是 64 bytes。如果長度參數（`req->size`）不是編譯期常數、且執行期發現它大於 64，`check_copy_size()` 會觸發一次 `WARN_ON_ONCE`（經由 `copy_overflow()`），讓 `copy_from_user()` 直接回報「沒搬完」，本章 module 的寫法會把這個情況視為 `-EFAULT` 回傳——**不會真的發生 overflow**，溢位在這一步就被攔下來了。這代表本章骨架若要像 Ch 11 那樣真的打穿，必須讓編譯器看不到目的地緩衝區的編譯期大小（例如透過一層指標間接存取、或刻意用 `void *` 包一層），或改用不做這層檢查的 `__copy_from_user()`。寫後面章節的 vulnerable module 時，這是一個要刻意留意、別被 `check_copy_size()` 擋下來的細節。
+
+> **依查證**：上面這段機制描述取自 `check_copy_size()` 近年版本的公開討論（`__builtin_object_size` + `WARN_ON_ONCE`/`copy_overflow()`），`check_copy_size()` 的逐行實作可能隨版本微調，實際行為請對照你 6.6 原始碼樹的 `include/linux/thread_info.h`。
+
 ## Makefile（Kbuild）
 
 Kernel module 不是用一般的 `gcc` 單檔編譯——它需要走 kernel 自己的 build 系統（Kbuild），因為編譯 module 需要用**和目標 kernel 完全一致**的編譯選項、header、符號版本資訊：
@@ -401,7 +405,7 @@ ioctl(fd, VULN_IOCTL_WRITE, &req);
 **未實測，理論預期行為**——這一步的確切結果高度依賴你的 kernel 編譯設定：
 
 - 如果開著 `CONFIG_STACKPROTECTOR`（stack canary，Ch 0 的 config 建議先關掉,但後面 Ch 11 會故意開回來對比），overflow 到一定程度覆寫了 canary，函式返回時 `__stack_chk_fail` 會被觸發，kernel 會印出類似 `Kernel panic - not syncing: stack-protector: kernel stack is corrupted` 的訊息並 panic（配合 Ch 0 的 `oops=panic` 設定）。
-- 如果關著 stack protector，overflow 直接覆寫 saved return address，函式返回時 CPU 會嘗試跳到被覆寫成垃圾值（這裡是重複的 `0x41414141...`，也就是 `'A'` 的 ASCII 值）的位址，觸發 **page fault**（因為 `0x4141414141414141` 幾乎不可能是一個合法映射的 kernel 位址），印出類似 `BUG: unable to handle page fault for address: 0x4141414141414141` 加一段 **oops**（kernel 對這類錯誤的標準錯誤報告格式，包含暫存器狀態、呼叫堆疊）。
+- 如果關著 stack protector，overflow 直接覆寫 saved return address，函式返回時 CPU 會嘗試跳到被覆寫成垃圾值（這裡是重複的 `0x41414141...`，也就是 `'A'` 的 ASCII 值）的位址。**依查證**：`0x4141414141414141` 不是 canonical address（x86-64 要求位址的 bit 63–47 必須全部相同，這個值明顯落在 bit 47 之上但又不是全 1，屬於 non-canonical 的「禁區」），CPU 對 non-canonical 位址的存取/跳轉觸發的是 **general protection fault（#GP）**，不是 page fault（#PF）——page fault 專屬於「位址合法（canonical）但分頁表裡沒有對應映射」的情況，且會把出錯位址寫進 `CR2`，而 #GP 不會。所以這裡預期看到的 dmesg 訊息類似 `general protection fault, probably for non-canonical address 0x4141414141414141` 加一段 **oops**（kernel 對這類錯誤的標準錯誤報告格式，包含暫存器狀態、呼叫堆疊），而不是 `unable to handle page fault`。
 
 這個「512 bytes 的 `'A'` 導致 crash 在一個看起來像 `0x41414141...` 的位址」的現象，是 kernel pwn（和 user-space pwn）共通的除錯直覺起點——crash 位址裡認得出 payload 的 pattern，就知道「問題確實出在我控制的那段資料上」。Ch 11 會把這個現在只是「讓它崩潰」的 overflow，升級成精確控制 return address 的完整利用。
 

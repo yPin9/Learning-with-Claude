@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 16 經典利用原語（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看任意寫怎麼不碰控制流，靠改 cred、modprobe_path、core_pattern、poweroff_cmd 直接拿 root。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 16 章</p>
+<h1>經典利用原語：任意寫怎麼不劫持控制流就拿到 root</h1>
+<p class="lead">只要能把一個值寫到一個位址，就有四條路可以走到 root。<span class="addr">藍色代表位址</span>，黃色代表正在改動的地方。以 Linux 6.6、x86-64 為準。</p>
+
+<section id="wwx" data-title="任意寫本身">
+<h2>write-what-where：你只控制兩個數字</h2>
+<p>這一章所有原語都從同一個起點出發：你有一個漏洞，讓你指定一個位址 <code>addr</code> 和一個值 <code>val</code>，kernel 替你執行 <code>*addr = val</code>。它不檢查 <code>addr</code> 是不是你該碰的地方。</p>
+<div class="demo" id="d-wwx"></div>
+<p>危險的不是「能寫」，是 kernel 裡散落著一些「寫中就等於拿到 root」的位址。本章要認得這些位址。</p>
+</section>
+
+<section id="prims" data-title="四個著力點">
+<h2>同一支任意寫，四種收尾方式</h2>
+<p>選一個原語，看同一句 <code>write64(addr, val)</code> 怎麼變成 root。前三個「改字串」的原語流程一樣：覆蓋字串 → 觸發事件 → kernel 以 root 執行你指的程式；改 cred 則完全不需要觸發，寫完當場生效。</p>
+<div class="demo" id="d-prims"></div>
+<p>四個原語的觸發方式、是否要 leak、常見失效原因不同，詳見下方對照表。</p>
+</section>
+
+<section id="table" data-title="怎麼選">
+<h2>拿到任意寫之後，照這個順序挑</h2>
+<div class="scroll"><table>
+<thead><tr><th>原語</th><th>需要 leak text？</th><th>觸發方式</th><th>常見失效原因</th></tr></thead>
+<tbody>
+<tr><td>改 cred</td><td>否（需 cred/task 位址）</td><td>無，寫完即生效</td><td>難拿到 cred 位址</td></tr>
+<tr><td>modprobe_path</td><td>需 base（算 offset）</td><td>execve 未知格式檔</td><td><code>STATIC_USERMODEHELPER</code></td></tr>
+<tr><td>core_pattern</td><td>需 base</td><td>觸發 coredump（crash）</td><td>coredump 被禁/限制</td></tr>
+<tr><td>poweroff_cmd</td><td>需 base</td><td>觸發 orderly_poweroff</td><td>觸發路徑不易構造</td></tr>
+</tbody>
+</table></div>
+<p>能拿到 cred 位址就改 cred——最乾淨、不依賴任何 config。拿不到就用 modprobe_path——最通用。它被 <code>CONFIG_STATIC_USERMODEHELPER</code> 擋住，換 core_pattern。都不行才考慮 poweroff_cmd，或退回控制流路線。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>offset 怎麼用 <code>/proc/kallsyms</code> 核對、trigger 檔要怎麼構造、以及五個踩雷集錦，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/16-classic-primitives.md">第 16 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. write-what-where 本身 ===== */
+  {
+    const you = box('you', 10, 86, 130, 56, '你（攻擊者）');
+    const bug = (c = '') => box('bug', 210, 86, 160, 56, 'write-what-where', { c });
+    const a1 = arr('a1', 140, 114, 208, 114);
+    const mem = (t, c = 'adr') => box('mem', 430, 86, 120, 56, t, { c });
+    const a2 = arr('a2', 370, 114, 428, 114);
+    anim($('#d-wwx'), {
+      h: 220,
+      code: 'write64(addr, val);\n\n/* kernel 內部 */\n*(unsigned long *)addr = val;',
+      steps: [
+        { line: 1, say: '你能控制兩個數字：要寫到哪裡（<span class="addr">addr</span>），要寫什麼值（<code>val</code>）。漏洞本身不限制這兩個數字的範圍。', nodes: [you, bug(), a1] },
+        { line: 4, say: 'kernel 端做的事只有一行：<code>*(unsigned long *)addr = val</code>。它把 <code>val</code> 真的寫進 <code>addr</code> 指到的那 8 bytes。', nodes: [you, bug('hit'), a1, mem('addr'), a2] },
+        { say: 'kernel 不會檢查這個位址「該不該」被你寫。它可以是你自己的變數，也可以是某個全域變數，甚至是別人 process 的資料。<strong>這一格空白，接下來四種填法都能走到 root。</strong>', move: 1400, nodes: [you, bug(), a1, mem('val →', 'hit adr'), a2] },
+      ],
+    });
+  }
+
+  /* ===== 2. 四個原語 ===== */
+  {
+    const frame = (k, x, y, w, h, t) => box(k, x, y, w, h, t, { c: 'frame left', top: 18 });
+
+    /* ---- 改 cred ---- */
+    const cred = () => {
+      const task = frame('task', 10, 14, 200, 170, 'task_struct（你的 process）');
+      const credTitle = lab('ct', 230, 20, 320, 'struct cred');
+      const credBox = (t, c = '') => box('cred', 230, 50, 320, 60, t, { c });
+      const credLink = (c = '') => arr('cl', 170, 95, 228, 80, { c });
+      const uidLab = lab('ul', 230, 118, 320, 'uid / gid / euid / egid …');
+      const writeLab = (t, c) => lab('wl', 230, 148, 320, t, c);
+      const out = (t, c) => box('out', 20, 236, 520, 42, t, { c });
+      return {
+        h: 300,
+        code: 'cred_addr = /* 從 task_struct 讀出 */;\nwrite64(cred_addr + OFF_UID, 0);\n/* 不用觸發，寫完即生效 */',
+        steps: [
+          { line: 1, say: 'task_struct 裡有一個指標，指向這個 process 目前的 <code>struct cred</code>。cred 開頭幾個欄位是 <code>uid</code>、<code>gid</code> 等身份欄位，offset 固定。', nodes: [task, credTitle, credBox('uid = 1000'), credLink(), uidLab] },
+          { line: 2, say: '你已經用任意寫拿到（leak 出或 spray 定位到）這份 cred 的位址。於是把 <code>write64</code> 對準 <code>cred_addr + OFF_UID</code>。', move: 1500, nodes: [task, credTitle, credBox('uid = 1000'), credLink('bad'), uidLab, writeLab('write64(cred+OFF_UID, 0)', 'bad')] },
+          { line: 2, say: '寫完的瞬間，<code>uid</code> 已經是 0。<strong>不用回 user mode 做任何動作，不用呼叫 commit_creds</strong>——這個 process 當場就是 root。', move: 1600, nodes: [task, credTitle, credBox('uid = 0', 'hit'), credLink(), uidLab, out('$ id → uid=0(root)', 'tok')] },
+          { say: '這條路最乾淨：不需要 leak kernel text base，只需要 cred 或 task_struct 的位址（heap/percpu 類），而那類位址往往比函式位址好拿。', nodes: [task, credTitle, credBox('uid = 0', 'hit'), credLink(), uidLab, out('$ id → uid=0(root)', 'tok')] },
+        ],
+      };
+    };
+
+    /* ---- modprobe_path ---- */
+    const modprobe = () => {
+      const g = (t, c = '') => box('g', 40, 60, 480, 50, t, { c });
+      const label = lab('gl', 40, 32, 480, 'modprobe_path（kernel 全域字串）');
+      const script = box('sc', 30, 150, 230, 56, '/tmp/x\n（你的 root 腳本）'.replace('\n', ' '), { c: 'tok' });
+      const trigger = box('tr', 300, 150, 230, 56, '/tmp/trigger（假格式）', { c: 'dash' });
+      const kern = (c = '') => box('kn', 165, 230, 230, 44, 'kernel：格式認不得', { c });
+      const a1 = (c = '') => arr('e1', 300, 150, 280, 194, { c });
+      const a2 = (c = '') => arr('e2', 165, 230, 145, 150, { c });
+      const out = (t, c) => box('out', 30, 236, 500, 42, t, { c });
+      return {
+        h: 300,
+        code: 'write64(&modprobe_path, "/tmp/x");\n\nexecve("/tmp/trigger");\n/* trigger 是未知格式的可執行檔 */',
+        steps: [
+          { line: 1, say: 'modprobe_path 是 kernel 裡一個全域字串，預設指向 <code>/sbin/modprobe</code>：kernel 要載入未知模組時會執行它。', nodes: [label, g('"/sbin/modprobe"')] },
+          { line: 1, say: '用同一支任意寫，把它整段蓋成 <code>"/tmp/x"</code>。offset（相對 kernel base）固定，知道 base 就能算出位址。', move: 1400, nodes: [label, g('"/tmp/x"', 'hit')] },
+          { say: '準備兩個檔案：<code>/tmp/x</code> 是以 root 身份要被執行的腳本；<code>/tmp/trigger</code> 是故意寫成「kernel 認不得格式」的可執行檔。兩個都要 <code>chmod +x</code>。', nodes: [label, g('"/tmp/x"'), script, trigger] },
+          { line: 3, say: '執行 <code>execve("/tmp/trigger")</code>：kernel 看不懂這個格式，於是去找 handler——也就是執行 <code>modprobe_path</code> 指到的程式。', move: 1400, nodes: [label, g('"/tmp/x"'), script, trigger, kern(), a1('bad'), a2('bad')] },
+          { say: '<code>/tmp/x</code> 以 <strong>root</strong> 身份被執行。它只要把 <code>/bin/bash</code> 設成 suid，你就有一個 root shell。', move: 1500, nodes: [label, g('"/tmp/x"', 'hit'), script, trigger, kern('hit'), a1(), a2(), out('# chmod u+s /bin/bash → root shell', 'tok')] },
+        ],
+      };
+    };
+
+    /* ---- core_pattern ---- */
+    const corePattern = () => {
+      const g = (t, c = '') => box('g', 40, 60, 480, 50, t, { c });
+      const label = lab('gl', 40, 32, 480, 'core_pattern（/proc/sys/kernel/core_pattern）');
+      const proc = (c = '') => box('pr', 30, 150, 230, 56, '某個 process', { c });
+      const crash = box('cr', 30, 150, 230, 56, 'abort() → crash', { c: 'bad' });
+      const kern = (c = '') => box('kn', 300, 150, 230, 56, 'kernel 產生 coredump', { c });
+      const a1 = (c = '') => arr('e1', 260, 178, 298, 178, { c });
+      const out = (t, c) => box('out', 30, 236, 500, 42, t, { c });
+      return {
+        h: 300,
+        code: 'write64(&core_pattern, "|/tmp/x");\n\nabort();\n/* 任何讓 process crash 的方式 */',
+        steps: [
+          { line: 1, say: 'core_pattern 控制「process crash 產生 coredump 時怎麼處理」。若它以 <code>|</code> 開頭，後面接的程式會被 kernel 以 <strong>root</strong> 執行，core 從 stdin 餵進去。', nodes: [label, g('"core"（預設）')] },
+          { line: 1, say: '把它蓋成 <code>"|/tmp/x"</code>。這個字串比 modprobe_path 長，若你的寫原語一次只能寫 8 bytes，要分段寫、寫完整段。', move: 1500, nodes: [label, g('"|/tmp/x"', 'hit')] },
+          { line: 3, say: '故意讓一個 process crash，例如呼叫 <code>abort()</code>。', nodes: [label, g('"|/tmp/x"'), proc()] },
+          { line: 3, say: 'kernel 準備 coredump，看到 <code>core_pattern</code> 以 <code>|</code> 開頭，就以 root 執行 <code>/tmp/x</code>，crash 的 core 內容從 stdin 餵給它。', move: 1500, nodes: [label, g('"|/tmp/x"', 'hit'), crash, kern('hit'), a1('bad')] },
+          { say: '流程和 modprobe_path 同一類：改字串 → 觸發 → root 執行你的程式。差別只在觸發方式是「crash」而不是「執行未知格式檔」。', nodes: [label, g('"|/tmp/x"'), crash, kern(), a1(), out('# /tmp/x 以 root 執行', 'tok')] },
+        ],
+      };
+    };
+
+    /* ---- poweroff_cmd ---- */
+    const poweroff = () => {
+      const g = (t, c = '') => box('g', 40, 60, 480, 50, t, { c });
+      const label = lab('gl', 40, 32, 480, 'poweroff_cmd（kernel 全域字串）');
+      const flow = (c = '') => box('fl', 150, 150, 260, 56, 'orderly_poweroff() 被觸發', { c });
+      const a1 = (c = '') => arr('e1', 280, 150, 280, 116, { c });
+      const out = (t, c) => box('out', 30, 236, 500, 42, t, { c });
+      const note = lab('nt', 30, 200, 500, '觸發路徑比前兩個少見、較難構造，通常是備胎。', 'bad');
+      return {
+        h: 300,
+        code: 'write64(&poweroff_cmd, "/tmp/x");\n\n/* 觸發某個會呼叫 orderly_poweroff() 的路徑 */',
+        steps: [
+          { line: 1, say: 'poweroff_cmd 預設指向 <code>/sbin/poweroff</code>：在 <code>orderly_poweroff()</code> 流程裡會被以 root 執行。', nodes: [label, g('"/sbin/poweroff"')] },
+          { line: 1, say: '同樣用任意寫把它蓋成 <code>"/tmp/x"</code>。', move: 1300, nodes: [label, g('"/tmp/x"', 'hit')] },
+          { say: '接著要引爆一個會呼叫 <code>orderly_poweroff()</code> 的路徑——這一步比「執行未知格式檔」或「讓 process crash」更不通用，可觸發的場景較少。', move: 1400, nodes: [label, g('"/tmp/x"'), flow(), a1('bad'), note] },
+          { say: '一旦真的走到這條路，<code>/tmp/x</code> 一樣以 root 執行。模式完全相同：改字串、觸發、root 執行你的程式；只是這個原語通常留到前兩個都失效時才用。', move: 1400, nodes: [label, g('"/tmp/x"', 'hit'), flow('hit'), a1(), out('# /tmp/x 以 root 執行（較少見的觸發路徑）', 'tok')] },
+        ],
+      };
+    };
+
+    tabs($('#d-prims'), [
+      ['改 cred', cred],
+      ['modprobe_path', modprobe],
+      ['core_pattern', corePattern],
+      ['poweroff_cmd', poweroff],
+    ]);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 2 讀 kernel 原始碼的方法（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 kernel tree 地圖、追一條 openat syscall、算 struct offset、config 怎麼決定程式碼編不編入、用 git 找 fixing commit。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 2 章</p>
+<h1>讀 kernel 原始碼：帶著問題去挖</h1>
+<p class="lead">kernel tree 有數千萬行，沒辦法從頭讀到尾。這章練五個核對動作：找區域、追呼叫路徑、算 offset、查 config、查修改歷史。以 Linux 6.6、x86-64 為準。</p>
+
+<section id="map" data-title="tree 是城市地圖">
+<h2>先知道問題落在哪一區</h2>
+<p>不用認得每一棟樓，只要知道「銀行在哪一區」。拿到問題，先猜它屬於哪個子系統（subsystem），再往下鑽。</p>
+<div class="demo" id="d-map"></div>
+<p>只想確認一個定義，用線上的 <a href="https://elixir.bootlin.com/linux/v6.6/source">Bootlin Elixir</a> 最快。本機有原始碼樹時，用 <code>rg</code> 做文字搜尋；要問「誰呼叫了它」（caller），用 <code>cscope</code> 這類符號索引。</p>
+</section>
+
+<section id="syscall" data-title="追一條 syscall">
+<h2>從 <code>openat()</code> 追到真正做事的函式</h2>
+<p>syscall 的實作幾乎都是分層的：entry 進入點、查表、宏（macro）產生的 wrapper、實作函式，最後分派到子系統或 driver。</p>
+<div class="demo" id="d-sys"></div>
+<p>6.6 之後的部分 stable 版本與較新的 kernel，把「查 <code>sys_call_table</code>」改成 <code>x64_sys_call()</code> 裡的 <code>switch</code>。路徑的分層不變，細節以你手上的樹為準。</p>
+</section>
+
+<section id="offset" data-title="算 struct offset">
+<h2>欄位順序不等於 offset</h2>
+<p>編譯器會插入 padding 做對齊（alignment）。要知道欄位的 byte offset，得問編好的 <code>vmlinux</code>：用 <code>pahole -C miscdevice vmlinux</code>，或在 gdb 裡用 <code>ptype /o struct miscdevice</code>。兩者都需要 DWARF 除錯資訊（<code>CONFIG_DEBUG_INFO</code>）。</p>
+<div class="demo" id="d-off"></div>
+<p>算出來的數字只對<strong>這一顆 vmlinux</strong>保證正確。換版本、換 <code>.config</code>、換編譯器，都要重新核對。</p>
+</section>
+
+<section id="config" data-title="config 決定編不編">
+<h2>一個 <code>CONFIG_</code> 選項，怎麼讓程式碼消失</h2>
+<p>選項定義在 <code>Kconfig</code>，你的選擇存在 <code>.config</code>，build 系統再把它變成 Makefile 變數與 C 的 <code>#define</code>。</p>
+<div class="demo" id="d-cfg"></div>
+<p><code>defconfig</code> 只是上游給某個架構的起始設定，不代表目標機器實際用的 config。要確認實際狀態：</p>
+<ul>
+<li>原始碼樹裡：<code>grep CONFIG_XXX .config</code>，或 <code>./scripts/config --state CONFIG_XXX</code>。</li>
+<li>跑起來的機器：<code>/proc/config.gz</code>（需要 <code>CONFIG_IKCONFIG_PROC</code>）或 <code>/boot/config-$(uname -r)</code>（看發行版有沒有附）。</li>
+<li>不確定名稱或依賴：<code>make menuconfig</code> 裡按 <code>/</code> 搜尋。</li>
+</ul>
+<p>編進去也不代表開機後一定啟用。例如 PTI 還受開機參數（<code>pti=</code>、<code>nopti</code>）與 CPU 型號影響。</p>
+</section>
+
+<section id="git" data-title="git 找 fixing commit">
+<h2>從一個函式名，回推它修過什麼</h2>
+<p>分析已公開的漏洞（N-day），常見起點是找到 fixing commit，看 diff，再回推修補前的程式碼。這需要 <code>git clone</code>：tarball 只是快照，沒有歷史。</p>
+<div class="demo" id="d-git"></div>
+<p>多數 security fix 的 commit message 不會寫 CVE 編號。判斷的依據是 diff 本身，例如補了邊界檢查、race 或 use-after-free。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>工具指令、工具比較表、踩雷集錦和動手練習，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/02-reading-kernel-source.md">第 2 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. 城市地圖 ===== */
+  {
+    const D = [
+      ['arch', 'arch/x86/', 'boot、syscall entry'],
+      ['fs', 'fs/', '檔案系統、VFS'],
+      ['net', 'net/', '網路 stack'],
+      ['mm', 'mm/', '記憶體管理'],
+      ['kernel', 'kernel/', '排程、cgroup'],
+      ['drivers', 'drivers/', '裝置驅動'],
+      ['ipc', 'ipc/', '行程間通訊'],
+      ['security', 'security/', 'LSM、keyring'],
+      ['include', 'include/linux/', '公開 header'],
+    ];
+    const pos = i => [8 + (i % 3) * 186, 8 + Math.floor(i / 3) * 92];
+    /* 亮起的區塊，裡面的字也套 hit，黃底上才看得清楚 */
+    const map = hit => D.flatMap(([k, n, d], i) => {
+      const [x, y] = pos(i), on = hit.includes(k);
+      return [box(k, x, y, 172, 80, '', { c: on ? 'hit' : 'slot' }),
+        box(k + 'n', x, y + 12, 172, 28, n, { c: on ? 'hit' : 'plain' }),
+        box(k + 'd', x + 4, y + 46, 164, 24, d, { c: on ? 'lab hit' : 'lab plain' })];
+    });
+    const q = t => box('q', 40, 296, 480, 44, t, { c: 'tok' });
+    anim($('#d-map'), {
+      h: 350,
+      code: 'linux-6.6/\n├── arch/x86/\n├── fs/\n├── net/\n├── mm/\n├── kernel/\n├── drivers/\n├── ipc/\n├── security/\n└── include/linux/',
+      steps: [
+        { say: '頂層目錄就是城市的分區。這裡只列和本書有關的幾區。', nodes: map([]) },
+        { line: 5, say: '問題：「記憶體是怎麼配置的？」答案在 <code>mm/</code>，SLUB 就在 <code>mm/slub.c</code>。', nodes: [...map(['mm']), q('kmalloc 怎麼拿到記憶體？')] },
+        { line: 3, say: '問題：「<code>openat</code> 做了什麼？」它是檔案操作，先找 <code>fs/</code>。', nodes: [...map(['fs']), q('openat() 的實作在哪？')] },
+        { line: 7, say: '問題：「某個裝置節點背後的程式？」去 <code>drivers/</code>，再照裝置類型分（<code>tty/</code>、<code>net/</code>、<code>usb/</code>）。', nodes: [...map(['drivers']), q('/dev/ttyXXX 是誰在處理？')] },
+        { line: 10, say: '問題：「這個 struct 長什麼樣？」先試 <code>include/linux/</code>。找不到，再去子系統目錄找私有 header。', nodes: [...map(['include']), q('struct miscdevice 定義？')] },
+        { line: 2, say: '一個主題可能跨區。syscall 的入口在 <code>arch/x86/</code>，實作卻在 <code>fs/</code>。下一段就追這條路。', nodes: [...map(['arch', 'fs']), q('syscall 進 kernel 後往哪走？')] },
+      ],
+    });
+  }
+
+  /* ===== 2. 追 syscall ===== */
+  {
+    const P = [
+      ['syscall，rax=257', 'user space'],
+      ['entry_SYSCALL_64', 'entry/entry_64.S'],
+      ['do_syscall_64', 'entry/common.c'],
+      ['sys_call_table[257]', 'syscall_64.tbl'],
+      ['__x64_sys_openat', 'fs/open.c（宏產生）'],
+      ['do_sys_open', 'fs/open.c'],
+      ['do_sys_openat2', 'fs/open.c'],
+      ['do_filp_open', 'fs/namei.c（VFS）'],
+      ['f_op->open', '檔案系統或 driver'],
+    ];
+    const Y = i => i ? 22 + i * 52 : 6;
+    const path = n => [
+      lab('bd', 320, 47, 236, '— user／kernel 邊界 —'),
+      ...P.slice(0, n + 1).flatMap(([f, w], i) => [
+        box('n' + i, 30, Y(i), 260, 36, f, { c: i === n ? 'hit' : 'tok' }),
+        lab('w' + i, 320, Y(i) + 6, 236, w),
+        ...(i ? [arr('a' + i, 160, Y(i - 1) + 36, 160, Y(i))] : []),
+      ]),
+    ];
+    const trace = () => ({
+      h: 480,
+      code: '/* fs/open.c（節錄） */\nSYSCALL_DEFINE4(openat, ...)\n{\n  if (force_o_largefile())\n    flags |= O_LARGEFILE;\n  return do_sys_open(dfd,\n    filename, flags, mode);\n}\n\nlong do_sys_open(...)\n{\n  struct open_how how =\n    build_open_how(flags, mode);\n  return do_sys_openat2(dfd,\n    filename, &how);\n}',
+      steps: [
+        { say: 'user space 把編號 257 放進 <code>rax</code>，參數放進 <code>rdi</code>、<code>rsi</code>、<code>rdx</code>、<code>r10</code>，執行 <code>syscall</code> 指令。', nodes: path(0) },
+        { say: 'CPU 切進 kernel，落在固定的進入點 <code>entry_SYSCALL_64</code>（位於 <code>arch/x86/</code>）。它保存暫存器。', nodes: path(1) },
+        { say: '組合語言接著呼叫 C 函式 <code>do_syscall_64</code>。', nodes: path(2) },
+        { say: '用編號查表。<code>syscall_64.tbl</code> 寫著 <code>257 common openat sys_openat</code>。', nodes: path(3) },
+        { line: 2, say: '樹裡搜不到 <code>sys_openat</code> 的字面定義，要搜 <code>SYSCALL_DEFINE4(openat</code>。x86-64 上實際符號是 <code>__x64_sys_openat</code>。', nodes: path(4) },
+        { line: 6, say: 'wrapper 本身很薄：補一個 flag，就交給 <code>do_sys_open</code>。', nodes: path(5) },
+        { line: 14, say: '<code>do_sys_open</code> 只是把參數包成 <code>struct open_how</code>，再往下傳。名字像主角，不一定是主角。', nodes: path(6) },
+        { say: '<code>do_sys_openat2</code> 複製路徑字串、分配 fd，再呼叫 <code>do_filp_open</code> 進 VFS 做路徑解析。', nodes: path(7) },
+        { say: 'VFS 最後透過函式指標分派到具體實作（中間省略幾層）。開的是 driver 的裝置檔，就走到它註冊的 <code>file_operations.open</code>。', nodes: path(8) },
+      ],
+    });
+    const macro = () => {
+      const A = [['int', 'dfd'], ['const char __user *', 'filename'], ['int', 'flags'], ['umode_t', 'mode']];
+      const reg = ['rdi', 'rsi', 'rdx', 'r10'];
+      const head = [box('m', 8, 8, 544, 40, 'SYSCALL_DEFINE4(openat, …)', { c: 'tok' })];
+      const Y = i => 116 + i * 52;
+      const src = on => A.map(([t, n], i) => box('p' + i, 8, Y(i), 340, 40, t + ' ' + n, { c: on === i ? 'hit' : 'tok', from: [110, 8], d: i * .12 }));
+      const regs = () => reg.flatMap((r, i) => [box('r' + i, 450, Y(i), 100, 40, r, { c: 'slot', d: i * .12 }), arr('ar' + i, 446, Y(i) + 20, 352, Y(i) + 20)]);
+      const name = box('nm', 110, 62, 340, 40, '__x64_sys_openat', { c: 'hit', from: [180, 8] });
+      return {
+        h: 380,
+        code: 'SYSCALL_DEFINE4(openat,\n  int, dfd,\n  const char __user *, filename,\n  int, flags,\n  umode_t, mode)\n{ ... }',
+        steps: [
+          { line: 1, say: '宏名稱裡的 <code>4</code> 是參數個數。第一個引數是 syscall 名字。', nodes: head },
+          { line: 1, say: '名字被接上前綴。x86-64 的符號是 <code>__x64_sys_openat</code>。', nodes: [...head, name] },
+          { line: 2, say: '後面的引數兩兩一組：型別、名字。四組就是四個參數。', move: 1700, nodes: [...head, name, ...src()] },
+          { say: '實際的 <code>__x64_sys_openat</code> 只收一個 <code>struct pt_regs *</code>，宏產生的程式碼再從裡面依序取出這四個值。', move: 1600, nodes: [...head, name, ...src(), ...regs(), lab('note', 8, 340, 544, '右欄：user 進 kernel 時存下的暫存器值')] },
+        ],
+      };
+    };
+    tabs($('#d-sys'), [['追呼叫路徑', trace], ['拆 SYSCALL_DEFINE4', macro]]);
+  }
+
+  /* ===== 3. struct offset ===== */
+  {
+    const B = 60, X = 70, H = 32;
+    const Y = r => 36 + r * H;
+    const ruler = rows => [
+      ...[...Array(8)].map((_, i) => lab('h' + i, X + i * B, 4, B, '+' + i)),
+      ...[...Array(rows)].flatMap((_, r) => [lab('o' + r, 0, Y(r) + 4, 62, r * 8, 'adr'), box('g' + r, X, Y(r), 8 * B, H, '', { c: 'dash' })]),
+    ];
+    const F = [['minor', 0, 4], ['name', 8, 8], ['fops', 16, 8], ['list（list_head）', 24, 16], ['parent', 40, 8], ['this_device', 48, 8], ['groups', 56, 8], ['nodename', 64, 8], ['mode', 72, 2]];
+    const field = (i, shift, c = 'tok', o = {}) => {
+      const [n, off, size] = F[i], at = off + (off >= 16 ? shift : 0);
+      return box('f' + i, X + (at % 8) * B, Y(Math.floor(at / 8)), Math.min(size, 8) * B, H * Math.ceil(size / 8), n, { c, ...o });
+    };
+    const upto = (n, hit, shift = 0) => [...Array(n)].map((_, i) => field(i, shift, hit === i ? 'hit' : 'tok'));
+    const pad = (k, byte, len, t, shift = 0) => box(k, X + (byte % 8) * B, Y(Math.floor((byte + shift) / 8)) + 4, len * B - 4, H - 8, t, { c: 'bad' });
+    const pads = (s = 0) => [pad('pd0', 4, 4, 'padding 4'), pad('pd1', 74, 6, 'padding 6', s)];
+    const note = (t, c = '') => box('note', 30, 392, 500, 40, t, { c: 'tok ' + c });
+    const layout = () => ({
+      h: 440,
+      code: 'struct miscdevice {\n  int minor;\n  const char *name;\n  const struct file_operations *fops;\n  struct list_head list;\n  struct device *parent;\n  struct device *this_device;\n  const struct attribute_group **groups;\n  const char *nodename;\n  umode_t mode;\n};',
+      steps: [
+        { say: '每一橫列是 8 bytes。左邊藍字是該列起點的 offset，上方是列內第幾個 byte。', nodes: ruler(10) },
+        { line: 2, say: '<code>minor</code> 是 <code>int</code>，佔 offset 0 到 3。', nodes: [...ruler(10), ...upto(1, 0)] },
+        { line: 3, say: '<code>name</code> 是指標，必須對齊 8。它不能從 4 開始，於是空出 4 bytes 的 padding，從 8 開始。', nodes: [...ruler(10), ...upto(2, 1), pad('pd0', 4, 4, 'padding 4')] },
+        { line: 4, say: '<code>fops</code> 接在 offset 16。', nodes: [...ruler(10), ...upto(3, 2), pad('pd0', 4, 4, 'padding 4')] },
+        { line: 5, say: '<code>list</code> 是內嵌的 struct，有兩個指標，佔 16 bytes：24 到 39。', nodes: [...ruler(10), ...upto(4, 3), pad('pd0', 4, 4, 'padding 4')] },
+        { line: 9, say: '後面四個指標依序落在 40、48、56、64。', move: 1600, nodes: [...ruler(10), ...upto(8), pad('pd0', 4, 4, 'padding 4')] },
+        { line: 10, say: '<code>mode</code> 只佔 2 bytes，但整個 struct 要是 8 的倍數，尾端再補 6 bytes。總大小 80。', nodes: [...ruler(10), ...upto(9, 8), ...pads()] },
+        { line: 4, say: '問 <code>fops</code> 在哪：gdb 的 <code>print &amp;((struct miscdevice *)0)-&gt;fops</code> 印出位址 <code>0x10</code>，也就是 offset 16。', nodes: [...ruler(10), ...upto(9, 2), ...pads(), note('offsetof(fops) = 16 = 0x10')] },
+      ],
+    });
+    const shifted = () => ({
+      h: 440,
+      code: '/* 假想的例子，非真實原始碼 */\nstruct miscdevice {\n  int minor;\n  const char *name;\n#ifdef CONFIG_DEMO\n  void *demo;\n#endif\n  const struct file_operations *fops;\n  struct list_head list;\n  /* 其餘欄位不變 */\n};',
+      steps: [
+        { line: 8, say: '<code>CONFIG_DEMO</code> 沒開：<code>fops</code> 在 offset 16。', nodes: [...ruler(11), ...upto(9, 2), ...pads(), note('CONFIG_DEMO=n，fops = 16')] },
+        { line: 6, say: '開了之後，中間多一個欄位。它後面的每個欄位都往後移 8 bytes。', move: 1800, nodes: [...ruler(11), ...upto(9, 2, 8), ...pads(8), box('demo', X, Y(2), 8 * B, H, 'demo', { c: 'bad', d: .5 }), note('CONFIG_DEMO=y，fops = 24', 'bad')] },
+        { say: '原始碼是同一份，offset 卻不同。所以一定要對目標那顆 <code>vmlinux</code> 核對。', nodes: [...ruler(11), ...upto(9, 2, 8), ...pads(8), box('demo', X, Y(2), 8 * B, H, 'demo', { c: 'bad' }), note('struct 大小也從 80 變成 88')] },
+      ],
+    });
+    tabs($('#d-off'), [['排出 miscdevice', layout], ['config 改變佈局', shifted]]);
+  }
+
+  /* ===== 4. config ===== */
+  {
+    const node = (k, y, t, w, c = 'tok') => [box(k, 100, y, 360, 40, t, { c }), lab(k + 'w', 100, y + 42, 360, w)];
+    const down = (k, y, c = '') => arr(k, 280, y, 280, y + 22, { c });
+    const flow = on => {
+      const code = 'Kconfig：\n  config PAGE_TABLE_ISOLATION\n  bool ...\n  default y\n\n.config：\n  ' + (on ? 'CONFIG_PAGE_TABLE_ISOLATION=y' : '# CONFIG_PAGE_TABLE_ISOLATION\n  #   is not set') + '\n\narch/x86/mm/Makefile：\n  obj-$(CONFIG_PAGE_TABLE_ISOLATION)\n    += pti.o';
+      const l = on ? { env: 7, mk: 10 } : { env: 7, mk: 11 };
+      const k = node('k', 4, 'config PAGE_TABLE_ISOLATION', '定義：security/Kconfig');
+      const c = node('c', 92, on ? '…ISOLATION=y' : '… is not set', '你的選擇：.config', on ? 'hit' : 'bad');
+      const h = node('h', 180, on ? '#define CONFIG_… 1' : '（沒有 #define）', 'include/generated/autoconf.h', on ? 'tok' : 'dash');
+      const m = [box('mk', 8, 298, 264, 40, on ? 'obj-y += pti.o' : 'obj- += pti.o', { c: on ? 'tok' : 'dash' }), lab('mkw', 8, 340, 264, 'Makefile 決定編哪些檔')];
+      const i = [box('if', 288, 298, 264, 40, '#ifdef 區塊', { c: on ? 'tok' : 'dash' }), lab('ifw', 288, 340, 264, 'C 前處理器決定留哪幾行')];
+      const fork = [arr('f1', 280, 246, 140, 296), arr('f2', 280, 246, 420, 296)];
+      const end = [box('r1', 8, 376, 264, 40, on ? 'pti.o 進 vmlinux' : 'pti.c 不編譯', { c: on ? 'hit' : 'bad' }), box('r2', 288, 376, 264, 40, on ? '區塊保留' : '區塊被移除', { c: on ? 'hit' : 'bad' })];
+      return {
+        h: 430, code,
+        steps: [
+          { line: 2, say: '起點是 <code>Kconfig</code> 裡的定義：名稱、型別、預設值、依賴條件。', nodes: k },
+          { line: l.env, say: on ? '<code>make x86_64_defconfig</code> 或 <code>menuconfig</code> 產生 <code>.config</code>。沒特別指定時，用 <code>default</code> 值。' : '在 <code>menuconfig</code> 把它關掉。<code>.config</code> 裡會寫成一行註解 <code>is not set</code>。', nodes: [...k, down('d1', 68), ...c] },
+          { say: on ? 'build 時，<code>.config</code> 被轉成 C header，讓程式碼看得到這個選擇。' : '關掉的選項不會產生任何 <code>#define</code>。', nodes: [...k, down('d1', 68), ...c, down('d2', 156), ...h] },
+          { line: l.mk, say: on ? '同一個值走兩條路：Makefile 的 <code>obj-$(…)</code> 展開成 <code>obj-y</code>；<code>#ifdef</code> 條件成立。' : '<code>obj-$(…)</code> 展開成 <code>obj-</code>，不在建置清單裡；<code>#ifdef</code> 條件不成立。', nodes: [...k, down('d1', 68), ...c, down('d2', 156), ...h, ...fork, ...m, ...i] },
+          { say: on ? '結果：相關程式碼進了 <code>vmlinux</code>。' : '結果：這段程式碼在二進位裡<strong>根本不存在</strong>。讀原始碼看到它，不代表目標有它。', nodes: [...k, down('d1', 68), ...c, down('d2', 156), ...h, ...fork, ...m, ...i, ...end] },
+        ],
+      };
+    };
+    tabs($('#d-cfg'), [['選項打開（y）', () => flow(true)], ['選項關掉', () => flow(false)]]);
+  }
+
+  /* ===== 5. git ===== */
+  {
+    const N = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'];
+    const cx = i => 8 + i * 92;
+    const line = (cls = {}) => [
+      lab('old', 0, 8, 100, '← 舊'), lab('new', 460, 8, 100, '新 →'),
+      ...N.map((n, i) => box(n, cx(i), 40, 76, 40, n, { c: cls[n] || 'tok' })),
+      ...N.slice(1).map((n, i) => arr('e' + i, cx(i) + 77, 60, cx(i + 1) - 1, 60)),
+    ];
+    const filtered = { c1: 'dash', c3: 'dash', c6: 'dash' };
+    const card = (rows, c = '') => [box('card', 8, 148, 544, 40 + rows.length * 30, '', { c: 'frame' }),
+      ...rows.map(([t, rc], i) => box('cr' + i, 24, 162 + i * 30, 512, 28, t, { c: 'plain left ' + (rc || ''), d: i * .1 }))];
+    const mark = (k, i, t, c = 'tok') => [box(k, cx(i) - 8, 104, 92, 30, t, { c }), arr(k + 'a', cx(i) + 38, 103, cx(i) + 38, 83)];
+    const fixCard = [['commit c5'], ['demo: fix use-after-free in demo_put'], ['-    kfree(obj);'], ['-    list_del(&obj->node);'], ['+    list_del(&obj->node);'], ['+    kfree(obj);'], ['Fixes: c2 ("demo: add demo_put")']];
+    anim($('#d-git'), {
+      h: 400,
+      code: '/* 虛構的 commit 與函式 */\ngit log --oneline \\\n  -L :demo_put:demo.c\n\ngit blame -L 40,45 demo.c\n\ngit show c5\n\ngit show c5^:demo.c',
+      steps: [
+        { say: '假設手上只有一個線索：crash log 指向函式 <code>demo_put</code>。這串是虛構的歷史，只為了示範流程。', nodes: line() },
+        { line: 3, say: '<code>git log -L :函式名:檔案</code> 只列出改過<strong>這個函式</strong>的 commit。無關的先淡掉。', nodes: [...line(filtered), ...card([['c5  demo: fix use-after-free in demo_put'], ['c4  demo: rename variables'], ['c2  demo: add demo_put']])] },
+        { line: 5, say: '<code>git blame</code> 看可疑的那幾行最後是誰改的：指向 <code>c5</code>。', nodes: [...line({ ...filtered, c5: 'hit' }), ...mark('bl', 4, 'blame'), ...card([['c2  40)  obj->refs--;'], ['c5  41)  list_del(&obj->node);', 'bad'], ['c5  42)  kfree(obj);', 'bad']])] },
+        { line: 7, say: '<code>git show</code> 看 message 和 diff。原本先 <code>kfree</code> 再碰 <code>obj-&gt;node</code>，修補把順序對調。', move: 1400, nodes: [...line({ ...filtered, c5: 'hit' }), ...mark('bl', 4, 'fix'), ...card(fixCard)] },
+        { line: 7, say: '許多修正會附 <code>Fixes:</code> 標籤，指出是哪個 commit 引入問題。沒附的話，就繼續往前 blame。', move: 1400, nodes: [...line({ ...filtered, c2: 'bad', c5: 'hit' }), ...mark('bl', 4, 'fix'), ...mark('in', 1, '引入', 'bad'), ...card(fixCard.map((r, i) => i === 6 ? [r[0], 'bad'] : r))] },
+        { line: 9, say: '<code>c5^</code> 是修補的前一版。讀它，就看到漏洞當時的樣子。', nodes: [...line({ ...filtered, c2: 'bad', c4: 'hit' }), ...mark('bl', 3, 'c5^'), ...mark('in', 1, '引入', 'bad'), ...card([['obj->refs--;'], ['if (!obj->refs) {'], ['    kfree(obj);', 'bad'], ['    list_del(&obj->node);  /* UAF */', 'bad'], ['}']])] },
+        { say: '在這條直線歷史上，受影響的是 <code>c2</code> 到 <code>c4</code>。真實情況還要查各 stable 分支有沒有 backport 這個修正。', nodes: [...line({ c1: 'dash', c2: 'bad', c3: 'bad', c4: 'bad', c5: 'hit', c6: 'dash' }), box('rg', 100, 104, 260, 30, '受影響 c2 到 c4', { c: 'bad' }), ...mark('bl', 4, '修好')] },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

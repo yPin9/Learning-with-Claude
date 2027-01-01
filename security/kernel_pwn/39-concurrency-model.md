@@ -2,7 +2,7 @@
 
 > **目標**：建立「kernel 裡哪裡有共享狀態、哪裡的同步可能出錯」的直覺——這是看懂並製造 race condition 漏洞（[Ch 40](./40-race-conditions.md)、[Ch 41](./41-widening-race-window.md)）的機制前置。讀完這章，你要能看著一段 kernel 程式碼，指出「這裡讀寫了什麼共享狀態」「它用了哪種鎖或哪種同步手段」「如果拿掉這層同步,會在哪裡壞掉」。
 
-> **環境**：Linux 6.6，x86-64。本章談的鎖 API（`spin_lock`、`mutex_lock`、RCU 系列）在這個版本穩定；`PREEMPT_RT` patch 合併進主線後 spinlock 的底層語意有變化，本章末會特別標注。
+> **環境**：Linux 6.6，x86-64。本章談的鎖 API（`spin_lock`、`mutex_lock`、RCU 系列）在這個版本穩定；啟用 `PREEMPT_RT` 時 spinlock 的底層語意不同（主線要到 6.12 才完整支援 `PREEMPT_RT`,6.6 需另打 RT patch），本章末會特別標注。
 
 ## 為什麼需要這一章？
 
@@ -28,7 +28,7 @@ SMP 年代：
      誰先誰後、甚至「各寫一半交錯」都可能發生。
 ```
 
-把 kernel 想成一間銀行,`struct` 裡的欄位是帳本上的數字。單 CPU 年代只有一個惃員,他一次只能做一件事,帳本不會亂。SMP 年代變成多個惃員同時服務不同窗口，但帳本只有一本——如果兩個惃員同時在改同一頁、沒有講好「誰先誰後」或「輪到誰的時候別人先別碰」，帳本就會變成一個誰也沒預期的爛帳。鎖、RCU、記憶體屏障,都是「講好規矩」的不同做法，差別在規矩的嚴格程度和付出的代價。
+把 kernel 想成一間銀行,`struct` 裡的欄位是帳本上的數字。單 CPU 年代只有一個櫃員,他一次只能做一件事,帳本不會亂。SMP 年代變成多個櫃員同時服務不同窗口，但帳本只有一本——如果兩個櫃員同時在改同一頁、沒有講好「誰先誰後」或「輪到誰的時候別人先別碰」，帳本就會變成一個誰也沒預期的爛帳。鎖、RCU、記憶體屏障,都是「講好規矩」的不同做法，差別在規矩的嚴格程度和付出的代價。
 
 ## 核心概念：共享狀態從哪裡冒出來
 
@@ -216,7 +216,7 @@ RCU 的時間軸直覺：
 
 ### 為什麼 kernel 這麼愛用它
 
-RCU 的讀者端幾乎零成本——`rcu_read_lock()`/`rcu_read_unlock()` 在多數設定下只是 `preempt_disable()`/`preempt_enable()`（確保讀者不會被搶占、遷移到別的 CPU 導致 grace period 判斷出錯）,**不涉及任何原子操作、不涉及任何可能和別的 CPU 競爭的 cache line**——這對「讀取遠比寫入頻繁」的資料結構（module 列表、路由表、大多數 VFS 查找路徑）是巨大的效能優勢,比 rwlock 的讀者端（至少要做一次原子遞增)還便宜。代價轉嫁到寫者身上：寫者要多配置一份副本、要等 grace period、邏輯比直接改一個欄位複雜得多。這是一個標準的工程取捨——如果讀者是瓶頸（絕大多數 kernel 熱路徑就是這樣）,把代價轉嫁給相對少見的寫者是值得的。
+RCU 的讀者端幾乎零成本——`rcu_read_lock()`/`rcu_read_unlock()` 在非搶占式 RCU（未開 `CONFIG_PREEMPT_RCU`）的設定下就只是 `preempt_disable()`/`preempt_enable()` 等級的東西；開了 `CONFIG_PREEMPT_RCU`（完全可搶占 kernel）時讀者可以被搶占,改為記錄每個 task 的巢狀深度,由 RCU 追蹤被搶占的讀者。兩種做法的常見路徑都**不涉及原子操作、不涉及任何可能和別的 CPU 競爭的 cache line**——這對「讀取遠比寫入頻繁」的資料結構（module 列表、路由表、大多數 VFS 查找路徑）是巨大的效能優勢,比 rwlock 的讀者端（至少要做一次原子遞增)還便宜。代價轉嫁到寫者身上：寫者要多配置一份副本、要等 grace period、邏輯比直接改一個欄位複雜得多。這是一個標準的工程取捨——如果讀者是瓶頸（絕大多數 kernel 熱路徑就是這樣）,把代價轉嫁給相對少見的寫者是值得的。
 
 ### 和讀者的約定：publish/subscribe
 
@@ -258,6 +258,8 @@ y = 1;
 
 直覺上這兩行會按順序執行,但**CPU 的 out-of-order execution（亂序執行）**和**編譯器的最佳化**都可能在不影響單執行緒語意的前提下調換這兩行的實際執行/生效順序——對單執行緒程式碼這無傷大雅（反正最終結果一樣),但如果另一個 CPU 在旁邊觀察這兩個寫入,它可能先看到 `y=1` 生效、後看到 `x=1` 生效,跟原始碼順序倒過來。
 
+> 注意本書環境是 x86-64:x86 的記憶體模型（TSO）**不會**在硬體上把兩個一般寫入（store-store）對調,所以在 x86 上這個例子的風險只來自編譯器重排;ARM64 這類弱序架構則連 CPU 也可能對調。kernel 程式碼要跨架構正確,仍然得照最弱的模型來寫。
+
 這對 RCU 的 publish/subscribe 模式是致命的：如果寫者準備好一個新物件（填好內部欄位),然後把指標指向它,但 CPU/編譯器把「填欄位」和「換指標」的順序對其他 CPU 可見的效果調換了——讀者可能先看到指標已經換成新物件,但新物件內部的欄位還沒填好,讀到未初始化的垃圾值。
 
 ### 解法：記憶體屏障
@@ -279,7 +281,7 @@ barrier();   /* 純編譯器屏障,不產生任何 CPU 指令,只阻止編譯器
 
 ## 具體例子：一個正確上鎖的計數器 vs 一個少上鎖的 race
 
-### 例子一：正確版本
+### 例子一：計數本身上鎖正確的版本
 
 ```c
 struct my_dev {
@@ -305,6 +307,8 @@ static long my_ioctl_use(struct my_dev *dev)
 
 這個版本保證 `refcount` 的遞增/遞減在任何時刻只有一個 CPU 在動,不會有「兩個 CPU 同時讀到 5、各自加 1、都寫回 6」這種遺失更新（lost update）。
 
+但要注意「正確」只限於計數本身:`dev->buf` 是在鎖外使用的,而且下面例子二的釋放路徑根本不看 `refcount`,所以整體仍然可能 UAF。引用計數要有用,釋放端必須「只在計數歸零時才釋放」,並且和取得引用的動作在同一套同步下。
+
 ### 例子二：少上鎖導致的 race——TOCTOU 的最小示意
 
 ```c
@@ -321,16 +325,14 @@ static long my_ioctl_release(struct my_dev *dev)
 
 static long my_ioctl_release_concurrent(struct my_dev *dev)
 {
-        /* 如果兩個 thread 同時呼叫上面這個函式 */
-        if (dev->buf != NULL) {            /* Thread A 和 Thread B 都通過了這個 check */
-                kfree(dev->buf);            /* Thread A 先 free */
+        /* 如果兩個 thread 同時呼叫上面這個函式,把交錯順序攤開看 */
+        if (dev->buf != NULL) {            /* A 和 B 都在對方清成 NULL 之前通過了 check */
+                kfree(dev->buf);            /* A 先 free;B 可能在 A 清 NULL 之前
+                                               也讀到同一個舊指標,再 free 一次 */
                 dev->buf = NULL;
         }
-        /* Thread B 排在 A 之後跑到這裡時,dev->buf 已經是 NULL,
-           這個特定例子因為 NULL 檢查剛好擋住了第二次 free——
-           但如果 check 和 use 之間還有別的操作(例如先把 buf 複製到區域變數再用),
-           第二個 thread 可能拿著一個已經被 A free 掉的指標繼續操作,
-           這就是典型的 double-free / UAF 根因。*/
+        /* NULL 檢查只擋得住「A 清完 NULL 之後才做 check」的 thread;
+           已經通過 check 的 B 擋不住——這就是 double-free。 */
         return 0;
 }
 ```
@@ -358,7 +360,7 @@ static long my_ioctl_release_fixed(struct my_dev *dev)
 |---|---|---|---|---|
 | spinlock | 中（忙等待） | 中 | 強（互斥） | 臨界區睡眠、漏用 `_irqsave` |
 | mutex | 中（可能睡眠） | 中 | 強（互斥） | atomic context 誤用、非 owner 解鎖 |
-| rw_semaphore | 低（讀者間不互擋） | 中 | 強 | 寫者餓死、讀者臨界區內誤呼叫睡眠函式但以為安全 |
+| rw_semaphore | 低（讀者間不互擋） | 中 | 強 | 寫者餓死、在 atomic context 誤用 |
 | seqlock | 極低（無鎖，重試） | 低 | 弱（讀者可能讀到撕裂值,靠重試修正） | 讀的資料有副作用、忘記重試迴圈 |
 | RCU | 幾乎零 | 高（複製 + 等 grace period） | 最終一致 | 以為 grace period 結束前舊版本已經不可見、忘記 `rcu_dereference` |
 
@@ -372,11 +374,11 @@ static long my_ioctl_release_fixed(struct my_dev *dev)
 
 4. **錯誤直覺：「我的程式碼只在一個 CPU 上測試過,沒出事,所以沒有 race。」** 正確認識：race condition 的本質是「時序剛好對了才會觸發」,單核心測試環境、甚至多核心但負載很輕的環境都可能幾千次都不觸發同一個 race——這是 kernel pwn 讀者需要理解的另一面：**沒有復現不代表沒有漏洞**,[Ch 41](./41-widening-race-window.md) 教的那些技巧,本質上就是在「人工製造出讓 race 幾乎每次都觸發的條件」,而現實中的攻擊者也會做同樣的事。
 
-5. **錯誤直覺：「PREEMPT_RT 只是個效能選項,鎖的語意不會變。」** 正確認識：Linux 6.x 系列合併進主線的 `PREEMPT_RT`（即時性支援）底層把一部分 `spinlock_t` 在內部實作成可以睡眠的鎖（`rt_mutex` 包裝)以達成「有界延遲」的即時性目標——這意味著在 `PREEMPT_RT` 開啟的 kernel 上,「spinlock 絕對不能睡眠」這條鐵律在**實作細節**上被打破了一部分（雖然語意上仍然維持互斥）,讀 kernel 原始碼時如果牽涉到 RT 相關的 `#ifdef`,不能照搬本章對一般 kernel 的假設,請以 `Documentation/locking/locktypes.rst` 為準。
+5. **錯誤直覺：「PREEMPT_RT 只是個效能選項,鎖的語意不會變。」** 正確認識：`PREEMPT_RT`（即時性支援,主線到 6.12 才完整併入;本書基準的 6.6 需另打 RT patch 才能啟用）底層把一部分 `spinlock_t` 在內部實作成可以睡眠的鎖（`rt_mutex` 包裝)以達成「有界延遲」的即時性目標——這意味著在 `PREEMPT_RT` 開啟的 kernel 上,「spinlock 絕對不能睡眠」這條鐵律在**實作細節**上被打破了一部分（雖然語意上仍然維持互斥）,讀 kernel 原始碼時如果牽涉到 RT 相關的 `#ifdef`,不能照搬本章對一般 kernel 的假設,請以 `Documentation/locking/locktypes.rst` 為準。
 
 ## 進階：再往深一層
 
-- **SRCU（Sleepable RCU）**：一般 RCU 的讀者端不能睡眠（因為實作上依賴 `preempt_disable`），某些場景的讀者偏偏需要睡眠（例如讀的過程中要拿一個 mutex）——SRCU 犧牲一些效能,換來讀者端可以睡眠的彈性,原理仍是 grace period,但追蹤機制更重。
+- **SRCU（Sleepable RCU）**：一般 RCU 的讀者端不能主動睡眠（即使在 `CONFIG_PREEMPT_RCU` 下可被搶占,也不允許自己阻塞等待,否則 grace period 可能被無限拖延），某些場景的讀者偏偏需要睡眠（例如讀的過程中要拿一個 mutex）——SRCU 犧牲一些效能,換來讀者端可以睡眠的彈性,原理仍是 grace period,但追蹤機制更重。
 - **lockdep**：kernel 內建的鎖依賴關係偵測器,能在執行期發現「這個鎖的取用順序,理論上可能導致死鎖」（即使這次執行沒有真的死鎖),是除錯並發問題的利器,[Ch 44](./44-debug-toolchain.md) 會細講怎麼讀它的輸出。
 - **KCSAN（Kernel Concurrency Sanitizer）**：編譯期插入偵測碼,專門抓「資料競爭（data race）」——兩個沒有同步保護的存取同時碰同一塊記憶體,其中至少一個是寫入,即使這次沒有造成可觀察的錯誤,KCSAN 也會回報,是對本章「少上鎖」這類 bug 最直接的自動化偵測工具,同樣在 [Ch 44](./44-debug-toolchain.md) 展開。
 - **無鎖（lock-free）資料結構**：進一步把本章的屏障知識推到極限——完全不用鎖,只靠原子操作 + 記憶體屏障達成正確性,kernel 內部少數熱路徑（如某些 per-cpu 計數聚合)這樣做,但這是公認最容易寫錯、最難 debug 的領域,一般 driver 開發不建議手刻。
@@ -424,7 +426,7 @@ static long my_ioctl_release_fixed(struct my_dev *dev)
 
 ### 部落格 / 技術文章
 
-- **[LWN.net — "A guide to the Kernel Lock Validator"](https://lwn.net/Articles/185666/)** 與 LWN 的 RCU 系列文章（搜尋 "LWN RCU usage")
+- **[LWN.net — "The kernel lock validator"](https://lwn.net/Articles/185666/)** 與 LWN 的 RCU 系列文章（搜尋 "LWN RCU usage")
   - **這篇說什麼**：LWN 的 kernel 內部機制系列是公認 kernel 社群寫得最清楚的技術報導,涵蓋 lockdep 的設計動機與早期實作
   - **讀哪裡**：lockdep 那篇整篇;RCU 系列挑和本章對應的入門篇
   - **為什麼值得讀**：LWN 的作者長期直接採訪 kernel 維護者本人,內容的準確度和權威部落格相當,且會補充「這個機制為什麼在那個年代被需要」的歷史脈絡,正好補本章省略的部分演進史

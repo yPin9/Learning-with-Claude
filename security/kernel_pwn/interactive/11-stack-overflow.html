@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 11 Stack overflow（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 kernel stack 上的越界寫、canary 檢查、ret2usr 與劫持後的控制流。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 11 章</p>
+<h1>Stack overflow：canary 與第一次 ret2usr</h1>
+<p class="lead">看 kernel stack 上一次越界寫怎麼蓋到 canary、saved RBP、saved RIP，以及蓋掉 RIP 之後控制流去了哪裡。<span class="addr">藍色代表位址</span>，黃色代表正在處理或已被攻擊者控制的地方。以 Linux 6.6、x86-64、<code>nokaslr nosmep</code> 為準。</p>
+
+<section id="layout" data-title="kernel stack 佈局與越界寫">
+<h2>buf 後面直接接著 canary、saved RBP、saved RIP</h2>
+<p><code>vuln_do_write()</code> 把 <code>req-&gt;size</code>（user 完全可控、沒有上界檢查）當長度，寫進一個 64 bytes 的 <code>stack_buf</code>。一格畫面代表 8 bytes。</p>
+<div class="demo" id="d-layout"></div>
+<p>附註：若照字面直接 <code>copy_from_user(stack_buf, req-&gt;buf, req-&gt;size)</code>，因為 <code>stack_buf</code> 的大小在編譯期已知是 64，6.6 的 <code>check_copy_size()</code> 會在 <code>req-&gt;size &gt; 64</code> 時觸發 <code>WARN_ON_ONCE</code>（<code>copy_from_user_overflow()</code>）並讓這次複製直接失敗，溢位根本不會發生。動畫裡改用 <code>__copy_from_user()</code> 示意——它略過這層 hardened usercopy 檢查；真實題目更常見的做法是讓目的地指標先經過一層間接（例如存進另一個變數再傳遞），讓編譯器拿不到 <code>stack_buf</code> 的大小資訊，<code>check_copy_size()</code> 自然就退化成無法判斷、放行。</p>
+</section>
+
+<section id="canary" data-title="stack canary 檔不檔得住">
+<h2>canary 開著，RIP 連被蓋的機會都沒有</h2>
+<p><code>CONFIG_STACKPROTECTOR_STRONG</code> 會在 prologue 存一個隨機值，epilogue <code>ret</code> 前比對。比較兩種設定：canary 開著只能溢位到 72 bytes 就被攔下；canary 關掉，88 bytes 可以一路寫到 saved RIP。</p>
+<div class="demo" id="d-canary"></div>
+</section>
+
+<section id="ret2usr" data-title="ret2usr：跳回 user-space">
+<h2>RIP 落在 user 位址，CPU 卻還是 ring 0</h2>
+<p>canary 關、SMEP 也關的前提下，最簡單的落點是一段 user-space 函式。ring 0 能不能執行 user 頁的指令，由 SMEP 決定。</p>
+<div class="demo" id="d-ret2usr"></div>
+<p>這張圖裡的位址都是教學用的填充值（對照 <code>nokaslr</code> 下寫死位址的做法），不是任何真實 kernel 的實際符號位址。</p>
+</section>
+
+<section id="hijack" data-title="劫持之後：提權再回 user">
+<h2>改掉 cred，不等於拿到 shell</h2>
+<p><code>commit_creds(prepare_kernel_cred(NULL))</code> 只改了 <code>current</code> 的身分，process 還卡在 ring 0。要自己擺好 <code>iretq</code> 需要的狀態，手動切回 ring 3，原本呼叫 <code>ioctl</code> 的那個 process 才會帶著 root 的身分繼續跑。</p>
+<div class="demo" id="d-hijack"></div>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>完整的 payload 組裝、<code>save_state</code>／<code>iretq</code> trampoline 細節、以及分三步驗證的練習流程，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/11-stack-overflow.md">第 11 章全文</a>。ret2usr 只在 SMEP 關時成立——<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/13-smep-smap.md">第 13 章</a>把它封死之後，同一條鏈要換成 kernel ROP。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. kernel stack 佈局與越界寫 ===== */
+  {
+    const W = 42, X0 = 4, Y = 140, H = 44;
+    const cx = i => X0 + i * W;
+    const CANX = cx(8), CANW = 60, RBPX = CANX + CANW, RBPW = 64, RIPX = RBPX + RBPW, RIPW = 92;
+    const bufChunks = (c) => [...Array(8)].map((_, i) => box('b' + i, cx(i), Y, W, H, '', { c }));
+    const canary = (c, t = 'canary') => box('canary', CANX, Y, CANW, H, t, { c });
+    const rbp = (c, t = 'RBP') => box('rbp', RBPX, Y, RBPW, H, t, { c });
+    const rip = (c, t = 'RIP') => box('rip', RIPX, Y, RIPW, H, t, { c });
+    const lbuf = lab('lbuf', cx(0), Y - 30, W * 8, 'buf[64]');
+    const grow = arr('grow', cx(0), Y + H + 30, RIPX + RIPW, Y + H + 30);
+    const glab = lab('glab', 0, Y + H + 8, 560, '溢位方向：往高位址寫');
+    const lo = lab('lo', cx(0), Y + H + 46, 90, '低位址');
+    const hi = lab('hi', RIPX + RIPW - 90, Y + H + 46, 90, '高位址');
+    const base = [lbuf, grow, glab, lo, hi];
+    const bound = box('bound', cx(0) - 4, Y - 4, RIPX + RIPW - cx(0) + 4, H + 8, '', { c: 'frame dash' });
+    anim($('#d-layout'), {
+      h: 260,
+      code: 'char stack_buf[64];\n/* size 沒有 <= 64 的檢查 */\n__copy_from_user(\n    stack_buf, req->buf, size);',
+      steps: [
+        { line: 1, say: '這是 <code>vuln_do_write()</code> 的 stack frame（一格畫面代表 8 bytes）。<code>buf</code> 住在最低位址，右邊依序是 canary、saved RBP、saved RIP。', nodes: [...bufChunks('slot'), canary('dash'), rbp('dash'), rip('dash'), ...base] },
+        { line: 3, say: '<code>req-&gt;size</code> 由呼叫端決定，核心端沒有檢查它是否超過 64。數字夠大，就能一路寫穿 canary、saved RBP、saved RIP。', nodes: [...bufChunks('slot'), canary('dash'), rbp('dash'), rip('dash'), ...base, bound] },
+        { line: 3, say: '給 88 bytes 的 payload：剛好填滿 64 bytes 的 <code>buf</code>，再吃掉 canary、saved RBP，最後把 saved RIP 蓋成我們要的位址。', move: 1500, nodes: [...bufChunks('plain'), canary('bad'), rbp('bad'), rip('hit'), ...base] },
+        { say: '之後函式執行 <code>ret</code>，CPU 會直接用這個位址當作下一步要執行的指令——控制流已經被劫持。', nodes: [...bufChunks('plain'), canary('bad'), rbp('bad'), rip('hit'), ...base, box('ring', RIPX - 4, Y - 4, RIPW + 8, H + 8, '', { c: 'ring bad' })] },
+      ],
+    });
+  }
+
+  /* ===== 2. canary 擋不擋得住 ===== */
+  {
+    const W = 42, X0 = 4, H = 44;
+    const cx = i => X0 + i * W;
+
+    const canaryOn = () => {
+      const Y = 160, CANX = cx(8), CANW = 60, RBPX = CANX + CANW, RBPW = 64, RIPX = RBPX + RBPW, RIPW = 92;
+      const bufChunks = c => [...Array(8)].map((_, i) => box('b' + i, cx(i), Y, W, H, '', { c }));
+      const canary = (c, t = 'canary') => box('canary', CANX, Y, CANW, H, t, { c });
+      const rbp = c => box('rbp', RBPX, Y, RBPW, H, 'RBP', { c });
+      const rip = c => box('rip', RIPX, Y, RIPW, H, 'RIP', { c });
+      const guard = box('guard', CANX - 30, 24, 160, 34, 'guard = 7f2c9b01', { c: 'tok adr' });
+      const garr = c => arr('garr', CANX + CANW / 2, 58, CANX + CANW / 2, Y, { c });
+      return {
+        h: 320,
+        code: '/* prologue */\ncanary = __stack_chk_guard;\n...\n/* epilogue，ret 前 */\nif (canary != guard)\n    __stack_chk_fail();',
+        steps: [
+          { line: 2, say: '函式進入時，prologue 先把一個隨機值（canary）存進 <code>buf</code> 和 saved RIP 之間的這 8 bytes。', nodes: [...bufChunks('slot'), canary('tok'), rbp('dash'), rip('dash'), guard, garr('')] },
+          { line: 2, say: '72 bytes 的 payload 填滿 <code>buf</code>，還多吃掉 canary 那 8 bytes——這個階段 saved RIP 完全沒被碰到。', move: 1500, nodes: [...bufChunks('plain'), canary('bad'), rbp('dash'), rip('dash'), guard, garr('')] },
+          { line: 5, say: '函式返回前比對 canary：目前的值跟存好的 guard 對不上，呼叫 <code>__stack_chk_fail()</code>。', nodes: [...bufChunks('plain'), canary('bad'), rbp('dash'), rip('dash'), guard, garr('bad'), box('ringc', CANX - 4, Y - 4, CANW + 8, H + 8, '', { c: 'ring bad' })] },
+          { line: 6, say: 'dmesg 立刻看到 <code>stack-protector: Kernel stack is corrupted in: vuln_ioctl</code>——kernel 直接 panic，saved RIP 根本沒機會被用上。', nodes: [...bufChunks('plain'), canary('bad'), rbp('dash'), rip('dash'), guard, garr('bad'), box('ringc', CANX - 4, Y - 4, CANW + 8, H + 8, '', { c: 'ring bad' }), box('panic', 4, Y + H + 30, 552, 40, 'stack-protector: Kernel stack corrupted', { c: 'bad' })] },
+        ],
+      };
+    };
+
+    const canaryOff = () => {
+      const Y = 150, RBPX = cx(8), RBPW = 64, RIPX = RBPX + RBPW, RIPW = 116;
+      const bufChunks = c => [...Array(8)].map((_, i) => box('b' + i, cx(i), Y, W, H, '', { c }));
+      const rbp = c => box('rbp', RBPX, Y, RBPW, H, 'RBP', { c });
+      const rip = (c, t = 'RIP') => box('rip', RIPX, Y, RIPW, H, t, { c });
+      const reg = (t, c) => box('reg', 140, 30, 280, 40, t, { c });
+      const rarr = c => arr('rarr', RIPX + RIPW / 2, Y, 300, 70, { c, b: 30 });
+      return {
+        h: 240,
+        code: '/* STACKPROTECTOR 關閉 */\n/* 沒有 canary、也沒有檢查 */\n...\nret;  /* 直接用 stack 上的值 */',
+        steps: [
+          { line: 1, say: '沒開 <code>CONFIG_STACKPROTECTOR</code>，<code>buf</code> 後面直接接 saved RBP、saved RIP，少了一層保護。', nodes: [...bufChunks('slot'), rbp('dash'), rip('dash'), reg('RIP 暫存器 = ?', 'dash')] },
+          { line: 2, say: '88 bytes 的 payload 一路寫到 saved RIP，中間沒有任何東西可以攔下來。', move: 1500, nodes: [...bufChunks('plain'), rbp('bad'), rip('hit'), reg('RIP 暫存器 = ?', 'dash')] },
+          { line: 4, say: '函式返回時，<code>ret</code> 把這個值彈進 CPU 的 RIP 暫存器。沒有 canary，這一步完全不會被攔下。', nodes: [...bufChunks('plain'), rbp('bad'), rip('hit'), reg('RIP = 攻擊者寫入的值', 'hit adr'), rarr('')] },
+        ],
+      };
+    };
+    tabs($('#d-canary'), [['canary 開著：72 bytes', canaryOn], ['canary 關掉：88 bytes', canaryOff]]);
+  }
+
+  /* ===== 3. ret2usr ===== */
+  {
+    const kz = box('kz', 16, 110, 220, 110, 'kernel 位址空間', { c: 'frame left', top: 20 });
+    const uz = box('uz', 336, 110, 208, 110, 'user 位址空間', { c: 'frame left', top: 20 });
+    const kaddr1 = lab('ka1', 26, 150, 200, 'commit_creds @', 'adr');
+    const kaddr2 = lab('ka2', 26, 176, 200, '0xffffffff81xxxxxx', 'adr');
+    const uaddr1 = lab('ua1', 346, 150, 190, 'escalate() @', 'adr');
+    const uaddr2 = lab('ua2', 346, 176, 190, '0x0000555500401234', 'adr');
+    const regBox = (t, c) => box('rip', 150, 20, 260, 40, t, { c });
+    const gateBg = c => box('gateBg', 246, 140, 80, 70, '', { c });
+    const gate1 = (t) => lab('g1', 246, 150, 80, t);
+    const gate2 = (t, c) => lab('g2', 246, 178, 80, t, c);
+    const fetch = c => arr('fetch', 280, 60, 420, 148, { c, b: -20 });
+    anim($('#d-ret2usr'), {
+      h: 300,
+      code: 'void escalate(void) {\n    commit_creds(\n    prepare_kernel_cred(NULL));\n    /* ...回 user */\n}',
+      steps: [
+        { line: 1, say: '溢位填進 saved RIP 的那 8 bytes，內容是 user-space 函式 <code>escalate()</code> 的位址——不是 kernel 位址。', nodes: [kz, uz, kaddr1, kaddr2, uaddr1, uaddr2, regBox('RIP = ?', 'dash')] },
+        { say: '<code>ret</code> 執行完，CPU 的 RIP 直接變成這個值。CPU 目前還在 ring 0，特權等級沒有變。', nodes: [kz, uz, kaddr1, kaddr2, uaddr1, uaddr2, regBox('RIP = 0x0000555500401234', 'hit adr')] },
+        { say: 'CPU 要用 ring 0 的權限去抓這個 user 頁面裡的指令。能抓得到，是因為 SMEP 目前關閉。', move: 1400, nodes: [kz, uz, kaddr1, kaddr2, uaddr1, uaddr2, regBox('RIP = 0x0000555500401234', 'hit adr'), gateBg('dash'), gate1('SMEP'), gate2('關閉'), fetch('')] },
+        { say: '這招只在 SMEP 關時成立。等 Ch 13 把 SMEP 補回來，ring 0 就不准執行 user 頁的指令，這條路會直接被封死，得改走 kernel ROP。', move: 1600, nodes: [kz, uz, kaddr1, kaddr2, uaddr1, uaddr2, regBox('RIP = 0x0000555500401234', 'hit adr'), gateBg('bad'), gate1('SMEP'), gate2('Ch13 開啟', 'bad'), fetch('bad')] },
+      ],
+    });
+  }
+
+  /* ===== 4. 劫持之後：提權再回 user ===== */
+  {
+    const ef = box('ef', 20, 20, 520, 100, 'escalate()（ring 0，PC 在 user 頁）', { c: 'frame left', top: 20 });
+    const ringLab = (t) => box('ring', 460, 26, 68, 26, t, { c: 'tok' });
+    const cred = (t, c) => box('cred', 110, 64, 300, 40, t, { c });
+    const ccall = lab('ccall', 40, 108, 400, 'commit_creds(prepare_kernel_cred(NULL))');
+    const trans = lab('trans', 160, 140, 240, 'swapgs + iretq', 'adr');
+    const tarr = arr('tarr', 280, 128, 280, 186);
+    const wf = box('wf', 20, 190, 520, 90, 'win()（ring 3，已是 root）', { c: 'frame left', top: 20 });
+    const wt = lab('wt', 40, 230, 480, 'getuid() == 0 → system("/bin/sh")');
+    anim($('#d-hijack'), {
+      h: 320,
+      code: 'void escalate(void) {\n    commit_creds(\n    prepare_kernel_cred(NULL));\n    /* swapgs + iretq */\n}\n\nvoid win(void) {\n    if (getuid() == 0)\n        system("/bin/sh");\n}',
+      steps: [
+        { line: 1, say: '蓋掉的 RIP 把 CPU 帶進 <code>escalate()</code>。函式本身在 user 頁，但 CPU 仍是 ring 0 的特權等級。', nodes: [ef, ringLab('ring 0'), cred('current->cred: uid = 1000', '')] },
+        { line: 2, say: '<code>commit_creds(prepare_kernel_cred(NULL))</code> 把一份全 0、擁有全部 capability 的 cred 裝到目前這個 process 上。它現在就是 root——但人還卡在 ring 0。', move: 1600, nodes: [ef, ringLab('ring 0'), cred('current->cred: uid = 0', 'hit'), ccall] },
+        { line: 4, say: '<code>escalate()</code> 不能直接 <code>return</code>——stack 已經被蓋爛。要自己擺好 <code>iretq</code> 需要的 5 個值，手動切回 ring 3。', move: 1500, nodes: [ef, ringLab('ring 3'), cred('current->cred: uid = 0', 'hit'), ccall, trans, tarr, wf] },
+        { say: '原本呼叫 <code>ioctl</code> 的那個 process，現在已經是 root。回到 user-space 之後再開 shell，就是一個 root shell。', move: 1500, nodes: [ef, ringLab('ring 3'), cred('current->cred: uid = 0', 'hit'), ccall, trans, tarr, wf, wt] },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

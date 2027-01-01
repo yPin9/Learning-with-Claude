@@ -8,7 +8,7 @@
 
 User-space pwn 的環境很輕：一個 binary、一個 libc、一個 `pwntools` 腳本就能打本機或遠端。Kernel pwn 不一樣——你打的目標是**作業系統本身**，一旦打歪，輕則 kernel panic 重則整台機器凍結，不可能像 user-space 那樣直接在自己的真實系統上試錯。
 
-所以 kernel pwn 的標準做法是：在**虛擬機裡跑一顆你自己編的 kernel**，犧牲一點真實度（你跑的 kernel 不是你机器上那顆），换到三個關鍵能力：
+所以 kernel pwn 的標準做法是：在**虛擬機裡跑一顆你自己編的 kernel**，犧牲一點真實度（你跑的 kernel 不是你機器上那顆），換到三個關鍵能力：
 
 1. **弄壞了可以隨時重開**。QEMU 開機幾秒內就能重來，panic 了也不傷害 host。
 2. **可以自由切換 mitigation 開關**。SMEP、SMAP、KASLR、KPTI 任意開關組合，同一顆 kernel、同一個 exploit，練出「每層防禦擋了什麼」的直覺——這是 Part 2、Part 4 的核心練習手法。
@@ -28,7 +28,7 @@ User-space pwn 的環境很輕：一個 binary、一個 libc、一個 `pwntools`
 │   (壓縮過    │                                           │
 │    的 kernel)│     ┌────────────────────────────────┐    │
 │              ├────▶│   QEMU (qemu-system-x86_64)     │    │
-│   initrd.cpio│     │   模拟一台虛擬 PC               │    │
+│   initrd.cpio│     │   模擬一台虛擬 PC               │    │
 │   (rootfs,   │     │   -kernel / -initrd / -append   │    │
 │   含 init +  ┘     │   把三者載入，開始跑 boot        │    │
 │   vulnerable │     └────────────────────────────────┘    │

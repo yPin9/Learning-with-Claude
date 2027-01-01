@@ -16,7 +16,7 @@
 |---|---|---|
 | 1. size → cache 對照 | 對 8、16、33、65、200、5000 這幾個 size 呼叫 `kmalloc()`，印出回傳位址 | 能用位址推斷（或額外用 `kmalloc_size(ptr)` 一類介面確認）各自落在哪個 size class |
 | 2. LIFO 驗證 | 連續配置 5 個同大小物件，釋放中間一個，再配置一次，比較位址 | 新配置的位址要等於剛釋放的那個 |
-| 3. 連續配置的位址間距 | 連續配置 N 個同大小物件，計算相鄰位址差 | 間距應該等於該 size class 的實際 object 大小（不是你要求的原始大小） |
+| 3. 連續配置的位址間距 | 連續配置 N 個同大小物件，計算相鄰位址差 | 間距應該等於該 size class 的實際 object 大小（不是你要求的原始大小）；**注意**：如果你的 kernel 開著 `CONFIG_SLAB_FREELIST_RANDOM`（Ch 9），一塊全新 slab 剛建立時的初始 freelist 順序會被打亂，連續配置拿到的「相鄰兩次配置」位址差不保證固定等於 object 大小——這是預期中的隨機化效果，不代表你的觀測或理論有錯，驗收時改看「間距是否落在同一個 size class 該有的幾種可能值」而不是逐一要求同一個固定差值 |
 | 4. 跨 slab 邊界 | 配置足夠多物件（超過一塊 slab 能裝的量），觀察位址是否出現「非固定間距」的跳躍 | 至少觀察到一次跳躍，說明跨到了不同的 slab |
 | 5. 對照 `/proc/slabinfo` | module 跑完後，手動在 shell 讀 `/proc/slabinfo` 對應的 cache 行 | 數字（`active_objs`、`objsize` 等）要能解釋你 module 裡觀察到的行為 |
 
@@ -138,14 +138,21 @@ static void do_lifo_probe(void)
     /* 盡量把這段觀測釘在同一個 CPU 上執行，減少被排程打斷、
        落到別的 CPU 的 per-cpu freelist 導致觀測失真的機率。
        注意：get_cpu() 會停用搶占（preempt disable），
-       段落要短，配對的 put_cpu() 絕對不能漏掉。 */
+       段落要短，配對的 put_cpu() 絕對不能漏掉。
+       依查證：get_cpu()/put_cpu() 之間已經停用搶占，等於進入一段
+       「不能睡眠」的 context；這段期間呼叫 kmalloc() 必須用
+       GFP_ATOMIC，不能用 GFP_KERNEL——GFP_KERNEL 允許在記憶體不足時
+       觸發 reclaim 並睡眠等待，若在停用搶占的 context 裡睡眠，
+       輕則觸發 "scheduling while atomic" 的 kernel warning，
+       重則直接卡死。GFP_ATOMIC 的代價是更容易直接配置失敗
+       （見 Ch 7），所以下面每一次配置都要檢查回傳值。 */
     cpu = get_cpu();
 
-    a = kmalloc(64, GFP_KERNEL);
-    b = kmalloc(64, GFP_KERNEL);
-    c = kmalloc(64, GFP_KERNEL);
-    d = kmalloc(64, GFP_KERNEL);
-    e = kmalloc(64, GFP_KERNEL);
+    a = kmalloc(64, GFP_ATOMIC);
+    b = kmalloc(64, GFP_ATOMIC);
+    c = kmalloc(64, GFP_ATOMIC);
+    d = kmalloc(64, GFP_ATOMIC);
+    e = kmalloc(64, GFP_ATOMIC);
 
     pr_info("slab_trace: a=%px b=%px c=%px d=%px e=%px (cpu=%d)\n",
             a, b, c, d, e, cpu);
@@ -157,7 +164,7 @@ static void do_lifo_probe(void)
     }
 
     kfree(c);
-    f = kmalloc(64, GFP_KERNEL);
+    f = kmalloc(64, GFP_ATOMIC);
     pr_info("slab_trace: kfree(c); new kmalloc -> f=%px (expect == c=%px): %s\n",
             f, c, (f == c) ? "MATCH" : "MISMATCH");
 
@@ -179,7 +186,14 @@ static void do_spacing_and_boundary_probe(void)
 
     pr_info("slab_trace: ---- 間距與跨 slab 邊界觀測 ----\n");
 
-    ptrs = kmalloc_array(BIG_COUNT, sizeof(void *), GFP_KERNEL);
+    /* 用 kcalloc 而不是 kmalloc_array：這塊陣列存的是「指標」，
+       如果中途某次 kmalloc(obj_size, ...) 失敗、提早 break，
+       後面沒被填到的那些格子要是殘留配置前的垃圾值（而不是乾淨的
+       NULL），下面的清理迴圈逐一 kfree(ptrs[i]) 就會對著垃圾指標
+       呼叫 kfree，等同於一次未定義行為/類似 free 任意位址。
+       kcalloc 保證配置到的記憶體先清零，垃圾指標變成安全的 NULL，
+       kfree(NULL) 本身是合法、什麼都不做的呼叫。 */
+    ptrs = kcalloc(BIG_COUNT, sizeof(void *), GFP_KERNEL);
     if (!ptrs) {
         pr_warn("slab_trace: failed to allocate tracking array\n");
         return;
@@ -259,9 +273,9 @@ log:
 
 **解答說明**：
 
-- `do_lifo_probe()` 裡用 `get_cpu()`/`put_cpu()` 把關鍵的「釋放後立刻重新配置」這段釘在同一個 CPU 上，這是呼應 Ch 8「per-cpu fast path」機制的直接應用——LIFO 行為的保證範圍本來就是「同一個 CPU 的 freelist」，觀測時不處理這一點，在多核心機器上很容易得到 `MISMATCH` 而誤以為理論錯了。
+- `do_lifo_probe()` 裡用 `get_cpu()`/`put_cpu()` 把關鍵的「釋放後立刻重新配置」這段釘在同一個 CPU 上，這是呼應 Ch 8「per-cpu fast path」機制的直接應用——LIFO 行為的保證範圍本來就是「同一個 CPU 的 freelist」，觀測時不處理這一點，在多核心機器上很容易得到 `MISMATCH` 而誤以為理論錯了。這段期間的 `kmalloc` 也全部改用 `GFP_ATOMIC`——`get_cpu()` 會停用搶占，在這段「不能睡眠」的 context 裡用允許睡眠的 `GFP_KERNEL` 是錯的用法，正確作法是用不會睡眠的 `GFP_ATOMIC`。
 - `do_spacing_and_boundary_probe()` 故意配置 2000 個物件而不是幾十個，是因為一塊 order-0 的 kmalloc-64 slab 通常只能裝幾十個 object（實際數字看你機器的 `/proc/slabinfo` 的 `objperslab`），配置量不夠大根本不會跨到第二塊 slab，觀測不到任何跳躍。
-- 所有配置路徑都檢查了 `NULL` 回傳值——這不是防禦性程式設計的裝飾，是因為一旦某次 `kmalloc` 真的失敗又沒檢查，後面對 `NULL` 解參考會直接讓你的測試 VM kernel panic，徒增除錯麻煩。
+- 所有配置路徑都檢查了 `NULL` 回傳值——這不是防禦性程式設計的裝飾，是因為一旦某次 `kmalloc` 真的失敗又沒檢查，後面對 `NULL` 解參考會直接讓你的測試 VM kernel panic，徒增除錯麻煩。追蹤用的指標陣列 `ptrs` 改用 `kcalloc` 而不是 `kmalloc_array`，原因相同：`kmalloc_array` 不清零，如果中途某次物件配置失敗提早跳出迴圈，陣列裡沒被填到的格子會是未初始化的垃圾值，清理迴圈逐一 `kfree()` 時就會對垃圾指標呼叫 `kfree`；`kcalloc` 保證清零,垃圾指標變成安全的 `NULL`,`kfree(NULL)` 本身合法、不會出事。
 - `size_probe_ptrs` 的 6 個指標故意留到 `do_size_cache_probe()` 跑完、觀測完位址之後才統一在 `undo_size_cache_probe()` 釋放——這是為了讓你有機會在它們還「活著」的時候用額外工具（例如 crash/drgn，如果你的環境有裝）去對照它們實際屬於哪個 `kmem_cache`。
 
 </details>

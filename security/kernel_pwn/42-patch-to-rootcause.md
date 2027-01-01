@@ -60,6 +60,8 @@ Fixes: 958bee14d071 ("netfilter: nf_tables: use dedicated mutex...")  ← 指向
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>                  ← 作者
 ```
 
+> 這份「解剖示意」是教學用的複合範例，`Fixes:` 那一行是為了示範這個欄位的寫法而補上去的，hash 與描述並非逐字照抄真實 commit。事實上，[範例一](#範例一cve-2023-32233--nf_tables-的-uaflogic-bug-類)實際引用的那個真實 commit（`c1592a89942e9678f7d9c8030efa777c0d57edab`）**完全沒有 `Fixes:` 這一行**——這本身就是個有用的提醒：`Fixes:` 不是必填欄位，遇到沒有它的 commit，你得靠下一節講的 `git blame`/`git bisect` 自己挖引入點。
+
 四個欄位各有用途：
 
 | 欄位 | 讀法 |
@@ -67,9 +69,9 @@ Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>                  ← 作�
 | 標題 | 先看動詞——"fix"、"deactivate"、"check"、"add lock"。動詞本身就在暗示 bug 的類型（加檢查 → 原本缺檢查；加鎖 → 原本有 race；加 ordering → 原本的順序錯）。 |
 | body | 作者有時會解釋「為什麼」，但很少解釋「怎麼觸發」——那是你要自己補的部分。如果附了 crash log（KASAN splat、GPF trace），直接當線索用，不用自己猜。 |
 | `Fixes:` tag | 指向**引入**這個 bug 的 commit，不是指向這次修復的 commit。這個 tag 是 stable tree 決定「要不要 backport」的依據——也是你判斷**哪些版本有洞**的最快方法（下一節講怎麼用）。 |
-| `Cc: stable@vger.kernel.org` | 如果有這行，代表作者認為這個修復值得 backport 到舊的 LTS 分支。看到它，直接假設**所有還沒合併這個 commit 的 stable 分支都中獎**。 |
+| `Cc: stable@vger.kernel.org` | 如果有這行，代表作者認為這個修復值得 backport 到舊的 LTS 分支。但不是「所有還沒合併這個 commit 的 stable 分支都中獎」——只有**同時包含了 `Fixes:` 指向的那個引入點**的分支才真的有洞；沒收到引入 commit 的更早分支，這個漏洞從一開始就不存在，自然也不用等這次 backport。 |
 
-> `Fixes:` tag 不是必填欄位，很多年代較早或作者沒細查的 commit沒有它。沒有 `Fixes:` 不代表 bug 很新，只代表沒人去挖引入點——你稍後會學到自己挖（`git blame`/`git bisect`）。
+> `Fixes:` tag 不是必填欄位，很多年代較早或作者沒細查的 commit 沒有它。沒有 `Fixes:` 不代表 bug 很新，只代表沒人去挖引入點——你稍後會學到自己挖（`git blame`/`git bisect`）。
 
 ## 底層機制：三種典型的 diff 模式，對應三類根因
 
@@ -111,7 +113,7 @@ Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>                  ← 作�
 
 ## 範例一：CVE-2023-32233 —— nf_tables 的 UAF（logic bug 類）
 
-> 以下 commit hash、commit message、KASAN splat均由 GitHub API 查證（`git show c1592a89942e9678f7d9c8030efa777c0d57edab`），非憑記憶轉述。這是一個真實、公開、已修復的 CVE，Linux 官方編號 CVE-2023-32233，影響到 6.3.1 之前的版本。
+> 以下 commit hash、commit message、KASAN splat 均由 GitHub API 查證（`git show c1592a89942e9678f7d9c8030efa777c0d57edab`），非憑記憶轉述。這是一個真實、公開、已修復的 CVE，Linux 官方編號 CVE-2023-32233，影響到 6.3.1 之前的版本。
 
 commit：`c1592a89942e9678f7d9c8030efa777c0d57edab`，作者 Pablo Neira Ayuso（nf_tables 維護者），2023-05-03 合併進 mainline。commit message：
 
@@ -172,21 +174,25 @@ Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
 **逐行重建根因：**
 
 1. nf_tables 的 anonymous set（匿名集合，使用者可以在一次 netlink transaction 裡建立、綁定到 rule、再刪除）用 `set->use` 當 refcount，`use` 歸零才真正 `kfree`。
-2. 修復前，`nft_dynset_activate` / `nft_lookup_activate` / `nft_objref_map_activate` 直接 `set->use++`，**完全沒檢查這個 set 在同一筆 transaction 裡是不是已經被標記成要刪除**。
-3. 問題場景：使用者在**同一個 netlink batch** 裡先刪除一個 anonymous set（進入 `NFT_TRANS_PREPARE` 階段，`use--`），接著在同一批次裡又讓另一條 rule 綁定（activate）同一個已經要被刪的 set——`use++` 把它救回來，但 nft_tables 的 generation bitmask（決定這個物件在「下一代」是否存活）沒有同步更新。commit 階段跑到 `nf_tables_commit`，照著 generation 判斷該物件已死，對一塊實際上還在被引用、甚至已經被釋放的記憶體寫入——對應 KASAN splat 裡那個離奇的位址 `dead000000000122`（這類 `dead...` 位址是 kernel 故意把已釋放記憶體的指標欄位寫成哨兵值的結果，一眼就能認出是 UAF/release-after-free，而不是普通野指標）。
-4. **對號入座到 [Ch 10](./10-vulnerability-taxonomy.md)**：這是一個 logic bug——`activate`/`deactivate` 的生命週期狀態機沒有對齊 transaction 的 prepare/commit/abort 三階段，根因不是記憶體檢查缺失，是**狀態轉換順序錯**。它熬成的產物是 UAF（commit 階段對已經邏輯上死亡、甚至物理上已釋放的 set 做寫入）。
+2. 修復前，`nft_dynset_activate` / `nft_lookup_activate` / `nft_objref_map_activate` 直接 `set->use++`，**完全沒檢查這個 set 在同一筆 transaction 裡是不是已經被標記成要刪除**；而 `nf_tables_deactivate_set` 在 `NFT_TRANS_PREPARE` 階段也沒有同步清掉 anonymous set 的 generation bitmask。
+3. 公開分析（Piotr Krysiuk 於 oss-security 的追蹤討論）描述的實際觸發場景，是在**同一個 netlink batch** 裡送出兩個操作：先用 `NFT_MSG_DELRULE` 刪掉一條綁定了某個 anonymous set 的 rule——這會「隱含地」把該 rule 引用的 lookup expression 與 anonymous set 一併標記刪除；接著在同一個 batch 裡，對這個已經被標記刪除的 set 送出 `NFT_MSG_DELSETELEM`，試圖刪除它的某個元素。修復前的檢查不會拒絕這個組合。commit 完成後，kernel 延後釋放資源：`nf_tables_commit_release()` 把要釋放的物件排進 `nf_tables_destroy_list`，背景的 `nf_tables_trans_destroy_work()` 先處理 rule 的銷毀（連帶 `kvfree()` 掉那個 anonymous set），**之後**才輪到處理那筆 `DELSETELEM`——此時 `nf_tables_set_elem_destroy()` 存取的 `set` 已經被釋放，形成 UAF。KASAN splat 裡那個位址 `dead000000000122` 正是 **`LIST_POISON2`**：kernel 的 list 除錯機制在 `list_del()` 移除一個節點後，會把它的 `prev`/`next` 指標寫成 `0xdead000000000100`/`0x122` 這類哨兵值，再次對同一個已經 `list_del()` 過的節點操作時就會撞上它——這是「對已經從鏈結串列移除的節點再次操作」的特徵值，不是 slab/heap 配置器釋放記憶體時用的那種泛稱哨兵。
+4. **對號入座到 [Ch 10](./10-vulnerability-taxonomy.md)**：這是一個 logic bug——`activate`/`deactivate` 的生命週期狀態機沒有對齊 transaction 的 prepare/commit/abort 三階段，根因不是記憶體檢查缺失，是**狀態轉換順序錯**。它熬成的產物是 UAF（commit 之後的延後釋放路徑，對一個邏輯上已死、甚至已經被 `kvfree()` 的 set 做存取）。
 
-**反推觸發所需的 syscall/操作序列**（未實測，依 commit message 與 nf_tables netlink 介面理論重建；實測需要你在自有環境用 `nft`/libnftnl 或手刻 netlink batch 驗證）：
+**反推觸發所需的 syscall/操作序列**（依公開的 oss-security 追蹤討論與 nf_tables netlink 介面重建，未由本書作者實測；實測需要你在自有環境用 `nft`/libnftnl 或手刻 netlink batch 驗證）：
 
 ```
 1. NFT_MSG_NEWTABLE / NFT_MSG_NEWCHAIN   建立 table/chain
-2. NFT_MSG_NEWSET（匿名、NLM_F_EXCL|...）  建立一個 anonymous set
+2. NFT_MSG_NEWSET（匿名）+ NFT_MSG_NEWRULE  建立一個 anonymous set，
+                         並用一條 rule（例如透過 nft_lookup）綁定它，
+                         讓 set 裡有實際的元素
 3. 單一 netlink batch 內：
-     a. NFT_MSG_DELSET   刪除該 anonymous set（進入 PREPARE，use--）
-     b. NFT_MSG_NEWRULE  在同一個 batch 裡新增一條 rule，
-                         該 rule 透過 nft_lookup/nft_dynset 綁定「剛才要刪的那個 set」
-                         （activate 路徑，use++，但沒清 generation bitmask）
-4. commit 這個 batch → nf_tables_commit 走到對該 set 的操作時觸發 UAF
+     a. NFT_MSG_DELRULE   刪除那條綁定該 set 的 rule，
+                          隱含地把 rule 引用的 lookup expression
+                          與 anonymous set 一併標記為刪除
+     b. NFT_MSG_DELSETELEM  對同一個 batch 裡「剛才已經標記要刪」的那個
+                            anonymous set，送出刪除其元素的請求
+4. commit 這個 batch → 背景的 nf_tables_trans_destroy_work() 先 kvfree()
+   掉該 set，隨後處理 DELSETELEM 時存取到已釋放的 set，觸發 UAF
 ```
 
 **可利用性評估**：unprivileged user 若能建立 user namespace 中具 `CAP_NET_ADMIN` 的 netns（[Ch 36](./36-user-namespace.md) 講的攻擊面放大），就能打這條路——這也是為什麼 nf_tables 長年是 kernelCTF 的最大礦區（[Ch 30](./30-netfilter-nftables.md)）。UAF 本身只是「邏輯上的生命週期錯位」，但後續可以走 [Ch 18](./18-uaf-double-free.md)、[Ch 19](./19-spray-objects.md) 的標準 spray 鏈路把它升級成任意寫。
@@ -212,11 +218,11 @@ commit `776617db78c6d208780e7c69d4d68d1fa82913de`，作者 Tobias Holl，`Fixes:
 			}
 ```
 
-**重建根因**：`io_uring` 註冊使用者提供的 buffer 時，若偵測到底層連續多個 `struct page` 屬於同一個 huge page `folio`，就會把它們「合併」成一個 bvec entry 來省記憶體（`57bebf807e2a` 引入的優化）。但「屬於同一個 folio」不等於「這些 page 在實體位址上連續」——同一塊大頁裡的 page 陣列順序理論上可以不連續地被存取到（例如透過特殊的 mapping 操作讓 `pages[]` 陣列裡的順序跳著排）。原本的檢查只驗證了 `page_folio(pages[i]) == folio`，沒有驗證 `pages[i]` 緊接在 `pages[i-1]` 後面。合併後產生的單一 bvec entry，其長度跨過了真正連續的實體範圍——後續對這個 buffer 做 I/O 時，access 到的實體位址超出了原本該 buffer 覆蓋的範圍，形成**對任意實體記憶體的 OOB 存取**。
+**重建根因**：`io_uring` 註冊使用者提供的 buffer 時，若偵測到底層連續多個 `struct page` 屬於同一個 huge page `folio`，就會把它們「合併」成一個 bvec entry 來省記憶體（`57bebf807e2a` 引入的優化）。但「屬於同一個 folio」不等於「這些 page 在實體位址上連續」——公開分析（Tobias Holl 在 oss-security 的報告）指出，最直接的做法是把**同一個實體 page 重複映射到多個連續的虛擬位址**：用 `memfd` 配置單一一個實體 page，再用 `mmap(MAP_FIXED)` 把這一個 page 連續映射到好幾個相鄰的虛擬位址上。`get_user_pages` 拿到的 `pages[]` 陣列裡，每個 slot 的 `page_folio()` 當然都回傳同一個 folio（因為根本是同一個 page），於是原本的檢查永遠判定「合併條件成立」，但這些 slot 背後其實只有一個實體 page，不連續也沒有重複。原本的檢查只驗證了 `page_folio(pages[i]) == folio`，沒有驗證 `pages[i]` 緊接在 `pages[i-1]` 後面。合併後產生的單一 bvec entry，其長度等於使用者宣告的虛擬範圍（`n` 個 page），但底層實際只對應 1 個實體 page——後續對這個 buffer 做 I/O 時，kernel 當作有 `n` 個實體 page 大小可用，實際存取就越過那唯一的實體 page，讀寫到緊接在它後面、未授權的 `n-1` 個實體 page，形成**對任意實體記憶體的 OOB 存取**。
 
-**對號入座**：這不是傳統的「`size` 算術溢位」，但本質一樣——**一個沒驗證完整的假設（folio 相同 ⟹ 連續）被拿去做了記憶體範圍合併的決策**，屬於 Ch 10 的 OOB write/read 類，根因可以歸在「邊界/假設檢查缺」。這個模式值得記：很多看似「加密碼學等級判斷錯誤」的漏洞，拆開來看都只是一個隱含假設沒被驗證。
+**對號入座**：這不是傳統的「`size` 算術溢位」，但本質一樣——**一個沒驗證完整的假設（folio 相同 ⟹ 連續）被拿去做了記憶體範圍合併的決策**，屬於 Ch 10 的 OOB write/read 類，根因可以歸在「邊界/假設檢查缺」。這個模式值得記：很多看似深奧難解的漏洞，拆開來看都只是一個隱含假設沒被驗證。
 
-**觸發所需操作**（未實測，理論重建）：透過 `io_uring_register`（`IORING_REGISTER_BUFFERS`）註冊一塊使用者記憶體，該記憶體底層由 huge page 支撐，但透過特定手法（例如部分 remap）使得 `get_user_pages` 拿到的 `pages[]` 陣列裡,屬於同一 folio 但不連續的頁面相鄰排列；之後對這個已註冊的 buffer 發起讀寫 I/O（如 `IORING_OP_READ`/`WRITE_FIXED`），kernel 依照錯誤合併後的 bvec 去存取,實際落到了鄰近、未授權的實體頁面。
+**觸發所需操作**（依公開的 oss-security 報告重建，未由本書作者實測）：先用 `memfd_create` 搭配 `fallocate` 配置一個只含單一 page 的檔案，再用 `mmap(MAP_FIXED)` 把這個 page 連續映射到數個相鄰的虛擬位址上，讓同一個實體 page 在使用者看來像是「一塊連續的多頁記憶體」；接著透過 `io_uring_register`（`IORING_REGISTER_BUFFERS`）把這塊虛擬記憶體註冊成 fixed buffer，觸發錯誤合併後產生一個長度被高估的單一 bvec entry；之後對這個已註冊的 buffer 發起讀寫 I/O（如 `IORING_OP_READ`/`WRITE_FIXED`），kernel 依照錯誤合併後的 bvec 去存取，實際落到了那唯一的實體 page 之後、未授權的相鄰實體頁面。
 
 ## 從 diff 找「引入點」：git log -p 與 git blame
 
@@ -260,11 +266,11 @@ syzbot 本身就是用這套機制做「cause bisection」（[Ch 43](./43-syzkal
 
 重建出觸發路徑之後，別急著下「這能不能打」的結論，依序問這幾個問題（呼應 [Ch 10](./10-vulnerability-taxonomy.md) 的四軸原語語言）：
 
-1. **誰能觸發？** 需要 root，還是任何 unprivileged user？需要特殊 capability（`CAP_NET_ADMIN`、`CAP_SYS_ADMIN`）還是普通 netns 就能碰到？——範例一的 nf_tables 洞,只要能進一個有 `CAP_NET_ADMIN` 的 user namespace 就碰得到，攻擊面因此大很多（見 [Ch 36](./36-user-namespace.md)）。
-2. **原語有多強？** 回 Ch 10 的四軸：讀/寫、相對/絕對、受限/任意值、一次/可重複。範例一是 UAF（熬出來的 type confusion 潛力),範例二是直接的 OOB 讀寫實體記憶體——後者原語起點更強,不需要額外的 spray 就已經是 arbitrary physical memory access 的量級。
-3. **觸發穩定嗎？** 需要特定時序（race window）還是任何時候都能穩定重現？range 從「每次必中」到「機率性,需要重打幾千次」,直接決定 exploit 開發的工程量（[Ch 41](./41-widening-race-window.md)、[Ch 45](./45-exploit-stabilization.md)）。
+1. **誰能觸發？** 需要 root，還是任何 unprivileged user？需要特殊 capability（`CAP_NET_ADMIN`、`CAP_SYS_ADMIN`）還是普通 netns 就能碰到？——範例一的 nf_tables 洞，只要能進一個有 `CAP_NET_ADMIN` 的 user namespace 就碰得到，攻擊面因此大很多（見 [Ch 36](./36-user-namespace.md)）。
+2. **原語有多強？** 回 Ch 10 的四軸：讀/寫、相對/絕對、受限/任意值、一次/可重複。範例一是 UAF（熬出來的 type confusion 潛力），範例二是直接的 OOB 讀寫實體記憶體——後者原語起點更強，不需要額外的 spray 就已經是 arbitrary physical memory access 的量級。
+3. **觸發穩定嗎？** 需要特定時序（race window）還是任何時候都能穩定重現？range 從「每次必中」到「機率性，需要重打幾千次」，直接決定 exploit 開發的工程量（[Ch 41](./41-widening-race-window.md)、[Ch 45](./45-exploit-stabilization.md)）。
 4. **這個版本範圍有多大？** 用 `Fixes:` tag 配合 `git log <tag1>..<tag2> -- <path>` 找出引入版本與修復版本之間的所有 release，再去查你的目標系統（例如一支 Android 裝置的 kernel 版本）落在哪個區間。
-5. **有沒有現成的 mitigation 擋著？** 這個洞給的原語,碰上目標系統實際開的 KASLR/SMEP/SMAP/CFI 組合,還差幾步才能變成完整 exploit？這一步直接銜接 [Ch 50](./50-patch-to-exploit.md) 的完整 walkthrough。
+5. **有沒有現成的 mitigation 擋著？** 這個洞給的原語，碰上目標系統實際開的 KASLR/SMEP/SMAP/CFI 組合，還差幾步才能變成完整 exploit？這一步直接銜接 [Ch 50](./50-patch-to-exploit.md) 的完整 walkthrough。
 
 ## 對比與取捨：三條找洞的路
 
@@ -278,11 +284,17 @@ syzbot 本身就是用這套機制做「cause bisection」（[Ch 43](./43-syzkal
 
 ## 踩雷集錦
 
-1. **把 commit message 當成完整的事實陳述**。commit message 是作者**為什麼改**的說明,不是**詳盡的攻擊面分析**。作者往往只描述他親眼見到的那個觸發路徑（常常來自一份 crash report），不代表那是唯一的觸發方式，也不代表他想清楚了所有後續影響。你自己重建觸發路徑時,經常會發現比 commit message 描述的更廣的攻擊面。
-2. **`Fixes:` tag 一定指向真正的引入點**。tag 由人工填寫，依賴作者自己 `git blame`/回憶的結果，可能指到一個「相關但不是最初引入」的 refactor commit。沒有十足把握時,自己用 bisect 驗證一次,不要直接拿 tag 當結論去判斷哪些版本中獎。
-3. **diff 小 = 影響小**。範例二只改了五行、加了一個條件判斷,CVSS 評分卻是高分的任意實體記憶體存取。diff 的大小只反映「修起來多容易」,不反映 bug 的嚴重度——嚴重度要看它開出的原語有多強（回 [Ch 10](./10-vulnerability-taxonomy.md) 的四軸）。
-4. **只要是 CVE，就一定有清楚的 PoC/exploit 可查**。多數 CVE 的公開資訊停在「NVD 描述 + 修復 commit」,連一份完整的觸發步驟都沒有,更不用說 exploit。本章做的「反推」工作,正是因為多數時候你拿到的就只有這些。
-5. **以為 stable tree 會自動把所有修復 backport 回去**。`Cc: stable@vger.kernel.org` 只是「作者建議 backport」，真正是否被各個 LTS 分支採用，要去對應分支的 git log 裡確認（`git log --oneline <stable-branch> | grep <短 hash>`）。沒被 backport 的洞,在那條分支上就是活的 N-day,即使 mainline 早就修了。
+1. **把 commit message 當成完整的事實陳述**。commit message 是作者**為什麼改**的說明，不是**詳盡的攻擊面分析**。作者往往只描述他親眼見到的那個觸發路徑（常常來自一份 crash report），不代表那是唯一的觸發方式，也不代表他想清楚了所有後續影響。你自己重建觸發路徑時，經常會發現比 commit message 描述的更廣的攻擊面。
+2. **`Fixes:` tag 一定指向真正的引入點**。tag 由人工填寫，依賴作者自己 `git blame`/回憶的結果，可能指到一個「相關但不是最初引入」的 refactor commit。沒有十足把握時，自己用 bisect 驗證一次，不要直接拿 tag 當結論去判斷哪些版本中獎。
+3. **diff 小 = 影響小**。範例二只改了五行、加了一個條件判斷，CVSS 評分卻是高分的任意實體記憶體存取。diff 的大小只反映「修起來多容易」，不反映 bug 的嚴重度——嚴重度要看它開出的原語有多強（回 [Ch 10](./10-vulnerability-taxonomy.md) 的四軸）。
+4. **只要是 CVE，就一定有清楚的 PoC/exploit 可查**。多數 CVE 的公開資訊停在「NVD 描述 + 修復 commit」，連一份完整的觸發步驟都沒有，更不用說 exploit。本章做的「反推」工作，正是因為多數時候你拿到的就只有這些。
+5. **以為 stable tree 會自動把所有修復 backport 回去**。`Cc: stable@vger.kernel.org` 只是「作者建議 backport」，真正是否被各個 LTS 分支採用，要去對應分支的 git log 裡確認。注意不能用 `git log --oneline <stable-branch> | grep <短 hash>`——這行不通：backport 到 stable 分支的 commit 會被重新套用，產生**全新的 hash**，mainline 的那個短 hash 根本不會出現在 stable 分支的 commit hash 裡；而 `--oneline` 只印標題那一行，連 commit message 本文都看不到。正確做法是在 commit message **本文**裡搜尋 mainline 的 hash——stable backport 慣例上會在 message 開頭加一行 `commit <完整 40 碼 hash> upstream.`，所以用 `git log <stable-branch> --grep=<mainline 的完整 hash>` 才搜得到：
+
+   ```bash
+   git log linux-6.6.y --grep=c1592a89942e9678f7d9c8030efa777c0d57edab
+   ```
+
+   沒被 backport 的洞，在那條分支上就是活的 N-day，即使 mainline 早就修了。
 
 ## 進階：規模化做這件事
 
@@ -291,7 +303,7 @@ syzbot 本身就是用這套機制做「cause bisection」（[Ch 43](./43-syzkal
 - **逐日/逐週 diff 兩個 stable tag**，抓出所有安全相關 commit（關鍵字：`UAF`、`use-after-free`、`overflow`、`race`、`NULL deref`、`Fixes:`），批量過 triage。
 - **訂閱 `linux-stable-mirror` / `oss-security` mailing list**，許多安全修復會先在這裡討論，比 CVE 公告早。
 - **交叉比對 syzbot 的 dup 清單**：syzbot 會把同根因的多份 crash report 標記為重複（`#syz dup`），這些重複群組本身就是一種「這個 bug 很容易被 fuzzer 撞到」的訊號——代表它可能有一個相對淺的觸發路徑。
-- **留意同一子系統裡重複出現的模式**：nf_tables、io_uring 這類子系統反覆出現同一類根因（activate/deactivate 生命週期、refcount 不對稱）不是巧合——一旦你抓到一種模式，回頭在同一子系統的其他函式裡搜尋同樣的寫法,常常能提前抓到下一個還沒被發現的洞。這正是 [Ch 10](./10-vulnerability-taxonomy.md) 強調「原語思維」的實戰版本。
+- **留意同一子系統裡重複出現的模式**：nf_tables、io_uring 這類子系統反覆出現同一類根因（activate/deactivate 生命週期、refcount 不對稱）不是巧合——一旦你抓到一種模式，回頭在同一子系統的其他函式裡搜尋同樣的寫法，常常能提前抓到下一個還沒被發現的洞。這正是 [Ch 10](./10-vulnerability-taxonomy.md) 強調「原語思維」的實戰版本。
 
 ## 動手練習
 
@@ -309,9 +321,9 @@ syzbot 本身就是用這套機制做「cause bisection」（[Ch 43](./43-syzkal
 
 ## 自我檢核
 
-- [ ] 不看筆記，能說出一份 fixing commit 的四個關鍵欄位,以及各自能告訴你什麼、不能告訴你什麼
+- [ ] 不看筆記，能說出一份 fixing commit 的四個關鍵欄位，以及各自能告訴你什麼、不能告訴你什麼
 - [ ] 給一段加了 `if` 檢查的 diff，能判斷它原本屬於 Ch 10 哪一類根因
-- [ ] 能解釋為什麼 `Fixes:` tag 不一定準確,以及什麼情況下該用 `git bisect` 而不是直接信任它
+- [ ] 能解釋為什麼 `Fixes:` tag 不一定準確，以及什麼情況下該用 `git bisect` 而不是直接信任它
 - [ ] 能用 CVE-2023-32233 或 CVE-2023-2598 其中一個為例，口頭講出「從 diff 到觸發序列」的完整反推過程
 - [ ] 能說出「讀 patch」「fuzzing」「手讀 source」三條找洞路徑各自的成本與適用情境
 
@@ -323,13 +335,13 @@ syzbot 本身就是用這套機制做「cause bisection」（[Ch 43](./43-syzkal
   - **讀哪裡**：commit message 全文（含 KASAN splat）與四個檔案的 diff。
   - **和本章的關聯**：本章範例一逐行分析的就是這個 commit；對照原文可以驗證本章的推論。
 - **[io_uring CVE-2023-2598 修復 commit](https://github.com/torvalds/linux/commit/776617db78c6d208780e7c69d4d68d1fa82913de)**
-  - **讀哪裡**：五行 diff 本身,以及 `Fixes:` 指向的 `57bebf807e2a` 原始優化 commit——兩個一起讀才看得出「優化引入漏洞」的完整故事。
-  - **和本章的關聯**：本章範例二;也是「diff 很小、影響很大」的最佳教材。
+  - **讀哪裡**：五行 diff 本身，以及 `Fixes:` 指向的 `57bebf807e2a` 原始優化 commit——兩個一起讀才看得出「優化引入漏洞」的完整故事。
+  - **和本章的關聯**：本章範例二；也是「diff 很小、影響很大」的最佳教材。
 
 ### 部落格 / 技術文章
 
 - **[Google Project Zero blog](https://googleprojectzero.blogspot.com/)**
-  - **這篇說什麼**：幾乎每篇都是「從一個 patch 或 crash report 出發，重建完整根因與 exploit」的實戰示範,寫作順序與本章方法論高度一致。
+  - **這篇說什麼**：幾乎每篇都是「從一個 patch 或 crash report 出發，重建完整根因與 exploit」的實戰示範，寫作順序與本章方法論高度一致。
   - **讀哪裡**：搜尋標籤 "Linux"、"kernel"的文章；Jann Horn 與 Seth Jenkins 的系列對本章主題最直接相關。
   - **為什麼值得讀**：作者是目前業界公開 writeup 水準最高的團隊之一，讀法本身就是在學方法論。
 
@@ -337,7 +349,7 @@ syzbot 本身就是用這套機制做「cause bisection」（[Ch 43](./43-syzkal
 
 - **[linux-stable-mirror mailing list archive](https://lore.kernel.org/stable/)**
   - **讀哪裡**：搜尋近期帶 `[PATCH]` 標題、內文含 `Fixes:` 的討論串，可以看到 backport 決策的即時過程。
-  - **注意**：量很大,建議用關鍵字（子系統名 + "use-after-free"/"overflow"）過濾,不要整串讀。
+  - **注意**：量很大，建議用關鍵字（子系統名 + "use-after-free"/"overflow"）過濾，不要整串讀。
 
 這章給你的是「找到一個已知洞」的讀法；下一章反過來——如果你想找一個**還沒被任何人報告過**的洞，syzkaller 的 coverage-guided fuzzing 是現代 kernel 安全研究最主要的武器。
 

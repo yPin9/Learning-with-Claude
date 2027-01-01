@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 12 控制流劫持基礎（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 RIP 劫持、commit_creds(prepare_kernel_cred(0)) 的指標代換、iretq 回程 frame、以及 KPTI 開關下的收尾差異。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 12 章</p>
+<h1>控制流劫持基礎：劫 RIP、提權、安全回 user</h1>
+<p class="lead">拿到 RIP 之後要做兩件事：<strong>提權</strong>（換一個指標）與<strong>回程</strong>（手動重做 kernel exit）。<span class="addr">藍色代表位址</span>，黃底代表正在處理的地方。以 Linux 6.6、x86-64 為準，KPTI 分開討論。</p>
+
+<section id="hijack" data-title="借來的執行緒">
+<h2>你劫持的是一條「借來的執行緒」</h2>
+<p>process 呼叫 syscall，CPU 借走這條 thread、切到 ring 0 跑 kernel code，正常情況跑完會<strong>原路切回</strong> ring 3。控制流劫持就是在「kernel 幹活」那段把 RIP 搶過去，改跳去攻擊者指定的函式。</p>
+<div class="demo" id="d-hijack"></div>
+<p>關鍵是：你搶過 RIP 之後<strong>也必須自己走完原本的 exit 路</strong>——這正是本章其餘動畫在做的事。</p>
+</section>
+
+<section id="cred" data-title="提權：換一個指標">
+<h2><code>commit_creds(prepare_kernel_cred(NULL))</code> 到底改了什麼</h2>
+<p>每個 process 的 <code>task_struct</code> 有一個指標 <code>cred</code>，指向一份 <code>struct cred</code>（uid/gid、capability）。提權在資料層面<strong>只是把這個指標換個指向</strong>。</p>
+<div class="demo" id="d-cred"></div>
+<p>這也解釋了為什麼拿到<strong>任意寫</strong>也能提權：不用呼叫函式，直接找到 <code>current->cred</code> 指的那份 struct，把 <code>uid</code> 欄位寫成 0 即可（Ch 16 的 data-only 路線）。</p>
+</section>
+
+<section id="iretq" data-title="回程：手動重做 exit">
+<h2>擺好 <code>iretq</code> 要的五個值</h2>
+<p>回 user 前，CPU 要從目前的 <code>rsp</code> 依序讀五個值：<code>RIP、CS、RFLAGS、RSP、SS</code>。CS/RFLAGS/RSP/SS 必須是<strong>觸發 bug 前</strong>存下的 user 狀態，RIP 填你想落回的函式。</p>
+<div class="demo" id="d-iretq"></div>
+<p><code>swapgs</code> 把 <code>GS_BASE</code> 從 kernel 的 per-cpu 值換回 user 的；漏做這一步，user-space 一碰 <code>%gs</code>（TLS、stack canary）就爆。</p>
+</section>
+
+<section id="kpti" data-title="KPTI 開著時不夠">
+<h2>KPTI 一開，<code>swapgs; iretq</code> 就要升級</h2>
+<p>KPTI 讓 kernel 和 user 用兩套獨立 page table。沒開 KPTI 時 <code>swapgs; iretq</code> 就夠；一開 KPTI，CR3 還停在 kernel 那套，回 user 後大半位址在 user 視角下都無效。</p>
+<div class="demo" id="d-kpti"></div>
+<p>真實題的做法是<strong>借 kernel 自己的 exit trampoline</strong>——<code>swapgs_restore_regs_and_return_to_usermode</code>——它本來就會正確做 swapgs 與切 CR3。精確的跳入 offset、以及另一條 signal 回程的替代路，留給 <a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/15-kpti.md">Ch 15</a>。</p>
+</section>
+
+<section id="map" data-title="整條收尾地圖">
+<h2>從拿到 RIP 到帶著 root 回 user</h2>
+<p>把上面幾段接起來，就是「控制流劫持」收尾的完整路徑——不管入口是 stack overflow、UAF 還是任意寫，收尾都走這條。</p>
+<div class="demo" id="d-map"></div>
+<p>之後每條漏洞鏈，差的只是「怎麼拿到乾淨的 RIP」；提權與回程這兩段可以直接封成共用模板重複使用。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>函式位址怎麼找（KASLR 下的 leak + offset）、踩雷集錦、以及 signal 回程的細節，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/12-control-flow-hijack.md">第 12 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. 借來的執行緒：劫 RIP ===== */
+  {
+    const X = 40, W = 240;
+    const chain = (hit) => [
+      box('proc', X, 16, W, 40, 'process（ring 3）', { c: hit === 0 ? 'hit' : '' }),
+      arr('a1', X + W / 2, 56, X + W / 2, 92),
+      box('entry', X, 96, W, 40, 'entry：swapgs，存狀態', { c: hit === 1 ? 'hit' : '' }),
+      arr('a2', X + W / 2, 136, X + W / 2, 172),
+      box('work', X, 176, W, 40, '有洞的函式執行中', { c: hit === 2 ? 'hit' : '' }),
+      arr('a3', X + W / 2, 216, X + W / 2, 252),
+      box('exit', X, 256, W, 40, '正常 exit：還原 + iretq', { c: hit === 3 ? 'hit' : 'dash' }),
+    ];
+    const diverge = () => [arr('bad', X + W / 2, 216, 450, 176, { c: 'bad', b: -50 }),
+      box('esc', 340, 150, 210, 52, 'escalate()（攻擊者的）', { c: 'bad', from: [450, 176] })];
+    anim($('#d-hijack'), {
+      h: 320,
+      code: '/* syscall 的正常路徑 */\nentry();      /* 存 pt_regs */\nwork();       /* 這裡有洞 */\nexit_to_user();',
+      steps: [
+        { line: 1, say: 'process 呼叫 syscall，CPU 借走這條 thread，準備切進 ring 0。', nodes: chain(0) },
+        { line: 2, say: 'entry：<code>swapgs</code>、切 CR3（若 KPTI）、把 user 的暫存器存進 <code>pt_regs</code>。', nodes: chain(1) },
+        { line: 3, say: 'kernel 開始幹活。正常情況下，跑完會依箭頭走到下面的 exit。', nodes: chain(2) },
+        { line: 3, say: '這個函式有洞——控制流在這裡被劫持，<strong>不</strong>走回原本的 exit，改跳向攻擊者指定的位址。', move: 1400, nodes: [...chain(2), ...diverge()] },
+        { line: 4, say: '原本的 exit 路徑（虛線）沒被用到；接下來要靠攻擊者自己的程式碼走完「提權 + 回 user」。', nodes: [...chain(2), ...diverge()] },
+      ],
+    });
+  }
+
+  /* ===== 2. 提權：換一個指標 ===== */
+  {
+    const TSX = 10, TSY = 110, TSW = 220, TSH = 52;
+    const CX = 300, CW = 250, CH = 52;
+    const credOld = (c = '') => box('old', CX, 60, CW, CH, 'struct cred（舊）uid=1000', { c });
+    const credNew = (o = {}) => box('new', CX, 190, CW, CH, 'struct cred（新）uid=0 root', o);
+    const ts = box('ts', TSX, TSY, TSW, TSH, 'task_struct（current）');
+    const toOld = () => arr('ptr', TSX + TSW, TSY + TSH / 2, CX, 60 + CH / 2);
+    const toNew = () => arr('ptr', TSX + TSW, TSY + TSH / 2, CX, 190 + CH / 2, { b: -30 });
+    anim($('#d-cred'), {
+      h: 280,
+      code: 'new = prepare_kernel_cred(NULL);\ncommit_creds(new);',
+      steps: [
+        { say: '每個 process 的 <code>task_struct</code> 有一個指標 <code>cred</code>，現在指向它原本的身分：uid=1000。', nodes: [ts, credOld(), toOld()] },
+        { line: 1, say: '<code>prepare_kernel_cred(NULL)</code> 先配一份<strong>新的</strong> <code>struct cred</code>，內容是 root 樣板。這一步還沒動到 <code>task_struct</code>。', move: 1300, nodes: [ts, credOld(), toOld(), credNew({ from: [560, 190] })] },
+        { line: 2, say: '<code>commit_creds(new)</code> 把 <code>current->cred</code> 改成指向新的那份；舊的 cred 被解除連結（之後靠 refcount 釋放）。', move: 1400, nodes: [ts, credOld('dash'), credNew(), toNew()] },
+        { say: '完成。這個 process 的 uid 已經是 0——而整個過程只是<strong>換了一個指標的指向</strong>，沒有呼叫任何「變成 root」的魔法函式。', nodes: [ts, credOld('dash'), credNew({ c: 'hit' }), toNew()] },
+      ],
+    });
+  }
+
+  /* ===== 3. 回程：iretq frame ===== */
+  {
+    const RX = 170, RW = 220, RH = 36, Y0 = 40, GAP = 40;
+    const rows = ['RIP = &win', 'CS = user_cs', 'RFLAGS = user_fl', 'RSP = user_sp', 'SS = user_ss'];
+    const slot = (i, filled, hit) => box('s' + i, RX, Y0 + i * GAP, RW, RH, filled ? rows[i] : '', { c: hit ? 'hit' : filled ? 'tok' : 'dash' });
+    const frame = (n, hit = -1) => [...rows.map((_, i) => slot(i, i <= n, i === hit)),
+      lab('tag', RX, Y0 - 24, RW, 'iretq frame（低位址在上）')];
+    const rspArrow = () => arr('rsp', 90, Y0 + RH / 2, RX - 6, Y0 + RH / 2);
+    anim($('#d-iretq'), {
+      h: 360,
+      code: 'frame[0] = &win;\nframe[1] = user_cs;\nframe[2] = user_rflags;\nframe[3] = user_sp;\nframe[4] = user_ss;\nasm("swapgs; mov %0,%%rsp; iretq" :: "r"(frame));',
+      steps: [
+        { say: '先準備五個空位，等等 <code>iretq</code> 會照順序把它們當成 RIP/CS/RFLAGS/RSP/SS 讀出來。', nodes: frame(-1) },
+        { line: 1, say: 'frame[0] 填回程落點——我們自己的 <code>win()</code>。', nodes: frame(0, 0) },
+        { line: 2, say: 'frame[1] 填 <code>user_cs</code>：觸發 bug <strong>之前</strong>存下的 user code segment。', nodes: frame(1, 1) },
+        { line: 3, say: 'frame[2] 填 <code>user_rflags</code>，同樣是 bug 前存的。', nodes: frame(2, 2) },
+        { line: 4, say: 'frame[3] 填 <code>user_sp</code>——回去之後 user stack 要接回原本的位置。', nodes: frame(3, 3) },
+        { line: 5, say: 'frame[4] 填 <code>user_ss</code>。五個值都到位。', nodes: frame(4, 4) },
+        { line: 6, say: '先 <code>swapgs</code> 把 GS 換回 user 的，再把 <code>rsp</code> 指到這個 frame 最上面。', move: 1300, nodes: [...frame(4), rspArrow()] },
+        { line: 6, say: '<code>iretq</code> 依序彈出五個值：CPU 回到 ring 3，<code>rip</code> 落在 <code>win()</code>，帶著剛剛換好的 root cred。', move: 1500, nodes: [...frame(4), rspArrow(), box('win', 150, 300, 260, 44, 'win() 在 ring 3 執行，已是 root', { c: 'hit', from: [RX, Y0] })] },
+      ],
+    });
+  }
+
+  /* ===== 4. KPTI 開關 ===== */
+  {
+    const off = () => ({
+      h: 280,
+      code: 'swapgs;\niretq;',
+      steps: [
+        { say: 'KPTI 關：kernel 與 user 共用<strong>同一套</strong> page table，CR3 全程不用換。', nodes: [box('pt', 160, 60, 240, 48, 'page table（user / kernel 共用）')] },
+        { line: 1, say: '<code>swapgs</code> 換回 user 的 GS_BASE。', nodes: [box('pt', 160, 60, 240, 48, 'page table（user / kernel 共用）'), box('sg', 160, 130, 240, 40, 'swapgs', { c: 'hit' })] },
+        { line: 2, say: '<code>iretq</code> 彈 frame，CPU 乾淨回到 ring 3——因為 page table 本來就沒換過，user 位址全部有效。', move: 1300, nodes: [box('pt', 160, 60, 240, 48, 'page table（user / kernel 共用）'), box('ok', 160, 190, 240, 44, 'ring 3，正常執行', { c: 'good', from: [160, 130] })] },
+      ],
+    });
+    const on = () => ({
+      h: 320,
+      code: 'swapgs;\niretq;            /* 天真版：CR3 還是 kernel 那套 */\n\n/* 真實做法：跳進官方 trampoline */\njmp swapgs_restore_regs_and_return_to_usermode + OFF;',
+      steps: [
+        { say: 'KPTI 開：kernel 頁表和 user 頁表是<strong>兩套</strong>，CR3 現在指著 kernel 那套。', nodes: [box('kpt', 20, 60, 230, 48, 'kernel 頁表（CR3 指這）', { c: 'hit' }), box('upt', 310, 60, 230, 48, 'user 頁表', { c: 'dash' })] },
+        { line: 2, say: '天真地只做 <code>swapgs; iretq</code>：回到 ring 3 了，但 CR3 沒換——user 視角下大半位址都無效。', move: 1400, nodes: [box('kpt', 20, 60, 230, 48, 'kernel 頁表（CR3 指這）', { c: 'hit' }), box('upt', 310, 60, 230, 48, 'user 頁表', { c: 'dash' }), box('bad', 100, 150, 360, 44, '回 user 後立刻 general protection / fault', { c: 'bad' })] },
+        { line: 5, say: '真實做法：不自己刻 CR3 切換，改跳進 kernel 自己的 exit trampoline <code>swapgs_restore_regs_and_return_to_usermode</code> 的中段。', move: 1300, nodes: [box('kpt', 20, 60, 230, 48, 'kernel 頁表（CR3 指這）'), box('upt', 310, 60, 230, 48, 'user 頁表'), box('tr', 100, 150, 360, 48, 'swapgs_restore_regs_and_return_to_usermode', { c: 'hit', from: [100, 230] })] },
+        { say: '它本來就會正確做 swapgs + 切 CR3，再 <code>iretq</code>。精確跳入點留給 Ch 15。', nodes: [box('kpt', 20, 60, 230, 48, 'kernel 頁表'), box('upt', 310, 60, 230, 48, 'user 頁表（CR3 換到這）', { c: 'hit' }), box('ok', 100, 220, 360, 44, 'ring 3，正常執行', { c: 'good' })] },
+      ],
+    });
+    tabs($('#d-kpti'), [['KPTI 關', off], ['KPTI 開', on]]);
+  }
+
+  /* ===== 5. 整條地圖 ===== */
+  {
+    const nodes = [
+      box('b1', 10, 10, 150, 48, '漏洞觸發'),
+      arr('x1', 160, 34, 220, 34),
+      box('b2', 220, 10, 150, 48, 'RIP 被劫持'),
+      arr('x2', 295, 58, 295, 94),
+      box('b3', 200, 98, 360, 48, 'escalate()：提權'),
+      arr('x3', 380, 146, 380, 182),
+      box('b4', 170, 186, 220, 48, '建 iretq frame + 存好的 user 狀態'),
+      arr('x4', 280, 234, 280, 270),
+      box('b5', 140, 274, 280, 48, 'swapgs（+ KPTI 則借 trampoline）；iretq'),
+      arr('x5', 280, 322, 280, 358),
+      box('b6', 170, 362, 220, 44, '回 ring 3，root shell', { c: 'good' }),
+    ];
+    anim($('#d-map'), {
+      h: 420,
+      code: '/* 一條完整的收尾鏈 */\nbug();\nescalate();\nreturn_to_user();',
+      steps: [
+        { say: '不管漏洞種類，一旦拿到乾淨的 RIP，收尾就是同一條路。', nodes: nodes.slice(0, 3) },
+        { say: 'RIP 被導去攻擊者指定的函式。', nodes: nodes.slice(0, 5) },
+        { line: 2, say: '在那個函式裡呼叫 <code>commit_creds(prepare_kernel_cred(NULL))</code>——換掉 cred 指標。', nodes: nodes.slice(0, 7) },
+        { say: '接著擺好 <code>iretq</code> frame，用的是觸發 bug <strong>之前</strong>存好的 CS/RFLAGS/RSP/SS。', nodes: nodes.slice(0, 9) },
+        { line: 3, say: '<code>swapgs</code>（KPTI 開則改借官方 trampoline）之後 <code>iretq</code>。', nodes: nodes.slice(0, 11) },
+        { say: '帶著 root 的 cred，乾淨回到 ring 3。這條模板之後每個漏洞鏈都能直接套。', nodes },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

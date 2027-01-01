@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 27 穿越 random kmalloc caches（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 CONFIG_RANDOM_KMALLOC_CACHES 怎麼用 call site 把同 size 的 kmalloc 拆成多份隨機複本，以及攻擊者的三條反制路徑與一條逃生門。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 27 章</p>
+<h1>穿越 random kmalloc caches：同 size 不再保證同桶</h1>
+<p class="lead">以前只要 size 對得上，spray 物件和 victim 就一定落在同一塊 slab 池子裡。<code>CONFIG_RANDOM_KMALLOC_CACHES</code> 多切出一個維度：呼叫 <code>kmalloc</code> 那一行程式碼（call site）。<span class="addr">藍色代表位址</span>，黃色代表正在處理或已命中的格子。以 Linux 6.6、x86-64 為準；本頁未實測，為理論預期行為。</p>
+
+<section id="before" data-title="以前：size 一樣就同桶">
+<h2>傳統世界 vs. 隨機世界</h2>
+<p>先把 Ch 19 的直覺和這章的新規則並排看。關掉這個 config 時，一個 <code>kmalloc-512</code> 就是一整個池子；開了之後，它變成 16 份互不相通的複本，選哪一份不再看 size。</p>
+<div class="demo" id="d-before"></div>
+</section>
+
+<section id="hash" data-title="誰決定落在哪一份">
+<h2>idx 由 call site 和 boot_seed 決定</h2>
+<p><code>caller_ip</code>（呼叫 <code>kmalloc</code> 那行程式碼的位址）編譯期就固定；<code>boot_seed</code> 同一次開機內固定。兩個不同的 call site，幾乎必然算出不同的 <code>idx</code>——除非它們剛好是同一行程式碼。</p>
+<div class="demo" id="d-hash"></div>
+</section>
+
+<section id="align" data-title="技法一：call site 對齊">
+<h2>讓 spray 和 victim 走同一行程式碼</h2>
+<p><code>kmemdup</code>、<code>memdup_user</code> 這類被整個 kernel 共用的小函式，自己只有一行 <code>kmalloc</code>。victim 和某個候選牌只要都經由同一個 helper，call site 保證相同——不用賭 hash，這是結構性的。</p>
+<div class="demo" id="d-align"></div>
+</section>
+
+<section id="cg" data-title="技法二：cg 分流">
+<h2>帶不帶 __GFP_ACCOUNT，比 size 更優先</h2>
+<p><code>kmalloc-cg-N</code> 不在隨機化範圍內。victim 和候選牌的帳戶類別一致時，兩者都繞過隨機化，直接回到 Ch 19 的舊規則；類別不一致時，連池子都不是同一種，比隨機化本身更徹底地擋下你。</p>
+<div class="demo" id="d-cg"></div>
+</section>
+
+<section id="prob" data-title="技法三：用數量壓機率">
+<h2>重要的是 call site 的種類數，不是份數</h2>
+<p>單一候選命中 victim 複本的機率約 1/16。<strong>M 個不同 call site 的候選</strong>，至少一個命中的機率約 <code>1 − (15/16)^M</code>。灑 9000 份同一個 call site，命中率仍然是那固定的 1/16。</p>
+<div class="demo" id="d-prob"></div>
+</section>
+
+<section id="crosscache" data-title="技法四：跳出 kmalloc 這層">
+<h2>random caches 只管「選哪份複本」，不管 page 層</h2>
+<p>如果 bug 能讓整個 slab page 變空、還給 buddy allocator，攻擊者可以改用 cross-cache：讓另一種配置去搶同一塊 physical page。這條路完全不經過「選 <code>kmalloc-N</code> 複本」這個決策點，random caches 從頭到尾沒有介入。</p>
+<div class="demo" id="d-cross"></div>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>完整的技法對照表、victim 挑選三問、觀測線索、踩雷集錦與延伸閱讀，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/27-random-kmalloc-caches.md">第 27 章全文</a>。下一章接著講 CFI / KCFI：就算穿過了 random caches，控制流劫持這條路可能已經被封死。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. 傳統 vs 隨機（tabs） ===== */
+  {
+    const offCfg = () => {
+      const frame = box('fr', 20, 44, 520, 150, 'kmalloc-512（只有這一個池子）', { c: 'frame', top: 18 });
+      const victim = box('v', 46, 96, 140, 70, 'victim', { c: 'dash adr' });
+      const s1 = (c) => box('s1', 220, 96, 140, 70, 'spray #1', { c });
+      const s2 = (c) => box('s2', 394, 96, 140, 70, 'spray #2', { c });
+      return {
+        h: 230,
+        code: 'victim = kmalloc(512, GFP_KERNEL);\nfree(victim);\nspray[i] = kmalloc(512, GFP_KERNEL);',
+        steps: [
+          { line: 1, say: '只有一個 <code>kmalloc-512</code> cache。<code>victim</code> 配置在裡面，之後被 free，留下一個洞。', nodes: [frame, victim] },
+          { line: 3, say: '<code>spray</code> 迴圈每次都向<strong>同一個</strong>池子要記憶體，第一份先落進去。', move: 1300, nodes: [frame, victim, s1('hit')] },
+          { line: 3, say: '第二份一樣落進同一個池子——size 一致，<strong>保證</strong>和 victim 共享同一塊 slab。', nodes: [frame, victim, s1('hit'), s2('hit')] },
+        ],
+      };
+    };
+    const labels = ['#03', '#07', '#11', '#14'];
+    const RX = i => 8 + i * 136, RW = 128;
+    const title = lab('rt', 0, 6, 560, 'kmalloc-512 的 16 份複本（示意畫 4 份）');
+    const repl = (i, extra = []) => [box('r' + i, RX(i), 38, RW, 160, '複本' + labels[i], { c: 'frame', top: 16 }), ...extra];
+    const allRepl = (fill = {}) => [title, ...[0, 1, 2, 3].flatMap(i => repl(i, fill[i] || []))];
+    const onCfg = () => ({
+      h: 230,
+      code: 'idx = hash_64(caller_ip ^ boot_seed, 4); // 4 bit, idx ∈ [0,15]\nkmalloc_caches[sz][idx];',
+      steps: [
+        { say: '<code>kmalloc-512</code> 變成 16 份互不相通的複本（示意畫 4 份）。<code>victim</code> 的 call site 把它分到 <code>複本#03</code>。', nodes: allRepl({ 0: [box('v', RX(0) + 12, 96, RW - 24, 70, 'victim', { c: 'dash adr' })] }) },
+        { say: '<strong>候選 A</strong>（driver 自己手寫 <code>kmalloc</code>）的 call site 不同，hash 把它分到 <code>複本#11</code>——跟 victim 完全不同池子。', move: 1400, nodes: allRepl({ 0: [box('v', RX(0) + 12, 96, RW - 24, 70, 'victim', { c: 'dash adr' })], 2: [box('sa', RX(2) + 12, 96, RW - 24, 70, 'spray A', { c: 'hit' })] }) },
+        { say: '<strong>候選 B</strong>（另一個 call site）也落到別的複本——同 size、不同桶，灑再多份都碰不到 victim。', nodes: allRepl({ 0: [box('v', RX(0) + 12, 96, RW - 24, 70, 'victim', { c: 'bad dash adr' })], 1: [box('sb', RX(1) + 12, 96, RW - 24, 70, 'spray B', { c: 'hit' })], 2: [box('sa', RX(2) + 12, 96, RW - 24, 70, 'spray A', { c: 'hit' })] }) },
+      ],
+    });
+    tabs($('#d-before'), [['關閉 CONFIG_RANDOM_KMALLOC_CACHES', offCfg], ['開啟 CONFIG_RANDOM_KMALLOC_CACHES', onCfg]]);
+  }
+
+  /* ===== 2. hash 機制 ===== */
+  {
+    const ipV = 'victim 的 call site', ipAv = '0x1000（V）';
+    const ipA = '候選 A 的 call site', ipAa = '0x2400（A）';
+    const ipB = '候選 B 的 call site', ipBa = '0x1000（B=V）';
+    const seedBox = box('seed', 0, 132, 228, 44, 'boot_seed（開機時固定）', { c: 'tok' });
+    const ipBox = (v) => box('ip', 0, 54, 228, 44, v, { c: 'tok' });
+    const xorBox = box('xor', 246, 92, 54, 44, 'XOR', { c: 'plain' });
+    const hashBox = box('hs', 316, 92, 92, 44, 'hash (4bit)', { c: 'plain' });
+    const idxBox = (v, c) => box('idx', 424, 92, 132, 44, v, { c });
+    const arrs = [arr('a1', 228, 76, 246, 114), arr('a2', 228, 152, 246, 114), arr('a3', 300, 114, 316, 114), arr('a4', 408, 114, 424, 114)];
+    anim($('#d-hash'), {
+      h: 220,
+      code: 'idx = hash_64(caller_ip ^ boot_seed, 4);',
+      steps: [
+        { line: 1, say: '把 <code>victim</code> 的 call site 丟進公式：和固定的 <code>boot_seed</code> XOR 再 hash，得到 <code>idx = 3</code>。', nodes: [ipBox(ipAv), seedBox, xorBox, hashBox, idxBox('idx = 3', 'dash adr'), ...arrs] },
+        { line: 1, say: '換成<strong>候選 A</strong> 的 call site（不同的位址），<code>boot_seed</code> 沒變，但算出 <code>idx = 11</code>。', move: 1400, nodes: [ipBox(ipAa), seedBox, xorBox, hashBox, idxBox('idx = 11', 'bad'), ...arrs] },
+        { say: '<code>3 ≠ 11</code>——候選 A 和 victim 落在不同複本，<strong>這在同一次開機內是固定的事實</strong>，不是每次都要重賭的機率。', nodes: [ipBox(ipAa), seedBox, xorBox, hashBox, idxBox('idx = 11 ≠ 3', 'bad'), ...arrs, lab('note', 0, 192, 560, '同一次開機內：固定的 call site 配對 → 固定的碰撞結果', 'bad')] },
+        { line: 1, say: '換成<strong>候選 B</strong>：它剛好和 victim 共用同一行 <code>kmalloc</code>，call site 位址完全相同，算出的 <code>idx</code> 自然也相同。', nodes: [ipBox(ipBa), seedBox, xorBox, hashBox, idxBox('idx = 3 = V', 'good'), ...arrs, lab('note', 0, 192, 560, 'call site 相同 → hash 保證相同，不需要賭', 'good')] },
+      ],
+    });
+  }
+
+  /* ===== 3. 技法一：call site 對齊 ===== */
+  {
+    const mk = (y, a, b, c, cc) => [
+      box('a' + y, 4, y, 182, 44, a, { c: 'tok' }),
+      arr('ar' + y, 186, y + 22, 208, y + 22),
+      box('b' + y, 210, y, 224, 44, b, { c: 'adr' }),
+      arr('br' + y, 434, y + 22, 456, y + 22),
+      box('c' + y, 458, y, 98, 44, c, { c: cc }),
+    ];
+    anim($('#d-align'), {
+      h: 250,
+      code: 'victim = memdup_user(ubuf, 512); /* site K */\n/* 候選 A： driver 自己 kmalloc，site D ≠ K */\n/* 候選 B： setsockopt 也走 memdup_user，site K */',
+      steps: [
+        { line: 1, say: '<code>victim</code> 經由 <code>memdup_user()</code> 配置，落在 <code>複本#03</code>，call site 標成 <code>K</code>。', nodes: [...mk(44, 'victim（ioctl）', 'memdup_user（site K）', '複本#03', 'dash adr')] },
+        { line: 2, say: '<strong>候選 A</strong> 是 driver 自己手寫的 <code>kmalloc</code>，call site 是 <code>D</code>，和 <code>K</code> 不同——落到別的複本。', move: 1500, nodes: [...mk(44, 'victim（ioctl）', 'memdup_user（site K）', '複本#03', 'dash adr'), ...mk(116, '候選A（driver）', 'site D ≠ K', '複本#09', 'bad')] },
+        { line: 3, say: '<strong>候選 B</strong> 走 <code>setsockopt</code>，但底層一樣呼叫 <code>memdup_user()</code>——同一行組合語言，call site 同樣是 <code>K</code>。', move: 1500, nodes: [...mk(44, 'victim（ioctl）', 'memdup_user（site K）', '複本#03', 'dash adr'), ...mk(116, '候選A（driver）', 'site D ≠ K', '複本#09', 'bad'), ...mk(188, '候選B（setsockopt）', 'memdup_user（site K）', '複本#03', 'hit')] },
+      ],
+    });
+  }
+
+  /* ===== 4. 技法二：cg 分流 ===== */
+  {
+    const poolA = (t, c) => box('pa', 4, 28, 264, 170, t, { c: 'frame' + (c ? ' ' + c : ''), top: 20 });
+    const poolB = (t, c) => box('pb', 292, 28, 264, 170, t, { c: 'frame' + (c ? ' ' + c : ''), top: 20 });
+    const pools = (ca = 'dash', cb = '') => [poolA('kmalloc-512（隨機，16 份）', ca), poolB('kmalloc-cg-512（固定，不隨機）', cb)];
+    const item = (k, x, y, t, c) => box(k, x, y, 224, 40, t, { c });
+    anim($('#d-cg'), {
+      h: 240,
+      code: 'victim = kmalloc(512, GFP_KERNEL_ACCOUNT);\nspray  = kmalloc(512, GFP_KERNEL_ACCOUNT);',
+      steps: [
+        { say: '兩種池子並排：左邊是<strong>隨機化</strong>的 <code>kmalloc-512</code>（16 份複本），右邊是<strong>不隨機</strong>的 <code>kmalloc-cg-512</code>。', nodes: pools() },
+        { line: 1, say: '情境 A：<code>victim</code> 帶 <code>__GFP_ACCOUNT</code>，直接落進右邊<strong>固定</strong>的 <code>kmalloc-cg-512</code>。', move: 1400, nodes: [...pools(), item('v1', 310, 70, 'victim（ACCOUNT）', 'dash adr')] },
+        { line: 2, say: '只要<strong>候選牌也帶 ACCOUNT</strong>，它一樣落進這個固定池子——兩者在同一個未隨機化的池子裡，random caches 對這組配對完全沒生效。', move: 1600, nodes: [...pools(), item('v1', 310, 70, 'victim（ACCOUNT）', 'dash adr'), item('s1', 310, 118, 'spray（ACCOUNT）', 'hit')] },
+        { say: '情境 B：如果 <code>victim</code> 其實是普通 <code>GFP_KERNEL</code>（落左邊隨機池），但候選牌帶了 <code>ACCOUNT</code>（落右邊固定池）——兩邊連「池子種類」都不同，怎麼賭 hash 都打不中。', nodes: [...pools('bad'), item('v2', 22, 70, 'victim（KERNEL）', 'bad dash adr'), item('s2', 310, 70, 'spray（ACCOUNT）', 'bad')] },
+        { say: '結論：挑 victim 和挑候選牌之前，<strong>先查兩者的 GFP flag 是否一致</strong>——這比查 size 更優先。', nodes: [...pools(), lab('n1', 0, 206, 560, '一致（都帶/都不帶 ACCOUNT）→ 結構性繞過；不一致 → 更徹底的阻力', '')] },
+      ],
+    });
+  }
+
+  /* ===== 5. 技法三：機率長條圖 ===== */
+  {
+    const Ms = [1, 4, 8, 16], pct = [6, 23, 40, 64];
+    const BX = i => 20 + i * 135, BW = 90, BASE = 230, MAXH = 170;
+    const bar = (i, show) => {
+      const hgt = show ? pct[i] / 100 * MAXH : 2;
+      return box('bar' + i, BX(i), BASE - hgt, BW, hgt, show ? pct[i] + '%' : '', { c: show ? 'hit' : 'slot' });
+    };
+    const barLabel = i => lab('bl' + i, BX(i), BASE + 8, BW, 'M = ' + Ms[i]);
+    const row = (n) => [0, 1, 2, 3].flatMap(i => [bar(i, i < n), barLabel(i)]);
+    anim($('#d-prob'), {
+      h: 280,
+      code: 'p_hit ≈ 1 - (15/16)^M;\n/* M = 不同 call site 的候選牌種類數 */',
+      steps: [
+        { say: '只用<strong>一種</strong> call site（<code>M=1</code>）硬堆份數：命中機率鎖死在 <code>1/16 ≈ 6%</code>，灑 9000 份也一樣。', nodes: row(1) },
+        { say: '換成 <strong>4 種</strong>不同 call site 的候選牌，各灑一批：至少一種命中的機率升到 <code>≈23%</code>。', move: 1400, nodes: row(2) },
+        { say: '<strong>8 種</strong>候選牌：<code>≈40%</code>。重點是「種類數 M」在長，不是同一張牌灑得更多份。', move: 1400, nodes: row(3) },
+        { say: '<strong>16 種</strong>候選牌：<code>≈64%</code>。天花板隨 M 增加持續墊高，但永遠到不了 100%——這是技法三身為「保底手段」的極限。', nodes: row(4) },
+      ],
+    });
+  }
+
+  /* ===== 6. 技法四：跳出 kmalloc 層 ===== */
+  {
+    const top = box('top', 8, 12, 544, 54, 'kmalloc 層（選哪份複本）', { c: 'frame dash', top: 16 });
+    const wall = box('wall', 160, 42, 240, 24, 'random caches 擋在這', { c: 'bad' });
+    const bottom = box('bot', 8, 90, 544, 134, 'page 層（buddy allocator）：不受影響', { c: 'frame', top: 16 });
+    const slab = box('slab', 20, 120, 220, 32, 'victim slab 整頁變空', { c: 'adr' });
+    const arrDown = arr('ad', 130, 154, 130, 176, { c: 'bad' });
+    const freeTo = box('free', 20, 178, 220, 32, '還給 buddy allocator', { c: 'tok' });
+    const newC = box('nc', 340, 178, 200, 32, '另一種 cache 搶到同一頁', { c: 'hit' });
+    const arrAcross = arr('aa', 242, 194, 338, 194, { c: 'bad' });
+    anim($('#d-cross'), {
+      h: 240,
+      code: '/* 批次釋放，讓整個 slab page 變空 */\nclose(fd[0..N]);  /* kfree 整批 victim */\n/* page 層重新競爭同一塊 physical page */',
+      steps: [
+        { say: '<code>RANDOM_KMALLOC_CACHES</code> 管的範圍只有上面這層：同一個 size 的 <code>kmalloc</code> 選哪份複本。', nodes: [top, wall] },
+        { line: 2, say: '如果 bug 能一次釋放整批 victim，讓整個 slab page 變空，就進到下面這層——random caches 在這裡完全沒有決策權。', move: 1500, nodes: [top, wall, bottom, slab] },
+        { line: 2, say: '整頁變空的 slab 被還給 <code>buddy allocator</code>。', move: 1300, nodes: [top, wall, bottom, slab, arrDown, freeTo] },
+        { line: 3, say: '下一次要這塊 physical page 的，可能是<strong>完全不同的 cache</strong>——這場競爭只看「誰先要到這頁」，不看「kmalloc call site 的 hash」。', nodes: [top, wall, bottom, slab, arrDown, freeTo, arrAcross, newC] },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

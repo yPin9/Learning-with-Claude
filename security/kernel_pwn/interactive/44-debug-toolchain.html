@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 44 debug 工具鏈（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 KASAN 的 shadow memory 與 quarantine、怎麼讀 report、KCSAN 與 lockdep 的差別，以及 gdb + QEMU、ftrace、kprobe。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 44 章</p>
+<h1>debug 工具鏈：在出錯的那一刻抓到它</h1>
+<p class="lead">記憶體損毀的 bug，崩潰的地方常常不是出錯的地方。看各種工具怎麼把兩者拉近。<span class="addr">藍色代表位址</span>，黃色代表正在處理的地方。以 Linux 6.6、x86-64、QEMU 為準。</p>
+
+<section id="map" data-title="症狀對工具">
+<h2>先分類症狀，再挑工具</h2>
+<p>這些多半是偵測（detection）工具，不是防護（mitigation）。它們讓「悄悄發生、很久以後才爆」的錯誤早點現形，代價是速度和記憶體。</p>
+<div class="demo" id="d-map"></div>
+</section>
+
+<section id="kasan" data-title="KASAN 怎麼看守">
+<h2>KASAN：每次存取前，先查一本帳</h2>
+<p>Generic KASAN（Kernel Address Sanitizer）用 shadow memory（影子記憶體）記帳：每 8 bytes 真實記憶體配 1 個 shadow byte。編譯器在每次讀寫前插入檢查，物件之間另外留 redzone（禁區）。</p>
+<div class="demo" id="d-kasan"></div>
+<p>quarantine（隔離佇列）會延後重用剛釋放的物件。所以在 KASAN 環境裡，「free 之後馬上重新配置到同一塊」的時序和一般 kernel 不同。</p>
+</section>
+
+<section id="report" data-title="讀 KASAN report">
+<h2>report 裡有三個時間點</h2>
+<p>典型的 use-after-free（UAF）報告同時交代：現在誰在存取、當初誰配置、後來誰釋放。先看 <code>Freed by</code>，再看目前的 Call Trace。</p>
+<div class="demo" id="d-report"></div>
+<p>標題（bug type）是 KASAN 依有限資訊做的最佳猜測（best-effort），把它當起點，不是定論。裸位址要翻回原始碼行號，可用 <code>scripts/faddr2line vmlinux 函式+0x偏移/0x長度</code>。</p>
+</section>
+
+<section id="conc" data-title="KCSAN 與 lockdep">
+<h2>一個是看到了，一個是推論出來的</h2>
+<p>KCSAN（Kernel Concurrency Sanitizer）抓實際發生的 data race（資料競爭）。lockdep 追蹤鎖的取得順序，推論可能的 deadlock（死鎖）。兩者都和並行有關，保證強度不同。</p>
+<div class="demo" id="d-conc"></div>
+<p>KCSAN 靠取樣設置監看點，沒報告只代表這次沒抓到。另外兩個「專科」：KMSAN 追蹤未初始化（uninitialized）記憶體，6.6 只能用 Clang、x86-64，不能和 KASAN、KCSAN 同開；UBSAN 抓未定義行為（undefined behavior），例如位移量超出型別寬度、陣列索引越界。</p>
+</section>
+
+<section id="gdb" data-title="gdb、ftrace、kprobe">
+<h2>主動去看：停下來看，或邊跑邊記</h2>
+<p>前面的工具等它自己開口。這裡是你主動問：gdb 停住整台虛擬機翻記憶體；ftrace 和 kprobe 讓 kernel 繼續跑，沿路留紀錄。接線方式見第 0 章。</p>
+<div class="demo" id="d-gdb"></div>
+<p><code>vmlinux</code> 要帶 DWARF 除錯資訊（<code>CONFIG_DEBUG_INFO_*</code>），而且和正在跑的 <code>bzImage</code> 出自同一次編譯。<code>lx-dmesg</code>、<code>lx-ps</code> 這類指令來自原始碼樹的 <code>scripts/gdb/</code>，需要 <code>CONFIG_GDB_SCRIPTS</code>。</p>
+<p>分析別人編好的 kernel 時，先找它的 <code>.config</code>（開了 <code>CONFIG_IKCONFIG_PROC</code> 才有 <code>/proc/config.gz</code>）。<code>scripts/extract-vmlinux</code> 能從 <code>bzImage</code> 解出 ELF，但通常沒有符號，也沒有 struct 型別資訊。</p>
+</section>
+
+<section id="loop" data-title="除錯迴圈">
+<h2>兩顆 kernel 輪流用</h2>
+<p>一顆開著 sanitizer，用來確認 bug 和根因；一顆不開，用來確認原本環境下的行為。兩顆的時序和記憶體佈局不同，結論不能直接互搬。</p>
+<div class="demo" id="d-loop"></div>
+<p>bug 在插樁（instrumentation）後「消失」，不代表它是假的。race condition 對時序敏感，多幾道檢查就可能讓窗口錯開。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>真實的 KASAN splat、lockdep 報告格式、工具總表、踩雷清單和練習，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/44-debug-toolchain.md">第 44 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+  const frame = (k, x, y, w, h, t, o = {}) => box(k, x, y, w, h, t, { c: 'frame left', top: 20, ...o });
+
+  /* ===== 1. 症狀 → 工具 ===== */
+  {
+    const R = [
+      ['越界、UAF、double free', 'KASAN'],
+      ['沒同步就同時存取', 'KCSAN'],
+      ['用到未初始化的值', 'KMSAN'],
+      ['位移或索引超出範圍', 'UBSAN'],
+      ['鎖的順序前後矛盾', 'lockdep'],
+      ['誰呼叫了誰、花多久', 'ftrace'],
+      ['函式進出時插一段話', 'kprobe'],
+      ['停下來翻 struct 內容', 'gdb'],
+    ];
+    const y = i => 8 + i * 46;
+    const view = hit => R.flatMap(([s, t], i) => [
+      box('s' + i, 8, y(i), 270, 38, s, { c: i === hit ? 'hit' : '' }),
+      box('t' + i, 400, y(i), 152, 38, t, { c: i === hit ? 'hit' : 'tok' }),
+      ...(i === hit ? [arr('a', 282, y(i) + 19, 396, y(i) + 19)] : []),
+    ]);
+    const say = [
+      '記憶體碰到不該碰的地方：<strong>KASAN</strong>。現代 kernel 記憶體漏洞的主力工具。',
+      '兩條執行路徑沒有同步，就碰同一塊記憶體：<strong>KCSAN</strong>。',
+      '讀了還沒寫過的記憶體，可能把殘留資料帶到 user space：<strong>KMSAN</strong>。',
+      '運算本身在 C 語言裡沒有定義：<strong>UBSAN</strong>。',
+      '兩個地方拿鎖的順序相反：<strong>lockdep</strong> 不必等真的卡住就警告。',
+      '想看執行路徑和時間：<strong>ftrace</strong>。',
+      '想看某個函式的參數或回傳值，又不想重編 kernel：<strong>kprobe / kretprobe</strong>。',
+      '想看某個瞬間記憶體裡到底裝什麼：<strong>gdb + QEMU</strong>。',
+    ];
+    anim($('#d-map'), {
+      h: 380,
+      code: '# 6.6 的 build 選項\nCONFIG_KASAN_GENERIC\nCONFIG_KCSAN\nCONFIG_KMSAN\nCONFIG_UBSAN\nCONFIG_PROVE_LOCKING\nCONFIG_FUNCTION_GRAPH_TRACER\nCONFIG_KPROBES\nCONFIG_GDB_SCRIPTS',
+      steps: say.map((s, i) => ({ line: i + 2, say: s, move: 600, nodes: view(i) })),
+    });
+  }
+
+  /* ===== 2. KASAN ===== */
+  {
+    const X = i => 16 + i * 66;
+    const cap = [lab('c1', 0, 14, 560, '真實記憶體（每格 8 bytes）'), lab('c2', 0, 128, 560, 'shadow byte（每格 1 byte）')];
+    const mem = (t, hit, c) => t.map((v, i) => box('m' + i, X(i), 44, 66, 52, v, { c: i === hit ? c : v === '禁區' ? 'dash' : '' }));
+    const sh = (v, hit, c = 'hit') => v.map((x, i) => box('h' + i, X(i), 158, 66, 40, x, { c: i === hit ? c : 'tok' }));
+    const ptr = (i, c = '') => [box('p', X(i) + 7, 250, 52, 34, 'p', { c: 'tok adr' }), arr('pa', X(i) + 33, 248, X(i) + 33, 202, { c })];
+    const msg = (t, c) => box('msg', 16, 298, 528, 38, t, { c });
+    const objT = ['A', 'A', 'A', '禁區', 'B', 'B', 'B', '禁區'];
+    const S0 = ['00', '00', '04', 'fc', '00', '00', '04', 'fc'];
+    const base = (s = S0, h = -1, c, m = objT, mh = -1, mc) => [...cap, ...mem(m, mh, mc), ...sh(s, h, c)];
+    const oob = () => ({
+      h: 340,
+      code: 'char *p = kmalloc(20, GFP_KERNEL);\np[19] = 1;   /* 合法 */\np[20] = 1;   /* 越界 */',
+      steps: [
+        { line: 1, say: '要 20 bytes。前兩格 <code>00</code> 表示 8 bytes 全可用；<code>04</code> 表示只有前 4 bytes 可用；<code>fc</code> 是 slab redzone。（簡化：只畫一小段禁區。）', nodes: [...base(), ...ptr(0)] },
+        { line: 2, say: '寫 <code>p[19]</code>：它在第 3 格的第 4 個 byte。shadow 是 <code>04</code>，位置 3 小於 4，放行。', nodes: [...base(S0, 2), ...ptr(2), msg('p[19]：格內位置 3 < 4，通過', 'good')] },
+        { line: 3, say: '寫 <code>p[20]</code>：格內位置 4，超出可用的 4 bytes。就在這一次寫入，KASAN 印出 <code>slab-out-of-bounds</code>。', nodes: [...base(S0, 2, 'bad', objT, 2, 'bad'), ...ptr(2, 'bad'), msg('BUG: KASAN: slab-out-of-bounds', 'bad')] },
+      ],
+    });
+    const F = ['fa', 'fb', 'fb', 'fb', '00', '00', '04', 'fc'];
+    const freed = ['釋放', '釋放', '釋放', '釋放', 'B', 'B', 'B', '禁區'];
+    const uaf = () => ({
+      h: 340,
+      code: 'p = kmalloc(20, GFP_KERNEL);\nkfree(p);\np[0] = 1;    /* use-after-free */',
+      steps: [
+        { line: 1, say: '物件 A 配置給 <code>p</code>，shadow 標成可存取。', nodes: [...base(), ...ptr(0)] },
+        { line: 2, say: '<code>kfree(p)</code> 把 A 的 shadow 改成「已釋放」（<code>fa</code>、<code>fb</code>）。<code>p</code> 的值沒變，還指著原地。', move: 1400, nodes: [...base(F, -1, '', freed), ...ptr(0)] },
+        { line: 3, say: '透過舊指標寫入。檢查看到 <code>fa</code>，立刻報 <code>slab-use-after-free</code>，不必等損壞的資料在別處爆炸。', nodes: [...base(F, 0, 'bad', freed, 0, 'bad'), ...ptr(0, 'bad'), msg('BUG: KASAN: slab-use-after-free', 'bad')] },
+      ],
+    });
+    const slot = (k, x, y, t, c = '') => box(k, x, y, 110, 46, t, { c });
+    const head = [lab('l1', 8, 16, 250, '一般 kernel'), lab('l2', 302, 16, 250, '開 Generic KASAN')];
+    const q = () => frame('q', 302, 150, 250, 100, 'quarantine');
+    const nq = () => [frame('fl', 8, 150, 250, 100, 'SLUB freelist')];
+    const quar = () => ({
+      h: 310,
+      code: 'kfree(a);\nb = kmalloc(64, GFP_KERNEL);',
+      steps: [
+        { say: '兩邊同樣有一個物件 <code>a</code>。', nodes: [...head, slot('L', 78, 54, 'a'), slot('R', 372, 54, 'a'), ...nq(), q()] },
+        { line: 1, say: '一般 kernel 把它放回 freelist 最前面。KASAN 則先扣在 quarantine。', move: 1400, nodes: [...head, slot('L0', 78, 54, '空', 'slot'), slot('R0', 372, 54, '已釋放', 'dash'), ...nq(), q(), slot('L', 78, 188, 'a'), slot('R', 372, 188, 'a')] },
+        { line: 2, say: '下一次同大小的配置：左邊多半馬上拿回同一格；右邊拿到另一格，<code>a</code> 仍維持「已釋放」，之後誤用還抓得到。', move: 1600, nodes: [...head, slot('L0', 78, 54, 'b = a', 'hit'), slot('R0', 372, 54, '已釋放', 'dash'), ...nq(), q(), slot('R', 372, 188, 'a'), box('nb', 372, 262, 110, 40, 'b（別格）', { c: 'hit', from: [430, 312] })] },
+        { say: 'quarantine 有容量上限，滿了才把舊物件真正放回去。（右邊的 <code>a</code> 到那時才可再配置。）它提高抓到 UAF 的機會，但不是永遠扣住。', nodes: [...head, slot('L0', 78, 54, 'b = a', 'hit'), slot('R', 372, 54, '回到空閒', 'slot'), ...nq(), q(), box('nb', 372, 262, 110, 40, 'b（別格）', { c: 'tok' })] },
+      ],
+    });
+    tabs($('#d-kasan'), [['越界寫入', oob], ['use-after-free', uaf], ['quarantine', quar]]);
+  }
+
+  /* ===== 3. report ===== */
+  {
+    const T = [['alloc', 16, '配置'], ['free', 214, '釋放'], ['use', 412, '再次使用']];
+    const line = (hit) => [
+      ...T.map(([k, x, t], i) => box(k, x, 14, 132, 42, t, { c: k === hit ? 'hit' : 'tok' })),
+      arr('t1', 152, 35, 210, 35), arr('t2', 350, 35, 408, 35),
+    ];
+    const rep = (hit) => [
+      ['r0', 'BUG: KASAN: slab-use-after-free'],
+      ['r1', 'Write of size 8 at addr ffff888…'],
+      ['r2', 'Call Trace:  …'],
+      ['r3', 'Allocated by task 101:  …'],
+      ['r4', 'Freed by task 102:  …'],
+    ].map(([k, t], i) => box(k, 16, 96 + i * 48, 528, 40, t, { c: hit.includes(k) ? 'hit' : '' }));
+    const uaf = () => ({
+      h: 340,
+      code: '/* 格式示意，非實際輸出 */\nBUG: KASAN: …\nRead/Write of size N …\nCall Trace:\nAllocated by task …\nFreed by task …',
+      steps: [
+        { line: 2, say: '標題給 bug 類型和出事的函式。先知道大方向。', nodes: [...line(), ...rep(['r0'])] },
+        { line: 3, say: '第二行：讀還是寫、幾個 bytes、哪個位址、哪個 task。寫 8 bytes 常代表在寫指標或 <code>long</code> 欄位。', nodes: [...line(), ...rep(['r1'])] },
+        { line: 4, say: 'Call Trace 是<strong>現在</strong>這次存取的呼叫鏈，也就是時間軸最右邊。它不告訴你誰釋放了物件。', nodes: [...line('use'), ...rep(['r2'])] },
+        { line: 5, say: '<code>Allocated by</code> 回到最左邊：這塊記憶體在哪裡生出來，是什麼物件。', nodes: [...line('alloc'), ...rep(['r3'])] },
+        { line: 6, say: '<code>Freed by</code> 是中間那一步。它和 Call Trace 之間的落差，就是要重建的故事：釋放後為什麼還有人拿著舊指標。', nodes: [...line('free'), ...rep(['r4', 'r2'])] },
+      ],
+    });
+    const seg = (k, x, y, w, t, c = 'tok') => box(k, x, y, w, 46, t, { c });
+    const title = c => box('h', 16, 14, 528, 42, 'KASAN: wild-memory-access', { c });
+    const addr = c => seg('a', 122, 82, 316, 'dead000000000122', c + ' adr');
+    const wild = () => ({
+      h: 300,
+      code: '/* 節錄 CVE-2023-32233\n   修復 commit 附的輸出 */\nBUG: KASAN: wild-memory-access\n  in nf_tables_commit\nWrite of size 8 at addr\n  dead000000000122',
+      steps: [
+        { line: 3, say: '另一種標題：<code>wild-memory-access</code>，位址落在任何合理記憶體之外。這種報告查不到物件，通常沒有 alloc / free stack。', nodes: [title('hit'), addr('tok')] },
+        { line: 6, say: '但位址本身是線索。<code>dead…</code> 開頭不像亂數，拆開來看。', nodes: [title('tok'), addr('hit')] },
+        { line: 6, say: 'x86-64 把一個固定偏移加到 poison（毒化哨兵值）上，讓它指到不會被映射的地方。', move: 1500, nodes: [title('tok'), addr('tok'), seg('b', 16, 166, 300, 'dead000000000000'), lab('bl', 16, 214, 300, 'POISON_POINTER_DELTA'), lab('plus', 320, 177, 40, '+'), seg('c', 364, 166, 180, '0x122', 'hit'), lab('cl', 364, 214, 180, 'LIST_POISON2')] },
+        { line: 5, say: '<code>list_del()</code> 會把節點的 <code>prev</code> 設成 <code>LIST_POISON2</code>。寫到這個位址，表示有人又操作了已經移出 list 的節點。', nodes: [title('tok'), addr('tok'), seg('b', 16, 166, 300, 'dead000000000000'), lab('bl', 16, 214, 300, 'POISON_POINTER_DELTA'), lab('plus', 320, 177, 40, '+'), seg('c', 364, 166, 180, '0x122', 'tok'), lab('cl', 364, 214, 180, 'LIST_POISON2'), box('why', 16, 248, 528, 40, '對已失效的 list 節點做寫入', { c: 'bad' })] },
+      ],
+    });
+    tabs($('#d-report'), [['典型 UAF 格式', uaf], ['wild-memory-access', wild]]);
+  }
+
+  /* ===== 4. KCSAN / lockdep ===== */
+  {
+    const cpu = () => [frame('c0', 8, 8, 200, 118, 'CPU 0'), frame('c1', 352, 8, 200, 118, 'CPU 1')];
+    const v = (val, c = '') => box('v', 222, 178, 116, 48, val, { c });
+    const vl = lab('vl', 222, 242, 116, '共享變數');
+    const op = (k, x, t, c = 'tok') => box(k, x, 60, 176, 40, t, { c });
+    const kcsan = () => ({
+      h: 320,
+      code: '/* 兩邊都沒有上鎖 */\n/* CPU 0 */\nx = count;\n/* CPU 1 */\ncount = 2;',
+      steps: [
+        { say: '兩顆 CPU 碰同一個變數，沒有鎖，也沒有 atomic 或 <code>READ_ONCE</code> / <code>WRITE_ONCE</code> 之類的標記。', nodes: [...cpu(), v('1'), vl] },
+        { line: 3, say: 'KCSAN 抽中 CPU 0 的這次讀取：設一個監看點（watchpoint），記下舊值，故意等一小段時間。', nodes: [...cpu(), v('1', 'hit'), vl, op('r', 20, '讀 count', 'hit'), arr('ar', 110, 104, 232, 174), box('wp', 212, 168, 136, 68, '', { c: 'ring' }), lab('wl', 180, 270, 200, '監看點＋短暫延遲')] },
+        { line: 5, say: '這段時間裡，CPU 1 的寫入撞上監看點。兩個存取確實同時在進行。', nodes: [...cpu(), v('2', 'bad'), vl, op('r', 20, '讀 count'), op('w', 364, '寫 count=2', 'bad'), arr('ar', 110, 104, 232, 174), arr('aw', 450, 104, 330, 174, { c: 'bad' }), box('wp', 212, 168, 136, 68, '', { c: 'ring bad' })] },
+        { say: '報告同時給出兩邊的 stack trace。<code>value changed: 1 -> 2</code> 表示這次連值的變化都觀測到了。', nodes: [...cpu(), v('2'), vl, op('r', 20, '讀 count'), op('w', 364, '寫 count=2'), box('rp', 16, 274, 528, 42, 'KCSAN: data-race in f1 / f2', { c: 'bad' })] },
+      ],
+    });
+    const A = c => box('A', 90, 190, 110, 50, '鎖 A', { c });
+    const B = c => box('B', 360, 190, 110, 50, '鎖 B', { c });
+    const path = (k, x, t, c = 'tok') => box(k, x, 40, 250, 42, t, { c });
+    const ab = (c = '') => arr('ab', 204, 200, 356, 200, { b: 30, c });
+    const ba = (c = '') => arr('ba', 356, 232, 204, 232, { b: 30, c });
+    const lockdep = () => ({
+      h: 320,
+      code: '/* 路徑 1 */\nspin_lock(&a);\nspin_lock(&b);\n/* 路徑 2，稍後才執行 */\nspin_lock(&b);\nspin_lock(&a);',
+      steps: [
+        { line: 3, say: '路徑 1 先拿 A 再拿 B，然後正常放掉。lockdep 記下一條邊：A → B。', nodes: [path('p1', 8, '路徑 1：A 再 B', 'hit'), A(), B(), ab()] },
+        { say: '過了很久，兩把鎖都是空的。邊仍然記在依賴圖裡。', nodes: [path('p1', 8, '路徑 1：A 再 B'), A(), B(), ab()] },
+        { line: 6, say: '路徑 2 持有 B，正要拿 A，也就是 B → A。圖上出現環（cycle）。', move: 1400, nodes: [path('p1', 8, '路徑 1：A 再 B'), path('p2', 302, '路徑 2：B 再 A', 'hit'), A('bad'), B('bad'), ab('bad'), ba('bad')] },
+        { say: '警告寫的是 <code>possible</code> circular locking dependency：這次沒有卡死。接著要回頭查兩條路徑是否真的可能同時執行。', nodes: [path('p1', 8, '路徑 1：A 再 B'), path('p2', 302, '路徑 2：B 再 A'), A(), B(), ab(), ba(), box('w', 16, 268, 528, 42, 'possible circular locking dependency', { c: 'bad' })] },
+      ],
+    });
+    tabs($('#d-conc'), [['KCSAN：觀測', kcsan], ['lockdep：推論', lockdep]]);
+  }
+
+  /* ===== 5. gdb / ftrace / kprobe ===== */
+  {
+    const vmx = (c = '') => frame('vx', 8, 8, 196, 130, 'vmlinux', { c: 'frame left ' + c });
+    const info = () => [lab('i1', 20, 46, 172, '符號：名字↔位址', 'left'), lab('i2', 20, 84, 172, '型別：struct 欄位', 'left')];
+    const gdb = (c = 'tok') => box('g', 8, 210, 196, 46, 'gdb', { c });
+    const qemu = () => frame('q', 356, 8, 196, 302, 'QEMU（暫停中）');
+    const ram = (k, y, t, c = '') => box(k, 368, y, 172, 40, t, { c });
+    const base = (o = {}) => [vmx(o.v), ...info(), qemu(), ram('t', 48, 'task_struct', o.t), ram('cr', 200, 'struct cred', o.cr)];
+    const load = () => arr('l', 106, 140, 106, 207);
+    const wire = () => arr('w', 208, 233, 352, 233);
+    const ans = t => box('o', 8, 326, 544, 40, t, { c: 'tok' });
+    const off = () => ({
+      h: 380,
+      code: 'target remote :1234\np $lx_current()->cred\np &((struct task_struct *)0)->cred\np *$lx_current()->cred',
+      steps: [
+        { line: 1, say: 'gdb 透過 QEMU 的 gdbstub 讀寫虛擬機的記憶體；名字和型別則來自 host 上的 <code>vmlinux</code>。', move: 1400, nodes: [...base(), gdb('hit'), load(), wire()] },
+        { line: 2, say: '<code>$lx_current()</code>（來自 <code>scripts/gdb/</code>）取得停住那顆 CPU 的 <code>task_struct</code>。它的 <code>cred</code> 欄位是指向身分資料的指標。', nodes: [...base({ t: 'hit' }), gdb(), load(), wire(), box('f', 392, 100, 124, 34, '->cred', { c: 'tok adr' }), arr('p', 454, 136, 454, 197)] },
+        { line: 3, say: '把位址 0 當成 <code>task_struct</code>，欄位的位址就等於它的 offset。這只用到型別資訊，不讀虛擬機。數值隨 <code>.config</code> 改變。', nodes: [...base({ v: 'dash' }), gdb('hit'), load(), ans('cred 的 offset：由你的 vmlinux 決定')] },
+        { line: 4, say: '解參考後，gdb 照 <code>struct cred</code> 的型別把 raw bytes 拆成欄位。位址對了、型別對了，內容才讀得懂。', nodes: [...base({ cr: 'hit' }), gdb(), load(), wire(), box('f', 392, 100, 124, 34, '->cred', { c: 'tok adr' }), arr('p', 454, 136, 454, 197), ans('{usage, uid = 1000, gid = 1000, …}')] },
+      ],
+    });
+    const calls = (i, hit) => [lab('cl', 0, 20, 560, '虛擬機裡的呼叫（idx 依序到來）'), ...[3, 7, 12, 101, 5].map((n, j) => box('c' + j, 12 + j * 110, 56, 96, 42, 'idx=' + n, { c: j === i ? (hit ? 'bad' : 'hit') : j < i ? 'dash' : '' }))];
+    const cond = () => ({
+      h: 260,
+      code: 'break dev_ioctl if r.idx > 100\ncontinue',
+      steps: [
+        { line: 1, say: '假設 <code>dev_ioctl</code> 很常被呼叫，你只關心 <code>idx</code> 超出範圍的那一次。（<code>r</code> 是該函式裡看得到的變數。）', nodes: calls(-1) },
+        { line: 2, say: '前幾次命中中斷點時，gdb 檢查條件不成立，讓虛擬機繼續。', move: 600, nodes: calls(0) },
+        { line: 2, say: '繼續放行。', move: 600, hold: 600, nodes: calls(1) },
+        { line: 2, say: '繼續放行。每次檢查仍要暫停一下，熱路徑上會明顯變慢，也會影響 race 的時序。', move: 600, nodes: calls(2) },
+        { line: 1, say: '<code>idx=101</code> 成立，這次才停給你看。', nodes: [...calls(3, true), box('s', 180, 160, 200, 46, 'gdb 停下', { c: 'hit' }), arr('a', 390, 102, 340, 156)] },
+      ],
+    });
+    const fn = (k, x, y, w, t, c = '') => box(k, x, y, w, 40, t, { c });
+    const tree = hit => [fn('f0', 16, 50, 250, 'nf_tables_commit', hit === 0 ? 'hit' : ''), fn('f1', 56, 104, 210, '子函式 1', hit === 1 ? 'hit' : ''), fn('f2', 56, 158, 210, '子函式 2', hit === 2 ? 'hit' : ''), lab('th', 16, 14, 250, '執行中的呼叫')];
+    const log = n => [lab('lh', 302, 14, 250, 'trace 緩衝區'), ...['nf_tables_commit {', '  子函式 1  2 us', '  子函式 2  5 us', '}  9 us'].slice(0, n).map((t, i) => fn('g' + i, 302, 50 + i * 54, 250, t.trim(), 'tok'))];
+    const ftr = () => ({
+      h: 280,
+      code: 'cd /sys/kernel/debug/tracing\necho nf_tables_commit \\\n  > set_graph_function\necho function_graph \\\n  > current_tracer\ncat trace',
+      steps: [
+        { line: 2, say: '指定想展開的函式。kernel 繼續正常執行，不用暫停。（下面的子函式名稱與時間是示意。）', nodes: [...tree(), ...log(0)] },
+        { line: 4, say: '啟用 <code>function_graph</code> tracer。函式一進入，就寫一筆紀錄。', nodes: [...tree(0), ...log(1)] },
+        { line: 5, say: '它呼叫到的函式也跟著記下來，附上耗時。', nodes: [...tree(1), ...log(2)] },
+        { line: 5, say: '呼叫順序和時間一路累積。', nodes: [...tree(2), ...log(3)] },
+        { line: 6, say: '返回時補上總時間。讀 <code>trace</code> 就能對照原始碼，確認實際走了哪條路。', nodes: [...tree(0), ...log(4)] },
+      ],
+    });
+    const flow = hit => [fn('u', 16, 70, 130, '呼叫者', ''), fn('t', 214, 70, 150, '目標函式', hit === 't' ? 'hit' : ''), fn('r', 430, 70, 114, '返回', ''), arr('a1', 150, 90, 210, 90), arr('a2', 368, 90, 426, 90)];
+    const h1 = c => box('k1', 100, 190, 170, 42, 'kprobe', { c });
+    const h2 = c => box('k2', 320, 190, 170, 42, 'kretprobe', { c });
+    const kp = () => ({
+      h: 300,
+      code: '/* 自己寫的小 module（概念） */\nregister_kprobe(&kp);\nregister_kretprobe(&rp);\n/* handler 裡 pr_info() */',
+      steps: [
+        { say: '原本的執行流程。目標函式的原始碼不打算改。', nodes: flow() },
+        { line: 2, say: '載入 module，在函式入口掛 kprobe。kernel 不必重編。', nodes: [...flow('t'), h1('hit'), arr('h1', 185, 186, 240, 114)] },
+        { line: 4, say: '每次進入都先跑你的 handler，可以印出參數（依呼叫慣例從暫存器取）。', nodes: [...flow(), h1('hit'), arr('h1', 185, 186, 240, 114), box('o', 16, 250, 528, 40, '進入：參數 = …', { c: 'tok' })] },
+        { line: 3, say: 'kretprobe 掛在返回點，拿到回傳值。被 inline 掉的函式掛不上去，有些函式也禁止 probe。', nodes: [...flow(), h1('tok'), h2('hit'), arr('h1', 185, 186, 240, 114), arr('h2', 405, 186, 397, 94), box('o', 16, 250, 528, 40, '返回：回傳值 = …', { c: 'tok' })] },
+      ],
+    });
+    tabs($('#d-gdb'), [['看 struct 與 offset', off], ['條件中斷點', cond], ['ftrace', ftr], ['kprobe', kp]]);
+  }
+
+  /* ===== 6. 除錯迴圈 ===== */
+  {
+    const N = [['e', 8, 20, '改觸發程式'], ['b', 196, 20, '重新編譯'], ['r', 384, 20, '打包 initramfs'], ['q', 384, 140, 'QEMU 開機跑'], ['o', 196, 140, '看 log / gdb'], ['f', 8, 140, '修正假設']];
+    const loop = (hit, k) => [
+      ...N.map(([id, x, y, t]) => box(id, x, y, 168, 46, t, { c: id === hit ? 'hit' : 'tok' })),
+      arr('1', 178, 43, 193, 43), arr('2', 366, 43, 381, 43), arr('3', 468, 68, 468, 137),
+      arr('4', 382, 163, 367, 163), arr('5', 194, 163, 179, 163), arr('6', 92, 138, 92, 69),
+      box('k', 8, 236, 544, 46, k, { c: k.startsWith('KASAN') ? 'good' : 'slot' }),
+    ];
+    const K = 'KASAN kernel：找根因', C = '乾淨 kernel：驗行為';
+    anim($('#d-loop'), {
+      h: 300,
+      code: 'make            # 觸發程式 -static\n./build_rootfs.sh\n./run.sh        # -s，開 gdbstub\ngdb vmlinux\n# 換 kernel 時整套一起換',
+      steps: [
+        { line: 1, say: '先寫最小的觸發程式，重現那個 crash。用開著 KASAN 的 kernel。', nodes: loop('e', K) },
+        { line: 1, say: '編成靜態執行檔，放得進只有 busybox 的 rootfs。', move: 600, nodes: loop('b', K) },
+        { line: 2, say: 'initramfs 是打包當下的快照，改了檔案就要重新打包。', move: 600, nodes: loop('r', K) },
+        { line: 3, say: '開機執行。', move: 600, nodes: loop('q', K) },
+        { line: 4, say: '讀 KASAN report，需要時用 gdb 停下來看物件。', move: 600, nodes: loop('o', K) },
+        { say: '跟預期不同，就修正假設再跑一圈。一次只改一件事，比較得出因果。', move: 600, nodes: loop('f', K) },
+        { line: 5, say: '根因確認後，換成沒開 sanitizer 的 kernel 再跑。quarantine 和插樁都不在了，行為可能不同。<code>vmlinux</code>、<code>bzImage</code>、module 要一起換。', move: 1500, nodes: loop('q', C) },
+        { line: 4, say: '這一輪沒有 KASAN 替你喊停，要靠 gdb、oops 訊息和 ftrace 確認發生了什麼。', nodes: loop('o', C) },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

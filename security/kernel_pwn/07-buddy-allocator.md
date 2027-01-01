@@ -347,7 +347,7 @@ zone 的可用記憶體量（由高到低）
 ## 進階：再往深一層
 
 - **page migration 與 compaction**：當系統需要湊出大塊連續記憶體（例如要用 THP）但目前破碎嚴重，kernel 會主動觸發 `MIGRATE_MOVABLE` 頁面的搬移（把內容複製到別處、更新對應的 page table），騰出連續空間。這個機制（`mm/compaction.c`）是 buddy allocator 配合 migratetype 分類才能運作的進階應用，值得在理解本章後去讀原始碼。
-- **per-cpu pageset（pcp list）**：為了減少高頻率小配置（order 0）對全域 zone lock 的競爭，buddy allocator 在每個 CPU 上維護一份小快取（`per_cpu_pages`），優先從這裡拿/還 order-0 page，只有快取用盡或超量才去動全域的 `free_area`。這是 SLUB 的 per-cpu fast path（Ch 8 的靈魂）在更底層的對應設計，兩層都在做同一件事：**盡量讓常見路徑不用搶全域鎖**。
+- **per-cpu pageset（pcp list）**：為了減少高頻率小配置對全域 zone lock 的競爭，buddy allocator 在每個 CPU 上維護一份小快取（`per_cpu_pages`），優先從這裡拿/還 page，只有快取用盡或超量才去動全域的 `free_area`。**依查證**：這份快取並非只收 order 0——Mel Gorman 的 commit `44042b44`（"mm/page_alloc: allow high-order pages to be stored on the per-cpu lists"，2021 年合入，早於本書 6.6 LTS 基準）之後，`pcp_allowed_order()` 把可快取的範圍擴大到 **order 0 ～ `PAGE_ALLOC_COSTLY_ORDER`**（x86-64 上通常是 order 3），再加上有開 `CONFIG_TRANSPARENT_HUGEPAGE` 時額外收 `pageblock_order`（THP 對應的 order）這一級。只有超出這個範圍的高 order 配置才會繞過 pcp、直接走全域 `free_area`。這是 SLUB 的 per-cpu fast path（Ch 8 的靈魂）在更底層的對應設計，兩層都在做同一件事：**盡量讓常見路徑不用搶全域鎖**。
 - **`CMA`（Contiguous Memory Allocator）**：給必須要「開機前就預留、保證連續」的實體記憶體場景（某些硬體 DMA 限制嚴格的裝置）用，建立在 buddy 之上但有獨立的保留區域管理邏輯，是想理解嵌入式/驅動安全攻擊面時的下一步。
 
 ## 動手練習

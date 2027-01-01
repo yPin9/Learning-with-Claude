@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>練習 A trace kmalloc／kfree（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看觀測 module 會看到什麼：LIFO 重拿同一格、相鄰位址間距與跨 slab 跳躍、/proc/slabinfo 欄位的意義。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，練習 A</p>
+<h1>親眼確認 SLUB 怎麼發格子</h1>
+<p class="lead">這個練習要你寫一個無害的 <code>slab_trace</code> module，印出 <code>kmalloc</code> 回傳的位址，再對照 <code>/proc/slabinfo</code>。以下先演出你應該看到的現象。<span class="addr">藍色代表位址</span>，黃色代表正在處理的地方。動畫是理論示意，位址與數字請以你的 VM 實測為準。</p>
+
+<section id="lifo" data-title="LIFO：拿回同一格">
+<h2>剛還回去的那格，馬上又發給你</h2>
+<p>連續配置 <code>a</code> 到 <code>e</code>，只釋放中間的 <code>c</code>，再配置 <code>f</code>。要驗證的是 <code>f == c</code>。比較兩種跑法。</p>
+<div class="demo" id="d-lifo"></div>
+<p><code>MATCH</code> 依賴兩個條件：釋放和重新配置在同一顆 CPU 上，而且中間沒有別人從同一個 cache 拿走那格。所以多跑幾次看比例，比看單次結果可靠。</p>
+<p><code>get_cpu()</code> 會停用搶占，這段期間不能睡眠，裡面的配置要用 <code>GFP_ATOMIC</code>，不能用 <code>GFP_KERNEL</code>。</p>
+</section>
+
+<section id="gap" data-title="間距與跨 slab">
+<h2>相鄰兩次配置，位址差多少</h2>
+<p>配置 2000 個 64 bytes 的物件，數一數相鄰位址差不是 ±64 的次數。你要求 33 bytes 時，間距同樣是 64：看的是 size class，不是你要的大小（在 module 裡可以用 <code>ksize(p)</code> 確認）。</p>
+<div class="demo" id="d-gap"></div>
+<p>核心上可能同時有別人在用 <code>kmalloc-64</code>，前幾次配置也可能先填舊 slab 的零散空格。開了 <code>slub_debug</code> 時，每格會多出檢查用的空間，間距也會改變。</p>
+</section>
+
+<section id="info" data-title="對照 slabinfo">
+<h2><code>/proc/slabinfo</code> 的數字指的是什麼</h2>
+<p>每一行是一個 cache。下面用一組示意數字，把欄位對到 slab 上（需要 root 才能讀）。</p>
+<div class="demo" id="d-info"></div>
+<p>module 在 <code>module_init</code> 結束前就把物件全釋放了，事後讀到的是整個系統的現況，不是你那 2000 個。想看到它們，要趁還沒釋放時讀（例如暫時加 <code>msleep()</code>），比較前後差異。帶 <code>GFP_KERNEL_ACCOUNT</code> 的配置另外算在 <code>kmalloc-cg-64</code>。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>換你在 VM 裡跑一次</h2>
+<p>任務規格、卡住時的提示、測試用例和參考實作，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/practice-a-slab-tracing.md">練習 A 的完整題目與解法</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. LIFO ===== */
+  {
+    const W = 76, X0 = 14;
+    const cx = i => X0 + i * W;
+    const E = '空';
+    /* 一塊 slab 的 7 格；p 是 key 前綴，Y 是格子上緣 */
+    const cells = (p, Y, own, hit) => own.flatMap((t, i) => [
+      box(p + i, cx(i), Y, W, 46, t, { c: i === hit ? 'hit' : t === E ? 'slot' : '' }),
+      lab(p + 'n' + i, cx(i), Y + 48, W, '#' + i),
+    ]);
+    /* freelist：依序排 chip，key 跟著格子編號，順序改變時會滑動 */
+    const list = (p, Y, ids, name = 'freelist', back) => [
+      lab(p + 'fl', 0, Y + 5, 82, name),
+      ...ids.map((id, j) => box(p + 'q' + id, 86 + j * 60, Y, 38, 34, '#' + id, { c: j ? 'tok' : 'hit', ...(back === id ? { from: [cx(id) + 15, Y + 56] } : {}) })),
+      ...ids.map((id, j) => arr(p + 'qa' + j, 125 + j * 60, Y + 17, 145 + j * 60, Y + 17)),
+      box(p + 'nil', 86 + ids.length * 60, Y, 50, 34, 'NULL', { c: 'dash' }),
+    ];
+    const ptr = (n, i, Y, c = '', dx = 19) => [box('v' + n, cx(i) + dx, Y + 102, 38, 32, n, { c: 'tok ' + c }), arr('va' + n, cx(i) + dx + 19, Y + 101, cx(i) + dx + 19, Y + 74, { c })];
+    const all = Y => ['a', 'b', 'c', 'd', 'e'].flatMap((n, i) => ptr(n, i, Y));
+    const full = ['a', 'b', 'c', 'd', 'e', E, E];
+    const freed = ['a', 'b', E, 'd', 'e', E, E];
+    const got = ['a', 'b', 'f', 'd', 'e', E, E];
+    const others = Y => ['a', 'b', 'd', 'e'].flatMap(n => ptr(n, 'abcde'.indexOf(n), Y));
+
+    const pinned = () => ({
+      h: 310,
+      code: 'cpu = get_cpu();\n/* 五次 kmalloc(64) */\na = ...; b = ...; c = ...;\nd = ...; e = ...;\nkfree(c);\nf = kmalloc(64, GFP_ATOMIC);\npr_info(f == c ?\n    "MATCH" : "MISMATCH");\nput_cpu();',
+      steps: [
+        { line: 1, say: '固定在一顆 CPU 上。它手上的 <code>kmalloc-64</code> slab 有空格，freelist 記著發放順序（示意圖假設照編號發）。', nodes: [...list('', 20, [0, 1, 2, 3, 4, 5, 6]), ...cells('s', 100, [E, E, E, E, E, E, E])] },
+        { line: 3, say: '<code>a</code>、<code>b</code>、<code>c</code> 依序從 freelist 頭拿走 #0、#1、#2。', move: 1400, nodes: [...list('', 20, [3, 4, 5, 6]), ...cells('s', 100, ['a', 'b', 'c', E, E, E, E]), ...ptr('a', 0, 100), ...ptr('b', 1, 100), ...ptr('c', 2, 100)] },
+        { line: 4, say: '再拿兩格給 <code>d</code>、<code>e</code>。現在頭是 #5。', nodes: [...list('', 20, [5, 6]), ...cells('s', 100, full), ...all(100)] },
+        { line: 5, say: '<code>kfree(c)</code>：#2 被推到 freelist <strong>最前面</strong>。變數 <code>c</code> 裡的位址沒有被清掉。', move: 1600, nodes: [...list('', 20, [2, 5, 6], 'freelist', 2), ...cells('s', 100, freed, 2), ...others(100), ...ptr('c', 2, 100, 'bad')] },
+        { line: 6, say: '下一次同大小的配置從頭拿，拿到的就是 #2。', move: 1600, nodes: [...list('', 20, [5, 6]), ...cells('s', 100, got, 2), ...others(100), ...ptr('c', 2, 100, 'bad', 0), ...ptr('f', 2, 100, '', 38)] },
+        { line: 7, say: '<code>f == c</code>，印出 <code>MATCH</code>。後進先出（LIFO）得到證實：最後還回去的格子最先被發出去。', nodes: [...list('', 20, [5, 6]), ...cells('s', 100, got, 2), ...others(100), ...ptr('c', 2, 100, 'bad', 0), ...ptr('f', 2, 100, '', 38), box('out', 8, 256, 544, 40, 'f == c：MATCH', { c: 'tok' })] },
+      ],
+    });
+
+    const moved = () => {
+      const run = (on, y) => box('task', 80, y, 142, 24, 'module 在此', { c: 'hit' });
+      const one = (ids, own, hit, back) => [lab('h0', 0, 2, 200, 'CPU 0', 'left'), ...list('', 30, ids, 'freelist', back), ...cells('s', 72, own, hit)];
+      const two = (ids, own, hit) => [lab('h1', 0, 196, 200, 'CPU 1', 'left'), ...list('t', 224, ids), ...cells('u', 266, own, hit)];
+      const U = [E, E, E, E, E, E, E], F = ['f', E, E, E, E, E, E];
+      return {
+        h: 390,
+        code: '/* 沒有固定 CPU */\n/* a..e 已配置好 */\nkfree(c);\n/* 被排程到另一顆 CPU */\nf = kmalloc(64, GFP_KERNEL);\npr_info(f == c ?\n    "MATCH" : "MISMATCH");',
+        steps: [
+          { line: 2, say: '每顆 CPU 對同一個 cache 各有自己手上的 slab 和 freelist。module 目前在 CPU 0。', nodes: [...one([5, 6], full), ...two([0, 1, 2, 3, 4, 5, 6], U), run(0, 2)] },
+          { line: 3, say: '在 CPU 0 上 <code>kfree(c)</code>：#2 回到 CPU 0 的 freelist 頭。', move: 1500, nodes: [...one([2, 5, 6], freed, 2, 2), ...two([0, 1, 2, 3, 4, 5, 6], U), run(0, 2)] },
+          { line: 4, say: '這時排程器把這個工作搬到 CPU 1。', move: 1500, nodes: [...one([2, 5, 6], freed), ...two([0, 1, 2, 3, 4, 5, 6], U), run(1, 196)] },
+          { line: 5, say: '<code>kmalloc</code> 看的是 CPU 1 的 freelist，發出的是那邊的格子。', move: 1500, nodes: [...one([2, 5, 6], freed), ...two([1, 2, 3, 4, 5, 6], F, 0), run(1, 196)] },
+          { line: 6, say: '<code>f != c</code>，印出 <code>MISMATCH</code>。#2 還好好排在 CPU 0 的最前面，LIFO 沒有錯，是觀測被打斷了。', nodes: [...one([2, 5, 6], freed, 2), ...two([1, 2, 3, 4, 5, 6], F, 0), run(1, 196), box('out', 8, 344, 544, 40, 'f != c：MISMATCH', { c: 'bad' })] },
+        ],
+      };
+    };
+    tabs($('#d-lifo'), [['固定在同一顆 CPU', pinned], ['中途換了 CPU', moved]]);
+  }
+
+  /* ===== 2. 間距與跨 slab ===== */
+  {
+    const x = s => s < 4 ? 8 + s * 64 : 296 + (s - 4) * 64;
+    const AD = ['000', '040', '080', '0c0'];
+    const Y = 84;
+    /* order: 第 1、2、3… 次配置各落在哪一格 */
+    const view = (order, n, d, jumps) => {
+      const at = s => order.indexOf(s);
+      const out = [
+        box('A', 2, Y - 10, 264, 68, '', { c: 'frame' }), box('B', 290, Y - 10, 264, 68, '', { c: 'frame' + (n > 4 ? '' : ' dash') }),
+        lab('la', 2, 6, 264, 'slab A：…5000', 'adr'), lab('lb', 290, 6, 264, n > 4 ? 'slab B：…9000' : '（尚未用到）', n > 4 ? 'adr' : ''),
+      ];
+      for (let s = 0; s < 8; s++) {
+        const k = at(s), used = k >= 0 && k < n;
+        out.push(box('c' + s, x(s), Y, 60, 48, used ? 'p' + k : '', { c: used && k === n - 1 ? 'hit' : used ? '' : 'slot' }));
+        out.push(lab('d' + s, x(s), Y + 62, 60, AD[s % 4], 'adr'));
+      }
+      if (n > 1) out.push(arr('j', x(order[n - 2]) + 30, Y - 12, x(order[n - 1]) + 30, Y - 12, { b: order[n - 1] > order[n - 2] ? 34 : -34, c: d && d[1] ? 'bad' : '' }));
+      if (d) out.push(box('df', 8, 190, 344, 40, d[0], { c: 'tok' + (d[1] ? ' bad' : '') }));
+      out.push(box('jp', 372, 190, 180, 40, 'jumps = ' + jumps, { c: d && d[1] ? 'hit' : 'tok' }));
+      return out;
+    };
+    const code = 'for (i = 0; i < 2000; i++)\n  p[i] = kmalloc(64, GFP_KERNEL);\n\nfor (i = 1; i < 2000; i++) {\n  d = p[i] - p[i - 1];\n  if (d != 64 && d != -64)\n    jumps++;\n}';
+    const seq = () => {
+      const o = [0, 1, 2, 3, 4, 5, 6, 7];
+      return {
+        h: 250, code,
+        steps: [
+          { line: 2, say: '兩塊 slab，示意圖各畫 4 格。下排是位址末三碼，格子裡寫的是哪個指標拿到它。', nodes: view(o, 0, null, 0) },
+          { line: 2, say: '<code>p0</code> 拿到第一格。', hold: 800, nodes: view(o, 1, null, 0) },
+          { line: 5, say: '<code>p1 - p0 = 0x40</code>，就是 64。不算跳躍。', nodes: view(o, 2, ['p1 − p0 = +0x40'], 0) },
+          { line: 5, say: '同一塊 slab 裡照順序發，間距固定是一格。', hold: 900, nodes: view(o, 3, ['p2 − p1 = +0x40'], 0) },
+          { line: 5, say: 'slab A 到這裡裝滿。', nodes: view(o, 4, ['p3 − p2 = +0x40'], 0) },
+          { line: 7, say: '<code>p4</code> 落在另一塊 slab，位址差突然很大。<code>jumps</code> 加一，你看到了 slab 邊界。', move: 1500, nodes: view(o, 5, ['p4 − p3 = +0x3f40', 1], 1) },
+          { line: 5, say: '進到 slab B 之後，間距又回到 64。', hold: 900, nodes: view(o, 6, ['p5 − p4 = +0x40'], 1) },
+          { say: '一頁的 <code>kmalloc-64</code> slab 有 64 格，2000 個物件約跨 31 次邊界。若新頁面剛好接在舊頁面後面，差值仍是 64，那次就數不到，所以實際次數可能更少。', nodes: view(o, 8, ['p7 − p6 = +0x40'], 1) },
+        ],
+      };
+    };
+    const rnd = () => {
+      const o = [2, 0, 3, 1, 5, 7, 4, 6];
+      return {
+        h: 250, code,
+        steps: [
+          { line: 2, say: '開了 <code>CONFIG_SLAB_FREELIST_RANDOM</code> 時，新 slab 的 freelist 順序會打亂。', nodes: view(o, 0, null, 0) },
+          { line: 2, say: '<code>p0</code> 可能拿到中間某一格。', hold: 900, nodes: view(o, 1, null, 0) },
+          { line: 7, say: '<code>p1</code> 在前面兩格。同一塊 slab，差值卻不是 ±64。', move: 1400, nodes: view(o, 2, ['p1 − p0 = −0x80', 1], 1) },
+          { line: 7, say: '下一次又往後跳三格。', move: 1400, nodes: view(o, 3, ['p2 − p1 = +0xc0', 1], 2) },
+          { line: 7, say: '四格都發完了，但幾乎每次都算一次跳躍。', move: 1400, nodes: view(o, 4, ['p3 − p2 = −0x80', 1], 3) },
+          { say: '這時 <code>jumps</code> 會遠大於換 slab 的次數。格子大小仍是 64：任兩格的差都是 <code>0x40</code> 的倍數。先查 kernel config，再解讀你的數字。', move: 1600, nodes: view(o, 8, ['p7 − p6 = +0x80', 1], 7) },
+        ],
+      };
+    };
+    tabs($('#d-gap'), [['照順序發放', seq], ['freelist 打亂', rnd]]);
+  }
+
+  /* ===== 3. slabinfo ===== */
+  {
+    const F = [['active_objs', 180], ['num_objs', 192], ['objsize', 64], ['objperslab', 64], ['pagesperslab', 1], ['num_slabs', 3]];
+    const fields = on => F.flatMap(([n, v], i) => {
+      const X = 6 + (i % 3) * 186, y = (i / 3 | 0) * 66;
+      return [lab('fl' + i, X, y, 176, n), box('fv' + i, X, y + 26, 176, 34, v, { c: on === i ? 'hit' : 'tok' })];
+    });
+    const NAMES = ['全滿', 'node partial', 'CPU 手上'];
+    /* 每塊 slab 畫 8 格代表 64 格；free 是空格的編號 */
+    const FREE = [[], [5, 6], [3, 6, 7]];
+    const slabs = (cls, frame) => NAMES.flatMap((n, s) => {
+      const X = 4 + s * 188;
+      return [
+        box('sl' + s, X, 146, 176, 78, '', { c: frame(s) }),
+        ...[...Array(8)].map((_, i) => {
+          const free = FREE[s].includes(i), c = cls(s, i, free) ?? (free ? 'dash' : 'tok');
+          return box(`o${s}_${i}`, X + 8 + (i % 4) * 40, 154 + (i >> 2) * 33, 40, 29, '', { c });
+        }),
+        lab('sn' + s, X, 228, 176, n),
+      ];
+    });
+    const plain = () => null;
+    const view = (on, cls = plain, frame = () => 'frame', note = '') => [
+      ...fields(on), ...slabs(cls, frame), box('note', 4, 262, 552, 40, note, { c: note ? 'tok' : 'plain' }),
+    ];
+    anim($('#d-info'), {
+      h: 306,
+      code: 'sudo grep "^kmalloc-64 " \\\n    /proc/slabinfo\n\nactive_objs\nnum_objs\nobjsize\nobjperslab\npagesperslab\nslabdata ... num_slabs',
+      steps: [
+        { say: '假想這個 cache 只有 3 塊 slab。實線格有人用，虛線格是空的。每塊畫 8 格，代表實際的 64 格。', nodes: view(-1) },
+        { line: 6, say: '<code>objsize</code>：一格的大小。你要 33 或 64 bytes，都住進這種 64 bytes 的格子。', nodes: view(2, (s, i) => s === 0 && i === 0 ? 'hit' : null, undefined, '一格 = 64 bytes') },
+        { line: 7, say: '<code>objperslab</code>：一塊 slab 裝幾格。這就是連續配置多少個之後會換 slab 的依據。', nodes: view(3, s => s === 0 ? 'hit' : null, undefined, '一塊 slab = 64 格') },
+        { line: 8, say: '<code>pagesperslab</code>：一塊 slab 佔幾個實體頁面。1 頁 4096 bytes，剛好是 64 × 64。', nodes: view(4, plain, s => s === 0 ? 'ring' : 'frame', '64 格 × 64 bytes = 1 頁') },
+        { line: 9, say: '<code>slabdata</code> 後面的 <code>num_slabs</code>：這個 cache 目前有幾塊 slab。', nodes: view(5, plain, () => 'ring', '共 3 塊 slab') },
+        { line: 5, say: '<code>num_objs</code>：總格數，不管有沒有人用。', nodes: view(1, () => 'hit', undefined, '3 塊 × 64 格 = 192') },
+        { line: 4, say: '<code>active_objs</code> 是「總格數減去 node partial slab 上的空格」。CPU 手上那塊的空格<strong>也算 active</strong>，所以它不等於你實際在用的數量。', move: 1400, nodes: view(0, (s, i, free) => s === 1 && free ? 'dash' : 'hit', undefined, '192 − 12（node partial 的空格）= 180') },
+        { say: '因此配置或釋放幾個物件，<code>active_objs</code> 不一定跟著變。要看出變化，用上千個的量，比較 <code>num_slabs</code> 和 <code>num_objs</code> 前後差多少。', nodes: view(-1, plain, undefined, '2000 個 ÷ 64 格 ≈ 32 塊 slab') },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

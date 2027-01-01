@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>畢業專案：重建一篇 kernelCTF submission（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看懂這本書的畢業專案：怎麼挑題、七個里程碑各自對應哪些章節、驗收標準怎麼算，以及你走完之後具備的技能樹。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，最終專案</p>
+<h1>畢業專案：重建一篇已公開的 kernelCTF submission</h1>
+<p class="lead">挑一篇<strong>已經公開、已經有上游補丁</strong>的 kernelCTF submission，不抄它的 <code>exploit.c</code>，自己從 patch 重推 root cause、自己重建原語、自己打穩成功率，最後用自己的話寫出兩份文件。這不是再學一個新技巧，而是驗證前面幾十章的東西你能不能自己接起來。</p>
+
+<section id="why" data-title="為什麼是「重建」">
+<h2>對答案不等於抄答案</h2>
+<p>從零找 0-day，卡住時分不清「此路不通」還是「我還不夠強」；重建已公開的 submission，答案確定存在，但<strong>串起來的工作還是你自己做</strong>——挑對題、重推 root cause、重找 offset、重打穩定度，四件事沒有一件能靠抄。</p>
+<div class="demo" id="d-why"></div>
+</section>
+
+<section id="roadmap" data-title="專案藍圖：M0 → M6">
+<h2>七個里程碑，過不了就別往下</h2>
+<p>這是跨好幾週的專案，不是一個下午。每個里程碑都有明確的「做到什麼才算過」，卡關時先確認上一關真的做到，而不是硬著頭皮往前衝。</p>
+<div class="demo" id="d-roadmap"></div>
+</section>
+
+<section id="map" data-title="每個里程碑用到哪些章節">
+<h2>這本書讀到這裡，其實都是為了這一步</h2>
+<p>七個里程碑不是新技巧，是把分散在全書的章節，按時間順序串成一條鏈。卡在哪個里程碑，就回頭翻對應的章節。</p>
+<div class="demo" id="d-map"></div>
+</section>
+
+<section id="bar" data-title="驗收標準：連跑 20 次">
+<h2>能跑一次不算，要能重複跑</h2>
+<p>照 <a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/49-kernelctf-overview.md">Ch 49</a> 的賽制精神，自己把 exploit 連跑 20 次。先訂 70% 當及格門檻，行有餘力再往 90% 推；單次超過合理時間上限也算失敗。</p>
+<div class="demo" id="d-bar"></div>
+</section>
+
+<section id="tree" data-title="畢業技能樹">
+<h2>全部打勾的那一刻，這本書對你結束了</h2>
+<p>六條自我檢核全部成立，代表你不再需要把這本書當教材讀——它變成你隨時可以回頭查的參考書。</p>
+<div class="demo" id="d-tree"></div>
+<p>完整的挑題指南、交付物規格、自評 rubric 與常見卡點，見<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/final-project-kernelctf-rebuild.md">畢業專案全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '') => box(k, x, y, w, 24, t, { c: 'lab plain ' + c });
+  const frame = (k, x, y, w, h, t, c = '') => box(k, x, y, w, h, t, { c: 'frame left ' + c, top: 18 });
+
+  /* ===== 1. 為什麼是重建：兩條路線比較 ===== */
+  {
+    const XL = 4, XR = 286, W = 270;
+    const head = n => [box('hl', XL, 10, W, 40, '從零找 0-day', { c: 'frame' }), box('hr', XR, 10, W, 40, '重建已公開 submission', { c: 'frame' })];
+    const ATTR = [
+      ['不確定有洞', '確定有洞'],
+      ['不確定能利用', '確定可利用'],
+      ['卡住時分不清原因', '卡住＝我漏了哪步'],
+      ['挫折點太多', '挫折可控、有驗證'],
+    ];
+    const rows = n => ATTR.flatMap(([l, r], i) => i >= n ? [] : [
+      box('l' + i, XL, 62 + i * 54, W, 42, l, { c: 'bad' }),
+      box('r' + i, XR, 62 + i * 54, W, 42, r, { c: 'good' }),
+    ]);
+    anim($('#d-why'), {
+      h: 290,
+      code: '// 兩條路線\n找 0-day：有沒有洞？\n          能不能用？\n重建：答案都確定\n      卡住可以對答案',
+      steps: [
+        { say: '一條是從零找洞，一條是重建一篇已經公開的 submission。', nodes: head() },
+        { line: 2, say: '從零找洞，連「這裡有沒有洞」都不確定；重建的話，公開的 writeup 本身就是證明。', nodes: [...head(), ...rows(1)] },
+        { line: 3, say: '能不能利用也一樣：找洞時只能猜，重建時已經有人做到了。', nodes: [...head(), ...rows(2)] },
+        { line: 4, say: '卡住時差最多：找洞卡住，分不清是此路不通還是自己不夠強。', nodes: [...head(), ...rows(3)] },
+        { line: 5, say: '重建卡住，永遠是「我哪一步漏了」，可以直接對答案，挫折因此可控。', move: 1600, nodes: [...head(), ...rows(4)] },
+      ],
+    });
+  }
+
+  /* ===== 2. 專案藍圖 M0-M6 ===== */
+  {
+    const M = [
+      ['M0　環境就緒＋選定 submission', 'target 跑起來，gdb 能 attach；說得出選哪篇、哪版 kernel、什麼技術、宣稱多穩。'],
+      ['M1　讀懂兩份文件，自己複述', '合上文件，畫出「root cause → 提權原語」的鏈路圖，每一步用 Ch 10 的詞彙標注。'],
+      ['M2　build 出脆弱 kernel，重現 crash', 'dmesg 出現和 vulnerability.md 吻合的 KASAN report，而且能穩定重現，不是湊一次運氣。'],
+      ['M3　只看 patch 重推 root cause', '寫出你自己推的 vulnerability.md 草稿，技術結論要和官方一致，表達方式可以不同。'],
+      ['M4　自建原語與 leak（卡死才翻答案）', '穩定拿到一個 kernel 位址 leak，說得出來自哪個結構的哪個欄位，怎麼推回 KASLR base。'],
+      ['M5　提權，串成單一執行檔', '<code>./exploit</code> 完整模式能從普通使用者拿到 uid=0 的 shell，哪怕成功率還不高。'],
+      ['M6　穩定化＋兩份文件＋穩定度報告', '連跑 20 次達到你訂的目標成功率，兩份文件寫完，別人照著能看懂、能重現。'],
+    ];
+    const X = 20, W = 520, H = 50, GAP = 74;
+    const y = i => 16 + i * GAP;
+    const track = at => M.flatMap(([t], i) => [
+      box('m' + i, X, y(i), W, H, t.replace(/^M\d　/, ''), { c: i === at ? 'hit' : i < at ? 'good' : 'dash' }),
+      ...(i ? [arr('e' + i, X + W / 2, y(i - 1) + H, X + W / 2, y(i) - 2)] : []),
+    ]);
+    anim($('#d-roadmap'), {
+      h: 16 + 7 * 74 - 24 + 50 + 16,
+      code: M.map((m, i) => `M${i}  ${m[0].replace(/^M\d　/, '')}`).join('\n'),
+      steps: [
+        { say: '七個里程碑排成一條單行道：過不了上一關，下一關一定塌。', nodes: track(-1) },
+        ...M.map((m, i) => ({ line: i + 1, say: `<strong>${m[0]}</strong>。做到什麼才算過：${m[1]}`, nodes: track(i) })),
+        { say: '七關全過，你手上就有一份形狀合格的 submission——雖然它天生不符合 0-day 資格，不能真的投稿，但「做出來了」這件事已經成立。', move: 1600, nodes: track(6) },
+      ],
+    });
+  }
+
+  /* ===== 3. 章節對應 ===== */
+  {
+    const P = [
+      ['M0 選題＋環境', 'Ch 0 環境建置'],
+      ['M1 讀文件＋鏈路圖', 'Ch 10 漏洞分類詞彙'],
+      ['M2 build＋KASAN trigger', 'Ch 44 偵錯工具鏈'],
+      ['M3 patch 推 root cause', 'Ch 42 從 patch 到 root cause'],
+      ['M4 spray／leak', 'Ch 19 噴物件／Ch 14 KASLR leak'],
+      ['M5 提權收尾', 'Ch 29 data-only／16／28'],
+      ['M6 穩定化', 'Ch 45 穩定化／Ch 20／Ch 8'],
+    ];
+    const view = n => [
+      lab('h1', 4, 4, 230, '里程碑'), lab('h2', 250, 4, 306, '主要對應章節'),
+      ...P.flatMap(([a, b], i) => [
+        box('a' + i, 4, 34 + i * 50, 230, 40, a, { c: i < n ? 'tok' : 'dash' }),
+        box('b' + i, 250, 34 + i * 50, 306, 40, b, { c: i === n - 1 ? 'hit' : i < n ? 'good' : 'dash' }),
+      ]),
+    ];
+    anim($('#d-map'), {
+      h: 420,
+      code: 'M0 -> Ch 0\nM1 -> Ch 10\nM2 -> Ch 44\nM3 -> Ch 42\nM4 -> Ch 19 / 14\nM5 -> Ch 29 / 16 / 28\nM6 -> Ch 45 / 20 / 8',
+      steps: [
+        { say: '左邊是七個里程碑，右邊是它主要回頭查的章節。', nodes: view(0) },
+        ...P.map((_, i) => ({ line: i + 1, say: `卡在 ${P[i][0]} 時，回去翻 ${P[i][1]}。`, nodes: view(i + 1) })),
+        { say: '你會發現：畢業專案沒有一步用到本書沒教過的招式。難的從來不是「學新技巧」，而是「把熟的技巧，在一個活的、你沒踩過的 kernel 上接起來」。', move: 1800, nodes: view(7) },
+      ],
+    });
+  }
+
+  /* ===== 4. 驗收標準：連跑 20 次 ===== */
+  {
+    const cell = (i, t, c) => box('r' + i, 10 + (i % 10) * 54, 40 + Math.floor(i / 10) * 50, 50, 42, t, { c });
+    const run = (pattern, sec, pct, limit, verdict, ok, why) => () => {
+      const grid = n => [...pattern].map((p, i) => i < n ? cell(i, p === 'o' ? '✓' : p === 't' ? '逾時' : '✗', p === 'o' ? 'good' : 'bad') : cell(i, String(i + 1), 'slot'));
+      const win = [...pattern].filter(p => p === 'o').length;
+      const gate1 = c => box('g1', 20, 150, 250, 44, `成功率 ${pct}%（≥${limit}）`, { c });
+      const gate2 = c => box('g2', 290, 150, 250, 44, `平均 ${sec} 秒／單次 ≤ 上限`, { c });
+      const title = t => lab('t', 10, 8, 540, t);
+      return {
+        h: 270,
+        code: `runs  = 20\nwin   = ${win}\npct   = ${pct}%\n門檻  = ${limit}%\navg   = ${sec} 秒`,
+        steps: [
+          { line: 1, say: '把 exploit 連跑 20 次，每次都是全新的目標。', nodes: [title('連跑 20 次'), ...grid(0)] },
+          { line: 2, say: '先跑完前 10 次。', move: 1300, nodes: [title('連跑 20 次'), ...grid(10)] },
+          { line: 3, say: `全部跑完，成功 ${win} 次。`, move: 1300, nodes: [title('連跑 20 次'), ...grid(20)] },
+          { line: 4, say: '第一道關卡：成功率有沒有達到你訂的目標。', nodes: [title('連跑 20 次'), ...grid(20), gate1(pct >= limit ? 'good' : 'bad')] },
+          { line: 5, say: '第二道關卡：單次耗時是不是在合理上限內，沒有哪一次拖到不像話。', nodes: [title('連跑 20 次'), ...grid(20), gate1(pct >= limit ? 'good' : 'bad'), gate2(ok ? 'good' : 'bad')] },
+          { say: why, nodes: [title('連跑 20 次'), ...grid(20), gate1(pct >= limit ? 'good' : 'bad'), gate2(ok ? 'good' : 'bad'), box('v', 130, 212, 300, 44, verdict, { c: ok ? 'good' : 'bad' })] },
+        ],
+      };
+    };
+    tabs($('#d-bar'), [
+      ['先訂 70% 門檻', run('ooxooxooxoooxooxooxo', 44, 70, 70, '及格', true, '70% 是 Ch 45 建議的起點：先把 cleanup、pin CPU、grooming 做到位，別急著挑戰更高。')],
+      ['行有餘力推到 90%', run('oooooooootooooooooto', 38, 90, 70, '逼近原作水準', true, '20 次裡只有 2 次逾時失敗，其餘全過；這已經接近不少原作宣稱的穩定度。')],
+      ['還沒調好：只有 55%', run('oxooxoxoxoxooxoxoxox', 50, 55, 70, '未達門檻，先別寫文件', false, '低於 70% 先回去查三件事：有沒有 pin CPU、grooming 是不是每次從同一狀態開始、環境有沒有清乾淨再跑下一次。')],
+    ]);
+  }
+
+  /* ===== 5. 畢業技能樹 ===== */
+  {
+    const SHORT = [
+      '口述 root cause',
+      'exploit.c 自己寫',
+      '20 次達到目標成功率',
+      '兩份文件，能重現',
+      'offset 可移植',
+      '十分鐘讀懂新 submission',
+    ];
+    const FULL = [
+      '不看筆記，能對假想聽眾講清楚 root cause：哪個不變式被打破、為什麼。',
+      '<code>exploit.c</code> 是自己寫的：誠實說得出哪幾點對過答案、其餘是自推。',
+      '連跑 20 次達到自訂的目標成功率，而且說得出做了哪些穩定化工程。',
+      '<code>vulnerability.md</code> 與 <code>exploit.md</code> 兩份獨立文件，別人看得懂、能重現。',
+      '關鍵 offset 參數化或 runtime 偵測，換一個相近版本不會整個報廢。',
+      '打開一篇沒重建過的 submission，十分鐘內說出 bug class、技術、對應章節、下手處。',
+    ];
+    const Y = i => 14 + i * 58;
+    const item = (i, c) => box('i' + i, 20, Y(i), 520, 46, SHORT[i], { c });
+    const badge = (t, c) => box('badge', 20, 14 + 6 * 58 + 10, 520, 50, t, { c });
+    const view = n => [
+      ...SHORT.map((_, i) => item(i, i < n ? 'good' : 'dash')),
+      badge(n < 6 ? `${n} / 6 條成立` : '畢業＝這本書變成你的參考書', n === 6 ? 'hit' : 'dash'),
+    ];
+    anim($('#d-tree'), {
+      h: 14 + 6 * 58 + 10 + 50 + 14,
+      code: '六條自我檢核\n全部成立\n= 這本書結束的時刻',
+      steps: [
+        { say: '六條自我檢核，一條都還沒打勾。', nodes: view(0) },
+        ...SHORT.map((_, i) => ({ line: 1, say: `✓ ${FULL[i]}`, nodes: view(i + 1) })),
+        { say: '六條全部成立——代表你已經不需要把這本書當教材讀了，它變成了你的參考書。接下來要找的洞、要讀的 writeup，都在外面等你。', move: 1900, nodes: view(6) },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

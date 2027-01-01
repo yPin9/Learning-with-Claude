@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 1 kernel pwn 全景（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 ring 0/3、syscall 跨界、kernel bug 的影響範圍、威脅模型與攻擊者視角地圖。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 1 章</p>
+<h1>kernel pwn 全景：先看地圖，再看招式</h1>
+<p class="lead">看權限的界線在哪裡、界線失守會怎樣，以及攻擊者的工作分成哪幾段。黃色代表正在看的地方，紅色代表出問題的地方。</p>
+
+<section id="ring" data-title="ring 0 與 ring 3">
+<h2>界線由 CPU 硬體執行</h2>
+<p>x86 有 4 個特權等級（ring 0–3），數字越小權限越高。Linux 只用兩個：kernel 在 ring 0（kernel mode），一般程式在 ring 3（user mode）。從 ring 3 進 ring 0 只能走 CPU 定義好的入口：系統呼叫（syscall）、中斷（interrupt）與例外（exception）。</p>
+<div class="demo" id="d-ring"></div>
+<p>Unix 的 UID 是另一層、由 kernel 用軟體檢查的權限。<strong>UID 0（root）的程式仍然在 ring 3</strong>，它只是通過 kernel 檢查的機會高得多。</p>
+</section>
+
+<section id="gameover" data-title="為何 game over">
+<h2>所有隔離都站在同一塊地基上</h2>
+<p>seccomp（syscall 過濾）、container（namespace 與 cgroup）、LSM（SELinux、AppArmor 這類安全模組）和 UID／capability，限制的對象是 ring 3 程式，<strong>執行檢查的卻是 kernel 自己</strong>。EDR（端點偵測與回應）的監控也多半依賴 kernel 提供的掛鉤。</p>
+<div class="demo" id="d-over"></div>
+<p>所以 kernel 的記憶體損壞漏洞是整套隔離模型的單點故障。範圍也有上限：在虛擬機裡打下 guest kernel，不代表越過了 hypervisor。</p>
+</section>
+
+<section id="threat" data-title="威脅模型">
+<h2>Local LPE 為主，Remote 次之</h2>
+<p>威脅模型先回答一件事：攻擊者一開始站在哪裡。本書以 local LPE（本機提權）為主，假設對方已經能在機器上執行受限的程式碼。</p>
+<div class="demo" id="d-threat"></div>
+<div class="scroll"><table>
+<thead><tr><th></th><th>Local LPE</th><th>Remote</th></tr></thead>
+<tbody>
+<tr><td>起點</td><td>已能執行受限程式碼：一般帳號、container 內、被攻破的瀏覽器 renderer</td><td>只能從外部送資料進來</td></tr>
+<tr><td>碰得到的入口</td><td>syscall、ioctl、netlink 等</td><td>網路協定 stack、藍牙／Wi-Fi 等</td></tr>
+<tr><td>相對難度</td><td>輸入的結構與時機較好控制</td><td>受協定格式限制，較難精確控制</td></tr>
+<tr><td>本書</td><td>主戰場，練習全走這條</td><td>點到為止</td></tr>
+</tbody>
+</table></div>
+<p>掛載來路不明的檔案系統映像也是常被討論的入口：它不一定需要本機帳號，但需要有人或某個服務去掛載它。</p>
+</section>
+
+<section id="map" data-title="攻擊者視角地圖">
+<h2>從一個 bug 到安全回到 userland</h2>
+<p>一個 bug 很少直接給出 root。中間的工作可以分成五段，每一段解決一類不同的問題。這張地圖只講分工，做法留給後面各章。</p>
+<div class="demo" id="d-map"></div>
+<div class="scroll"><table>
+<thead><tr><th>地圖位置</th><th>要回答的問題</th><th>主要章節</th></tr></thead>
+<tbody>
+<tr><td>1 Bug</td><td>哪段邏輯錯了？</td><td>Ch 10；廣度在 Part 5、Part 6</td></tr>
+<tr><td>2 Primitive</td><td>這個錯誤能變成什麼可控能力？</td><td>Part 3（Ch 17–25）</td></tr>
+<tr><td>3 Leak／Control、Data</td><td>位址在哪？要改控制流還是改資料？</td><td>Part 4（Ch 26–29）</td></tr>
+<tr><td>4 Privesc</td><td>怎麼讓權限真的提升？</td><td>Ch 12、Ch 16</td></tr>
+<tr><td>5 Cleanup</td><td>回得去嗎？之後會不會 panic？</td><td>Ch 45</td></tr>
+</tbody>
+</table></div>
+<p>Part 1（Ch 6–9）的記憶體管理是第 2 段的地基；Part 2 走一條不靠 heap 的較直路線。</p>
+</section>
+
+<section id="loop" data-title="地圖不是直線">
+<h2>真實的過程會來回跳</h2>
+<p>五段是用來定位「我現在在解哪一類問題」，不保證照順序走完。writeup 裡常見的「試了 A、遇到限制、改用 B」，就是在地圖上退回去。</p>
+<div class="demo" id="d-loop"></div>
+<p>防禦機制（SMEP、SMAP、KASLR、CFI 等）讓某些路線變窄或關閉，攻擊研究則改走別條，例如只改資料、不碰控制流（data-only）。五段的分工沒有變。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>和其他 pwn 領域的關係、常見誤解、用真實 writeup 練習標地圖位置，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/01-kernel-pwn-landscape.md">第 1 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. ring 與 syscall ===== */
+  {
+    const base = (gate = '') => [
+      box('u', 8, 8, 544, 118, 'ring 3：user mode', { c: 'frame left', top: 20 }),
+      box('g', 150, 152, 260, 36, '入口：syscall entry', { c: gate || 'dash' }),
+      box('k', 8, 214, 544, 118, 'ring 0：kernel mode', { c: 'frame left', top: 20 }),
+    ];
+    const prog = (t, c = '') => box('p', 24, 52, 180, 48, t, { c });
+    const kfn = (t, c = 'slot') => box('f', 190, 258, 250, 48, t, { c });
+    const req = (t, x, y, o = {}) => box('r', x, y, 130, 36, t, { c: 'tok', ...o });
+    const sys = () => ({
+      h: 340,
+      code: '/* user 程式 */\nfd = open("notes.txt", 0);\n\n/* 進到 kernel 之後 */\n檢查參數與權限;\n代為開檔;\n回傳結果;',
+      steps: [
+        { say: '上面是一般程式，下面是 kernel。兩邊的權限由 CPU 分開。', nodes: [...base(), prog('你的程式'), kfn('sys_openat')] },
+        { line: 2, say: '程式想開檔，但磁碟和檔案系統的資料不歸它管。它只能<strong>提出請求</strong>。', nodes: [...base(), prog('你的程式', 'hit'), kfn('sys_openat'), req('open 請求', 214, 58, { from: [40, 58] })] },
+        { line: 2, say: '<code>syscall</code> 指令讓 CPU 切到 ring 0，並跳到 kernel 事先登記好的入口。程式不能自己挑要跳到哪裡。', move: 1400, nodes: [...base('hit'), prog('你的程式'), kfn('sys_openat'), req('open 請求', 215, 152)] },
+        { line: 5, say: 'kernel 接手，先檢查使用者傳來的參數與權限。這些資料一律不能相信。', move: 1400, nodes: [...base(), prog('你的程式'), kfn('檢查參數與權限', 'hit'), req('open 請求', 34, 264)] },
+        { line: 6, say: '通過檢查，kernel 用自己的權限代為完成工作。', nodes: [...base(), prog('你的程式'), kfn('開啟檔案', 'hit')] },
+        { line: 7, say: '結果交回去，CPU 切回 ring 3。整趟跨界都走固定的門。', move: 1400, nodes: [...base('hit'), prog('拿到 fd', 'hit'), kfn('sys_openat'), req('fd = 3', 214, 58, { from: [215, 264] })] },
+      ],
+    });
+    const direct = () => ({
+      h: 340,
+      code: '/* 在 ring 3 執行 */\nwrmsr();  /* 特權指令 */\n\n/* CPU 的反應 */\n觸發例外;\nkernel 送出 SIGSEGV;',
+      steps: [
+        { say: '如果程式不提出請求，直接自己執行特權指令呢？', nodes: [...base(), prog('你的程式')] },
+        { line: 2, say: '<code>wrmsr</code> 用來寫 CPU 的 model-specific register，只允許 ring 0 執行。', nodes: [...base(), prog('wrmsr', 'hit')] },
+        { line: 5, say: 'CPU 在硬體層拒絕，觸發例外（#GP）。控制權經由另一個固定入口交給 kernel。', move: 1400, nodes: [...base(), box('g', 150, 152, 260, 36, '入口：例外處理', { c: 'hit' }), prog('wrmsr', 'bad'), req('#GP', 215, 152, { from: [60, 58], c: 'bad' })].filter((n, i, a) => a.findLastIndex(m => m.k === n.k) === i) },
+        { line: 6, say: 'kernel 對這個行程送出訊號，程式通常就此結束。不需要程式自己寫任何檢查。', nodes: [...base(), prog('程式終止', 'bad'), kfn('處理例外', 'hit')] },
+      ],
+    });
+    const root = () => ({
+      h: 340,
+      code: '/* UID 0 的行程 */\ngetuid();  /* 0 */\nwrmsr();   /* 特權指令 */\n\n/* 要碰 kernel 管的東西 */\n仍然得走 syscall;',
+      steps: [
+        { line: 2, say: '換成 root 的行程。UID 是 0，可是它仍然畫在上面這一格。', nodes: [...base(), prog('root 行程', 'hit')] },
+        { line: 3, say: '直接執行特權指令，一樣被 CPU 擋下。硬體不看 UID。', nodes: [...base(), prog('root 行程', 'bad'), lab('x', 220, 64, 200, 'CPU：拒絕', 'bad')] },
+        { line: 6, say: 'root 的「能做很多事」，是指它的請求比較容易通過 <strong>kernel 的檢查</strong>。', move: 1400, nodes: [...base('hit'), prog('root 行程'), kfn('檢查：UID 0，放行', 'hit'), req('請求', 215, 152, { from: [40, 58] })] },
+        { say: '反過來看：如果 kernel 本身的邏輯出錯，一個沒有特權的行程也可能影響 ring 0 的行為。', nodes: [...base(), prog('一般行程', 'hit'), kfn('有 bug 的程式碼', 'bad'), arr('a', 120, 102, 280, 255, { c: 'bad' })] },
+      ],
+    });
+    tabs($('#d-ring'), [['合法跨界：syscall', sys], ['直接硬闖', direct], ['root 呢？', root]]);
+  }
+
+  /* ===== 2. game over ===== */
+  {
+    const L = ['seccomp：syscall 過濾', 'namespace：看得到什麼', 'LSM：安全政策檢查', 'UID／capability'];
+    const ly = i => 114 + i * 54;
+    const stack = (st = () => '', base = 'slot') => [
+      lab('ul', 8, 4, 180, 'ring 3', 'left'),
+      box('K', 8, 72, 544, 340, 'kernel（ring 0）', { c: 'frame left', top: 20 }),
+      ...L.map((t, i) => box('l' + i, 70, ly(i), 360, 40, t, { c: st(i) })),
+      box('b', 40, 340, 420, 54, base === 'bad' ? '地基：kernel 邏輯出錯' : '地基：kernel 程式碼正確', { c: base }),
+    ];
+    const app = (t, c = '') => box('app', 130, 16, 240, 40, t, { c });
+    const req = (t, x, y, c = 'tok', o = {}) => box('r', x, y, 90, 36, t, { c, ...o });
+    const marks = () => L.map((_, i) => lab('m' + i, 436, ly(i) + 8, 110, '失效', 'bad', { d: i * .15 }));
+    const ok = () => ({
+      h: 420,
+      code: '/* 受限程式發出請求 */\nrequest();\n\n/* kernel 逐項檢查 */\nseccomp 允許嗎;\nnamespace 看得到嗎;\nLSM 政策准嗎;\n權限夠嗎;',
+      steps: [
+        { say: '一個不受信任的程式，身上套著四道限制。四道檢查都寫在 kernel 裡。', nodes: [...stack(), app('不受信任的程式')] },
+        { line: 2, say: '它發出一個超出權限的請求。', nodes: [...stack(), app('不受信任的程式', 'hit'), req('請求', 450, 18, 'tok', { from: [330, 18] })] },
+        { line: 5, say: '這個 syscall 本身在允許清單內，通過第一關。', nodes: [...stack(i => i === 0 ? 'hit' : ''), app('不受信任的程式'), req('通過', 450, ly(0) + 2)] },
+        { line: 6, say: '目標在它的 namespace 看得到的範圍內，通過第二關。', nodes: [...stack(i => i === 1 ? 'hit' : ''), app('不受信任的程式'), req('通過', 450, ly(1) + 2)] },
+        { line: 7, say: 'LSM 政策不准，請求在這裡被拒。任何一層說不，事情就停住。', nodes: [...stack(i => i === 2 ? 'bad' : ''), app('不受信任的程式'), req('拒絕', 450, ly(2) + 2, 'bad')] },
+      ],
+    });
+    const broken = () => ({
+      h: 420,
+      code: '/* 某個 syscall 路徑有 bug */\nrequest();\n\n/* 記憶體被損壞 */\nkernel 的狀態不再可信;\n\n/* 上層檢查 */\n依賴的資料可被影響;',
+      steps: [
+        { say: '同一個程式、同樣四道限制。', nodes: [...stack(), app('不受信任的程式')] },
+        { line: 2, say: '這次它走的是一個<strong>被允許</strong>的入口，而那條路徑的 kernel 程式碼有 bug。過濾器只看得出請求「是哪一種」，看不出 kernel 處理時會出錯。', move: 1800, nodes: [...stack(), app('不受信任的程式', 'hit'), req('請求', 462, ly(3) + 60, 'tok', { from: [330, 18] })] },
+        { line: 5, say: '漏洞在 kernel 內部造成記憶體損壞。出問題的是地基，不是某一層檢查。', move: 1400, nodes: [...stack(() => '', 'bad'), app('不受信任的程式'), req('bug', 462, ly(3) + 60, 'bad')] },
+        { line: 8, say: '各層檢查用的程式碼和資料都在同一個 kernel 位址空間。地基被控制，四層<strong>可能同時失效</strong>，不必一層一層繞。', move: 1600, nodes: [...stack(() => 'dash', 'bad'), app('限制形同虛設', 'bad'), ...marks()] },
+      ],
+    });
+    tabs($('#d-over'), [['正常：層層把關', ok], ['kernel 有 bug', broken]]);
+  }
+
+  /* ===== 3. 威脅模型 ===== */
+  {
+    const machine = () => [
+      box('M', 190, 30, 362, 270, '目標機器', { c: 'frame left', top: 20 }),
+      box('K', 210, 214, 322, 64, 'kernel（ring 0）', { c: 'slot' }),
+    ];
+    const who = (t, x, y, c = 'tok') => box('a', x, y, 150, 46, t, { c });
+    const local = () => ({
+      h: 310,
+      code: '/* 起點：本機受限程式碼 */\nfd = open("/dev/xxx", 2);\nioctl(fd, cmd, arg);\n\n/* 目標 */\n比現在更高的權限;',
+      steps: [
+        { say: '起點在機器<strong>裡面</strong>：攻擊者已經能以一般使用者身分執行程式。', nodes: [...machine(), who('受限的行程', 290, 80, 'hit')] },
+        { line: 2, say: '教學裡常用自寫的 kernel module 開一個 <code>/dev/xxx</code>，模擬「本機某個 driver 有漏洞」。', nodes: [...machine(), who('受限的行程', 220, 80), box('dev', 396, 140, 130, 40, '/dev/xxx', { c: 'adr' }), arr('a1', 372, 112, 420, 137)] },
+        { line: 3, say: 'syscall、<code>ioctl</code>、netlink 這些豐富的入口，大多只有本機程式碰得到。', nodes: [...machine(), who('受限的行程', 220, 80), box('dev', 396, 140, 130, 40, '/dev/xxx', { c: 'hit' }), arr('a1', 372, 112, 420, 137), arr('a2', 460, 182, 440, 211), arr('a3', 280, 128, 280, 211)] },
+        { line: 6, say: '目標是拿到更高的權限：成為 root、離開 container，或解除 seccomp 限制。', nodes: [...machine(), who('權限提升', 220, 80, 'hit'), box('dev', 396, 140, 130, 40, '/dev/xxx', {}), arr('a3', 300, 211, 300, 128, { c: 'bad' })] },
+      ],
+    });
+    const remote = () => ({
+      h: 310,
+      code: '/* 起點：機器外面 */\nsend(封包);\n\n/* kernel 收到 */\n解析協定;\n/* 程式碼有 bug 才有事 */',
+      steps: [
+        { say: '起點在機器<strong>外面</strong>，沒有帳號，也不能執行任何本機程式。', nodes: [...machine(), who('遠端來源', 6, 80, 'hit')] },
+        { line: 2, say: '能做的只有送資料進來，例如網路封包。', move: 1400, nodes: [...machine(), who('遠端來源', 6, 80), box('pk', 222, 140, 110, 40, '封包', { c: 'tok', from: [20, 86] })] },
+        { line: 5, say: 'kernel 解析時，格式不符協定的資料早早就被丟掉。能走到多深，受協定限制。', nodes: [...machine(), who('遠端來源', 6, 80), box('pk', 222, 140, 110, 40, '封包', { c: 'tok' }), arr('a2', 277, 182, 310, 211), lab('n', 350, 148, 190, '格式檢查')] },
+        { line: 6, say: '這類漏洞存在，但相對少、相對難利用。本書只點到為止。', nodes: [...machine(), who('遠端來源', 6, 80), box('K', 210, 214, 322, 64, '協定解析有 bug？', { c: 'bad' })].filter((n, i, a) => a.findLastIndex(m => m.k === n.k) === i) },
+      ],
+    });
+    tabs($('#d-threat'), [['Local LPE（主戰場）', local], ['Remote（少見）', remote]]);
+  }
+
+  /* ===== 4. 攻擊者視角地圖 ===== */
+  {
+    const P = {
+      bug: [160, 8, 240, '1 Bug：邏輯錯誤'],
+      pri: [160, 90, 240, '2 Primitive：原語'],
+      leak: [14, 184, 250, '3a Info leak：找位址'],
+      ctl: [296, 184, 250, '3b Control／Data'],
+      esc: [160, 278, 240, '4 Privesc：提權'],
+      ret: [130, 360, 300, '5 Cleanup：安全回 userland'],
+    };
+    const E = {
+      e1: [280, 52, 280, 87], e2: [230, 134, 150, 181], e3: [330, 134, 410, 181],
+      e4: [140, 228, 225, 275], e5: [420, 228, 335, 275], e6: [280, 322, 280, 357],
+    };
+    const ORDER = Object.keys(P);
+    /* done: 已走過的節點數；now: 正在看的節點 */
+    const map = (done, now, edges) => [
+      ...ORDER.map((k, i) => box(k, P[k][0], P[k][1], P[k][2], 44, P[k][3], { c: now.includes(k) ? 'hit' : i < done ? '' : 'dash' })),
+      ...edges.map(e => arr(e, ...E[e])),
+    ];
+    const note = t => lab('note', 0, 416, 560, t);
+    anim($('#d-map'), {
+      h: 444,
+      code: '/* 思考框架，不是腳本 */\n找出哪裡錯了;\n轉成可控的能力;\n取得需要的位址;\n改控制流，或改資料;\n提升權限;\n修好狀態，返回;',
+      steps: [
+        { say: '整張地圖先看一眼。虛線代表還沒走到。', nodes: [...map(0, [], []), note('五段，各解決一類問題')] },
+        { line: 2, say: '<strong>Bug</strong>：kernel 某段邏輯錯了，例如越界讀寫（OOB）、釋放後使用（UAF）、競爭條件（race）、整數溢位。', nodes: [...map(1, ['bug'], []), note('起點：一個錯誤，還不是能力')] },
+        { line: 3, say: '<strong>Primitive</strong>：原始 bug 通常很受限。要把它轉成穩定可用的能力，例如任意位址讀（AAR）或寫（AAW）。多數工夫花在這裡。', nodes: [...map(2, ['pri'], ['e1']), note('受限的錯誤 → 可控的能力')] },
+        { line: 4, say: '<strong>Info leak</strong>：KASLR 讓 kernel 位址每次開機都偏移。要先洩漏出線索，才知道東西在哪裡。', nodes: [...map(3, ['leak'], ['e1', 'e2']), note('先知道位置')] },
+        { line: 5, say: '<strong>Control 或 Data</strong>：改變 kernel 接下來執行什麼，或完全不動控制流、只改關鍵資料。', nodes: [...map(4, ['ctl'], ['e1', 'e2', 'e3']), note('兩條路線，常和 leak 交錯進行')] },
+        { line: 6, say: '<strong>Privesc</strong>：讓目前行程的憑證（<code>struct cred</code>）換成更高權限。典型做法是借用 kernel 的 <code>commit_creds()</code>，或直接改相關資料。', nodes: [...map(5, ['esc'], ['e1', 'e2', 'e3', 'e4', 'e5']), note('讓 kernel 自己替你升權')] },
+        { line: 7, say: '<strong>Cleanup</strong>：被弄壞的狀態要收拾好，行程要能正常回到 userland。否則權限剛到手，機器就 panic。', nodes: [...map(6, ['ret'], ['e1', 'e2', 'e3', 'e4', 'e5', 'e6']), note('「成功一次」和「穩定成功」不同')] },
+      ],
+    });
+  }
+
+  /* ===== 5. 不是直線 ===== */
+  {
+    const N = ['Bug', '原語', 'Leak', '提權', '收尾'];
+    const cx = i => 6 + i * 112;
+    const mid = i => cx(i) + 50;
+    const row = (at, c = 'hit') => [
+      ...N.map((t, i) => box('n' + i, cx(i), 100, 100, 48, t, { c: i === at ? c : '' })),
+      box('me', cx(at), 176, 100, 36, '你在這', { c: 'tok' }),
+    ];
+    const back = (k, i, j) => arr(k, mid(i), 96, mid(j), 96, { b: -(i - j) * 30 - 14, c: 'bad' });
+    const why = (t, c = '') => lab('why', 0, 236, 560, t, c);
+    anim($('#d-loop'), {
+      h: 270,
+      code: 'while (還沒穩定) {\n    試目前這一步;\n    if (遇到限制)\n        退回較早的一步;\n    else\n        往下一步;\n}',
+      steps: [
+        { line: 2, say: '從 bug 出發。', nodes: [...row(0), why('看懂錯在哪裡')] },
+        { line: 6, say: '轉出第一個原語。', nodes: [...row(1), why('拿到一個受限的能力')] },
+        { line: 6, say: '拿它去做 info leak。', nodes: [...row(2), why('嘗試取得位址')] },
+        { line: 4, say: '發現這個原語不夠精確，需要的東西讀不出來。退回去。', move: 1500, nodes: [...row(1, 'bad'), back('b1', 2, 1), why('原語不夠用', 'bad')] },
+        { line: 4, say: '有時得退得更遠：回頭重讀 bug，看它還能不能提供別種能力。', move: 1500, nodes: [...row(0), back('b2', 1, 0), why('重新審視 bug 本身')] },
+        { line: 6, say: '換了原語之後，leak 成立，往提權推進。', move: 1800, nodes: [...row(3), why('這次走得通')] },
+        { line: 4, say: '提權後行程不穩定。問題可能出在更早留下的記憶體狀態，得回頭調整。', move: 1500, nodes: [...row(1, 'bad'), back('b3', 3, 1), why('穩定性問題常源自前面', 'bad')] },
+        { line: 6, say: '最後走到收尾。讀 writeup 時，可以一直問：「作者現在在哪一格？」', move: 1800, nodes: [...row(4), why('用地圖定位，不用它排時間表')] },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

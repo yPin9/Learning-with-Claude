@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 28 CFI / KCFI（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 KCFI：型別 hash 放在哪、間接呼叫前怎麼比對、擋得住什麼、擋不住什麼，以及 IBT 與 FineIBT 的差別。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 28 章</p>
+<h1>CFI / KCFI：間接呼叫前多了一道型別檢查</h1>
+<p class="lead">控制流完整性（Control-Flow Integrity, CFI）限制「這次間接呼叫可以去哪裡」。<span class="addr">藍色代表位址</span>，黃色代表正在看的地方。以 Linux 6.6、x86-64 為準；畫面中的 hash 值與指令序列都是示意，實際輸出依 clang 與 kernel 版本而異。</p>
+
+<section id="problem" data-title="問題：call 不挑目標">
+<h2>間接呼叫（indirect call）照單全收</h2>
+<p>函式指標存在 heap 或 data 裡。只要指標的值被改掉（<a href="21-heap-to-rip.html">第 21 章</a>），下一次 <code>call *%rax</code> 就照著新的值走。原始碼裡的型別宣告，到了機器碼這一層沒有人檢查。</p>
+<div class="demo" id="d-problem"></div>
+</section>
+
+<section id="check" data-title="KCFI：比對型別 hash">
+<h2>KCFI：函式前放簽章，呼叫前比簽章</h2>
+<p>KCFI（Kernel CFI，clang 16+、Linux 6.1+）在編譯期做兩件事：把函式型別算成 32-bit hash，放在<strong>函式入口前 4 byte</strong>；並在每個<strong>間接呼叫點</strong>前插入比對。切換分頁，看三種目標的下場。</p>
+<div class="demo" id="d-check"></div>
+<p>呼叫端放的不是 hash 本身，而是它的<strong>負值</strong>，用「相加是否為 0」判斷。這樣呼叫點的指令 byte 裡不會出現原始 hash，不會讓呼叫點附近意外變成另一個「簽章正確」的目標。</p>
+</section>
+
+<section id="edges" data-title="只管 forward-edge">
+<h2>只守 <code>call</code>，不守 <code>ret</code></h2>
+<p>控制流轉移分兩邊：<strong>forward-edge</strong>（間接 <code>call</code>／<code>jmp</code>）和 <strong>backward-edge</strong>（<code>ret</code>）。KCFI 的檢查插在間接呼叫點，<code>ret</code> 的路上什麼都沒有。</p>
+<div class="demo" id="d-edges"></div>
+<p>backward-edge 要靠別的機制：stack canary、shadow stack（影子堆疊）、arm64 的 SCS（Shadow Call Stack）或 PAC（Pointer Authentication）。x86-64 的 6.6 有 user-space shadow stack，<strong>kernel 自己的 <code>ret</code> 沒有</strong>。</p>
+</section>
+
+<section id="left" data-title="剩下的空間">
+<h2>型別不是身分，資料不是控制流</h2>
+<p>KCFI 回答的問題只有「型別對嗎」。防禦者評估它的強度時，要看的是「同型別的函式有多少、行為差多遠」，以及哪些攻擊根本不需要改函式指標。</p>
+<div class="demo" id="d-left"></div>
+<p>這就是主流轉向 data-only 的結構性原因，延伸見 <a href="24-dirty-cred.html">第 24 章 Dirty Cred</a> 與 <a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/29-data-only-attack.md">第 29 章</a>。</p>
+</section>
+
+<section id="fineibt" data-title="IBT 與 FineIBT">
+<h2>和硬體 IBT 搭在一起</h2>
+<p>IBT（Indirect Branch Tracking，Intel CET 的一部分）由 CPU 強制：間接跳轉只能落在 <code>endbr64</code> 上。它快但很粗。FineIBT 把型別檢查搬到<strong>被呼叫端</strong>，接在 <code>endbr64</code> 後面，讓「落點合法」與「型別正確」綁成一套。</p>
+<div class="demo" id="d-ibt"></div>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>舊式 LTO CFI 的對照、crash log 格式、false positive 與動手練習，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/28-cfi-kcfi.md">第 28 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '') => box(k, x, y, w, 24, t, { c: 'lab plain ' + c });
+
+  /* ===== 1. 問題：間接呼叫不檢查目標 ===== */
+  {
+    const ys = [30, 98, 166, 234];
+    const names = ['tty_ioctl（原本的目標）', '另一個型別的函式', 'commit_creds', '某函式中間的片段'];
+    const targets = (hit, c = 'hit') => names.map((n, i) => box('t' + i, 290, ys[i], 256, 40, n, { c: i === hit ? c : 'tok' }));
+    const base = (val, c = 'adr') => [
+      lab('l1', 14, 104, 200, 'obj->ops->ioctl'),
+      box('ptr', 14, 134, 200, 40, val, { c }),
+      lab('l2', 14, 182, 200, 'call *%rax'),
+      lab('l3', 290, 2, 256, 'kernel .text'),
+    ];
+    const go = (i, c = 'adr', k = 'ar') => arr(k, 216, 154, 288, ys[i] + 20, { c });
+    anim($('#d-problem'), {
+      h: 290,
+      code: 'rax = obj->ops->ioctl;\ncall *%rax\n\n/* CPU 只做一件事：\n   跳到 rax 裡的位址 */',
+      steps: [
+        { line: 1, say: '正常情況：指標裡是 <code>tty_ioctl</code> 的位址，呼叫點把它讀進暫存器。', nodes: [...base('&tty_ioctl'), ...targets(0), go(0)] },
+        { line: 2, say: '指標被改成 <code>commit_creds</code>。型別完全不同，但 <code>call</code> 不知道型別是什麼。', move: 1400, nodes: [...base('&commit_creds', 'hit adr'), ...targets(2, 'bad'), go(2, 'bad')] },
+        { line: 2, say: '改成某個函式<strong>中間</strong>的位址也一樣會跳。那裡連函式入口都不是。', move: 1400, nodes: [...base('&片段', 'hit adr'), ...targets(3, 'bad'), go(3, 'bad')] },
+        { line: 4, say: '結論：kernel text 裡任何可執行位址都是候選目標。CFI 要做的，就是把這個集合縮小。', move: 1400, nodes: [...base('任意位址', 'bad'), ...targets(-1), ...ys.map((_, i) => go(i, 'bad', 'ar' + i))] },
+      ],
+    });
+  }
+
+  /* ===== 2. KCFI 檢查 ===== */
+  {
+    /* 呼叫端在左，目標附近的記憶體在右 */
+    const mem = (p, hot) => [
+      box('mf', 300, 8, 248, 214, p.title, { c: 'frame left', top: 18 }),
+      box('m0', 312, 40, 224, 36, p.above, { c: 'dash' }),
+      box('m1', 312, 84, 224, 36, p.sig, { c: hot === 1 ? 'hit' : 'tok' }),
+      box('m2', 312, 128, 224, 36, p.entry, { c: hot === 2 ? 'hit adr' : 'adr' }),
+      box('m3', 312, 172, 224, 36, p.below, { c: 'dash' }),
+      lab('off', 312, 230, 224, '上面那格＝r11 - 4'),
+    ];
+    const r11 = () => [box('r11', 14, 126, 214, 40, 'r11 = 目標位址', { c: 'adr' }), arr('a11', 230, 146, 310, 146)];
+    const r10 = (t, c = 'tok') => box('r10', 14, 66, 250, 40, t, { c });
+    const head = () => lab('hd', 14, 16, 250, '呼叫點：預期型別 T');
+    const make = p => () => {
+      const pre = [
+        { line: 1, say: '呼叫點在編譯期就知道預期型別 T，先把 <code>-hash(T)</code> 放進 <code>r10d</code>。示意值：<code>hash(T) = 0x1a2b3c4d</code>。', nodes: [head(), r10('r10d = 0xe5d4c3b3'), ...r11(), ...mem(p, 0)] },
+        { line: 2, say: p.read, move: 1400, nodes: [head(), r10('r10d += ' + p.val, 'hit'), ...r11(), ...mem(p, 1)] },
+      ];
+      if (p.ok) return {
+        h: 360,
+        code: CODE,
+        steps: [...pre,
+          { line: 3, say: '相加結果是 0（32-bit 溢位後歸零）：兩邊型別一致。', nodes: [head(), r10('r10d = 0'), ...r11(), ...mem(p, 1), box('v', 14, 188, 250, 40, '簽章吻合', { c: 'good' })] },
+          { line: 6, say: '放行，<code>call *%r11</code> 進到函式入口。代價只是一次記憶體讀取、一次加法、一次分支。', move: 1300, nodes: [head(), r10('r10d = 0'), ...r11(), ...mem(p, 2), box('v', 14, 188, 250, 40, '簽章吻合', { c: 'good' }), box('call', 14, 260, 250, 40, 'call *%r11 放行', { c: 'good' })] },
+        ],
+      };
+      const fail = [head(), r10('r10d = ' + p.sum, 'bad'), ...r11(), ...mem(p, 1), box('v', 14, 188, 250, 40, '簽章不符', { c: 'bad' })];
+      const ud = box('call', 14, 260, 130, 40, 'ud2', { c: 'bad' });
+      return {
+        h: 360,
+        code: CODE,
+        steps: [...pre,
+          { line: 3, say: p.why, nodes: fail },
+          { line: 4, say: '<code>je</code> 不成立，落到 <code>ud2</code>：一條刻意的非法指令。<code>call</code> 根本沒有執行。', move: 1200, nodes: [...fail, ud] },
+          { line: 4, say: 'CPU 丟出 <code>#UD</code> 例外，kernel 的 <code>handle_bug()</code> 認出是 CFI 失敗、印出報告，預設走 oops（<code>panic_on_oops</code> 開著就 panic）。<code>CFI_PERMISSIVE</code> 則只警告，僅供除錯。', move: 1500, nodes: [...fail, ud, box('h', 190, 260, 180, 40, 'handle_bug()', { c: 'tok' }), box('o', 416, 260, 130, 40, 'oops', { c: 'bad' }), arr('b1', 146, 280, 188, 280, { c: 'bad' }), arr('b2', 372, 280, 414, 280, { c: 'bad' })] },
+        ],
+      };
+    };
+    const CODE = 'mov  $-hash_T, %r10d\nadd  -4(%r11), %r10d\nje   1f\nud2            /* 不符 */\n\n1: call *%r11';
+    tabs($('#d-check'), [
+      ['合法目標', make({ ok: true, title: '型別 T 的函式', above: 'padding (nop)', sig: 'hash 0x1a2b3c4d', entry: 'tty_ioctl:', below: '函式本體', val: '0x1a2b3c4d', read: '讀 <code>r11 - 4</code>：目標函式自己帶的簽章，加到 <code>r10d</code> 上。' })],
+      ['函式中間', make({ title: '某函式內部', above: '前面的指令', sig: '指令 byte 8948c3f0', entry: 'G: 攻擊者選的位址', below: '後面的指令', val: '0x8948c3f0', sum: '0x6f1d87a3', read: '目標不是函式入口，<code>r11 - 4</code> 讀到的只是別的指令的 byte。', why: '要剛好等於 <code>hash(T)</code> 幾乎不可能，相加不是 0。' })],
+      ['型別不同的函式', make({ title: '型別 U 的函式', above: 'padding (nop)', sig: 'hash 0x9e8f7a6b', entry: 'commit_creds:', below: '函式本體', val: '0x9e8f7a6b', sum: '0x84643e1e', read: '<code>commit_creds</code> 是真的函式入口，前面也有簽章，但那是<strong>它自己的型別</strong>。', why: '<code>hash(U) ≠ hash(T)</code>，相加不是 0。合法的函式，走錯了門一樣擋下。' })],
+    ]);
+  }
+
+  /* ===== 3. forward-edge vs backward-edge ===== */
+  {
+    const chk = (c, t = 'KCFI 型別檢查') => box('chk', 190, 40, 180, 44, t, { c });
+    const fwd = () => ({
+      h: 250,
+      code: '/* forward-edge */\nops->ioctl(tty, cmd, arg);\n      |\n   [KCFI 檢查]\n      |\n   call *%r11',
+      steps: [
+        { line: 2, say: '指標已被改掉，kernel 走到間接呼叫點。', nodes: [box('src', 10, 40, 140, 44, '間接 call', { c: 'tok' }), chk('dash'), box('dst', 406, 40, 144, 44, '錯誤目標', { c: 'dash' })] },
+        { line: 4, say: '檢查擋在路上，型別不符就 trap。<strong>第一跳</strong>不能是任意位址，後面的 ROP 鏈也就沒有起點。', move: 1400, nodes: [box('src', 10, 40, 140, 44, '間接 call', { c: 'tok' }), chk('bad'), box('dst', 406, 40, 144, 44, '錯誤目標', { c: 'dash' }), arr('a1', 152, 62, 188, 62, { c: 'bad' }), box('x', 190, 110, 180, 40, 'ud2 → oops', { c: 'bad' }), arr('a2', 280, 86, 280, 108, { c: 'bad' })] },
+      ],
+    });
+    const stack = (ra, c) => [box('sf', 10, 100, 230, 126, 'kernel stack', { c: 'frame left', top: 18 }), box('lv', 22, 134, 206, 36, '區域 buffer', { c: 'dash' }), box('ra', 22, 180, 206, 36, ra, { c })];
+    const ret = () => ({
+      h: 250,
+      code: 'void vuln(void) {\n  char buf[64];\n  /* 越界寫入 */\n  return;      /* ret */\n}',
+      steps: [
+        { line: 2, say: '函式返回位址（return address）就放在 stack 上。', nodes: [chk('dash'), ...stack('return address', 'adr')] },
+        { line: 3, say: 'stack overflow 蓋掉 return address（前提是先通過 canary 這一關，例如已洩漏其值）。', move: 1300, nodes: [chk('dash'), ...stack('被改寫的位址', 'bad')] },
+        { line: 4, say: '<code>ret</code> 直接從 stack 取位址跳走。這條路沒有間接 <code>call</code>，<strong>KCFI 檢查一次都不會執行</strong>。', move: 1500, nodes: [chk('dash', 'KCFI：沒被經過'), ...stack('被改寫的位址', 'hit'), box('dst', 406, 180, 144, 36, '任意位址', { c: 'bad' }), arr('r', 230, 198, 404, 198, { c: 'bad' })] },
+      ],
+    });
+    const shadow = () => {
+      const sh = (c) => [box('hf', 320, 100, 230, 126, 'shadow stack', { c: 'frame left', top: 18 }), box('sra', 332, 180, 206, 36, '原本的位址副本', { c })];
+      return {
+        h: 280,
+        code: '/* 概念：硬體 shadow stack */\ncall: 返回位址存兩份\n\nret:  比對兩份\n      不同 -> fault',
+        steps: [
+          { line: 2, say: 'shadow stack：<code>call</code> 時另存一份返回位址到受保護的區域，一般寫入碰不到。', nodes: [...stack('return address', 'adr'), ...sh('good')] },
+          { line: 4, say: '一般 stack 被蓋掉，影子那份沒變；<code>ret</code> 時比對不符就 fault。這補的正是 KCFI 沒管的那一邊。', move: 1500, nodes: [...stack('被改寫的位址', 'bad'), ...sh('good'), box('f', 180, 236, 200, 36, '不符 → fault', { c: 'bad' })] },
+          { line: 4, say: '注意：這是能力示意。x86-64 的 6.6 kernel 沒有替自己啟用；arm64 kernel 用 SCS 或 PAC 達到類似目的，做法各不相同。', nodes: [...stack('被改寫的位址', 'bad'), ...sh('good'), box('f', 180, 236, 200, 36, '不符 → fault', { c: 'bad' })] },
+        ],
+      };
+    };
+    tabs($('#d-edges'), [['間接 call', fwd], ['ret', ret], ['補上 shadow stack', shadow]]);
+  }
+
+  /* ===== 4. 剩下的空間 ===== */
+  {
+    const same = () => {
+      const ys = [40, 96, 152, 228];
+      const fns = ['ioctl_a（型別 T）', 'ioctl_b（型別 T）', 'ioctl_c（型別 T）', 'other（型別 U）'];
+      const list = (cs) => fns.map((f, i) => box('f' + i, 310, ys[i], 236, 40, f, { c: cs[i] }));
+      const gate = [box('p', 10, 112, 130, 40, '函式指標', { c: 'tok' }), box('g', 164, 112, 100, 40, '檢查 T', { c: 'dash ring' }), arr('a0', 142, 132, 162, 132), lab('h', 310, 8, 236, 'kernel 裡的函式')];
+      const a = (i, c = 'adr') => arr('a' + (i + 1), 266, 132, 308, ys[i] + 20, { c });
+      return {
+        h: 290,
+        code: 'long (*fn)(struct file *,\n           unsigned int,\n           unsigned long);\n\n/* 簽章相同 = 檢查看來相同 */',
+        steps: [
+          { line: 1, say: 'kernel 裡很多函式共用同一個型別，例如各 driver 的 <code>ioctl</code> handler。', nodes: [...gate, ...list(['tok', 'tok', 'tok', 'tok'])] },
+          { line: 5, say: '型別 T 的每一個都過關。KCFI <strong>分不出它們誰是誰</strong>。', move: 1400, nodes: [...gate, ...list(['good', 'good', 'good', 'tok']), a(0), a(1), a(2)] },
+          { line: 5, say: '型別 U 照樣擋下。', nodes: [...gate, ...list(['good', 'good', 'good', 'bad']), a(0), a(1), a(2), a(3, 'bad')] },
+          { line: 5, say: '所以攻擊者只能在「型別吻合又剛好有用」的小集合裡找，而且目標內部若再做間接呼叫，那一次也照樣檢查。可用性逐版本變動。', nodes: [...gate, ...list(['good', 'hit', 'good', 'bad']), a(1)] },
+        ],
+      };
+    };
+    const data = () => {
+      const items = (cs) => [['d0', 'cred 的 uid 欄位'], ['d1', 'modprobe_path 字串'], ['d2', '另一張合法 ops 表'], ['d3', 'page table entry']]
+        .map(([k, t], i) => box(k, 300, 40 + i * 56, 246, 40, t, { c: cs }));
+      const flow = [box('c', 14, 40, 220, 40, 'kernel 原本的程式碼', { c: 'tok' }), box('g', 14, 208, 220, 40, 'KCFI 檢查', { c: 'dash' }), lab('h', 300, 8, 246, '被改的是資料')];
+      return {
+        h: 290,
+        code: '/* 不改任何函式指標，\n   或只換成「合法的」那個 */\n\nif (cred->uid == 0)\n    ...',
+        steps: [
+          { line: 4, say: 'kernel 的行為由資料決定。程式碼沒動，控制流圖也沒動。', nodes: [...flow, ...items('tok')] },
+          { line: 1, say: '改這些資料，kernel 照著原本合法的路走，結果卻變了。', move: 1500, nodes: [...flow, ...items('hit'), arr('a', 124, 82, 298, 116, { c: 'bad', b: 20 })] },
+          { line: 2, say: '每一次間接呼叫的型別都正確，KCFI 沒有任何理由反對。防這一類要靠<strong>資料本身</strong>的保護與隔離。', nodes: [...flow, ...items('hit'), arr('a', 124, 82, 298, 116, { c: 'bad', b: 20 }), box('ok', 14, 144, 220, 40, '型別全部正確', { c: 'good' })] },
+        ],
+      };
+    };
+    tabs($('#d-left'), [['同型別的合法函式', same], ['data-only', data]]);
+  }
+
+  /* ===== 5. IBT / KCFI / FineIBT ===== */
+  {
+    const grain = () => {
+      const rows = ['函式中間', '型別不同的函式', '同型別的函式'];
+      const base = () => [lab('h0', 10, 14, 220, '間接呼叫的目標'), ...rows.map((t, i) => box('r' + i, 10, 50 + i * 56, 220, 40, t, { c: 'tok' }))];
+      const col = (k, x, name, vals) => [lab('h' + k, x, 14, 140, name), ...vals.map((ok, i) => box(k + i, x, 50 + i * 56, 140, 40, ok ? '放行' : '擋下', { c: ok ? 'good' : 'bad', d: i * .2 }))];
+      const ibt = col('i', 246, 'IBT', [false, true, true]);
+      return {
+        h: 230,
+        code: '/* IBT：落點要是 endbr64 */\n\n/* KCFI / FineIBT：\n   型別 hash 也要對 */',
+        steps: [
+          { line: 1, say: '三種目標，比較兩種檢查的粒度。', nodes: base() },
+          { line: 1, say: 'IBT 由硬體執行：沒有 <code>endbr64</code> 的落點會 fault。但任何帶 <code>endbr64</code> 的函式入口都能去。', move: 1500, nodes: [...base(), ...ibt] },
+          { line: 3, say: '加上型別 hash（KCFI 或 FineIBT）後，型別不同的函式也擋下。同型別那一列兩者都放行。', move: 1500, nodes: [...base(), ...ibt, ...col('k', 404, '+ 型別', [false, false, true])] },
+        ],
+      };
+    };
+    const fine = () => {
+      const caller = (c = 'tok') => box('c', 10, 80, 200, 40, '呼叫端：r10d = hash', { c });
+      const callee = (hot) => [
+        box('f', 280, 8, 270, 210, '被呼叫端', { c: 'frame left', top: 18 }),
+        box('e', 292, 40, 246, 36, '__cfi_foo: endbr64', { c: hot === 0 ? 'hit' : 'tok' }),
+        box('s', 292, 84, 246, 36, 'sub $hash_foo, r10d', { c: hot === 1 ? 'hit' : 'tok' }),
+        box('j', 292, 128, 246, 36, 'jz foo / 否則 ud2', { c: hot === 2 ? 'hit' : 'tok' }),
+        box('b', 292, 172, 246, 36, 'foo: 函式本體', { c: hot === 3 ? 'good' : 'dash' }),
+      ];
+      return {
+        h: 270,
+        code: '/* 呼叫端 */\nmov  $hash_T, %r10d\ncall __cfi_foo\n\n/* __cfi_foo */\nendbr64\nsub  $hash_foo, %r10d\njz   foo\nud2',
+        steps: [
+          { line: 2, say: 'FineIBT：呼叫端只負責帶上「我預期的型別 hash」。', nodes: [caller('hit'), ...callee(-1)] },
+          { line: 6, say: '間接 <code>call</code> 落在 <code>foo</code> 前面那段的 <code>endbr64</code>，硬體 IBT 先確認落點合法。', move: 1400, nodes: [caller(), ...callee(0), arr('a', 212, 100, 290, 58)] },
+          { line: 7, say: '被呼叫端拿自己的 hash 去減 <code>r10d</code>。', nodes: [caller(), ...callee(1), arr('a', 212, 100, 290, 58)] },
+          { line: 8, say: '結果為 0 才進本體，否則 <code>ud2</code>。直接呼叫不走這段；序列為概念示意。', move: 1200, nodes: [caller(), ...callee(3), arr('a', 212, 100, 290, 58), box('n', 100, 222, 360, 36, '執行期依硬體選 KCFI 或 FineIBT', { c: 'dash' })] },
+        ],
+      };
+    };
+    tabs($('#d-ibt'), [['檢查粒度', grain], ['FineIBT 流程', fine]]);
+  }
+})();
+</script>
+</body>
+</html>

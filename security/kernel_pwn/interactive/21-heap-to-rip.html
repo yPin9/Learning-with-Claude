@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 21 從 heap 到 RIP（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看函式指標劫持：heap corruption 怎麼變成一次間接呼叫的控制流轉移，以及 CFI/KCFI 之後它為什麼褪色。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 21 章</p>
+<h1>從 heap 到 RIP：函式指標劫持的機制與它的黃昏</h1>
+<p class="lead">heap 沒有 saved return address，控流只能靠一次<strong>間接呼叫</strong>。<span class="addr">藍色代表位址</span>，黃色代表正在處理的地方。以 Linux 6.6、x86-64 為準，僅示意結構佈局。</p>
+
+<section id="hijack" data-title="核心機制：劫一個函式指標">
+<h2>heap 控流必然是「間接」的</h2>
+<p>stack overflow 直接蓋 saved return address，<code>ret</code> 當場轉移控制。heap 沒有這種東西，所以只能等 kernel 自己走到一次 <code>call [obj-&gt;ops-&gt;fn]</code>——而你事先把 <code>ops</code> 換成了自己的值。</p>
+<div class="demo" id="d-hijack"></div>
+<p>一句話：<strong>heap 控流 = 用 type confusion 把「會被當函式指標呼叫的欄位」換成你的值。</strong>這也是它天生的弱點——它完全依賴「kernel 做間接呼叫、且不檢查目標合不合法」，CFI 要堵的正是這個前提。</p>
+</section>
+
+<section id="vtable" data-title="ops 指標＝C 版 vtable">
+<h2>兩種著力點，威力不同</h2>
+<p>kernel 用「物件裡放一個 <code>ops</code> 指標、指向一張函式指標表」實作多型，概念等同 C++ 的 vtable。表本身常在唯讀的 <code>.rodata</code>，改不動；可動的是「指標要指去哪裡」。</p>
+<div class="demo" id="d-vtable"></div>
+<p>兩者最終都走到同一句 <code>ops-&gt;某函式()</code>，差別只在你動的是「指標」還是「指標指向的那格」。</p>
+</section>
+
+<section id="triggers" data-title="三張經典牌">
+<h2>含函式指標＋user 可觸發，才是重點</h2>
+<p><code>tty_struct</code>、<code>seq_operations</code>、<code>pipe_buffer</code> 反覆出現，是因為它們都提供一條「user-space 動作 → kernel 做間接呼叫」的現成路徑。記住這個配對比記住物件名字更有用：換了版本、某張牌被 hardening 掉，你要能自己找下一個符合條件的物件。</p>
+<div class="demo" id="d-triggers"></div>
+</section>
+
+<section id="pivot" data-title="從一次 call 到整條 ROP">
+<h2>heap 給的只有一跳，不是一排 return address</h2>
+<p>控制流轉移成功後，後續收尾和漏洞來源無關，回到 Ch 12–16 那套。但 heap 通常只換來「一次 call」，不像 stack overflow 能直接鋪一整排可連續 <code>ret</code> 的 ROP 空間——要擴張成完整 ROP，得先用這一跳落在一個 stack pivot gadget 上。</p>
+<div class="demo" id="d-pivot"></div>
+</section>
+
+<section id="cfi" data-title="CFI/KCFI 之後">
+<h2>間接呼叫被檢查之後，這條路就死了</h2>
+<p>上面整套的前提是「kernel 做間接呼叫時不檢查目標」。KCFI 在每個間接呼叫點、<code>call</code> 之前插入一道型別簽章檢查，直接打掉這個前提。</p>
+<div class="demo" id="d-cfi"></div>
+<p>開了 KCFI 的 kernel 上，「把 ops 指向偽表、填任意位址」當場失效——你填的目標過不了型別檢查，純函式指標劫持的落點幾乎走不動。這正是主流轉向 data-only（改資料而不碰控制流，CFI 對此無能為力）的原因。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>三張經典牌的 offset 查法、CFI 之後的判斷流程圖、動手練習（含在自有 QEMU 靶上實際觀察 CFI 怎麼攔截）都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/21-heap-to-rip.md">第 21 章全文</a>。下一章 cross-cache attack 接著打破「victim 要和可控物件同 cache」這個限制。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. 核心機制：劫一個函式指標 ===== */
+  {
+    const objF = (c = '') => box('objF', 16, 40, 188, 92, 'obj（tty_struct）', { c: 'frame left' + (c ? ' ' + c : ''), top: 18 });
+    const opsVal = (t, c = 'adr') => box('ops', 32, 86, 150, 32, t, { c });
+    const tblF = (t, c = 'frame left') => box('tblF', 300, 14, 244, 176, t, { c, top: 18 });
+    const LABEL = ['.open', '.write', '.ioctl'];
+    const rowY = [56, 94, 132];
+    const rows = (vals, hit = -1, c = 'adr') => vals.map((v, i) => box('row' + i, 314, rowY[i], 216, 30, LABEL[i] + ' → ' + v, { c: (i === hit ? 'hit ' : '') + c }));
+    const arrow = (y2, c = 'adr') => arr('ar', 182, 102, 300, y2, { c });
+    const rip = (t, c, fromY) => box('rip', 30, 264, 270, 36, t, { c, from: [300, fromY] });
+    const atk = [box('atkF', 16, 210, 188, 46, '攻擊者：heap overflow / UAF', { c: 'bad dash left', top: 16 }), arr('aa', 110, 210, 110, 118, { c: 'bad' })];
+    anim($('#d-hijack'), {
+      h: 320,
+      code: 'tty_operations *ops = obj->ops;\nops->ioctl(tty, cmd, arg);      /* 合法呼叫 */\n\n/* heap overflow 蓋寫 obj->ops 本身 */\nobj->ops = fake_ops;\n\nobj->ops->ioctl(tty, cmd, arg); /* RIP 被劫持 */',
+      steps: [
+        { line: 1, say: '<code>obj-&gt;ops</code> 目前指向合法的 <code>tty_operations</code>，這張表在唯讀的 <code>.rodata</code>。', nodes: [objF(), opsVal('ops'), tblF('tty_operations（唯讀）'), ...rows(['tty_open', 'tty_write', 'tty_ioctl']), arrow(102)] },
+        { line: 2, say: '呼叫 <code>ops-&gt;ioctl(...)</code>：CPU 沿著指標跳到 <code>tty_ioctl</code>。目前一切合法。', move: 1300, nodes: [objF(), opsVal('ops'), tblF('tty_operations（唯讀）'), ...rows(['tty_open', 'tty_write', 'tty_ioctl'], 2), arrow(147), rip('RIP = tty_ioctl', 'tok', 147)] },
+        { line: 4, say: '某個 heap overflow 或 UAF 讓攻擊者能直接蓋寫 <code>ops</code> 這個欄位本身。', nodes: [objF('bad'), opsVal('ops'), tblF('tty_operations（唯讀）'), ...rows(['tty_open', 'tty_write', 'tty_ioctl']), arrow(102), ...atk] },
+        { line: 5, say: '<code>ops</code> 現在指向攻擊者自己準備的一張假表——原本的 <code>tty_operations</code> 完全沒被碰過，改的只是「指去哪裡」這個指標。', move: 1500, nodes: [objF(), opsVal('ops', 'hit adr'), tblF('攻擊者偽造的表', 'frame left bad'), ...rows(['evil_open', 'evil_write', '0x41414141'], -1, 'bad'), arrow(102, 'bad')] },
+        { line: 7, say: '同一行呼叫碼再執行一次：這次 CPU 真的跳到你填的位址。kernel 自己把它當成合法的函式呼叫。', move: 1500, nodes: [objF(), opsVal('ops', 'hit adr'), tblF('攻擊者偽造的表', 'frame left bad'), ...rows(['evil_open', 'evil_write', '0x41414141'], 2, 'bad'), arrow(147, 'bad'), rip('RIP = 0x41414141', 'bad', 147)] },
+      ],
+    });
+  }
+
+  /* ===== 2. ops 指標 vs 表內 entry ===== */
+  {
+    const objF = () => box('objF', 16, 36, 168, 86, 'obj', { c: 'frame left', top: 18 });
+    const opsVal = (t, c = 'adr') => box('ops', 32, 80, 134, 32, t, { c });
+    const tblF = (t, c) => box('tblF', 300, 14, 244, 176, t, { c, top: 18 });
+    const LABEL = ['.open', '.read', '.release'];
+    const rowY = [56, 94, 132];
+    const rows = (vals, hit = -1, c = 'adr') => vals.map((v, i) => box('row' + i, 314, rowY[i], 216, 30, LABEL[i] + ' → ' + v, { c: (i === hit ? 'hit ' : '') + c }));
+    const arrowOps = (x2, y2, c = 'adr') => arr('ar', 166, 96, x2, y2, { c });
+    const ptrChange = () => ({
+      h: 340,
+      code: 'legit = &tty_ldisc_ops;   /* .rodata，唯讀 */\nobj->ops = legit;         /* 正常 */\n\nfake = spray_fake_table();  /* 攻擊者造的可讀表 */\nobj->ops = fake;            /* heap overflow 蓋寫指標 */',
+      steps: [
+        { line: 1, say: '合法的 <code>tty_operations</code> 住在唯讀記憶體，<code>ops</code> 指向它。', nodes: [objF(), opsVal('ops'), tblF('tty_operations（唯讀）', 'frame left dash'), ...rows(['tty_open', 'tty_read', 'tty_release']), arrowOps(300, 102)] },
+        { line: 2, say: '正常呼叫都走這張表。這張表本身<strong>你改不動</strong>——唯讀記憶體寫入會直接 fault。', nodes: [objF(), opsVal('ops'), tblF('tty_operations（唯讀）', 'frame left dash'), ...rows(['tty_open', 'tty_read', 'tty_release']), arrowOps(300, 102)] },
+        { line: 4, say: '攻擊者在自己能寫的記憶體（例如 heap spray）另外造一張假表，內容全由自己填。', move: 1400, nodes: [objF(), opsVal('ops'), tblF('tty_operations（唯讀）', 'frame left dash'), ...rows(['tty_open', 'tty_read', 'tty_release']), arrowOps(300, 102), box('atk', 300, 236, 244, 80, '攻擊者的假表（可讀寫記憶體）', { c: 'bad', from: [300, 300] })] },
+        { line: 5, say: 'heap overflow 蓋寫的是 <code>ops</code> 這個指標本身，讓它改指向假表。原本那張唯讀表自始至終沒被動過。', move: 1600, nodes: [objF(), opsVal('ops', 'hit adr'), tblF('tty_operations（唯讀，未受影響）', 'frame left dash'), ...rows(['tty_open', 'tty_read', 'tty_release']), box('atk', 300, 236, 244, 80, '攻擊者的假表（被 ops 指著）', { c: 'bad' }), arrowOps(300, 276, 'bad')] },
+      ],
+    });
+    const entryChange = () => ({
+      h: 340,
+      code: 'dyn_ops = kmalloc(sizeof(*dyn_ops), GFP_KERNEL);\nobj->ops = dyn_ops;        /* 正常：指向可寫的表 */\n\noverflow_into(dyn_ops);           /* 直接命中表內 entry */\ndyn_ops->release = 0x41414141;    /* 只改了一格 */',
+      steps: [
+        { line: 1, say: '有些物件的 ops 表本身是<strong>動態配置</strong>出來的，落在可寫的 heap 上。', nodes: [objF(), tblF('dyn_ops（heap 上，可寫）', 'frame left')] },
+        { line: 2, say: '<code>obj-&gt;ops</code> 指向這張可寫的表，三個 entry 目前都合法。這個指標本身沒有特別難改，但這次我們不動它。', move: 1400, nodes: [objF(), opsVal('ops'), tblF('dyn_ops（heap 上，可寫）', 'frame left'), ...rows(['tty_open', 'tty_read', 'tty_release']), arrowOps(300, 102)] },
+        { line: 4, say: '另一個 heap overflow <strong>直接命中表裡的某一格</strong>，完全不經過 <code>ops</code> 指標。', nodes: [objF(), opsVal('ops'), tblF('dyn_ops（heap 上，可寫）', 'frame left'), ...rows(['tty_open', 'tty_read', 'tty_release']), arrowOps(300, 102), box('atkF', 314, 228, 216, 46, '攻擊者：overflow_into(dyn_ops)', { c: 'bad dash left', top: 16 }), arr('aa', 422, 228, 422, 162, { c: 'bad' })] },
+        { line: 5, say: '只有 <code>.release</code> 這一格被改成攻擊者的值，<code>ops</code> 指標仍然指著同一張表——著力點從「指標」換成了「表裡的一格」。', move: 1500, nodes: [objF(), opsVal('ops'), tblF('dyn_ops（heap 上，可寫）', 'frame left'), ...rows(['tty_open', 'tty_read', '0x41414141'], 2, 'bad'), arrowOps(300, 102)] },
+      ],
+    });
+    tabs($('#d-vtable'), [['改 ops 指標本身', ptrChange], ['改表內的 entry', entryChange]]);
+  }
+
+  /* ===== 3. 三張經典牌 ===== */
+  {
+    const chain = (b1, b2, b3, b4, hit) => {
+      const X = 20, W = 520;
+      const row = (k, y, t, c) => box(k, X, y, W, 46, t, { c });
+      return [
+        row('b1', 16, b1, ''),
+        arr('a1', X + W / 2, 62, X + W / 2, 92, {}),
+        row('b2', 92, b2, ''),
+        arr('a2', X + W / 2, 138, X + W / 2, 168, {}),
+        row('b3', 168, b3, ''),
+        arr('a3', X + W / 2, 214, X + W / 2, 244, {}),
+        row('b4', 244, b4, hit ? 'hit' : ''),
+      ];
+    };
+    const tty = () => ({
+      h: 310,
+      code: 'write(fd, buf, len);       /* fd 來自 /dev/ptmx */\nioctl(fd, TIOCXXX, arg);\n\n/* kernel 內部 */\ntty->ops->ioctl(tty, cmd, arg);',
+      steps: [
+        { line: 1, say: '使用者對 <code>/dev/ptmx</code> 開出的 fd 做 <code>write()</code> 或 <code>ioctl()</code>。', nodes: chain('使用者：write() / ioctl() 到 /dev/ptmx 的 fd', '', '', '') },
+        { line: 4, say: '這條呼叫會一路走進 kernel 的 tty 子系統。', nodes: chain('使用者：write() / ioctl() 到 /dev/ptmx 的 fd', 'kernel：tty_ioctl() 等系統呼叫入口', '', '') },
+        { say: '<code>tty_struct</code> 裡的 <code>ops</code> 指向 <code>tty_operations</code>。', nodes: chain('使用者：write() / ioctl() 到 /dev/ptmx 的 fd', 'kernel：tty_ioctl() 等系統呼叫入口', 'tty_struct ──ops──▶ tty_operations', '') },
+        { line: 5, say: '最終落在這一句間接呼叫——UAF 或 overflow 的著力點就在這裡。cache 偏大（約 1k 級），spray 相對容易。', move: 1400, nodes: chain('使用者：write() / ioctl() 到 /dev/ptmx 的 fd', 'kernel：tty_ioctl() 等系統呼叫入口', 'tty_struct ──ops──▶ tty_operations', 'call [tty->ops->ioctl] ← 攻擊面', true) },
+      ],
+    });
+    const seq = () => ({
+      h: 310,
+      code: 'read(fd, buf, len);     /* fd 來自 /proc/self/stat */\n\n/* kernel 內部 */\nseq_read() 走訪 seq_file\nseq->op->next / show',
+      steps: [
+        { line: 1, say: '使用者對任何 seq_file 類的檔案做 <code>read()</code>，例如 <code>/proc/self/stat</code>。', nodes: chain('使用者：read() /proc/self/stat（seq_file）', '', '', '') },
+        { line: 4, say: 'kernel 用 <code>seq_read()</code> 走訪這個 seq_file。', nodes: chain('使用者：read() /proc/self/stat（seq_file）', 'kernel：seq_read() 系統呼叫入口', '', '') },
+        { say: '<code>seq_file</code> 裡的 <code>op</code> 指向 <code>seq_operations</code>。', nodes: chain('使用者：read() /proc/self/stat（seq_file）', 'kernel：seq_read() 系統呼叫入口', 'seq_file ──op──▶ seq_operations', '') },
+        { line: 5, say: '呼叫 <code>next</code>/<code>show</code> 時間接跳轉。<code>seq_operations</code> 落在 <code>kmalloc-32</code>，常被拿來和特定大小的可控物件配對。', move: 1400, nodes: chain('使用者：read() /proc/self/stat（seq_file）', 'kernel：seq_read() 系統呼叫入口', 'seq_file ──op──▶ seq_operations', 'call [seq->op->next/show] ← kmalloc-32', true) },
+      ],
+    });
+    const pipe = () => ({
+      h: 310,
+      code: 'write(fd, buf, len);   /* fd 是 pipe 的一端 */\nclose(fd);\n\n/* kernel 內部 */\npipe_read/write/release()\nbuf->ops->release(...)',
+      steps: [
+        { line: 1, say: '使用者對 pipe 的一端做讀寫，或把它關閉。', nodes: chain('使用者：對 pipe 讀寫或關閉（fd）', '', '', '') },
+        { line: 4, say: '這些動作各自走進 <code>pipe_read()</code>／<code>pipe_write()</code>／<code>pipe_release()</code>。', nodes: chain('使用者：對 pipe 讀寫或關閉（fd）', 'kernel：pipe_read / write / release()', '', '') },
+        { say: '<code>pipe_buffer</code> 裡的 <code>ops</code> 指向 <code>pipe_buf_operations</code>。', nodes: chain('使用者：對 pipe 讀寫或關閉（fd）', 'kernel：pipe_read / write / release()', 'pipe_buffer ──ops──▶ pipe_buf_operations', '') },
+        { line: 5, say: '<code>buf-&gt;ops-&gt;release(...)</code> 是間接呼叫點。<code>pipe_buffer</code> 落在特定 cache，是否可用要照 Ch 19 的牌庫逐一確認。', move: 1400, nodes: chain('使用者：對 pipe 讀寫或關閉（fd）', 'kernel：pipe_read / write / release()', 'pipe_buffer ──ops──▶ pipe_buf_operations', 'call [buf->ops->release] ← 特定 cache', true) },
+      ],
+    });
+    tabs($('#d-triggers'), [['tty_struct', tty], ['seq_operations', seq], ['pipe_buffer', pipe]]);
+  }
+
+  /* ===== 4. 從一次 call 到整條 ROP ===== */
+  {
+    const rip = box('rip', 40, 16, 220, 40, 'RIP = 攻擊者位址', { c: 'bad' });
+    const gadget = (hit) => box('gad', 30, 90, 300, 40, 'xchg rax, rsp ; ret', { c: hit ? 'hit' : 'tok' });
+    const a1 = arr('a1', 150, 56, 150, 90, { c: 'bad' });
+    const realStack = box('real', 30, 160, 220, 110, '原本的 kernel stack', { c: 'dash' });
+    const fakeStack = box('fake', 300, 160, 230, 110, '偽造的 fake stack（heap spray）', { c: 'hit', top: 16, from: [520, 90] });
+    const rspArrow = arr('rsp', 180, 215, 300, 215, { c: 'bad', b: -30 });
+    const chainRows = (n) => ['pop rdi ; ret', 'uid = 0', 'commit_creds', '...'].slice(0, n).map((t, i) => box('c' + i, 314, 196 + i * 20, 200, 18, t, { c: 'tok', d: i * .15 }));
+    anim($('#d-pivot'), {
+      h: 310,
+      code: 'RIP = 攻擊者位址              /* heap 控流只換來這一跳 */\nxchg rax, rsp ; ret            /* stack pivot gadget */\n\nrsp = 偽造的 fake stack        /* 先靠 spray 放好 */\n\npop rdi ; ret → commit_creds(...)',
+      steps: [
+        { line: 1, say: 'heap 控流換來的，只有這一次間接呼叫；落點選的不是普通函式，而是一個特別的 gadget。', nodes: [rip, gadget(), a1] },
+        { line: 2, say: '<code>xchg rax, rsp ; ret</code>：把 <code>rsp</code> 換成 <code>rax</code> 的值。只要事先讓 <code>rax</code> 帶著你要的位址，就能換整個堆疊。', move: 1500, nodes: [rip, gadget(true), a1] },
+        { line: 4, say: '<code>rsp</code> 從原本的 kernel stack 切換到攻擊者用 heap spray 事先排好的假堆疊。', move: 1500, nodes: [gadget(), realStack, fakeStack, rspArrow] },
+        { line: 6, say: '假堆疊裡排的不是資料，是一串 gadget 位址：<code>ret</code> 一路吃下去，一次 call 就擴張成完整的 ROP 鏈（接回 Ch 12–16）。', move: 1700, nodes: [gadget(), realStack, fakeStack, rspArrow, ...chainRows(4)] },
+      ],
+    });
+  }
+
+  /* ===== 5. CFI/KCFI 之後 ===== */
+  {
+    const callBox = box('call', 20, 30, 220, 44, 'call [obj->ops->ioctl]', { c: 'tok' });
+    const target = (c) => box('target', 320, 30, 220, 44, '攻擊者位址 / ROP', { c });
+    const noCfi = () => ({
+      h: 230,
+      code: 'call [obj->ops->ioctl]\n/* 間接呼叫前：不檢查目標 */\njmp 攻擊者位址',
+      steps: [
+        { line: 1, say: 'CPU 準備執行這次間接呼叫，目標就是 <code>ops</code> 現在指著的值。', nodes: [callBox, target('dash')] },
+        { line: 3, say: '沒有任何檢查，CPU 直接跳過去——你填的位址可達，ROP 照常執行。', move: 1500, nodes: [callBox, target('hit'), arr('ar', 240, 52, 320, 52, { c: 'bad' })] },
+      ],
+    });
+    const kcfi = () => ({
+      h: 300,
+      code: 'call [obj->ops->ioctl]\ncmp type_hash(target), 預期簽章   /* KCFI 插入的檢查 */\njne __cfi_check_fail              /* 不符 → panic */',
+      steps: [
+        { line: 1, say: 'KCFI 在這個間接呼叫點之前，插入了一道型別簽章檢查。', nodes: [callBox, target('dash'), box('chk', 170, 110, 220, 46, 'CFI 檢查 type hash', { c: 'dash ring' })] },
+        { line: 2, say: '目標位址的型別簽章，和 <code>ioctl</code> 應有的簽章對不上——你填的任何位址幾乎都過不了。', move: 1500, nodes: [callBox, target('dash'), box('chk', 170, 110, 220, 46, 'CFI 檢查：簽章不符', { c: 'bad ring' }), arr('a1', 130, 74, 220, 110, { c: 'bad' })] },
+        { line: 3, say: 'kernel 當場 panic，攻擊者的位址永遠沒被執行到。函式指標劫持在這裡死路一條，主流因此轉向 data-only（改資料，CFI 管不到）。', move: 1700, nodes: [callBox, target('dash'), box('chk', 170, 110, 220, 46, 'CFI 檢查：簽章不符', { c: 'bad ring' }), arr('a1', 130, 74, 220, 110, { c: 'bad' }), box('panic', 140, 196, 280, 46, 'panic：__cfi_check_fail', { c: 'bad' }), arr('a2', 280, 156, 280, 196, { c: 'bad' })] },
+      ],
+    });
+    tabs($('#d-cfi'), [['沒開 CFI', noCfi], ['開了 KCFI', kcfi]]);
+  }
+})();
+</script>
+</body>
+</html>

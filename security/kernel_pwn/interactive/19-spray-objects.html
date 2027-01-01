@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 19 Spray 物件大全（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 heap spray 怎麼填洞，以及 msg_msg、sk_buff、pipe_buffer、tty_struct、seq_operations、user_key_payload 各自的 size class 與可控欄位。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 19 章</p>
+<h1>Spray 物件大全：把牌庫攤開來看</h1>
+<p class="lead">heap spray 不是亂灑，是挑一張「size 對得上、內容可控」的牌去填洞。<span class="addr">藍色代表位址</span>，黃色代表攻擊者控制或正在處理的地方。以 Linux 6.6、x86-64 為準，實際欄位偏移請用你自己的 kernel 核對。</p>
+
+<section id="concept" data-title="Heap spray 的概念">
+<h2>先把洞填滿，再去用那個洞</h2>
+<p>free 之後留下的洞，位置不是攻擊者選的；但只要連續配置同大小的物件，LIFO 的 freelist 幾乎保證某一次 <code>kmalloc</code> 會拿到<strong>剛好那一格</strong>。spray 要做的，就是讓「剛好那一格」裡的內容也是攻擊者填的。</p>
+<div class="demo" id="d-concept"></div>
+</section>
+
+<section id="cards" data-title="六張常見的牌">
+<h2>六張牌，六種可控欄位</h2>
+<p>同樣是「配一塊記憶體」，各物件能讓攻擊者碰到的欄位完全不同：有的整塊都能填，有的只有一個函式指標值錢。選牌之前，先看清楚每張牌的佈局。</p>
+<div class="demo" id="d-cards"></div>
+</section>
+
+<section id="sizeclass" data-title="誰落在哪個 size class">
+<h2>固定大小 vs. 可以喬大小</h2>
+<p><code>seq_operations</code>、<code>tty_struct</code> 的大小是結構本身決定的，沒得商量；<code>msg_msg</code>、<code>user_key_payload</code> 卻能靠使用者傳入的長度，在一整排 cache 裡挑位子。</p>
+<div class="demo" id="d-sizeclass"></div>
+</section>
+
+<section id="account" data-title="帳戶類別踩雷">
+<h2>size 對了，帳戶不對，照樣落空</h2>
+<p><code>GFP_KERNEL</code> 和 <code>GFP_KERNEL_ACCOUNT</code> 就算要求同樣的 bytes 數，也會進不同的 cache（<code>kmalloc-N</code> vs. <code>kmalloc-cg-N</code>）。這是新手最常踩的雷。</p>
+<div class="demo" id="d-account"></div>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>完整牌庫總表、每張牌的配置程式碼、選牌決策流程，以及踩雷集錦，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/19-spray-objects.md">第 19 章全文</a>。下一章接著講怎麼把「剛好中洞」從運氣變成穩定控制：heap grooming。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. heap spray 概念 ===== */
+  {
+    const W = 84, X0 = 8, Y = 128, H = 56;
+    const cx = i => X0 + i * W;
+    const names = i => lab('n' + i, cx(i), Y - 28, W, '#' + i);
+    const allNames = [0, 1, 2, 3, 4, 5].map(names);
+    const cell = (i, t, c) => box('c' + i, cx(i), Y, W, H, t, { c });
+    const vp = (c = 'adr') => [lab('vp', cx(3) - 10, Y - 68, W + 20, 'victim_ptr', c), arr('vpa', cx(3) + W / 2, Y - 44, cx(3) + W / 2, Y - 3, { c: c === 'bad' ? 'bad' : '' })];
+    const before = [cell(0, '用', ''), cell(1, '', 'slot'), cell(2, '用', ''), cell(3, 'V', 'dash'), cell(4, '', 'slot'), cell(5, '用', '')];
+    const freed = [cell(0, '用', ''), cell(1, '', 'slot'), cell(2, '用', ''), cell(3, '', 'slot'), cell(4, '', 'slot'), cell(5, '用', '')];
+    const spraying = (n) => {
+      const idx = [1, 3, 4];
+      return [cell(0, '用', ''), ...idx.map((i, j) => cell(i, j < n ? 'S' + j : '', j < n ? 'hit' : 'slot')), cell(2, '用', ''), cell(5, '用', '')];
+    };
+    const done = spraying(3);
+    anim($('#d-concept'), {
+      h: 240,
+      code: 'free(victim);\n\nfor (i = 0; i < N; i++) {\n    spray[i] = kmalloc(SZ, GFP_KERNEL);\n    fill(spray[i], payload);\n}\n\nread(victim_ptr); /* UAF */',
+      steps: [
+        { say: '一塊同尺寸的 slab。<code>#3</code> 是我們要利用的 victim，<code>victim_ptr</code> 還指著它。其餘格子有些在用、有些本來就空著。', nodes: [...allNames, ...before, ...vp()] },
+        { line: 1, say: '<code>free(victim)</code> 執行完，<code>#3</code> 混進其他空格子裡，<strong>外表看不出差別</strong>。', move: 1300, nodes: [...allNames, ...freed, ...vp('bad')] },
+        { line: 4, say: '<code>spray</code> 迴圈開始：每次 <code>kmalloc</code> 都從 freelist 頭上拿一格，填進攻擊者自己的 bytes。', move: 1600, nodes: [...allNames, ...spraying(1), ...vp('bad')] },
+        { line: 4, say: 'LIFO 之下，最後釋放的格子最先被拿走——下一個 spray 物件，剛好就落進 <code>#3</code>。', move: 1500, nodes: [...allNames, ...spraying(2), ...vp('bad')] },
+        { line: 4, say: '所有空格都被填滿。此刻的 <code>#3</code>，內容已經是攻擊者的 <code>payload</code>。', move: 1400, nodes: [...allNames, ...done, ...vp('bad')] },
+        { line: 8, say: '程式再透過 <code>victim_ptr</code> 讀寫，碰到的其實是某個 spray 物件的內容——這就是 free → spray → use 的完整節奏。', nodes: [...allNames, ...done, ...vp('bad'), lab('note', 0, 206, 560, 'victim_ptr 與其中一個 spray 物件重疊在同一格', 'bad')] },
+      ],
+    });
+  }
+
+  /* ===== 2. 六張牌：卡片佈局 ===== */
+  {
+    const HX = 8, HY = 70, HW = 180, FW = 34;
+    const field = (k, i, t, c = '') => box(k, HX, HY + i * FW, HW, 28, t, { c });
+    const data = (t, c, w = 350) => box('data', HX + HW + 16, HY, w, 3 * FW - 6, t, { c });
+    const role = (t, c = 'lab') => lab('role', 0, 220, 560, t, c);
+
+    const msgMsg = () => ({
+      h: 260, code: 'm.mtype = 1;\nmemset(m.buf, 0x41, LEN);\nmsgsnd(qid, &m, LEN, 0);',
+      steps: [
+        { say: '<code>msgsnd()</code> 配一塊 <code>struct msg_msg</code> header，後面緊接著整段訊息內容。', nodes: [field('f0', 0, 'm_list / m_type'), field('f1', 1, 'm_ts（長度）'), field('f2', 2, 'next（指標）'), data('訊息內容：LEN bytes', 'plain')] },
+        { say: '<code>m_ts</code> 和 <code>next</code> 平常只是管理用，但若被 overflow/UAF 改掉，<code>msgrcv</code> 會依它們讀出超界或任意位址的內容。', move: 1500, nodes: [field('f0', 0, 'm_list / m_type'), field('f1', 1, 'm_ts（長度）', 'hit adr'), field('f2', 2, 'next（指標）', 'hit adr'), data('訊息內容：LEN bytes', 'plain')] },
+        { say: '內容區整段由 <code>LEN</code> 決定、bytes 全可控，也能跨 cache——這是最萬用的一張牌。', nodes: [field('f0', 0, 'm_list / m_type'), field('f1', 1, 'm_ts（長度）'), field('f2', 2, 'next（指標）'), data('整段 bytes 幾乎任你填', 'hit'), role('角色：可控載體、leak、任意讀寫')] },
+      ],
+    });
+    const skBuff = () => ({
+      h: 260, code: 'send(fd, buf, LEN, 0);',
+      steps: [
+        { say: '一次 <code>send()</code> 配一個 <code>sk_buff</code>：核心管理欄位在前，<code>buf</code> 的內容緊跟在資料區。', nodes: [field('f0', 0, 'head / len / users'), field('f1', 1, 'protocol / dev 指標'), data('使用者傳入的資料：LEN bytes', 'plain')] },
+        { say: '管理欄位由核心填寫，攻擊者碰不到；能控制的只有資料區。', move: 1300, nodes: [field('f0', 0, 'head / len / users'), field('f1', 1, 'protocol / dev 指標', 'adr'), data('使用者傳入的資料：LEN bytes', 'hit')] },
+        { say: '大小依資料長度可調，適合佔位或填假內容，但沒有現成的函式指標可蓋。', nodes: [field('f0', 0, 'head / len / users'), field('f1', 1, 'protocol / dev 指標'), data('資料區：可控載體', 'hit'), role('角色：可控載體、佔位')] },
+      ],
+    });
+    const pipeBuf = () => ({
+      h: 260, code: 'pipe(fds);\nwrite(fds[1], buf, LEN);',
+      steps: [
+        { say: '<code>pipe()</code> 配一組 <code>pipe_buffer</code> 陣列，每格有 <code>page</code>、<code>offset</code>、<code>len</code>、<code>ops</code>、<code>flags</code>。', nodes: [field('f0', 0, 'page（資料頁指標）'), field('f1', 1, 'offset / len'), field('f2', 2, 'ops（函式指標表）'), field('f3', 3, 'flags'), data('', '')] },
+        { say: '<code>ops</code> 指向 <code>pipe_buf_operations</code>。用 overflow/UAF 把它蓋成偽造表，之後對這個 pipe 做操作就會跳到攻擊者的函式。', move: 1600, nodes: [field('f0', 0, 'page（資料頁指標）'), field('f1', 1, 'offset / len'), field('f2', 2, 'ops（函式指標表）', 'hit adr'), field('f3', 3, 'flags'), data('', '')] },
+        { say: '<code>flags</code>（例如 <code>PIPE_BUF_FLAG_CAN_MERGE</code>）則是 Dirty-Pipe 類 data-only 技巧的著力點。', nodes: [field('f0', 0, 'page（資料頁指標）'), field('f1', 1, 'offset / len'), field('f2', 2, 'ops（函式指標表）'), field('f3', 3, 'flags', 'hit'), role('角色：控流（蓋 ops）、data-only（flags）')] },
+      ],
+    });
+    const ttyStruct = () => ({
+      h: 260, code: 'fd = open("/dev/ptmx", O_RDWR);',
+      steps: [
+        { say: '<code>open("/dev/ptmx")</code> 配一個相當大的 <code>tty_struct</code>（約 0x2b0+ bytes）。', nodes: [field('f0', 0, 'magic = TTY_MAGIC'), field('f1', 1, 'ops（函式指標表）'), field('f2', 2, '…其餘欄位固定'), data('大小固定，沒有調整空間', 'dash')] },
+        { say: '讀出 <code>ops</code>（指向 <code>tty_operations</code>，落在 kernel text/固定資料區）可以推出 KASLR base——它是現成的 leak 來源。', move: 1500, nodes: [field('f0', 0, 'magic = TTY_MAGIC'), field('f1', 1, 'ops（函式指標表）', 'hit adr'), field('f2', 2, '…其餘欄位固定'), data('大小固定，沒有調整空間', 'dash')] },
+        { say: '改寫同一個 <code>ops</code> 指向偽造表，之後的 ioctl/write 就會跳進攻擊者的函式——leak 和控流一次到位。', nodes: [field('f0', 0, 'magic = TTY_MAGIC'), field('f1', 1, 'ops（函式指標表）', 'bad adr'), field('f2', 2, '…其餘欄位固定'), data('大小固定，落大 cache', 'dash'), role('角色：leak + 控流，但只能打大 cache 的洞')] },
+      ],
+    });
+    const seqOps = () => ({
+      h: 260, code: 'open("/proc/self/stat");',
+      steps: [
+        { say: '<code>open()</code> 一個 <code>seq_file</code> 介面會配一個 <code>struct seq_operations</code>：只有 32 bytes。', nodes: [field('f0', 0, 'start'), field('f1', 1, 'stop'), field('f2', 2, 'next'), field('f3', 3, 'show'), data('', '')] },
+        { say: '整個結構<strong>就是 4 個函式指標</strong>，沒有任何可以填自訂內容的空間。', move: 1300, nodes: [field('f0', 0, 'start', 'hit adr'), field('f1', 1, 'stop', 'hit adr'), field('f2', 2, 'next', 'hit adr'), field('f3', 3, 'show', 'hit adr'), data('', '')] },
+        { say: '蓋掉其中一個（例如 <code>start</code>），對那個 fd 做 <code>read</code> 就會呼叫到攻擊者的位址——是打 <code>kmalloc-32</code> 洞最純粹的控流牌。', nodes: [field('f0', 0, 'start', 'bad adr'), field('f1', 1, 'stop'), field('f2', 2, 'next'), field('f3', 3, 'show'), role('角色：純控流，32 bytes、無可控內容')] },
+      ],
+    });
+    const keyPayload = () => ({
+      h: 260, code: 'add_key("user", desc, payload, plen, ks);',
+      steps: [
+        { say: '<code>add_key("user", …)</code> 配一個 <code>user_key_payload</code>：header 之後是 <code>plen</code> 長度的內容。', nodes: [field('f0', 0, 'rcu / datalen'), data('payload：plen bytes', 'plain')] },
+        { say: 'header 裡的欄位可能殘留先前的指標，有機會當 leak；但主要價值在資料區。', move: 1300, nodes: [field('f0', 0, 'rcu / datalen', 'adr'), data('payload：plen bytes', 'plain')] },
+        { say: '內容完全可控，大小由 <code>plen</code> 決定，可以像 <code>msg_msg</code> 一樣喬去不同 size class。', nodes: [field('f0', 0, 'rcu / datalen'), data('整段內容可控，size 可調', 'hit'), role('角色：可控載體，偶爾兼 leak')] },
+      ],
+    });
+    tabs($('#d-cards'), [
+      ['msg_msg', msgMsg], ['sk_buff', skBuff], ['pipe_buffer', pipeBuf],
+      ['tty_struct', ttyStruct], ['seq_operations', seqOps], ['user_key_payload', keyPayload],
+    ]);
+  }
+
+  /* ===== 3. size class 落點 ===== */
+  {
+    const S = [32, 64, 96, 128, 192, 256, 512, 1024];
+    const cx = i => 2 + i * 70;
+    const row = (hit = []) => S.map((v, i) => box('c' + i, cx(i), 104, 64, 46, v, { c: hit.includes(i) ? 'hit' : '' }));
+    const cap = lab('cap', 0, 156, 560, 'kmalloc-N（示意；實際 size class 以 /proc/slabinfo 為準）');
+    const say2 = t => lab('say2', 0, 210, 560, t);
+    anim($('#d-sizeclass'), {
+      h: 260,
+      code: 'seq_ops = kmalloc(32, ...);\nmsg     = kmalloc(LEN - 48, ...);\ntty     = kmalloc(0x2b0, ...);',
+      steps: [
+        { say: '每個數字是一個 cache，同時也是裡面每一格的大小。', nodes: [...row(), cap] },
+        { say: '<code>seq_operations</code>：固定 32 bytes，<strong>沒有縮放空間</strong>，只能用來打 <code>kmalloc-32</code> 的洞。', move: 1500, nodes: [...row([0]), cap, say2('seq_operations → kmalloc-32')] },
+        { say: '<code>tty_struct</code>：約 0x2b0+ bytes，落在 <code>kmalloc-1k</code> 等級的大 cache，一樣固定。', move: 1500, nodes: [...row([6, 7]), cap, say2('tty_struct → kmalloc-512/1k')] },
+        { say: '<code>msg_msg</code>：訊息長度減掉約 48 bytes header 之後就是物件大小，可以挑整排中型 cache。', move: 1600, nodes: [...row([2, 3, 4, 5]), cap, say2('msg_msg → 依 LEN 落 kmalloc-96 ~ kmalloc-256')] },
+        { say: '<code>user_key_payload</code>：大小由 <code>plen</code> 決定，一樣可以在中型 cache 之間挑。', move: 1600, nodes: [...row([1, 2, 3, 4]), cap, say2('user_key_payload → 依 plen 落 kmalloc-64 ~ kmalloc-192')] },
+        { say: '<code>pipe_buffer</code>：大小由緩衝陣列個數決定，欄位本身不能單獨調整長度，通常落在中型 cache。', nodes: [...row([3, 4, 5]), cap, say2('pipe_buffer → 依緩衝數量，通常 kmalloc-128 ~ 256')] },
+      ],
+    });
+  }
+
+  /* ===== 4. 帳戶類別踩雷 ===== */
+  {
+    const LW = 84, LX = 8;
+    const lcx = i => LX + i * LW;
+    const laneFrame = (y, t, bad) => [box('F' + y, 4, y, 552, 80, t, { c: 'frame left' + (bad ? ' dash' : ''), top: 18 })];
+    const cellA = (i, t, c) => box('a' + i, lcx(i), 30, LW - 6, 42, t, { c });
+    const cellB = (i, t, c) => box('b' + i, lcx(i), 138, LW - 6, 42, t, { c });
+    const laneA = (hit = []) => [0, 1, 2, 3, 4, 5].map(i => cellA(i, hit.includes(i) ? 'S' + i : '', hit.includes(i) ? 'hit' : 'slot'));
+    const laneB = (victimC = 'dash', extra = {}) => [
+      cellB(0, '用', ''), cellB(1, '用', ''),
+      box('b2', lcx(2), 138, LW - 6, 42, extra.t || '洞', { c: victimC }),
+      cellB(3, '用', ''), cellB(4, '用', ''), cellB(5, '用', ''),
+    ];
+    anim($('#d-account'), {
+      h: 330,
+      code: 'victim = kmalloc(64, GFP_KERNEL_ACCOUNT);\nfree(victim);\n\nfor (i = 0; i < N; i++)\n    spray[i] = kmalloc(64, GFP_KERNEL);',
+      steps: [
+        { say: '兩條都是「64 bytes」的 cache，但是不同的 slab：上面是一般 <code>kmalloc-64</code>，下面是記帳用的 <code>kmalloc-cg-64</code>。<code>victim</code> 的洞在下面那條。', nodes: [...laneFrame(4, 'kmalloc-64（GFP_KERNEL）'), ...laneA(), ...laneFrame(112, 'kmalloc-cg-64（GFP_KERNEL_ACCOUNT）', true), ...laneB()] },
+        { line: 5, say: '攻擊者的 spray 用的是 <code>GFP_KERNEL</code>，一個一個填進<strong>上面那條</strong>。', move: 1500, nodes: [...laneFrame(4, 'kmalloc-64（GFP_KERNEL）'), ...laneA([0, 1, 2]), ...laneFrame(112, 'kmalloc-cg-64（GFP_KERNEL_ACCOUNT）', true), ...laneB()] },
+        { line: 5, say: '就算灑了幾百個，上面那條填滿，<strong>下面那條的洞完全沒被碰到</strong>——它們是兩個獨立的記憶體池。', move: 1600, nodes: [...laneFrame(4, 'kmalloc-64（GFP_KERNEL）'), ...laneA([0, 1, 2, 3, 4, 5]), ...laneFrame(112, 'kmalloc-cg-64（GFP_KERNEL_ACCOUNT）', true), ...laneB('bad', { t: '洞仍在' })] },
+        { say: '要命中，牌本身也得走 <code>GFP_KERNEL_ACCOUNT</code> 路徑（某些 socket 配置就是），這樣才會真的落進同一條 cache。', nodes: [...laneFrame(4, 'kmalloc-64（GFP_KERNEL）'), ...laneA([0, 1, 2, 3, 4, 5]), ...laneFrame(112, 'kmalloc-cg-64（GFP_KERNEL_ACCOUNT）'), cellB(0, '用', ''), cellB(1, '用', ''), box('b2', lcx(2), 138, LW - 6, 42, 'ACCOUNT 牌', { c: 'good' }), cellB(3, '用', ''), cellB(4, '用', ''), cellB(5, '用', '')] },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

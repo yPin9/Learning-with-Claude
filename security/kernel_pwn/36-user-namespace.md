@@ -56,8 +56,9 @@ kernel 裡有兩個層級的檢查函式（`include/linux/capability.h`、`kerne
 核心規則（概念上）：一個 process 的 cred 帶有 `user_ns`；資源（net ns、mount ns…）也記錄自己的 owner `user_ns`。`ns_capable(ns, cap)` 檢查：
 
 1. 如果 process 的 `cred->user_ns == ns`，且 cap 在 `cred->cap_effective`，通過。
-2. 如果 `ns` 是 process 所在 user ns 的後代，且 process 是 `ns` 的 owner（或其祖先的 owner），通過（父 ns 的管理者對子 ns 有全部 cap）。
-3. 否則失敗。
+2. 如果 `ns` 是 process 所在 user ns 的後代（即 `cred->user_ns` 是 `ns` 的祖先），且該 cap 在 process 的 `cred->cap_effective` 裡，通過——這條規則對**任何**祖先 ns 裡持有該 cap 的行程都成立，不限於建立者本人；只要你所在的 user ns 是目標資源所屬 ns 的祖先，而你自己的 effective set 裡有那個 cap，就對所有後代 ns 通過。
+3. 另有一條以 owner 身分走的捷徑：如果 `ns` 的 parent 正好是 process 的 `cred->user_ns`，且 process 的 euid 等於 `ns` 的 owner uid，直接通過（不需要再比對個別 cap bit）——這是「父 ns 的管理者對自己建立的子 ns 有全部 cap」的來源，但它只沿著**直接父子**這一層成立，更上層的祖先要靠規則 2 的 cap_effective 比對才會通過。
+4. 否則失敗。
 
 所以一般 user 呼叫 `unshare(CLONE_NEWUSER)` 後：
 
@@ -178,13 +179,22 @@ unshare(CLONE_NEWUSER)
 
 ### 失敗是教學素材：寫 `gid_map` 前沒有 `setgroups deny`
 
+這裡有兩個常被寫錯的細節，我們先點出來再給正確示意：
+
+1. **`$(id -u)`/`$(id -g)` 不能在 `unshare -U` 之後的新 shell 裡現場取值**。進入新 user ns 後，若 `uid_map`/`gid_map` 還沒寫，這個 shell 看到的自己是「未映射」的 overflow id（`65534`），不是原本的 host uid/gid（例如 `1000`）——這也是為什麼前面範例的 `after unshare` 顯示 `uid=65534`。要寫進 map 的「ns 外（parent）起始 id」必須是**進 namespace 之前**的真實 uid/gid，所以要在 `unshare` 之前先記下來，或由還留在原 ns 的 parent 行程代寫。
+2. **寫 map 的行程，自己的 capability 可能已經不夠**。`unshare(CLONE_NEWUSER)` 當下，呼叫的行程本身確實拿到新 ns 的全部 cap（含 `CAP_SETUID`/`CAP_SETGID`）；但只要這個行程接著 `execve()` 成另一支沒有對應 file capability 的一般程式（例如直接進一支新的互動 shell），因為建立 user ns 時 `cred->cap_inheritable`/`cap_ambient` 已被清空，一般 exec 轉換規則下，這支新 shell 會拿到**空的 capability set**（除非 exec 前已經把這個行程的 ns 內 uid 映射成 `0`，讓它滿足「ns 內 uid 為 0 保留 cap」的傳統規則）。所以「在 `unshare -U bash` 之後，才在這支 bash 裡手動寫 `uid_map`」這個操作本身就可能先被 `uid_map` 這步擋下來（`EPERM`），不是只有 `gid_map` 這步才會失敗——這點和下面示意的「先寫 `uid_map` 成功、`gid_map` 失敗」不同，差異在於：下面範例假設寫 map 的是**還沒 exec 掉自己 cap 的那個行程**（例如 `unshare` 工具本身，或用 `unshare(2)` 包起來、尚未呼叫 `execve` 的 helper 程式），而不是 `unshare -U bash` 之後新開的互動 shell。
+
 ```bash
-# 理論預期（未實測）：在 unshare -U 後的 shell 裡手動寫映射
-echo "0 $(id -u) 1" > /proc/self/uid_map      # 成功
-echo "0 $(id -g) 1" > /proc/self/gid_map      # 預期失敗：Operation not permitted
-echo deny > /proc/self/setgroups              # 必須先做這步
-echo "0 $(id -g) 1" > /proc/self/gid_map      # 現在才成功
+# 理論預期（未實測）：由尚未 exec 掉自己 capability 的行程（例如 unshare(2) 呼叫者本身，
+# 或還沒 execve 的 helper）代寫映射；REAL_UID/REAL_GID 是進 namespace「之前」記錄的值
+REAL_UID=$(id -u); REAL_GID=$(id -g)
+echo "0 $REAL_UID 1" > /proc/self/uid_map      # 成功（這個行程仍持有建立 ns 時拿到的 CAP_SETUID）
+echo "0 $REAL_GID 1" > /proc/self/gid_map      # 預期失敗：Operation not permitted
+echo deny > /proc/self/setgroups               # 必須先做這步
+echo "0 $REAL_GID 1" > /proc/self/gid_map      # 現在才成功
 ```
+
+`unshare` 工具的 `-r`/`--map-root-user` 選項，實際上就是在內部先用上述方式把 map 寫好、再呼叫 `execve()` 進使用者指定的程式——這也是為什麼 `unshare -Ur bash` 進去之後的 `bash` 看起來「理所當然」有 ns 內 root 的樣子，而不是因為 `bash` 自己有什麼特殊權限。
 
 為什麼要這道規矩：傳統 Unix 有「negative permission」——檔案 mode 對 group 比對 other 更嚴格（例如 `---rwx` 表示 group 成員反而不能存取）。如果 unprivileged 的 user 能在自己的 ns 內自由 `setgroups()` 丟掉某個 group，就能繞過這類以 group 擋住自己的規則。所以 kernel 要求：unprivileged 寫 `gid_map` 前，先永久關掉這個 ns 內的 `setgroups`。這是 userns 設計「**把新能力開給 unprivileged，就要逐條檢查舊世界的安全假設**」的縮影，也是 userns 本身歷史上 bug 的來源：每個舊假設都可能漏掉一條。
 
@@ -212,11 +222,13 @@ echo "0 $(id -g) 1" > /proc/self/gid_map      # 現在才成功
 
 ### 案例二：CVE-2022-0492（cgroups v1 `release_agent`）
 
-WebSearch（Unit 42、Red Hat bugzilla 2051505、Sysdig 文章）給出的 root cause：寫入 cgroup v1 的 `release_agent` 檔案時，kernel **缺少對 `CAP_SYS_ADMIN`（在 init user ns）的檢查**。`release_agent` 指定的程式會在 cgroup 內最後一個 process 結束時由 kernel 以 root 身分執行。
+WebSearch（Unit 42、Red Hat bugzilla 2051505）給出的 root cause：寫入 cgroup v1 的 `release_agent` 檔案時，kernel **完全沒有額外的 capability 檢查**，只靠一般檔案權限（DAC）把關。`release_agent` 指定的程式會在 cgroup 內最後一個 process 結束時由 kernel 以**全域 root**身分執行。
 
-user namespace 的角色：攻擊者在新 user ns 內掛載一個新的 cgroupfs（cgroup v1），取得 ns 內的 `CAP_SYS_ADMIN`，就能寫那個 cgroupfs 的 `release_agent`；因為 kernel 的檢查只確認「是不是 cgroup 檔案的擁有者 ns 的 admin」而不是 init ns，結果是在 host 上以 root 執行任意程式。Unit 42 提到，容器內的 cgroup mount 通常是唯讀，攻擊者要自己另外掛一個可寫的。Sysdig 指出 SELinux 政策可以預設擋下 OpenShift 節點上的這個逃逸。
+**這裡要修正一個容易把危害範圍講過寬的地方**：`release_agent` 這個檔案本身是**全域 root 擁有的檔案**（一般是 `0644`，只有真正的 root 能寫）。一個只靠 `unshare(CLONE_NEWUSER|CLONE_NEWNS)` 拿到 ns 內 `CAP_SYS_ADMIN` 的**普通 uid 1000**，雖然能在自己的 user ns 裡掛一份新的 cgroupfs，但那個檔案的擁有權還是對應回實際的全域 root，uid 1000 映射出來的「ns 內 root」**過不了這個檔案的 DAC 檢查**，寫不進去——Unit 42 的文章明確說「the vulnerability only allows root processes to escalate privileges」（只有已經是 root 的行程才能利用這個洞）。所以 CVE-2022-0492 真正的威脅模型是：**容器內已經是（容器視角的）root 的行程，逃逸到 host 的全域 root**，而不是任意一般 unprivileged user 的本地提權。能滿足這個條件的典型情境是：容器以 uid 0 執行（且沒有另外被 user namespace 重新映射走、沒有 no_new_privs、沒有 AppArmor/SELinux/seccomp 限制），於是這個「容器 root」本身的 euid 就是全域 root，可以先 `unshare` 建立自己的 cgroup namespace 拿到 `CAP_SYS_ADMIN`、掛一份新的可寫 cgroupfs（文章指出容器內原本掛的 cgroup mount 通常是唯讀的，要自己另外掛一個），再利用自己本來就是全域 root 的身分通過 DAC 檢查寫 `release_agent`。另外還有一個常被漏掉的前提：**`release_agent` 檔案只在某個 subsystem 的 root cgroup 才看得到**，容器若只在某個 subsystem 的子 cgroup 裡，需要先想辦法落在該 subsystem 的 root cgroup（Unit 42 的 PoC 用的是 RDMA subsystem）。Sysdig 指出 SELinux 政策可以預設擋下 OpenShift 節點上的這個逃逸。
 
-教學重點：這是**權限檢查層級選錯**（該用 `capable()`，用成 `ns_capable()` 或沒檢查）的標準範例。對應 [Ch 10](./10-vulnerability-taxonomy.md) 的邏輯錯誤類（logic bug），不是 memory corruption，exploit 穩定、不需要 heap spray，這類 bug 特別危險。
+**fix**：上游修補（"cgroup-v1: Require capabilities to set release_agent"）加的檢查明確是 `cred->user_ns != &init_user_ns || !capable(CAP_SYS_ADMIN)` 才拒絕——也就是要求寫入者的 cred **在 init user ns 裡**還要有 `CAP_SYS_ADMIN`，直接把「namespace 內的 cap 不該被當真」這件事補回去。
+
+教學重點：這是**權限檢查層級選錯**（該用 `capable()`，用成完全沒檢查，只靠 DAC）的標準範例，但它能被「提權」利用的前提是攻擊者已經是（容器視角的）root，不是任意 unprivileged user namespace 使用者都能觸發。對應 [Ch 10](./10-vulnerability-taxonomy.md) 的邏輯錯誤類（logic bug），不是 memory corruption，一旦滿足前提，exploit 穩定、不需要 heap spray——這類 bug 特別危險，但危險的範圍是「容器逃逸」而非「任意本地提權」。
 
 ### 案例三：netfilter 類（模式，不給未經查證的編號）
 
@@ -281,6 +293,7 @@ user ns 的核心程式碼（`kernel/user_namespace.c`、`kernel/capability.c`�
 5. **「userns 限制是 kernel 修補」**：多數限制是**發行版 patch 或 LSM policy**，不是 mainline kernel 行為。你拿 mainline 6.6 在 VM 跑，和 Ubuntu 24.04 的行為可能不同。釘死環境才能重現。
 6. **「LSM 擋住就不用升級 kernel」**：Qualys 2025 報告列出三種繞過 Ubuntu 限制的方式（WebSearch 標題所述）。把它當縱深，不當唯一防線。
 7. **gid_map 要先 `setgroups deny`**：unprivileged 寫 `gid_map` 前要先對 `/proc/self/setgroups` 寫 `deny`，否則 `EPERM`。這是 uid/gid 映射的細節，自己寫 PoC 或排錯時常撞到（理論預期，請實測）。
+8. **「在 `unshare -U` 之後的 shell 裡用 `$(id -u)` 取值來寫 map」會寫錯值**：進新 ns 後、map 還沒寫之前，`id` 看到的是未映射的 overflow id（`65534`），不是原本的 host uid。正確做法是在呼叫 `unshare` 之前就記下真實 uid/gid，或由還留在原 ns、尚未 `execve` 掉自己 capability 的行程代寫（見上文「失敗是教學素材」一節的更正）。
 
 ## 進階：再往深一層
 

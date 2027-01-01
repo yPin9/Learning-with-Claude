@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 5 第一個 vulnerable module（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 file_operations 分派、misc_register、ioctl 路徑、stack buffer overflow 與 dmesg 裡的 oops。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 5 章</p>
+<h1>第一個 vulnerable module：自己建一個靶</h1>
+<p class="lead">寫一個 <code>/dev/vulndevice</code>，看一次 <code>ioctl</code> 怎麼走進你的程式，再看少一行長度檢查會怎樣。<span class="addr">藍色箭頭代表呼叫或指向</span>，黃色代表正在處理的地方。以 Linux 6.6、x86-64 為準，只在自己的 QEMU 裡做實驗。</p>
+
+<section id="fops" data-title="file_operations 分派">
+<h2>一張函式指標表，決定 syscall 跑誰</h2>
+<p>kernel module 沒有一直在跑的 <code>main()</code>。<code>module_init</code> 只做登記，之後就等別人呼叫。呼叫進來要執行哪個函式，寫在 <code>struct file_operations</code> 裡。</p>
+<div class="demo" id="d-fops"></div>
+<p><code>unlocked_ioctl</code> 的 unlocked，意思是 kernel 不會替你上鎖，不是「不需要鎖」。handler 碰到共享資料時，鎖要自己加。</p>
+</section>
+
+<section id="misc" data-title="misc_register 建節點">
+<h2>一次註冊，<code>/dev</code> 就多一個節點</h2>
+<p>misc device 是最省事的字元裝置框架：major 固定是 10，你只要給名字、權限和 <code>fops</code>。</p>
+<div class="demo" id="d-misc"></div>
+<p><code>.mode = 0666</code> 是刻意的：任何本機使用者都能開，符合「無特權使用者打 driver、目標提權」的威脅模型。節點能自動出現，前提是 <code>devtmpfs</code> 掛在 <code>/dev</code>。</p>
+</section>
+
+<section id="ioctl" data-title="ioctl 走到 handler">
+<h2>從 <code>ioctl()</code> 到 <code>vuln_ioctl()</code></h2>
+<p>user space 只能交出一個整數 <code>cmd</code> 和一個參數 <code>arg</code>。這裡的 <code>arg</code> 是 <code>struct vuln_req</code> 的位址，kernel 要自己把內容複製進來。</p>
+<div class="demo" id="d-ioctl"></div>
+<p>觸發程式用 <code>gcc -static</code> 編譯（initramfs 裡沒有動態 libc）。module 則要用 Kbuild：<code>make -C &lt;kernel 原始碼&gt; M=$PWD modules</code>。</p>
+</section>
+
+<section id="overflow" data-title="故意的 overflow">
+<h2>64 bytes 的 buffer，長度卻由 user 決定</h2>
+<p>第一次複製 <code>struct vuln_req</code> 的大小固定，沒問題。問題出在第二次：<code>req-&gt;size</code> 沒檢查就拿去當長度。</p>
+<div class="demo" id="d-over"></div>
+<p><strong>和文字版不同的地方：</strong>6.6 的 <code>copy_from_user()</code> 會先跑 <code>check_copy_size()</code>。編譯器知道目的地只有 64 bytes 時，超長的複製會被拒絕。要讓這個教學靶真的溢位，得改呼叫不做這項檢查的 <code>_copy_from_user()</code>。正確的修法則是先寫 <code>if (req-&gt;size &gt; sizeof(stack_buf)) return -EINVAL;</code>。</p>
+</section>
+
+<section id="crash" data-title="dmesg 裡的 oops">
+<h2>在 <code>dmesg</code> 認出自己的資料</h2>
+<p>看不到訊息時，主動跑 <code>dmesg</code> 讀 kernel 的 ring buffer，console 不一定會印。</p>
+<div class="demo" id="d-crash"></div>
+<p>以上是節錄的示意輸出，位移、暫存器和順序會隨 config 與編譯器改變。重點是找兩件事：<code>RIP</code> 指到哪個函式，以及暫存器或 stack 裡有沒有 <code>0x4141…</code>（<code>'A'</code>）。另外，蓋到的資料如果之後沒被用到，kernel 也可能完全沒反應。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>完整的 <code>vulndevice.c</code>、Makefile、<code>trigger.c</code> 和練習，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/05-first-vulnerable-module.md">第 5 章全文</a>。動手時記得上面那個 <code>_copy_from_user()</code> 的差異。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+  const frame = (k, x, y, w, h, t, c = '') => box(k, x, y, w, h, t, { c: 'frame left ' + c, top: 18 });
+
+  /* ===== 1. file_operations ===== */
+  {
+    const Y = i => 48 + i * 54;
+    const CALL = ['open()', 'read()', 'write()', 'ioctl()', 'close()'];
+    const FIELD = ['.open', '.read', '.write', '.unlocked_ioctl', '.release'];
+    const FN = ['vuln_open', null, null, 'vuln_ioctl', 'vuln_release'];
+    const heads = [lab('h0', 4, 10, 108, 'user'), lab('h1', 182, 10, 172, 'vuln_fops'), lab('h2', 418, 10, 138, '你的函式')];
+    const table = (filled, hit) => [...heads,
+      ...CALL.map((c, i) => box('u' + i, 4, Y(i), 108, 40, c, { c: i === hit ? 'hit' : 'tok' })),
+      ...FIELD.map((f, i) => box('f' + i, 182, Y(i), 172, 40, f, { c: i === hit ? 'hit' : 'slot' })),
+      ...(filled ? FN.map((f, i) => box('g' + i, 418, Y(i), 138, 40, f || 'NULL', { c: !f ? 'dash' : i === hit ? 'hit' : '', from: [418, Y(i) + 8], d: i * .1 })) : []),
+    ];
+    const go = (i, has = true) => [
+      arr('a1', 115, Y(i) + 20, 180, Y(i) + 20),
+      ...(has ? [arr('a2', 356, Y(i) + 20, 416, Y(i) + 20)] : []),
+    ];
+    anim($('#d-fops'), {
+      h: 360,
+      code: 'static const struct\nfile_operations vuln_fops = {\n  .owner   = THIS_MODULE,\n  .open    = vuln_open,\n  .release = vuln_release,\n  .unlocked_ioctl = vuln_ioctl,\n};',
+      steps: [
+        { say: '左邊是 user 程式會做的五種操作，中間是裝置的函式指標表。', nodes: table(false) },
+        { line: 2, say: '你填三格：<code>open</code>、<code>release</code>、<code>unlocked_ioctl</code>。沒填的欄位是 <code>NULL</code>。', move: 1600, nodes: table(true) },
+        { line: 4, say: '<code>open("/dev/vulndevice")</code>：kernel 查表，呼叫 <code>vuln_open()</code>。', nodes: [...table(true, 0), ...go(0)] },
+        { line: 6, say: '<code>ioctl()</code> 走 <code>.unlocked_ioctl</code>，進到 <code>vuln_ioctl()</code>。這是本章的主要入口。', nodes: [...table(true, 3), ...go(3)] },
+        { say: '<code>read()</code> 呢？欄位是 <code>NULL</code>，這裡也沒有 <code>.read_iter</code>，VFS 直接回 <code>-EINVAL</code>，不會進你的 module。<code>write()</code> 同理。', nodes: [...table(true, 1), ...go(1, false), box('err', 182, 320, 172, 36, '回傳 -EINVAL', { c: 'bad', from: [182, Y(1)] })] },
+        { line: 5, say: '<code>close()</code> 放掉最後一個參照時，呼叫 <code>.release</code>。', nodes: [...table(true, 4), ...go(4)] },
+      ],
+    });
+  }
+
+  /* ===== 2. misc_register ===== */
+  {
+    const mod = (hit) => [
+      frame('mf', 4, 6, 256, 170, 'struct miscdevice'),
+      box('m0', 16, 40, 232, 30, '.name="vulndevice"', { c: hit === 0 ? 'hit' : 'slot' }),
+      box('m1', 16, 72, 232, 30, '.minor=DYNAMIC', { c: hit === 1 ? 'hit' : 'slot' }),
+      box('m2', 16, 104, 232, 30, '.mode=0666', { c: hit === 2 ? 'hit' : 'slot' }),
+      box('m3', 16, 136, 232, 30, '.fops=&vuln_fops', { c: hit === 3 ? 'hit' : 'slot' }),
+    ];
+    const core = () => [
+      frame('cf', 300, 6, 256, 170, 'misc core（major 10）'),
+      box('c0', 312, 40, 232, 30, '其他 misc 裝置', { c: 'dash' }),
+    ];
+    const dev = () => [
+      frame('df', 4, 214, 552, 112, '/dev（devtmpfs）'),
+      box('d0', 16, 244, 528, 30, '其他節點 …', { c: 'dash' }),
+    ];
+    const base = h => [...mod(h), ...core(), ...dev()];
+    const reg = (c = '') => box('r', 312, 74, 232, 30, '125 → vulndevice', { c, from: [16, 40] });
+    const node = (c = '') => box('n', 16, 280, 528, 34, 'crw-rw-rw-  10,125  vulndevice', { c, from: [312, 74] });
+    anim($('#d-misc'), {
+      h: 332,
+      code: 'static int __init\nvuln_init(void)\n{\n  return misc_register(\n      &vuln_miscdev);\n}\n\nstatic void __exit\nvuln_exit(void)\n{\n  misc_deregister(\n      &vuln_miscdev);\n}',
+      steps: [
+        { say: '先在 module 裡宣告一個 <code>struct miscdevice</code>。此時 kernel 還不知道它。（實際程式會檢查錯誤並印 log，這裡省略。）', nodes: base() },
+        { line: 4, say: '<code>insmod</code> 執行 <code>vuln_init()</code>，呼叫 <code>misc_register()</code>。', nodes: base(0) },
+        { line: 4, say: '<code>MISC_DYNAMIC_MINOR</code>：kernel 挑一個沒人用的 minor（這裡假設是 125），記進 misc 的清單。', move: 1500, nodes: [...base(1), reg('hit')] },
+        { line: 4, say: '接著 <code>devtmpfs</code> 建出 <code>/dev/vulndevice</code>，權限照 <code>.mode</code>。你不用手動 <code>mknod</code>。', move: 1600, nodes: [...base(2), reg(), node('hit')] },
+        { say: '之後有人 <code>open</code> 這個節點：misc core 用 minor 找到你的登記，把這個檔案的操作表換成 <code>vuln_fops</code>。', move: 1500, nodes: [...base(3), reg('hit'), node(), arr('a1', 500, 278, 500, 107), arr('a2', 310, 98, 251, 148)] },
+        { line: 11, say: '<code>rmmod</code> 時用 <code>misc_deregister()</code> 撤銷。清單項目和節點一起消失。', move: 1400, nodes: base() },
+      ],
+    });
+  }
+
+  /* ===== 3. ioctl 路徑 ===== */
+  {
+    const frames = () => [
+      frame('uf', 4, 4, 552, 134, 'user space'),
+      lab('bd', 4, 148, 552, '──────── syscall 邊界 ────────'),
+      frame('kf', 4, 180, 552, 206, 'kernel space'),
+    ];
+    const chain = (n, hit, last) => [
+      ['k0', '__x64_sys_ioctl'], ['k1', 'vfs_ioctl'], ['k2', 'vuln_ioctl'], ['k3', last],
+    ].slice(0, n).map(([k, t], i) => box(k, 16, 210 + i * 44, 200, 32, t, { c: i === hit ? 'hit' : '', from: [16, 196 + i * 44] }));
+    const down = n => [0, 1, 2].slice(0, n).map(i => arr('d' + i, 116, 243 + i * 44, 116, 253 + i * 44));
+    const call = (c = 'tok') => box('call', 16, 40, 232, 36, 'ioctl(fd, cmd, &req)', { c });
+    const ureq = (t, c = '') => box('ureq', 290, 40, 254, 36, t, { c });
+    const ubuf = (t, c = '') => box('ubuf', 290, 90, 254, 36, t, { c });
+    const kreq = (t, c = '') => box('kreq', 290, 298, 254, 32, t, { c, from: [290, 40] });
+    const kbuf = (t, o = {}) => box('kbuf', 290, 342, 254, 32, t, { c: '', ...o });
+    const enter = arr('en', 180, 79, 180, 207);
+    const code = 'ioctl(fd, cmd, &req);\n\n/* kernel 裡 */\nlong vuln_ioctl(f, cmd, arg)\n{\n  copy_from_user(&req, arg,\n                 sizeof(req));\n  switch (cmd) {\n  case VULN_IOCTL_WRITE: ...\n  case VULN_IOCTL_READ:  ...\n  }\n}';
+    const common = (req, buf, cmd) => [
+      { line: 1, say: `user 程式準備好 <code>req</code>（長度和 buffer 位址），<code>cmd</code> 是 <code>${cmd}</code>。`, nodes: [...frames(), call(), ureq(req), buf] },
+      { line: 1, say: 'libc 發出 <code>syscall</code> 指令（x86-64 上 <code>ioctl</code> 是 16 號），CPU 進入 kernel mode。', move: 1400, nodes: [...frames(), call('hit'), ureq(req), buf, ...chain(1, 0), enter] },
+      { line: 4, say: 'VFS 用 <code>fd</code> 找到開啟的檔案，沿著它的 <code>f_op-&gt;unlocked_ioctl</code> 進到你的函式。', move: 1600, nodes: [...frames(), call(), ureq(req), buf, ...chain(3, 2), enter, ...down(2)] },
+      { line: 6, say: '第一次複製：固定 16 bytes 的 <code>req</code> 搬到 kernel stack。大小寫死，這步沒問題。', move: 1600, nodes: [...frames(), call(), ureq(req, 'hit'), buf, ...chain(3, 2), enter, ...down(2), kreq(req, 'hit')] },
+    ];
+    const write = () => ({
+      h: 390, code,
+      steps: [
+        ...common('req {21, payload}', ubuf('"hello from user…"'), 'VULN_IOCTL_WRITE'),
+        { line: 9, say: '依 <code>cmd</code> 分派到 <code>vuln_do_write()</code>，再照 <code>req.size</code> 把 21 bytes 複製進 <code>stack_buf</code>。', move: 1800, nodes: [...frames(), call(), ureq('req {21, payload}'), ubuf('"hello from user…"', 'hit'), ...chain(4, 3, 'vuln_do_write'), enter, ...down(3), kreq('req {21, payload}'), kbuf('"hello from user…"', { c: 'hit', from: [290, 90] })] },
+        { say: '21 &lt;= 64，一切正常。回傳 0，<code>dmesg</code> 出現 <code>write request: size=21</code>。', nodes: [...frames(), call(), ureq('req {21, payload}'), ubuf('"hello from user…"'), box('ret', 16, 92, 232, 34, '回傳 0', { c: 'hit', from: [16, 298] })] },
+      ],
+    });
+    const read = () => ({
+      h: 390, code,
+      steps: [
+        ...common('req {128, readback}', ubuf('readback（全 0）', 'dash'), 'VULN_IOCTL_READ'),
+        { line: 10, say: '分派到 <code>vuln_do_read()</code>。它先在 kernel stack 上備好一段字串。', nodes: [...frames(), call(), ureq('req {128, readback}'), ubuf('readback（全 0）', 'dash'), ...chain(4, 3, 'vuln_do_read'), enter, ...down(3), kreq('req {128, readback}'), kbuf('"hello from vuln…"', { c: 'hit' })] },
+        { line: 10, say: '這個方向有用 <code>min()</code> 把長度夾在 64，再 <code>copy_to_user()</code> 送回 user。寫入路徑缺的就是這種檢查。', move: 1800, nodes: [...frames(), call(), ureq('req {128, readback}'), ubuf('"hello from vuln…"', 'hit'), ...chain(4, 3, 'vuln_do_read'), enter, ...down(3), kreq('req {128, readback}'), kbuf('"hello from vuln…"'), arr('out', 530, 340, 530, 129, { b: 0 })] },
+      ],
+    });
+    tabs($('#d-ioctl'), [['寫入：VULN_IOCTL_WRITE', write], ['讀回：VULN_IOCTL_READ', read]]);
+  }
+
+  /* ===== 4. overflow ===== */
+  {
+    const X = 144, W = 270;
+    const ROW = [['ret', 40, 46, '返回位址'], ['reg', 92, 46, '暫存器備份'], ['oth', 144, 46, '其他區域變數'], ['buf', 196, 104, 'stack_buf[64]']];
+    const stack = (bad = []) => [
+      lab('hi', X, 8, W, '高位址'), lab('lo', X, 304, W, '低位址'),
+      ...ROW.flatMap(([k, y, h, n]) => [
+        box(k, X, y, W, h, '', { c: bad.includes(k) ? 'bad' : k === 'buf' ? 'hit' : 'slot' }),
+        lab('l' + k, 0, y + h / 2 - 12, 138, n),
+      ]),
+      arr('up', 534, 296, 534, 46), lab('dir', 424, 304, 134, '寫入方向 ↑'),
+    ];
+    const src = t => box('src', X, 336, W, 36, t, { c: 'tok' });
+    const fill = (k, t, c = 'plain bad', d = 0) => {
+      const [, y, h] = ROW.find(r => r[0] === k);
+      return box('a' + k, X + 6, y + 6, W - 12, h - 12, t, { c, from: [X + 6, 340], d });
+    };
+    const orig = () => [lab('o0', 420, 52, 108, '原本的值'), lab('o1', 420, 104, 108, '原本的值'), lab('o2', 420, 156, 108, '原本的值')];
+    const A = 'AAAAAAAAAAAAAAAA';
+    const code = 'char stack_buf[64];\n\nif (_copy_from_user(stack_buf,\n    req->buf, req->size))\n  return -EFAULT;\n\nreturn 0;';
+    const start = [
+      { line: 1, say: '一個函式的 stack frame（示意，實際順序由編譯器決定）。<code>stack_buf</code> 在低位址，重要資料在它上方。', nodes: [...stack(), ...orig()] },
+    ];
+    const over = () => ({
+      h: 380, code,
+      steps: [
+        ...start,
+        { line: 4, say: 'user 給的是 <code>size = 200</code>，buffer 裡全是 <code>\'A\'</code>（0x41）。沒有任何一行檢查它。', nodes: [...stack(), ...orig(), src("user：200 個 'A'")] },
+        { line: 3, say: '複製從 <code>stack_buf</code> 開頭往高位址寫。前 64 bytes 還在自己的地盤。', move: 1500, nodes: [...stack(), ...orig(), src("user：200 個 'A'"), fill('buf', A, 'tok')] },
+        { line: 3, say: '第 65 個 byte 起越界：先蓋掉旁邊的區域變數。', move: 1400, nodes: [...stack(['oth']), lab('o0', 420, 52, 108, '原本的值'), lab('o1', 420, 104, 108, '原本的值'), src("user：200 個 'A'"), fill('buf', A, 'tok'), fill('oth', A)] },
+        { line: 3, say: '繼續往上，暫存器備份和返回位址也被蓋掉。此刻 kernel 還沒察覺。', move: 2200, nodes: [...stack(['oth', 'reg', 'ret']), src("user：200 個 'A'"), fill('buf', A, 'tok'), fill('oth', A), fill('reg', A, 'plain bad', .2), fill('ret', '41 41 41 41 41 41 41 41', 'plain bad', .5)] },
+        { line: 7, say: '函式要返回時才出事：它把 <code>0x4141414141414141</code> 當成下一步要執行的位址。下一段看 kernel 怎麼回報。', move: 1200, nodes: [...stack(['oth', 'reg', 'ret']), src("user：200 個 'A'"), fill('buf', A, 'tok'), fill('oth', A), fill('reg', A), box('aret', X + 6, 46, W - 12, 34, '0x4141414141414141', { c: 'hit' })] },
+      ],
+    });
+    const fit = () => ({
+      h: 380, code,
+      steps: [
+        ...start,
+        { line: 4, say: '這次 <code>size = 21</code>。', nodes: [...stack(), ...orig(), src('user：21 bytes')] },
+        { line: 3, say: '全部落在 <code>stack_buf</code> 裡面，上方原封不動。同一段程式，只差在長度。', move: 1500, nodes: [...stack(), ...orig(), src('user：21 bytes'), box('abuf', X + 6, 260, W - 12, 34, '"hello from user…"', { c: 'tok', from: [X + 6, 340] })] },
+      ],
+    });
+    const blocked = () => ({
+      h: 380,
+      code: 'char stack_buf[64];\n\n/* 文字版的寫法 */\nif (copy_from_user(stack_buf,\n    req->buf, req->size))\n  return -EFAULT;',
+      steps: [
+        ...start,
+        { line: 4, say: '同樣 <code>size = 200</code>，但呼叫的是 <code>copy_from_user()</code>。', nodes: [...stack(), ...orig(), src("user：200 個 'A'")] },
+        { line: 4, say: '<code>check_copy_size()</code> 比對：目的地 64，要寫 200。放不下。', nodes: [...stack(), ...orig(), src("user：200 個 'A'"), box('chk', X + 30, 222, W - 60, 44, '64 < 200 ✗', { c: 'bad', from: [X + 30, 340] })] },
+        { line: 6, say: '它印出警告、一個 byte 都不複製，回傳非 0，於是 <code>ioctl</code> 得到 <code>-EFAULT</code>。這就是原樣照抄打不出 overflow 的原因。', nodes: [...stack(), ...orig(), src('回傳 -EFAULT'), box('chk', X + 6, 222, W - 12, 44, 'Buffer overflow detected', { c: 'bad' })] },
+      ],
+    });
+    tabs($('#d-over'), [['超長：200 bytes', over], ['正常：21 bytes', fit], ['copy_from_user 會擋下', blocked]]);
+  }
+
+  /* ===== 5. dmesg ===== */
+  {
+    const H = 320;
+    const term = () => [frame('t', 4, 4, 552, H - 8, '$ dmesg')];
+    const log = (rows, hit) => [...term(), ...rows.map(([t, c], i) => box('l' + i, 16, 38 + i * 36, 528, 30, '\u00a0' + t, { c: 'left ' + (i === hit ? 'hit' : c || 'plain'), from: [16, 60 + i * 36] }))];
+    const req = [['vulndevice: write request: size=200'], ['vulndevice: write ok, first byte = 0x41']];
+    const gp = [...req,
+      ['general protection fault: 0000 [#1] SMP', 'bad'],
+      ['RIP: 0010:vuln_ioctl+0x…  [vulndevice]'],
+      ['RBP: 4141414141414141'],
+      ['Call Trace: …'],
+      ['Kernel panic - not syncing: Fatal exception', 'bad'],
+    ];
+    const off = () => ({
+      h: H, code: '# CONFIG_STACKPROTECTOR 關閉\n# cmdline 有 oops=panic\n\n/root/trigger_overflow\ndmesg',
+      steps: [
+        { line: 4, say: '執行超長版的觸發程式。前兩行是你自己的 <code>pr_info</code>。', nodes: log(req.slice(0, 1)) },
+        { line: 4, say: '<code>write ok</code> 照樣印出來：覆寫當下不會有人發現。', nodes: log(req) },
+        { say: '返回時跳向 <code>0x4141…</code>。這是 non-canonical（不合法格式）位址，CPU 丟出 general protection fault，而不是一般的 page fault。', nodes: log(gp.slice(0, 3), 2) },
+        { say: '<code>RIP</code> 那行告訴你死在哪個函式。<code>vuln_do_write</code> 常被 inline，所以看到的可能是 <code>vuln_ioctl</code>。', nodes: log(gp.slice(0, 4), 3) },
+        { say: '暫存器裡出現一串 <code>41</code>，就是你送進去的 <code>\'A\'</code>：出事的資料是你控制的。', nodes: log(gp.slice(0, 5), 4) },
+        { say: '有 <code>oops=panic</code>，整台 QEMU 直接 panic。沒有的話，通常只殺掉觸發的行程。', nodes: log(gp, 6) },
+      ],
+    });
+    const sp = [...req,
+      ['Kernel panic - not syncing: stack-protector:', 'bad'],
+      ['  Kernel stack is corrupted in:', 'bad'],
+      ['  vuln_ioctl+0x…  [vulndevice]', 'bad'],
+    ];
+    const on = () => ({
+      h: H, code: '# CONFIG_STACKPROTECTOR 開啟\n\n/root/trigger_overflow\ndmesg',
+      steps: [
+        { line: 3, say: '有 stack protector 時，編譯器在 buffer 上方多放一個隨機值 canary。', nodes: log(req) },
+        { say: '函式返回<strong>之前</strong>先檢查 canary。它已經變成 <code>0x41…</code>，直接 panic，不會跳去壞掉的返回位址。', nodes: log(sp, 2) },
+      ],
+    });
+    const warn = [['vulndevice: write request: size=200'], ['Buffer overflow detected (64 < 200)!', 'bad'], ['WARNING: … vuln_ioctl+0x…  [vulndevice]'], ['vulndevice: copy_from_user failed']];
+    const w = () => ({
+      h: H, code: '/* 用原本的 copy_from_user */\n\n/root/trigger_overflow\ndmesg',
+      steps: [
+        { line: 3, say: '請求一樣是 200 bytes。', nodes: log(warn.slice(0, 1)) },
+        { say: '看到的是 <code>WARNING</code>，不是 oops。機器繼續跑（除非開了 <code>panic_on_warn</code>）。', nodes: log(warn.slice(0, 3), 1) },
+        { say: 'handler 走錯誤路徑返回。看到這幾行，代表 overflow <strong>沒有</strong>發生。', nodes: log(warn, 3) },
+      ],
+    });
+    tabs($('#d-crash'), [['沒有 canary', off], ['有 canary', on], ['被 copy_from_user 擋下', w]]);
+  }
+})();
+</script>
+</body>
+</html>

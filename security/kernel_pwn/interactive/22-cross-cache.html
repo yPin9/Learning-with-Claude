@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 22 cross-cache attack（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 cross-cache 怎麼讓一塊 page 先屬於專用 cache、再屬於通用 kmalloc cache，跨 cache 疊出記憶體重疊。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 22 章</p>
+<h1>cross-cache attack：換一層打</h1>
+<p class="lead">victim 住在你配不出可控物件的專用 cache，object 層的 spray 全部失效。cross-cache 把戰場拉到 page 層：讓同一塊實體頁面，先屬於 victim 的 cache，再屬於你的 cache。以 Linux 6.6、x86-64、SLUB 為準，機制為主，未實測。</p>
+
+<section id="need" data-title="為何需要跨 cache">
+<h2>兩個 cache 碰不到彼此</h2>
+<p><code>cred</code> 之類的值錢物件住在<strong>專用 cache</strong>（<code>cred_jar</code>），只收這一種物件。你手上能噴的可控物件在別的 <code>kmalloc-N</code>。同 cache 的 spray 技巧在這裡英雄無用武之地——除非找到兩者唯一的共同點。</p>
+<div class="demo" id="d-need"></div>
+<p>答案是 buddy allocator（<a href="07-buddy-allocator.html">第 7 章</a>）：所有 cache 的 slab 最終都是向它借 page。隔離只存在於 SLUB 這一層，不存在於 page 這一層。</p>
+</section>
+
+<section id="mechanism" data-title="核心手法：四步換頁">
+<h2>讓 page 走一圈，回來時換了身分</h2>
+<p>把 victim 專用 cache 的整塊 slab 清空、逼 page 還給 buddy，再搶著讓自己的 cache 把它要回來——這塊實體記憶體的「現在是誰的格子」就被你換掉了。</p>
+<div class="demo" id="d-mech"></div>
+<p>第 2 步能不能真的發生，取決於 SLUB 願不願意把空 slab 還給 buddy——這正是下一段的關鍵。</p>
+</section>
+
+<section id="minpartial" data-title="時機關鍵：min_partial 不好惹">
+<h2>釋放幾個不夠，要釋放到擠爆</h2>
+<p>SLUB 不會一見到空 slab 就馬上還 buddy。每個 node 的 partial list 有 <code>min_partial</code> 保留額度，空 slab 會先囤在這裡備用，數量不超過額度就不會真正 <code>free_slab()</code>。</p>
+<div class="demo" id="d-min"></div>
+<p>所以 spray 的量要夠大：至少要開出比 <code>min_partial</code> 多的空 slab，超額的部分才會被真正送回 buddy。</p>
+</section>
+
+<section id="bypass" data-title="為何能繞過 hardening">
+<h2>它根本不摸 freelist</h2>
+<p><code>CONFIG_SLAB_FREELIST_HARDENED</code>（<a href="09-slub-hardening.html">第 9 章</a>）防的是竄改 freelist 的 next 指標；random kmalloc caches 防的是同 size 落在同一份 cache。cross-cache 在更底層的 page 身分上動手，兩道防線都沒看到它。</p>
+<div class="demo" id="d-bypass"></div>
+<p>代價是它操作的對象變成「page 的生命週期」，比起改一個指標難掌握得多。</p>
+</section>
+
+<section id="race" data-title="搶 page 的時機窗">
+<h2>page 還回去的瞬間，誰都可能先搶走</h2>
+<p>page 從 buddy 的空閒清單裡被要走，不是只有你的 spray 在要。背景的其他配置、別的 cache，都可能在你搶之前先把它拿走。cross-cache 因此比 object 層 spray 不穩，常要靠重試拉高命中率。</p>
+<div class="demo" id="d-race"></div>
+<p>實務上會縮短「free 到 spray」的間隔、加大 spray 量、必要時綁 CPU，再靠重試把低機率的單次命中，變成可接受的整體成功率（<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/45-exploit-stabilization.md">第 45 章</a>）。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>典型打 <code>cred_jar</code> 的完整流程、踩雷集錦、動手練習，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/22-cross-cache.md">第 22 章全文</a>。下一章更進一步：直接攻擊 page table 本身。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. 為何需要跨 cache ===== */
+  {
+    const code = '/* victim：只能從專用 cache 配 */\np = kmem_cache_alloc(cred_jar, ..);\n\n/* attacker：只有通用 cache */\nq = kmalloc(96, GFP_KERNEL);\n\n/* 兩邊的 slab 其實要同一種貨 */\nalloc_pages(gfp, order);';
+    const frameV = (c = '') => box('fv', 20, 30, 230, 70, 'cred_jar（專用）', { c: 'frame left ' + c, top: 20 });
+    const frameA = (c = '') => box('fa', 310, 30, 230, 70, 'kmalloc-96（通用）', { c: 'frame left ' + c, top: 20 });
+    const buddy = (c = 'frame') => box('bd', 150, 230, 260, 60, 'buddy allocator', { c: c + ' left', top: 20 });
+    const upA = o => arr('upA', 330, 228, 330, 102, o);
+    const upV = o => arr('upV', 225, 228, 225, 102, o);
+    anim($('#d-need'), {
+      h: 320,
+      code,
+      steps: [
+        { say: 'cred_jar 只裝 cred；kmalloc-96 只裝通用物件。兩個 cache 彼此完全不知道對方。', nodes: [frameV(), frameA()] },
+        { line: 2, say: '你想在 cred_jar 裡配一個自己能控制內容的物件——', nodes: [frameV(), frameA(), box('try', 40, 120, 190, 40, '嘗試配可控物件', { c: 'tok', from: [40, 70] })] },
+        { line: 2, say: '——辦不到，<code>cred_jar</code> 只收 <code>kmem_cache_alloc(cred_jar, ..)</code>，物件內容由 kernel 自己填。', move: 1400, nodes: [frameV('bad'), frameA(), box('try', 40, 120, 190, 40, '不開放外部內容', { c: 'bad' })] },
+        { line: 7, say: '兩邊各自的 slab 用完，都要向同一個 buddy allocator 借新 page。', nodes: [frameV(), frameA(), buddy(), upV(), upA()] },
+        { say: '隔離只發生在 SLUB 這一層。page 本身沒有「永遠屬於某個 cache」這回事——這就是 cross-cache 的切入點。', move: 1500, nodes: [frameV(), frameA(), buddy('frame hit'), upV({ c: 'hit' }), upA({ c: 'hit' }), lab('note', 70, 300, 420, '共同的底層：同一個 page 池')] },
+      ],
+    });
+  }
+
+  /* ===== 2. 核心手法：四步換頁 ===== */
+  {
+    const code = '/* 1. 噴滿，逼它開一塊新 slab */\nfor (i=0;i<N;i++) p[i]=alloc_cred();\n\n/* 2. 全部釋放 */\nfor (i=0;i<N;i++) free_cred(p[i]);\n/* slab 全空，夠多就 free_slab() */\n\n/* 3. 立刻搶 page */\nfor (i=0;i<M;i++) q[i]=kmalloc(64);\n\n/* 4. 可控物件疊到 victim 原位置 */';
+    const fv = (c = '') => box('fv', 8, 8, 544, 100, 'cred_jar 的 slab', { c: 'frame left ' + c, top: 20 });
+    const fa = (c = '') => box('fa', 8, 240, 544, 100, 'kmalloc-64 的 slab', { c: 'frame left ' + c, top: 20 });
+    const buddyMid = (t, c = 'frame') => box('bd', 180, 140, 200, 60, t, { c: c + ' left', top: 20 });
+    const cells = (p, used, c = '') => [...Array(6)].map((_, i) => box(p + i, 24 + i * 86, 42, 76, 48,
+      used.includes(i) ? 'cred #' + i : '空', { c: used.includes(i) ? c || 'tok' : 'slot' }));
+    anim($('#d-mech'), {
+      h: 350,
+      code,
+      steps: [
+        { line: 2, say: '大量配 cred，逼 cred_jar 開出一塊全新、裝滿的 slab。', nodes: [fv(), ...cells('v', [0, 1, 2, 3, 4, 5])] },
+        { line: 5, say: '全部釋放。6 格都空了——但 SLUB 不一定馬上放手，要看 min_partial 的臉色。', move: 1500, nodes: [fv(), ...cells('v', [0, 1, 2, 3, 4, 5], 'dash').map(n => ({ ...n, t: '空', c: 'dash' }))] },
+        { line: 6, say: '假設釋放量夠大、擠過了保留額度：這塊 page 被 <code>free_slab()</code> 真正還給 buddy。', move: 1600, nodes: [buddyMid('buddy：這塊 page 剛被還回來')] },
+        { line: 9, say: '立刻用 kmalloc-64 大量配置，搶著向 buddy 要 page——目標是剛剛那一塊。', move: 1500, nodes: [buddyMid('buddy', 'frame hit'), fa(), arr('grab', 280, 170, 280, 240, { c: 'hit' })] },
+        { line: 9, say: '搶中了：kmalloc-64 的新 slab 落在同一塊實體 page 上。', move: 1500, nodes: [fa(), ...cells('a', [0, 1, 2, 3, 4, 5], 'hit')] },
+        { say: '這塊 page 現在同時是「攻擊者的 6 個可控物件」，也是「曾經的 cred 們」待過的地方。改這塊，就是改 cred 的欄位——data-only 提權的起點。', move: 1800, nodes: [fa(), ...cells('a', [0, 1, 2, 3, 4, 5], 'hit'), lab('ov', 0, 206, 560, '同一塊實體記憶體，兩種身分疊在一起', 'bad')] },
+      ],
+    });
+  }
+
+  /* ===== 3. min_partial ===== */
+  {
+    const slot = (i, s, hot) => box('p' + i, 20 + (i % 5) * 104, 70 + Math.floor(i / 5) * 46, 92, 36,
+      s === 'empty' ? '空 slab' : '還在用', { c: hot ? 'hit' : s === 'empty' ? 'dash' : 'tok' });
+    const bar = n => box('bar', 8, 240, 544, 50, `partial list：${n} 塊空 slab`, { c: n > 4 ? 'hit' : 'frame left', top: 25 });
+    const thresh = () => [lab('th', 8, 190, 400, 'min_partial 門檻（示意 = 4）'), box('thl', 370, 186, 0, 44, '', { c: 'dash' })];
+    const stuck = () => ({
+      h: 320,
+      code: 'for (i=0;i<3;i++) free_cred(p[i]);\n/* 空 slab 數 = 3，沒超過 min_partial */\n/* page 還留在 partial list，沒還 buddy */',
+      steps: [
+        { say: '釋放 3 個 cred，開出 3 塊空 slab。', nodes: [...[0, 1, 2].map(i => slot(i, 'empty')), bar(3)] },
+        { line: 2, say: 'min_partial 的額度還沒用完，SLUB 樂於把這 3 塊留著備用。', move: 1400, nodes: [...[0, 1, 2].map(i => slot(i, 'empty', true)), bar(3)] },
+        { line: 3, say: '結果：<strong>一塊 page 都沒還給 buddy。</strong>以為釋放幾個就能搶 page，會白等。', move: 1500, nodes: [...[0, 1, 2].map(i => slot(i, 'empty')), bar(3), lab('no', 8, 300, 400, '沒有 free_slab() 發生', 'bad')] },
+      ],
+    });
+    const flush = () => ({
+      h: 320,
+      code: 'for (i=0;i<9;i++) free_cred(p[i]);\n/* 空 slab 數 = 9，超過 min_partial(4) */\n/* 超額的部分才真正 free_slab() 還 buddy */',
+      steps: [
+        { say: '這次釋放 9 個，開出 9 塊空 slab。', nodes: [...[...Array(9)].map((_, i) => slot(i, 'empty')), bar(9)] },
+        { line: 2, say: '前 4 塊落在 min_partial 的額度內，照樣留著。', nodes: [...[...Array(9)].map((_, i) => slot(i, 'empty', i < 4)), bar(9), ...thresh()] },
+        { line: 3, say: '第 5 塊開始超額，這些才被 <code>free_slab()</code> 真正送回 buddy。', move: 1600, nodes: [...[...Array(4)].map((_, i) => slot(i, 'empty')), ...[...Array(5)].map((_, i) => box('p' + (i + 4), 20 + ((i + 4) % 5) * 104, 70 + Math.floor((i + 4) / 5) * 46, 92, 36, '還給 buddy', { c: 'hit' })), bar(4)] },
+        { say: '結論：spray 的量要蓋過 <code>min_partial</code>，超額的那一截才是真正能拿去搶的 page。', move: 1500, nodes: [...[...Array(4)].map((_, i) => slot(i, 'empty')), bar(4), lab('yes', 8, 300, 500, '5 塊 page 真的回到 buddy', 'good')] },
+      ],
+    });
+    tabs($('#d-min'), [['釋放 3 個：卡住', stuck], ['釋放 9 個：擠爆', flush]]);
+  }
+
+  /* ===== 4. 為何繞過 hardening ===== */
+  {
+    const left = (c = '') => box('L', 20, 50, 240, 180, '', { c: 'frame left ' + c, top: 20 });
+    const right = (c = '') => box('R', 300, 50, 240, 180, '', { c: 'frame left ' + c, top: 20 });
+    const lt = t => lab('lt', 36, 60, 210, t);
+    const rt = t => lab('rt', 316, 60, 210, t);
+    const fp = (y, c, t) => box('fp' + y, 36, y, 210, 30, t, { c });
+    anim($('#d-bypass'), {
+      h: 300,
+      code: '/* FREELIST_HARDENED：\n   obj->freepointer = ptr ^ key ^ addr; */\n\n/* random kmalloc caches：\n   同 size 拆成 16 份隨機 cache */\n\n/* cross-cache：兩者都沒被碰到 */',
+      steps: [
+        { say: '左邊是 object 層的攻擊：要改 freelist 裡那個被混淆過的 next 指標。右邊是 cross-cache：只換 page 的身分。', nodes: [left(), right(), lt('object 層（舊招）'), rt('cross-cache（這章）')] },
+        { line: 2, say: 'FREELIST_HARDENED 把 next 指標做 XOR 混淆，猜錯 key 直接讓 kernel panic。', nodes: [left('bad'), right(), lt('object 層（舊招）'), rt('cross-cache（這章）'), fp(110, 'bad', 'next = ptr^key（要猜中）')] },
+        { line: 5, say: 'random kmalloc caches 把同一個 size 拆成 16 份，攻擊者和 victim 常常根本不同 cache。', nodes: [left('bad'), right(), lt('object 層（舊招）'), rt('cross-cache（這章）'), fp(110, 'bad', 'next = ptr^key（要猜中）'), fp(150, 'bad', '16 份 cache，猜不中就是猜不中')] },
+        { line: 7, say: 'cross-cache 完全不寫 freelist、也不要求同 object cache——它動的是「這塊 page 現在算誰的」。', move: 1600, nodes: [left('bad'), right('good'), lt('碰 freelist / 碰 object cache'), rt('碰 page 的身分'), fp(110, 'bad', 'freelist 指標：沒有改動的空間'), fp(150, 'good', '兩道防線都沒看向 page 層')] },
+      ],
+    });
+  }
+
+  /* ===== 5. 搶 page 的時機窗 ===== */
+  {
+    const page = (x, t, c) => box('pg', x, 60, 150, 50, t, { c });
+    const racer = (k, x, t, c, from) => box(k, x, 140, 120, 44, t, { c, ...(from ? { from } : {}) });
+    const win = () => ({
+      h: 280,
+      code: 'free_cred(..);          /* page 回 buddy */\nspray_kmalloc64(M);      /* 你立刻去搶 */\n/* 這次搶到了 */',
+      steps: [
+        { say: 'page 剛回到 buddy 的空閒清單。', nodes: [page(205, '空閒 page', 'dash')] },
+        { line: 2, say: '你的 spray 第一時間就衝上去要。', nodes: [page(205, '空閒 page', 'dash'), racer('me', 205, '你的 kmalloc-64', 'hit', [205, 60])] },
+        { line: 3, say: '沒有別人插隊，page 落進你的 slab。', move: 1300, nodes: [page(205, '歸你了', 'hit')] },
+      ],
+    });
+    const lose = () => ({
+      h: 280,
+      code: 'free_cred(..);           /* page 回 buddy */\n/* 背景另一個配置先搶到了 */\nspray_kmalloc64(M);      /* 你撲空 */',
+      steps: [
+        { say: 'page 剛回到 buddy 的空閒清單。', nodes: [page(205, '空閒 page', 'dash')] },
+        { line: 2, say: '同時間，系統裡別的配置（跟你無關的背景活動）也在要 page。', nodes: [page(205, '空閒 page', 'dash'), racer('bg', 30, '背景配置', 'tok'), racer('me', 380, '你的 spray', 'tok')] },
+        { line: 2, say: '背景配置先搶到，page 歸了別人，和 victim 的記憶體毫無關係。', move: 1400, nodes: [page(205, '被別人拿走', 'bad'), racer('bg', 30, '背景配置', 'hit'), racer('me', 380, '你的 spray', 'tok')] },
+        { line: 3, say: '這次沒疊到 victim。單次的勝率本來就不保證，<strong>重試</strong>才是把它變可用的關鍵。', move: 1500, nodes: [page(205, '這次沒搶到', 'bad'), lab('retry', 0, 230, 560, '拉大 spray 量、縮短時間窗、靠重試拉高整體成功率')] },
+      ],
+    });
+    tabs($('#d-race'), [['這次搶到了', win], ['這次被搶走', lose]]);
+  }
+})();
+</script>
+</body>
+</html>

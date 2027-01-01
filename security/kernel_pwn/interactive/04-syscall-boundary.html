@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 4 syscall 與 user/kernel boundary（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 x86-64 syscall ABI、copy_from_user、SMAP 的 stac/clac 和 ioctl 的 cmd 編碼。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 4 章</p>
+<h1>跨過 user 與 kernel 的邊界</h1>
+<p class="lead">看一次 syscall 怎麼進 kernel，資料又怎麼安全地搬過去。<span class="addr">藍色代表位址</span>，黃色代表正在處理的地方。以 Linux 6.6、x86-64 為準。</p>
+
+<section id="spaces" data-title="兩個世界，幾個入口">
+<h2>指標不是通行證</h2>
+<p>user space（使用者空間，ring 3）和 kernel space（核心空間，ring 0）是虛擬位址裡分開的兩個區域，權限不同。要從下面走到上面，只能經過 CPU 規定的入口。</p>
+<div class="demo" id="d-space"></div>
+<p>x86-64 上，同一個 process 的兩半通常記在同一套 page table，kernel 那半標成只有 ring 0 能碰（開了 KPTI 時會再拆開，第 15 章）。所以 kernel 技術上看得到 user 記憶體，但不代表可以直接相信 user 給的位址。</p>
+</section>
+
+<section id="abi" data-title="syscall ABI">
+<h2>號碼放 rax，參數照順序排隊</h2>
+<p>syscall ABI（呼叫慣例）規定：編號放 <code>rax</code>，最多六個參數依序放 <code>rdi</code>、<code>rsi</code>、<code>rdx</code>、<code>r10</code>、<code>r8</code>、<code>r9</code>。然後執行 <code>syscall</code> 指令。</p>
+<div class="demo" id="d-abi"></div>
+<p>第 4 個參數是 <code>r10</code>，不是一般 C 函式呼叫（System V ABI）用的 <code>rcx</code>，因為 <code>syscall</code> 指令會把返回位址寫進 <code>rcx</code>。</p>
+</section>
+
+<section id="entry" data-title="kernel 這側接手">
+<h2>CPU 只做一點點，其餘靠 entry 程式</h2>
+<p><code>syscall</code> 指令不會幫你換 stack。切 stack、存暫存器、查表，都是 <code>entry_SYSCALL_64</code>（<code>arch/x86/entry/entry_64.S</code>）和它呼叫的 C 程式做的。</p>
+<div class="demo" id="d-entry"></div>
+<p>這裡省略了 <code>swapgs</code>、KPTI 的 page table 切換和返回前的各種檢查。返回時通常走 <code>sysret</code>，特殊情況改走 <code>iret</code>。</p>
+</section>
+
+<section id="copy" data-title="copy_from_user">
+<h2>user pointer 只能交給 uaccess API</h2>
+<p>user 傳來的指標可能沒有映射、可能指向 kernel 記憶體，也可能在你檢查後被另一條 thread 換掉。uaccess API（<code>copy_from_user</code>、<code>copy_to_user</code>、<code>get_user</code>、<code>put_user</code>）先檢查範圍，再用<strong>容許失敗</strong>的方式搬資料。</p>
+<div class="demo" id="d-copy"></div>
+<p><code>access_ok</code> 只回答「這段範圍是否落在 user 位址區」，不保證有映射。映射的問題要到真正存取時才知道：fault 發生後，kernel 查 exception table（例外表），跳到修復碼，回傳<strong>沒搬完的 bytes 數</strong>。</p>
+<p><code>__user</code> 只是給靜態分析工具 sparse 看的標記，執行期不擋任何事。長度是否超過 kernel buffer，也要你自己檢查。複製進來之後，只用 kernel 這份；回頭再讀一次 user 記憶體，內容可能已經變了（double fetch，第 40 章）。</p>
+</section>
+
+<section id="smap" data-title="SMAP 與 stac/clac">
+<h2>SMAP：平常鎖著，要搬資料才開窗</h2>
+<p>SMAP（Supervisor Mode Access Prevention）是硬體保護：ring 0 讀寫 user 頁面會直接 fault，除非 <code>EFLAGS.AC</code> 是 1。<code>stac</code> 把它設成 1，<code>clac</code> 清回 0。</p>
+<div class="demo" id="d-smap"></div>
+<p>SMAP 管資料讀寫；阻止 kernel <strong>執行</strong> user 頁面的是另一個機制 SMEP（第 13 章）。SMAP 也不檢查 kernel 位址，所以範圍檢查仍然不能省。</p>
+</section>
+
+<section id="ioctl" data-title="ioctl 的 cmd 編碼">
+<h2>一個 32-bit 數字，塞進四個欄位</h2>
+<p><code>ioctl(fd, cmd, arg)</code> 是 driver 的自訂命令入口。<code>cmd</code> 慣例上用 <code>_IOR</code>、<code>_IOW</code>、<code>_IOWR</code> 產生，方向以 <strong>user 的角度</strong>命名：R 是 user 讀，W 是 user 寫。</p>
+<div class="demo" id="d-ioctl"></div>
+<p>這只是命名慣例。kernel 不會因為 <code>cmd</code> 裡寫了大小和方向，就替你檢查 <code>arg</code>；handler 仍然要自己呼叫 <code>copy_from_user</code> 或 <code>copy_to_user</code>。不認得的 <code>cmd</code> 慣例回 <code>-ENOTTY</code>。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>完整的程式範例、<code>__user</code> 與 sparse、常見誤解和動手練習，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/04-syscall-boundary.md">第 4 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+  const frame = (k, x, y, w, h, t, c = '') => box(k, x, y, w, h, t, { c: 'frame left ' + c, top: 20 });
+
+  /* ===== 1. 兩個區域 ===== */
+  {
+    const world = (hit) => [
+      frame('k', 8, 8, 544, 112, 'kernel space（ring 0）'),
+      frame('u', 8, 218, 544, 112, 'user space（ring 3）：process A'),
+      lab('kr', 320, 16, 220, '0xffff8000_00000000 起', 'adr'),
+      lab('ur', 320, 226, 220, '0x00007fff_ffffffff 以下', 'adr'),
+      box('g1', 40, 148, 140, 42, 'syscall', { c: hit === 1 ? 'hit' : 'tok' }),
+      box('g2', 210, 148, 140, 42, 'page fault', { c: hit === 2 ? 'hit' : 'tok' }),
+      box('g3', 380, 148, 140, 42, 'interrupt', { c: hit === 3 ? 'hit' : 'tok' }),
+      box('kd', 376, 58, 156, 46, 'kernel 資料'),
+      box('buf', 28, 268, 156, 46, 'buf（100B）'),
+    ];
+    anim($('#d-space'), {
+      h: 340,
+      code: 'char *buf = malloc(100);\nwrite(1, buf, 100);\n\n/* 直接碰 kernel 位址？ */\n*(long *)0xffff800000000000;',
+      steps: [
+        { line: 1, say: '<code>buf</code> 是一個虛擬位址。它只在 process A 的 page table 底下有意義。', nodes: world() },
+        { line: 5, say: 'ring 3 直接讀 kernel 位址，CPU 查到權限不符，拒絕。', move: 1300, nodes: [...world(), arr('try', 320, 268, 320, 122, { c: 'bad' }), lab('no', 330, 282, 210, '權限不符 → SIGSEGV', 'bad')] },
+        { line: 2, say: '正式的路是 <code>syscall</code>：user 主動發出請求，進入點由 kernel 事先決定。', move: 1300, nodes: [...world(1), arr('a1', 110, 266, 110, 192), arr('a2', 110, 146, 110, 122), box('req', 40, 58, 156, 46, 'sys_write', { c: 'hit', from: [40, 268], d: .4 })] },
+        { say: '另外兩個入口不是 user「呼叫」的：page fault 由出錯的存取觸發，interrupt 由硬體觸發。', nodes: [...world(2), arr('a3', 280, 216, 280, 192), arr('a4', 280, 146, 280, 122)] },
+        { say: '不管從哪裡進來，落腳點都是 kernel 寫好的處理程式。user 不能自己挑要執行 kernel 的哪一行。', nodes: world() },
+      ],
+    });
+  }
+
+  /* ===== 2. ABI ===== */
+  {
+    const R = [['rax', 'nr'], ['rdi', '參數 1'], ['rsi', '參數 2'], ['rdx', '參數 3'], ['r10', '參數 4'], ['r8', '參數 5'], ['r9', '參數 6']];
+    const Y = i => 40 + i * 40;
+    /* v: {暫存器序號: 值}，hit: 正在寫入 */
+    const regs = (v, hit = [], extra = {}) => [
+      lab('t', 8, 8, 310, 'CPU 暫存器'),
+      ...R.flatMap(([n, role], i) => [
+        lab('n' + i, 8, Y(i) + 6, 46, n),
+        box('r' + i, 58, Y(i), 160, 36, v[i] ?? '', { c: hit.includes(i) ? 'hit' : v[i] != null ? (i === 2 && v[i] === '&path' ? 'adr' : '') : 'slot' }),
+        lab('p' + i, 224, Y(i) + 6, 90, role),
+      ]),
+      lab('n7', 8, Y(7) + 14, 46, 'rcx'),
+      box('r7', 58, Y(7) + 8, 160, 36, extra.rcx ?? '', { c: extra.rcx ? 'hit adr' : 'dash' }),
+      box('us', 340, 40, 212, 276, 'user（ring 3）', { c: 'frame left' + (extra.k ? ' dash' : ''), top: 20 }),
+      box('ks', 340, 326, 212, 40, 'kernel（ring 0）', { c: extra.k ? 'hit' : 'dash' }),
+    ];
+    const all = { 0: '257', 1: '-100', 2: '&path', 3: '0x41', 4: '0644' };
+    const upto = n => Object.fromEntries(Object.entries(all).slice(0, n));
+    const ins = (t, i) => box('i' + i, 352, 70 + i * 40, 188, 32, t, { c: 'tok', from: [352, 80 + i * 40] });
+    const I = ['mov eax, 257', 'mov rdi, -100', 'lea rsi, [path]', 'mov edx, 0x41', 'mov r10d, 0644', 'syscall'];
+    const list = n => I.slice(0, n).map(ins);
+    anim($('#d-abi'), {
+      h: 374,
+      code: 'openat(AT_FDCWD, "/tmp/a",\n       O_CREAT | O_WRONLY,\n       0644);\n\n/* AT_FDCWD = -100 */\n/* openat 的編號 = 257 */',
+      steps: [
+        { line: 1, say: '目標：用四個參數呼叫 <code>openat</code>。先看空的暫存器。', nodes: regs({}) },
+        { line: 6, say: '<code>rax</code> 放 syscall number。kernel 靠它決定要跑哪個 handler。', nodes: [...regs(upto(1), [0]), ...list(1)] },
+        { line: 1, say: '第 1 個參數 <code>dirfd</code> 放 <code>rdi</code>。', nodes: [...regs(upto(2), [1]), ...list(2)] },
+        { line: 1, say: '第 2 個放 <code>rsi</code>。放進去的是<strong>字串的位址</strong>，字串本身還留在 user 記憶體。', nodes: [...regs(upto(3), [2]), ...list(3)] },
+        { line: 2, say: '第 3 個 <code>flags</code> 放 <code>rdx</code>。', nodes: [...regs(upto(4), [3]), ...list(4)] },
+        { line: 3, say: '第 4 個 <code>mode</code> 放 <code>r10</code>。用不到的 <code>r8</code>、<code>r9</code> 不必理。', nodes: [...regs(upto(5), [4]), ...list(5)] },
+        { say: '<code>syscall</code>：CPU 把下一條指令的位址存進 <code>rcx</code>，切到 ring 0。所以 <code>rcx</code> 不能拿來傳參數。', move: 1500, nodes: [...regs(all, [], { k: true, rcx: '返回位址' }), ...list(6)] },
+        { say: '回到 user 時，<code>rax</code> 換成回傳值，例如 fd <code>3</code>。失敗則是負的 errno（如 <code>-13</code>），由 libc 轉成 <code>-1</code> 加 <code>errno</code>。', move: 1400, nodes: [...regs({ ...all, 0: '3' }, [0]), ...list(6)] },
+      ],
+    });
+  }
+
+  /* ===== 3. entry ===== */
+  {
+    const base = (mode) => [
+      frame('cpu', 8, 8, 260, 176, 'CPU'),
+      lab('m', 24, 46, 46, 'CPL'), box('mv', 100, 42, 152, 32, mode === 0 ? '0' : '3', { c: mode === 0 ? 'hit' : '' }),
+      lab('s', 24, 90, 46, 'rsp'), lab('c', 24, 134, 46, 'rip'),
+      frame('st', 292, 8, 260, 176, 'kernel stack（此 task）'),
+    ];
+    const rsp = (t, c = '') => box('rsp', 100, 86, 152, 32, t, { c });
+    const rip = (t, c = '') => box('rip', 100, 130, 152, 32, t, { c });
+    const regs = (hit) => box('pt', 308, 50, 228, 80, 'struct pt_regs', { c: hit ? 'hit' : 'tok', from: [100, 86] });
+    const table = (hit) => [
+      lab('tl', 8, 204, 544, '依 rax 分派'),
+      ...[['0', 'read'], ['1', 'write'], ['2', 'open'], ['257', 'openat']].map(([n, f], i) =>
+        box('h' + i, 8 + i * 138, 232, 130, 44, n + ' ' + f, { c: hit === i ? 'hit' : 'slot' })),
+    ];
+    anim($('#d-entry'), {
+      h: 290,
+      code: '/* 概念順序 */\nsyscall;  /* 硬體 */\n切到 kernel stack;\n把暫存器存成 pt_regs;\ndo_syscall_64(regs, nr);\n還原暫存器;\nsysret;',
+      steps: [
+        { say: '執行 <code>syscall</code> 之前：CPL（目前權限層級）是 3，stack 和指令都在 user 端。', nodes: [...base(3), rsp('user stack', 'adr'), rip('user 程式', 'adr'), ...table()] },
+        { line: 2, say: '硬體做的事：CPL 變 0，<code>rip</code> 跳到 <code>MSR_LSTAR</code> 裡的固定入口。<code>rsp</code> <strong>還沒換</strong>。', move: 1400, nodes: [...base(0), rsp('user stack', 'bad'), rip('entry_SYSCALL', 'hit adr'), ...table()] },
+        { line: 3, say: 'entry 程式第一批工作之一：換到 kernel stack。kernel 不能拿 user 控制的 stack 來用。', nodes: [...base(0), rsp('kernel stack', 'hit adr'), rip('entry_SYSCALL', 'adr'), ...table()] },
+        { line: 4, say: '把 user 當時的暫存器整組存成 <code>pt_regs</code>。handler 從這裡讀參數，返回時也靠它還原。', move: 1400, nodes: [...base(0), rsp('kernel stack', 'adr'), rip('entry_SYSCALL', 'adr'), regs(true), ...table()] },
+        { line: 5, say: '用編號分派到 handler。257 就是 <code>openat</code>。超出範圍的編號不會拿去亂跳。', nodes: [...base(0), rsp('kernel stack', 'adr'), rip('sys_openat', 'hit adr'), regs(), ...table(3), arr('go', 260, 165, 487, 228, { b: -30 })] },
+        { line: 6, say: 'handler 的回傳值寫回 <code>pt_regs</code> 裡的 <code>ax</code>，接著還原暫存器。', nodes: [...base(0), rsp('kernel stack', 'adr'), rip('entry_SYSCALL', 'adr'), regs(true), ...table()] },
+        { line: 7, say: '<code>sysret</code> 用 <code>rcx</code> 裡的位址回到 user，CPL 回到 3。', move: 1400, nodes: [...base(3), rsp('user stack', 'adr'), rip('user 程式', 'adr'), ...table()] },
+      ],
+    });
+  }
+
+  /* ===== 4. copy_from_user ===== */
+  {
+    const X = i => 28 + i * 64;
+    const D = ['h', 'e', 'l', 'l', 'o', '!', '!', '\\0'];
+    const EMPTY = Array(8).fill('');
+    /* kv: kernel buffer 內容；bad: user 端未映射的起點 */
+    const mem = ({ kv = EMPTY, hit = [], bad = 8 } = {}) => [
+      frame('k', 8, 8, 544, 112, 'kernel：char kbuf[8]'),
+      frame('u', 8, 196, 544, 112, 'user：ubuf 指向的記憶體'),
+      ...D.map((c, i) => box('k' + i, X(i), 52, 56, 46, kv[i], { c: hit.includes(i) ? 'hit' : kv[i] !== '' ? '' : 'slot' })),
+      ...D.map((c, i) => box('u' + i, X(i), 240, 56, 46, i < bad ? c : '×', { c: i >= bad ? 'bad' : hit.includes(i) ? 'hit' : '' })),
+    ];
+    const msg = (t, c = 'tok') => box('msg', 90, 138, 380, 40, t, { c });
+    const fly = (i, v) => box('f' + i, X(i), 52, 56, 46, v, { c: 'hit', from: [X(i), 240], d: i * .07 });
+    const code = 'if (len > sizeof(kbuf))\n    return -EINVAL;\nif (copy_from_user(kbuf,\n                   ubuf, len))\n    return -EFAULT;';
+    const good = () => ({
+      h: 318, code,
+      steps: [
+        { say: 'user 呼叫 <code>write(fd, ubuf, 8)</code>。kernel 手上只有一個數字 <code>ubuf</code> 和長度 8。', nodes: [...mem(), msg('ubuf = 0x7ffd…1000, len = 8', 'tok adr')] },
+        { line: 1, say: '第一關自己做：8 沒超過 <code>kbuf</code> 的大小，通過。', nodes: [...mem(), msg('8 ≤ sizeof(kbuf)')] },
+        { line: 3, say: '<code>copy_from_user</code> 內部先做範圍檢查（等同 <code>access_ok</code>）：整段都在 user 位址區。', nodes: [...mem({ hit: [] }), msg('access_ok(ubuf, 8) ✓', 'hit')] },
+        { line: 3, say: '範圍合理，才真的搬。bytes 從 user 複製到 kernel，原本那份不動。', move: 2200, nodes: [...mem(), ...D.map((c, i) => fly(i, c)), msg('複製中')] },
+        { say: '回傳 0，代表全部搬完。之後只操作 <code>kbuf</code>，user 再怎麼改 <code>ubuf</code> 都影響不到這份。', nodes: [...mem(), ...D.map((c, i) => fly(i, c)), msg('回傳 0')] },
+      ],
+    });
+    const evil = () => ({
+      h: 318, code,
+      steps: [
+        { say: '這次 user 把一個 <strong>kernel 位址</strong>當成 <code>ubuf</code> 傳進來。數字本身誰都能填。', nodes: [...mem(), msg('ubuf = 0xffff8880…, len = 8', 'tok bad')] },
+        { line: 3, say: '<code>access_ok</code> 發現它不在 user 位址區，一個 byte 都不搬。', nodes: [...mem(), msg('access_ok(ubuf, 8) ✗', 'bad')] },
+        { line: 5, say: '<code>copy_from_user</code> 回傳非零，handler 回 <code>-EFAULT</code>。如果直接解引用，就沒有這一關。', nodes: [...mem(), msg('return -EFAULT', 'bad')] },
+      ],
+    });
+    const fault = () => {
+      const kv = ['h', 'e', 'l', 'l', '0', '0', '0', '0'];
+      return {
+        h: 318, code,
+        steps: [
+          { say: '範圍在 user 區，但後半段那一頁<strong>沒有映射</strong>（打 × 的格子）。', nodes: [...mem({ bad: 4 }), msg('ubuf 後 4 bytes 沒有頁面')] },
+          { line: 3, say: '<code>access_ok</code> 通過：它只看位址範圍，不查 page table。', nodes: [...mem({ bad: 4 }), msg('access_ok ✓', 'hit')] },
+          { line: 3, say: '開始搬，前 4 bytes 成功。', move: 1500, nodes: [...mem({ bad: 4 }), ...[0, 1, 2, 3].map(i => fly(i, D[i])), msg('複製中')] },
+          { line: 3, say: '讀第 5 byte 觸發 page fault。handler 在 exception table 找到這條指令，跳去修復碼，不會 oops。', nodes: [...mem({ bad: 4, kv: ['h', 'e', 'l', 'l', '', '', '', ''] }), msg('page fault → extable', 'bad'), arr('pf', X(4) + 28, 238, X(4) + 28, 182, { c: 'bad' })] },
+          { line: 5, say: '回傳 4（沒搬到的 bytes 數），剩下的 <code>kbuf</code> 補 0，handler 回 <code>-EFAULT</code>。', nodes: [...mem({ bad: 4, kv, hit: [4, 5, 6, 7] }), msg('回傳 4 → -EFAULT', 'bad')] },
+        ],
+      };
+    };
+    const out = () => ({
+      h: 318,
+      code: '/* 反方向：kernel 到 user */\nif (copy_to_user(ubuf,\n                 kbuf, 8))\n    return -EFAULT;\nreturn 8;',
+      steps: [
+        { say: '<code>read</code> 的情況：資料在 <code>kbuf</code>，要交給 user 指定的位置。', nodes: [...mem({ kv: D }).map(n => /^u\d/.test(n.k) ? { ...n, t: '', c: 'slot' } : n), msg('kbuf 準備好了')] },
+        { line: 2, say: '一樣先檢查目的地範圍。否則 user 填個 kernel 位址，kernel 就會替他寫進去。', nodes: [...mem({ kv: D }).map(n => /^u\d/.test(n.k) ? { ...n, t: '', c: 'slot' } : n), msg('access_ok(ubuf, 8) ✓', 'hit')] },
+        { line: 2, say: '再把 bytes 寫到 user 端。只複製你指定的長度，多給就會把 kernel 資料洩漏出去。', move: 2200, nodes: [...mem({ kv: D }).map(n => /^u\d/.test(n.k) ? { ...n, t: '', c: 'slot' } : n), ...D.map((c, i) => box('f' + i, X(i), 240, 56, 46, c, { c: 'hit', from: [X(i), 52], d: i * .07 })), msg('複製中')] },
+      ],
+    });
+    tabs($('#d-copy'), [['正常搬入', good], ['傳 kernel 位址', evil], ['搬到一半 fault', fault], ['copy_to_user', out]]);
+  }
+
+  /* ===== 5. SMAP ===== */
+  {
+    const st = (ac, hit) => [
+      frame('k', 8, 8, 544, 96, 'kernel（ring 0）'),
+      frame('u', 8, 224, 544, 96, 'user 頁面'),
+      box('ins', 180, 46, 200, 42, '', { c: 'tok' }),
+      box('ac', 390, 140, 150, 44, 'AC = ' + (ac ? 1 : 0), { c: ac ? 'hit' : '' }),
+      lab('sm', 8, 150, 150, ac ? '窗口：開' : '窗口：關', ac ? '' : 'bad'),
+      box('wall', 8, 196, 544, 12, '', { c: ac ? 'dash' : 'bad' }),
+      box('data', 196, 262, 168, 44, 'user 資料', { c: hit ? 'hit' : '' }),
+    ];
+    const at = (nodes, t, c = 'tok') => nodes.map(n => n.k === 'ins' ? { ...n, t, c } : n);
+    const api = () => ({
+      h: 330,
+      code: '/* uaccess 內部（示意） */\n範圍檢查;\nstac;\nmov  (user), reg;\nclac;',
+      steps: [
+        { say: 'SMAP 開著，<code>AC</code> 是 0：kernel 平常碰不到 user 頁面。', nodes: at(st(false), '一般 kernel 程式') },
+        { line: 2, say: '先確認位址範圍在 user 區。這步不需要碰 user 記憶體。', nodes: at(st(false), '範圍檢查') },
+        { line: 3, say: '<code>stac</code> 把 <code>AC</code> 設成 1，暫時放行。', nodes: at(st(true), 'stac', 'hit') },
+        { line: 4, say: '現在的讀取會成功。這段窗口只包住真正的搬移指令。', move: 1400, nodes: [...at(st(true, true), 'mov (user), reg'), arr('rd', 280, 260, 280, 92)] },
+        { line: 5, say: '<code>clac</code> 立刻關回去。後面的 kernel 程式又碰不到了。', nodes: at(st(false), 'clac', 'hit') },
+      ],
+    });
+    const raw = () => ({
+      h: 330,
+      code: '/* 錯誤寫法 */\nchar c = *ubuf;',
+      steps: [
+        { line: 2, say: '沒經過 uaccess API，直接解引用 user 指標。<code>AC</code> 仍是 0。', nodes: at(st(false), 'mov (ubuf), al') },
+        { line: 2, say: '硬體在存取當下擋住，產生 page fault。這裡沒有 extable 可修復，結果是 kernel oops。', move: 1400, nodes: [...at(st(false), 'mov (ubuf), al', 'bad'), arr('rd', 280, 92, 280, 194, { c: 'bad' }), lab('x', 292, 150, 90, 'fault', 'bad')] },
+        { line: 2, say: '沒有 SMAP 的機器上，這行可能「看起來正常」，反而讓錯誤一直藏著。', nodes: [...at(st(false), 'mov (ubuf), al', 'bad'), lab('x', 180, 150, 200, '別依賴硬體抓錯', 'bad')] },
+      ],
+    });
+    tabs($('#d-smap'), [['uaccess API', api], ['直接解引用', raw]]);
+  }
+
+  /* ===== 6. ioctl 編碼 ===== */
+  {
+    /* 寬度大致依 2/14/8/8 bits，窄欄位放寬以容納文字 */
+    const F = [['dir', 8, 86, '31–30', '2 bits'], ['size', 100, 180, '29–16', '14 bits'], ['type', 286, 130, '15–8', '8 bits'], ['nr', 422, 130, '7–0', '8 bits']];
+    const slots = (vals, hit = -1) => [
+      ...F.flatMap(([n, x, w, bits], i) => [
+        lab('h' + i, x, 98, w, n),
+        box('s' + i, x, 126, w, 50, vals[i] ?? '', { c: i === hit ? 'hit' : vals[i] != null ? '' : 'slot' }),
+        lab('b' + i, x, 180, w, bits, 'adr'),
+      ]),
+    ];
+    const make = (macro, nr, dirv, dirt, result, who) => () => {
+      const vals = [dirv, '4', "'k' 0x6b", String(nr)];
+      const src = (t, i, extra = {}) => box('src' + i, F[i][1], 24, F[i][2], 40, t, { c: 'tok', ...extra });
+      const parts = [dirt, 'int', "'k'", String(nr)];
+      const down = i => box('src' + i, F[i][1], 126, F[i][2], 50, vals[i], { c: 'hit' });
+      const srcs = from => parts.map((t, i) => i < from ? null : src(t, i)).filter(Boolean);
+      const step = n => [...slots(vals.slice(0, n), n - 1), ...srcs(n)];
+      const out = box('cmd', 150, 226, 260, 46, 'cmd = ' + result, { c: 'tok hit', from: [150, 126] });
+      return {
+        h: 320,
+        code: `#define MY_MAGIC 'k'\n#define CMD \\\n    ${macro}(MY_MAGIC, ${nr}, int)\n\nioctl(fd, CMD, &value);`,
+        steps: [
+          { line: 3, say: `<code>${macro}</code> 吃三樣東西：magic（<code>type</code>）、序號（<code>nr</code>）、資料型別。方向寫在巨集名字裡。`, nodes: [...slots([]), ...srcs(0)] },
+          { line: 3, say: who, nodes: step(1) },
+          { line: 3, say: '<code>size</code> 是 <code>sizeof(int)</code>，也就是 4。你填型別，巨集幫你算。', nodes: step(2) },
+          { line: 1, say: '<code>type</code> 是 magic number，用來區分不同 driver。<code>\'k\'</code> 的值是 <code>0x6b</code>。', nodes: step(3) },
+          { line: 3, say: '<code>nr</code> 是這個 driver 裡的命令序號。', nodes: step(4) },
+          { line: 5, say: `四塊接起來就是一個整數 <code>${result}</code>。kernel 的 <code>switch (cmd)</code> 比對的就是它。`, move: 1500, nodes: [...slots(vals), out] },
+        ],
+      };
+    };
+    tabs($('#d-ioctl'), [
+      ['_IOR', make('_IOR', 1, '10', 'R', '0x80046b01', '<code>_IOR</code>：user 要讀，kernel 會寫回 user。<code>dir</code> 是二進位 <code>10</code>。')],
+      ['_IOW', make('_IOW', 2, '01', 'W', '0x40046b02', '<code>_IOW</code>：user 要寫，kernel 會從 user 讀。<code>dir</code> 是二進位 <code>01</code>。')],
+      ['_IOWR', make('_IOWR', 3, '11', 'R+W', '0xc0046b03', '<code>_IOWR</code>：雙向。<code>dir</code> 兩個 bit 都是 1。')],
+    ]);
+  }
+})();
+</script>
+</body>
+</html>

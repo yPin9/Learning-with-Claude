@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 49 kernelCTF 賽制與流程（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看懂 Google kernelCTF：目標環境、穩定性評分、兩階段提交流程，以及它和本書前面章節的關係。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 49 章</p>
+<h1>kernelCTF：用穩定的提權證明漏洞有多嚴重</h1>
+<p class="lead">kernelCTF 是 Google 的漏洞獎勵計畫（VRP, Vulnerability Reward Program）。名字裡有 CTF，是因為它借用了 flag 和公開排行榜；實際上它長期運行，目標是真實的 Linux kernel。本頁的規則與數字以 2026-09-04 生效的版本為準，之後可能再改，投稿前請讀<a href="https://google.github.io/security-research/kernelctf/rules.html">官方 rules 頁面</a>。</p>
+
+<section id="what" data-title="kernelCTF 是什麼">
+<h2>和一般回報、傳統 CTF 差在哪</h2>
+<p>三種「交作業」的方式，差別在於<strong>誰來判定</strong>你的成果，以及漏洞是不是真的。</p>
+<div class="demo" id="d-what"></div>
+</section>
+
+<section id="target" data-title="目標環境">
+<h2>目標 instance：現在一個，過去三條賽道</h2>
+<p>舊的 writeup 常出現 LTS、COS、Mitigation 三個詞。依查證到的現行規則，它們已併成單一目標 <strong>Hardened</strong>。先看現況，再回頭認識歷史賽道。</p>
+<div class="demo" id="d-target"></div>
+<p>歷史賽道的獎金與加成經過多次調整，需要確切金額時請查當年的官方公告。</p>
+</section>
+
+<section id="score" data-title="穩定性評分">
+<h2>打穿一次不算，要跑 20 次</h2>
+<p>伺服器把你的 exploit 重複執行 20 次（穩定性測試）。成功率至少 70%，單次超過 5 分鐘算失敗。分數是 <code>2 × 成功率 + max(100 − 平均秒數, 0)</code>，滿分 300，及格 140。下面三組是示意數據。</p>
+<div class="demo" id="d-score"></div>
+<p>exploit 還要支援 <code>--vuln-trigger</code>：只觸發漏洞讓系統 crash（在 LTS 6.12 上驗證），不必走完提權。</p>
+</section>
+
+<section id="flow" data-title="提交流程">
+<h2>兩個階段：先佔位，修補公開後再交全文</h2>
+<p>現行規則只收 0-day。漏洞細節在修補（patch）發布前保密，所以提交分成兩段。</p>
+<div class="demo" id="d-flow"></div>
+<p>repo 裡的一份提交放在 <code>pocs/linux/kernelctf/</code> 下，包含原始壓縮檔、<code>metadata.json</code>、<code>docs/vulnerability.md</code>（root cause 分析）、<code>docs/exploit.md</code>（利用手法）和 exploit 原始碼。漏洞成因與利用工程分兩份寫。</p>
+</section>
+
+<section id="why" data-title="為什麼值得學">
+<h2>Hardened 是本書後半的總驗收</h2>
+<p>防禦分兩路：讓傳統技巧更難生效（mitigation），以及直接關掉容易出事的子系統（attack surface reduction）。動畫把它們一道道加上去，看剩下哪些路。</p>
+<div class="demo" id="d-why"></div>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>下一步：走一遍完整流程</h2>
+<p>第 50 章從一個真實 patch 出發做 N-day 練習，接著用 <a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/final-project-kernelctf-rebuild.md">Final Project</a> 照 submission 的格式交出 exploit 和兩份文件。N-day 適合練功，但不符合現行的 0-day 投稿資格。本章完整內容見<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/49-kernelctf-overview.md">第 49 章全文</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '') => box(k, x, y, w, 24, t, { c: 'lab plain ' + c });
+  const frame = (k, x, y, w, h, t, c = '') => box(k, x, y, w, h, t, { c: 'frame left ' + c, top: 18 });
+
+  /* ===== 1. 三種交作業方式 ===== */
+  {
+    const row = (i, name, a, b, c, ca = 'tok', cb = 'tok', cc = 'tok') => {
+      const y = 12 + i * 100;
+      return [
+        frame('f' + i, 6, y, 548, 86, name),
+        box('a' + i, 18, y + 34, 150, 40, a, { c: ca }),
+        box('b' + i, 205, y + 34, 150, 40, b, { c: cb }),
+        box('c' + i, 392, y + 34, 150, 40, c, { c: cc }),
+        arr('x' + i, 170, y + 54, 202, y + 54), arr('y' + i, 357, y + 54, 389, y + 54),
+      ];
+    };
+    const vrp = (cc) => row(0, '一般漏洞回報（VRP）', '文字報告', '廠商人工審', '嚴重度？', 'tok', 'tok', cc);
+    const ctf = (ca) => row(1, '傳統 CTF', '人工埋的 bug', '交出 flag', '解出一次', ca);
+    const k = (ca, cb, cc) => row(2, 'kernelCTF', '真實 0-day', '伺服器實跑', 'flag＋獎金', ca, cb, cc);
+    anim($('#d-what'), {
+      h: 312,
+      code: '// 誰來判定？\n回報：靠人讀報告\nCTF：靠一次 flag\nkernelCTF：靠機器重跑',
+      steps: [
+        { say: '研究者說「這個 bug 能提權」。要怎麼讓人相信？', nodes: vrp('dash') },
+        { line: 2, say: '一般回報交的是文字。這個漏洞到底多嚴重，評估起來很主觀。', nodes: vrp('bad') },
+        { line: 3, say: '傳統 CTF 有明確的判定方式，但漏洞是出題者刻意埋的，目標用完即丟。', nodes: [...vrp('slot'), ...ctf('bad')] },
+        { line: 4, say: 'kernelCTF 要你把真實的漏洞寫成能跑的 exploit，交給伺服器對活著的目標執行。', nodes: [...vrp('slot'), ...ctf('slot'), ...k('hit', 'hit', 'tok')] },
+        { line: 4, say: '拿到 root、讀到 flag 才算數。嚴重性不靠口頭描述，靠「打不打得穿、穩不穩」。', nodes: [...vrp('slot'), ...ctf('slot'), ...k('good', 'good', 'good')] },
+      ],
+    });
+  }
+
+  /* ===== 2. 目標環境 ===== */
+  {
+    const head = (t, c) => box('h', 20, 12, 520, 42, t, { c });
+    const item = (i, t, c = 'tok') => box('i' + i, 20, 72 + i * 56, 520, 44, t, { c, from: [20, 12], d: i * .05 });
+    const make = (title, hc, code, list) => () => ({
+      h: 300,
+      code,
+      steps: [
+        { say: list.intro, nodes: [head(title, hc)] },
+        ...list.items.map((_, n) => ({
+          line: n + 1,
+          say: list.items[n][1],
+          nodes: [head(title, hc), ...list.items.slice(0, n + 1).map((it, i) => item(i, it[0], i === n ? 'hit' : (it[2] || 'tok')))],
+        })),
+      ],
+    });
+    tabs($('#d-target'), [
+      ['Hardened（現行）', make('hardened-v1-7.x', 'hit', '// 現行唯一目標\nbase = Linux 7.2-rc5\nconfig = COS + hardening\nsubsys = 部分關閉\nreward = $71,337', {
+        intro: '單一目標、單一固定獎金。',
+        items: [
+          ['Linux 7.2-rc5，x86-64', '基底是上游的 7.2-rc5。'],
+          ['COS config＋額外加固', '套用 Container-Optimized OS 的 config，再加 kCFI、IBT、SLAB_VIRTUAL 等。'],
+          ['關閉 io_uring、user_ns 等', '高風險子系統直接拿掉，unprivileged BPF 預設也關閉。'],
+          ['固定 $71,337', '每個合格 exploit 同一金額，不再疊加各種加成。'],
+        ],
+      })],
+      ['LTS（歷史）', make('歷史賽道：LTS', 'dash', '// 2023 起的舊結構\nkernel = 最新 LTS\n更新 = 每 2–4 週\n每版本一次成功', {
+        intro: '最接近真實世界：打的是當下正在跑的長期支援版（long-term support）。',
+        items: [
+          ['追蹤最新的 LTS kernel', '緩解機制相對少，比較接近一般伺服器的狀況。'],
+          ['每 2–4 週換版本', '版本一換，寫死的 offset 就得重新確認。'],
+          ['每版本只收一次成功提交', '名額要搶：同一版本，先成功的人拿走。'],
+        ],
+      })],
+      ['COS（歷史）', make('歷史賽道：COS', 'dash', '// 2023 起的舊結構\nconfig = Google COS\n情境 = 雲端容器\n獎金看用到什麼', {
+        intro: 'COS 是 Google 的 Container-Optimized OS。',
+        items: [
+          ['COS 的 config 與加固', '模擬 GCP 上真實容器環境的攻擊面。'],
+          ['容器裡往 kernel 打', '關心的是容器裡的低權限使用者能不能拿下主機 kernel。'],
+          ['user_ns／io_uring 影響獎金', '查到的紀錄是：兩者都不用拿全額，否則減半。'],
+        ],
+      })],
+      ['Mitigation（歷史）', make('歷史賽道：Mitigation', 'dash', '// 2023 起的舊結構\n緩解 = 盡量開滿\n目的 = 測緩解夠不夠硬\n難度 = 最高', {
+        intro: '這條賽道考的是緩解機制本身。',
+        items: [
+          ['開最多現代緩解', '許多第一代、第二代技巧在這裡直接失效。'],
+          ['任務是繞過緩解', '官方藉此量測：加了這些防護，還剩多少路可走。'],
+          ['難度最高，另有加成', 'base 獎金之外疊加穩定性與 0-day 加成。'],
+        ],
+      })],
+    ]);
+  }
+
+  /* ===== 3. 穩定性評分 ===== */
+  {
+    const cell = (i, t, c) => box('r' + i, 10 + (i % 10) * 54, 40 + Math.floor(i / 10) * 50, 50, 42, t, { c });
+    const run = (pattern, sec, pct, pts, verdict, ok, why) => () => {
+      const grid = n => [...pattern].map((p, i) => i < n ? cell(i, p === 'o' ? '✓' : p === 't' ? '逾時' : '✗', p === 'o' ? 'good' : 'bad') : cell(i, String(i + 1), 'slot'));
+      const win = [...pattern].filter(p => p === 'o').length;
+      const gate1 = c => box('g1', 20, 150, 250, 44, `成功率 ${pct}%（≥70）`, { c });
+      const gate2 = c => box('g2', 290, 150, 250, 44, `分數 ${pts}（≥140）`, { c });
+      const title = t => lab('t', 10, 8, 540, t);
+      return {
+        h: 270,
+        code: `runs  = 20\nwin   = ${win}\navg   = ${sec} 秒\nscore = 2*${pct}\n  + max(100-${sec}, 0)`,
+        steps: [
+          { line: 1, say: '20 格代表 20 次全新的執行。', nodes: [title('20 次執行'), ...grid(0)] },
+          { line: 1, say: '前 10 次跑完。', move: 1400, nodes: [title('20 次執行'), ...grid(10)] },
+          { line: 2, say: `全部跑完，成功 ${win} 次。`, move: 1400, nodes: [title('20 次執行'), ...grid(20)] },
+          { line: 2, say: '第一道關卡：成功率。', nodes: [title('20 次執行'), ...grid(20), gate1(pct >= 70 ? 'good' : 'bad')] },
+          { line: 4, say: '第二道關卡：分數。超過 100 秒後時間分是 0，不會倒扣。', nodes: [title('20 次執行'), ...grid(20), gate1(pct >= 70 ? 'good' : 'bad'), gate2(pts >= 140 ? 'good' : 'bad')] },
+          { say: why, nodes: [title('20 次執行'), ...grid(20), gate1(pct >= 70 ? 'good' : 'bad'), gate2(pts >= 140 ? 'good' : 'bad'), box('v', 130, 212, 300, 44, verdict, { c: ok ? 'good' : 'bad' })] },
+        ],
+      };
+    };
+    tabs($('#d-score'), [
+      ['又穩又快', run('oooooooootooooooooto', 40, 90, 240, '合格', true, '兩關都過。失敗的兩次是超過 5 分鐘被判定逾時。')],
+      ['剛好及格', run('ooxooxooxoooxooxooxo', 110, 70, 140, '剛好合格', true, '平均 110 秒拿不到時間分，但 2 × 70 恰好是 140。')],
+      ['快但不穩', run('oxooxoxooxoxooxoxoxo', 30, 60, 190, '不合格', false, '分數夠高也沒用：成功率低於 70% 是硬門檻。')],
+    ]);
+  }
+
+  /* ===== 4. 提交流程 ===== */
+  {
+    const N = [
+      ['找到 0-day', 20, 44], ['打包 exploit', 205, 44], ['伺服器實跑', 390, 44],
+      ['回傳 flag', 390, 116], ['填表單', 205, 116], ['回報上游', 20, 116],
+      ['補丁發布', 20, 238], ['補技術細節', 205, 238], ['開 PR', 390, 238],
+      ['自動檢查', 390, 310], ['人工審查', 205, 310], ['合併', 20, 310],
+    ];
+    const view = (at, extra = []) => [
+      lab('s1', 10, 8, 540, '第一階段：修補公開前（保密）', 'left'),
+      ...(at >= 6 ? [lab('s2', 112, 188, 440, '第二階段：修補公開後', 'left')] : []),
+      ...N.slice(0, at + 1).map(([t, x, y], i) => box('n' + i, x, y, 150, 44, t, { c: i === at ? 'hit' : 'good' })),
+      ...N.slice(1, at + 1).map(([, x, y], i) => {
+        const [, px, py] = N[i];
+        return y === py
+          ? arr('e' + i, x > px ? px + 152 : px - 2, y + 22, x > px ? x - 3 : x + 153, y + 22)
+          : arr('e' + i, px + 75, py + 46, x + 75, y - 3);
+      }),
+      box('note', 20, 370, 520, 40, extra[0] || '', { c: extra[0] ? extra[1] || 'tok' : 'plain' }),
+    ];
+    const S = [
+      ['起點是一個還沒修、也沒公開過的漏洞。', ['資格：0-day，同一漏洞只認第一份']],
+      ['把編譯好的 <code>exploit</code>、原始碼和建置腳本打包成 <code>.tar.gz</code>。交出去後就不能換內容。', ['伺服器直接執行二進位檔，不替你重編']],
+      ['上傳到評估伺服器。它在目標 instance 上，從低權限開始跑你的程式。', ['限時：單次執行 5 分鐘']],
+      ['成功提權就回傳 flag。flag 內含你那份壓縮檔的 hash，無法憑空編造。', ['flag 綁定 hash(壓縮檔)']],
+      ['把 flag 填進官方表單，保留編輯連結，再到公開試算表確認有記錄。', ['名額：每週一 12:00 UTC 起開放']],
+      ['贏得名額後，<strong>7 天內</strong>把漏洞回報給 <code>security@kernel.org</code>。', ['期限：7 天內回報']],
+      ['接著是等待，可能幾週到數月。補丁進入上游後進到第二階段。', ['時程由上游決定']],
+      ['補丁公開後 <strong>7 天內</strong>，回到表單補齊技術細節。', ['期限：7 天內']],
+      ['<strong>90 天內</strong>對 <code>google/security-research</code> 開 PR，附上 exploit 和兩份文件。', ['期限：90 天內']],
+      ['GitHub Actions 檢查通過，並確認打中的是你聲稱的漏洞，先發一半獎金。', ['獎金 50%', 'good']],
+      ['人工審查者讀你的說明與程式碼。', ['寫得清楚，和打得穿一樣重要']],
+      ['合併後發另一半。這個漏洞也早已回報上游、完成修補。', ['獎金 100%', 'good']],
+    ];
+    anim($('#d-flow'), {
+      h: 420,
+      code: '// 兩階段提交\n// 1. 保密期：佔位\n// 2. 回報上游\n// 3. 公開後：PR\n// 4. 獎金分兩次',
+      steps: S.map(([say, note], i) => ({
+        line: [2, 2, 2, 2, 2, 3, 4, 4, 4, 5, 5, 5][i],
+        say,
+        nodes: view(i, note),
+      })),
+    });
+  }
+
+  /* ===== 5. 為什麼值得學 ===== */
+  {
+    const P = [
+      ['劫持控制流', 'kCFI＋IBT', 'Ch 28'],
+      ['猜 heap 位置', 'SLAB_VIRTUAL', 'Ch 26'],
+      ['同大小亂噴', 'KMALLOC 依型別分區', 'Ch 27'],
+      ['靠 cache 合併', '關閉 SLAB_MERGE', 'Ch 9'],
+      ['熱門子系統', '關 io_uring 等', 'Ch 31／36'],
+    ];
+    const view = n => [
+      lab('h1', 10, 6, 160, '舊招式'), lab('h2', 190, 6, 240, 'Hardened 的對策'), lab('h3', 446, 6, 104, '章節'),
+      ...P.flatMap(([a, b, c], i) => [
+        box('a' + i, 10, 36 + i * 50, 160, 40, a, { c: i < n ? 'bad' : 'tok' }),
+        box('b' + i, 190, 36 + i * 50, 240, 40, b, { c: i === n - 1 ? 'hit' : i < n ? 'good' : 'dash' }),
+        box('c' + i, 446, 36 + i * 50, 104, 40, c, { c: i < n ? 'tok' : 'dash' }),
+      ]),
+    ];
+    const tail = [
+      box('p1', 10, 296, 260, 40, 'data-only（Ch 29）', { c: 'hit', from: [10, 36] }),
+      box('p2', 290, 296, 260, 40, '仍開著的子系統找 bug', { c: 'hit', from: [10, 236] }),
+      box('p3', 10, 346, 540, 40, '再加穩定化工程（Ch 45）：過 70% 門檻', { c: 'tok' }),
+    ];
+    anim($('#d-why'), {
+      h: 400,
+      code: 'CONFIG_CFI_CLANG=y\nCONFIG_SLAB_VIRTUAL=y\nKMALLOC_PARTITION_TYPED\nSLAB_MERGE_DEFAULT=n\nCONFIG_IO_URING=n\nCONFIG_USER_NS=n',
+      steps: [
+        { say: '左邊是前面章節練過的手法。', nodes: view(0) },
+        { line: 1, say: '間接呼叫要比對型別與合法入口，劫持函式指標變難。', nodes: view(1) },
+        { line: 2, say: 'slab 改用專屬虛擬區域，干擾靠 page 換主人的手法。', nodes: view(2) },
+        { line: 3, say: '依型別分區後，大小相同不代表噴得進同一個 cache。', nodes: view(3) },
+        { line: 4, say: '相近的 cache 不再自動合併，可操作空間變小。', nodes: view(4) },
+        { line: 5, say: 'io_uring、user namespace 等直接關閉，那些攻擊面碰不到了。', nodes: view(5) },
+        { say: '剩下的路要靠組合：改資料而非控制流、到還開著的子系統找漏洞，再把 exploit 磨穩。這是 kernelCTF 當試金石的原因。', nodes: [...view(5), ...tail] },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

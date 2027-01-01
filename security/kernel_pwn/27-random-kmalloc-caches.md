@@ -54,12 +54,14 @@
 把 [Ch 26](./26-modern-mitigations.md) 的 hash 公式再寫一次,這次從攻擊者的角度拆解每個項:
 
 ```
-idx = hash( caller_ip ^ boot_seed ) % 15
+idx = hash_64( caller_ip ^ boot_seed, 4 )   /* 4 bit → idx ∈ [0, 15]，16 選 1 */
 ```
 
-- `caller_ip`：呼叫 `kmalloc`/`kmalloc_trace` 那一行程式碼的 return address。**這是編譯期就固定的值**——同一個 kernel binary,`msg_msg` 配置那行程式碼的位址永遠是同一個數字,不會因為你呼叫幾次而變。
+查證：6.6 的 `include/linux/slab.h`，`kmalloc_type()` 對一般配置的回傳是 `KMALLOC_RANDOM_START + hash_64(caller ^ random_kmalloc_seed, ilog2(RANDOM_KMALLOC_CACHES_NR + 1))`，其中 `RANDOM_KMALLOC_CACHES_NR = 15`，`ilog2(16) = 4`。`KMALLOC_RANDOM_START` 這個 enum 值本身就等於 `KMALLOC_NORMAL`（0），所以 `idx = 0` 對應的不是「另一份新複本」，而是原本那個 `kmalloc-N`——16 份裡的第 0 份，就是舊世界唯一的那一份。
+
+- `caller_ip`：呼叫 `kmalloc`/`kmalloc_trace` 那一行程式碼的 return address。**這是編譯期就固定的值**——同一個 kernel binary,某個固定配置路徑那行程式碼的位址永遠是同一個數字,不會因為你呼叫幾次而變。
 - `boot_seed`：開機時產生的隨機值,**同一次開機內固定,不同開機不同**。
-- `idx`：兩者 XOR 再 hash 的結果,決定落在哪一份複本。
+- `idx`：兩者 XOR 再 hash、取 4 bit 的結果（0–15），決定落在 16 份裡的哪一份——包含「落回原本那份」這個結果。
 
 把這三項放在一起看,得到這章最重要的一個推論：**「victim 的 call site」和「某個 spray 物件的 call site」之間的 hash 碰撞關係,在同一次開機內是一個固定、可觀察、可重複利用的事實——不是每次 attack run 都要重新賭的機率事件**。你只要在同一次開機內觀察到一次碰撞(例如用某種 side channel 或純粹嘗試後推斷出來),這次開機接下來所有的 exploit 嘗試都可以放心利用這個碰撞,直到系統重啟。
 
@@ -183,22 +185,21 @@ for (int i = 0; i < 200; i++) {
 
 ### 例子二:失敗案例——call site 不同,900 份全部落空
 
-反過來,假設你誤判了,以為 [Ch 19](./19-spray-objects.md) 的 `msg_msg` 牌能打中一個 driver 自己手寫 `kmalloc(sizeof(struct vuln_obj), GFP_KERNEL)` 的 victim,直接照搬舊流程 spray 900 份 `msg_msg`:
+反過來,假設你誤判了,以為 [Ch 19](./19-spray-objects.md) 的 `user_key_payload` 牌能打中一個 driver 自己手寫 `kmalloc(sizeof(struct vuln_obj), GFP_KERNEL)` 的 victim,直接照搬舊流程 spray 900 份 `user_key_payload`(選它而不是 `msg_msg`,是因為 `user_preparse()` 同樣用 `GFP_KERNEL`、不帶 `__GFP_ACCOUNT`,和一個普通 `kmalloc(..., GFP_KERNEL)` 的 victim 才會落在同一類 cache;`msg_msg` 的 `alloc_msg()` 在 6.6 是 `GFP_KERNEL_ACCOUNT`,本來就落在 `kmalloc-cg-512`,不管有沒有開 random caches 都不會和這個 victim 同池,拿它當「沒開時應該同池」的反例會自相矛盾):
 
 ```c
 /* 概念性,未實測,為理論預期行為 */
 for (int i = 0; i < 900; i++) {
-    struct { long mtype; char buf[512 - 48]; } m;
-    m.mtype = 1;
-    memset(m.buf, 0x41, sizeof(m.buf));
-    msgsnd(qid[i], &m, sizeof(m.buf), 0);
+    char payload[512 - 24];
+    memset(payload, 0x41, sizeof(payload));
+    add_key("user", key_name[i], payload, sizeof(payload), KEY_SPEC_PROCESS_KEYRING);
 }
 /* 預期結果(沒有 RANDOM_KMALLOC_CACHES 時):900 份裡總有幾份落進 victim 所在的 slab。
    預期結果(開了 RANDOM_KMALLOC_CACHES 時):
-   msg_msg 的配置 call site(load_msg/alloc_msg 內的 kmalloc)和
+   user_key_payload 的配置 call site(user_preparse 內的 kmalloc)和
    driver 自己手寫的 call site 是兩個完全不同的位址,
    hash 幾乎必然(約 15/16 機率)落在不同複本。
-   900 份 msg_msg 全部進了另一份複本,victim 所在那份複本完全沒被碰到——
+   900 份 user_key_payload 全部進了另一份複本,victim 所在那份複本完全沒被碰到——
    UAF 觸發後讀/寫到的是別的東西,leak 不出預期的值,
    或根本看不到任何變化(因為沒有任何 spray 物件真的佔到那塊記憶體)。*/
 ```

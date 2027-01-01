@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>練習 B 動畫版：Stack to Root｜Linux Kernel Exploitation</title>
+<meta name="description" content="全 mitigation 開（KASLR/SMEP/SMAP/KPTI/canary）下，一條 kernel stack overflow 怎麼一步步串成 root shell。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，練習 B</p>
+<h1>全 mitigation 開，怎麼從溢位走到 root</h1>
+<p class="lead">canary、KASLR、SMEP/SMAP、KPTI 一次全開。看同一條 stack overflow，怎麼靠同一次 leak 打地基、借 kernel 自己的程式碼接力、再借 kernel 自己的出口走回 user。<span class="addr">藍色代表位址</span>，黃色是目前正在處理的東西。</p>
+
+<section id="map" data-title="全圖：四關一條鏈">
+<h2>一張會逐步點亮的關卡地圖</h2>
+<p>這題不是分階段除錯（<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/11-stack-overflow.md">Ch 11</a> 關 mitigation、<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/13-smep-smap.md">Ch 13</a>／<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/15-kpti.md">Ch 15</a> 一關一關加回來），是一次全開。四關怎麼被同一條鏈依序打穿，看這張圖。</p>
+<div class="demo" id="d-map"></div>
+</section>
+
+<section id="leak" data-title="leak：canary + kernel base">
+<h2>一次 OOB read，同時偷到兩關的地基</h2>
+<p><code>VULN_IOCTL_READ</code> 的 <code>req.size</code> 沒有上界檢查，往 <code>stack_buf</code> 後面多讀一段，就能把 canary 和一個殘留的 kernel 位址一起讀回 user。</p>
+<div class="demo" id="d-leak"></div>
+</section>
+
+<section id="payload" data-title="排 payload：ROP + KPTI 回程">
+<h2>低位址到高位址，順序不能亂</h2>
+<p>溢位寫進去的 bytes 要照 stack 成長方向排好：先墊料，再把 canary 原樣放回，接著才是 ROP 鏈與 KPTI 回程用的 iretq frame。任何一段位置錯了，輕則 ROP 第一步就 fault，重則 canary 檢查直接抓到。</p>
+<div class="demo" id="d-payload"></div>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>自己動手把它接起來</h2>
+<p>這裡演的是骨架；真正綁死你那份 build 的 offset、gadget 位址、trampoline 進入點，一律得自己對 vmlinux 算。完整任務規格、失敗情境與參考解答骨架都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/practice-b-stack-to-root.md">練習 B 的文字版</a>。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, box, arr } = Lesson;
+
+  /* ===== 1. 關卡地圖 ===== */
+  {
+    const ROWS = [
+      { k: '1', y: 40,  label: 'Stack canary', tech: 'leak 一次補齊，原樣填回' },
+      { k: '2', y: 100, label: 'KASLR',        tech: 'OOB read 推出 kernel base' },
+      { k: '3', y: 160, label: 'SMEP/SMAP',    tech: 'ROP 借 kernel 自己的 gadget' },
+      { k: '4', y: 220, label: 'KPTI',         tech: '跳 trampoline 中段回 user' },
+    ];
+    const rows = st => ROWS.flatMap(r => [
+      box('l' + r.k, 10, r.y, 150, 44, r.label, { c: 'lab plain left' }),
+      box('t' + r.k, 170, r.y, 380, 44, r.tech, { c: st[r.k] || 'dash' }),
+    ]);
+    const commit = c => box('commit', 10, 300, 540, 44, 'commit_creds(prepare_kernel_cred(0))', { c });
+    const link1 = () => arr('a1', 290, 264, 290, 300);
+    const link2 = () => arr('a2', 290, 344, 290, 380);
+    const shell = c => box('shell', 10, 380, 540, 50, '# id  →  uid=0(root) gid=0(root)', { c });
+    const code = [
+      'leak = oob_read();',
+      'canary = leak[CANARY];',
+      'kbase  = leak[KPTR] - OFF;',
+      'rop = build_rop(kbase);   /* ...commit_creds(prepare_kernel_cred(0)) */',
+      'payload = fill+canary+rop+kpti_tramp+iretq_frame;',
+      'ioctl(fd, WRITE, payload);   // 不會正常返回',
+    ].join('\n');
+    anim($('#d-map'), {
+      h: 450, code,
+      steps: [
+        { say: '全 mitigation 開：一次要過 <strong>canary、KASLR、SMEP/SMAP、KPTI</strong> 四關，才摸得到 root。', nodes: rows({ 1: 'dash', 2: 'dash', 3: 'dash', 4: 'dash' }) },
+        { line: 1, say: '<code>VULN_IOCTL_READ</code> 的 OOB read 一次把 canary 和一個殘留的 kernel 位址都讀回 user——leak 同時打下兩關的地基。', nodes: rows({ 1: 'hit', 2: 'hit', 3: 'dash', 4: 'dash' }) },
+        { line: 4, say: '算出 <code>kbase</code> 後，ROP 鏈裡每個 gadget 位址都要 <code>+kbase</code>；SMEP/SMAP 擋死 user code 執行，鏈上每一步都借 kernel 自己的程式碼接力。', nodes: rows({ 1: 'good', 2: 'good', 3: 'hit', 4: 'dash' }) },
+        { line: 5, say: '鏈尾呼叫 <code>commit_creds(prepare_kernel_cred(0))</code>，這個 process 的 cred 換成 root——但此刻仍困在 kernel CR3 裡，直接回 user 會崩。', nodes: [...rows({ 1: 'good', 2: 'good', 3: 'good', 4: 'hit' }), commit('hit'), link1()] },
+        { line: 6, say: 'KPTI 開著時 <code>swapgs; iretq</code> 直接回 user 會死在 CR3 錯亂；改跳 <code>swapgs_restore_regs_and_return_to_usermode</code> 中段，借它把 CR3 切回 user 再 iretq。', nodes: [...rows({ 1: 'good', 2: 'good', 3: 'good', 4: 'good' }), commit('good'), link1(), link2(), shell('hit')] },
+        { say: 'ioctl 呼叫不會正常返回：trampoline 把我們送進 <code>win()</code>，<code>getuid()==0</code>——四關，一次全破。', nodes: [...rows({ 1: 'good', 2: 'good', 3: 'good', 4: 'good' }), commit('good'), link1(), link2(), shell('good')] },
+      ],
+    });
+  }
+
+  /* ===== 2. leak canary + kernel base ===== */
+  {
+    const buf = c => box('buf', 10, 60, 180, 44, 'stack_buf[64]', { c });
+    const can = c => box('can', 200, 60, 150, 44, 'canary', { c });
+    const kp  = c => box('kp', 360, 60, 190, 44, 'kernel 殘留位址', { c });
+    const lcan = o => box('lcan', 200, 190, 150, 44, 'leak[canary]', { c: 'hit', ...o });
+    const lkp  = o => box('lkp', 360, 190, 190, 44, 'leak[kptr]', { c: 'hit adr', ...o });
+    const a1 = () => arr('a1', 275, 104, 275, 190);
+    const a2 = () => arr('a2', 455, 104, 455, 190);
+    const formula = c => box('f', 10, 280, 540, 44, 'kbase = leak[kptr] - OFF_LEAK_SYM', { c });
+    const code = [
+      'struct vuln_req rr = { .size = sizeof(leak), .buf = leak };',
+      'ioctl(fd, VULN_IOCTL_READ, &rr);',
+      'canary = leak[IDX_CANARY];',
+      'kbase  = leak[IDX_KERN_PTR] - OFF_LEAK_SYM;',
+    ].join('\n');
+    anim($('#d-leak'), {
+      h: 350, code,
+      steps: [
+        { line: 1, say: '<code>req.size</code> 是 user 控的，<code>vuln_do_read</code> 沒檢查它有沒有超過 <code>stack_buf</code>。canary 和一個 kernel 殘留位址就在它後面。', nodes: [buf('dash'), can('plain'), kp('plain adr')] },
+        { line: 2, say: '<code>ioctl(fd, VULN_IOCTL_READ, &rr)</code> 一次把兩個值都複製進 user 的 <code>leak[]</code> 陣列。', nodes: [buf('dash'), can('hit'), kp('hit adr'), lcan({ from: [275, 60] }), lkp({ from: [455, 60] }), a1(), a2()] },
+        { line: 3, say: 'canary 是<strong>這個 process</strong>的，per-task 各不相同。留著原樣填回時，leak 跟稍後觸發溢位必須是同一次執行、同一個 process。', nodes: [buf('dash'), can('plain'), kp('plain adr'), lcan({ c: 'hit' }), lkp({ c: 'plain adr' }), a1(), a2()] },
+        { line: 4, say: '減掉這個符號相對 kernel base 的 offset，就是這次開機實際的 <code>kbase</code>。之後每個 ROP gadget 位址都要 <code>+kbase</code>。', nodes: [buf('dash'), can('plain'), kp('plain adr'), lcan({ c: 'plain' }), lkp({ c: 'hit adr' }), a1(), a2(), formula('hit')] },
+        { say: 'canary 跟 <code>kbase</code> 來自同一次 leak、同一個 process——這是整條鏈最先要驗證對的一步，leak 錯，後面全錯。', nodes: [buf('dash'), can('plain'), kp('plain adr'), lcan({ c: 'plain' }), lkp({ c: 'plain adr' }), a1(), a2(), formula('good')] },
+      ],
+    });
+  }
+
+  /* ===== 3. 排 payload ===== */
+  {
+    const B = [
+      { k: 'b1', y: 40,  t: '墊料 8×0x41（填到 canary 前）' },
+      { k: 'b2', y: 100, t: 'canary（leak 回來的值，原樣填回）' },
+      { k: 'b3', y: 160, t: 'saved RBP 佔位' },
+      { k: 'b4', y: 220, t: 'ROP：prepare_kernel_cred → commit_creds' },
+      { k: 'b5', y: 280, t: 'kpti_tramp ＋ 2 個佔位（trampoline 中段）' },
+      { k: 'b6', y: 340, t: 'iretq frame：RIP=win()，帶 user cs/ss/rsp' },
+    ];
+    const blocks = st => B.map(b => box(b.k, 10, b.y, 540, 50, b.t, { c: st[b.k] || 'dash' }));
+    const trig = c => box('trig', 10, 410, 540, 40, 'ioctl(fd, WRITE, &wr); // 不會正常返回', { c });
+    const code = [
+      '/* A: 墊料 + canary 填回 + 佔位 */',
+      '/* B: pop_rdi,0 -> prep_cred -> mov_rdi_rax -> commit_creds */',
+      '/* C: kpti_tramp + 佔位 */',
+      '/* D: win, user_cs, user_rflags, user_sp, user_ss */',
+      'ioctl(fd, VULN_IOCTL_WRITE, &wr);',
+    ].join('\n');
+    anim($('#d-payload'), {
+      h: 470, code,
+      steps: [
+        { say: '從低位址往高位址排：填滿 → canary → 佔位 → ROP → KPTI 回程 → iretq frame。順序錯一個 qword，canary 檢查馬上抓到。', nodes: blocks({}) },
+        { line: 1, say: '先墊滿 <code>stack_buf</code> 到 canary 前；canary 一定要填回<strong>原樣</strong>的值——放錯一個 byte，函式返回前的檢查就會中止程式。', nodes: blocks({ b1: 'hit', b2: 'hit' }) },
+        { say: 'saved RBP 佔位隨便填都行，反正不會真的拿它當 frame base 用——它只是把下一個 qword 推到正確偏移。', nodes: blocks({ b1: 'good', b2: 'good', b3: 'hit' }) },
+        { line: 2, say: 'ROP 鏈：<code>pop rdi;0</code> → <code>prepare_kernel_cred(0)</code> → 搬 <code>rax</code> 到 <code>rdi</code> → <code>commit_creds(cred)</code>。每個位址都已經 <code>+kbase</code>，忘了加，第一個 gadget 就 fault。', nodes: blocks({ b1: 'good', b2: 'good', b3: 'good', b4: 'hit' }) },
+        { line: 3, say: '不能直接 <code>swapgs; iretq</code>——KPTI 開著會死在 CR3。改跳 trampoline 中段，後面要墊幾個佔位，照你反組譯數出來的 pop 次數給。', nodes: blocks({ b1: 'good', b2: 'good', b3: 'good', b4: 'good', b5: 'hit' }) },
+        { line: 4, say: 'trampoline 跳完後吃到的就是這個 iretq frame：RIP 指到 <code>win()</code>，cs/ss/rflags/rsp 是觸發前 <code>save_state()</code> 先存好的 user 值。', nodes: blocks({ b1: 'good', b2: 'good', b3: 'good', b4: 'good', b5: 'good', b6: 'hit' }) },
+        { line: 5, say: '觸發：<code>ioctl</code> 一叫下去就不會正常返回——下一行真正印出來的，是 <code>win()</code> 裡「已經是 root」的那句話。', nodes: [...blocks({ b1: 'good', b2: 'good', b3: 'good', b4: 'good', b5: 'good', b6: 'good' }), trig('hit')] },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

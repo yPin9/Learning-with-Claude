@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 17 Heap overflow（動畫版）｜Linux Kernel Exploitation</title>
+<meta name="description" content="用動畫看 kmalloc 的 heap overflow：為什麼要選對 cache、怎麼排場讓 victim 排到你後面、蓋鄰居欄位怎麼升級成任意讀寫，以及和 stack overflow 的差異。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+
+<p class="crumb"><a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/README.md">Linux Kernel Exploitation</a>，第 17 章</p>
+<h1>Heap overflow：鄰居不是天生的，是你排出來的</h1>
+<p class="lead">stack overflow 的鄰居是編譯器決定的 saved RIP，heap overflow 的鄰居是 allocator 當下的狀態。<span class="addr">藍色代表位址</span>，黃色代表正在處理的地方。以 kmalloc-N cache 為準，沿用第 8 章的格子視覺。</p>
+
+<section id="cache" data-title="選對 cache">
+<h2>你的 buffer 和 victim，得落在同一個 cache</h2>
+<p><code>kmalloc(n)</code> 依 <code>n</code> 的大小進對應的 <code>kmalloc-N</code> cache（第 8 章）。溢位只能碰到<strong>同一塊記憶體區域</strong>裡的東西，所以攻擊的第一步不是找 bug，是算清楚「我的 buffer」和「我想蓋的 victim」各自落在哪個 cache。</p>
+<div class="demo" id="d-cache"></div>
+<p>兩者對不上，再怎麼噴（spray）也碰不到；對上了，才有「鄰居」這回事。</p>
+</section>
+
+<section id="groom" data-title="排場：讓 victim 排到你後面">
+<h2>乾淨的新 slab 裡，格子是依序發出去的</h2>
+<p>同 cache 還不夠——還要讓 victim <strong>緊接在</strong>你的 buffer 後面（高位址方向），OOB write 才蓋得到它。最小手法：先把當前 slab 的空洞填滿，逼 allocator 開一塊乾淨的新 slab，再依序配置「你的 buffer」再「victim」。</p>
+<div class="demo" id="d-groom"></div>
+<p>這只是概念骨架，實務上的細節（怎麼確認真的拿到乾淨 slab）在第 20 章。</p>
+</section>
+
+<section id="overflow" data-title="OOB write 蓋到誰">
+<h2>溢位蓋的是 victim 開頭那幾個欄位</h2>
+<p>你的 buffer 寫過頭之後，多出來的 bytes 直接接著寫進下一格。victim 被改到的，正是它<strong>最前面</strong>的欄位——所以好的 victim，是開頭就放著值錢東西的 struct。</p>
+<div class="demo" id="d-overflow"></div>
+</section>
+
+<section id="escalate" data-title="升級：蓋長度換大範圍讀寫">
+<h2>一個小小的 OOB write，換一次大範圍的讀</h2>
+<p>假設 victim 開頭是 <code>{ size_t len; char *data; }</code>，而某條路徑會照 <code>len</code> 把 <code>data</code> 讀回使用者。蓋大 <code>len</code>，讀取範圍就跟著變大。</p>
+<div class="demo" id="d-escalate"></div>
+<p>一次只能蓋幾個 bytes 的弱原語，換成了大範圍 OOB read——這就是「用小原語撬大原語」。</p>
+</section>
+
+<section id="compare" data-title="和 stack 的差異">
+<h2>stack 有 canary，heap 有的是「你得自己排」</h2>
+<p>stack overflow 的鄰居固定是 saved RIP，編譯器還放了 canary 守著；heap overflow 的鄰居由當下 allocator 狀態決定——沒有 canary 攔你，但鄰居是誰也不保證，得靠排場才能確定。</p>
+<div class="demo" id="d-compare"></div>
+<p>怎麼把排場做得更精細、更可預測，是第 20 章 heap grooming 的主題。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>回到文字版</h2>
+<p>靶的完整程式碼、victim 欄位佈局表、踩雷集錦和動手練習，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/security/kernel_pwn/17-heap-overflow.md">第 17 章全文</a>。下一章換一種起手式：UAF。</p>
+</section>
+
+</main>
+</div>
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+  const lab = (k, x, y, w, t, c = '', o = {}) => box(k, x, y, w, 24, t, { c: 'lab plain ' + c, ...o });
+
+  /* ===== 1. 選對 cache ===== */
+  {
+    const frameA = (c = '') => box('fa', 8, 56, 256, 180, '', { c: 'frame left' + (c ? ' ' + c : ''), top: 20 });
+    const frameB = (c = '') => box('fb', 296, 56, 256, 180, '', { c: 'frame left' + (c ? ' ' + c : ''), top: 20 });
+    const la = lab('la', 24, 64, 220, 'kmalloc-64 cache');
+    const lb = lab('lb', 312, 64, 220, 'kmalloc-256 cache');
+    const cellA = (i, t, hit) => box('ca' + i, 24 + i * 70, 108, 60, 56, t, { c: hit ? 'hit' : 'slot' });
+    const cellB = (i, t, hit) => box('cb' + i, 312 + i * 70, 108, 60, 56, t, { c: hit ? 'hit' : 'slot' });
+    const diff = () => ({
+      h: 300,
+      code: 'vuln = kmalloc(48, GFP_KERNEL);\n/* victim: tty_struct，約 300+ bytes */\nvictim = kmalloc(sizeof(*victim), GFP_KERNEL);',
+      steps: [
+        { say: '兩個各自獨立的 cache：一個管 64 bytes 的格子，一個管 256 bytes 的格子。它們是不同的記憶體區域。', nodes: [frameA(), frameB(), la, lb] },
+        { line: 1, say: 'vuln buffer 要 48 bytes，落在 <code>kmalloc-64</code>。', nodes: [frameA('hit'), frameB(), la, lb, cellA(0, 'vuln', true)] },
+        { line: 3, say: 'victim（例如 <code>tty_struct</code>）大上許多，落在 <code>kmalloc-256</code>。', nodes: [frameA(), frameB('hit'), la, lb, cellA(0, 'vuln'), cellB(0, 'victim', true)] },
+        { say: '兩塊 slab 根本不相鄰，不管 OOB write 溢多長，都蓋不到 victim。', move: 1500, nodes: [frameA(), frameB(), la, lb, cellA(0, 'vuln'), cellB(0, 'victim'), arr('x', 90, 136, 306, 136, { c: 'bad dash' }), lab('xl', 90, 258, 220, '不同 cache，碰不到', 'bad')] },
+      ],
+    });
+    const same = () => ({
+      h: 300,
+      code: '/* 改走能配到 kmalloc-256 的路徑 */\nvuln = kmalloc(200, GFP_KERNEL);\nvictim = kmalloc(sizeof(*victim), GFP_KERNEL);\n/* 兩者都落在 kmalloc-256 */',
+      steps: [
+        { say: '這次 vuln buffer 改成要 200 bytes，一樣落在 <code>kmalloc-256</code>。', nodes: [box('f', 8, 56, 544, 180, '', { c: 'frame left', top: 20 }), lab('l', 24, 64, 400, 'kmalloc-256 cache')] },
+        { line: 2, say: '同一塊 slab 裡拿到一格。', nodes: [box('f', 8, 56, 544, 180, '', { c: 'frame left', top: 20 }), lab('l', 24, 64, 400, 'kmalloc-256 cache'), box('c0', 24, 108, 90, 56, 'vuln', { c: 'hit' })] },
+        { line: 3, say: '緊接著配置的 victim，拿到下一格——就在 vuln 後面。', move: 1300, nodes: [box('f', 8, 56, 544, 180, '', { c: 'frame left', top: 20 }), lab('l', 24, 64, 400, 'kmalloc-256 cache'), box('c0', 24, 108, 90, 56, 'vuln'), box('c1', 118, 108, 90, 56, 'victim', { c: 'hit', from: [118, 60] })] },
+        { say: '同一個 cache、同一塊 slab，溢位往高位址一寫，正好接上 victim 的開頭。', nodes: [box('f', 8, 56, 544, 180, '', { c: 'frame left', top: 20 }), lab('l', 24, 64, 400, 'kmalloc-256 cache'), box('c0', 24, 108, 90, 56, 'vuln'), box('c1', 118, 108, 90, 56, 'victim'), arr('g', 114, 136, 118, 136, { c: 'good' }), lab('gl', 24, 258, 400, '同 cache、相鄰，蓋得到', 'good')] },
+      ],
+    });
+    tabs($('#d-cache'), [['不同 cache：碰不到', diff], ['同 cache：相鄰', same]]);
+  }
+
+  /* ===== 2. 排場 ===== */
+  {
+    const W = 50, X0 = 10, Y = 120;
+    const cx = i => X0 + i * W;
+    const oldSlab = (used) => [...Array(8)].map((_, i) => box('o' + i, cx(i), Y, W - 6, 50, used.includes(i) ? '舊' : '空', { c: used.includes(i) ? '' : 'slot' }));
+    const fresh = (n, hit) => [...Array(8)].map((_, i) => box('f' + i, cx(i), Y, W - 6, 50, i < n ? (i === n - 1 ? '新' : '新') : '', { c: i === hit ? 'hit' : i < n ? '' : 'slot' }));
+    anim($('#d-groom'), {
+      h: 280,
+      code: '/* 1. 噴滿舊 slab 的空洞 */\nfor (i = 0; i < N; i++) spray[i] = kmalloc(256, GFP_KERNEL);\n\n/* 2. 乾淨 slab 上依序拿格 */\nvuln   = kmalloc(256, GFP_KERNEL);\nvictim = kmalloc(256, GFP_KERNEL);',
+      steps: [
+        { say: '當前 slab 上東缺一格、西缺一格，哪一格會被下一次 kmalloc 拿到並不固定。', nodes: oldSlab([0, 2, 3, 5, 6]) },
+        { line: 2, say: '先噴一批同大小的物件，把能補的空洞全部補滿。', move: 1600, nodes: oldSlab([0, 1, 2, 3, 4, 5, 6, 7]) },
+        { say: '這塊 slab 用光了，下一次配置會逼 allocator 開一塊全新的 slab。新 slab 的格子是<strong>依序</strong>串起來的。', move: 1500, nodes: fresh(0) },
+        { line: 5, say: 'vuln buffer 從新 slab 拿第一格。', nodes: fresh(1, 0) },
+        { line: 6, say: '緊接著配置的 victim，照順序拿到<strong>下一格</strong>——排到了 vuln 後面。', move: 1400, nodes: fresh(2, 1) },
+        { say: '位置排好了：vuln 在前、victim 在後，OOB write 的方向正好對上。鄰居不是運氣，是噴出來、排出來的。', nodes: [...fresh(2), lab('note', 0, 196, 520, 'vuln → victim，中間沒有別人插隊', 'good')] },
+      ],
+    });
+  }
+
+  /* ===== 3. OOB write 蓋欄位 ===== */
+  {
+    const VW = 150, OW = 180, Y = 108, GAP = 14;
+    const VX = 20, OX = VX + VW + GAP;
+    const vuln = (hit) => [box('v', VX, Y, VW, 70, 'vuln（256B）', { c: hit ? 'hit' : '' }), lab('vl', VX, Y - 26, VW, 'vuln buffer（你的）')];
+    const field = (k, y, t, c = '') => box(k, OX, y, OW, 30, t, { c });
+    const victim = (c0, c1, c2) => [
+      box('ofr', OX, Y, OW, 100, '', { c: 'frame' }),
+      lab('ol', OX, Y - 26, OW, 'victim struct'),
+      field('f0', Y + 4, 'ops（函式指標）', c0),
+      field('f1', Y + 36, 'len = 0x20', c1),
+      field('f2', Y + 68, 'data（指標）', c2),
+    ];
+    const spill = (n, from) => [...Array(n)].map((_, i) => box('b' + i, VX + VW + 4 + i * 14, Y + 20, 12, 30, '', { c: 'tok', from: from ? [VX + VW - 20, Y + 20] : undefined, d: i * .15 }));
+    anim($('#d-overflow'), {
+      h: 280,
+      code: '/* buffer 只有 256 bytes，size 沒上界檢查 */\ncopy_from_user(vuln, user_buf, size);  /* size > 256 */',
+      steps: [
+        { say: 'vuln buffer 後面緊接著 victim（上一步排好的）。victim 開頭三個欄位：ops 指標、長度、data 指標。', nodes: [...vuln(), ...victim()] },
+        { line: 2, say: '正常寫入只填滿 256 bytes，剛好停在 vuln 的尾端。', nodes: [...vuln(true), ...victim()] },
+        { line: 2, say: '<code>size</code> 沒有上界檢查。一旦 <code>size &gt; 256</code>，多出來的 bytes 會<strong>接著寫進下一格</strong>，也就是 victim。', move: 1500, nodes: [...vuln(true), ...victim(), ...spill(4, true)] },
+        { say: '溢出的 bytes 蓋到的，正是 victim 最前面的欄位——這裡先蓋到 <code>ops</code> 指標。', move: 1300, nodes: [...vuln(), ...victim('bad'), ...spill(4)] },
+        { say: '蓋成攻擊者準備好的位址後，只要之後有人透過 <code>ops</code> 呼叫函式，控流就到手了（細節在第 21 章）。', nodes: [...vuln(), ...victim('bad'), lab('note', 0, 220, 540, 'ops 指標被蓋 → 之後呼叫 = 控流', 'bad')] },
+      ],
+    });
+  }
+
+  /* ===== 4. 升級：蓋長度 ===== */
+  {
+    const OX = 160, OW = 200, Y = 56;
+    const victim = (lenTxt, c1 = '') => [
+      box('ofr', OX, Y, OW, 70, '', { c: 'frame' }),
+      lab('ol', OX, Y - 26, OW, 'victim struct'),
+      box('f1', OX + 8, Y + 8, OW - 16, 24, 'len = ' + lenTxt, { c: c1 }),
+      box('f2', OX + 8, Y + 38, OW - 16, 24, 'data → 某塊記憶體', {}),
+    ];
+    const region = (w, c) => box('reg', OX, 180, w, 60, '照 len 讀出來的範圍', { c });
+    anim($('#d-escalate'), {
+      h: 320,
+      code: '/* OOB write：只蓋 len 這 8 bytes */\n*(size_t *)(vuln + 256) = 0x1000;\n\n/* 某條既有路徑 */\nread_out(victim->data, victim->len);',
+      steps: [
+        { say: 'victim 原本 <code>len = 0x20</code>，某條既有路徑會照這個長度，把 <code>data</code> 指到的記憶體讀回使用者。', nodes: [...victim('0x20')] },
+        { say: '正常情況下，這條路徑只讀出一小段，剛好在 data 指向的物件範圍內。', nodes: [...victim('0x20'), region(60, 'good')] },
+        { line: 2, say: 'OOB write 只需要蓋 8 bytes：把 <code>len</code> 從 <code>0x20</code> 改成 <code>0x1000</code>。', move: 1400, nodes: [...victim('0x1000', 'hit')] },
+        { line: 6, say: '同一條讀取路徑被原封不動地呼叫，但這次它相信的 <code>len</code> 已經被蓋大了。', move: 1400, nodes: [...victim('0x1000'), region(60, 'dash')] },
+        { say: '讀取範圍跟著暴衝到 <code>0x1000</code> bytes，越界讀出 data 之後一大片記憶體——可能包含其他物件的指標，變成 KASLR 洩漏。', move: 1700, nodes: [...victim('0x1000'), region(220, 'bad')] },
+        { say: '一次 8-byte 的弱寫，換來一次大範圍的強讀。這就是「用小原語撬大原語」。', nodes: [...victim('0x1000'), region(220, 'bad'), lab('note', 0, 252, 560, 'write(弱) → 蓋 len → read(強)', 'bad')] },
+      ],
+    });
+  }
+
+  /* ===== 5. 與 stack 的差異 ===== */
+  {
+    const stackFrame = (hit) => [
+      box('sf', 8, 56, 256, 170, '', { c: 'frame left', top: 20 }),
+      lab('sl', 24, 64, 220, 'stack frame'),
+      box('sb', 24, 110, 120, 50, 'buf[]', {}),
+      box('srip', 24, 170, 120, 40, 'saved RIP', { c: hit ? 'hit' : 'ring' }),
+      lab('sn', 24, 212, 220, '位置固定，編譯器排的', 'adr'),
+    ];
+    const heapFrame = (hit, unknown) => [
+      box('hf', 296, 56, 256, 170, '', { c: 'frame left', top: 20 }),
+      lab('hl', 312, 64, 220, 'heap slab'),
+      box('hb', 312, 110, 110, 50, 'vuln buf', {}),
+      box('hn', 428, 110, 110, 50, unknown ? '？' : 'victim', { c: hit ? 'hit' : unknown ? 'dash' : '' }),
+      lab('hnn', 312, 212, 220, unknown ? '位置不固定，要靠排場' : '排場後：victim 在這', 'adr'),
+    ];
+    anim($('#d-compare'), {
+      h: 260,
+      code: '/* stack */\nchar buf[64];\ncopy_from_user(buf, u, size);  /* 蓋到 saved RIP */\n\n/* heap */\nkmalloc + copy_from_user(…, size);  /* 蓋到誰？ */',
+      steps: [
+        { say: 'stack overflow：buf 後面是什麼，編譯器在編譯時就決定了——一定是 saved RIP，而且編譯器通常還放了 canary 守著它。', nodes: [...stackFrame(), ...heapFrame(false, true)] },
+        { line: 3, say: '溢出直接蓋到 saved RIP，不需要任何前置作業。canary 是唯一的防線，蓋過頭就被抓。', move: 1400, nodes: [...stackFrame(true), ...heapFrame(false, true)] },
+        { say: 'heap overflow：buf 後面是誰，取決於 allocator 當下的狀態。沒有 canary 攔你，但在排場之前，後面可能什麼值錢的都沒有。', move: 1400, nodes: [...stackFrame(), ...heapFrame(false, true)] },
+        { say: '排場之後（第 2 段的手法），後面才確定是 victim——這一步在 stack 上完全不需要，在 heap 上卻是必要前提。', move: 1400, nodes: [...stackFrame(), ...heapFrame(true, false)] },
+        { say: '一句話：stack 的鄰居固定、有 canary 防；heap 的鄰居可控、沒有 canary，但你得自己排對它。更精細的排場手法，第 20 章見。', nodes: [...stackFrame(), ...heapFrame(true, false), lab('note', 0, 236, 560, '固定 + 有鎖　vs　可控 + 無鎖，但要自己排', '')] },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>
