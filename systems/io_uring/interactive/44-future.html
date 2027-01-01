@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>未來：zero-copy rx、ublk、Rust for Linux — io_uring 全解 第 44 章</title>
+<meta name="description" content="用動畫演 io_uring 的前沿：zero-copy receive 怎麼把收包那次 copy_to_user 也消掉，以及 ublk 怎麼讓一個 block I/O 請求繞到 user space 的 daemon 處理再回來——全靠 io_uring 的 uring_cmd 一來一回。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 44 章</p>
+<h1>未來：zero-copy rx、ublk、Rust for Linux</h1>
+<p class="lead">走到最後一章，我們不列許願清單——我們看方向。io_uring 這幾年每個新機制看似零散，其實都在沿同一條線推：把拷貝消掉、把 syscall 消掉、把本來只有 kernel 能做的事讓給 user space。這一章挑兩個最能說明方向的前沿：<strong>zero-copy receive</strong> 把收包的拷貝也消掉，<strong>ublk</strong> 把「寫一個區塊裝置驅動」從 kernel 搬到 user space。兩個都用動畫走一遍。</p>
+
+<section id="zcrx" data-title="zero-copy receive">
+<h2>連收包的那一次拷貝都消掉</h2>
+<p>我們在 Part 2 學過 zero-copy <strong>send</strong>：送出時不拷貝你的 buffer。但<strong>收</strong>一直是難題——傳統收包，NIC 先把資料 DMA 進 kernel 的 skb，再 <code>copy_to_user</code> 複製一份到你的 buffer。那一次複製，在高頻寬下很貴。zcrx（6.15 進 mainline）要消掉的，就是這一次。先看傳統怎麼走，再切到 zcrx 看那條拷貝不見了。</p>
+<div class="demo" id="demo-zcrx"></div>
+<p>兩個分頁對照看，重點就一句：傳統收包時那條<strong>紅色的 <code>copy_to_user</code></strong>，在 zcrx 裡不見了——payload 由 NIC 的 DMA 直接落進你<strong>事先註冊</strong>的 user 記憶體，kernel 只留標頭（header/data split），CQE 不帶資料、只告訴你 payload 落在哪。代價是門檻很硬：要支援的 NIC、還要你自己設好 flow steering，kernel API 不幫你配 NIC。別信「開了就零拷貝」。</p>
+</section>
+
+<section id="ublk" data-title="ublk：user space 寫 block driver">
+<h2>一個 block 請求，怎麼繞到 user space 再回來</h2>
+<p>ublk（6.0 進 mainline）讓你<strong>在 user space 寫一個程式，對外呈現成一個真的 <code>/dev/ublkbN</code> 區塊裝置</strong>。最關鍵的一點：它<strong>沒有發明新介面</strong>——核心對這個裝置的每個讀寫，都透過 io_uring 的 <code>uring_cmd</code> 送到你的 user-space daemon 去處理，處理完再用一個 <code>uring_cmd</code> 回報完成。看一個 <code>read</code> 怎麼走完這條 kernel↔user 的往返。</p>
+<div class="demo" id="demo-ublk"></div>
+<p>看懂這條往返，你就懂 ublk 為什麼「就是建在 io_uring 上」：請求跨過 kernel→user 邊界進到 daemon，daemon 在 user space 真正做事（讀遠端 storage、解密、注入故障，隨你寫），再順原路走回來——全靠 <code>uring_cmd</code> 一來一回。好處是：把「寫 block driver」從 kernel 模組（崩了拖垮整機）搬到 user space（崩了只是那個 daemon 掛掉）。它底下那個 <code>uring_cmd</code> 本身就是 io_uring 最具擴張性的機制，NVMe passthrough 是它的第一個大客戶。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>44 章到這裡</h2>
+<p>把這兩個前沿和 Part 4 並排看，會發現同一枚硬幣的兩面：io_uring 每擴張一步（zcrx 把 user 記憶體更深地接進收包路徑、ublk 把 kernel 請求送到不可信的 user daemon），攻擊面就長一塊。這正是本課反覆的主線——愈通用、生命週期愈複雜，就愈難證明正確。前沿還有 NVMe passthrough（SQE128 + CQE32）、uring_cmd 作為通用命令匯流排、Rust for Linux 的交會、以及「io_uring = 通用 async syscall 介面」這個最大的願景（記得分清已穩定／演進中／願景），全在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/44-future.md">第 44 章的文字版</a>。</p>
+<p>機制、kernel 內部、安全、效能、生態、對比、未來——44 章都齊了。剩下的不是再學新東西，而是把學到的全部用在一件真實的事上：親手重現一個 io_uring CVE。<a href="index.html">回課程目錄</a>看整張地圖，挑你的下一步。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="43-comparison.html">← 上一章<b>Ch 43 橫向對比</b></a>
+<a class="next" href="index.html">回課程目錄 →<b>io_uring 互動教材</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：zero-copy receive（傳統 vs zcrx 對照） ============ */
+  const NIC = [20, 40, 130, 52], KER = [205, 128, 130, 52], USR = [400, 128, 138, 52];
+  const PW = 96, PH = 32;
+  const PP = { nic: [37, 50], ker: [222, 138], usr: [421, 138] };
+  function net(c) {
+    c = c || {};
+    const n = [
+      box('lnic', NIC[0], NIC[1] - 20, NIC[2], 16, 'NIC（網卡）', { c: 'lab plain' }),
+      box('snic', NIC[0], NIC[1], NIC[2], NIC[3], '', { c: 'slot' }),
+      box('lker', KER[0], KER[1] - 20, KER[2], 16, 'kernel skb', { c: 'lab plain' }),
+      box('sker', KER[0], KER[1], KER[2], KER[3], '', { c: c.kerCls || 'slot' }),
+      box('lusr', USR[0], USR[1] - 20, USR[2], 16, c.usrLabel || 'user buf', { c: 'lab plain' }),
+      box('susr', USR[0], USR[1], USR[2], USR[3], '', { c: c.usrCls || 'slot' }),
+    ];
+    if (c.pay) { const p = PP[c.pay]; n.push(box('pay', p[0], p[1], PW, PH, 'payload', { c: c.payCls || 'tok' })); }
+    if (c.hdr) n.push(box('hdr', 246, 138, 48, PH, 'hdr', { c: c.hdrCls || 'tok' }));
+    if (c.copy) n.push(box('pay2', PP.usr[0], PP.usr[1], PW, PH, 'payload', { c: c.copyCls || 'bad' }));
+    if (c.dma) n.push(arr('dma', 150, 82, 245, 128, {}));
+    if (c.cp) n.push(arr('cp', 335, 154, 400, 154, { c: 'bad' }));
+    if (c.direct) n.push(arr('dd', 150, 66, 469, 128, {}));
+    if (c.tag) n.push(box('tag', 140, 200, 280, 26, c.tag, { c: c.tagCls || 'lab plain' }));
+    if (c.cqe) n.push(box('cqe', 360, 200, 178, 24, c.cqe, { c: 'lab plain adr' }));
+    return n;
+  }
+
+  tabs($('#demo-zcrx'), [
+    ['傳統收包 → 多一次拷貝', () => ({
+      h: 230,
+      code:
+        'recv(fd, buf, len, 0);\n' +
+        '// ① NIC DMA：整個封包進 kernel skb\n' +
+        '// ② kernel 讀標頭、分流到你的 socket\n' +
+        '// ③ copy_to_user：payload → 你的 buf\n' +
+        '// CQE：res = bytes（這次多搬了一趟）',
+      steps: [
+        { say: '先看傳統收包。一個封包剛到 NIC，kernel 的 skb、你的 user buf 都還空著。',
+          nodes: net({ pay: 'nic', payCls: 'hit' }) },
+        { line: 2, move: 1200, say: 'NIC 用 DMA 把<strong>整個封包</strong>搬進 kernel 的 skb。payload 現在躺在 kernel 這一側。',
+          nodes: net({ pay: 'ker', dma: true }) },
+        { line: 3, say: 'kernel 讀封包標頭，決定這段資料屬於哪條 socket。到這裡 payload 都還在 kernel 的記憶體裡。',
+          nodes: net({ pay: 'ker', kerCls: 'hit' }) },
+        { line: 4, move: 1300, say: '關鍵這一步：<code>copy_to_user</code> 把 payload 從 skb <strong>複製</strong>一份到你的 buf。看那條<strong>紅箭頭</strong>——同一份資料，記憶體裡現在有<strong>兩份</strong>。',
+          nodes: net({ pay: 'ker', copy: true, cp: true }) },
+        { line: 5, say: 'CQE 回來，res = 收到的 bytes，資料確實到你 buf 了。但代價是剛剛那次 <code>copy_to_user</code> 是<strong>多搬的</strong>——高頻寬下，這一次 memcpy 很貴。',
+          nodes: net({ pay: 'ker', payCls: 'dash', copy: true, copyCls: 'tok', tag: 'memcpy ×1（多搬一次）', tagCls: 'lab plain bad' }) },
+      ],
+    })],
+    ['zcrx → 那次拷貝不見了', () => ({
+      h: 230,
+      code:
+        '// 事先：把一塊 user 記憶體註冊成 zcrx 區\n' +
+        '// 事先：NIC header/data split + flow steering\n' +
+        'recv_zc(...);\n' +
+        '// NIC DMA：payload 直接落進 user 記憶體\n' +
+        '// kernel 只留 hdr；CQE 只給位置，不搬',
+      steps: [
+        { say: '同一個封包，這次走 zcrx。差別從頭就有：你那塊 user buf 是<strong>事先註冊</strong>給 io_uring 的 zcrx 區域（藍框）。',
+          nodes: net({ pay: 'nic', payCls: 'hit', usrCls: 'adr', usrLabel: 'user（zcrx 區）' }) },
+        { line: 4, move: 1300, say: 'NIC 的 DMA <strong>直接</strong>把 payload 寫進你註冊的那塊 user 記憶體——看這條箭頭<strong>跳過了 kernel</strong> 這一站。',
+          nodes: net({ pay: 'usr', payCls: 'good', usrCls: 'adr', usrLabel: 'user（zcrx 區）', direct: true }) },
+        { line: 5, say: 'kernel 這邊只留下封包<strong>標頭</strong>做它的事（這就是 header/data split）。payload 一個 byte 都沒進 kernel 的 buffer。',
+          nodes: net({ pay: 'usr', payCls: 'good', usrCls: 'adr', usrLabel: 'user（zcrx 區）', hdr: 'ker' }) },
+        { line: 5, say: 'CQE 回來——它<strong>不帶資料</strong>，只告訴你 payload 落在註冊區的哪個位置。對照剛剛傳統那條紅色 <code>copy_to_user</code>：這裡根本沒有它。',
+          nodes: net({ pay: 'usr', payCls: 'good', usrCls: 'adr', usrLabel: 'user（zcrx 區）', hdr: 'ker', cqe: 'CQE：只給位置' }) },
+        { say: '數一下：payload 從頭到尾只有<strong>一份</strong>，就在你的 user 記憶體裡。那次 memcpy 省掉了——這就是 zcrx 把<strong>收</strong>包的拷貝也消掉的意思。',
+          nodes: net({ pay: 'usr', payCls: 'good', usrCls: 'adr', usrLabel: 'user（zcrx 區）', hdr: 'ker', tag: 'memcpy ×0（省下一次）', tagCls: 'lab plain good' }) },
+      ],
+    })],
+  ]);
+
+  /* ============ 動畫二：ublk 的 kernel↔user 往返 ============ */
+  const AP = [18, 38, 150, 48], BM = [18, 122, 150, 54], RG = [210, 96, 132, 104], DM = [388, 96, 152, 104];
+  const TW = 118, TH = 30;
+  const UP = { app: [AP[0] + 16, AP[1] + 9], bm: [BM[0] + 16, BM[1] + 12], rg: [RG[0] + 7, RG[1] + 37], dm: [DM[0] + 17, DM[1] + 37] };
+  function ublk(c) {
+    c = c || {};
+    const n = [
+      box('lap', AP[0], AP[1] - 18, AP[2], 16, '你的程式', { c: 'lab plain' }),
+      box('sap', AP[0], AP[1], AP[2], AP[3], '', { c: c.apCls || 'slot' }),
+      box('lbm', BM[0], BM[1] - 18, BM[2], 16, 'blk-mq（kernel）', { c: 'lab plain' }),
+      box('sbm', BM[0], BM[1], BM[2], BM[3], '', { c: c.bmCls || 'slot' }),
+      box('lrg', RG[0] - 6, RG[1] - 18, RG[2] + 12, 16, 'io_uring 環', { c: 'lab plain' }),
+      box('srg', RG[0], RG[1], RG[2], RG[3], '', { c: c.rgCls || 'slot' }),
+      box('ldm', DM[0], DM[1] - 18, DM[2], 16, 'ublk daemon（user space）', { c: 'lab plain' }),
+      box('sdm', DM[0], DM[1], DM[2], DM[3], '', { c: c.dmCls || 'slot' }),
+      box('bd', 360, 22, 2, 192, '', { c: 'frame dash' }),
+      box('bdl', 320, 6, 84, 16, 'kernel｜user', { c: 'lab plain' }),
+    ];
+    if (c.req) { const p = UP[c.req]; n.push(box('req', p[0], p[1], TW, TH, c.reqT || 'request', { c: c.reqCls || 'tok' })); }
+    if (c.aVdown) n.push(arr('av', 93, 86, 93, 122, {}));
+    if (c.aVup) n.push(arr('av', 93, 122, 93, 86, {}));
+    if (c.aR1) n.push(arr('ar', 168, 148, 210, 148, {}));
+    if (c.aL1) n.push(arr('ar', 210, 148, 168, 148, {}));
+    if (c.aR2) n.push(arr('ar2', 342, 148, 388, 148, {}));
+    if (c.aL2) n.push(arr('ar2', 388, 148, 342, 148, {}));
+    if (c.note) n.push(box('nt', 118, 196, 290, 24, c.note, { c: c.noteCls || 'lab plain' }));
+    return n;
+  }
+  anim($('#demo-ublk'), {
+    h: 226,
+    code:
+      '// 你的程式：完全無感\n' +
+      'read(fd_ublkbN, buf, len);\n' +
+      '// kernel blk-mq：request 打包成 uring_cmd\n' +
+      '// ── ublk daemon 的主迴圈（user space）──\n' +
+      'cqe = io_uring_wait_cqe(&ring);   // 收到一筆 I/O\n' +
+      'handle_io(cqe);                   // 真正做事：讀遠端/解密\n' +
+      'io_uring_prep_uring_cmd(sqe, /* COMMIT_AND_FETCH */);\n' +
+      'io_uring_submit(&ring);           // 回報完成 + 抓下一筆',
+    steps: [
+      { line: 2, say: '你的程式對 <code>/dev/ublkbN</code> 發一個 <code>read</code>。對它來說這就是個普通區塊裝置——跟讀一顆硬碟沒兩樣。',
+        nodes: ublk({ req: 'app', reqT: 'read()', reqCls: 'hit', apCls: 'hit' }) },
+      { line: 2, move: 1100, say: 'kernel 的 blk-mq 層收到一筆 block request。跟對待任何磁碟一樣——但 <code>ublkbN</code> 背後<strong>沒有真硬碟</strong>。',
+        nodes: ublk({ req: 'bm', reqT: 'block request', reqCls: 'hit', bmCls: 'hit', aVdown: true }) },
+      { line: 3, move: 1100, say: 'ublk 驅動把這筆 request 打包成一個 <code>uring_cmd</code>，塞進 io_uring。注意——<strong>沒有新介面</strong>，就是你學過的那個 io_uring 環。',
+        nodes: ublk({ req: 'rg', reqT: 'uring_cmd', reqCls: 'adr', aR1: true }) },
+      { line: 5, move: 1200, say: 'daemon 在 user space 收到 CQE：有一筆 I/O 要你處理。<strong>請求就在這裡跨過了 kernel→user 邊界。</strong>',
+        nodes: ublk({ req: 'dm', reqT: 'CQE：新 I/O', reqCls: 'hit', dmCls: 'hit', aR2: true }) },
+      { line: 6, say: 'daemon <strong>真正去做事</strong>——去讀遠端 storage、解密、注入故障，隨你寫。崩了也只是這個 daemon 掛掉，不拖垮整台機器。',
+        nodes: ublk({ req: 'dm', reqT: '讀遠端/解密…', reqCls: 'hit', dmCls: 'hit', note: '這段邏輯整個在 user space，你用 C 或 Rust 寫都行' }) },
+      { line: 7, move: 1200, say: '處理完，daemon 再提交<strong>一個 <code>uring_cmd</code></strong> 回報完成——同一條路，反方向走回去。',
+        nodes: ublk({ req: 'rg', reqT: 'uring_cmd 完成', reqCls: 'adr', aL2: true }) },
+      { line: 8, move: 1100, say: 'io_uring 把完成通知帶回 kernel，blk-mq 知道這筆 request 做完了。',
+        nodes: ublk({ req: 'bm', reqT: 'request 完成', reqCls: 'good', bmCls: 'hit', aL1: true }) },
+      { line: 2, move: 1100, say: '你的 <code>read()</code> 返回，拿到資料。整條路你<strong>完全沒感覺</strong>——它就是個普通 read，可資料是繞到 user space 的 daemon 處理完才回來的。',
+        nodes: ublk({ req: 'app', reqT: '資料回來了', reqCls: 'good', apCls: 'hit', aVup: true }) },
+      { say: '一來一回，全靠 io_uring 的 <code>uring_cmd</code>。這就是「在 user space 寫一個 block driver」——復用 io_uring 已經高度優化的提交／完成機制，不自己發明一套。',
+        nodes: ublk({ note: 'uring_cmd 是通用命令匯流排；NVMe passthrough 是它第一個大客戶', noteCls: 'lab plain adr' }) },
+    ],
+  });
+})();
+</script>
+</body>
+</html>

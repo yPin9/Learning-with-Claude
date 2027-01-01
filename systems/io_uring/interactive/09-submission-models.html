@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>提交模型：批次、submit_and_wait、SQPOLL — io_uring 全解 第 9 章</title>
+<meta name="description" content="用動畫看三層省 syscall：批次把 N 次 enter 攤成 1 次，SQPOLL 再把 1 壓成 0。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 9 章</p>
+<h1>提交模型：把 syscall 一路壓到零</h1>
+<p class="lead">Ch 1 說 io_uring 的賣點是省 syscall。但到目前為止，我們一直是「填一個、submit、等一個」——每個請求都進一次 kernel。這章要讓你看：同樣處理 1000 個請求，進 kernel 的次數怎麼從 2000 一路掉到個位數，再掉到零。</p>
+
+<section id="levels" data-title="三層省 syscall">
+<h2>同樣 1000 個請求，進 kernel 幾次？</h2>
+<p>這是全章的重點，一張圖就講完。我們盯住同一個情境——一輪要處理 1000 個 read——按「下一步」，看 <code>io_uring_enter</code> 的次數怎麼一層層往下掉。</p>
+<div class="demo" id="demo-levels"></div>
+<p>關鍵心法：這三層<strong>不是互斥的選項，是可以疊加的層次</strong>。你幾乎總會用批次（填一把再 submit），多半會用 <code>submit_and_wait</code>（提交等待合一），在這之上<strong>才</strong>評估要不要上 SQPOLL。先把便宜的（批次）吃乾淨，再考慮貴的（SQPOLL，它要燒一整顆 CPU）。別一上來就 SQPOLL——它是重武器，多數服務批次 + <code>submit_and_wait</code> 就夠了。</p>
+</section>
+
+<section id="sqpoll" data-title="SQPOLL：連 enter 都省掉">
+<h2>讓 kernel thread 替你盯著 SQ</h2>
+<p>前兩層都還是「每批至少一次 enter」。SQPOLL 把最後這次也拿掉：kernel 開一個專屬 poll thread，一直盯著你的 SQ tail。你推了 tail，它自己看到、自己取走——你連 <code>enter</code> 都不用下。看它醒著和睡著時，差別在哪。</p>
+<div class="demo" id="demo-sqpoll"></div>
+<p>所以 SQPOLL 是拿「一顆 CPU 常駐輪詢」換「提交端零 syscall」，只對<strong>持續高頻</strong>的場景划算（儲存引擎、低延遲資料庫這種 shard-per-core 架構的主場）。兩個實務要點：① <code>sq_thread_idle</code> 要設得比你的提交間隔<strong>長</strong>，讓 thread 一直醒著，否則每次提交都要付一次喚醒 enter，零 syscall 的好處就蒸發了；② 搭配 registered files（Ch 15）與 <code>SQ_AFF</code> 把 poll thread 綁到專用核，是高效能寫法的標配。</p>
+</section>
+
+<section id="pace" data-title="提交節奏 vs 完成節奏">
+<h2>還有一個「完成節奏」可以調</h2>
+<p>上面講的都是<strong>提交</strong>端省 syscall。另外有一組 setup flag 調的是<strong>完成</strong>端——請求做完後，那段「填 CQE、喚醒等待者」的 task work 何時、在哪個 context 跑。這是兩件不同的事，別混。</p>
+<div class="scroll"><table>
+<thead><tr><th>flag</th><th>完成的 task work 何時跑</th><th>前提／代價</th></tr></thead>
+<tbody>
+<tr><td>預設</td><td>用 IPI 立刻打斷你的 task 去跑</td><td>即時，但 IPI 與被打斷有成本</td></tr>
+<tr><td><code>COOP_TASKRUN</code></td><td>不 IPI，等你下次自然進 kernel 時順便跑</td><td>通知稍延遲，省 IPI</td></tr>
+<tr><td><code>DEFER_TASKRUN</code></td><td>延到你主動收割（<code>GETEVENTS</code>）那一刻才跑</td><td>需配 <code>SINGLE_ISSUER</code>（只有一個 thread 提交）</td></tr>
+</tbody>
+</table></div>
+<p><code>DEFER_TASKRUN | SINGLE_ISSUER</code> 把完成處理全收束到「你收割的那一刻」——可預測、cache 熱、沒有隨機 IPI 打斷，延遲抖動最小，是目前單 issuer 高效能服務（tokio-uring、某些 proxy）的推薦組合。內部實作留給 Ch 27。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>Part 1 到這裡收完</h2>
+<p>完整的批次收割骨架、SQPOLL 的 <code>strace</code> 實測（3 個 read 只下 2 次 enter）、registered ring fd、以及決策表，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/09-submission-models.md">第 9 章文字版</a>。ring 記憶體、ordering、liburing、SQE、CQE、提交模型——io_uring 的骨架你全拆過一遍了。接著<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/practice-a-raw-cat.md">練習 A</a> 回到 raw 層次，不靠 liburing 親手刻一個 <code>cat</code>，把底層直覺焊死；然後 Part 2 就放心交給 liburing，專心學各種 op。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="08-cqe-anatomy.html">← 上一章<b>Ch 8 CQE 詳解</b></a>
+<a class="next" href="10-file-io.html">下一章 →<b>Ch 10 檔案 I/O</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, box, arr } = Lesson;
+
+  /* ===== 動畫一：三層省 syscall ===== */
+  const goal = () => box('goal', 16, 14, 528, 26, '情境：一輪要處理 1000 個 read', { c: 'lab plain' });
+  const cnt = (t, c) => box('cnt', 150, 62, 260, 66, t, { c });
+  const meth = t => box('m', 90, 148, 380, 30, t, { c: 'lab plain' });
+  const bar = (w, c) => box('bar', 90, 190, w, 18, '', { c });
+  anim($('#demo-levels'), {
+    h: 226,
+    code:
+      '// 處理 1000 個 read，數 io_uring_enter 次數\n' +
+      'for (i=0;i<1000;i++){ submit(); wait(); }  // 2000\n' +
+      'for (i=0;i<1000;i++) submit_and_wait(1);   // 1000\n' +
+      'fill 256 then submit_and_wait();  // 批次 ≈ 8\n' +
+      'IORING_SETUP_SQPOLL;              // ≈ 0',
+    steps: [
+      { line: 2, say: '最笨的寫法：每個請求提交一次、等待一次。1000 個請求＝<strong>2000</strong> 次進出 kernel。KPTI 之後一次 enter 要幾百到上千 cycle，這會把共享環省的全吃回去。',
+        nodes: [goal(), cnt('enter × 2000', 'bad'), meth('每請求 submit + 每請求 wait'), bar(380, 'bad')] },
+      { line: 3, say: '第一步：<code>submit_and_wait</code> 把「提交」和「等待」併進同一次 enter。省一半 → <strong>1000</strong>。但還是一個請求一次。',
+        nodes: [goal(), cnt('enter × 1000', 'hit'), meth('每請求 submit_and_wait'), bar(190, 'hit')] },
+      { line: 4, say: '第二步：<strong>批次</strong>——填滿一批（深度 256）再一次 submit_and_wait。1000÷256≈4 批，加收割攤銷，≈<strong>8</strong> 次。數量級就下來了。',
+        nodes: [goal(), cnt('enter ≈ 8', 'good'), meth('批次 submit_and_wait（深度 256）'), bar(22, 'good')] },
+      { line: 5, say: '第三步：<strong>SQPOLL</strong>——kernel poll thread 自己輪 SQ，提交端連 enter 都不用 → ≈<strong>0</strong>。從 2000 到 0，就是這一章的全部。',
+        nodes: [goal(), cnt('enter ≈ 0', 'good'), meth('SQPOLL（kernel thread 輪詢）'), bar(6, 'good')] },
+    ],
+  });
+
+  /* ===== 動畫二：SQPOLL 機制 ===== */
+  const US = [16, 92, 128, 54], SQ = [202, 78, 158, 50], FL = [202, 140, 158, 26], PT = [416, 92, 128, 54];
+  function base(ptText, ptCls, flagOn) {
+    const n = [
+      box('us', US[0], US[1], US[2], US[3], '你的 thread', { c: 'frame' }),
+      box('sq', SQ[0], SQ[1], SQ[2], SQ[3], 'SQ（共享記憶體）', { c: 'slot' }),
+      box('pt', PT[0], PT[1], PT[2], PT[3], ptText, { c: ptCls }),
+    ];
+    if (flagOn) n.push(box('fl', FL[0], FL[1], FL[2], FL[3], 'NEED_WAKEUP', { c: 'bad' }));
+    return n;
+  }
+  anim($('#demo-sqpoll'), {
+    h: 248,
+    code:
+      'p.flags = IORING_SETUP_SQPOLL;\n' +
+      'p.sq_thread_idle = 2000;\n' +
+      'io_uring_queue_init_params(8, &ring, &p);\n' +
+      'io_uring_submit(&ring);  // 醒著：不下 syscall\n' +
+      '// 睡著時：submit 自動下 enter(SQ_WAKEUP)',
+    steps: [
+      { line: 1, say: 'SQPOLL 讓 kernel 建一個專屬 poll thread，它一直盯著你 SQ 的 tail（那是共享記憶體，它直接讀）。',
+        nodes: base('poll thread 醒著', 'good', false) },
+      { line: 4, say: '你填好 SQE、推 tail——這是 <code>io_uring_submit</code> 內部做的，<strong>純寫記憶體，沒進 kernel</strong>。',
+        nodes: [...base('poll thread 醒著', 'good', false),
+                box('sq', SQ[0], SQ[1], SQ[2], SQ[3], 'tail++（推進）', { c: 'hit' }),
+                arr('a1', US[0] + US[2], 118, SQ[0], 103, { b: 0 })] },
+      { say: 'poll thread 下一輪輪詢就看到新 tail，<strong>自己</strong>把請求取走處理。提交端全程零 syscall——這就是 SQPOLL 的賣點。',
+        nodes: [...base('poll thread 取走 →', 'hit', false),
+                arr('a2', PT[0], 118, SQ[0] + SQ[2], 103, { b: 0 })] },
+      { line: 2, say: '但閒太久（超過 <code>sq_thread_idle</code>）它會<strong>去睡</strong>省電。睡前在 SQ 的 flags 設一個 <code>NEED_WAKEUP</code> 位，等於留張紙條：「我睡了，有事叫我」。',
+        nodes: base('poll thread 睡著', 'dash', true) },
+      { line: 5, say: '這時你再提交，<code>io_uring_submit</code> 偵測到 <code>NEED_WAKEUP</code>，就<strong>多下一次</strong> <code>enter(SQ_WAKEUP)</code> 把它叫醒。所以 idle 要設得比提交間隔長，讓它一直醒著，才是真正的零 syscall。',
+        nodes: [...base('被叫醒', 'hit', false),
+                arr('a3', US[0] + US[2], 96, PT[0], 96, { b: 40 }),
+                box('wk', 180, 44, 200, 24, 'enter(SQ_WAKEUP)', { c: 'adr' })] },
+    ],
+  });
+})();
+</script>
+</body>
+</html>

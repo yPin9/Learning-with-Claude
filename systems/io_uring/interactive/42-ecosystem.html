@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生態系：tokio-uring、PostgreSQL/Ceph、語言綁定 — io_uring 全解 第 42 章</title>
+<meta name="description" content="用動畫演兩件事：tokio-uring 怎麼把一行 Rust .await 的 future 對應成一個 SQE、完成時靠 user_data 喚醒；以及把整個生態攤在「原生 completion ↔ 硬套 readiness」的一條光譜上。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 42 章</p>
+<h1>生態系：誰用它、怎麼用、誰刻意不用</h1>
+<p class="lead">前面四十一章都在講 io_uring 的機制。這一章換個視角：真實世界到底<strong>誰</strong>在用它、<strong>怎麼</strong>用，以及同樣重要的——<strong>誰刻意不用、為什麼</strong>。我先演一個最漂亮的例子：Rust 的 tokio-uring 怎麼把你一行 <code>.await</code> 對應成一個 SQE；再用一條光譜把整個生態攤開。</p>
+
+<section id="runtime" data-title="async future ↔ SQE/CQE">
+<h2>一行 .await 的底下，是一張 user_data 號碼牌</h2>
+<p>高階的 <code>async/await</code> 和低階的 SQE/CQE 看起來是兩個世界，其實靠一樣東西釘在一起：<strong>user_data</strong>。按「下一步」，看 tokio-uring 怎麼把一個 future 翻成 SQE、完成時又怎麼找回那個 future。<span class="addr">藍色代表這張把兩邊綁起來的號碼牌</span>。</p>
+<div class="demo" id="demo-runtime"></div>
+<p>一句話收束：runtime 做的事，就是替你在 <strong>future ↔ SQE</strong> 之間維護一張對照表，鑰匙是 <code>user_data</code>。你寫 <code>.await</code>，它掛起 future、送 SQE；kernel 把結果連同 <code>user_data</code> 原樣送回，它一查就知道該喚醒誰。這也是為什麼 tokio-uring、glommio 這種 <strong>thread-per-core</strong> 的 runtime 和 io_uring 天生契合——一個 thread 獨佔一個 ring，不共享、不加鎖，正好照 completion 模型設計。</p>
+</section>
+
+<section id="map" data-title="生態系光譜">
+<h2>把採用版圖壓成一條線</h2>
+<p>看採用，別只看「誰在用」的名單，要看「<strong>怎麼</strong>用」。io_uring 對「從零設計的系統」是天作之合，對「既有的 epoll reactor」是一場架構手術——這條軸線幾乎能解釋整張版圖。按「下一步」，我一個一個把它們放上去。</p>
+<div class="demo" id="demo-map"></div>
+<p>記住這條主線：<strong>越靠左、越是從零照 completion 設計的系統，越早吃到紅利；越靠右、歷史包袱越重的通用 runtime，越是觀望甚至拒絕。</strong>整合範式就四種——原生 runtime、reactor backend、可切換後端、謹慎/拒絕。選型第一步，是先認清自己落在這條線的哪一段。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把光譜上的每個點補回細節</h2>
+<p>這兩段動畫演的是採用版圖的「為什麼」，但每個名字背後都有一堆細節：PostgreSQL 18 的 <code>io_method</code> 三個選項各覆蓋哪些路徑（目前只有讀路徑）、Seastar 的非對稱 backend 為什麼反而不適合 I/O-bound、Rust runtime「有人用但維護能量不足」的實況、CVE-2024-22017 的來龍去脈、以及語言綁定分成底層 ring crate / async runtime / FFI 三層該怎麼選——全在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/42-ecosystem.md">第 42 章的文字版</a>。接著 <a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/43-comparison.md">Ch 43</a> 把 io_uring 和 epoll、libaio、SPDK 擺上同一張桌子系統性對比，誠實回答「什麼時候 io_uring 不是答案」。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="41-performance-engineering.html">← 上一章<b>Ch 41 效能工程</b></a>
+<a class="next" href="43-comparison.html">下一章 →<b>Ch 43 橫向對比</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, box, arr } = Lesson;
+
+  /* ============ 動畫一：async future ↔ SQE/CQE（tokio-uring） ============ */
+  function sc(s) {
+    const n = [
+      box('tlab', 20, 70, 130, 20, 'async future', { c: 'lab plain' }),
+      box('task', 20, 96, 130, 56, s.task, { c: s.taskCls || 'slot' }),
+      box('sqlab', 205, 58, 150, 20, '提交佇列 SQ', { c: 'lab plain' }),
+      box('sqe', 205, 82, 150, 46, s.sqe || '', { c: s.sqeCls || 'slot' }),
+      box('cqlab', 205, 176, 150, 20, '完成佇列 CQ', { c: 'lab plain' }),
+      box('cqe', 205, 200, 150, 46, s.cqe || '', { c: s.cqeCls || 'slot' }),
+      box('kbox', 410, 96, 130, 56, 'kernel', { c: s.kCls || 'slot' }),
+    ];
+    if (s.ud) n.push(box('ud', 205, s.ud === 'sqe' ? 134 : 252, 150, 20, 'user_data = &task', { c: 'lab plain adr' }));
+    if (s.aSubmit) n.push(arr('aS', 150, 120, 205, 105, { b: 0 }));
+    if (s.aTake) n.push(arr('aT', 355, 105, 410, 116, { b: 0 }));
+    if (s.aDone) n.push(arr('aD', 445, 152, 355, 223, { b: 20 }));
+    if (s.aWake) n.push(arr('aW', 205, 223, 150, 128, { b: 20 }));
+    return n;
+  }
+  anim($('#demo-runtime'), {
+    h: 300,
+    code:
+      '// tokio-uring (thread-per-core runtime)\n' +
+      'let fut = file.read_at(buf, 0);\n' +
+      'let n   = fut.await;          // 掛起這個 future\n' +
+      '// ── runtime 內部替你做的事 ──\n' +
+      'sqe.user_data = id_of(&fut);  // future 的號碼牌\n' +
+      'ring.submit();                // future → Pending\n' +
+      '// kernel 做完, CQE 原樣帶回 user_data\n' +
+      'cqe => tasks[cqe.user_data].wake();\n' +
+      '// future → Ready, .await 回傳 n',
+    steps: [
+      { line: 3, say: 'tokio-uring 讓你寫一行 <code>file.read_at(buf, 0).await</code> 就好。右邊這個 <strong>future</strong> 代表「把檔案讀進 buf」這件事——現在它在 <strong>Running</strong>，剛執行到 <code>.await</code>，但資料還沒來。',
+        nodes: sc({ task: 'Running', taskCls: 'hit' }) },
+      { line: 5, say: 'runtime 替你把這個 future 翻成一個 <strong>SQE</strong> 丟進 SQ。關鍵在藍字這一格：SQE 的 <span class="addr">user_data</span> 填的是這個 future 的號碼牌（它的 waker／任務位址）。kernel 不懂 future，只認得這個號碼。',
+        nodes: sc({ task: 'Running', taskCls: 'hit', sqe: 'read_at', sqeCls: 'tok', ud: 'sqe', aSubmit: true }) },
+      { line: 6, move: 1100, say: '<code>submit</code> 把 SQE 送出去。同一瞬間，這個 future <strong>停在原地變 Pending</strong>——你的執行緒不會卡著等它，轉頭去跑別的 future。一個 thread 餵滿整個 ring，就是 thread-per-core 的玩法。',
+        nodes: sc({ task: 'Pending', taskCls: 'dash', sqe: 'read_at', sqeCls: 'tok', ud: 'sqe' }) },
+      { line: 6, say: 'kernel 從 SQ 取走這格、開始做 read。<span class="addr">號碼牌</span>跟著請求一起進了 kernel。這段時間你的 thread 正忙著別的任務，沒閒著。',
+        nodes: sc({ task: 'Pending', taskCls: 'dash', sqe: '取走', sqeCls: 'dash', ud: 'sqe', kCls: 'hit', aTake: true }) },
+      { line: 8, move: 1200, say: 'read 做完，kernel 寫一個 <strong>CQE</strong> 回 CQ——注意它<strong>原樣帶回</strong>那張 <span class="addr">user_data</span> 號碼牌。這就是整個對應關係的回程。',
+        nodes: sc({ task: 'Pending', taskCls: 'dash', cqe: 'res = n', cqeCls: 'hit', ud: 'cqe', aDone: true }) },
+      { line: 8, say: 'runtime 的事件迴圈收到 CQE，拿 <span class="addr">user_data</span> 當索引一查，就知道是<strong>哪個</strong> future 在等這筆結果，呼叫它的 <code>wake()</code>。',
+        nodes: sc({ task: 'Pending', taskCls: 'dash', cqe: 'res = n', cqeCls: 'good', ud: 'cqe', aWake: true }) },
+      { line: 9, say: '被喚醒的 future 回到 <strong>Ready</strong>，<code>.await</code> 回傳 <code>n</code>，你的 async 函式接著往下跑。一行 <code>.await</code> 的底下，就是這一圈 SQE/CQE，加一張把高階 future 綁回低階請求的 <span class="addr">user_data</span> 號碼牌。',
+        nodes: sc({ task: 'Ready', taskCls: 'good' }) },
+    ],
+  });
+
+  /* ============ 動畫二：生態系光譜（原生 completion ↔ 硬套 readiness） ============ */
+  const ADO = [
+    { tag: '原生', name: 'tokio-uring', cx: 64, cls: 'good', ly: 150 },
+    { tag: '後端', name: 'Seastar', cx: 168, cls: 'good', ly: 180 },
+    { tag: '可切換', name: 'PG18 / Ceph', cx: 272, cls: 'tok', ly: 150 },
+    { tag: '謹慎', name: 'libuv / Node', cx: 376, cls: 'dash', ly: 180 },
+    { tag: '拒絕', name: 'Go / Python', cx: 480, cls: 'bad', ly: 150 },
+  ];
+  function spec(upto, focus) {
+    const n = [
+      box('track', 44, 111, 472, 4, '', { c: '' }),
+      box('lend', 14, 54, 150, 24, '← 原生 completion', { c: 'lab plain good' }),
+      box('rend', 386, 54, 150, 24, 'readiness 硬套 →', { c: 'lab plain bad' }),
+    ];
+    for (let i = 0; i <= upto && i < ADO.length; i++) {
+      const a = ADO[i];
+      n.push(box('m' + i, a.cx - 28, 98, 56, 30, a.tag, { c: i === focus ? 'hit' : a.cls }));
+      n.push(box('n' + i, a.cx - 54, a.ly, 108, 20, a.name, { c: 'lab plain' }));
+    }
+    return n;
+  }
+  anim($('#demo-map'), {
+    h: 230,
+    code:
+      '// 誰怎麼用 io_uring：從原生到拒絕\n' +
+      'glommio / tokio-uring   // 原生 runtime,從零寫\n' +
+      'seastar --reactor-backend=io_uring\n' +
+      'postgres io_method=io_uring  // 可切換,留退路\n' +
+      'libuv UV_USE_IO_URING=0      // 出事就關掉\n' +
+      'go netpoll = epoll           // 至今不換',
+    steps: [
+      { say: '把這一章的採用版圖壓成一條線。左端：<strong>從零照 completion 模型設計</strong>的系統，吃 io_uring 吃得最乾淨；右端：<strong>既有的 readiness/epoll reactor</strong>，要嘛硬搬、要嘛乾脆不搬。我們一個一個放上去。',
+        nodes: spec(-1, -1) },
+      { line: 2, say: '最左邊——<strong>原生 runtime</strong>：glommio、tokio-uring、monoio。整個 async runtime 從零照 completion 寫，沒有歷史包袱，吃得最乾淨。代價是：你得換掉整個 runtime，而且生態小、維護能量不一。',
+        nodes: spec(0, 0) },
+      { line: 3, say: '往右一點——<strong>reactor backend</strong>：Seastar/ScyllaDB。它本來就是 thread-per-core，換個 I/O 後端（<code>--reactor-backend=io_uring</code>）就接上了。前提是你的框架得先是 shared-nothing。',
+        nodes: spec(1, 1) },
+      { line: 4, say: '正中間——<strong>可切換後端</strong>：PostgreSQL 18 的 <code>io_method</code>、Ceph BlueStore。io_uring 只是一個<strong>選項</strong>，<code>worker</code>/libaio 留著當退路。這是把快速演進、有安全爭議的介面放進關鍵基礎設施的正確姿態。',
+        nodes: spec(2, 2) },
+      { line: 5, say: '再往右——<strong>謹慎</strong>：libuv/Node 只在一小塊檔案 I/O 試水，還撞上 <strong>CVE-2024-22017</strong>（在 <code>setuid()</code> 前初始化導致掉權失效），之後一路往回收、預設關掉、提供開關。',
+        nodes: spec(3, 3) },
+      { line: 6, say: '最右——<strong>觀望／拒絕</strong>：Go 至今走 epoll、Python 的 asyncio 預設 selector。通用、重可攜性與安全的 runtime 理性地不換——completion 模型要動到排程核心，收益蓋不過成本。',
+        nodes: spec(4, 4) },
+      { say: '看出規律了嗎？越靠左、越是<strong>從零設計</strong>的系統，越早吃到 io_uring 的紅利；越靠右、<strong>歷史包袱</strong>越重的通用 runtime，越是觀望甚至拒絕。io_uring 不是誰都該上——先問自己落在這條線的哪一段。',
+        nodes: spec(4, -1) },
+    ],
+  });
+})();
+</script>
+</body>
+</html>

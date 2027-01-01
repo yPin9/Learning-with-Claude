@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>async 的祕密：io-wq worker pool — io_uring 全解 第 26 章</title>
+<meta name="description" content="用動畫演 io_uring 的 io-wq：會阻塞又不能 poll 的請求怎麼被 punt 給獨立 worker thread 去睡，主迴圈一步都沒停；以及 bound / unbound 兩池與 worker 怎麼看 nr_running 動態增生。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 26 章</p>
+<h1>async 的祕密：io-wq worker pool</h1>
+<p class="lead">大多數 io_uring 操作在提交路徑就地做完，或掛 poll 等就緒，誰都不用睡。可是有一種請求最麻煩：它<strong>一定會睡</strong>（沒 cache 的檔案讀、<code>fsync</code>、<code>openat</code>⋯），偏偏又<strong>不能 poll</strong>。kernel 只剩最後一招——開一個獨立的 thread 替你去睡。這群 thread 就是 io-wq。這章兩段動畫，就把「髒活怎麼外包出去」講到底。</p>
+
+<section id="punt" data-title="把會睡的事外包">
+<h2>主迴圈不阻塞，髒活丟給 worker</h2>
+<p>先看一個對 regular file 的 buffered read。它可能要等磁碟，沒辦法非阻塞完成，又不能 poll。按「下一步」，看 kernel 怎麼把它<strong>整件外包</strong>給一個 io-wq worker，而提交主迴圈一步都沒停。</p>
+<div class="demo" id="demo-punt"></div>
+<p>一句話收束：<strong>io-wq 就是「替你去睡」的獨立 thread</strong>。worker 在自己的 context 裡安心 <code>schedule()</code> 睡磁碟，誰的提交路徑都不受影響。注意最後一步——worker 睡醒、把 <code>res</code> 算好之後，常常<strong>不能</strong>自己填 CQE，得用 task_work 把「收尾」送回原本那個提交 task。io-wq 負責睡、task_work 負責收尾，兩者是接力，這正是下一章的主題。</p>
+</section>
+
+<section id="pools" data-title="兩池與動態增生">
+<h2>bound / unbound 兩池，忙不過來才長 worker</h2>
+<p>io-wq 不是固定一池 thread。它內部分<strong>兩組</strong>帳本，而且「負載來了才生 worker、閒了自己退場」。兩個分頁：先看 worker 怎麼<strong>動態增生</strong>，再看為什麼要分 bound / unbound 兩組、各自獨立限額。</p>
+<div class="demo" id="demo-pools"></div>
+<p>記住兩個反直覺的點。其一，worker 數量<strong>不是看佇列多長，是看有幾個在睡</strong>（<code>nr_running</code>）——只要還有一個在實際跑就不急著開新的，全睡死才補一個。其二，bound（檔案，阻塞有界、上限小）和 unbound（socket，阻塞無界、上限大）<strong>各算各的額度</strong>，就是為了讓無界的 socket 永遠餓不死有界的檔案 I/O。嫌 socket worker 不夠要調的是 unbound 上限，別調錯成 bound。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把這張圖對到 kernel 原始碼</h2>
+<p>這兩段動畫是骨架；完整的 <code>io_wq</code> / <code>io_worker</code> / <code>io_wq_acct</code> 結構逐欄位、<code>io_wq_enqueue</code> 的三步邏輯、worker 主迴圈 <code>io_wq_worker</code> 的建立與逾時回收、<code>io_wq_submit_work</code> 帶的 <code>IO_URING_F_UNLOCKED | IO_URING_F_IOWQ</code>，還有 hashed work 怎麼序列化同檔案寫入，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/26-io-wq.md">第 26 章的文字版</a>（對照 kernel 6.18）。接著 <a href="27-task-work-defer.html">Ch 27</a> 就接住這章最後那一步：worker 把 <code>res</code> 算好之後，task_work 怎麼把「填 CQE」送回提交者 task——這也是 io_uring 近年效能演進（COOP_TASKRUN、DEFER_TASKRUN）的核心。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="25-completion-path.html">← 上一章<b>Ch 25 完成路徑</b></a>
+<a class="next" href="27-task-work-defer.html">下一章 →<b>Ch 27 task_work / DEFER_TASKRUN</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：會阻塞的請求被 punt 到 io-wq worker ============ */
+  const base = loopC => [
+    box('loop', 18, 56, 150, 58, '提交主迴圈', { c: loopC || 'slot' }),
+    box('loopl', 18, 118, 150, 18, 'user context', { c: 'lab plain' }),
+    box('wlf', 206, 44, 150, 150, '', { c: 'frame' }),
+    box('wll', 206, 20, 150, 20, 'io-wq work_list', { c: 'lab plain' }),
+  ];
+  const reqLoop = c => box('req', 20, 150, 150, 34, 'regular file read', { c });
+  const reqWl = c => box('req', 216, 112, 130, 34, 'regular file read', { c });
+  const reqWrk = c => box('req', 394, 118, 144, 32, 'regular file read', { c });
+
+  anim($('#demo-punt'), {
+    h: 240,
+    code:
+      'ret = io_issue_sqe(req, NONBLOCK); // 先試非阻塞\n' +
+      'if (ret == -EAGAIN)                // 會睡,又不能 poll\n' +
+      '    io_queue_iowq(req);            // 丟給 io-wq\n' +
+      'io_wq_enqueue(wq, &req->work);     // 排進 work_list\n' +
+      '/* ── iou-wrk worker thread ── */\n' +
+      'io_wq_submit_work(work);           // 這次不帶 NONBLOCK\n' +
+      'io_issue_sqe(req, 0);              // 可以 schedule() 睡磁碟\n' +
+      'task_work_add(submitter);          // 回報完成',
+    steps: [
+      { say: `提交主迴圈拿到一個 <code>read</code>——目標是一個<strong>沒 cache 的 regular file</strong>。你心裡要有數：這種讀底層得等磁碟。`,
+        nodes: [...base('hit'), reqLoop('tok')] },
+      { line: 1, say: `主迴圈先用<strong>非阻塞</strong>試跑一次 <code>io_issue_sqe</code>。能立刻完成最好——可是沒 cache，底層只能 <code>schedule()</code> 睡著等磁碟回來。`,
+        nodes: [...base('hit'), reqLoop('hit')] },
+      { line: 2, say: `果然回 <code>-EAGAIN</code>：非阻塞做不到；而 regular file 又<strong>不能 poll</strong>（它永遠算 readable）。主迴圈<strong>絕不能</strong>自己在這睡——那會把同一批其他請求一起拖垮。`,
+        nodes: [...base('slot'), reqLoop('bad')] },
+      { line: 4, say: `唯一的辦法：把這件髒活<strong>整件外包</strong>。<code>io_wq_enqueue</code> 把 work 掛進 io-wq 的 <code>work_list</code>，排隊等人來撿。`,
+        nodes: [...base('slot'), reqWl('tok'), arr('enq', 168, 150, 212, 130, { b: 14 })] },
+      { say: `這組 worker 都在忙、或根本還沒有——於是 io-wq <strong>生一個 worker thread</strong>（名字叫 <code>iou-wrk-&lt;pid&gt;</code>，你 <code>ps</code> 看得到），撿走這個 work。`,
+        nodes: [...base('slot'), reqWrk('tok'),
+                box('wrk', 392, 56, 148, 58, 'iou-wrk worker', { c: 'hit', from: [540, 56] }),
+                arr('pick', 356, 110, 392, 90, { b: 14 })] },
+      { line: 7, say: `worker 在<strong>它自己的 context</strong> 重跑 <code>io_issue_sqe</code>，這次<strong>不帶 NONBLOCK</strong>——它可以安心睡在磁碟 I/O 上。而左邊：主迴圈<strong>一步都沒停</strong>，繼續收下一個請求。`,
+        nodes: [...base('good'), reqWrk('bad'),
+                box('go', 18, 150, 150, 30, '繼續提交 ▸', { c: 'good' }),
+                box('wrk', 392, 56, 148, 58, 'iou-wrk 睡磁碟', { c: 'bad' }),
+                box('disk', 392, 154, 148, 30, '磁碟 I/O', { c: 'bad' })] },
+      { line: 8, say: `worker 睡醒、資料讀回來、<code>res</code> 算好了。它<strong>不一定能自己填 CQE</strong>，於是用 <code>task_work</code> 把「收尾」送回原本那個提交 task（下一章的主角）。`,
+        nodes: [...base('good'), reqWrk('good'),
+                box('go', 18, 150, 150, 30, '繼續提交 ▸', { c: 'good' }),
+                box('wrk', 392, 56, 148, 58, 'iou-wrk 完成', { c: 'good' }),
+                arr('tw', 392, 72, 170, 76, { b: 48, c: 'good' })] },
+      { say: `整張圖就這一句話：<strong>會睡的事丟給 worker thread 去睡，主迴圈一步都沒停。</strong>io-wq 是慢路、是最後手段——能非阻塞就非阻塞，能 poll 就 poll，真的沒轍才開 worker。`,
+        nodes: [...base('good'), reqWrk('good'),
+                box('wrk', 392, 56, 148, 58, 'iou-wrk 完成', { c: 'good' })] },
+    ],
+  });
+
+  /* ============ 動畫二（分頁）：動態增生 / 兩池限額 ============ */
+
+  /* ---- Tab A：一忙就長 worker，看 nr_running 不看佇列 ---- */
+  const aWl = () => [
+    box('wlf', 14, 52, 150, 172, '', { c: 'frame' }),
+    box('wll', 14, 28, 150, 20, 'work_list', { c: 'lab plain' }),
+  ];
+  const QY = [66, 106, 146];
+  const q = (i, c) => box('q' + i, 26, QY[i], 126, 34, 'file read', { c: c || 'tok' });
+  const WY = [58, 104, 150];
+  const wk = (i, t, c) => box('w' + i, 206, WY[i], 150, 38, t, { c: c || 'dash' });
+  const run = (n, c) => [
+    box('runl', 380, 72, 150, 20, 'nr_running', { c: 'lab plain' }),
+    box('runv', 404, 98, 100, 48, String(n), { c: c || 'adr' }),
+  ];
+  const pk = i => arr('pk', 164, 120, 204, WY[i] + 19, { b: 10 });
+
+  function tabA() {
+    return {
+      h: 240,
+      code:
+        'active = activate_free_worker(acct); // 先喚閒置的\n' +
+        'if (!active && !nr_running)          // 沒閒置,又沒人在跑\n' +
+        '    io_wq_create_worker(acct);       // 才生一個新 worker\n' +
+        '/* worker 排進來跑 → inc_running */\n' +
+        '/* worker 睡 I/O 去  → dec_running */',
+      steps: [
+        { say: `io-wq 的一組帳本（<code>acct</code>）。左邊 <code>work_list</code> 排待辦，右邊是 worker。此刻一個 worker 都沒有，<code>nr_running = 0</code>——沒人在跑。`,
+          nodes: [...aWl(), ...run(0, 'adr')] },
+        { say: `來了三個會阻塞的 <code>file read</code>，全掛進 <code>work_list</code> 排隊。但光排隊沒用，得有 worker 來撿。`,
+          nodes: [...aWl(), q(0), q(1), q(2), ...run(0, 'adr')] },
+        { line: 3, say: `<code>nr_running == 0</code>：一個在跑的都沒有。於是 <code>io_wq_create_worker</code> <strong>生出 worker #1</strong>，撿走第一個 work 開始跑，<code>nr_running</code> 加到 1。`,
+          nodes: [...aWl(), q(1), q(2), wk(0, 'iou-wrk #1', 'good'), pk(0), ...run(1, 'good')] },
+        { line: 5, say: `worker #1 一讀檔就 <code>schedule()</code> 睡在磁碟上。排程器的 sched_out 鉤子把 <code>nr_running</code> 減回 <strong>0</strong>——此刻又沒人在實際推進了。`,
+          nodes: [...aWl(), q(1), q(2), wk(0, '#1 睡磁碟', 'bad'), ...run(0, 'bad')] },
+        { line: 3, say: `<code>io_wq_enqueue</code> 一看 <code>nr_running==0</code>，就知道「worker 全睡死在 I/O，新 work 沒人跑」——<strong>再生一個</strong> worker #2 撿下一個。`,
+          nodes: [...aWl(), q(2), wk(0, '#1 睡磁碟', 'bad'), wk(1, 'iou-wrk #2', 'good'), pk(1), ...run(1, 'good')] },
+        { line: 2, say: `關鍵在這：worker 數量<strong>不是看佇列多長，是看有幾個在睡</strong>。只要還有一個在跑（<code>nr_running≥1</code>）就不急著開新的；全睡了才補。負載來了自動長，剛剛好。`,
+          nodes: [...aWl(), q(2), wk(0, '#1 睡磁碟', 'bad'), wk(1, 'iou-wrk #2', 'good'), ...run(1, 'good')] },
+        { say: `反過來，沒 work 時 worker 掛回 <code>free_list</code>、<code>schedule_timeout</code> 睡等；逾時還沒事做、又不是最後一個，就 <code>nr_workers--</code> 自己退場。閒了就縮——不浪費 thread。`,
+          nodes: [...aWl(), wk(0, 'idle', 'dash'), wk(1, '逾時退場', 'dash'), ...run(0, 'adr')] },
+      ],
+    };
+  }
+
+  /* ---- Tab B：bound / unbound 兩池，各自限額，互不餓死 ---- */
+  const bFrames = () => [
+    box('bf', 14, 54, 250, 170, '', { c: 'frame' }),
+    box('bl', 14, 30, 250, 20, 'bound · 檔案 I/O（上限小）', { c: 'lab plain' }),
+    box('uf', 292, 54, 248, 170, '', { c: 'frame' }),
+    box('ul', 292, 30, 248, 20, 'unbound · socket（上限大）', { c: 'lab plain' }),
+  ];
+  const BX = [28, 144, 28, 144], BY = [92, 92, 142, 142];
+  const bslot = (i, t, c) => box('b' + i, BX[i], BY[i], 102, 36, t, { c: c || 'dash' });
+  const UX = [304, 374, 444], UY = [66, 100, 134];
+  const uwk = i => box('u' + i, UX[i % 3], UY[Math.floor(i / 3)], 66, 28, 'recv', { c: 'tok' });
+  const uAll = () => [0, 1, 2, 3, 4, 5, 6, 7, 8].map(uwk);
+
+  function tabB() {
+    return {
+      h: 240,
+      code:
+        'acct = io_work_get_acct(wq, flags);\n' +
+        '//  bound  : regular file, max 小(~CPU 數)\n' +
+        '//  unbound: socket,       max 大(~RLIMIT)\n' +
+        'if (acct->nr_workers < acct->max_workers)\n' +
+        '    io_wq_create_worker(acct);   // 各算各的額度',
+      steps: [
+        { line: 1, say: `同一個 <code>io_wq</code> 裡分<strong>兩組</strong>帳本。左 <strong>bound</strong>：regular file，阻塞<strong>有界</strong>（磁碟再慢會回來），上限<strong>小</strong>（跟 CPU 數掛鉤）。右 <strong>unbound</strong>：socket，阻塞<strong>無界</strong>（等對端一整天），上限<strong>大</strong>。`,
+          nodes: [...bFrames(), bslot(0, '空位'), bslot(1, '空位'), bslot(2, '空位'), bslot(3, '空位')] },
+        { line: 5, say: `進來一大批 <code>socket recv</code>。每個都可能等對端一整天——unbound 不斷長 worker，逼近它那個很大的上限。`,
+          nodes: [...bFrames(), bslot(0, '空位'), bslot(1, '空位'), bslot(2, '空位'), bslot(3, '空位'), ...uAll()] },
+        { say: `先想一個反例：要是 bound 和 unbound <strong>共用</strong>一個名額池會怎樣。這批無界的 socket worker 會把名額幾乎<strong>佔光</strong>——`,
+          nodes: [...bFrames(),
+                  box('bwork', 30, 64, 218, 22, 'regular file read 等 worker', { c: 'tok' }),
+                  box('starve', 30, 96, 218, 76, '若共用名額 → 被佔光,餓死', { c: 'bad' }),
+                  ...uAll()] },
+        { line: 1, say: `——這時來一個 regular file read，共用的話就<strong>開不出 worker</strong>。但 io-wq <strong>分兩組、各算各的額度</strong>：unbound 再滿也只佔 unbound，bound 這邊名額照舊空著，<strong>立刻</strong>給它一個 worker。`,
+          nodes: [...bFrames(),
+                  bslot(0, 'iou-wrk 跑', 'good'), bslot(1, '空位'), bslot(2, '空位'), bslot(3, '空位'),
+                  ...uAll()] },
+        { say: `一句話收束：把「無界的 socket」和「有界的檔案 I/O」<strong>分開記帳</strong>，就是為了誰也不會餓死誰。這也是 io-wq 最常被調錯參數的地方——兩組上限是獨立的。`,
+          nodes: [...bFrames(),
+                  bslot(0, 'iou-wrk 跑', 'good'), bslot(1, '空位'), bslot(2, '空位'), bslot(3, '空位'),
+                  ...uAll()] },
+      ],
+    };
+  }
+
+  tabs($('#demo-pools'), [
+    ['一忙就長 worker', tabA],
+    ['兩池，各自限額', tabB],
+  ]);
+})();
+</script>
+</body>
+</html>

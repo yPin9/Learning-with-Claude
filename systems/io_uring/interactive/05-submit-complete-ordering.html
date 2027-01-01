@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>提交與完成的 memory ordering — io_uring 全解 第 5 章</title>
+<meta name="description" content="用動畫演 io_uring 提交端的 release / acquire 配對：為什麼看到新 tail 就一定看得到寫好的 SQE，以及漏掉屏障後 CPU 重排怎麼讓 kernel 讀到半成品——為什麼這 bug 在 x86 藏得住、在 ARM 會爆。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 5 章</p>
+<h1>提交與完成的 memory ordering</h1>
+<p class="lead">你一定背過那句「推 tail 要 store-release、讀 tail 要 acquire」。這章不要你背——我們把它演出來：先看它到底<strong>保證</strong>了什麼，再看漏掉它會怎麼悄悄爆炸。先問你一句：你在 C 裡寫的「先填 SQE、再推 tail」，kernel 真的會照這個順序看到嗎？</p>
+
+<section id="pair" data-title="release / acquire 配對">
+<h2>封箱、貼封條、看封條才開箱</h2>
+<p>提交一個請求有兩半：你這邊「填內容 → 推 tail」，kernel 那邊「讀 tail → 讀內容」。兩半靠一對屏障釘在一起。按「下一步」，看這對屏障怎麼保證 kernel 不會讀到半成品。</p>
+<div class="demo" id="demo-pair"></div>
+<p>一句話收束：<strong>store-release 是封條，load-acquire 是「看到封條才開箱」。</strong>只要 kernel 的 acquire 讀到了你 release 出去的那個新 tail，它就一定也看得到你在 release 之前寫的每一格 SQE。這對屏障有方向、成對出現——單獨一個沒有意義。</p>
+</section>
+
+<section id="missing" data-title="漏了屏障會怎樣">
+<h2>少一個 release，CPU 就偷偷重排給你看</h2>
+<p>把 release 拿掉、改成普通寫入，會發生什麼？答案取決於<strong>你在哪種 CPU 上跑</strong>。同一份有 bug 的 code，在 ARM 上會爆、在 x86 上卻裝得像沒事——這正是最害人的地方。兩個分頁對照看。</p>
+<div class="demo" id="demo-missing"></div>
+<p>記住這個反直覺的結論：<strong>「我在 x86 測過沒問題」完全不能證明屏障用對了。</strong>x86-TSO 本來就不重排 store-store，等於替你把漏屏障的 bug 遮了起來；一搬到弱序的 ARM（Graviton、Ampere），重排現形，偶發崩潰。並行正確性只能靠對照配對規則<strong>推理</strong>，不能靠跑測試。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把屏障對到 kernel 原始碼</h2>
+<p>這兩段動畫只演了提交端這一對。完整的四個配對點（SQ tail / SQ head / CQ tail / CQ head）、kernel 6.18 裡逐行對應的 <code>smp_load_acquire</code> / <code>smp_store_release</code>、為什麼<strong>非 SQPOLL</strong> 推 tail 可以用普通寫入（<code>io_uring_enter</code> 這個 syscall 本身就是 full barrier）、以及 SQPOLL 的 <code>NEED_WAKEUP</code> 為什麼要更強的 <code>smp_mb()</code>，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/05-submit-complete-ordering.md">第 5 章的文字版</a>。這一章打完了 Part 1 的地基——接著 <a href="06-liburing-intro.html">Ch 6</a> 收起 raw syscall，改用 liburing，而你現在知道 <code>io_uring_submit</code> 那一行底下推的是哪個 tail、放的是哪個屏障。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="04-shared-ring-memory.html">← 上一章<b>Ch 4 共享記憶體環</b></a>
+<a class="next" href="06-liburing-intro.html">下一章 →<b>Ch 6 liburing 入門</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 共用舞台：左邊 SQE 三格 + 中間 tail + 右邊 kernel ============ */
+  const FX = 34, FW = 196, FH = 32, FY = [82, 118, 154];
+  function scene(c) {
+    c = c || {};
+    const f = c.f || ['', '', ''];
+    const garbage = c.read && f.some(x => x === '');
+    const n = [
+      box('ulab', 22, 44, 240, 20, '你（user）填 SQE', { c: 'lab plain' }),
+      box('sqf', 22, 68, 220, 120, '', { c: 'frame' }),
+      box('tlab', 256, 92, 104, 18, 'SQ tail', { c: 'lab plain' }),
+      box('tail', 270, 112, 76, 44, String(c.tail == null ? 0 : c.tail), { c: c.tailCls || 'adr' }),
+      box('kbox', 384, 100, 150, 60, 'kernel', { c: c.kOn ? 'hit' : 'slot' }),
+    ];
+    for (let i = 0; i < 3; i++) {
+      let t = f[i], cls;
+      if (c.read && f[i] === '') { t = '???'; cls = 'bad'; }
+      else if (c.fillHit === i) cls = 'hit';
+      else if (c.read && f[i] !== '') cls = 'hit';
+      else if (f[i] !== '') cls = 'tok';
+      else cls = 'slot';
+      n.push(box('f' + i, FX, FY[i], FW, FH, t, { c: cls }));
+    }
+    if (c.seal) n.push(box('seal', 248, 162, 120, 18, c.seal, { c: 'lab plain ' + (c.sealBad ? 'bad' : 'adr') }));
+    if (c.acq) n.push(arr('acq', 384, 130, 350, 130, { b: 0 }));
+    if (c.krd) n.push(arr('krd', 384, 146, 234, 168, { b: 26, c: garbage ? 'bad' : '' }));
+    if (c.boom) n.push(box('boom', 290, 194, 250, 30, c.boom, { c: 'bad' }));
+    if (c.note) n.push(box('note', 22, 198, 256, 24, c.note, { c: 'lab plain' }));
+    return n;
+  }
+  const FULL = ['opcode = READ', 'fd = 5', 'addr = buf'];
+
+  /* ============ 動畫一：release / acquire 配對（正確） ============ */
+  anim($('#demo-pair'), {
+    h: 200,
+    code:
+      'sqe->opcode = READ;         // ┐ 先把\n' +
+      'sqe->fd     = 5;            // │ 內容\n' +
+      'sqe->addr   = buf;          // ┘ 寫滿\n' +
+      'store_release(sq.tail, 1);  // 再推 tail\n' +
+      '\n' +
+      '/* ── kernel 側 ── */\n' +
+      't = load_acquire(sq.tail);  // 先讀 tail\n' +
+      'read(sqe->opcode, ...);     // 後讀內容',
+    steps: [
+      { say: '提交一個請求，順序是<strong>死的</strong>：先把 SQE 內容寫滿，再推 tail 告訴 kernel。先看「寫內容」這一半。',
+        nodes: scene({ tail: 0 }) },
+      { line: 1, say: '第一格：<code>opcode = READ</code>。這是請求的本體，kernel 現在還看不到。',
+        nodes: scene({ f: ['opcode = READ', '', ''], fillHit: 0, tail: 0 }) },
+      { line: 2, say: '第二格：<code>fd = 5</code>，要讀哪個檔案。',
+        nodes: scene({ f: ['opcode = READ', 'fd = 5', ''], fillHit: 1, tail: 0 }) },
+      { line: 3, say: '第三格：<code>addr = buf</code>，資料要放哪。三格寫完，<strong>箱子裝滿了</strong>——但 kernel 還不知道有這個請求。',
+        nodes: scene({ f: FULL, fillHit: 2, tail: 0 }) },
+      { line: 4, move: 1200, say: '現在用 <strong>store-release</strong> 把 <span class="addr">tail</span> 推到 1。release 就像封箱前貼的<strong>封條</strong>：它把前面三格的寫入全壓在自己前面，誰看到這個封條，就一定看得到那三格。',
+        nodes: scene({ f: FULL, tail: 1, tailCls: 'hit', seal: 'release 封條' }) },
+      { line: 7, say: '換 kernel。它用 <strong>load-acquire</strong> 讀 tail，看到 1——看到封條了。acquire 保證：讀到 tail <strong>之後</strong>才去讀 SQE，CPU 不准把後面的讀搶到前面。',
+        nodes: scene({ f: FULL, tail: 1, tailCls: 'hit', seal: 'release 封條', kOn: true, acq: true }) },
+      { line: 8, move: 1200, say: '於是 kernel 回頭讀 SQE——三格<strong>保證都寫好了</strong>。看得到新 tail，就一定看得到先寫好的內容。這一對 release / acquire，就是提交端正確性的全部。',
+        nodes: scene({ f: FULL, tail: 1, tailCls: 'hit', seal: 'release 封條', kOn: true, acq: true, krd: true, read: true }) },
+    ],
+  });
+
+  /* ============ 動畫二：漏掉 release，x86 藏得住、ARM 會爆 ============ */
+  const MISS =
+    'sqe->opcode = READ;\n' +
+    'sqe->fd     = 5;\n' +
+    'sqe->addr   = buf;\n' +
+    'sq.tail = 1;                // 普通寫入,沒 release!\n' +
+    '\n' +
+    '/* ── kernel 側 ── */\n' +
+    't = sq.tail;                // 讀到 1\n' +
+    'read(sqe->opcode, ...);     // 讀到什麼?';
+
+  tabs($('#demo-missing'), [
+    ['ARM 弱序 → 爆炸', () => ({
+      h: 236,
+      code: MISS,
+      steps: [
+        { say: '這次偷懶：推 tail 用<strong>普通寫入</strong> <code>sq.tail = 1</code>，沒有 release。原始碼順序照舊——先寫三格、最後推 tail。而這是 <strong>ARM</strong>，弱記憶體模型。',
+          nodes: scene({ tail: 0, seal: '無 release', sealBad: true }) },
+        { line: 4, move: 1200, say: 'ARM 的 CPU 看這四個寫入<strong>彼此無關</strong>，就准許重排。它偏偏先把 <span class="addr">tail</span> 的寫入送出去——此刻三格<strong>一格都還沒寫</strong>。',
+          nodes: scene({ tail: 1, tailCls: 'bad', seal: 'tail 搶先', sealBad: true }) },
+        { line: 6, say: '跑 kernel 的那顆 CPU 讀到 tail = 1，以為有一個<strong>完整</strong>的請求排好了。',
+          nodes: scene({ tail: 1, tailCls: 'bad', seal: 'tail 搶先', sealBad: true, kOn: true, acq: true }) },
+        { line: 7, move: 1200, say: '它回頭讀 SQE——三格還是空的！讀到的是上一輪的殘值、野指標：<code>opcode</code> 是亂的、<code>addr</code> 指向沒人管的記憶體。kernel 拿這個半成品去派發。',
+          nodes: scene({ tail: 1, tailCls: 'bad', kOn: true, acq: true, krd: true, read: true }) },
+        { say: '結果就是 UAF、亂寫記憶體——<strong>偶發、極難重現</strong>的安全漏洞。根因只是少了一個 release，讓「推 tail」漏到「寫內容」前面。',
+          nodes: scene({ tail: 1, tailCls: 'bad', kOn: true, acq: true, krd: true, read: true, boom: '半成品 SQE → UAF、亂寫記憶體' }) },
+      ],
+    })],
+    ['x86 強序 → 假裝沒事', () => ({
+      h: 236,
+      code: MISS,
+      steps: [
+        { say: '同一份漏了 release 的 code，這次搬到 <strong>x86</strong>。',
+          nodes: scene({ tail: 0, seal: '無 release' }) },
+        { line: 1, say: 'x86-TSO 的記憶體模型<strong>本來就不重排 store-store</strong>。所以三格一定先乖乖寫好——',
+          nodes: scene({ f: FULL, tail: 0 }) },
+        { line: 4, move: 1000, say: '——tail 才最後推。順序<strong>自動對了</strong>。注意：不是因為你寫對了，是因為 x86 根本不給 CPU 重排的機會。',
+          nodes: scene({ f: FULL, tail: 1, tailCls: 'hit' }) },
+        { line: 7, say: 'kernel 讀到 tail = 1，回頭讀 SQE——剛好三格都在。程式<strong>看起來完全正確</strong>，跑一億次都對。',
+          nodes: scene({ f: FULL, tail: 1, tailCls: 'hit', kOn: true, acq: true, krd: true, read: true }) },
+        { say: '這正是陷阱：漏 release 的 bug 被 x86 藏起來了。同一份 code 一上 ARM 伺服器就偶發崩潰。所以「x86 測過沒事」<strong>證明不了</strong>屏障用對了。',
+          nodes: scene({ f: FULL, tail: 1, tailCls: 'hit', kOn: true, acq: true, krd: true, read: true, note: 'x86 測一億次都對 ≠ ARM 不炸' }) },
+      ],
+    })],
+  ]);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>網路 I/O：accept / connect / send / recv — io_uring 全解 第 12 章</title>
+<meta name="description" content="用動畫走一遍一條 TCP 連線的一生：accept 拿到新 fd、recv 收到資料、send 回寫，全是 completion；再看 one-shot accept 為什麼接完一條就要重新武裝。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 12 章</p>
+<h1>網路 I/O：accept / connect / send / recv</h1>
+<p class="lead">從 epoll 轉過來，最難重接的一條線就是這個：epoll 告訴你「這個 fd 可讀了」，剩下你自己去讀；io_uring 不是——你直接說「<strong>幫我</strong>收這條連線、收這段資料」，CQE 回來時事情<strong>已經做完</strong>，資料就躺在你給的 buffer 裡。這一章我們拿一條 TCP 連線，把這件事從頭演一遍。</p>
+
+<section id="life" data-title="一條連線的一生">
+<h2>accept → recv → send，全都是「完成」</h2>
+<p>先看一條連線走完一次往返。你只做一件事：<strong>提交操作</strong>。kernel 在背景把資料準備好，然後把結果直接塞進 CQE 給你。按「下一步」，看 accept、recv、send 三個操作怎麼各自走一圈。</p>
+<div class="demo" id="demo-life"></div>
+<p>三個操作同一個形狀：你提交 → kernel 做好 → CQE 帶結果回來。accept 的新 fd、recv 收到的 bytes、send 送出的 bytes，全從 <code>cqe-&gt;res</code> 回來。特別記住 recv 這一步：CQE 回來時 <code>buf</code> 裡<strong>已經有資料了</strong>，沒有 epoll 那種「先等可讀、再自己 <code>read</code>」的第二步。這就是 Ch 1 講的 completion 模型——回報的是「做完的結果」，不是「可以做了的狀態」。</p>
+</section>
+
+<section id="rearm" data-title="one-shot accept 要重新武裝">
+<h2>一個 accept 只接一條連線</h2>
+<p>剛剛那個 accept 有個容易漏掉的脾氣：它是<strong>一次性</strong>的。一個 accept SQE 接到一條連線就用掉了，想接下一條，你得再提交一個新的 accept。把它想成只能用一次的捕蟲網——網到一隻就得重新張網。看下去就知道為什麼這很煩。</p>
+<div class="demo" id="demo-rearm"></div>
+<p>看懂了這個「接一條 → 重新武裝 → 再接一條」的迴圈，你就懂了為什麼高併發 accept 寫起來囉嗦，也容易在兩次武裝之間漏接連線。這正是下一章 <strong>Ch 13 multishot</strong> 要解決的：提交一次 accept，就能持續接住所有新連線，不必每接一條都重新武裝。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把三個 op 親手跑一次</h2>
+<p>這兩段動畫只演了骨架。完整的最小 TCP 往返（accept + connect 同時提交、用 <code>user_data</code> 認領、<code>res</code> 的三種面貌、<code>shutdown</code> 看 EOF），還有最容易中招的「<strong>buffer 所有權</strong>」——送出前不能碰那塊記憶體——都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/12-network-io.md">第 12 章的文字版</a>。接著 <a href="13-multishot.html">Ch 13</a> 用 multishot 把「提交一次、持續收割」做出來，順便講 scatter-gather 的 sendmsg/recvmsg。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="11-metadata-ops.html">← 上一章<b>Ch 11 metadata ops</b></a>
+<a class="next" href="13-multishot.html">下一章 →<b>Ch 13 multishot</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, box, arr } = Lesson;
+
+  /* ============ 動畫一：一條連線的一生 ============ */
+  const Y = 70, H = 52, BY = 180, MID = Y + H / 2;
+  function life(c) {
+    c = c || {};
+    const n = [
+      box('yl', 18, 44, 150, 20, '① 你提交 SQE', { c: 'lab plain' }),
+      box('kl', 205, 44, 150, 20, '② kernel 做好', { c: 'lab plain' }),
+      box('cl', 392, 44, 150, 20, '③ CQE：結果回來', { c: 'lab plain' }),
+      box('sqe', 18, Y, 150, H, c.sqe || '', { c: c.sqeCls || 'slot' }),
+      box('kern', 205, Y, 150, H, 'socket', { c: c.kernCls || 'slot' }),
+      box('cqe', 392, Y, 150, H, c.cqe || '', { c: c.cqeCls || 'slot' }),
+      box('bl', 205, 158, 150, 18, 'buf（kernel 寫這）', { c: 'lab plain' }),
+      box('buf', 205, BY, 150, H, c.buf || '空', { c: c.bufCls || 'slot' }),
+    ];
+    if (c.submit) n.push(arr('sub', 168, MID, 203, MID, { b: 0 }));
+    if (c.complete) n.push(arr('cmp', 357, MID, 390, MID, { b: 0 }));
+    if (c.toBuf) n.push(arr('tb', 280, Y + H, 280, BY, { b: 0 }));
+    return n;
+  }
+  anim($('#demo-life'), {
+    h: 248,
+    code:
+      'io_uring_prep_accept(sqe, lfd, 0,0,0);\n' +
+      'io_uring_submit(&ring);            // 提交一次\n' +
+      '// CQE 回來：res = 新連線的 fd\n' +
+      'io_uring_prep_recv(sqe, fd, buf, n, 0);\n' +
+      '// CQE：res = 收到 bytes，buf 已就位\n' +
+      'io_uring_prep_send(sqe, fd, buf, n, 0);\n' +
+      '// CQE：res = 送出的 bytes',
+    steps: [
+      { say: 'epoll 給你「可讀」的信號、你再自己讀；io_uring 不一樣——你直接提交真正的操作，完成時結果就位。這一輪我們看一條連線：accept 收進來、recv 收資料、send 回寫。',
+        nodes: life({}) },
+      { line: 1, move: 1200, say: '先提交一個 <code>accept</code>。注意你<strong>不是</strong>在等「listener 可讀」，你直接說「幫我收一條連線進來」。',
+        nodes: life({ sqe: 'accept(lfd)', sqeCls: 'hit', submit: true }) },
+      { line: 3, move: 1200, say: 'kernel 等到有人連，幫你 accept 好，CQE 回來 <span class="addr">res=7</span>。這個 7 就是<strong>新連線的 fd</strong>——不用你事後再呼叫一次 <code>accept()</code>。',
+        nodes: life({ sqe: 'accept(lfd)', sqeCls: 'dash', kernCls: 'hit', complete: true, cqe: 'res=7', cqeCls: 'adr' }) },
+      { line: 4, move: 1200, say: '拿這條 <span class="addr">fd=7</span> 提交一個 <code>recv</code>，給它一塊 <code>buf</code>。一樣不是等「可讀」，是「幫我把資料收到這塊 buffer」。',
+        nodes: life({ sqe: 'recv(fd=7)', sqeCls: 'hit', submit: true, buf: '空' }) },
+      { line: 5, move: 1400, say: '這是整章最關鍵的一格：CQE 回來 res=16，而且 <code>buf</code> 裡<strong>已經有</strong> <span class="addr">"ping..."</span> 了。沒有「先知道可讀、再自己讀」那一步——完成即就位。',
+        nodes: life({ sqe: 'recv(fd=7)', sqeCls: 'dash', kernCls: 'hit', complete: true, toBuf: true, cqe: 'res=16', cqeCls: 'good', buf: 'ping...', bufCls: 'hit' }) },
+      { line: 6, move: 1200, say: '把收到的回寫回去：提交 <code>send</code>，資料來源就是剛剛那塊 <code>buf</code>。（送出前這塊 buffer 不能動——文字版細講。）',
+        nodes: life({ sqe: 'send(fd=7)', sqeCls: 'hit', submit: true, buf: 'ping...', bufCls: 'tok' }) },
+      { line: 7, move: 1200, say: 'CQE 回來 res=16，送出去了。一條連線的一次往返就這樣走完：accept → recv → send，每個都是「提交 → 完成」。',
+        nodes: life({ sqe: 'send(fd=7)', sqeCls: 'dash', kernCls: 'hit', complete: true, cqe: 'res=16', cqeCls: 'good', buf: 'ping...', bufCls: 'tok' }) },
+      { line: 4, say: '連線還要繼續收發，就回到 recv 再提交一次——每個操作都是提交一次、完成一次。下一段我們盯住 accept，它有個要你多做一件事的脾氣。',
+        nodes: life({ sqe: 'recv(fd=7)', sqeCls: 'adr', buf: 'ping...', bufCls: 'tok' }) },
+    ],
+  });
+
+  /* ============ 動畫二：one-shot accept 要重新武裝 ============ */
+  const AY = 128, AH = 48, AM = AY + AH / 2;
+  function arm(c) {
+    c = c || {};
+    const n = [
+      box('lis', 200, 56, 160, 46, 'listener lfd', { c: 'tok' }),
+      box('slab', 200, 108, 160, 16, 'accept SQE 槽', { c: 'lab plain' }),
+      box('slot', 200, AY, 160, AH, c.slot || '', { c: c.slotCls || 'slot' }),
+      box('note', 200, AY + AH + 8, 160, 18, '一個 accept 只接一條', { c: 'lab plain' }),
+      box('cl', 20, 108, 150, 16, 'CQE（新 fd 回來）', { c: 'lab plain' }),
+      box('cqe', 20, AY, 150, AH, c.cqe || '', { c: c.cqeCls || 'slot' }),
+    ];
+    if (c.conn) n.push(box('conn', 420, AY, 120, AH, c.conn, { c: c.connCls || 'tok' }));
+    if (c.take) n.push(arr('tk', 418, AM, 362, AM, { b: 0 }));
+    if (c.out) n.push(arr('ot', 198, AM, 172, AM, { b: 0 }));
+    return n;
+  }
+  anim($('#demo-rearm'), {
+    h: 216,
+    code:
+      'io_uring_prep_accept(sqe, lfd, ...);  // 一次性\n' +
+      'io_uring_submit(&ring);\n' +
+      '// CQE：res = 連線 A 的 fd\n' +
+      '//   這發 accept 用掉了，沒人接下一條\n' +
+      'io_uring_prep_accept(sqe, lfd, ...);  // 重新武裝\n' +
+      '// CQE：res = 連線 B 的 fd',
+    steps: [
+      { say: 'listener 已經在聽了，但光聽不夠——你得提交一個 accept 才接得到連線。現在槽是空的。',
+        nodes: arm({ slot: '（空）' }) },
+      { line: 1, move: 1000, say: '提交一個 <code>accept</code>。現在 listener 上「武裝」了一發 accept，就等人來連。',
+        nodes: arm({ slot: 'accept ×1', slotCls: 'good' }) },
+      { say: '連線 A 進來了，正好被這一發 accept 接住。',
+        nodes: arm({ slot: 'accept ×1', slotCls: 'good', conn: '連線 A', take: true }) },
+      { line: 3, move: 1200, say: 'CQE 回來 <span class="addr">res=7</span>，是 A 的 fd。但關鍵在這：這一發 accept <strong>用掉了</strong>，槽空了。',
+        nodes: arm({ slot: '用掉了', slotCls: 'bad', cqe: 'res=7', cqeCls: 'adr', out: true }) },
+      { line: 4, say: '偏偏這時連線 B 來了——可是 accept 已經用掉，<strong>沒人接它</strong>。沒有新的 accept，B 就只能卡在門口等。',
+        nodes: arm({ slot: '（空，沒武裝）', slotCls: 'bad', cqe: 'res=7', cqeCls: 'dash', conn: '連線 B', connCls: 'bad' }) },
+      { line: 5, move: 1000, say: '所以你得<strong>再提交一個新的 accept</strong>，重新武裝。這下 B 才接得到。',
+        nodes: arm({ slot: 'accept ×1', slotCls: 'good', conn: '連線 B', take: true }) },
+      { line: 6, move: 1200, say: 'CQE 回來 <span class="addr">res=8</span>，接住了 B。看出來了吧——<strong>每接一條就得重新武裝一次</strong>。',
+        nodes: arm({ slot: '又用掉了', slotCls: 'bad', cqe: 'res=8', cqeCls: 'adr', out: true }) },
+      { say: '高併發下這很囉嗦，兩次武裝之間還可能漏接。Ch 13 的 multishot 就是來解這個的：提交一次 accept，持續接住所有新連線，不用每次重新武裝。',
+        nodes: arm({ slot: '每次都要重武裝…', slotCls: 'bad' }) },
+    ],
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timeouts 與 cancel — io_uring 全解 第 17 章</title>
+<meta name="description" content="用動畫演 io_uring 的兩個管束工具：linked timeout 怎麼給一個會卡死的 recv 設時限、誰先到另一個就被取消；以及 async cancel 怎麼用 user_data 在 kernel 的在飛清單裡找出一個請求、把它撤回。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 17 章</p>
+<h1>Timeouts 與 cancel</h1>
+<p class="lead">有些操作可能<strong>永遠不完成</strong>——recv 掛在一條死掉的連線上、connect 連到一個黑洞 IP。它們會無限期佔著一個 io_kiocb、一塊 buffer。這章我們不另開計時執行緒、也不用 <code>SO_RCVTIMEO</code>，而是把「管住它」這件事做進 ring 本身。先記住一句話：<strong>timeout 本身就是一個 io_uring 操作</strong>，和 recv 平起平坐——只是它「完成」的條件是時間到，產出的 <code>res</code> 是 <code>-ETIME</code>。</p>
+
+<section id="link" data-title="linked timeout：帶逾時的 recv">
+<h2>把一個計時器綁在 recv 後面</h2>
+<p>最實用的組合在這裡。你把一個 <code>IORING_OP_LINK_TIMEOUT</code> 用 <code>IOSQE_IO_LINK</code> 掛在 recv 後面，意思就是「這個 recv 最多跑 150ms」。它<strong>不能單獨提交</strong>，天生是來看守前一個操作的。先看最常見的情況：對端沉默，recv 卡住了。</p>
+<div class="demo" id="demo-link"></div>
+<p>看懂這個對稱性，你就懂 linked timeout 不是「單向的計時器」，而是<strong>兩個操作在賽跑，輸家被取消</strong>：recv 太慢，timeout 先到終點、recv 被砍成 <code>-ECANCELED</code>；recv 及時回來，換 timeout 沒必要了、被砍成 <code>-ECANCELED</code>。這正是「帶逾時的 recv」該有的語意，而且完全不用額外執行緒。順帶記兩個常被搞混的數字：逾時是 <code>-ETIME</code>（62），不是 <code>-ETIMEDOUT</code>（110）；取消是 <code>-ECANCELED</code>（125）。</p>
+</section>
+
+<section id="cancel" data-title="async cancel：事後撤回">
+<h2>用 user_data 把一個在飛的請求撤回</h2>
+<p>linked timeout 是「預先設好時限」。但有時你要<strong>事後</strong>才決定取消——使用者按了 cancel 按鈕、或連線要關了。這是 <code>IORING_OP_ASYNC_CANCEL</code>：你給它一個 <span class="addr">user_data</span>，kernel 去它手上那串在飛請求裡把對應的那個找出來、取消掉。看 kernel 怎麼逐個比對。</p>
+<div class="demo" id="demo-cancel"></div>
+<p>cancel 的回傳值有三種，寫邏輯時三種都要能吞下去：<code>0</code>（找到並取消成功）、<code>-ENOENT</code>（找不到，很可能它剛剛才完成、已經離開清單）、<code>-EALREADY</code>（找到了但正在執行、來不及取消）。它本質是「盡力而為」，和目標的完成在賽跑——取消失敗不是 bug，只是你這局輸了。要關一條連線時，用 <code>prep_cancel_fd</code> 配 <code>CANCEL_FD | CANCEL_ALL</code>，一次把掛在那個 socket 上的所有 recv/send 全清掉。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把這兩個機制接回全貌</h2>
+<p>這兩段動畫挑了最核心的 linked timeout 與 async cancel。完整的 timeout 家族——純計時器、<code>count=N</code> 的「等 N 個完成或逾時」屏障、絕對時間與各種時鐘（<code>MONOTONIC</code> / <code>BOOTTIME</code> / <code>REALTIME</code>）、週期觸發的 <code>MULTISHOT</code>、原地 <code>timeout update</code> 續命，以及 cancel 的 <code>ALL</code> / <code>FD</code> / <code>ANY</code> 各種匹配方式、底層 <code>hrtimer</code> 與 <code>io_timeout_fn</code> 為什麼預設 <code>req_set_fail</code>（這正是 linked timeout 能斷鏈的機制基礎），都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/17-timeouts-cancel.md">第 17 章的文字版</a>。下一章 <a href="18-cross-mechanism.html">Ch 18</a> 把 io_uring 和它之外的世界接起來：poll、eventfd、futex、msg_ring——讓 io_uring 能當 epoll 用、能通知既有的 event loop、能跨 ring 傳訊。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="16-linked-operations.html">← 上一章<b>Ch 16 Linked operations</b></a>
+<a class="next" href="18-cross-mechanism.html">下一章 →<b>Ch 18 跨機制整合</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：linked timeout ============ */
+  // recv 在左上、link_timeout 在左下，右邊一條時間軸從 0 長到 150ms
+  function scene1(c) {
+    c = c || {};
+    const n = [
+      box('recv', 30, 76, 220, 46, c.recvText || 'recv', { c: c.recvCls || 'tok' }),
+      box('lk', 30, 125, 220, 18, '↓ IOSQE_IO_LINK 綁住它', { c: 'lab plain adr' }),
+      box('to', 30, 147, 220, 46, c.toText || 'link_timeout 150ms', { c: c.toCls || 'tok' }),
+      box('tlab', 332, 50, 110, 18, '時限 150ms', { c: 'lab plain' }),
+      box('track', 350, 72, 70, 150, '', { c: 'frame' }),
+      box('fill', 352, 74, 66, c.fillH || 0, '', { c: c.fillCls || 'hit' }),
+    ];
+    if (c.sock) n.push(box('sock', 30, 206, 290, 22, c.sock, { c: 'lab plain' }));
+    return n;
+  }
+
+  const CODE1 =
+    'io_uring_prep_recv(sqe, fd, buf, len, 0);\n' +
+    'sqe->flags |= IOSQE_IO_LINK;   // 綁住下面那個\n' +
+    'io_uring_sqe_set_data64(sqe, 200);\n' +
+    '\n' +
+    'ts.tv_nsec = 150 * 1000000;    // 150ms\n' +
+    'sqe = io_uring_get_sqe(&ring);\n' +
+    'io_uring_prep_link_timeout(sqe, &ts, 0);\n' +
+    'io_uring_submit(&ring);';
+
+  tabs($('#demo-link'), [
+    ['recv 太慢 → 被砍', () => ({
+      h: 242,
+      code: CODE1,
+      steps: [
+        { say: '一個 recv，後面用 LINK 掛了一個 link_timeout，意思就是「這個 recv 最多跑 150ms」。右邊這條軸是時間，從 0 開始走。',
+          nodes: scene1({}) },
+        { line: 1, say: 'recv 開始等。這次對端<strong>沉默</strong>，一個 byte 都不送——它就這麼卡著。',
+          nodes: scene1({ recvCls: 'hit', fillH: 12, sock: '對端沉默，recv 收不到東西' }) },
+        { move: 1300, say: '時間一點點過去。80ms、100ms⋯⋯recv 還在等，計時器快走到底了。',
+          nodes: scene1({ recvCls: 'hit', fillH: 100, sock: '對端沉默，recv 收不到東西' }) },
+        { line: 7, move: 1000, say: '150ms 到了！<strong>timeout 先抵達終點</strong>。這場賽跑，計時器贏了。',
+          nodes: scene1({ recvCls: 'hit', fillH: 146, fillCls: 'bad' }) },
+        { line: 7, say: 'link_timeout 自己觸發，回 <code>-ETIME</code>（62，不是 -ETIMEDOUT！）。',
+          nodes: scene1({ recvCls: 'hit', fillH: 146, fillCls: 'bad', toCls: 'bad', toText: 'timeout → -ETIME' }) },
+        { line: 2, say: '因為 timeout 綁著 recv，recv 當場被 kernel 取消 → <code>-ECANCELED</code>（125）。一個 recv + 一個 timeout，<strong>收兩個 CQE</strong>，少收一個 CQ 會卡住。',
+          nodes: scene1({ recvCls: 'bad', recvText: 'recv → -ECANCELED', fillH: 146, fillCls: 'bad', toCls: 'bad', toText: 'timeout → -ETIME' }) },
+      ],
+    })],
+    ['recv 及時回來 → timeout 被砍', () => ({
+      h: 242,
+      code: CODE1,
+      steps: [
+        { say: '同一份 code，這次換對端<strong>及時</strong>送資料進來。一樣是 recv 掛一個 150ms 的 link_timeout。',
+          nodes: scene1({}) },
+        { line: 1, say: 'recv 開始等，計時器開始走。',
+          nodes: scene1({ recvCls: 'hit', fillH: 12, sock: '對端這次在 80ms 送了資料' }) },
+        { move: 1100, say: '才走到 80ms，資料就來了——<strong>recv 先完成</strong>，res=5。計時器停在半路。',
+          nodes: scene1({ recvCls: 'good', recvText: 'recv → res=5', fillH: 78, sock: '對端這次在 80ms 送了資料' }) },
+        { line: 7, say: '被守的 recv 已經好了，計時器就沒必要了——換 <strong>link_timeout 被取消</strong>，回 -ECANCELED。',
+          nodes: scene1({ recvCls: 'good', recvText: 'recv → res=5', fillH: 78, toCls: 'bad', toText: 'timeout → -ECANCELED' }) },
+        { say: '看出對稱了嗎？<strong>誰先到，另一個就被取消</strong>。上一個分頁是 timeout 贏、recv 被砍；這個分頁是 recv 贏、timeout 被砍。這才是真正的「帶逾時的 recv」。',
+          nodes: scene1({ recvCls: 'good', recvText: 'recv → res=5', fillH: 78, toCls: 'bad', toText: 'timeout → -ECANCELED' }) },
+      ],
+    })],
+  ]);
+
+  /* ============ 動畫二：async cancel ============ */
+  const RY = [64, 120, 176];
+  function scene2(c) {
+    c = c || {};
+    const reqs = c.reqs;
+    const n = [box('klab', 320, 42, 210, 18, 'kernel 的在飛請求清單', { c: 'lab plain' })];
+    for (let i = 0; i < 3; i++) n.push(box('r' + i, 320, RY[i], 210, 44, reqs[i][0], { c: reqs[i][1] }));
+    if (c.cancel) n.push(box('cwrap', 24, 104, 184, 60, c.cText || 'cancel\u3000找 ud=300', { c: c.cCls || 'adr' }));
+    if (c.scan != null) n.push(arr('scan', 210, 134, 316, RY[c.scan] + 22, { b: c.scanB || 0 }));
+    if (c.cqe) n.push(box('cqe', 24, 188, 290, 24, c.cqe, { c: 'lab plain' }));
+    return n;
+  }
+
+  tabs($('#demo-cancel'), [
+    ['找到並取消', () => ({
+      h: 236,
+      code:
+        'io_uring_prep_recv(sqe, fd, buf, len, 0);\n' +
+        'io_uring_sqe_set_data64(sqe, 300);  // 標記這個\n' +
+        'io_uring_submit(&ring);             // 讓它在飛\n' +
+        '\n' +
+        'sqe = io_uring_get_sqe(&ring);\n' +
+        'io_uring_prep_cancel64(sqe, 300, 0);// 點名 300\n' +
+        'io_uring_submit(&ring);',
+      steps: [
+        { line: 2, say: 'kernel 手上有三個在飛的請求，各有自己的 <span class="addr">user_data</span>。中間那個 recv（ud=300）卡在死連線上，我們要把它撤回。',
+          nodes: scene2({ reqs: [['read\u3000ud=308', 'tok'], ['recv\u3000ud=300', 'tok'], ['send\u3000ud=305', 'tok']] }) },
+        { line: 6, say: '你送出一個 async cancel，<strong>點名 user_data=300</strong>。注意：你不是給它一個指標，只給一個號碼牌。',
+          nodes: scene2({ cancel: true, reqs: [['read\u3000ud=308', 'tok'], ['recv\u3000ud=300', 'tok'], ['send\u3000ud=305', 'tok']] }) },
+        { line: 6, say: 'kernel 從清單頭開始<strong>逐個比對</strong> user_data。第一個：ud=308，不是我們要的。',
+          nodes: scene2({ cancel: true, scan: 0, scanB: -18, reqs: [['read\u3000ud=308', 'hit'], ['recv\u3000ud=300', 'tok'], ['send\u3000ud=305', 'tok']] }) },
+        { line: 6, say: '第二個：ud=300——<strong>中了！</strong>就是這個 recv。',
+          nodes: scene2({ cancel: true, scan: 1, reqs: [['read\u3000ud=308', 'tok'], ['recv\u3000ud=300', 'hit'], ['send\u3000ud=305', 'tok']] }) },
+        { say: '找到就取消它：這個 recv 回 <code>-ECANCELED</code>（125）。被取消的目標，拿到的就是這個碼。',
+          nodes: scene2({ cancel: true, reqs: [['read\u3000ud=308', 'tok'], ['recv → -ECANCELED', 'bad'], ['send\u3000ud=305', 'tok']] }) },
+        { line: 7, say: 'cancel 操作<strong>本身</strong>回 res=0：代表它成功找到並取消了一個在飛請求。這裡也是收兩個 CQE——cancel 一個、被取消的 recv 一個。',
+          nodes: scene2({ cancel: true, cCls: 'good', cText: 'cancel → res=0', cqe: 'cancel 成功、recv 被撤回', reqs: [['read\u3000ud=308', 'tok'], ['recv → -ECANCELED', 'bad'], ['send\u3000ud=305', 'tok']] }) },
+      ],
+    })],
+    ['找不到 → -ENOENT', () => ({
+      h: 236,
+      code:
+        'io_uring_prep_recv(sqe, fd, buf, len, 0);\n' +
+        'io_uring_sqe_set_data64(sqe, 300);\n' +
+        'io_uring_submit(&ring);\n' +
+        '\n' +
+        'sqe = io_uring_get_sqe(&ring);\n' +
+        'io_uring_prep_cancel64(sqe, 777, 0);// 找一個\n' +
+        'io_uring_submit(&ring);             //   不存在的',
+      steps: [
+        { line: 2, say: '同樣三個在飛的請求。但這次你要取消的，其實<strong>剛剛才完成</strong>、已經離開清單了——我們用一個不在清單裡的號碼 777 來演這種情況。',
+          nodes: scene2({ reqs: [['read\u3000ud=308', 'tok'], ['recv\u3000ud=300', 'tok'], ['send\u3000ud=305', 'tok']] }) },
+        { line: 6, say: '送出 cancel，點名 <span class="addr">user_data=777</span>。',
+          nodes: scene2({ cancel: true, cText: 'cancel\u3000找 ud=777', reqs: [['read\u3000ud=308', 'tok'], ['recv\u3000ud=300', 'tok'], ['send\u3000ud=305', 'tok']] }) },
+        { line: 6, say: 'kernel 一樣逐個比對。ud=308⋯⋯不是。',
+          nodes: scene2({ cancel: true, cText: 'cancel\u3000找 ud=777', scan: 0, scanB: -18, reqs: [['read\u3000ud=308', 'hit'], ['recv\u3000ud=300', 'tok'], ['send\u3000ud=305', 'tok']] }) },
+        { line: 6, say: 'ud=300⋯⋯不是。ud=305⋯⋯還是不是。整張清單<strong>找完了</strong>，沒有 777。',
+          nodes: scene2({ cancel: true, cText: 'cancel\u3000找 ud=777', scan: 2, scanB: 18, reqs: [['read\u3000ud=308', 'tok'], ['recv\u3000ud=300', 'tok'], ['send\u3000ud=305', 'hit']] }) },
+        { line: 7, say: '找不到 → cancel 回 <code>-ENOENT</code>。這<strong>不是 bug</strong>：你和目標的完成在賽跑，它可能剛好先完成了。（若找到了但正在執行、來不及取消，則回 -EALREADY。）',
+          nodes: scene2({ cancel: true, cCls: 'bad', cText: 'cancel → -ENOENT', cqe: '取消失敗是正常結果，不是錯誤', reqs: [['read\u3000ud=308', 'tok'], ['recv\u3000ud=300', 'tok'], ['send\u3000ud=305', 'tok']] }) },
+      ],
+    })],
+  ]);
+})();
+</script>
+</body>
+</html>

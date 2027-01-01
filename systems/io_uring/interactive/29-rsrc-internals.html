@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>資源管理內部：io_rsrc_node 與 RCU — io_uring 全解 第 29 章</title>
+<meta name="description" content="用動畫看 io_rsrc_node 怎麼守住 registered 資源：in-flight 請求 pin 住舊 node，update 只換新 node、舊的延後到最後一個使用者放手才釋放；再對照舊的 RCU 延遲回收與 6.18 的 uring_lock 同步回收。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 29 章</p>
+<h1>資源管理內部：io_rsrc_node 與 RCU</h1>
+<p class="lead">registered file / buffer 進了 kernel，就由一個叫 <code>io_rsrc_node</code> 的小物件替你保管那份引用。這章只盯一件事：當一個請求正在用某個資源、你卻同時 UPDATE 把那個槽換掉，kernel 怎麼保證那個還在飛的請求不會踩到被抽走的記憶體。先把一個常見的誤會講清楚——你在舊 writeup 讀過的 <code>percpu_ref</code> + RCU 延遲回收，<strong>在 6.18 已經不是這樣了</strong>。</p>
+
+<section id="two-refs" data-title="兩層計數">
+<h2>先分清楚兩層引用計數</h2>
+<p>一塊 registered buffer，在 kernel 裡其實掛著<strong>兩層</strong>計數，初學最容易把它們當成同一個。先記住誰管誰：</p>
+<ul>
+<li><code>io_rsrc_node.refs</code>（普通 <code>int</code>）：管「這個 node 本身」。多少個 in-flight 請求正用著它，就加幾。全程在 <code>uring_lock</code>（一把 per-ctx 的 mutex）底下增減——<strong>所以它只要是個普通 int，鎖替它保證原子性</strong>，不需要 percpu_ref、不需要 RCU。</li>
+<li><code>io_mapped_ubuf.refs</code>（真正的 <code>refcount_t</code>）：管「底下那塊 pinned pages」。平常是 1，只有 clone buffers 讓兩個 ctx 的 node 指到同一塊 buffer 時才 &gt;1。</li>
+</ul>
+<p>這章兩段動畫都在講第一層——node 的那個 <code>int refs</code>。第一段看它怎麼讓「更新中」的資源不被抽走；第二段把 6.18 的同步回收，和你可能讀過的舊 RCU 延遲回收擺在一起對照。這裡先把最重要的更正放前面：<strong>6.18 的 rsrc_node 回收是同步的、鎖保護的、不經 RCU grace period 的。</strong></p>
+</section>
+
+<section id="update" data-title="更新中的資源">
+<h2>update 只換新 node，舊的活到最後一個使用者放手</h2>
+<p>UPDATE 一個 slot，不是「改原本那個 node」，而是<strong>塞一個新 node 進槽、放掉舊的</strong>。難就難在：放掉舊的時候，可能還有一個請求正握著它。按「下一步」，先看一個錯誤做法會怎麼炸，再看 6.18 怎麼守住它。</p>
+<div class="demo" id="demo-update"></div>
+<p>一句話收束：<strong>資源活到最後一個使用者放手。</strong>update 換掉的是槽裡的指標，不是 node 本身；舊 node 的 <code>refs</code> 只要還 &gt;0，就有人握著，它就不死。新請求查表拿到新 node，舊請求手上還是舊 node，兩者各自計數、各自回收，互不干擾——全程由 <code>uring_lock</code> 序列化。<code>io_put_rsrc_node</code> 裡那句 <code>lockdep_assert_held(&amp;uring_lock)</code> 就是這套正確性的地基。</p>
+</section>
+
+<section id="recycle" data-title="兩代回收對照">
+<h2>RCU 延遲回收（舊） vs uring_lock 同步回收（6.18）</h2>
+<p>很多 io_uring 的 rsrc 類 CVE writeup 都講 <code>percpu_ref</code> + RCU：node 歸零後排進延遲鏈，等一個 grace period 才真的 free。那是 ~6.7 以前的設計。Pavel Begunkov 在 6.8–6.10 把它整個改寫成「<code>uring_lock</code> 下的同步 <code>int refs</code> + alloc_cache 重用」。兩個分頁對照——左邊是舊設計（RCU 怎麼等寬限期），右邊是 6.18 現況。</p>
+<div class="demo" id="demo-recycle"></div>
+<p>取捨的本質：舊設計為了「讀路徑無鎖、可擴展」，付出了「node 生命週期橫跨 grace period、同步複雜到容易 UAF」的代價——很多 rsrc 類 CVE 的 root cause 就在那套延遲回收。新設計發現反正提交路徑本來就持 <code>uring_lock</code>（Ch 23），乾脆在鎖下同步計數，簡單又夠快，整類問題跟著消失。<strong>注意：RCU 在 6.18 的 io_uring 還在用</strong>（request 的 <code>SLAB_TYPESAFE_BY_RCU</code>、eventfd、poll、teardown 尾端的 <code>synchronize_rcu()</code>），只是<strong>不再用在 rsrc_node 回收</strong>。別把這張左圖套回 6.18 的 rsrc。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把這兩段對到 kernel 原始碼</h2>
+<p>這兩段動畫是骨架。完整的 <code>io_rsrc_data</code> / <code>io_rsrc_node</code> / <code>io_mapped_ubuf</code> 結構、<code>io_find_buf_node</code> 怎麼在鎖下 <code>refs++</code>、<code>io_free_rsrc_node</code> 回收的三件事（tag CQE 通知、<code>fput</code> / <code>io_buffer_unmap</code>、node 回 cache）、clone buffers 為什麼要第二層 <code>refcount_t</code>、以及 6.18 的 RCU 到底還守哪幾處，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/29-rsrc-internals.md">第 29 章的文字版</a>。這章守的是「資源沒人用了才放」；接著 <a href="30-cancel-teardown.html">Ch 30</a> 是更劇烈的一種「放」——整個 ring 要拆掉時，引用計數得照正確順序歸零、in-flight 請求要被取消，順序錯一步就是 UAF，也是 Part 4 攻擊面的直接前奏。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="28-poll-internals.html">← 上一章<b>Ch 28 poll 機制內部</b></a>
+<a class="next" href="30-cancel-teardown.html">下一章 →<b>Ch 30 cancel 與 teardown</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：update 原子換 node ============ */
+  function stage1(c) {
+    c = c || {};
+    const n = [
+      box('reqlab', 18, 122, 128, 18, 'in-flight 請求', { c: 'lab plain' }),
+      box('req', 18, 142, 128, 48, 'io_kiocb', { c: c.reqCls || 'tok' }),
+      box('slotlab', 258, 6, 150, 18, 'buf_table.nodes[3]', { c: 'lab plain' }),
+      box('slot', 258, 28, 150, 36, c.slotText || '→ node A', { c: c.slotCls || 'adr' }),
+      box('onf', 196, 108, 168, 96, '', { c: 'frame' + (c.onDash ? ' dash' : '') }),
+      box('ont', 206, 116, 148, 30, 'node A', { c: c.ontCls || 'adr' }),
+      box('onr', 206, 152, 148, 30, c.onRef || 'refs = 1', { c: c.onrCls || 'slot' }),
+      box('obuf', 206, 224, 148, 34, 'buffer A', { c: c.obufCls || 'tok' }),
+    ];
+    if (c.newNode) {
+      n.push(box('nnf', 376, 108, 160, 96, '', { c: 'frame' }));
+      n.push(box('nnt', 386, 116, 140, 30, 'node B', { c: 'adr' }));
+      n.push(box('nnr', 386, 152, 140, 30, 'refs = 1', { c: 'slot' }));
+      n.push(box('nbuf', 386, 224, 140, 34, 'buffer B', { c: 'tok' }));
+    }
+    const sx = c.slotTo === 'B' ? 456 : 280;
+    if (c.slotArrow !== false) n.push(arr('slk', 333, 64, sx, 108, { b: c.slotTo === 'B' ? -18 : 10, c: c.slotArrBad ? 'bad' : '' }));
+    if (c.pin) n.push(arr('pin', 146, 166, 192, 156, { b: 8, c: c.pinBad ? 'bad' : '' }));
+    if (c.note) n.push(box('note', 150, 262, 386, 20, c.note, { c: 'lab plain' + (c.noteCls ? ' ' + c.noteCls : '') }));
+    return n;
+  }
+  anim($('#demo-update'), {
+    h: 290,
+    code:
+      'node = io_rsrc_node_lookup(buf_table, 3);\n' +
+      'node->refs++;                  // in-flight 請求 pin 住\n' +
+      '// ── 此時 UPDATE slot 3 進來 ──\n' +
+      'io_reset_rsrc_node(data, 3);   // 放 slot 那份: refs--\n' +
+      'data->nodes[3] = new_node;     // 槽換成新 node\n' +
+      'io_put_rsrc_node(ctx, node);   // 請求完成: 最後一份 refs--',
+    steps: [
+      { say: '開場。slot 3 現在指向 <strong>node A</strong>，<code>refs = 1</code>——這一份是 slot 自己持有的。底下那塊 <code>buffer A</code> 就是真正 pin 好的 pages。',
+        nodes: stage1({ onRef: 'refs = 1' }) },
+      { line: 2, say: '一個 <code>READ_FIXED</code> 帶 <code>buf_index=3</code> 提交進來。在 <code>uring_lock</code> 下查到 node A，<code>refs++</code> 變 <strong>2</strong>——slot 一份、這個請求一份。請求把指標記在 <code>req-&gt;buf_node</code>。',
+        nodes: stage1({ reqCls: 'tok', pin: true, onRef: 'refs = 2', onrCls: 'hit' }) },
+      { line: 3, say: '就在這個請求還在飛的時候，<code>UPDATE slot 3</code> 進來了，要把這一格換成別的資源。先別急——想一下：那個請求手上還握著 node A 呢。',
+        nodes: stage1({ reqCls: 'tok', pin: true, onRef: 'refs = 2', slotCls: 'hit' }) },
+      { say: '先看<strong>錯</strong>的做法。假設換 slot 時就把 node A 直接 free 掉——那個還在飛的請求手上的指標，瞬間指向死掉的記憶體。它一讀 <code>buffer A</code>，就是 <strong>use-after-free</strong>。',
+        nodes: stage1({ reqCls: 'bad', pin: true, pinBad: true, onDash: false, ontCls: 'bad', onRef: '已 free？', onrCls: 'bad', obufCls: 'bad', slotArrow: false, note: '提早釋放 = UAF', noteCls: 'bad' }) },
+      { line: 5, say: '6.18 不這麼做。<code>io_reset_rsrc_node</code> 放掉的是 <strong>slot 那一份</strong>：<code>refs</code> 2→1。槽改指新的 <strong>node B</strong>，但 node A 的 <code>refs</code> 還有 1——那個請求還握著，所以它<strong>不死</strong>，只是先掛起來（dash）等人放手。',
+        nodes: stage1({ reqCls: 'tok', pin: true, newNode: true, slotTo: 'B', onDash: true, onRef: 'refs = 2 → 1', onrCls: 'dash', obufCls: 'tok' }) },
+      { line: 6, say: '等那個請求完成，<code>io_put_rsrc_node</code> 把最後一份 <code>refs</code> 從 1 砍到 <strong>0</strong>。這一刻 node A 才真的進 <code>io_free_rsrc_node</code>：<code>buffer A</code> 才 unmap、node 回 alloc_cache。<strong>資源活到最後一個使用者放手。</strong>',
+        nodes: stage1({ reqCls: 'dash', pin: false, newNode: true, slotTo: 'B', ontCls: 'good', onRef: 'refs = 1 → 0', onrCls: 'good', obufCls: 'good', note: 'node A 釋放 · buffer unmap · node 回 cache', noteCls: 'good' }) },
+    ],
+  });
+
+  /* ============ 動畫二：兩代回收對照 ============ */
+  function oldScene(c) {
+    c = c || {};
+    const n = [
+      box('rdr', 18, 112, 150, 46, 'reader', { c: c.rdrCls || 'tok' }),
+      box('rdrn', 18, 160, 150, 18, 'RCU 讀區 · 免鎖', { c: 'lab plain' }),
+      box('sl3l', 235, 6, 150, 18, 'nodes[3]', { c: 'lab plain' }),
+      box('sl3', 235, 28, 150, 36, c.slot || '→ node', { c: c.slotCls || 'adr' }),
+      box('nf', 240, 108, 150, 96, '', { c: 'frame' + (c.nodeDash ? ' dash' : '') }),
+      box('nt', 250, 116, 130, 30, 'node', { c: c.ntCls || 'adr' }),
+      box('nr', 250, 152, 130, 30, c.ref || 'percpu_ref', { c: c.refCls || 'slot' }),
+      box('gpl', 412, 86, 128, 18, c.gpl || '', { c: 'lab plain' }),
+      box('gp', 412, 112, 128, 92, c.gp || '', { c: c.gpCls || 'frame dash' }),
+    ];
+    if (c.slotOn !== false) n.push(arr('slk', 310, 64, 315, 108, {}));
+    if (c.reading) n.push(arr('rlk', 168, 135, 240, 150, { b: 8 }));
+    return n;
+  }
+  function newScene(c) {
+    c = c || {};
+    const n = [
+      box('lk', 18, 112, 150, 46, 'uring_lock', { c: c.lkCls || 'tok' }),
+      box('lkn', 18, 160, 150, 18, 'per-ctx mutex', { c: 'lab plain' }),
+      box('sl3l', 235, 6, 150, 18, 'nodes[3]', { c: 'lab plain' }),
+      box('sl3', 235, 28, 150, 36, c.slot || '→ node', { c: c.slotCls || 'adr' }),
+      box('nf', 240, 108, 150, 96, '', { c: 'frame' + (c.nodeDash ? ' dash' : '') }),
+      box('nt', 250, 116, 130, 30, 'node', { c: c.ntCls || 'adr' }),
+      box('nr', 250, 152, 130, 30, c.ref || 'int refs = 1', { c: c.refCls || 'slot' }),
+      box('cfl', 412, 86, 128, 18, 'alloc_cache', { c: 'lab plain' }),
+      box('cf', 412, 108, 128, 96, '', { c: 'frame dash' }),
+      box('cc', 424, 140, 104, 34, c.cc || '', { c: c.ccCls || 'slot' }),
+    ];
+    if (c.slotOn !== false) n.push(arr('slk', 310, 64, 315, 108, {}));
+    if (c.locked) n.push(arr('llk', 168, 135, 240, 150, { b: 8 }));
+    return n;
+  }
+  tabs($('#demo-recycle'), [
+    ['舊設計：percpu_ref + RCU', () => ({
+      h: 262,
+      code:
+        'rcu_read_lock();                 // 讀端不拿鎖\n' +
+        'node = rcu_dereference(nodes[3]);\n' +
+        'percpu_ref_get(&node->ref);\n' +
+        'rcu_read_unlock();\n' +
+        '// node 計數歸零時:\n' +
+        'call_rcu(&node->rcu, free_fn);   // 排延遲鏈\n' +
+        '// ... 等一個 grace period ...\n' +
+        'free_fn(node);                   // 寬限期後才 free',
+      steps: [
+        { say: '這是 ~6.7 以前的舊設計。node 掛 <code>percpu_ref</code>，查表走 RCU。先看讀端的賣點——它<strong>不拿任何鎖</strong>。',
+          nodes: oldScene({}) },
+        { line: 3, say: '讀端在 <code>rcu_read_lock</code> 裡 <code>rcu_dereference</code> 查到 node，<code>percpu_ref_get</code> 加一。整條讀路徑無鎖，讀多寫少時極快——這是 RCU 的全部好處。',
+          nodes: oldScene({ reading: true, ntCls: 'hit', ref: 'percpu_ref +1', refCls: 'hit' }) },
+        { line: 5, say: '現在寫端 update，把 slot 換掉、計數歸零。但 node <strong>不能當場 free</strong>——可能還有別的 reader 正在 RCU 讀區裡摸這塊記憶體。',
+          nodes: oldScene({ slot: '→ (已換新)', slotCls: 'dash', slotOn: false, reading: true, ref: 'ref = 0', refCls: 'slot' }) },
+        { line: 6, say: '所以 <code>call_rcu</code> 把它排進延遲鏈，先用 <strong>dash</strong> 掛著。要等到所有在場的 reader 都離開讀區——也就是一個 <strong>grace period</strong>——才准動它。',
+          nodes: oldScene({ slotOn: false, nodeDash: true, ntCls: 'dash', ref: '等 grace period', refCls: 'dash', gpl: '延遲鏈', gp: 'call_rcu 排隊中' }) },
+        { line: 8, say: '寬限期過了，確定沒有 reader 還握著舊指標，這才真的 free。代價：node 生命週期橫跨 grace period，update / cancel / teardown 的同步複雜到爆——這正是舊 rsrc 類 CVE 的重災區。',
+          nodes: oldScene({ slotOn: false, ntCls: 'good', ref: 'freed', refCls: 'good', gpl: '延遲鏈', gp: 'grace period 過 ✓', gpCls: 'frame' }) },
+      ],
+    })],
+    ['6.18：uring_lock 同步回收', () => ({
+      h: 262,
+      code:
+        'io_ring_submit_lock(ctx);        // 拿 uring_lock\n' +
+        'node = data->nodes[3];           // 鎖下查表\n' +
+        'node->refs++;                    // 普通 int,鎖保證原子\n' +
+        '// 放手時(仍持 uring_lock):\n' +
+        'if (!--node->refs)\n' +
+        '    io_free_rsrc_node(ctx, node);// 當場同步 free\n' +
+        '    io_cache_free(node_cache);   // 回 alloc_cache',
+      steps: [
+        { say: '6.8–6.10 改寫後、6.18 的現況。查表、計數全都在 <code>uring_lock</code>（一把 per-ctx mutex）底下。提交路徑本來就持著這把鎖，所以幾乎沒有額外成本。',
+          nodes: newScene({}) },
+        { line: 3, say: '鎖下 <code>refs++</code>。因為序列化由鎖保證，<code>refs</code> 只要是個<strong>普通 int</strong> 就夠了——不需要 percpu_ref、不需要 RCU、不需要 rcu_dereference。',
+          nodes: newScene({ locked: true, lkCls: 'hit', ntCls: 'hit', ref: 'int refs = 2', refCls: 'hit' }) },
+        { line: 5, say: '放手時 <code>--node-&gt;refs</code> 歸零。注意——這一刻<strong>仍然持著 <code>uring_lock</code></strong>，<code>io_put_rsrc_node</code> 裡那句 <code>lockdep_assert_held</code> 就在盯這件事。',
+          nodes: newScene({ locked: true, lkCls: 'hit', ref: 'int refs = 1 → 0', refCls: 'hit' }) },
+        { line: 6, say: '歸零就<strong>當場同步</strong> <code>io_free_rsrc_node</code>，node 回 alloc_cache 等重用——不排延遲鏈、不等 grace period。生命週期不跨寬限期，好推理、好審計。整類舊 UAF 跟著消失。',
+          nodes: newScene({ slot: '→ NULL', slotCls: 'dash', slotOn: false, ntCls: 'good', ref: 'freed', refCls: 'good', cc: 'node', ccCls: 'good' }) },
+      ],
+    })],
+  ]);
+})();
+</script>
+</body>
+</html>

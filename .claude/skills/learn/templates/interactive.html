@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!--
+  互動章節模板。複製到 <category>/<topic>/interactive/NN-xxx.html 後：
+  1. 改 <title>/description/crumb/h1/lead。
+  2. 每個 <section data-title> 放一個概念 + 一段動畫。
+  3. 改 pager 的上一章/下一章（做好的連 .html，沒做的連 GitHub md 並標「（文字版）」）。
+  4. 把內嵌 <script> 抽出來 node --check 過再存。
+  資產路徑假設在 interactive/ 底下（往上三層到 repo 根的 assets/）。
+-->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>章節標題 — 課程名 第 N 章</title>
+<meta name="description" content="一句話說這章用動畫演什麼。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">課程名 互動教材</a> · 第 N 章</p>
+<h1>章節標題</h1>
+<p class="lead">開場白：像老師開口的第一句。先給學生一個直覺或一個問題，別先丟定義。</p>
+
+<section id="first" data-title="第一個概念">
+<h2>第一個概念</h2>
+<p>一兩句鋪陳，然後叫學生看動畫。按「下一步」一步步演。</p>
+<div class="demo" id="demo-first"></div>
+<p>動畫跑完，用一句話收斂剛剛看到的東西。</p>
+</section>
+
+<section id="second" data-title="第二個概念">
+<h2>第二個概念</h2>
+<p>需要左右對照時用 tabs：同一塊舞台切兩個動畫。</p>
+<div class="demo" id="demo-second"></div>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>接下來</h2>
+<p>這章的動手版或更深的內容去哪：指回 <a href="https://github.com/yPin9/Learning-with-Claude/blob/main/&lt;category&gt;/&lt;topic&gt;/NN-xxx.md">第 N 章文字版</a>，再帶一句下一章要幹嘛。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="PREV.html">← 上一章<b>Ch N-1 上一章標題</b></a>
+<a class="next" href="NEXT.html">下一章 →<b>Ch N+1 下一章標題</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  // 單一動畫：舞台寬固定 560、高 h。每個 step 只描述「這步結束時的畫面」。
+  anim($('#demo-first'), {
+    h: 180,
+    code: 'int fd = open(path, O_RDONLY);\nread(fd, buf, len);',
+    steps: [
+      { say: '先看初始狀態：一個空的槽，等著被填。',
+        nodes: [box('s', 230, 70, 100, 44, 'buf', { c: 'slot' })] },
+      { line: 2, say: '現在資料進來了——你看這一格，就是剛剛那個 buf。',
+        nodes: [box('s', 230, 70, 100, 44, 'data', { c: 'tok' })] },
+    ],
+  });
+
+  // 左右對照：tabs。每個項目是 [標籤, () => 動畫設定]。
+  tabs($('#demo-second'), [
+    ['做法 A', () => ({ h: 150, code: '// A', steps: [
+      { say: 'A 的樣子。', nodes: [box('a', 220, 60, 120, 44, 'A', { c: 'adr' })] },
+    ] })],
+    ['做法 B', () => ({ h: 150, code: '// B', steps: [
+      { say: 'B 的樣子，和 A 比差在哪。', nodes: [box('a', 220, 60, 120, 44, 'B', { c: 'hit' })] },
+    ] })],
+  ]);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>poll 機制內部：io_uring 怎麼等就緒 — io_uring 全解 第 28 章</title>
+<meta name="description" content="用動畫演 io_uring 的 armed poll：把操作掛上 file 的 waitqueue，零 thread 等就緒，callback 觸發後排 task_work 回提交者 task 重跑完成；並接回 Ch 24 的 -EAGAIN——可 poll 的 fd 不丟 io-wq 而走內部 poll，順帶看 multishot 怎麼吐 F_MORE 再重掛。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 28 章</p>
+<h1>poll 機制內部：io_uring 怎麼等就緒</h1>
+<p class="lead">想像一台伺服器掛著一萬個 <code>recv</code>，全都在等對端送資料。要是每個都佔一條 kernel thread 空等，io_uring 就白做了——它想取代的正是這種 thread-per-connection。這章我們把它真正的招數演出來：對 socket 這種<strong>可 poll</strong> 的 fd，io_uring 根本不開 thread，而是掛一個小鉤子到 file 的 waitqueue 上，就睡著等。先問你一句：掛上去之後，是誰把它叫醒的？醒來又是誰去跑那個 <code>recv</code>？</p>
+
+<section id="arm" data-title="上膛到擊發">
+<h2>上膛、睡著、擊發——零 thread 的一條鏈</h2>
+<p>一個 <code>recv</code> 碰到「socket 還沒資料」時，走的是這條鏈：先試跑拿到 <code>-EAGAIN</code>，接著把一個 <code>io_poll</code> 鉤子掛進 socket 的 waitqueue 就睡，等網路堆疊收到封包喚醒它，callback 不當場跑操作、而是排一個 task_work 送回提交者 task，由它重做確認、再真正把 <code>recv</code> 跑完。按「下一步」，一格一格看這條鏈走到哪。</p>
+<div class="demo" id="demo-arm"></div>
+<p>記住兩個反直覺的點。其一，<strong>整段「等待」完全沒佔任何執行實體</strong>——那個 <code>io_poll</code> 鉤子只是掛在 socket 本來就有的 waitqueue 上的幾十 bytes，一萬個連線就是一萬個鉤子，零 thread。其二，<code>io_poll_wake</code> 這個 callback <strong>不直接跑操作</strong>：它只搶到 ownership（<code>poll_refs</code>）、記下 mask、排一個 task_work——因為喚醒常發生在網路軟中斷（softirq）context，那裡不能做複雜 I/O 或拿 mutex。真正的 <code>recv</code> 延到回提交者 task 才跑，而且回去還要<strong>重做一次 <code>vfs_poll</code></strong> 確認（第一次喚醒看到的 mask 可能過時、可能是 spurious）。</p>
+</section>
+
+<section id="eagain" data-title="-EAGAIN 的退路">
+<h2>接回 Ch 24：可 poll 的 fd，-EAGAIN 不丟 io-wq</h2>
+<p>Ch 24 說過，io_uring 先用 <code>NONBLOCK</code> 試跑快路徑，拿到 <code>-EAGAIN</code> 代表「這次會阻塞」。Ch 26 的答案是丟 io-wq 開一條 thread 去睡——但那是<strong>最後手段</strong>。對可 poll 的 fd，<code>-EAGAIN</code> 的下一步其實是上面那套內部 poll。左邊這個分頁演這個分流點；右邊演 multishot 就緒後怎麼吐一筆 <code>F_MORE</code> 再重掛。</p>
+<div class="demo" id="demo-eagain"></div>
+<p>一句話收束這個分流：<strong>「能 poll 就 poll，io-wq 是最後手段」</strong>。<code>io_file_can_poll</code> 是硬界線——socket/pipe 可 poll，走零 thread 的內部 poll；regular file 永遠「就緒」、poll 沒意義，才退 io-wq 開 thread。對 socket 伺服器，幾乎所有 <code>-EAGAIN</code> 都走左邊那條，io-wq 很少被動用。而 multishot 的關鍵信號是 <code>IORING_CQE_F_MORE</code>：帶著它表示「我還活著、後面還有」，某筆 CQE 不帶它才代表這個 multishot 結束了，user 看到就知道要重新提交。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把這兩條鏈接回原始碼</h2>
+<p>這兩段動畫只演了 armed poll 的主幹。完整的 <strong>double poll</strong>（file 用多個 waitqueue 時 <code>__io_queue_proc</code> 額外 <code>kmalloc</code> 第二個 <code>io_poll</code>，最多到 double、第三個 <code>-EINVAL</code>）、<code>poll_refs</code> 那個 <code>do...while(atomic_sub_return...)</code> 迴圈怎麼保證「處理期間進來的喚醒一個都不漏」、<code>POLLFREE</code>（你還掛著等、file 卻被關掉）的 UAF 防護、以及 <code>EPOLL_URING_WAKE</code> 怎麼打斷 multishot 的循環依賴，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/28-poll-internals.md">第 28 章的文字版</a>。接著 <a href="29-rsrc-internals.html">Ch 29</a> 轉到資源管理內部（<code>io_rsrc_node</code> 與 RCU 回收）——poll、task_work、io-wq 操作的那些檔案與 buffer，很多是 user 預先 register 進 kernel 的，它們的引用計數與回收時機，也和 Part 4 好幾個 CVE 直接相關。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="27-task-work-defer.html">← 上一章<b>Ch 27 task_work / DEFER_TASKRUN</b></a>
+<a class="next" href="29-rsrc-internals.html">下一章 →<b>Ch 29 資源管理內部</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：上膛 → 就緒喚醒 → task_work → 完成 ============ */
+  function scene(c) {
+    c = c || {};
+    const n = [
+      box('op', 18, 52, 140, 50, 'io_recv', { c: c.opCls || 'tok' }),
+      box('wqf', 205, 48, 160, 150, '', { c: 'frame' }),
+      box('wql', 205, 26, 160, 18, 'socket 的 waitqueue', { c: 'lab plain' }),
+      box('task', 400, 52, 140, 50, '提交者 task', { c: c.taskCls || 'slot' }),
+    ];
+    if (c.eag) n.push(box('eag', 18, 106, 140, 20, '→ -EAGAIN 沒資料', { c: 'lab plain bad' }));
+    if (c.hook) n.push(box('hook', 221, 128, 128, 42, 'io_poll 鉤子', { c: c.hookCls || 'slot' }));
+    if (c.arm) n.push(arr('arm', 158, 80, 221, 142, { b: 18 }));
+    if (c.pkt) n.push(box('pkt', 221, 58, 128, 26, '封包到!', { c: 'lab plain good' }));
+    if (c.tw) n.push(arr('tw', 365, 120, 400, 82, { b: 12 }));
+    if (c.own) n.push(box('own', 206, 204, 330, 22, '搶 ownership → 排 task_work', { c: 'lab plain' }));
+    if (c.taskL) n.push(box('taskL', 400, 106, 140, 20, 'check_events', { c: 'lab plain' }));
+    if (c.cqe) n.push(box('cqe', 400, 150, 140, 42, 'CQE res=16', { c: 'good' }));
+    return n;
+  }
+  anim($('#demo-arm'), {
+    h: 250,
+    code:
+      'ret = io_recv(req, NONBLOCK);  // 試跑 → -EAGAIN\n' +
+      'io_arm_poll_handler(req);      // 可 poll? 掛 poll\n' +
+      '  vfs_poll(file, &ipt.pt);     //   加進 waitqueue\n' +
+      '/* ── 休眠在 waitqueue,零 thread ── */\n' +
+      'io_poll_wake(wait, mode, key); // 就緒:callback\n' +
+      '  __io_poll_execute(req, mask);//   排 task_work\n' +
+      'io_poll_check_events(req, tw); // task:重做 vfs_poll\n' +
+      '  io_poll_issue(req, tw);      //   重跑 io_recv,完成',
+    steps: [
+      { line: 1, say: '一個 <code>recv</code> 先用 <strong>NONBLOCK</strong> 試跑這個 socket——沒資料，kernel 回 <span class="addr">-EAGAIN</span>。到這裡，老路是丟 io-wq 開一條 thread 去空等。io_uring 不這麼做。',
+        nodes: scene({ opCls: 'bad', eag: true }) },
+      { line: 3, say: '因為 socket <strong>可以 poll</strong>。<code>io_arm_poll_handler</code> 配一個 <code>io_poll</code> 鉤子，<code>vfs_poll</code> 把它<strong>加進 socket 自己的 waitqueue</strong>——這個鉤子的 callback 就是 <code>io_poll_wake</code>。',
+        nodes: scene({ opCls: 'tok', hook: true, hookCls: 'slot', arm: true }) },
+      { line: 4, say: '掛好了。請求就這樣「休眠」在 waitqueue 上——注意這一刻：<strong>沒佔任何 thread、沒佔任何 worker</strong>，只是一個幾十 bytes 的鉤子躺在那。一萬個連線就一萬個鉤子。',
+        nodes: scene({ opCls: 'dash', hook: true, hookCls: 'dash' }) },
+      { line: 5, move: 1200, say: '時間流逝⋯⋯<strong>封包到了</strong>。網路堆疊收到資料，喚醒這個 socket 的 waitqueue——我們掛的 callback <code>io_poll_wake</code> 被觸發。',
+        nodes: scene({ opCls: 'dash', hook: true, hookCls: 'hit', pkt: true }) },
+      { line: 6, say: '但 <code>io_poll_wake</code> <strong>不當場跑 recv</strong>！喚醒常發生在網路軟中斷裡，那裡不能做複雜 I/O。它只搶到 ownership（<code>poll_refs</code>）、記下 mask，然後排一個 <strong>task_work</strong> 送回提交者 task。',
+        nodes: scene({ opCls: 'dash', hook: true, hookCls: 'hit', pkt: true, tw: true, own: true }) },
+      { line: 7, say: '回到提交者 task，task_work 跑 <code>io_poll_check_events</code>。它<strong>重做一次 <code>vfs_poll</code></strong>——因為第一次喚醒記的 mask 可能過時、可能是假醒，這裡重新確認真的就緒。',
+        nodes: scene({ opCls: 'dash', hook: true, hookCls: 'dash', taskCls: 'hit', taskL: true }) },
+      { line: 8, say: '確認就緒 → <code>io_poll_issue</code> 把 <code>io_recv</code> <strong>重跑一次</strong>，這次有資料了，讀到、填 CQE、完成。整條鏈走完：上膛 → 睡著 → 喚醒 → task_work → 擊發。全程零額外 thread。',
+        nodes: scene({ opCls: 'hit', hook: true, hookCls: 'dash', taskCls: 'hit', taskL: true, cqe: true }) },
+    ],
+  });
+
+  /* ============ 動畫二：-EAGAIN 退路（分流）＋ multishot 重掛 ============ */
+
+  /* --- 分頁 A：可 poll 就掛內部 poll，不丟 io-wq --- */
+  function fork(c) {
+    c = c || {};
+    const n = [
+      box('op', 180, 40, 200, 48, 'io_read → -EAGAIN', { c: 'bad' }),
+      box('poll', 40, 150, 200, 46, '掛內部 poll', { c: c.pollCls || 'slot' }),
+      box('pollL', 40, 200, 200, 20, '零 thread · io_uring 的招牌', { c: 'lab plain' }),
+      box('iowq', 320, 150, 200, 46, '退 io-wq', { c: c.iowqCls || 'slot' }),
+      box('iowqL', 320, 200, 200, 20, '一條 kernel thread 睡著', { c: 'lab plain' }),
+    ];
+    if (c.ask) n.push(box('ask', 200, 100, 160, 22, 'io_file_can_poll?', { c: 'lab plain adr' }));
+    if (c.toPoll) n.push(arr('ap', 240, 88, 140, 150, { b: 20 }));
+    if (c.toWq) n.push(arr('aw', 320, 88, 420, 150, { b: -20, c: 'bad' }));
+    if (c.ready) n.push(box('rdy', 40, 118, 200, 22, '就緒 → io_poll_issue 重發', { c: 'lab plain good' }));
+    return n;
+  }
+
+  /* --- 分頁 B：multishot 吐 F_MORE，重掛再等 --- */
+  function ms(c) {
+    c = c || {};
+    const n = [
+      box('wqf', 18, 56, 190, 130, '', { c: 'frame' }),
+      box('wql', 18, 34, 190, 18, 'socket 的 waitqueue', { c: 'lab plain' }),
+      box('hook', 34, 118, 158, 42, 'multishot recv', { c: c.hookCls || 'slot' }),
+      box('cql', 356, 34, 188, 18, 'CQ ring（user 收）', { c: 'lab plain' }),
+      box('cq0', 356, 56, 188, 34, c.cq0 || '', { c: c.cq0c || 'slot' }),
+      box('cq1', 356, 94, 188, 34, c.cq1 || '', { c: c.cq1c || 'slot' }),
+      box('cq2', 356, 132, 188, 34, c.cq2 || '', { c: c.cq2c || 'slot' }),
+    ];
+    if (c.ready) n.push(box('rdy', 34, 64, 158, 22, '封包到 → 就緒', { c: 'lab plain good' }));
+    if (c.post) n.push(arr('po', 208, 139, 356, c.postToY, { b: 20 }));
+    return n;
+  }
+
+  tabs($('#demo-eagain'), [
+    ['socket：-EAGAIN 不丟 io-wq', () => ({
+      h: 236,
+      code:
+        'ret = io_read(req, NONBLOCK);     // → -EAGAIN\n' +
+        'if (io_file_can_poll(req) &&\n' +
+        '    io_arm_poll_handler(req))     // 可 poll:掛 poll\n' +
+        '    return;                       // 零 thread\n' +
+        'io_queue_iowq(req);               // 否則才退 io-wq',
+      steps: [
+        { line: 1, say: 'Ch 24 的場景重演：<code>io_read</code> 用 NONBLOCK 試跑，拿到 <span class="addr">-EAGAIN</span>。以前講到這，答案就是丟 io-wq 開一條 thread 空等。',
+          nodes: fork({}) },
+        { line: 2, say: '但 io_uring 先不急著開 thread——它先問一句 <code>io_file_can_poll</code>：這個 fd <strong>可以 poll 嗎</strong>？這一問決定走左邊還右邊。',
+          nodes: fork({ ask: true }) },
+        { line: 3, move: 1100, say: 'socket／pipe <strong>可 poll</strong> → <code>io_arm_poll_handler</code> 掛內部 poll（上一段那套，<code>EPOLLET</code>）。零 thread，<code>return</code> 走人。io-wq 這條路<strong>根本沒動</strong>。',
+          nodes: fork({ ask: true, toPoll: true, pollCls: 'good' }) },
+        { line: 5, move: 1100, say: '對照一下：要是 regular file，<code>io_file_can_poll</code> 回 <strong>false</strong>（regular file 永遠「就緒」，poll 沒意義）→ <code>IO_APOLL_ABORTED</code> → 只能退 io-wq，一條 thread 睡著等。這是硬界線。',
+          nodes: fork({ toWq: true, iowqCls: 'bad' }) },
+        { line: 3, say: '回到 socket 這條：poll 就緒後 <code>io_poll_issue</code> 重發，重跑 <code>io_read</code>，這次讀到。對 socket 伺服器，<strong>幾乎所有 -EAGAIN 都走左邊</strong>，io-wq 很少被動用。這就是 Ch 24 那個退路的真正去向。',
+          nodes: fork({ pollCls: 'good', ready: true }) },
+      ],
+    })],
+    ['multishot：吐 F_MORE 再重掛', () => ({
+      h: 216,
+      code:
+        '// io_poll_check_events(req) — multishot\n' +
+        'res = vfs_poll(file, &pt);        // 真就緒?\n' +
+        'io_poll_issue(req, tw);           // 跑一次 recv\n' +
+        'io_req_post_cqe(req, mask,\n' +
+        '        IORING_CQE_F_MORE);       // 吐 CQE,還有更多\n' +
+        'req->cqe.res = 0;                 // 重置,poll 留著繼續等',
+      steps: [
+        { line: 1, say: 'multishot recv 掛好 poll，等就緒。它和 oneshot 最大的差別：<strong>就緒一次不會結束</strong>——它要「每次就緒都吐一筆，然後繼續等下一次」。',
+          nodes: ms({ hookCls: 'slot' }) },
+        { line: 2, say: '第一次就緒。<code>io_poll_check_events</code> 重做 <code>vfs_poll</code> 確認，<code>io_poll_issue</code> 跑一次 <code>recv</code>，讀到一批資料。',
+          nodes: ms({ hookCls: 'hit', ready: true }) },
+        { line: 4, move: 1100, say: '填一筆 CQE——帶 <strong><code>IORING_CQE_F_MORE</code></strong>。這個 flag 就是跟 user 說「我還活著，後面還有」。',
+          nodes: ms({ hookCls: 'hit', ready: true, post: true, postToY: 73, cq0: 'res=20 ·F_MORE', cq0c: 'good' }) },
+        { line: 6, say: '關鍵在這一步：它<strong>不結束</strong>。<code>req->cqe.res = 0</code> 重置，poll 鉤子<strong>留在 waitqueue 上</strong>，繼續等下一次。這就是「重掛」。',
+          nodes: ms({ hookCls: 'dash', cq0: 'res=20 ·F_MORE', cq0c: 'good' }) },
+        { line: 3, move: 1100, say: '第二次就緒，又跑一次 <code>recv</code>，又吐一筆帶 <code>F_MORE</code> 的 CQE，又重掛。multishot 就這樣一筆接一筆——<strong>一個請求餵出多筆完成</strong>。',
+          nodes: ms({ hookCls: 'hit', ready: true, post: true, postToY: 111, cq0: 'res=20 ·F_MORE', cq0c: 'good', cq1: 'res=17 ·F_MORE', cq1c: 'good' }) },
+        { say: '哪天某筆 CQE <strong>不帶 F_MORE</strong>（出錯、被取消、或 CQ 滿了塞不進），才代表這個 multishot 結束了。user 就靠「有沒有 F_MORE」判斷它死活——漏判會以為請求還活著，其實它早結束了。',
+          nodes: ms({ hookCls: 'dash', cq0: 'res=20 ·F_MORE', cq0c: 'good', cq1: 'res=17 ·F_MORE', cq1c: 'good', cq2: 'res=0 無 F_MORE', cq2c: 'bad' }) },
+      ],
+    })],
+  ]);
+})();
+</script>
+</body>
+</html>

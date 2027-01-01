@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>io_issue_sqe 與 NONBLOCK：快路徑與轉非同步 — io_uring 全解 第 24 章</title>
+<meta name="description" content="用動畫演 io_issue_sqe 執行請求的那一瞬間：帶 NONBLOCK 先賭一把不阻塞做完，命中就 inline 完成、會阻塞就回 -EAGAIN 轉非同步；再演 -EAGAIN 後的分叉——可 poll 的 fd 掛 poll、不可 poll 的退 io-wq。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 24 章</p>
+<h1>io_issue_sqe 與 NONBLOCK：快路徑與轉非同步</h1>
+<p class="lead">到這一章，請求終於要<strong>真的執行</strong>了。io_uring 整套非同步的祕密，就濃縮在這一瞬間的一個決定上：先試著不睡把它做完，做不完就別硬等，想辦法晚點再試。我先問你一句——你送出去的那個 read，kernel 是當場做完，還是退到背景慢慢做？答案不是固定的，是這一刻現場決定的。我們把這個決定拆成兩段動畫演給你看。</p>
+
+<section id="fastpath" data-title="快路徑與 -EAGAIN">
+<h2>先賭不阻塞，賭輸才轉非同步</h2>
+<p>io_uring 不是「每個請求開一條 thread 去阻塞」。它帶著 <code>IO_URING_F_NONBLOCK</code> 進 <code>io_issue_sqe</code>，先在提交 context 裡賭一把：這次能不能<strong>不睡就做完</strong>。賭贏賭輸走的是兩條完全不同的路，兩個分頁各看一條。</p>
+<div class="demo" id="demo-fast"></div>
+<p>一句話收束：<code>def->issue()</code> 回 <code>IOU_COMPLETE</code>（就是 0）代表當場做完，走最快路徑、零 context switch；回 <code>-EAGAIN</code> 代表「我會阻塞」，於是 <code>io_queue_sqe</code> 看到非 0 就把它交給 <code>io_queue_async</code>。<strong>這個 <code>-EAGAIN</code> 是 io_uring 內部的訊號，不是回給 user 的錯誤</strong>——只有標了 <code>REQ_F_NOWAIT</code> 的請求才會把它真的傳回去。</p>
+</section>
+
+<section id="fork" data-title="inline vs 非同步分叉">
+<h2>轉非同步後：poll 優先，io-wq 保底</h2>
+<p><code>-EAGAIN</code> 進了 <code>io_queue_async</code>，接著要決定去哪等。關鍵只有一個問題：<strong>這個 fd 能不能 poll？</strong>能，就掛 poll（岔路 B）；不能，才退給 io-wq worker（岔路 C）。兩個分頁對照這兩種 fd。</p>
+<div class="demo" id="demo-fork"></div>
+<p>記住這個很多人搞反的結論：<strong>io-wq 不是 io_uring 非同步的主力，是最後手段。</strong>可 poll 的 fd（socket 這類網路 I/O）一律優先走 poll——只在 fd 的 wait queue 掛個 callback，一萬個等待連線幾乎零 thread 成本；io-wq 是給不可 poll 的 fd（主要是 regular file 的 buffered I/O）保底的，每個退過去的請求都要占一條 worker thread 阻塞著。所以設計目標永遠是讓請求落在 (A) inline 或 (B) poll，盡量別碰 (C)。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把三條岔路對到 kernel 原始碼</h2>
+<p>這兩段動畫演的是分叉的骨架。完整的 <code>io_issue_sqe</code> / <code>__io_issue_sqe</code> 逐行、三個回傳碼協定（<code>IOU_COMPLETE</code> / <code>IOU_ISSUE_SKIP_COMPLETE</code> / <code>IOU_RETRY</code>）、為什麼 <code>IO_URING_F_NONBLOCK = INT_MIN</code> 要放在 sign bit、io-wq 端 <code>io_wq_submit_work</code> 為什麼<strong>不帶</strong> NONBLOCK，以及 multishot 為什麼永遠不落 io-wq，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/24-issue-sqe.md">第 24 章的文字版</a>。看完這章你站在請求「開始執行」的那一刻；接著 <a href="25-completion-path.html">Ch 25</a> 接住上一段那個 <code>IOU_COMPLETE</code>，看結果怎麼變成 CQE 填進環、完成批次怎麼 flush、CQ overflow 怎麼處理。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="23-submission-path.html">← 上一章<b>Ch 23 提交路徑</b></a>
+<a class="next" href="25-completion-path.html">下一章 →<b>Ch 25 完成路徑</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：NONBLOCK 快路徑 → -EAGAIN → punt ============ */
+  function scene1(c) {
+    c = c || {};
+    const n = [
+      box('flags', 140, 18, 280, 22, 'NONBLOCK：先賭一把不阻塞做完', { c: 'lab plain adr' }),
+      box('issue', 175, 46, 210, 44, 'io_issue_sqe', { c: c.issueCls || 'slot' }),
+      arr('a1', 280, 90, 280, 116),
+      box('op', 185, 118, 190, 48, 'def->issue()', { c: c.opCls || 'slot' }),
+    ];
+    if (c.showA2) n.push(arr('a2', 280, 166, 280, 194, { c: c.a2Bad ? 'bad' : '' }));
+    if (c.out) n.push(box('out', 120, 196, 320, 42, c.out, { c: c.outCls }));
+    return n;
+  }
+  const CODE1 =
+    'issue_flags = NONBLOCK | COMPLETE_DEFER;\n' +
+    'ret = io_issue_sqe(req, issue_flags);\n' +
+    '    ret = def->issue(req, issue_flags);\n' +
+    '    //  == IOU_COMPLETE(0): 當場做完\n' +
+    '    //  == -EAGAIN        : 會阻塞,重試\n' +
+    'if (ret)                   // 非 0\n' +
+    '    io_queue_async(req, issue_flags, ret);';
+
+  tabs($('#demo-fast'), [
+    ['資料就緒 → inline 完成', () => ({
+      h: 250,
+      code: CODE1,
+      steps: [
+        { line: 1, say: '請求走到 <code>io_queue_sqe</code>，帶著 <span class="addr">NONBLOCK</span>——io_uring 的核心賭注：<strong>先試著不睡就把它做完</strong>。先看賭贏的情況。',
+          nodes: scene1({ issueCls: 'hit' }) },
+        { line: 3, say: '<code>def->issue()</code> 是這個 op 的本體（<code>io_read</code>、<code>io_accept</code>…）。帶著 NONBLOCK 進去，意思是：能立刻做完就做完，<strong>會睡就別睡</strong>。',
+          nodes: scene1({ opCls: 'hit' }) },
+        { line: 3, move: 1200, say: '這次資料剛好就在 page cache、socket 也有資料——<strong>一次命中</strong>。op 不用等任何東西。',
+          nodes: scene1({ opCls: 'good' }) },
+        { line: 4, say: '於是它回 <code>IOU_COMPLETE</code>，也就是 <strong>0</strong>。這是 op 跟引擎之間最常見的回話：我做完了。',
+          nodes: scene1({ opCls: 'good', showA2: true, out: 'ret = IOU_COMPLETE (0)', outCls: 'good' }) },
+        { line: 6, say: '回到 <code>io_queue_sqe</code>：<code>if (ret)</code> 是 0，<strong>不成立</strong>，根本不碰 <code>io_queue_async</code>。請求當場貼 CQE 完成——<strong>零 context switch，最快路徑</strong>。',
+          nodes: scene1({ opCls: 'good', showA2: true, out: '當場貼 CQE，完成', outCls: 'good' }) },
+      ],
+    })],
+    ['會阻塞 → -EAGAIN 轉非同步', () => ({
+      h: 250,
+      code: CODE1,
+      steps: [
+        { line: 1, say: '同一條路，這次賭輸。一樣帶 <span class="addr">NONBLOCK</span> 進 <code>io_issue_sqe</code>。',
+          nodes: scene1({ issueCls: 'hit' }) },
+        { line: 3, say: '<code>def->issue()</code> 開始試。注意：它帶著 NONBLOCK，所以<strong>絕不允許自己睡著</strong>等 I/O。',
+          nodes: scene1({ opCls: 'hit' }) },
+        { line: 3, move: 1200, say: '可是這次資料要等磁碟、或 socket 根本沒資料——<strong>做下去就得睡</strong>。op 於是收手。',
+          nodes: scene1({ opCls: 'bad' }) },
+        { line: 5, say: '它回 <code>-EAGAIN</code>（<code>IOU_RETRY</code>）。別誤會——這<strong>不是</strong>回給 user 的錯誤，是 op 在說「我會阻塞，請晚點替我重試」。',
+          nodes: scene1({ opCls: 'bad', showA2: true, a2Bad: true, out: 'ret = -EAGAIN (IOU_RETRY)', outCls: 'bad' }) },
+        { line: 7, say: '回到 <code>io_queue_sqe</code>：<code>if (ret)</code> 非 0，成立 → 交給 <code>io_queue_async</code>。請求被 <strong>punt（轉送）</strong>到非同步，去找「能等的地方」。下一段就看它往哪分。',
+          nodes: scene1({ opCls: 'bad', showA2: true, a2Bad: true, out: 'io_queue_async：轉非同步', outCls: 'dash' }) },
+      ],
+    })],
+  ]);
+
+  /* ============ 動畫二：inline 完成 vs 非同步分叉（poll vs io-wq） ============ */
+  function scene2(c) {
+    c = c || {};
+    const n = [
+      box('fd', 20, 54, 150, 22, c.fd || '', { c: 'lab plain' }),
+      box('req', 20, 84, 150, 50, 'req  -EAGAIN', { c: 'bad' }),
+      arr('a1', 170, 109, 196, 109),
+      box('arm', 198, 84, 180, 50, 'io_arm_poll_handler', { c: c.armCls || 'slot' }),
+    ];
+    if (c.armNote) n.push(box('armnote', 198, 138, 180, 22, c.armNote, { c: 'lab plain ' + (c.armBad ? 'bad' : 'adr') }));
+    if (c.poll) {
+      n.push(box('poll', 404, 38, 136, 56, c.pollText || '掛 poll', { c: c.pollCls || 'good' }));
+      n.push(arr('ap', 380, 104, 402, 74, { b: 12 }));
+    }
+    if (c.iowq) {
+      n.push(box('iowq', 404, 150, 136, 56, c.iowqText || 'io-wq worker', { c: c.iowqCls || 'tok' }));
+      n.push(arr('ai', 380, 118, 402, 176, { b: -12 }));
+    }
+    return n;
+  }
+  const CODE2 =
+    '// op 回了 -EAGAIN,來到這裡分岔\n' +
+    'io_req_sqe_copy(req, issue_flags);   // 先拷 SQE\n' +
+    'switch (io_arm_poll_handler(req, 0)) {\n' +
+    'case IO_APOLL_OK:        // 掛上 poll 了\n' +
+    '    break;               //   等就緒,task_work 重試\n' +
+    'case IO_APOLL_ABORTED:   // 這 fd 不能 poll\n' +
+    '    io_queue_iowq(req);  //   退給 io-wq worker\n' +
+    '}';
+
+  tabs($('#demo-fork'), [
+    ['可 poll：socket → 掛 poll (B)', () => ({
+      h: 216,
+      code: CODE2,
+      steps: [
+        { line: 1, say: '接上一段——op 回了 <code>-EAGAIN</code>，請求來到 <code>io_queue_async</code> 的分岔口。這個請求的 fd 是一個 <strong>socket</strong>。',
+          nodes: scene2({ fd: 'fd 是 socket' }) },
+        { line: 2, say: '第一件事：<code>io_req_sqe_copy</code> 把 SQE 內容拷進 req。延後執行就不能再依賴那塊共享的 SQE 了（Ch 23 埋的伏筆）。',
+          nodes: scene2({ fd: 'fd 是 socket' }) },
+        { line: 3, say: '<code>io_arm_poll_handler</code> 上場，問一個決定性的問題：<strong>這個 fd 能不能 poll？</strong>',
+          nodes: scene2({ fd: 'fd 是 socket', armCls: 'hit' }) },
+        { line: 4, move: 1200, say: 'socket 當然可以 poll → 回 <code>IO_APOLL_OK</code>。io_uring 在它的 wait queue 上掛一個 callback，就返回了。',
+          nodes: scene2({ fd: 'fd 是 socket', armCls: 'hit', armNote: '→ IO_APOLL_OK', poll: true, pollCls: 'hit' }) },
+        { line: 5, say: '請求就這樣掛著，<strong>不占任何 thread</strong>。資料一到，poll 的 task_work 會把它重新 issue（Ch 28）。這是岔路 <strong>(B)</strong>，也是網路 I/O 的主路徑。',
+          nodes: scene2({ fd: 'fd 是 socket', armNote: '→ IO_APOLL_OK', poll: true, pollCls: 'good', pollText: 'poll 掛好,等就緒' }) },
+      ],
+    })],
+    ['不可 poll：一般檔案 → io-wq (C)', () => ({
+      h: 216,
+      code: CODE2,
+      steps: [
+        { line: 1, say: '同一個分岔口，這次 fd 是一個 <strong>一般檔案</strong>（regular file）的 buffered read。',
+          nodes: scene2({ fd: 'fd 是一般檔案' }) },
+        { line: 2, say: '一樣先 <code>io_req_sqe_copy</code> 拷 SQE——退到別的 context 執行，手上得有自己的一份。',
+          nodes: scene2({ fd: 'fd 是一般檔案' }) },
+        { line: 3, say: '<code>io_arm_poll_handler</code> 問同一句：這個 fd 能 poll 嗎？',
+          nodes: scene2({ fd: 'fd 是一般檔案', armCls: 'hit' }) },
+        { line: 6, move: 1200, say: '一般檔案的 buffered read <strong>沒有「就緒」事件可 poll</strong> → 回 <code>IO_APOLL_ABORTED</code>。poll 這條路走不通。',
+          nodes: scene2({ fd: 'fd 是一般檔案', armCls: 'bad', armNote: '→ IO_APOLL_ABORTED', armBad: true }) },
+        { line: 7, say: '只好 <code>io_queue_iowq</code>：退給 io-wq 的 worker thread。worker 這次<strong>可以真的睡</strong>，阻塞把 read 做完（Ch 26）。這是岔路 <strong>(C)</strong>。',
+          nodes: scene2({ fd: 'fd 是一般檔案', armNote: '→ IO_APOLL_ABORTED', armBad: true, iowq: true, iowqCls: 'hit' }) },
+        { say: '代價是整整占一條 worker thread 阻塞著。所以記住：<strong>io-wq 是不可 poll 的 fd 的保底，不是 io_uring 非同步的主力</strong>——網路 I/O 幾乎都走 (B)。',
+          nodes: scene2({ fd: 'fd 是一般檔案', armNote: '→ IO_APOLL_ABORTED', armBad: true, iowq: true, iowqCls: 'hit' }) },
+      ],
+    })],
+  ]);
+})();
+</script>
+</body>
+</html>

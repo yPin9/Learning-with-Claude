@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>環境搭建：kernel 與 liburing 兩條版本線 — io_uring 全解 第 0 章</title>
+<meta name="description" content="用動畫看懂 io_uring 最常見的第一個坑：功能看 kernel、helper 看 liburing，以及提交／完成分離。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 0 章</p>
+<h1>環境搭建：兩條版本線，與第一個 io_uring 程式</h1>
+<p class="lead">在你編第一支程式之前，我要先幫你躲開 io_uring 新手幾乎都會踩的第一個坑——它不是語法問題，是心智模型問題：<strong>io_uring 有兩條獨立的版本線</strong>。沒搞清楚這件事，你會卡在「編不過」或「<code>-EINVAL</code>」上找不到原因。</p>
+
+<section id="versions" data-title="兩條版本線">
+<h2>功能看 kernel，helper 看 liburing</h2>
+<p>記住這句話就好：<strong>有沒有這個功能，看 kernel；有沒有好用的函式可以呼叫，看 liburing。</strong>兩邊各管各的，而且都要夠新。下面用「想用 multishot recv」這個功能，看看兩條線怎麼配對、怎麼錯配。</p>
+<div class="demo" id="demo-versions"></div>
+<p>這就是為什麼本課<strong>從 source 編一份新的 liburing 2.16</strong>，但 kernel 用你系統現成的（只要夠新，基準是 6.18）。發行版內建的 liburing 常常是好幾年前的 2.0，缺一堆新 helper。功能是 kernel 實作的，封裝是 liburing 給的，兩者獨立。</p>
+</section>
+
+<section id="smoke" data-title="第一支程式">
+<h2>提交一個請求，之後取一個完成</h2>
+<p>環境架好後的第一支程式，用 io_uring 讀一個檔案。你不用背 code，只要盯住一件事：一個 read 不是「當場」完成的——你<strong>提交</strong>一個請求，稍後再<strong>取</strong>一個完成事件。切到右邊分頁，看我故意把路徑打錯會怎樣。</p>
+<div class="demo" id="demo-smoke"></div>
+<p>這個「提交」與「完成」分離，就是 io_uring 的全部精髓。還有一件事往後會反覆出現：<strong>結果與錯誤都從 CQE 的 <code>res</code> 回來，不是從提交當場回來</strong>。路徑打錯時，程式不會在 open 當場爆掉，而是 <code>res</code> 帶一個負的 errno（<code>-EBADF</code> = -9）搭著完成事件回來。Ch 8 會解釋為什麼是負值。</p>
+</section>
+
+<section id="probe" data-title="探測這顆 kernel">
+<h2>別用版本號推功能，用 probe 問</h2>
+<p>io_uring 的能力隨 kernel 版本一直長。你怎麼知道手上這顆支援哪些 opcode？不要用「6.18 應該有吧」去猜——發行版會 backport、WSL／雲端 kernel 可能裁掉某些 config。執行期用 <code>io_uring_get_probe()</code> 直接問 kernel：</p>
+<div class="scroll"><table>
+<thead><tr><th>probe 回報（實測 6.18）</th><th>意思</th></tr></thead>
+<tbody>
+<tr><td><code>supports opcodes 0..62</code></td><td>這顆 kernel 認得 0 到 62 號 opcode</td></tr>
+<tr><td><code>READ = 22 : yes</code>、<code>SEND_ZC = 47 : yes</code></td><td>這些新 op 都在</td></tr>
+<tr><td>舊 kernel 上 <code>SEND_ZC : NO</code></td><td>同一支程式換台機器就可能用不了</td></tr>
+</tbody>
+</table></div>
+<p>還有一個全系統開關要先確認：<code>cat /proc/sys/kernel/io_uring_disabled</code>。<code>0</code> = 完全啟用；<code>2</code> = 全系統禁用（<code>setup</code> 直接回 <code>-EPERM</code>）。ChromeOS、Android、部分加固發行版預設是 <code>2</code>。這個開關 Ch 39 會細談。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把環境變成課本</h2>
+<p>完整的編譯步驟、<code>iou-cc</code> 一鍵腳本（含 <code>-Wl,-rpath</code> 這個新手最常漏的 flag）、以及把 6.18 的 <code>io_uring/</code> 原始碼 sparse-checkout 到手邊的做法，都在 <a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/00-environment-setup.md">第 0 章文字版</a>。下一章 <a href="01-why-io-uring.html">Ch 1</a> 先不碰 code，把「在 io_uring 之前，Linux async I/O 為什麼一直做不好」這條歷史講清楚。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="index.html">← 課程目錄<b>io_uring 互動教材</b></a>
+<a class="next" href="01-why-io-uring.html">下一章 →<b>Ch 1 為什麼需要 io_uring</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ===== 動畫一：兩條版本線 ===== */
+  function vbase() {
+    return [
+      box('kn', 20, 52, 252, 54, 'kernel：有哪些 op / flag / 機制', { c: 'frame' }),
+      box('lu', 288, 52, 252, 54, 'liburing：有沒有 prep_xxx() helper', { c: 'frame' }),
+    ];
+  }
+  const knChip = (t, c) => box('knc', 20, 120, 252, 30, t, { c, from: [20, 52] });
+  const luChip = (t, c) => box('luc', 288, 120, 252, 30, t, { c, from: [288, 52] });
+  const result = (t, c) => box('res', 120, 170, 320, 34, t, { c });
+  anim($('#demo-versions'), {
+    h: 224,
+    code:
+      '// 想用 multishot recv：\n' +
+      'io_uring_prep_recv_multishot(sqe, ...);\n' +
+      '//   需要 ① kernel 有這個 op\n' +
+      '//       ② liburing 有這個 helper',
+    steps: [
+      { say: '兩條版本線，各管各的：<b>功能看 kernel，helper 看 liburing</b>。', nodes: vbase() },
+      { line: 2, say: '配對成功：kernel 6.18 有 multishot recv 這個 op，liburing 2.16 也有對應 helper → 跑得動。',
+        nodes: [...vbase(), knChip('op 存在 ✓（6.18）', 'good'), luChip('helper 存在 ✓（2.16）', 'good'), result('能用 ✓', 'good')] },
+      { line: 1, say: '錯配一：kernel 夠新，但你連的是發行版那份舊 liburing 2.0——沒有這個 helper → 編譯當場 <code>undefined reference</code>。',
+        nodes: [...vbase(), knChip('op 存在 ✓（6.18）', 'good'), luChip('helper 沒有 ✗（2.0 太舊）', 'bad'), result('編譯失敗：undefined reference', 'bad')] },
+      { line: 1, say: '錯配二：反過來——liburing 很新有 helper，但 kernel 太舊沒這個 op → 編得過，執行時 <code>-EINVAL</code>。所以兩邊都要夠新。',
+        nodes: [...vbase(), knChip('op 不存在 ✗（舊 kernel）', 'bad'), luChip('helper 存在 ✓', 'good'), result('執行失敗：-EINVAL', 'bad')] },
+    ],
+  });
+
+  /* ===== 動畫二：提交／完成分離（成功 vs 故意弄壞） ===== */
+  const TH = [20, 74, 150, 52], KN = [390, 74, 150, 52];
+  const frame = () => [
+    box('th', TH[0], TH[1], TH[2], TH[3], '你的程式', { c: 'frame' }),
+    box('kn', KN[0], KN[1], KN[2], KN[3], 'kernel', { c: 'frame' }),
+  ];
+  const mid = (k, t, c, fromLeft) => box(k, 205, 74, 150, 52, t, { c, from: fromLeft ? [TH[0], TH[1]] : [KN[0], KN[1]] });
+
+  const ok = () => ({
+    h: 180,
+    code:
+      'fd = open("/etc/hostname", O_RDONLY);\n' +
+      'io_uring_prep_read(sqe, fd, buf, 63, 0);\n' +
+      'io_uring_submit(&ring);          // 提交\n' +
+      'io_uring_wait_cqe(&ring, &cqe);  // 取完成\n' +
+      '// cqe->res == 16',
+    steps: [
+      { line: 3, say: '第一步：<b>提交</b>一個 read 請求送進 kernel。注意——這時 read 還沒真的發生，你只是把請求交出去。',
+        nodes: [...frame(), mid('m', 'read fd', 'tok', true), arr('a', 176, 100, 204, 100, { b: 0 })] },
+      { line: 4, say: '稍後第二步：<b>取</b>一個完成事件。<code>res=16</code>＝讀到 16 bytes。提交和完成是分開的兩步——這就是 io_uring 的全部精髓。',
+        nodes: [...frame(), mid('m', 'res = 16', 'good'), arr('a', 356, 100, 328, 100, { b: 0 })] },
+    ],
+  });
+  const bad = () => ({
+    h: 180,
+    code:
+      'fd = open("/no/such/file", O_RDONLY); // fd = -1\n' +
+      'io_uring_prep_read(sqe, fd, buf, 63, 0);\n' +
+      'io_uring_submit(&ring);\n' +
+      'io_uring_wait_cqe(&ring, &cqe);\n' +
+      '// cqe->res == -9  (-EBADF)',
+    steps: [
+      { line: 1, say: '故意弄壞：路徑不存在，<code>open</code> 回 <code>-1</code>。但程式<b>沒有 crash</b>——這個壞掉的 read 照樣被送出去。',
+        nodes: [...frame(), mid('m', 'read fd=-1', 'tok', true), arr('a', 176, 100, 204, 100, { b: 0 })] },
+      { line: 5, say: '錯誤不是在 open 當場爆，而是以<b>負的 errno</b> 搭著完成事件回來：<code>res=-9</code> 就是 <code>-EBADF</code>。結果與錯誤，一律走 CQE 的 res。',
+        nodes: [...frame(), mid('m', 'res = -9', 'bad'), arr('a', 356, 100, 328, 100, { b: 0 })] },
+    ],
+  });
+  tabs($('#demo-smoke'), [['成功', ok], ['故意弄壞路徑', bad]]);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQ/CQ ring：一個 read 的完整旅程 — io_uring 全解 第 2 章</title>
+<meta name="description" content="用動畫走一遍 io_uring 的 raw hello world：SQE 被填、推 tail、enter、kernel 取走、CQE 回來、收割、推 head。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 2 章</p>
+<h1>SQ/CQ ring：一個 read 的完整旅程</h1>
+<p class="lead">io_uring 的全部精髓是「提交」與「完成」分離，靠兩個共享記憶體環完成。按「下一步」，看一個 <code>read</code> 怎麼在兩個環之間走完一圈。<span class="addr">藍色代表「現在輪到你（user）」</span>。</p>
+
+<section id="trip" data-title="一個 read 的旅程">
+<div class="demo" id="demo-trip"></div>
+<p>兩個環方向相反：<strong>SQ</strong> 你在 tail 放請求、kernel 從 head 取；<strong>CQ</strong> kernel 在 tail 放結果、你從 head 取。這支程式只有一個 <code>read</code>，卻把 io_uring 的全部骨架攤開——<code>setup</code> → 三次 <code>mmap</code> → 填 SQE → 推 tail → <code>enter</code> → 收 CQE → 推 head。</p>
+</section>
+
+<section id="mask" data-title="計數器與 mask 折槽">
+<h2>head / tail 是單調計數器，用 <code>&amp; mask</code> 折成槽位</h2>
+<p>head 和 tail 不會回繞到 0，它們一路往上數（可能數到上萬）。要對應到實際的環槽，就把計數器和 mask 做 AND。</p>
+<div class="demo" id="demo-mask"></div>
+<p>所以 <code>index = counter &amp; ring_mask</code>（mask = 環大小 − 1，環大小是 2 的次方）。而 <code>head == tail</code> 代表這個環是空的——它們數到一樣多，表示放進去的都被取走了。</p>
+</section>
+
+<section id="order" data-title="release / acquire">
+<h2>為什麼推 tail 要 store-release、讀 tail 要 acquire</h2>
+<p>環是 user 和 kernel <strong>共用同一塊物理記憶體</strong>，兩邊同時在讀寫。正確性全靠一組配對規則：</p>
+<ul>
+<li><strong>提交端</strong>：先把 SQE 內容寫好，<em>再</em> 用 <strong>store-release</strong> 把 tail +1。release 保證 kernel 一旦看到新 tail，就一定也看到你寫的 SQE，不會讀到半成品。</li>
+<li><strong>完成端</strong>：先用 <strong>acquire</strong> 讀 CQ tail，<em>再</em> 讀 CQE 內容。acquire 保證你看到新 tail 時，也看到 kernel 寫進去的那筆結果。</li>
+</ul>
+<p>一句話：<strong>寫資料 → release 推 tail；acquire 讀 tail → 讀資料。</strong>把推 tail 寫成普通賦值（少了 release），編譯器或 CPU 可能把它重排到「寫 SQE 內容」之前，kernel 讀到新 tail 卻看到舊 SQE——偶發、極難 debug 的競態。這一章 Ch 5 整章在講。</p>
+</section>
+
+<section id="traps" data-title="踩雷集錦">
+<h2>最容易踩的五個雷</h2>
+<ul>
+<li><strong>以為 SQE 和 SQ 環在同一塊 mmap</strong>：不是。SQ 環裡只有 indices 陣列，SQE 本體在另一塊（第三次 mmap）。漏掉就 segfault。</li>
+<li><strong>推 tail 用普通寫入、不加 release</strong>：kernel 可能讀到新 tail 卻看到舊 SQE。</li>
+<li><strong>忘了 <code>&amp; ring_mask</code></strong>：拿單調計數器直接索引陣列會越界。</li>
+<li><strong>把 <code>cqe-&gt;res</code> 當正值 errno</strong>：失敗時是<strong>負</strong>的 errno（<code>-EBADF</code> 是 −9）；判斷失敗要 <code>if (cqe-&gt;res &lt; 0)</code>，取 errno 要 <code>-cqe-&gt;res</code>。</li>
+<li><strong>收了 CQE 不推 head</strong>：CQ 槽不回收，很快 overflow。</li>
+</ul>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>在自己的機器上跑一次</h2>
+<p>把這八十行 raw 程式親手編譯跑起來，再故意把 <code>fd</code> 關掉提交，看 <code>cqe-&gt;res</code> 怎麼變成 <code>-9</code>。完整程式碼、每個 mmap offset 的意義、與 liburing 的逐步對照，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/02-thirty-minute-tour.md">第 2 章的文字版</a>。接著 <a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/03-three-syscalls.md">第 3 章</a>把 setup / enter / register 三個 syscall 各自拆開。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="01-why-io-uring.html">← 上一章<b>Ch 1 為什麼需要 io_uring</b></a>
+<a class="next" href="03-three-syscalls.html">下一章 →<b>Ch 3 三個 syscall</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, box, arr } = Lesson;
+
+  /* ============ 動畫一：一個 read 的旅程 ============ */
+  const SW = 80, SH = 50, XS = [90, 176, 262, 348], SY = 78, CY = 206;
+  const lab = (k, x, y, w, t, c) => box(k, x, y, w, 20, t, { c: 'lab plain ' + (c || '') });
+  function stage(s) {
+    const n = [
+      box('sqlab', 4, SY, 68, SH, 'SQ', { c: 'lab plain' }),
+      box('cqlab', 4, CY, 68, SH, 'CQ', { c: 'lab plain' }),
+    ];
+    for (let i = 0; i < 4; i++) n.push(box('sq' + i, XS[i], SY, SW, SH, i === 0 ? s.s0t : '', { c: i === 0 ? s.s0c : 'slot' }));
+    for (let i = 0; i < 4; i++) n.push(box('cq' + i, XS[i], CY, SW, SH, i === 0 ? s.c0t : '', { c: i === 0 ? s.c0c : 'slot' }));
+    n.push(lab('sqt', XS[s.sqT % 4], SY - 24, SW, '▼ tail', 'adr'));
+    n.push(lab('sqh', XS[s.sqH % 4], SY + SH + 4, SW, '▲ head'));
+    n.push(lab('cqt', XS[s.cqT % 4], CY - 24, SW, '▼ tail', 'adr'));
+    n.push(lab('cqh', XS[s.cqH % 4], CY + SH + 4, SW, '▲ head'));
+    if (s.xfer) n.push(arr('xfer', 130, SY + SH + 2, 130, CY - 2, { b: 0 }));
+    return n;
+  }
+  const S0 = { sqT: 0, sqH: 0, cqT: 0, cqH: 0, s0c: 'slot', s0t: '', c0c: 'slot', c0t: '' };
+  const trip = {
+    h: 288,
+    code:
+      'tail = load(sring_tail);\n' +
+      'idx  = tail & *sring_mask;\n' +
+      'sqe  = &sqes[idx];\n' +
+      'sqe->opcode    = IORING_OP_READ;\n' +
+      'sqe->user_data = 0x1234;\n' +
+      'store(sring_tail, tail+1, release);\n' +
+      'io_uring_enter(fd, 1, 1, GETEVENTS);\n' +
+      '/* kernel: 取 SQ, 做 read, 寫 CQE */\n' +
+      'cqe = &cqes[chead & *cring_mask];\n' +
+      'res = cqe->res;  ud = cqe->user_data;\n' +
+      'store(cring_head, chead+1, release);',
+    steps: [
+      { say: '一開始兩個環都是空的：<code>head == tail == 0</code>。接下來你（user）要往 SQ 放一個 read。', nodes: stage(S0) },
+      { line: 4, say: '在 tail 指到的槽（<code>idx = 0</code>）填好請求：<code>opcode=READ</code>、fd、buffer、<code>user_data=0x1234</code>。此刻只是草稿，<strong>kernel 還看不到</strong>。', nodes: stage({ ...S0, s0c: 'tok', s0t: 'READ' }) },
+      { line: 6, move: 1200, say: '把 SQ tail 推到 1，用 <strong>store-release</strong> 發佈。這一步之後，請求才算交出去。', nodes: stage({ ...S0, s0c: 'hit', s0t: 'READ', sqT: 1 }) },
+      { line: 7, say: '呼叫 <code>io_uring_enter</code>：一個 syscall 同時「提交 1 個」與「等 ≥1 個完成」。<strong>kernel 被喚醒。</strong>', nodes: stage({ ...S0, s0c: 'hit', s0t: 'READ', sqT: 1 }) },
+      { line: 8, move: 1200, say: 'kernel 從 SQ head 取走那個 SQE，把 <strong>head 也推到 1</strong>。SQ 又 <code>head==tail==1</code>（空）——這格 kernel 收下了。', nodes: stage({ ...S0, s0c: 'dash', s0t: '取走', sqT: 1, sqH: 1 }) },
+      { line: 8, move: 1400, say: 'kernel 做完 read（讀到 16 bytes），把結果寫進 CQ 的 tail 槽、再把 <strong>CQ tail 推到 1</strong>。請求變成了完成。', nodes: stage({ ...S0, s0c: 'dash', s0t: '取走', sqT: 1, sqH: 1, cqT: 1, c0c: 'hit', c0t: 'res=16', xfer: true }) },
+      { line: 9, say: '你用 <strong>acquire</strong> 讀 CQ tail，發現 <code>head(0) ≠ tail(1)</code>——有東西！讀出 <code>res=16</code> 和 <code>user_data=0x1234</code>（kernel 原樣帶回）。', nodes: stage({ ...S0, s0c: 'dash', s0t: '取走', sqT: 1, sqH: 1, cqT: 1, c0c: 'hit', c0t: 'res=16' }) },
+      { line: 11, move: 1200, say: '收完把 <strong>CQ head 推到 1</strong>，告訴 kernel 這格可以回收。整圈走完：填 → 推 tail → enter → kernel 取 → 寫 CQE → 收割 → 推 head。', nodes: stage({ ...S0, s0c: 'dash', s0t: '', sqT: 1, sqH: 1, cqT: 1, cqH: 1, c0c: 'dash', c0t: '已收' }) },
+    ],
+  };
+  anim($('#demo-trip'), trip);
+
+  /* ============ 動畫二：計數器與 mask 折槽 ============ */
+  const MX = [210, 292, 374, 456], MY = 128, MW = 74, MH = 52;
+  function ring(hit) {
+    const n = [
+      box('cnt', 24, 70, 150, 46, '', { c: 'frame' }),
+      box('opp', 24, 128, 150, 26, '& mask(3)', { c: 'lab plain' }),
+      arr('far', 178, 93, MX[0] - 8, MY + MH / 2, { b: 24 }),
+    ];
+    for (let i = 0; i < 4; i++) {
+      n.push(box('m' + i, MX[i], MY, MW, MH, i, { c: hit === i ? 'hit' : 'slot' }));
+      n.push(box('ml' + i, MX[i], MY + MH + 6, MW, 20, 'idx ' + i, { c: 'lab plain' }));
+    }
+    return n;
+  }
+  function withCnt(hit, text) { const a = ring(hit); a[0] = box('cnt', 24, 70, 150, 46, text, { c: 'frame' }); return a; }
+  const mask = {
+    h: 220,
+    code: 'idx = counter & ring_mask;\n// ring_mask = 4 - 1 = 3\n// head == tail  →  環是空的',
+    steps: [
+      { line: 1, say: '一個 4 格的環，<code>mask = 3</code>（二進位 <code>11</code>）。計數器 <code>0 &amp; 3 = 0</code> → 槽 0。', nodes: withCnt(0, 'counter = 0') },
+      { line: 1, say: '<code>1 &amp; 3 = 1</code> → 槽 1。計數器往上數，槽位跟著走。', nodes: withCnt(1, 'counter = 1') },
+      { line: 1, move: 1200, say: '<code>4 &amp; 3 = 0</code> → 又回到槽 0。計數器<strong>不回繞</strong>（它是 4），回繞的只是「落在哪一格」。', nodes: withCnt(0, 'counter = 4') },
+      { line: 1, say: '<code>7 &amp; 3 = 3</code> → 槽 3。只要環大小是 2 的次方，<code>&amp; mask</code> 就等於「對大小取餘數」，但快得多。', nodes: withCnt(3, 'counter = 7') },
+      { line: 3, say: '而 head 和 tail 這兩個計數器<strong>相等</strong>時，代表放進去的都被取走了——環是空的。', nodes: withCnt(-1, 'head == tail') },
+    ],
+  };
+  anim($('#demo-mask'), mask);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>為什麼需要 io_uring：readiness 到 completion — io_uring 全解 第 1 章</title>
+<meta name="description" content="用動畫對照 epoll 的就緒通知與 io_uring 的完成通知，看清 async I/O 演進史真正的那一躍。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 1 章</p>
+<h1>為什麼需要 io_uring：從 readiness 到 completion</h1>
+<p class="lead">先問你一個看似很小的問題：一個 thread 發了讀取請求，但資料還沒到，<strong>這段空檔它該幹嘛？</strong>別小看這一題——I/O 這幾十年，每一代模型其實都在重答它。下面兩個分頁你親手切切看，同樣讀一個 fd，epoll 跟 io_uring 到底差在哪。</p>
+
+<section id="matrix" data-title="五代演進">
+<h2>五代模型，一個問題的五種答案</h2>
+<p>外界（磁碟、網卡）很慢，CPU 很快。核心矛盾只有一句：資料沒好時，thread 要幹嘛？歷史上每一代都是不同的回答。</p>
+<div class="scroll"><table>
+<thead><tr><th>世代</th><th>怎麼回答「資料沒好時 thread 幹嘛」</th><th>致命問題</th></tr></thead>
+<tbody>
+<tr><td><strong>blocking</strong></td><td>原地睡著，什麼都不做</td><td>要很多 thread 才有並行（C10K）</td></tr>
+<tr><td><strong>select / poll</strong></td><td>一個 thread 盯一堆 fd 問「好了沒」</td><td>每次都要把整組 fd 重問一遍，O(n)</td></tr>
+<tr><td><strong>epoll</strong></td><td>kernel 主動告訴你「這幾個好了」</td><td>只說「可讀」還得自己 read；對一般檔案無效</td></tr>
+<tr><td><strong>Linux AIO</strong></td><td>請求交給 kernel，做完再通知</td><td>只對 <code>O_DIRECT</code> 真非同步，buffered 偷偷阻塞</td></tr>
+<tr><td><strong>io_uring</strong></td><td>和 kernel 共享兩個環，提交與完成都不離開 user 記憶體</td><td>複雜度與攻擊面變大（本課 Part 3、4）</td></tr>
+</tbody>
+</table></div>
+<p>前四代的痛點，io_uring 逐條回答。但真正的「一躍」不在速度，而在<strong>模型</strong>：從「就緒（readiness）」變成「完成（completion）」。下一節把這一躍演出來。</p>
+</section>
+
+<section id="leap" data-title="readiness vs completion">
+<h2>關鍵的一躍：就緒通知 → 完成通知</h2>
+<p>同樣是讀一個 fd。左分頁是 epoll（它只告訴你「可以讀了」），右分頁是 io_uring（它把讀<em>做完</em>再把結果給你）。注意兩件事：<strong>進出 kernel 幾次</strong>、以及<strong>read 到底是誰做的</strong>。</p>
+<div class="demo" id="demo-leap"></div>
+<p><strong>readiness</strong>（epoll）：kernel 說「可讀」，<strong>你</strong>再 read——一次傳輸至少兩個 syscall，而且對一般檔案根本無效（磁碟檔在 epoll 眼中「永遠可讀」）。<strong>completion</strong>（io_uring）：你提交，<strong>kernel</strong> 把 read 做完，結果直接在完成事件裡回來——檔案、網路、<code>fsync</code> 都能這樣，還能批次提交、甚至零 syscall。</p>
+</section>
+
+<section id="myth" data-title="一個常見誤解">
+<h2>「io_uring 就是比較快的 epoll」——不完全對</h2>
+<ul>
+<li><strong>模型不同</strong>：epoll 是 readiness，io_uring 是 completion。移植不是把 <code>epoll_wait</code> 換成 <code>io_uring_wait_cqe</code> 那麼簡單——buffer 由誰持有、何時可釋放，整個事件迴圈的所有權都變了。</li>
+<li><strong>範圍更廣</strong>：io_uring 想取代的不只是 epoll，是「所有會阻塞的 syscall」：檔案、<code>fsync</code>、<code>openat</code>、<code>statx</code>、甚至任意 ioctl（<code>URING_CMD</code>）。</li>
+<li><strong>能力越大，風險越大</strong>：共享環、非同步執行、大量生命週期管理——這正是本課 Part 3（實作）與 Part 4（安全）的核心。</li>
+</ul>
+<p>還有一個時間點的巧合：Meltdown/Spectre 之後的緩解（KPTI）讓每次進出 kernel 變貴，syscall 不再便宜。io_uring 用「批次 + 共享環」把 syscall 壓到極低，正好打在這個痛處。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把圖變成能跑的 code</h2>
+<p>理論到此。<a href="02-thirty-minute-tour.html">第 2 章（互動）</a>立刻動手：用三個 syscall 和三次 mmap 手刻出 SQ/CQ 雙環，把上面的「提交 / 完成」變成能跑起來的程式。更完整的歷史與延伸閱讀在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/01-why-io-uring.md">第 1 章文字版</a>。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="00-environment-setup.html">← 上一章<b>Ch 0 環境搭建</b></a>
+<a class="next" href="02-thirty-minute-tour.html">下一章 →<b>Ch 2 三十分鐘全貌</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, tabs, box, arr } = Lesson;
+
+  const TH = [16, 96, 120, 52], KN = [424, 96, 120, 52], FD = [312, 96, 96, 52];
+  function base(count, fdHit) {
+    return [
+      box('th', TH[0], TH[1], TH[2], TH[3], '你的 thread', { c: 'frame' }),
+      box('kn', KN[0], KN[1], KN[2], KN[3], 'kernel', { c: 'frame' }),
+      box('fd', FD[0], FD[1], FD[2], FD[3], '檔案 / 網路', { c: fdHit ? 'hit' : 'slot' }),
+      box('cnt', 16, 18, 260, 24, 'syscall 次數：' + count, { c: 'lab plain adr' }),
+    ];
+  }
+  const op = t => box('op', 150, 60, 260, 22, t, { c: 'lab plain' });
+  const req = () => arr('fl', 140, 122, 420, 122, { b: 34 });          // thread → kernel
+  const rep = () => arr('fl', 420, 122, 140, 122, { b: 34 });          // kernel → thread
+  const data = t => box('data', 150, 96, 150, 52, t, { c: 'tok adr', from: [FD[0], FD[1]] });
+
+  const epoll = () => ({
+    h: 210,
+    code: 'n = epoll_wait(ep, evs, 64, -1); // syscall 1\nread(evs[0].fd, buf, len);       // syscall 2',
+    steps: [
+      { say: 'epoll 是「就緒通知」。你的 thread、kernel、一個要讀的 fd。', nodes: base(0) },
+      { line: 1, say: '① <code>epoll_wait</code>（第 1 個 syscall）：阻塞等「誰可讀」。', nodes: [...base(1), op('epoll_wait → 等就緒'), req()] },
+      { say: 'kernel 回答：這個 fd <strong>可讀了</strong>——但只給你這句話，<strong>沒有資料</strong>。', nodes: [...base(1), op('「fd 可讀」（沒有資料）'), rep()] },
+      { line: 2, say: '② 你得<strong>自己</strong>再 <code>read</code>（第 2 個 syscall）去把資料拿出來。', nodes: [...base(2), op('read → 自己拿資料'), req()] },
+      { say: '現在才拿到資料。一次傳輸<strong>至少兩個 syscall</strong>，read 是你做的；更糟：對一般檔案 epoll 根本無效。', nodes: [...base(2), op('資料回到 thread'), rep(), data('資料')] },
+    ],
+  });
+  const uring = () => ({
+    h: 210,
+    code: 'io_uring_prep_read(sqe, fd, buf, len, 0);\nio_uring_submit(&ring);            // 送出\nio_uring_wait_cqe(&ring, &cqe);    // 完成帶回',
+    steps: [
+      { say: 'io_uring 是「完成通知」。同樣的 thread / kernel / fd。', nodes: base(0) },
+      { line: 2, say: '① 填一個 read SQE、<code>submit</code> 送出。可一次送很多個；SQPOLL 下甚至零 syscall。', nodes: [...base(1), op('submit read（可批次）'), req()] },
+      { say: '<strong>kernel 自己把 read 做完</strong>——你不必再出手。', nodes: [...base(1, true), op('kernel 執行 read')] },
+      { line: 3, say: '② 完成事件 <code>CQE</code> 直接把<strong>資料和結果</strong>帶回。全程只進出 kernel 一次，read 是 kernel 幫你做的。檔案、網路、fsync 都行。', nodes: [...base(1), op('CQE：資料 + res 一起回'), rep(), data('CQE 16B')] },
+    ],
+  });
+
+  tabs($('#demo-leap'), [
+    ['epoll（readiness）', epoll],
+    ['io_uring（completion）', uring],
+  ]);
+})();
+</script>
+</body>
+</html>

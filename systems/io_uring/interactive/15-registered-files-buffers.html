@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registered files & buffers：把成本預付 — io_uring 全解 第 15 章</title>
+<meta name="description" content="用動畫演 io_uring 的兩個「預付成本」機制：registered files 把每次 I/O 的 fget 查表與原子 refcount 換成 index 直達；registered buffers 把每次釘頁換成一次 pin 永久固定。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 15 章</p>
+<h1>Registered files &amp; buffers：把成本預付</h1>
+<p class="lead">你可能以為 io_uring 把「提交」和「執行」分離之後，剩下的就很便宜了。沒有。每個操作在 kernel 端真正跑起來，都還要先付兩筆<strong>隱藏成本</strong>——而且每次都重付。這章我們把這兩筆錢攤開來看，再看 registered files/buffers 怎麼把它們「一次付清、之後白嫖」。</p>
+
+<section id="why" data-title="兩筆隱藏成本">
+<h2>每個操作都重付的兩筆錢</h2>
+<p>你在 SQE 裡填一個 <code>fd</code>、一個 buffer 位址，看起來輕飄飄。但 kernel 要拿它們做事，得先解決兩個前置問題：</p>
+<ul>
+<li><strong>從 fd 拿到 <code>struct file</code>。</strong>你填的是個整數，kernel 得去你那張<strong>跨執行緒共享</strong>的 fd 表查出對應的 <code>struct file *</code>，還要 <code>fget</code> 加一個原子引用計數，免得操作做到一半被別的執行緒 <code>close</code>。做完再 <code>fput</code>。</li>
+<li><strong>把 buffer 的頁釘住。</strong>操作可能在 io-wq worker 裡非同步跑，那時你的 buffer 必須保證還在、沒被換出。kernel 得把那些頁 <code>pin</code> 住、建 <code>bio_vec</code>，做完再放。</li>
+</ul>
+<p>關鍵字是<strong>「每次」</strong>。一個資料庫一秒幾十萬次讀寫、全打在同幾個檔案上——同一個 fd 查了幾十萬遍、同一塊 buffer 釘了放、放了釘。registered files/buffers 的想法很直接：<strong>把這些前置工作一次做完、固定下來，之後用索引引用。</strong>下面兩段動畫，就是這兩筆錢各自怎麼被省掉的。</p>
+</section>
+
+<section id="files" data-title="fd：查表 vs 直達">
+<h2>registered files：把 fd 換成 index</h2>
+<p>先看第一筆錢——取 <code>struct file</code>。左邊那頁是一般 fd 每次操作在做的事；右邊那頁是註冊之後。按「下一步」，同一件事看兩種走法差在哪。</p>
+<div class="demo" id="demo-files"></div>
+<p>差別一句話講完：一般版 <code>fget</code> 走的是<strong>跨執行緒共享</strong>的 fd 表、每次兩個原子操作；fixed 版拿索引<strong>直接</strong>查 io_uring 自己的 <code>file_table</code> 陣列，計數是這個 ring 私有的、提交時已持有 ring lock，不做原子 <code>fget</code>。成本從「每個操作」搬到了「一次註冊」。記住一個鐵則：掛了 <code>IOSQE_FIXED_FILE</code>，<code>fd</code> 欄位填的就<strong>一定</strong>是索引，不是真實 fd——填錯會查到別的 file 或空槽。</p>
+</section>
+
+<section id="buffers" data-title="buffer：pin 的成本">
+<h2>registered buffers：把頁一次釘牢</h2>
+<p>第二筆錢是釘頁。一般 read 每次都要 <code>pin</code> 住 buffer 的頁、做完 <code>unpin</code>；registered buffers 讓你<strong>一次</strong>釘好、重複用。再看一次左右對照。</p>
+<div class="demo" id="demo-buffers"></div>
+<p><code>pin_user_pages</code> 不是幾個指令的事——它走 mm 的慢路徑，動 page refcount、可能觸發 fault。省掉「每次」這一段，省的是整條慢路徑。但天下沒有白吃的午餐：registered buffer 把 user 的頁<strong>長期釘</strong>在 kernel，生命週期跟 ring 綁死。這種「user 記憶體被 kernel 長期持有、又能被 user 端操作」的結構，正是 Part 4 要拆的多個 io_uring UAF／type confusion CVE 的溫床（Ch 34 會拆一個 fixed buffer 的 type confusion）。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>fixed 不是免費的優化</h2>
+<p>這兩段動畫只演了「省在哪」。完整的 <code>register_files_sparse</code> 預留空槽 + <code>register_files_update</code> 動態填入（空槽直接用會回 <code>-EBADF</code>）、<code>io_file_get_normal</code> vs <code>io_file_get_fixed</code> 的 kernel 6.18 逐行對照、registered ring fd 連 <code>io_uring_enter</code> 的 <code>fget</code> 都省掉、以及 resource tags 怎麼告訴你「舊資源什麼時候能安全重用」，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/15-registered-files-buffers.md">第 15 章的文字版</a>。一句結論先收著：fixed 是把成本從「每次」搬到「一次」，只有同一組資源被<strong>反覆</strong>使用才划算；開個檔案讀一次就關，註冊反而是淨虧。把資源固定下來之後，<a href="16-linked-operations.html">Ch 16</a> 要把<strong>多個操作串起來</strong>——讓「開檔→讀→關檔」在 kernel 裡一條龍跑完，不用每步都回 user 空間接力。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="14-provided-buffers.html">← 上一章<b>Ch 14 Provided buffers</b></a>
+<a class="next" href="16-linked-operations.html">下一章 →<b>Ch 16 Linked operations</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：registered files（查表 vs 直達）============ */
+  function fscene(c) {
+    c = c || {};
+    const n = [
+      box('sqlab', 20, 42, 150, 18, 'SQE', { c: 'lab plain' }),
+      box('sqe', 20, 62, 150, 46, c.sqe || 'fd = 7', { c: c.sqeCls || 'tok' }),
+    ];
+    if (c.flag) n.push(box('flag', 20, 114, 150, 20, 'IOSQE_FIXED_FILE', { c: 'lab plain adr' }));
+    if (c.op) n.push(box('op', 20, 188, 150, 22, c.op, { c: 'lab plain' }));
+    n.push(
+      box('tlab', 176, 38, 168, 18, c.tlab, { c: 'lab plain' }),
+      box('tf', 176, 58, 168, 132, '', { c: 'frame' }),
+      box('s0', 190, 70, 140, 34, c.s0t, { c: c.s0c || 'slot' }),
+      box('s1', 190, 110, 140, 34, c.s1t, { c: c.s1c || 'slot' }),
+      box('s2', 190, 150, 140, 34, c.s2t, { c: c.s2c || 'slot' }),
+      box('note', 176, 194, 168, 18, c.note || '', { c: 'lab plain' }),
+      box('flab', 392, 52, 146, 18, 'struct file', { c: 'lab plain' }),
+      box('file', 392, 72, 146, 44, c.fileT || '', { c: c.filec || 'slot' }),
+      box('rc', 392, 124, 146, 30, c.rc || '', { c: c.rcc || 'slot' })
+    );
+    if (c.a1) n.push(arr('a1', 168, 92, 188, c.hitY, { b: 0 }));
+    if (c.a2) n.push(arr('a2', 332, c.hitY, 390, 96, { b: 0 }));
+    return n;
+  }
+
+  const FA_CODE =
+    'file = fget(fd);              /* 查共享 fd 表 + RCU */\n' +
+    'atomic_inc(&file->f_count);   /* 原子 +1 */\n' +
+    'do_read(file);\n' +
+    'fput(file);                   /* 原子 -1 */\n' +
+    '/* 下一個操作:整組重來 */';
+
+  const FB_CODE =
+    'register_files(&ring,&fd,1);  /* 一次 fget,存進陣列 */\n' +
+    'sqe->fd = 0;                  /* 改填索引,不是真 fd */\n' +
+    'sqe->flags |= IOSQE_FIXED_FILE;\n' +
+    'node = lookup(table, 0);      /* 直接查私有陣列 */\n' +
+    'node->refs++;                 /* ring 私有,非原子 */';
+
+  tabs($('#demo-files'), [
+    ['普通 fd：每次查表', () => ({
+      h: 240,
+      code: FA_CODE,
+      steps: [
+        { line: 1, say: '普通 read 的 SQE 帶的是<strong>真實 fd</strong>（這裡 7）。kernel 要先把這個整數換成 <code>struct file</code> 才能做事——這是每個操作的第一筆隱藏成本。',
+          nodes: fscene({ sqe: 'fd = 7', sqeCls: 'tok', tlab: 'fd 表 · 共享', s0t: '[6]', s1t: '[7] → file', s1c: 'adr', s2t: '[8]', note: '查詢走 RCU', op: '第 1 次操作' }) },
+        { line: 1, say: '第一步 <code>fget(7)</code>：拿 7 去那張<strong>跨執行緒共享</strong>的 fd 表查第 7 格。表是共享的，查詢得走 RCU 保護。',
+          nodes: fscene({ sqe: 'fd = 7', sqeCls: 'hit', tlab: 'fd 表 · 共享', s0t: '[6]', s1t: '[7] → file', s1c: 'hit', s2t: '[8]', note: '查詢走 RCU', op: '第 1 次操作', a1: true, hitY: 127 }) },
+        { line: 2, say: '查到 file 還不夠。要對 <code>file->f_count</code> 做一次<strong>原子</strong> +1，免得操作跑到一半這個 file 被別的執行緒 <code>close</code> 掉。',
+          nodes: fscene({ sqe: 'fd = 7', sqeCls: 'tok', tlab: 'fd 表 · 共享', s0t: '[6]', s1t: '[7] → file', s1c: 'adr', s2t: '[8]', note: '查詢走 RCU', op: '第 1 次操作', a2: true, hitY: 127, fileT: 'file 本體', filec: 'hit', rc: 'f_count 1 → 2', rcc: 'hit' }) },
+        { line: 4, say: '操作做完，對稱地 <code>fput</code>：原子 -1 放回去。一個操作、兩次原子 refcount，外加一次走共享表的查詢。',
+          nodes: fscene({ sqe: 'fd = 7', sqeCls: 'tok', tlab: 'fd 表 · 共享', s0t: '[6]', s1t: '[7] → file', s1c: 'adr', s2t: '[8]', note: '查詢走 RCU', op: '第 1 次操作', fileT: 'file 本體', filec: 'tok', rc: 'f_count → 1', rcc: 'slot' }) },
+        { line: 5, say: '重點在這——<strong>下一個</strong> read 又從頭來一次：同一個 fd=7 再查一遍表、再一對原子加減。資料庫一秒幾十萬次，同一個 fd 就查了幾十萬遍。',
+          nodes: fscene({ sqe: 'fd = 7', sqeCls: 'hit', tlab: 'fd 表 · 共享', s0t: '[6]', s1t: '[7] → file', s1c: 'hit', s2t: '[8]', note: '查詢走 RCU', op: '第 2 次操作…每次重來', a1: true, hitY: 127 }) },
+      ],
+    })],
+    ['registered：index 直達', () => ({
+      h: 240,
+      code: FB_CODE,
+      steps: [
+        { line: 1, say: 'registered 的做法：先用 <code>register_files</code> 把 fd=7 <strong>一次</strong> <code>fget</code> 好，存進 io_uring 自己的 <code>file_table</code> 陣列第 0 格。這筆成本只付這一次。',
+          nodes: fscene({ sqe: 'register(fd=7)', sqeCls: 'tok', tlab: 'io_uring 私有陣列', s0t: '[0] → file', s0c: 'adr', s1t: '[1]', s2t: '[2]', note: 'ring 私有 · 不走 RCU', op: '註冊（一次）', a1: true, hitY: 87, fileT: 'file 本體', filec: 'good', rc: 'refs = 1', rcc: 'good' }) },
+        { line: 2, say: '之後 SQE 的 <code>fd</code> 欄位<strong>不再是真實 fd</strong>，改填索引 <span class="addr">0</span>，再掛 <code>IOSQE_FIXED_FILE</code> 告訴 kernel「這數字是索引，不是 fd」。',
+          nodes: fscene({ sqe: 'fd = 0', sqeCls: 'adr', flag: true, tlab: 'io_uring 私有陣列', s0t: '[0] → file', s0c: 'adr', s1t: '[1]', s2t: '[2]', note: 'ring 私有 · 不走 RCU', op: '每次操作', fileT: 'file 本體', filec: 'good', rc: 'refs = 1', rcc: 'good' }) },
+        { line: 4, say: '<code>io_file_get_fixed</code> 拿索引 0 <strong>直接</strong>查私有陣列第 0 格——不碰共享 fd 表、不走 RCU，就是一次純陣列查表。',
+          nodes: fscene({ sqe: 'fd = 0', sqeCls: 'hit', flag: true, tlab: 'io_uring 私有陣列', s0t: '[0] → file', s0c: 'hit', s1t: '[1]', s2t: '[2]', note: 'ring 私有 · 不走 RCU', op: '每次操作', a1: true, hitY: 87, fileT: 'file 本體', filec: 'good', rc: 'refs = 1', rcc: 'good' }) },
+        { line: 5, say: '<code>node->refs++</code> 是這個 ring <strong>私有</strong>的計數（提交時已持有 ring lock），不是原子 <code>fget</code>。當初那次 fget 一直被複用。',
+          nodes: fscene({ sqe: 'fd = 0', sqeCls: 'adr', flag: true, tlab: 'io_uring 私有陣列', s0t: '[0] → file', s0c: 'adr', s1t: '[1]', s2t: '[2]', note: 'ring 私有 · 不走 RCU', op: '每次操作', a2: true, hitY: 87, fileT: 'file 本體', filec: 'good', rc: 'refs 1 → 2', rcc: 'hit' }) },
+        { line: 4, say: '下一個操作還是索引 0 直達、私有 +1。對照左頁：那整組「走共享表查詢 + 兩次原子 refcount」，這裡全省掉了。',
+          nodes: fscene({ sqe: 'fd = 0', sqeCls: 'hit', flag: true, tlab: 'io_uring 私有陣列', s0t: '[0] → file', s0c: 'hit', s1t: '[1]', s2t: '[2]', note: 'ring 私有 · 不走 RCU', op: '每次都便宜', a1: true, hitY: 87, fileT: 'file 本體', filec: 'good', rc: 'refs = 2', rcc: 'good' }) },
+      ],
+    })],
+  ]);
+
+  /* ============ 動畫二：registered buffers（每次 pin vs 永久固定）============ */
+  function bscene(c) {
+    c = c || {};
+    const pc = c.pin === 'perm' ? 'good' : (c.pin ? 'hit' : 'slot');
+    const n = [
+      box('plab', 20, 46, 150, 18, 'user buffer 的頁', { c: 'lab plain' }),
+      box('p0', 20, 68, 150, 34, 'page 0', { c: pc }),
+      box('p1', 20, 108, 150, 34, 'page 1', { c: pc }),
+      box('p2', 20, 148, 150, 34, 'page 2', { c: pc }),
+      box('bvlab', 398, 46, 140, 18, 'bio_vec', { c: 'lab plain' }),
+      box('bv', 398, 68, 140, 114, c.bvT || '', { c: c.bvc || 'slot' }),
+    ];
+    if (c.mm) {
+      n.push(box('mmlab', 210, 46, 150, 18, 'mm：pin 慢路徑', { c: 'lab plain' }));
+      n.push(box('mm', 210, 68, 150, 114, 'pin_user_pages', { c: c.mm === 'on' ? 'hit' : 'slot' }));
+    }
+    if (c.pinA) n.push(arr('pa', 170, 125, 206, 125, { b: 0 }));
+    if (c.bvA) n.push(arr('ba', c.skip ? 170 : 362, 125, 394, 125, { b: c.skip ? -34 : 0 }));
+    if (c.pinlab) n.push(box('pinlab', 20, 190, 170, 20, c.pinlab, { c: 'lab plain good' }));
+    if (c.note) n.push(box('note', 200, 190, 338, 20, c.note, { c: 'lab plain' }));
+    return n;
+  }
+
+  const BA_CODE =
+    'import_iovec(buf);            /* 每次建 iovec */\n' +
+    'pin_user_pages(pages);        /* 釘頁:走 mm 慢路徑 */\n' +
+    'do_read(bio_vec);\n' +
+    'unpin_user_pages(pages);      /* 放頁 */\n' +
+    '/* 下一個操作:整組重來 */';
+
+  const BB_CODE =
+    'register_buffers(&ring,&iov,1); /* 一次 pin,建好 bio_vec */\n' +
+    'prep_read_fixed(..,buf_index=0);/* 指向註冊好的 buffer */\n' +
+    'do_read(bio_vec);               /* 直接用,跳過 pin */\n' +
+    '/* 下一個 read_fixed:同一組頁 */\n' +
+    '/* 頁永久釘住 → Part 4 攻擊面 */';
+
+  tabs($('#demo-buffers'), [
+    ['每次 pin', () => ({
+      h: 240,
+      code: BA_CODE,
+      steps: [
+        { line: 1, say: '要做 I/O，kernel 得先確保你的 buffer 在操作期間不會被換出（swap）或 munmap。一般 read 每次先 <code>import_iovec</code> 把 buffer 描述建起來。',
+          nodes: bscene({}) },
+        { line: 2, say: '接著 <code>pin_user_pages</code> 把每一頁<strong>釘住</strong>。這一步走 mm 的慢路徑：動到 page refcount、可能觸發 fault。',
+          nodes: bscene({ pin: true, mm: 'on', pinA: true }) },
+        { line: 3, say: '釘好的頁組成 <code>bio_vec</code>，交給底層做讀。',
+          nodes: bscene({ pin: true, mm: 'on', pinA: true, bvA: true, bvT: '釘好的頁', bvc: 'tok' }) },
+        { line: 4, say: '讀完 <code>unpin_user_pages</code> 放開，頁又可以被換出了。這一輪結束，什麼都沒留下。',
+          nodes: bscene({ pin: false, bvT: '', bvc: 'slot' }) },
+        { line: 5, say: '下一個操作又從 <code>pin</code> 重來一次。同一塊 buffer 釘了放、放了釘——高頻下這是整段 mm 慢路徑的重複成本。',
+          nodes: bscene({ pin: true, mm: 'on', pinA: true, note: '每次重釘：mm 慢路徑重複' }) },
+      ],
+    })],
+    ['register 一次，永久固定', () => ({
+      h: 240,
+      code: BB_CODE,
+      steps: [
+        { line: 1, say: '<code>register_buffers</code> 對這塊 buffer 做<strong>一次</strong> <code>pin_user_pages</code>，把頁永久釘住、建好 <code>bio_vec</code> 存進 io_rsrc_node。',
+          nodes: bscene({ pin: 'perm', mm: 'on', pinA: true, bvA: true, bvT: '釘好的頁', bvc: 'good', pinlab: '一次 pin · 永久固定' }) },
+        { line: 2, say: '之後用 <code>prep_read_fixed</code> 帶 <code>buf_index=0</code>，指向這塊註冊好的 buffer。buffer 位址必須落在註冊的那塊之內。',
+          nodes: bscene({ pin: 'perm', bvT: '釘好的頁', bvc: 'good', pinlab: '一次 pin · 永久固定', note: 'buf_index = 0' }) },
+        { line: 3, say: 'kernel 直接拿存好的 <code>bio_vec</code>——<strong>跳過</strong>每次的 import_iovec、pin、unpin。mm 慢路徑一步都不走。',
+          nodes: bscene({ pin: 'perm', bvA: true, skip: true, bvT: '釘好的頁', bvc: 'good', pinlab: '一次 pin · 永久固定' }) },
+        { line: 4, say: '下一個 <code>read_fixed</code> 還是同一組釘好的頁。對照左頁每次重釘：這裡頁一直固定著，什麼都不用再做。',
+          nodes: bscene({ pin: 'perm', bvA: true, skip: true, bvT: '釘好的頁', bvc: 'good', pinlab: '一次 pin · 永久固定' }) },
+        { line: 5, say: '代價在這：這塊 user 記憶體被 kernel <strong>長期釘住</strong>、生命週期跟 ring 綁定。這種結構正是 Part 4 多個 io_uring UAF／type confusion CVE 的攻擊面。',
+          nodes: bscene({ pin: 'perm', bvT: '釘好的頁', bvc: 'good', pinlab: '一次 pin · 永久固定', note: '長期釘住 → CVE 溫床' }) },
+      ],
+    })],
+  ]);
+})();
+</script>
+</body>
+</html>

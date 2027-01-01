@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>攻擊面分析：為什麼 io_uring 是漏洞溫床 — io_uring 全解 第 31 章</title>
+<meta name="description" content="用動畫攤開 io_uring 的攻擊面：user 可寫的共享記憶體與一再出現的同形狀 index、60 幾個 opcode，再看「狀態 × 完成路徑」的組合爆炸為什麼讓 UAF 與 race 藏在交界。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 31 章</p>
+<h1>攻擊面分析：為什麼 io_uring 是漏洞溫床</h1>
+<p class="lead">進 Part 4 之前，我們先不急著拆任何一個 CVE。先退一步問：這個子系統到底哪裡「天生」容易出漏洞？前面各章其實已經把答案的零件一個一個埋下了——這一章我們把它們收攏成一張地圖。這門課想把你訓練成防禦者，而防禦者最有槓桿的視角，就是看清楚<strong>錯誤都長在哪裡</strong>，而不是死記某一個 offset。</p>
+
+<section id="map" data-title="攻擊面地圖">
+<h2>先看 user 能從哪些入口影響 kernel</h2>
+<p>攻擊面不是一句形容詞，是一組可以一個一個指出來的「入口」——user 能碰到、能影響 kernel 行為的地方。第一段動畫我們把這些入口擺上地圖。你會發現一個反覆出現的形狀：<strong>user 丟一個數字進共享記憶體，kernel 拿它去 index 自己的陣列</strong>。這個形狀你在 Ch 4 看過一次，這裡它換了三個名字回來。按「下一步」。</p>
+<div class="demo" id="demo-map"></div>
+<p>一句話收束：io_uring 的入口<strong>又寬</strong>。可寫的共享記憶體、多個同形狀的 user 控制 index（<code>sq_array</code> 的 index、buffer ring 的 bid、registered file 的 index）、60 幾個各自一段處理碼的 opcode——每一個都靠 kernel <strong>人工記得</strong>做邊界檢查守住。但「寬」只是一半。攻擊面真正深的地方，在請求<em>進去之後</em>——它不會當場做完，而是在好幾個 context 之間流動。那正是第二段要演的。</p>
+</section>
+
+<section id="complexity" data-title="複雜度 = bug 溫床">
+<h2>狀態 × 路徑：組合爆炸把 bug 藏進交界</h2>
+<p>為什麼光是「入口多」還不足以解釋 io_uring 的漏洞密度？因為真正難的不是入口，是入口<strong>之後</strong>的那台狀態機。一個請求提交後，可能走四條完全不同的完成路徑；而 opcode 有 60 幾個。把這兩個軸乘起來，再乘上每格裡還有的中間狀態，就是組合爆炸。按「下一步」，看 bug 為什麼幾乎都藏在格子的交界。</p>
+<div class="demo" id="demo-grid"></div>
+<p>一句話收束：<strong>危險不是均勻鋪在整張表上的。</strong>最左的 inline 一欄相對安全——單一 context、物件不交接；要命的是右邊那三欄，請求得跨到另一條執行流，所有權要轉手，生命週期全靠手動 refcount 顧。bug 幾乎都落在這些交界：completion 撞上 cancel、teardown 撞上 in-flight。記住這張表的形狀，你讀後面每一個 CVE 時，第一個動作就是<strong>把它放回某一格</strong>。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把這張地圖對到完整分析</h2>
+<p>這兩段動畫是骨架。完整的五個結構性原因（非同步多執行流、糾纏的引用計數物件、反覆轉移的所有權、快速演進的新碼、強大易利用的原語）、六條踩雷集錦、io_uring 攻擊面的歷史弧線，以及 Google 在 kernelCTF 的 60% 數據與分產品停用決策，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/31-attack-surface.md">第 31 章的文字版</a>。這一章我們只畫了地圖；接著 <a href="32-uaf-patterns.html">Ch 32</a> 把地圖上最大的一塊放大——把「引用計數錯誤怎麼變成 UAF」拆到你能在 code review 裡一眼認出來的程度。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="30-cancel-teardown.html">← 上一章<b>Ch 30 cancel 與 teardown</b></a>
+<a class="next" href="32-uaf-patterns.html">下一章 →<b>Ch 32 UAF 模式總論</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, box, arr } = Lesson;
+
+  /* ============ 動畫一：攻擊面地圖——user 能影響 kernel 的入口 ============ */
+  const UX = 26, UW = 126, KX = 366, KW = 168, EY = [80, 128, 176, 224];
+  const UVAL = ['sq_array[i]', 'buf bid', 'file index', 'opcode'];
+  const KVAL = ['sqes[ ]', 'buffers[ ]', 'files[ ]', 'opdef[ ] 60+'];
+  function map1(c) {
+    c = c || {};
+    const show = c.show || 0;
+    const n = [
+      box('uflab', 14, 34, 150, 20, 'user space（可寫）', { c: 'lab plain' }),
+      box('uf', 14, 58, 150, 214, '', { c: 'frame' }),
+      box('kflab', 250, 20, 298, 20, 'kernel', { c: 'lab plain' }),
+      box('kf', 250, 44, 298, 236, '', { c: 'frame' }),
+    ];
+    for (let i = 0; i < show; i++) {
+      const active = c.hit === i;
+      let kCls = 'tok', aCls = '';
+      if (c.allBad) { kCls = 'bad'; aCls = 'bad'; }
+      else if (c.redArrows) { aCls = 'bad'; }
+      if (active) {
+        if (c.safe) { kCls = 'good'; aCls = ''; }
+        else { kCls = 'bad'; aCls = 'bad'; }
+      }
+      n.push(box('u' + i, UX, EY[i], UW, 30, UVAL[i], { c: active ? 'hit adr' : 'adr' }));
+      n.push(box('k' + i, KX, EY[i], KW, 30, KVAL[i], { c: kCls }));
+      n.push(arr('e' + i, UX + UW, EY[i] + 15, KX, EY[i] + 15, { c: aCls }));
+    }
+    if (c.surfAt != null) n.push(box('surf', 250, EY[c.surfAt] - 22, 140, 18, '← 攻擊面入口', { c: 'lab plain bad' }));
+    if (c.checkAt != null) n.push(box('chk', 262, EY[c.checkAt] - 22, 132, 18, '邊界檢查擋住', { c: 'lab plain good' }));
+    return n;
+  }
+  anim($('#demo-map'), {
+    h: 300,
+    code:
+      'idx = READ_ONCE(sq_array[head]);  // user 可寫\n' +
+      'if (idx >= sq_entries) goto drop; // 唯一防線\n' +
+      'sqe = &sqes[idx];                 // 當 index 用\n' +
+      '\n' +
+      'bid = READ_ONCE(buf_ring->bid);   // 同一形狀\n' +
+      'reg = READ_ONCE(sqe->fd);         // registered index\n' +
+      'op  = READ_ONCE(sqe->opcode);     // 60+ 選一',
+    steps: [
+      { say: '先把舞台分清楚：左邊是 user space，右邊是 kernel。兩者之間那條線就是信任邊界。攻擊面，就是 user 能跨過這條線去影響 kernel 的所有<strong>入口</strong>。我們一個一個擺上來。',
+        nodes: map1({ show: 0 }) },
+      { line: 1, say: '第一個入口，你在 Ch 4 見過：user 往共享記憶體寫一個數字 <code>sq_array[head]</code>。kernel 讀出來，<strong>拿它去 index 自己的陣列</strong> <code>sqes[]</code>。這條跨過邊界的線，就是一個攻擊面——user 的值直接選了 kernel 要碰哪塊記憶體。',
+        nodes: map1({ show: 1, hit: 0, surfAt: 0 }) },
+      { line: 2, say: 'kernel 唯一的防線在這一行：讀出來先查界，<code>idx &gt;= sq_entries</code> 就丟掉。查了（<span class="addr" style="color:var(--good)">綠</span>）就擋住越界；漏查，就是拿 user 給的數字去越界讀寫。注意——<strong>這條防線全靠人工記得寫</strong>，型別系統不會幫你。',
+        nodes: map1({ show: 1, hit: 0, safe: true, checkAt: 0 }) },
+      { line: 5, say: '別以為只有一個。同一個形狀，換個名字出現第二、第三次：buffer ring 的 <code>bid</code> 指進 <code>buffers[]</code>、registered file 的 index 指進 <code>files[]</code>。<strong>user 一個數字 → kernel 一個陣列</strong>——三個入口，一模一樣的形狀，各自要記得查界。',
+        nodes: map1({ show: 3, redArrows: true }) },
+      { line: 7, say: '還沒完。user 連 kernel 要跑哪段碼都能選：<code>opcode</code>。6.18 排到 60 幾號，每個 opcode 背後是一段<strong>獨立的處理邏輯</strong>。入口的「種類」又厚了一層——這還只是「提交那一刻」能碰到的。',
+        nodes: map1({ show: 4, redArrows: true }) },
+      { say: '把這些疊起來看：可寫的共享記憶體、三個同形狀的 user 控制 index、60 幾個 opcode。這就是 io_uring 攻擊面<strong>寬</strong>的一面——入口又多又雜，每一個都靠人工紀律守著。但真正要命的深度不在這裡，在請求<strong>跨過這條線之後</strong>怎麼流動。下一段。',
+        nodes: map1({ show: 4, allBad: true }) },
+    ],
+  });
+
+  /* ============ 動畫二：複雜度 = bug 溫床（狀態 × 路徑）============ */
+  const PATHS = ['inline', 'io-wq', 'task_work', 'poll'];
+  const OPS = ['READ', 'RECV', 'ACCEPT'];
+  const CX = [150, 248, 346, 444], CW = 94, RY = [86, 124, 162], RH = 32;
+  function grid2(c) {
+    c = c || {};
+    const n = [
+      box('xlab', 150, 24, 388, 20, '完成路徑 →', { c: 'lab plain' }),
+      box('ylab', 14, 24, 130, 20, 'opcode ↓', { c: 'lab plain' }),
+    ];
+    const cols = c.cols || 0, rows = c.rows || 0;
+    for (let j = 0; j < cols; j++) {
+      const cls = c.safeDanger ? (j === 0 ? 'good' : 'bad') : 'slot';
+      n.push(box('h' + j, CX[j], 50, CW, 28, PATHS[j], { c: cls }));
+    }
+    for (let i = 0; i < rows; i++) n.push(box('op' + i, 14, RY[i], 130, RH, OPS[i], { c: 'tok' }));
+    if (c.fill) {
+      for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) {
+        let cls = c.safeDanger ? (j === 0 ? 'good' : 'bad') : 'slot';
+        if (c.hit && c.hit[0] === i && c.hit[1] === j) cls = 'hit';
+        n.push(box('g' + i + '_' + j, CX[j], RY[i], CW, RH, '', { c: cls }));
+      }
+    }
+    if (c.mult) n.push(box('mult', 118, 206, 404, 30, '× 60 opcodes × 多種狀態 = 數百條路徑', { c: 'bad' }));
+    if (c.cancel) {
+      n.push(box('cxl', 220, 208, 150, 26, 'user: cancel', { c: 'adr' }));
+      n.push(arr('cxa', 295, 206, 295, 158, { c: 'bad' }));
+      n.push(box('boom', 400, 208, 138, 26, 'race → UAF', { c: 'bad' }));
+    }
+    return n;
+  }
+  anim($('#demo-grid'), {
+    h: 244,
+    code:
+      'op = READ_ONCE(sqe->opcode);    // 60+ 選一\n' +
+      'switch (op) { case RECV: ... }  // 每 op 一段\n' +
+      '\n' +
+      'if      (done_inline) complete(req);       // 當場\n' +
+      'else if (force_async) io_queue_iowq(req);  // 丟 io-wq\n' +
+      'else if (armed_poll)  io_arm_poll(req);    // 掛 poll\n' +
+      'else                  io_req_task_queue(req);// task_work',
+    steps: [
+      { say: 'complexity 不是拿來形容的，是可以<strong>數</strong>的。我們用兩個軸把它畫出來：橫軸是請求的完成路徑，直軸是 opcode。先看橫軸。',
+        nodes: grid2({}) },
+      { line: 4, say: '橫軸四格，是一個請求可能走的四條完成路徑：<code>inline</code> 當場做完、丟 <code>io-wq</code> worker、掛 <code>poll</code> 等事件、排 <code>task_work</code> 回頭做。同一個請求，走哪條由當下狀態決定——不是你能預先挑的。',
+        nodes: grid2({ cols: 4 }) },
+      { line: 1, say: '直軸是 opcode。這裡只畫三個：read、recv、accept。但記住——6.18 實際有 <strong>60 幾個</strong>，我只是畫不下。',
+        nodes: grid2({ cols: 4, rows: 3 }) },
+      { line: 2, say: '現在把格子填滿。每一格，是「某個 opcode 走某條完成路徑」時，kernel 要正確維持的狀態。光這張 3×4 的小表，就有 <strong>12 段</strong>各自要寫對的邏輯。',
+        nodes: grid2({ cols: 4, rows: 3, fill: true }) },
+      { line: 2, say: '把 3 換回真實的 60 幾——再乘上每一格裡還有的中間狀態（部分完成、retry、link 到下一個……）。<strong>數百條路徑。</strong>沒有人能把每一條都親手走過一遍，fuzzer 也只能覆蓋一部分。這就是組合爆炸。',
+        nodes: grid2({ cols: 4, rows: 3, fill: true, mult: true }) },
+      { line: 5, say: '但危險<strong>不是均勻</strong>鋪滿的。最左這欄 <code>inline</code> 相對安全（<span class="addr" style="color:var(--good)">綠</span>）：從頭到尾單一 context，物件不交給別人，生命週期和函式呼叫對齊。右邊三欄就不一樣了——請求得跨到<strong>另一條執行流</strong>，所有權要轉手。',
+        nodes: grid2({ cols: 4, rows: 3, fill: true, safeDanger: true }) },
+      { line: 5, say: 'bug 幾乎都藏在交界。盯住這一格：RECV 丟到 <code>io-wq</code> 執行的<strong>同時</strong>，user 下了 cancel——兩條路搶同一個 <code>io_kiocb</code>。completion 撞上 cancel，refcount 一算錯，就是 race → UAF 的案發現場。後面 Ch 32、33 要拆的，全在這些紅格的邊上。',
+        nodes: grid2({ cols: 4, rows: 3, fill: true, safeDanger: true, hit: [1, 1], cancel: true }) },
+    ],
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三個 syscall：setup / enter / register — io_uring 全解 第 3 章</title>
+<meta name="description" content="用動畫看清 io_uring 只有三個 syscall 的分工，以及 enter 為什麼一個呼叫就同時提交又等待。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 3 章</p>
+<h1>三個 syscall：setup / enter / register</h1>
+<p class="lead">傳統 I/O 有幾十個 syscall：read、write、recv、accept、fsync、openat⋯⋯每個都是獨立一道進 kernel 的門。io_uring 把這整張表收成<strong>三個</strong>。先記住它們的分工，你就抓住了整門課的骨架。</p>
+
+<section id="roles" data-title="三個 syscall 的分工">
+<h2>開店、備料、營業</h2>
+<p>我喜歡用一家店來想這三個 syscall——它們的呼叫頻率天差地別，而頻率決定了各自的設計。按「下一步」，看一天怎麼開張。</p>
+<div class="demo" id="demo-roles"></div>
+<p>看懂這張圖，你就不會問「為什麼 timeout 不是一個 syscall」——因為 timeout 是一種<strong>操作</strong>，它是 SQE 裡的一個 opcode，走 enter 提交。io_uring 的哲學是：凡是「操作」一律變成 SQE，syscall 只留給「建立、備料、進出」這三件框架的事。</p>
+</section>
+
+<section id="opcode" data-title="操作變成資料">
+<h2>幾十個操作，收進一個欄位</h2>
+<p>這是整個設計的轉捩點：操作的「種類」，從「各走各的 syscall」變成了「SQE 裡的一個 byte」。read 是 22、accept 是 13、send_zc 是 47⋯⋯全都用同一個 enter 送出去。新增一種操作，kernel 只要加一個 opcode，不用加 syscall、不用動 glibc。</p>
+<div class="scroll"><table>
+<thead><tr><th>傳統</th><th>io_uring</th></tr></thead>
+<tbody>
+<tr><td><code>read()</code>、<code>write()</code>、<code>accept()</code>⋯幾十道門</td><td>一道門 <code>io_uring_enter()</code>，門票上寫 <code>opcode</code></td></tr>
+<tr><td>新增操作 → 加 syscall、改 glibc</td><td>新增操作 → kernel 加一個 opcode 號</td></tr>
+<tr><td>一次一個請求</td><td>一次 enter 送任意多個</td></tr>
+</tbody>
+</table></div>
+</section>
+
+<section id="enter" data-title="enter：一次做兩件事">
+<h2>enter 的回傳值，很多人第一次就看錯</h2>
+<p>熱路徑上唯一的 syscall 是 <code>enter</code>，它一個呼叫<strong>同時</strong>做提交和等待。這段動畫我要你盯住最後兩步的那個回傳值——它是最常見的誤解來源。</p>
+<div class="demo" id="demo-enter"></div>
+<p>記牢三件事：① <code>enter</code> 的回傳值是<strong>提交出去的 SQE 數</strong>，不是完成數；要知道完成幾個，去數 CQ 裡多了幾個 CQE。② <code>min_complete</code> 只有在 flags 帶了 <code>IORING_ENTER_GETEVENTS</code> 時才生效——忘了帶，enter 提交完立刻返回、完全不等，你的迴圈會以為沒事發生而空轉。③ 提交成功 ≠ 完成，更 ≠ 成功：一個 SQE 可能提交了、完成了，但 <code>res</code> 是 <code>-EBADF</code>。</p>
+</section>
+
+<section id="register" data-title="register：把成本提前付掉">
+<h2>第三個 syscall：register，純粹是為了省</h2>
+<p><code>register</code> 是 Ch 2 沒碰到的那個，而且它<strong>完全可選</strong>——Ch 2 整支程式沒 register 過任何東西照跑。它的動機只有一句話：<em>有些成本本來每個 I/O 都要付一次，register 讓你付一次就好。</em></p>
+<ul>
+<li><strong>registered files</strong>（Ch 15）：平常每次用 fd 做 I/O，kernel 都要去你的 fd table 查出 <code>struct file</code>、加引用計數。先把一組 fd register 進去、之後用 index 引用，這筆查表就省了。</li>
+<li><strong>registered buffers</strong>（Ch 15）：I/O 要把 user buffer 的頁 pin 住防止被換走。先 register、頁一次 pin 好，之後重複用，不必每次 pin/unpin。</li>
+</ul>
+<p>它登記的每一類資源後面都有專章（pbuf ring 在 Ch 14、restrictions 在 Ch 39⋯⋯）。這章你只要帶走這個定位：<strong>register 是「備料」入口，可選，是效能優化與進階功能的門，不是必經之路</strong>。先會 setup + enter，再按需加 register。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把環的記憶體攤開</h2>
+<p>三個 syscall 的角色清楚了，但我們一直把「SQ/CQ 環的記憶體長怎樣」當黑盒。<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/03-three-syscalls.md">第 3 章文字版</a>有三個 syscall 的完整參數表、flag 家族地圖與可編譯的 raw 範例。下一章 <a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/04-shared-ring-memory.md">Ch 4</a> 把環的記憶體佈局、間接 index 陣列、三個 mmap offset 徹底畫出來。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="02-thirty-minute-tour.html">← 上一章<b>Ch 2 三十分鐘全貌</b></a>
+<a class="next" href="04-shared-ring-memory.html">下一章 →<b>Ch 4 共享記憶體環</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, box, arr } = Lesson;
+
+  /* ===== 動畫一：三個 syscall 的分工 ===== */
+  const ST = [
+    { k: 'su', x: 18,  name: 'setup · 425',    sub: '開店 · 一次性' },
+    { k: 'rg', x: 198, name: 'register · 427', sub: '備料 · 可選' },
+    { k: 'en', x: 378, name: 'enter · 426',    sub: '營業 · 熱路徑' },
+  ];
+  function stations(active, done) {
+    const out = [];
+    ST.forEach(s => {
+      let c = 'slot';
+      if (done.includes(s.k)) c = 'good';
+      if (s.k === active) c = 'hit';
+      if (s.k === 'rg' && active !== 'rg' && !done.includes('rg')) c = 'dash';
+      out.push(box(s.k, s.x, 86, 164, 56, s.name, { c }));
+      out.push(box(s.k + 'l', s.x, 150, 164, 22, s.sub, { c: 'lab plain' }));
+    });
+    return out;
+  }
+  anim($('#demo-roles'), {
+    h: 232,
+    code:
+      'int fd = io_uring_setup(8, &p);        // 425\n' +
+      'io_uring_register(fd, ...);            // 427（可選）\n' +
+      'for (;;)\n' +
+      '    io_uring_enter(fd, n, 1, GETEVENTS); // 426',
+    steps: [
+      { say: '一天開張：三個 syscall，呼叫頻率完全不同。', nodes: stations(null, []) },
+      { line: 1, say: '① <b>setup</b>＝開店：建實例、配 SQ/CQ 環、回傳 <span class="addr">ring_fd</span>。每個 ring 只做一次，慢一點無所謂。',
+        nodes: [...stations('su', []), box('fd', 18, 182, 164, 26, 'ring_fd = 3', { c: 'adr', from: [18, 86] })] },
+      { line: 2, say: '② <b>register</b>＝備料：可選。把 files／buffers 預先交給 kernel 記住，之後每次 I/O 省掉查表與 pin 頁。',
+        nodes: [...stations('rg', ['su']), box('fd', 18, 182, 164, 26, 'ring_fd = 3', { c: 'adr' }),
+                box('res', 198, 182, 164, 26, 'files / buffers →kernel', { c: 'adr', from: [198, 86] })] },
+      { line: 4, say: '③ <b>enter</b>＝營業：熱路徑，把 SQE 送出去＋收完成。這一次手動呼叫。',
+        nodes: [...stations('en', ['su', 'rg']), box('fd', 18, 182, 164, 26, 'ring_fd = 3', { c: 'adr' }),
+                box('res', 198, 182, 164, 26, 'files / buffers →kernel', { c: 'adr' })] },
+      { line: 4, say: 'enter 每秒可能被叫上百萬次——所以它想盡辦法一次做很多事（批次），甚至在 SQPOLL 下由 kernel thread 自己輪，連這個 syscall 都省掉（次數 → 0）。',
+        nodes: [...stations('en', ['su', 'rg']), box('fd', 18, 182, 164, 26, 'ring_fd = 3', { c: 'adr' }),
+                box('res', 198, 182, 164, 26, 'files / buffers →kernel', { c: 'adr' }),
+                box('loop', 378, 182, 164, 26, '反覆 · SQPOLL 可省到 0', { c: 'hit' })] },
+    ],
+  });
+
+  /* ===== 動畫二：enter 一次提交又等待 ===== */
+  const XS = [150, 232, 314, 396], SW = 78, SY = 64, CY = 150;
+  function ring(label, y, cells) {
+    const out = [box(label.k, 44, y, 72, 44, label.t, { c: 'frame' })];
+    for (let i = 0; i < 4; i++) {
+      const cell = cells[i] || {};
+      out.push(box(label.k + i, XS[i], y, SW, 44, cell.t || '', { c: cell.c || 'slot' }));
+    }
+    return out;
+  }
+  const sq = cells => ring({ k: 'sq', t: 'SQ' }, SY, cells);
+  const cq = cells => ring({ k: 'cq', t: 'CQ' }, CY, cells);
+  const R = { t: 'read', c: 'tok' };
+  anim($('#demo-enter'), {
+    h: 248,
+    code:
+      'io_uring_prep_read(sqe0, ...);\n' +
+      'io_uring_prep_read(sqe1, ...);\n' +
+      'io_uring_prep_read(sqe2, ...);\n' +
+      'n = io_uring_enter(fd, 3, 1, GETEVENTS);\n' +
+      '// n == ? ',
+    steps: [
+      { line: 3, say: 'SQ 裡填好 3 個 read，CQ 還是空的。我們要一次把它們送出去。',
+        nodes: [...sq([R, R, R]), ...cq([])] },
+      { line: 4, say: '一個 <code>enter</code> 呼叫，同時做兩件事：<b>送出 3 個</b>（to_submit=3）＋<b>至少等 1 個回來</b>（min_complete=1，配 GETEVENTS 才生效）。',
+        nodes: [...sq([R, R, R]), ...cq([]), box('call', 150, 200, 320, 30, 'enter(fd, 3, 1, GETEVENTS)', { c: 'hit' })] },
+      { say: 'kernel 把這 3 個 SQE 取走去做。',
+        nodes: [...sq([{ t: '取走', c: 'dash' }, { t: '取走', c: 'dash' }, { t: '取走', c: 'dash' }]), ...cq([]),
+                box('call', 150, 200, 320, 30, 'kernel 取走 3 個 SQE', { c: 'slot' })] },
+      { line: 5, say: '第 1 個完成，CQ 多一個 CQE，min_complete=1 滿足，enter 回來了。注意回傳值 <b>n = 3</b>——那是<b>提交數</b>，不是完成數！',
+        nodes: [...sq([{ t: '取走', c: 'dash' }, { t: '取走', c: 'dash' }, { t: '取走', c: 'dash' }]),
+                ...cq([{ t: 'res=16', c: 'hit' }]),
+                box('ret', 150, 200, 320, 30, 'n = 3（提交數）', { c: 'good' })] },
+      { say: '就算這時其實已經完成 2 個，回傳值<b>還是 3</b>。要知道「完成幾個」，永遠去數 CQ 裡有幾個 CQE——別拿 enter 的回傳值當完成數。',
+        nodes: [...sq([{ t: '取走', c: 'dash' }, { t: '取走', c: 'dash' }, { t: '取走', c: 'dash' }]),
+                ...cq([{ t: 'res=16', c: 'good' }, { t: 'res=16', c: 'hit' }]),
+                box('ret', 150, 200, 320, 30, 'n 仍是 3 · 完成數看 CQ', { c: 'good' })] },
+    ],
+  });
+})();
+</script>
+</body>
+</html>

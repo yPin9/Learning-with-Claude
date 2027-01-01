@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>共享記憶體環：SQ/CQ 佈局與 mmap — io_uring 全解 第 4 章</title>
+<meta name="description" content="用動畫攤開 io_uring 的記憶體：為什麼 SQ 環只存索引、SQE 本體隔一層住在別處，以及三個 mmap offset 各映射哪一塊。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 4 章</p>
+<h1>共享記憶體環：SQ/CQ 佈局與 mmap</h1>
+<p class="lead">你用 liburing 寫 io_uring，九成時間不用管環的記憶體長怎樣。但只要開始 debug 詭異行為、或翻 kernel 原始碼，這塊就躲不掉。這章先問你一個最反直覺的問題：你填的那個 SQE，其實<strong>根本不住在 SQ 環裡</strong>——那它在哪？</p>
+
+<section id="three" data-title="先認識三塊記憶體">
+<h2>三塊記憶體，不是一塊</h2>
+<p>初學最大的誤解是「io_uring 就是一個環」。其實 <code>io_uring_setup</code> 之後，你要 <code>mmap</code> <strong>三塊</strong>各自獨立的東西：</p>
+<ul>
+<li><strong>SQ 環</strong>：metadata（head / tail / mask⋯）加上一排叫 <code>sq_array</code> 的索引。</li>
+<li><strong>CQ 環</strong>：metadata 加上 <code>cqes</code> 陣列——完成事件本體直接住這。</li>
+<li><strong>SQE 本體陣列</strong>：你填請求的地方，一格 64 byte，單獨一塊。</li>
+</ul>
+<p>兩個環長得<strong>不對稱</strong>：CQE 直接住 CQ 環裡，SQE 卻隔著一層索引住在別處。這一章兩段動畫，就把這個不對稱講透——先看那層索引為什麼存在。</p>
+</section>
+
+<section id="indirect" data-title="為什麼 SQ 多一層索引">
+<h2>SQ 環存的不是 SQE，是索引</h2>
+<p>CQ 那邊很直觀：kernel 要回報完成，就往 <code>cqes[tail &amp; mask]</code> 寫一個 CQE，推 tail。SQ 大可以如法炮製，但它偏偏多繞一層。按「下一步」，看 kernel 怎麼取一個 SQE，以及這層間接換來了什麼。</p>
+<div class="demo" id="demo-indirect"></div>
+<p>一句話收束：<code>sq_array</code> 是「這一輪的播放清單」，<code>sqes[]</code> 是「素材庫」。兩者分離，於是你能重用、能亂序提交。代價是 kernel 從 user 可寫的 <code>sq_array</code> 讀出 index 後，<strong>一定要做邊界檢查</strong>——這正是 io_uring 攻擊面的典型模式，Part 4 會一再遇到它的變體（buffer ring 的 bid、registered file 的 index 都是同一個形狀）。不需要這層彈性時，<code>IORING_SETUP_NO_SQARRAY</code> 可以把它整個拿掉。</p>
+</section>
+
+<section id="mmap" data-title="三塊 mmap 的佈局">
+<h2>三個 magic offset，各映射一塊</h2>
+<p>setup 回來後，你拿 <code>ring_fd</code> 配三個 offset 常數各 <code>mmap</code> 一次。這三個 offset 不是記憶體位址，是傳給 <code>mmap</code> 的 token，kernel 用它分辨你要哪一塊。看這三次 mmap 怎麼擺出整個佈局。</p>
+<div class="demo" id="demo-mmap"></div>
+<p>記住兩件事。其一，<code>IORING_FEAT_SINGLE_MMAP</code>（5.4 起、6.18 一定有）把 SQ 和 CQ 兩環塞進同一塊物理記憶體，一次 mmap 兩環搞定；<strong>但 SQE 本體陣列永遠是獨立的第三塊</strong>，SINGLE_MMAP 碰不到它。其二，每個欄位的 byte offset 由 kernel 透過 <code>sq_off</code> / <code>cq_off</code> 回填（實測 <code>sq.tail=4</code>、<code>cq.cqes=64</code>⋯），你要用「基底 + offset」定位，<strong>千萬別硬編</strong>——換 kernel 版本或開不同 flag 就錯。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把每個 byte 對到實測數字</h2>
+<p>這兩段動畫是骨架；完整的 <code>io_sqring_offsets</code> / <code>io_cqring_offsets</code> 逐欄位說明、kernel 6.18 實測的 offset 數字（<code>cqes=64</code>、<code>array=320</code> 怎麼互相驗算）、SQE/CQE 結構的 union 細節與 big CQE，都在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/04-shared-ring-memory.md">第 4 章的文字版</a>。接著 <a href="05-submit-complete-ordering.html">Ch 5</a> 把我們一直死記的「推 tail 要 store-release、讀 tail 要 acquire」講到底：為什麼需要屏障、漏了會怎樣、為什麼這種 bug 在 x86 不現形卻在 ARM 爆炸。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="03-three-syscalls.html">← 上一章<b>Ch 3 三個 syscall</b></a>
+<a class="next" href="05-submit-complete-ordering.html">下一章 →<b>Ch 5 提交與完成的 ordering</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, box, arr } = Lesson;
+
+  /* ============ 動畫一：SQ 的兩層間接 ============ */
+  const SW = 64, SH = 44, XS = [150, 232, 314, 396], AY = 64, EY = 200;
+  const SQE = ['READ', 'WRITE', 'SEND', 'POLL'];
+  function stage(c) {
+    c = c || {};
+    const a = c.a || ['', '', '', ''];
+    const n = [
+      box('alab', 6, AY, 134, SH, 'sq_array', { c: 'lab plain' }),
+      box('alab2', 6, AY + SH + 2, 134, 18, '這輪的清單', { c: 'lab plain' }),
+      box('elab', 6, EY, 134, SH, 'sqes[ ]', { c: 'lab plain' }),
+      box('elab2', 6, EY + SH + 6, 134, 18, 'SQE 素材庫', { c: 'lab plain' }),
+    ];
+    for (let i = 0; i < 4; i++) {
+      let cls = 'slot';
+      if (c.aHit === i) cls = c.aBad ? 'bad' : 'hit';
+      else if (a[i] !== '') cls = 'adr';
+      n.push(box('a' + i, XS[i], AY, SW, SH, a[i], { c: cls }));
+    }
+    for (let i = 0; i < 4; i++) {
+      n.push(box('e' + i, XS[i], EY, SW, SH, SQE[i], { c: c.eHit === i ? 'hit' : 'tok' }));
+      n.push(box('el' + i, XS[i], EY + SH + 6, SW, 18, '[' + i + ']', { c: 'lab plain' }));
+    }
+    (c.links || []).forEach((lk, j) => {
+      n.push(arr('lk' + j, XS[lk[0]] + SW / 2, AY + SH, XS[lk[1]] + SW / 2, EY, { b: lk[2] || 0, c: c.linkBad ? 'bad' : '' }));
+    });
+    if (c.dropped) n.push(box('drop', 288, 12, 212, 28, 'sq_dropped++', { c: 'bad' }));
+    return n;
+  }
+  anim($('#demo-indirect'), {
+    h: 288,
+    code:
+      'head = sq_head++ & mask;      // 折槽\n' +
+      'head = sq_array[head];        // 間接：再查一次\n' +
+      'if (head >= sq_entries)       // 邊界檢查！\n' +
+      '    return false;  // dropped++\n' +
+      'sqe = &sqes[head];            // 取真正的 SQE',
+    steps: [
+      { say: '先把兩塊東西分清楚。下面 <code>sqes[]</code> 是請求的本體，一格 64 byte；上面 <code>sq_array</code> 只存數字。記住這句：<strong>SQ 環裡存的不是 SQE，是索引。</strong>',
+        nodes: stage({}) },
+      { line: 1, say: 'kernel 要取第一個請求。先折槽：<code>sq_head &amp; mask = 0</code>，落在 sq_array 的第 0 格。',
+        nodes: stage({ a: ['0', '1', '2', '3'], aHit: 0 }) },
+      { line: 2, say: '關鍵在這步——它<strong>不</strong>直接去 sqes[0]，而是先讀出 sq_array[0] 裡存的數字。這裡存的是 <span class="addr">0</span>。',
+        nodes: stage({ a: ['0', '1', '2', '3'], aHit: 0, links: [[0, 0]] }) },
+      { line: 5, say: '再拿這個數字去 <code>sqes[0]</code> 取真正的請求。平常 liburing 讓 <code>array[i] = i</code>，一對一，所以你以為這層是多餘的——先別急，往下看。',
+        nodes: stage({ a: ['0', '1', '2', '3'], eHit: 0, links: [[0, 0]] }) },
+      { say: '這層間接真正的用處在這：<code>sq_array</code> 是「這一輪的播放清單」。這輪我排 <span class="addr">[2, 0]</span>——先提交 sqes[2]、再 sqes[0]，順序隨我，<strong>sqes 本體動都不用動</strong>。',
+        nodes: stage({ a: ['2', '0', '', ''], links: [[0, 2], [1, 0]] }) },
+      { say: '想重發同一個 read？不必重填 64 byte——<code>sq_array</code> 兩格都放 <span class="addr">0</span> 就好。固定的請求寫一次、反覆點名。這就是把「填寫順序」和「提交順序」解耦。',
+        nodes: stage({ a: ['0', '0', '', ''], links: [[0, 0, 34], [1, 0]] }) },
+      { line: 2, say: '但先別高興太早。<code>sq_array</code> 是 <strong>user 能隨便寫</strong>的共享記憶體。要是我在第 0 格塞一個 <strong>999</strong> 呢？kernel 讀出來的 index 就成了 999。',
+        nodes: stage({ a: ['999', '', '', ''], aHit: 0, aBad: true }) },
+      { line: 3, say: '所以 kernel 讀出來立刻檢查 <code>head &gt;= sq_entries</code>。超界就丟掉、<code>sq_dropped</code> 加一，<strong>絕不</strong>拿去 <code>sqes[999]</code> 越界讀。讀 io_uring 的 CVE，第一個要盯的就是這種「user 控制的 index 進了 kernel 陣列」。',
+        nodes: stage({ a: ['999', '', '', ''], aHit: 0, aBad: true, dropped: true }) },
+    ],
+  });
+
+  /* ============ 動畫二：三塊 mmap 的佈局 ============ */
+  const FY = 92, FH = 140;
+  const sqBlock = hl => [
+    box('sqf', 18, FY, 170, FH, '', { c: 'frame' }),
+    box('sqoff', 18, FY - 28, 170, 20, 'off 0x0', { c: 'lab plain adr' }),
+    box('sqm', 32, FY + 16, 142, 42, 'SQ metadata', { c: 'slot' }),
+    box('sqa', 32, FY + 80, 142, 42, 'sq_array[8]', { c: hl ? 'hit' : 'slot' }),
+  ];
+  const cqBlock = hl => [
+    box('cqf', 196, FY, 170, FH, '', { c: 'frame' }),
+    box('cqoff', 196, FY - 28, 170, 20, 'off 0x8000000', { c: 'lab plain adr' }),
+    box('cqm', 210, FY + 16, 142, 42, 'CQ metadata', { c: 'slot' }),
+    box('cqe', 210, FY + 80, 142, 42, 'cqes[16]', { c: hl ? 'hit' : 'tok' }),
+  ];
+  const sqeBlock = hl => [
+    box('sef', 388, FY, 154, FH, '', { c: 'frame' }),
+    box('seoff', 388, FY - 28, 154, 20, 'off 0x10000000', { c: 'lab plain adr' }),
+    box('sek', 400, FY + 28, 130, 76, 'SQE 本體 ×8', { c: hl ? 'hit' : 'tok' }),
+  ];
+  const smmap = () => box('sm', 18, FY + FH + 10, 348, 22, '↑ SINGLE_MMAP：這兩塊其實是同一次 mmap', { c: 'lab plain' });
+  anim($('#demo-mmap'), {
+    h: 286,
+    code:
+      'r  = io_uring_setup(8, &p);\n' +
+      'sq = mmap(0, sz,  ..., r, IORING_OFF_SQ_RING);\n' +
+      'cq = sq;   // SINGLE_MMAP：同一塊\n' +
+      'se = mmap(0, sz2, ..., r, IORING_OFF_SQES);\n' +
+      'sqe = &se[ sq_array[head] ];  // 隔一層',
+    steps: [
+      { line: 1, say: 'setup 回來，給你 <span class="addr">ring_fd</span>，順便在 <code>p</code> 裡填好每個欄位的 byte offset。但環的記憶體還不在你手上——得自己 mmap 三次。',
+        nodes: [box('setup', 150, FY + 34, 260, 70, 'io_uring_setup → fd=3', { c: 'hit' })] },
+      { line: 2, say: '第一次 mmap，offset 傳 <code>0x0</code>：拿到 <strong>SQ 環</strong>。這個 0x0 不是記憶體位址，是「我要哪一塊」的暗號。',
+        nodes: sqBlock() },
+      { line: 3, say: '照理第二塊 CQ 環要再 mmap 一次⋯⋯但 6.18 一定有 <code>SINGLE_MMAP</code>：SQ 和 CQ 擠在同一塊物理記憶體，<code>cq = sq</code> 直接指過去，省一次 syscall。',
+        nodes: [...sqBlock(), ...cqBlock(), smmap()] },
+      { line: 4, say: '第三次 mmap，offset <code>0x10000000</code>：<strong>SQE 本體陣列</strong>。這塊永遠獨立，SINGLE_MMAP 只合併前兩個環、碰不到它。漏掉這次 mmap，一碰 SQE 就 segfault。',
+        nodes: [...sqBlock(), ...cqBlock(), ...sqeBlock(), smmap()] },
+      { say: '現在看清楚每塊裝什麼。CQ 環裡，<code>cqes</code> 就是 CQE 本體，kernel 寫完直接住這、沒有間接。可是 SQ 環裡只有 <code>sq_array</code> 這排<strong>索引</strong>——',
+        nodes: [...sqBlock(true), ...cqBlock(true), ...sqeBlock(), smmap()] },
+      { line: 5, say: '——真正的 SQE 不住 SQ 環，在第三塊。<code>sq_array</code> 存的那個數字，就是上一段那層間接，指到這裡來取 64 byte 的請求本體。',
+        nodes: [...sqBlock(true), ...cqBlock(), ...sqeBlock(true), smmap(),
+                arr('ind', 176, 193, 398, 158, { b: 48 })] },
+    ],
+  });
+})();
+</script>
+</body>
+</html>

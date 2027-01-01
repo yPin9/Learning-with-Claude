@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>完成路徑：io_req_complete — io_uring 全解 第 25 章</title>
+<meta name="description" content="用動畫走完 io_uring 的完成路徑：結果怎麼從 req->cqe 變成 CQ 環裡一筆 CQE、唯一一次 store-release 推 tail、喚醒等待者；以及 io-wq worker「當場填」和 DEFER_TASKRUN「繞回 owner task 再填」兩條路的差別。">
+<link rel="icon" href="../../../assets/logo.svg">
+<link rel="stylesheet" href="../../../assets/lesson.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"></aside>
+<main>
+<p class="crumb"><a href="index.html">io_uring 互動教材</a> · 第 25 章</p>
+<h1>完成路徑：io_req_complete</h1>
+<p class="lead">operation handler 跑完了，<code>res</code> 算好了——然後呢？這一章我們只盯一件事：一個結果，怎麼變成 CQ 環裡 user 看得到的一筆 CQE。你會發現最反直覺的一點：<strong>填 CQE 的那個 CPU，常常不是當初提交請求的那個 task</strong>。先看最單純的那條路，再看為什麼有時候得繞一大圈。</p>
+
+<section id="fill" data-title="填 CQE 並發佈">
+<h2>結果怎麼變成環裡一筆 CQE</h2>
+<p>先講清楚一件事：<code>res</code> 不是在這裡算出來的。handler 早就用 <code>io_req_set_res()</code> 把它填進 <code>req-&gt;cqe</code> 了。完成路徑只做搬運——把這 16 bytes 搬進共享環、推 tail、叫醒等的人。按「下一步」，看這三個動作各在哪一行。</p>
+<div class="demo" id="demo-fill"></div>
+<p>三個重點釘住：其一，真正填寫就是一個 <code>memcpy</code>，把 <code>req-&gt;cqe</code> 整包複製進環，<strong>不做任何計算</strong>。其二，kernel 填 CQE 時只動私有的 <code>cached_cq_tail</code>，<strong>整批填完才</strong>用一次 <code>smp_store_release</code> 發佈到共享的 <code>rings-&gt;cq.tail</code>——這是整條路徑唯一一次 release 屏障，對應 user 端收 CQE 前的 acquire（Ch 5）。中途 user 看不到半成品。其三，<code>io_cqring_wake</code> 叫醒等待者和填 CQE 是分開的：CQE 永遠先進環；若另外註冊了 eventfd，是 <code>io_commit_cqring_flush</code> 這條岔路再額外敲一下門，和填 CQE 互不影響。</p>
+</section>
+
+<section id="paths" data-title="直接完成 vs task_work">
+<h2>為什麼有時候不能當場填</h2>
+<p>上面那條路有個前提：填 CQE 的人得「有資格」碰環。可是一個 <code>accept</code> 卡住，會被丟到 io-wq worker thread 上跑——那個 worker 既不是提交者 task、也沒有 <code>uring_lock</code>。它跑完之後能不能自己填？答案看這個 ring 開了什麼。兩個分頁對照：同一個 worker、同一筆結果，走出兩條完全不同的路。</p>
+<div class="demo" id="demo-paths"></div>
+<p>分水嶺是 <code>ctx-&gt;lockless_cq</code>。普通 ring 它是 <code>false</code>：worker 可以自己填，但必須先拿 <code>completion_lock</code> 排他，因為提交主線、IRQ 都可能同時想碰 CQ——這是個多 producer 的局面。而開了 <strong>DEFER_TASKRUN</strong> 的 ring，<code>lockless_cq</code> 為真，它賭的是「<strong>只有提交者那一個 task 會填 CQE</strong>」——既然 producer 只有一個，連鎖都省了。代價就是：worker 這種外人<strong>不准</strong>自己填，只能把 <code>req-&gt;io_task_work.func</code> 設好、丟進 task_work，送回 owner task 再填（task_work 的機制本身是 Ch 27）。繞一圈，<code>io_req_task_complete</code> 其實又退回最單純那條 defer 路——所以說「三條完成路徑最後匯流成一條」，真正把 CQE 搬進環的永遠是 <code>io_fill_cqe_req</code>，差別只在誰、在什麼鎖底下呼叫它。</p>
+</section>
+
+<section id="next" data-title="接下來">
+<h2>把三條路徑對到原始碼</h2>
+<p>這兩段動畫抓的是骨架：填 + 發佈 + 喚醒，以及「當場填 vs 繞回 owner」。完整的三條路徑（deferred 批次填、io-wq post、task_work）逐函式對照、<code>completion_lock</code> 到底保護什麼、<code>lockless_cq</code> 的 setup 條件、CQ overflow 環滿了怎麼掛備援鏈、eventfd 喚醒的慢路，全在<a href="https://github.com/yPin9/Learning-with-Claude/blob/main/systems/io_uring/25-completion-path.md">第 25 章的文字版</a>。這一章我們一直把一個名詞當黑盒帶過——「阻塞類 op 會被丟到 io-wq」。<a href="26-io-wq.html">Ch 26</a> 就打開這個 worker pool，看 io_uring 怎麼處理「會卡住的 I/O」。</p>
+</section>
+
+<nav class="pager">
+<a class="prev" href="24-issue-sqe.html">← 上一章<b>Ch 24 io_issue_sqe</b></a>
+<a class="next" href="26-io-wq.html">下一章 →<b>Ch 26 io-wq worker pool</b></a>
+</nav>
+</main>
+</div>
+
+<script src="../../../assets/lesson.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, anim, tabs, box, arr } = Lesson;
+
+  /* ============ 動畫一：填 CQE 並發佈 ============ */
+  const SW = 74, SH = 52, XS = [180, 258, 336, 414];
+  function stage(c) {
+    c = c || {};
+    const cached = c.cached == null ? 0 : c.cached;
+    const n = [
+      box('reqlab', 14, 30, 130, 18, 'req->cqe', { c: 'lab plain' }),
+      box('req', 14, 52, 130, 48, c.reqGone ? '已搬走' : 'res=16', { c: c.reqGone ? 'dash' : 'tok' }),
+      box('cqlab', 96, 150, 78, 52, 'CQ 環', { c: 'lab plain' }),
+    ];
+    for (let i = 0; i < 4; i++) {
+      let cls = 'slot', t = '';
+      if (c.fill && i === 0) { cls = 'good'; t = 'res=16'; }
+      else if (c.getHit === i) { cls = 'hit'; }
+      n.push(box('cq' + i, XS[i], 150, SW, SH, t, { c: cls }));
+    }
+    n.push(box('cachedT', XS[cached], 120, SW, 20, '▼ cached', { c: 'lab plain adr' }));
+    n.push(box('sharedLbl', 316, 226, 206, 18, 'rings->cq.tail（共享）', { c: 'lab plain' }));
+    n.push(box('shared', 316, 246, 206, 42, 'cq.tail = ' + (c.shared || 0), { c: c.sharedHit ? 'hit' : 'slot' }));
+    n.push(box('waiter', 20, 246, 200, 42, c.woke ? '等待者醒了 ✔' : '等待者 😴 睡', { c: c.woke ? 'good' : 'slot' }));
+    if (c.cpy) n.push(arr('cpy', 110, 100, 205, 150, { b: 24 }));
+    if (c.pub) n.push(arr('pub', 250, 204, 400, 246, { b: 18 }));
+    if (c.wake) n.push(arr('wake', 314, 267, 224, 267, { b: 0 }));
+    return n;
+  }
+  anim($('#demo-fill'), {
+    h: 300,
+    code:
+      'io_req_set_res(req, 16, 0);      // handler 早填好 res\n' +
+      '// ---- 完成路徑只負責搬進環 ----\n' +
+      'io_get_cqe(ctx, &cqe);           // 要 CQ 下一格空槽\n' +
+      'memcpy(cqe, &req->cqe, 16);      // 整包複製進環\n' +
+      '// cached_cq_tail++   (kernel 私有影子)\n' +
+      'smp_store_release(cq.tail, 1);   // io_commit_cqring\n' +
+      'io_cqring_wake(ctx);             // 敲醒 cq_wait 等待者',
+    steps: [
+      { line: 1, say: 'operation handler 早就用 <code>io_req_set_res</code> 把 <code>res=16</code> 填進 <code>req->cqe</code> 了。完成路徑<strong>不算結果</strong>，只負責搬。看舞台：req 帶著結果，環是空的，一個等待者睡在 <span class="addr">cq_wait</span> 上。',
+        nodes: stage({}) },
+      { line: 3, say: '<code>io_get_cqe</code> 在 <span class="addr">cached_cq_tail</span> 指的位置要一個空槽——第 0 格。它拿不到槽的唯一原因是環滿了；這裡沒滿。',
+        nodes: stage({ getHit: 0 }) },
+      { line: 4, move: 1200, say: '<code>memcpy</code> 把 <code>req->cqe</code> 整包搬進第 0 格，順手把 kernel 私有的 <span class="addr">cached_cq_tail</span> 推到 1。<strong>但共享的 cq.tail 還是 0</strong>——user 現在完全看不到這筆，等待者照睡。',
+        nodes: stage({ fill: true, cached: 1, cpy: true }) },
+      { line: 6, move: 1200, say: '<code>io_commit_cqring</code> 一行 <strong>smp_store_release</strong>，把 cached 的值發佈到共享 <span class="addr">cq.tail</span>。整條路徑<strong>唯一一次</strong> release 屏障（回扣 Ch 5）：發佈之後，user 一讀到新 tail 就保證看得到剛填好的那格。',
+        nodes: stage({ fill: true, cached: 1, shared: 1, sharedHit: true, pub: true }) },
+      { line: 7, say: '<code>io_cqring_wake</code> 敲醒睡在 <span class="addr">cq_wait</span> 上的人。它醒來用 acquire 讀 <code>cq.tail</code>，看到 <code>1 ≠ head</code>——有東西！收走 <code>res=16</code>。結果終於到 user 手上。',
+        nodes: stage({ fill: true, cached: 1, shared: 1, sharedHit: true, woke: true, wake: true }) },
+    ],
+  });
+
+  /* ============ 動畫二：直接完成 vs task_work ============ */
+  function scene(c) {
+    c = c || {};
+    const n = [
+      box('wlab', 18, 34, 140, 18, 'io-wq worker', { c: 'lab plain' }),
+      box('worker', 18, 54, 140, 72, '', { c: c.workerOn ? 'hit' : 'frame' }),
+      box('req', c.reqAt === 'owner' ? 388 : 38, c.reqAt === 'owner' ? 184 : 74, 100, 36, 'res=64', { c: c.reqGone ? 'dash' : 'tok' }),
+      box('cqlab', 388, 34, 152, 18, 'CQ 環（共享）', { c: 'lab plain' }),
+      box('cq', 388, 54, 152, 64, c.cqFill ? 'CQE ✔ res=64' : 'CQ 環', { c: c.cqFill ? 'good' : 'slot' }),
+      box('olab', 360, 150, 180, 18, 'owner task（提交者）', { c: 'lab plain' }),
+      box('owner', 360, 170, 180, 60, c.ownerOn ? '持 uring_lock' : '（在別處）', { c: c.ownerOn ? 'hit' : 'slot' }),
+    ];
+    if (c.lock) n.push(box('lock', 196, 128, 170, 20, '🔒 completion_lock', { c: 'lab plain adr' }));
+    if (c.fillA) n.push(arr('fillA', 158, 88, 388, 86, { b: 0 }));
+    if (c.tw) n.push(arr('tw', 150, 120, 380, 172, { b: 34 }));
+    if (c.twLbl) n.push(box('twLbl', 196, 150, 150, 18, 'task_work 佇列', { c: 'lab plain adr' }));
+    if (c.fillB) n.push(arr('fillB', 456, 168, 464, 120, { b: 0 }));
+    return n;
+  }
+
+  const CODE_A =
+    '/* io_req_complete_post()  —— io-wq worker */\n' +
+    'if (ctx->lockless_cq) ...      // 普通 ring：false\n' +
+    'io_cq_lock(ctx);               // 拿 completion_lock\n' +
+    'io_fill_cqe_req(ctx, req);     // 當場填 CQE\n' +
+    'io_cq_unlock_post(ctx);        // 推 tail + 解鎖 + 喚醒\n' +
+    'req_ref_put(req);';
+
+  const CODE_B =
+    '/* io_req_complete_post()  —— io-wq worker */\n' +
+    'if (ctx->lockless_cq) {        // DEFER_TASKRUN：true\n' +
+    '  req->io_task_work.func =\n' +
+    '      io_req_task_complete;    // 設好 callback\n' +
+    '  io_req_task_work_add(req);   // 丟進 task_work\n' +
+    '  return;                      // worker 不碰環\n' +
+    '}\n' +
+    '/* 回到 owner task 才執行： */\n' +
+    'io_req_task_complete()         // → io_req_complete_defer';
+
+  tabs($('#demo-paths'), [
+    ['普通 ring：worker 當場填', () => ({
+      h: 248,
+      code: CODE_A,
+      steps: [
+        { line: 1, say: '一個 <code>accept</code> 卡住，被丟到 io-wq worker 上跑。worker 跑完了，req 帶著 <code>res=64</code>（新 fd）。但 worker <strong>不是</strong>提交者 task，手上沒有 uring_lock。',
+          nodes: scene({ workerOn: true }) },
+        { line: 2, say: '進 <code>io_req_complete_post</code>。這是普通 ring，<code>lockless_cq</code> 是 <strong>false</strong>——所以 worker 可以自己填，但得先排他。',
+          nodes: scene({ workerOn: true }) },
+        { line: 3, say: '拿 <code>spin_lock(completion_lock)</code>。為什麼要鎖？因為這個 ring 是<strong>多 producer</strong>：提交主線、IRQ 完成都可能同時想往 CQ 填。鎖保證一次只有一個人碰環。',
+          nodes: scene({ workerOn: true, lock: true }) },
+        { line: 4, move: 1100, say: '拿著鎖，<code>io_fill_cqe_req</code> 當場把 CQE 填進環。worker 這條路很直——結果就在 worker context 填完，不用繞路。',
+          nodes: scene({ lock: true, fillA: true, cqFill: true }) },
+        { line: 5, say: '<code>io_cq_unlock_post</code> 一次做完推 tail、解鎖、喚醒。這就是路徑 B 的全貌：worker 自己鎖、自己填、自己收尾。',
+          nodes: scene({ fillA: true, cqFill: true }) },
+      ],
+    })],
+    ['DEFER_TASKRUN：繞回 owner', () => ({
+      h: 248,
+      code: CODE_B,
+      steps: [
+        { line: 2, say: '同一個 worker、同一筆 <code>res=64</code>，但這個 ring 開了 <strong>DEFER_TASKRUN</strong>，<code>lockless_cq</code> 為 <strong>true</strong>。規則變了：<strong>只有提交者那個 task 能填 CQE</strong>。',
+          nodes: scene({ workerOn: true }) },
+        { line: 4, say: 'worker 看到 <code>lockless_cq</code>，<strong>不准</strong>自己碰環——碰了就違反「單一 producer」的前提。它改把 <code>req->io_task_work.func</code> 設成 <code>io_req_task_complete</code>。',
+          nodes: scene({ workerOn: true }) },
+        { line: 5, move: 1100, say: '<code>io_req_task_work_add</code> 把 req 丟進 <span class="addr">task_work</span> 佇列，排回<strong>提交者 task</strong>。req 離開 worker，往 owner 走。',
+          nodes: scene({ tw: true, twLbl: true, reqAt: 'owner' }) },
+        { line: 6, say: 'worker <code>return</code>——它的工作到此為止，<strong>從頭到尾沒碰過環</strong>。接下來換 owner task。',
+          nodes: scene({ reqAt: 'owner', ownerOn: true }) },
+        { line: 9, move: 1100, say: '回到 owner task，它持有 uring_lock，執行 <code>io_req_task_complete</code>——其實又退回 defer 路，攢進 <code>compl_reqs</code> 批次填。<strong>真正填 CQE 的永遠是 owner task。</strong>',
+          nodes: scene({ reqAt: 'owner', ownerOn: true, fillB: true, cqFill: true }) },
+      ],
+    })],
+  ]);
+})();
+</script>
+</body>
+</html>
