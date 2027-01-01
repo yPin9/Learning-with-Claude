@@ -239,6 +239,10 @@
   - Linux kernel pwn，目標是 Google kernelCTF
   - stack overflow、UAF、cross-cache、nftables 一路練上去
   - 最後重現一題 kernelCTF
+- [browser_v8_pwn](./security/browser_v8_pwn/README.md)
+  - V8（Chrome JS 引擎）renderer-side 利用，41 章 + 6 練習 + d8 完整利用 final
+  - 物件模型、JIT（TurboFan/Maglev）typer bug 變 OOB、addrof/fakeobj/任意讀寫、V8 heap sandbox 逃逸
+  - 接 advanced_optimization（寫 JIT）與 kernel_pwn（利用心法），從「寫最佳化」跨到「打最佳化」
 - [owasp](./security/owasp/README.md)
   - OWASP Top 10 2025，附 2021 的對照
   - API Top 10、CVE 案例、WAF 和 RASP
